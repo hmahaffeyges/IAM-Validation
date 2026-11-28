@@ -37,11 +37,11 @@ make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **40 Python files** holding **635 functions** (nested ones included); 635 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **40 Python files** holding **637 functions** (nested ones included); 637 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 1,884 | 22 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 1,886 | 22 | 11 | 10 |
 | `stage_0_intake.py` | 1,281 | 48 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -53,7 +53,7 @@ Read from the code at build time: the one command can load **40 Python files** h
 | `dev_stages.py` | 400 | 30 | 1 | 0 |
 | `stage_v4.py` | 191 | 11 | 4 | 2 |
 | `stage_deconv_v21.py` | 221 | 7 | 4 | 0 |
-| `stage_q2_selfref.py` | 613 | 49 | 0 | 11 |
+| `stage_q2_selfref.py` | 630 | 51 | 0 | 11 |
 | `stage_atlas_commission.py` | 62 | 8 | 1 | 0 |
 | `MethylPhys_Interface/report_pdf_v4.py` | 123 | 8 | 6 | 6 |
 | `MethylPhys_Interface/info_sphere_viewer.py` | 194 | 5 | 0 | 0 |
@@ -84,7 +84,7 @@ Read from the code at build time: the one command can load **40 Python files** h
 
 ## The one command's options
 
-Read from `run_sample.py`'s own option definitions at build time: **141 options**. Without `--commissioned-only` the full development chain runs on every sample (each development reading flagged); the last column says whether that default turns the option on. A push is refused when an option has no description.
+Read from `run_sample.py`'s own option definitions at build time: **142 options**. Without `--commissioned-only` the full development chain runs on every sample (each development reading flagged); the last column says whether that default turns the option on. A push is refused when an option has no description.
 
 | option | default | on in the default chain | what it does |
 |---|---|---|---|
@@ -168,6 +168,7 @@ Read from `run_sample.py`'s own option definitions at build time: **141 options*
 | `--dev-seq-spread` | off |  | DEVELOPMENT (2026-11-27, edit 286): on sequencing, expectations beta-binomial with the atlas's person-to-person spread in the sample's shares, in place of the copy correction, for whole-sample Met-A, the territories and Met-A in the mix |
 | `--dev-seq-trim-ends` | None |  | DEVELOPMENT (2026-11-09): on a .pat input, the N outermost CpG calls at each end of every molecule left out before any reading (library chemistry at read ends; stage_seq_values.trim_pat) |
 | `--dev-seq-values` | None |  | DEVELOPMENT (to-do step 40): with --pat, also make a value at each IAM-Atlas v2.1 site from the molecules (methylated calls over calls, sites with at least MIN_CALLS calls; chain/stage_seq_values.py), so the IAM-Deconvolver, Met-A for each cell, Met-A against the atlas and the globe read the same sequencing run IAM-A reads. The commissioned array readings (Met-A on neutrophils, the C-Score) are not applied to sequencing values; every reading is flagged |
+| `--dev-seq-variant-mask` | off |  | DEVELOPMENT (edit 289): IAM-A's held errors and chances leave out CpGs that are common single-base variants (dbSNP 151 common, Runtime Matrices/Variant_Mask); a sample and its healthy line read alike |
 | `--dev-shares` | None |  | DEVELOPMENT, diagnosis only: read every share-based reading against these declared shares instead of the Deconvolver's (which are kept under cell_shares_read) |
 | `--dev-terr-counted` | off | yes | DEVELOPMENT: on sequencing, the islands' expectation from the reference's own reads in the sample's mix (expected_H_mix_counts), against --dev-seq-ref-half's donors when given |
 | `--dev-terr-counts` | None |  | DEVELOPMENT: a per-half island counts file in the committed format (cell, probe, mA, nA, mB, nB), for synthetics |
@@ -1608,14 +1609,14 @@ For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified .
 
 **One scale (2026-11-09).** The self-tare map rescales only the 6,963 probes in its own table and leaves the rest at Stage 1's values; the per-cell readings read those values while the array's line is measured on sites almost all outside that table, so 3 to 7 % of each cell's identity sites were corrected twice. `--dev-one-scale` reads them on Stage 1's values with the same line, the old path's per-cell Met-A beside it. The curve calibration (`--dev-curve-cal`) first took the same short design table; it now takes the ruler's full one (`stage_metaa_atlas._ruler`). The default chain (no `--commissioned-only`) reads with every atlas cell (`--cell-panel` left unset becomes 'atlas'); on arrays the six-cell commissioned reading is written beside it as `cell_shares_blood6`. Isolated / sorted neutrophils get the atlas readings (cells found, Met-A per cell, whole-sample Met-A, C-Score per cell, territories) like every other specimen, beside the first commissioning's neutrophil path, which still runs and is flagged as being re-commissioned.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 685 (1197 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`, `array_sites/mu_part1.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 685 (1199 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`, `array_sites/mu_part1.parquet`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1323 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1325 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1623,13 +1624,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1088 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1090 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1796 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1798 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -2749,14 +2750,14 @@ The expected number of runs of exactly 1, 2, 3, 4 and 5 or more consecutive loss
 L calls: a run inside the molecule needs both neighbours unlost, one at either end needs one; divided by the number of ways to place k
 losses. Exact (checked against every arrangement of small molecules); nothing fitted. Development, recorded only (register CP1).
 
-*Code:* `stage_q2_selfref.py` line 211 (13 lines) · arguments: L, k · calls: not called on the traced runs · constants read: `_RUNS_CACHE`
+*Code:* `stage_q2_selfref.py` line 228 (13 lines) · arguments: L, k · calls: not called on the traced runs · constants read: `_RUNS_CACHE`
 
 ### `stage_q2_selfref.py::_loss_runs`
 
 The run-length spectrum of losses on held molecules: observed runs by length beside the expectation above, and loss_run_ratio = observed
 runs / expected runs (1 for independent losses, below 1 when losses come in stretches). Recorded only, never used in A (register CP1).
 
-*Code:* `stage_q2_selfref.py` line 225 (7 lines) · arguments: RL, RE · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 242 (7 lines) · arguments: RL, RE · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::_tile_line`
 
@@ -2764,7 +2765,7 @@ The locality test of IAM-A's line inside one sample: the held error pooled in ti
 half of the sample and its held error from the odd half, so no half judges itself; also by four bands of tile mean call. If the line is local,
 firm tiles read the line at loose share 0 and loose tiles at loose share 1. Development, recorded only, never used in A (TERR, GLB).
 
-*Code:* `stage_q2_selfref.py` line 233 (16 lines) · arguments: tile_calls, TE · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 250 (16 lines) · arguments: tile_calls, TE · calls: not called on the traced runs
 
 ### `stage_v4.py::_compress`
 
@@ -3120,19 +3121,19 @@ Register A8, development, recorded only: how the held losses spread across held 
 losses about L p over the binomial L p (1 - p). An even per-site rate keeps it near 1 (a little below, from the held rule's cut); a
 damaged share of cells raises it. Read across cell types; never changes A.
 
-*Code:* `stage_q2_selfref.py` line 191 (8 lines) · arguments: DV · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 208 (8 lines) · arguments: DV · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::_coupling`
 
 Nearest-neighbor coupling on held molecules (development, recorded only, plan 49.5): the adjacent pairs of unmethylated calls, set against what random placement gives each molecule from its own length L and its own number k of unmethylated calls, k (k - 1) / L. 1 when errors fall independently, above 1 when they cluster along the molecule. Nothing fitted. Clustered errors lower the lone-error count IAM-A uses at the same error share, so the two are reported together.
 
-*Code:* `stage_q2_selfref.py` line 200 (9 lines) · arguments: K · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 217 (9 lines) · arguments: K · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::lambda_meter`
 
 The meter's own false marks read on the unmethylated lambda spike-in (2026-11-15, PHY-091 amendment 3). Every cytosine of the lambda genome is unmethylated, so every C read as C there, CpG or not, is the meter: incomplete bisulfite conversion. Genomic non-CpG sites cannot give that alone, because neurons and stem or progenitor cells carry real CpH methylation. Same read rules and end skip as the genomic count; reads with fewer than 50 aligned bases are left out (partial alignments of genomic reads onto the small lambda genome). Returns None when the reference or alignment has no lambda contig. Where IAM's Law is: it is the meter, not the law; it lets the unmarked side's write error, the writer's one selection step 1/(1+D), be read with the meter removed in any cell type. Synthetic: doors/data/DEV_ERASE_01/conv_01/lambda_synthetic.py.
 
-*Code:* `stage_q2_selfref.py` line 466 (18 lines) · arguments: bam, fa · calls: not called on the traced runs · constants read: `LAMBDA_CONTIGS`
+*Code:* `stage_q2_selfref.py` line 483 (18 lines) · arguments: bam, fa · calls: not called on the traced runs · constants read: `LAMBDA_CONTIGS`
 
 ### `stage_q2_selfref.py::meter_end_damage`
 
@@ -3146,13 +3147,13 @@ The held error tile by tile (DEV-ERASE-01 graded maintenance test): held molecul
 
 Since 2026-11-10 it also records, for development only, the same held error by distance from the molecule's nearer end (held_by_distance: 1 is the second call in, 6 means six or more), so the meter's end error inside the counted interior can be measured; the reading is unchanged. Since 2026-11-14 the tile file written by `run_sample.py --dev-count-tiles` also carries each tile's calls and mean call (count_pat_tile_calls), columns `calls` and `mean_call`; readers that take only the four count columns are unchanged.
 
-*Code:* `stage_q2_selfref.py` line 250 (15 lines) · arguments: lines, tile · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 267 (15 lines) · arguments: lines, tile · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::count_pat_tile_calls`
 
 Each tile's calls and methylated calls over all its molecules, by the same tiling as count_pat_tile_errors (each molecule in the tile of its first CpG, blocks of 2,000 consecutive CpG indices). The tile's mean call is methylated over calls; its looseness is one minus that. Added 2026-11-14 for PHY-087 step 2, so a tile's looseness comes from the chain, not from a script reading the molecule file.
 
-*Code:* `stage_q2_selfref.py` line 266 (12 lines) · arguments: lines, tile · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 283 (12 lines) · arguments: lines, tile · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::chain_sha`
 
@@ -3225,21 +3226,21 @@ The loose share counted molecule by molecule (development, recorded only): of th
 
 Every call at a set of sites, grouped (for Met-A: the cell's held and held-absent identity sites), split by the molecule's class from all its calls by Stage Q2's rules (held, held absent, loose, short): the site level and each class's share and level, so a site's level is shown as the loose share beside the held error (development, step 3 version 3). A synthetic file with planted classes is recovered.
 
-*Code:* `stage_q2_selfref.py` line 352 (24 lines) · arguments: lines, groups · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 369 (24 lines) · arguments: lines, groups · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::timing_runs`
 
 Loads the frozen replication-timing thirds (Runtime Matrices/Replication_Timing/hg19_cpg_timing_thirds_v1.npz): the CpG index where each run
 starts, its label (0 no timing value, 1 early, 2 mid, 3 late) and the two cuts. Development (register A8L2).
 
-*Code:* `stage_q2_selfref.py` line 300 (6 lines) · arguments: path · calls: not called on the traced runs · files named: `Runtime Matrices/Replication_Timing/hg19_cpg_timing_thirds_v1.npz`, `hg19_cpg_timing_thirds_v1.npz`
+*Code:* `stage_q2_selfref.py` line 317 (6 lines) · arguments: path · calls: not called on the traced runs · files named: `Runtime Matrices/Replication_Timing/hg19_cpg_timing_thirds_v1.npz`, `hg19_cpg_timing_thirds_v1.npz`
 
 ### `stage_q2_selfref.py::count_pat_timing_sets`
 
 count_pat_timing for several timing references in one pass over the molecule file (the 15-line mean and each family's own lines); the same rules.
 Recorded under iam_a.sites.timing_by_family; never changes a reading. Development (register A8).
 
-*Code:* `stage_q2_selfref.py` line 328 (23 lines) · arguments: lines, sets · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 345 (23 lines) · arguments: lines, sets · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::count_pat_timing`
 
@@ -3247,25 +3248,25 @@ Stage Q2's held and gain counts by the replication-timing third of each molecule
 classes from all their calls, the isolated error at interior calls). Every sequencing reading records it under iam_a.sites.timing; it never
 changes a reading. Development (register A8L2, the location test).
 
-*Code:* `stage_q2_selfref.py` line 307 (20 lines) · arguments: lines, starts, labels · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 324 (20 lines) · arguments: lines, starts, labels · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::count_pat_sites`
 
 The held error counted only at a chosen set of sites (development, Met-A's derived baseline, step 3 version 2): Stage Q2's own rules unchanged, the same held and held-absent molecules classed from all their calls, only the calls counted restricted to the sites. A synthetic file with planted rates 0.06 and 0.05 at a site set returns them once the neighbors' rate is divided out.
 
-*Code:* `stage_q2_selfref.py` line 279 (20 lines) · arguments: lines, sites · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 296 (20 lines) · arguments: lines, sites · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::count_pat`
 
 The `.pat` reader: even lines are added to their tile; odd lines that qualify as held runs add their interior calls and isolated holes. Since DEV-METAA-HEALTHY-01 it also counts the gain side, the mirror image: on molecules held unmarked (at least 6 calls, at most 20 % methylated, QUAL_MAX_METH), a lone methylated call between two unmethylated ones over the interior calls (gain_err, gain_opp). The loss side and every earlier output are unchanged.
 
-*Code:* `stage_q2_selfref.py` line 149 (41 lines) · arguments: lines, tiles · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 166 (41 lines) · arguments: lines, tiles · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::_cpg_index`
 
 The positions of every CpG in a chromosome's sequence.
 
-*Code:* `stage_q2_selfref.py` line 379 (2 lines) · arguments: seq · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 396 (2 lines) · arguments: seq · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::_calls_of`
 
@@ -3273,75 +3274,75 @@ One aligned read's methylation calls at CpGs, from the Bismark XM tag or, for ge
 and last 3 aligned bases. Also counts non-CpG conversion (a check on bisulfite conversion) and, on every 20th read, A/T mismatches (a check
 on sequencing error).
 
-*Code:* `stage_q2_selfref.py` line 381 (33 lines) · arguments: r, ref, ref0, sub · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 398 (33 lines) · arguments: r, ref, ref0, sub · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::_merge`
 
 Merges the calls of the two reads of a pair into one molecule; a CpG on which they disagree is dropped.
 
-*Code:* `stage_q2_selfref.py` line 414 (6 lines) · arguments: a, b · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 431 (6 lines) · arguments: a, b · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::count_bam_region`
 
 Counts one 10 Mb region of an alignment file: primary, mapped, non-duplicate reads with mapping quality at least 10, pairs merged, then
 the same alternation and the same two counts as the `.pat` reader. Also counts calls per qualifying molecule for the response curve.
 
-*Code:* `stage_q2_selfref.py` line 420 (36 lines) · arguments: args · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 437 (36 lines) · arguments: args · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::count_bam_region.done`
 
 Counts one finished molecule: even molecules to their tile, odd held runs to ε.
 
-*Code:* `stage_q2_selfref.py` line 427 (16 lines) · arguments: calls · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 444 (16 lines) · arguments: calls · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::combine_bam`
 
 Adds the regions' counts into one record, with the conversion-failure and substitution rates.
 
-*Code:* `stage_q2_selfref.py` line 456 (9 lines) · arguments: parts, assembly · calls: bam run 1
+*Code:* `stage_q2_selfref.py` line 473 (9 lines) · arguments: parts, assembly · calls: bam run 1
 
 ### `stage_q2_selfref.py::count_bam`
 
 Splits the autosomes into 10 Mb regions and counts them in parallel.
 
-*Code:* `stage_q2_selfref.py` line 485 (5 lines) · arguments: bam, fa, workers, assembly, chroms, span · calls: bam run 1 · constants read: `AUTOSOMES`
+*Code:* `stage_q2_selfref.py` line 502 (5 lines) · arguments: bam, fa, workers, assembly, chroms, span · calls: bam run 1 · constants read: `AUTOSOMES`
 
 ### `stage_q2_selfref.py::build_line`
 
 How the line was built: per cell type, the median L and the opportunity-weighted ε, then a Theil–Sen line across cell types. Not called at
 run time; the line is read from its frozen file.
 
-*Code:* `stage_q2_selfref.py` line 492 (10 lines) · arguments: per_sample · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 509 (10 lines) · arguments: per_sample · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::line`
 
 Loads the frozen line and refuses it if it was edited after the chain wrote it.
 
-*Code:* `stage_q2_selfref.py` line 503 (6 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DEFAULT`, `LINE_DIR`
+*Code:* `stage_q2_selfref.py` line 520 (6 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DEFAULT`, `LINE_DIR`
 
 ### `stage_q2_selfref.py::predict`
 
 ε predicted at a loose share: firm + slope × L.
 
-*Code:* `stage_q2_selfref.py` line 509 (2 lines) · arguments: loose_share, version · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 526 (2 lines) · arguments: loose_share, version · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::residual`
 
 A count against the line: measured ε, predicted ε, and their difference.
 
-*Code:* `stage_q2_selfref.py` line 511 (5 lines) · arguments: rec, version · calls: bam run 1
+*Code:* `stage_q2_selfref.py` line 528 (5 lines) · arguments: rec, version · calls: bam run 1
 
 ### `stage_q2_selfref.py::build_shape_reference`
 
 How the shape reference was built: per cell type, the lowest healthy 10th percentile, and the margin. Not called at run time.
 
-*Code:* `stage_q2_selfref.py` line 548 (8 lines) · arguments: records · calls: not called on the traced runs · constants read: `SHAPE_Q`
+*Code:* `stage_q2_selfref.py` line 565 (8 lines) · arguments: records · calls: not called on the traced runs · constants read: `SHAPE_Q`
 
 ### `stage_q2_selfref.py::shape_reference`
 
 Loads the frozen shape reference and refuses it if edited.
 
-*Code:* `stage_q2_selfref.py` line 557 (6 lines) · arguments: version · calls: bam run 2 · constants read: `LINE_DIR`, `SHAPE_DEFAULT`
+*Code:* `stage_q2_selfref.py` line 574 (6 lines) · arguments: version · calls: bam run 2 · constants read: `LINE_DIR`, `SHAPE_DEFAULT`
 
 ### `stage_q2_selfref.py::shape_check`
 
@@ -3352,32 +3353,32 @@ chromosome and the loose share on the autosomes; the aligned-read route counts b
 line, counting the held error on the autosomes only moved IAM-A by a mean of −0.32 % (range −0.71 % to +0.09 %), at most about 2.5 % of the
 band's width (`doors/DEV_IAMA_SEX_01.md`). The commissioned line and band were built on the `.pat` route and are kept.
 
-*Code:* `stage_q2_selfref.py` line 563 (9 lines) · arguments: rec, cell, version, ref · calls: bam run 1
+*Code:* `stage_q2_selfref.py` line 580 (9 lines) · arguments: rec, cell, version, ref · calls: bam run 1
 
 ### `stage_q2_selfref.py::reading`
 
 IAM-A = measured ε / predicted ε.
 
-*Code:* `stage_q2_selfref.py` line 574 (4 lines) · arguments: rec, version · calls: bam run 1
+*Code:* `stage_q2_selfref.py` line 591 (4 lines) · arguments: rec, version · calls: bam run 1
 
 ### `stage_q2_selfref.py::build_band`
 
 How band v1 was built: the 2.5th to 97.5th percentile of pooled healthy readings. Not called at run time.
 
-*Code:* `stage_q2_selfref.py` line 578 (6 lines) · arguments: healthy, version · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 595 (6 lines) · arguments: healthy, version · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::band`
 
 Loads band v1 and refuses it if edited.
 
-*Code:* `stage_q2_selfref.py` line 588 (2 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DIR`
+*Code:* `stage_q2_selfref.py` line 605 (2 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DIR`
 
 ### `stage_q2_selfref.py::grand_verdict`
 
 The sealed grand test's scorer: each healthy sample shape-checked, each read sample inside or outside the band; met when at least 75 % of at
 least 8 read samples are inside.
 
-*Code:* `stage_q2_selfref.py` line 601 (12 lines) · arguments: records, version, B, ref · calls: not called on the traced runs · constants read: `GRAND_MIN_READ`, `GRAND_SHARE`
+*Code:* `stage_q2_selfref.py` line 618 (12 lines) · arguments: records, version, B, ref · calls: not called on the traced runs · constants read: `GRAND_MIN_READ`, `GRAND_SHARE`
 
 ### `stage_q2_selfref.py::derived_line`
 
@@ -3385,7 +3386,7 @@ Loads the derived line (Runtime Matrices/IAM_A_SelfRef/derived_line_v1.json): th
 sample's clustering (coupling), from the held error derived from M alone (0.0445, no eraser input) read through this
 counter on planted molecules, and the measured slope. Refuses the file if it was edited after the chain wrote it (its stamp).
 
-*Code:* `stage_q2_selfref.py` line 518 (6 lines) · arguments: none · calls: not called on the traced runs · constants read: `LINE_DIR` · files named: `derived_line_v1.json`
+*Code:* `stage_q2_selfref.py` line 535 (6 lines) · arguments: none · calls: not called on the traced runs · constants read: `LINE_DIR` · files named: `derived_line_v1.json`
 
 ### `stage_q2_selfref.py::derived_reading`
 
@@ -3395,7 +3396,7 @@ slope x loose share). Never extrapolated: outside the table's coupling range it 
 When band_v2.json exists (refused if edited after the chain wrote it), the reading also carries state_derived (Normal, above Normal or
 below Normal on band v2) and the band it used, marked 'in commissioning'.
 
-*Code:* `stage_q2_selfref.py` line 524 (18 lines) · arguments: rec · calls: not called on the traced runs · constants read: `LINE_DIR` · files named: `band_v2.json`
+*Code:* `stage_q2_selfref.py` line 541 (18 lines) · arguments: rec · calls: not called on the traced runs · constants read: `LINE_DIR` · files named: `band_v2.json`
 
 ### `stage_metaa_atlas.py::sequencing_reference`
 
@@ -3453,7 +3454,7 @@ When the Deconvolver's cells hold no IAM-A shape reference (for example granuloc
 does not yet carry), IAM-A is not read and the record says 'IAM-A not read' with the cells found; no cell is taken from the specimen's
 words.
 
-*Code:* `stage_q2_selfref.py` line 593 (8 lines) · arguments: none · calls: not called on the traced runs · constants read: `IAMA_COMMISSIONING`, `LINE_DIR`
+*Code:* `stage_q2_selfref.py` line 610 (8 lines) · arguments: none · calls: not called on the traced runs · constants read: `IAMA_COMMISSIONING`, `LINE_DIR`
 
 ## 10. Stage Q0, intake for sequencing files: `stage_q0_intake.py`
 
@@ -6625,6 +6626,18 @@ Edit 286: the variance of a healthy sample's level at each site, sum_k f_k^2 sd_
 
 *Code:* `stage_metaa_atlas.py` line 1005 (6 lines) · arguments: cells, F, idx · calls: not called on the traced runs
 
+### `stage_q2_selfref.py::held_counts`
+
+Edit 289 (development, run_sample.py's variant-mask option; findings F310, F315, F320): IAM-A's isolated held errors and chances on one held molecule. Without VMASK exactly the count used before. With VMASK (load_variant_mask, the common-variant mask in Runtime Matrices/Variant_Mask) a call at a CpG that is a common single-base variant is not a chance, so a DNA variant is not read as a lost mark; it still counts as a marked neighbour. The '.' positions of the pattern keep each call at its own CpG index.
+
+*Code:* `stage_q2_selfref.py` line 156 (9 lines) · arguments: i, pat, s · calls: not called on the traced runs · constants read: `VMASK`
+
+### `stage_q2_selfref.py::load_variant_mask`
+
+Edit 289: reads VMASK_FILE (variant_cpg_mask_v1.npz: the sorted hg19 CpG indices whose C or G is a dbSNP 151 common single-base variant, UCSC snp151Common; built by build_variant_mask.py beside it) into a boolean array by CpG index.
+
+*Code:* `stage_q2_selfref.py` line 152 (3 lines) · arguments: path · calls: not called on the traced runs · constants read: `VMASK_FILE`
+
 ## How the references are split and loaded
 
 Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 986.6 MB; `atlas/` holds 512.8 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
@@ -6652,7 +6665,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Report` | 1 | 50 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py`, `build_chain_sequence.py` | none |
 | `chain/Runtime Matrices/Seq_Atlas` | 66 | 689.4 MB | `donor_sd_part*.parquet` (6 parts, split by cell types), `meth_part*.parquet` (3 parts, split by cell types), `mu_hi_part*.parquet` (3 parts, split by cell types), `mu_lo_part*.parquet` (3 parts, split by cell types), `mu_part*.parquet` (6 parts, split by cell types), `mu_se_part*.parquet` (3 parts, split by cell types), `reads_part*.parquet` (3 parts, split by cell types), `seq_sphere_ref_part*.parquet` (4 parts, split by rows) | `deconv_reference_mk_dev.parquet`: 5,799 rows, 117 columns, one column per cell type and field (58 cell types); `deconv_reference_v1.parquet`: 5,699 rows, 115 columns, one column per cell type and field (57 cell types); `donor_sd_part*.parquet`: 813,951 rows, 19 columns, one column per cell type, the cell types split across the parts (57 cell types); `floor_sites_v1.parquet`: 46,947 rows, 3 columns, columns not named by cell type and field; and 16 more tables | `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `stage_law_sphere.py`, `stage_seq_atlas.py` | `MethylPhys_Interface/run_sample.py`, `stage_seq_atlas.py` |
 | `chain/Runtime Matrices/Stage_T` | 2 | 26.3 MB | no | no tables | `dev_stages.py`, `release_check_v3.py`, `stage_metaa_atlas.py`, `stage_t_selftare.py` | `stage_metaa_atlas.py` |
-| `chain/Runtime Matrices/Variant_Mask` | 1 | 3.1 MB | no | no tables | none found by name | none |
+| `chain/Runtime Matrices/Variant_Mask` | 3 | 3.1 MB | no | no tables | `stage_q2_selfref.py` | none |
 | `chain/Runtime Matrices/Where` | 23 | 241.1 MB | no | `where_regions_v1.parquet`: 28,218 rows, 9 columns, columns not named by cell type and field; `where_regions_v2.parquet`: 28,218 rows, 20 columns, columns not named by cell type and field; `where_units_v1.parquet`: 592,067 rows, 10 columns, columns not named by cell type and field; `where_units_v2.parquet`: 592,067 rows, 21 columns, columns not named by cell type and field | `stage_where.py` | `stage_where.py` |
 | `atlas/external_manifests` | 3 | 44.4 MB | no | no tables | none found by name | none |
 | `atlas/healpix_mapping` | 4 | 2.0 MB | no | no tables | none found by name | none |
@@ -6841,9 +6854,15 @@ Files: `atlas_ruler_v1.json`, `selftare_typeII_EPIC_v1.json`
 
 ### Variant_Mask
 
-No README yet.
+#### Variant_Mask: CpGs that are common single-base variants (edit 289)
 
-Files: `variant_cpg_mask_v1.npz`
+`variant_cpg_mask_v1.npz` (`cpg_index`): the hg19 CpG indices (the wgbstools numbering) whose C or G is a single-base variant found in at least 1 % of samples in dbSNP 151 (UCSC hg19 table `snp151Common`, class 'single', mapped once). A genetic C>T variant at a CpG reads, through bisulfite, as a lost mark on every molecule that carries it; IAM-A leaves these CpGs out as error sites when read with the variant-mask option, on a sample and on its healthy line alike.
+
+Built by `build_variant_mask.py` from `snp151Common.txt.gz` (https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/) and the CpG dictionary of the repository's hg19 index release (`CpG.bed.gz`). The table's own limits apply: variants without frequency data are not in the common set, and a person's rare variants are not masked (the Locator's variant guard names those place by place).
+
+The file holds the indices of every such CpG; its count is printed by the edit's own check when the file is read. Measured on two libraries: the CpGs at 95-100 % held errors (both copies of a variant) fall by 85-94 %, the bump at 50 % (one copy) by 55-58 %, while 6 % of well-covered CpGs leave; on all 205 healthy libraries IAM-A's held error falls 12.4 % at the median with the libraries' order kept.
+
+Files: `README.md`, `build_variant_mask.py`, `variant_cpg_mask_v1.npz`
 
 ### Where
 

@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1884,
+   "lines": 1886,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -364,9 +364,9 @@
      "function": "main",
      "name": "main",
      "line": 685,
-     "end": 1881,
+     "end": 1883,
      "args": [],
-     "lines": 1197,
+     "lines": 1199,
      "doc": "",
      "constants": [
       "BIO",
@@ -398,8 +398,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1088,
-     "end": 1092,
+     "line": 1090,
+     "end": 1094,
      "args": [
       "r"
      ],
@@ -415,8 +415,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1323,
-     "end": 1330,
+     "line": 1325,
+     "end": 1332,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -428,8 +428,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1796,
-     "end": 1797,
+     "line": 1798,
+     "end": 1799,
      "args": [
       "b",
       "it",
@@ -4244,7 +4244,7 @@
   },
   {
    "file": "stage_q2_selfref.py",
-   "lines": 613,
+   "lines": 630,
    "functions": [
     {
      "file": "stage_q2_selfref.py",
@@ -4490,10 +4490,46 @@
     },
     {
      "file": "stage_q2_selfref.py",
+     "function": "load_variant_mask",
+     "name": "load_variant_mask",
+     "line": 152,
+     "end": 154,
+     "args": [
+      "path"
+     ],
+     "lines": 3,
+     "doc": "Edit 289: the common-variant CpG mask (sorted hg19 CpG indices, the wgbstools numbering) as a boolean array by index.",
+     "constants": [
+      "VMASK_FILE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_q2_selfref.py",
+     "function": "held_counts",
+     "name": "held_counts",
+     "line": 156,
+     "end": 164,
+     "args": [
+      "i",
+      "pat",
+      "s"
+     ],
+     "lines": 9,
+     "doc": "Edit 289: isolated held errors and their chances on one held molecule (start index i, pattern pat, calls s = pat without '.'): a middle call is a chance; a T with C on both sides is an error. With VMASK set, a call at a masked CpG is not a chance (it still counts as a neighbour). Without VMASK, exactly the count used before: chances len(s) - 2.",
+     "constants": [
+      "VMASK"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_q2_selfref.py",
      "function": "count_pat",
      "name": "count_pat",
-     "line": 149,
-     "end": 189,
+     "line": 166,
+     "end": 206,
      "args": [
       "lines",
       "tiles"
@@ -4510,8 +4546,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_dispersion",
      "name": "_dispersion",
-     "line": 191,
-     "end": 198,
+     "line": 208,
+     "end": 215,
      "args": [
       "DV"
      ],
@@ -4525,8 +4561,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_coupling",
      "name": "_coupling",
-     "line": 200,
-     "end": 208,
+     "line": 217,
+     "end": 225,
      "args": [
       "K"
      ],
@@ -4540,8 +4576,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_runs_expected",
      "name": "_runs_expected",
-     "line": 211,
-     "end": 223,
+     "line": 228,
+     "end": 240,
      "args": [
       "L",
       "k"
@@ -4558,8 +4594,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_loss_runs",
      "name": "_loss_runs",
-     "line": 225,
-     "end": 231,
+     "line": 242,
+     "end": 248,
      "args": [
       "RL",
       "RE"
@@ -4574,8 +4610,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_tile_line",
      "name": "_tile_line",
-     "line": 233,
-     "end": 248,
+     "line": 250,
+     "end": 265,
      "args": [
       "tile_calls",
       "TE"
@@ -4590,8 +4626,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_tile_errors",
      "name": "count_pat_tile_errors",
-     "line": 250,
-     "end": 264,
+     "line": 267,
+     "end": 281,
      "args": [
       "lines",
       "tile"
@@ -4606,8 +4642,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_tile_calls",
      "name": "count_pat_tile_calls",
-     "line": 266,
-     "end": 277,
+     "line": 283,
+     "end": 294,
      "args": [
       "lines",
       "tile"
@@ -4622,8 +4658,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_sites",
      "name": "count_pat_sites",
-     "line": 279,
-     "end": 298,
+     "line": 296,
+     "end": 315,
      "args": [
       "lines",
       "sites"
@@ -4640,8 +4676,8 @@
      "file": "stage_q2_selfref.py",
      "function": "timing_runs",
      "name": "timing_runs",
-     "line": 300,
-     "end": 305,
+     "line": 317,
+     "end": 322,
      "args": [
       "path"
      ],
@@ -4658,8 +4694,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_timing",
      "name": "count_pat_timing",
-     "line": 307,
-     "end": 326,
+     "line": 324,
+     "end": 343,
      "args": [
       "lines",
       "starts",
@@ -4677,8 +4713,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_timing_sets",
      "name": "count_pat_timing_sets",
-     "line": 328,
-     "end": 350,
+     "line": 345,
+     "end": 367,
      "args": [
       "lines",
       "sets"
@@ -4695,8 +4731,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_site_classes",
      "name": "count_pat_site_classes",
-     "line": 352,
-     "end": 375,
+     "line": 369,
+     "end": 392,
      "args": [
       "lines",
       "groups"
@@ -4713,8 +4749,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_cpg_index",
      "name": "_cpg_index",
-     "line": 379,
-     "end": 380,
+     "line": 396,
+     "end": 397,
      "args": [
       "seq"
      ],
@@ -4728,8 +4764,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_calls_of",
      "name": "_calls_of",
-     "line": 381,
-     "end": 413,
+     "line": 398,
+     "end": 430,
      "args": [
       "r",
       "ref",
@@ -4746,8 +4782,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_merge",
      "name": "_merge",
-     "line": 414,
-     "end": 419,
+     "line": 431,
+     "end": 436,
      "args": [
       "a",
       "b"
@@ -4762,8 +4798,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_bam_region",
      "name": "count_bam_region",
-     "line": 420,
-     "end": 455,
+     "line": 437,
+     "end": 472,
      "args": [
       "args"
      ],
@@ -4779,8 +4815,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_bam_region.done",
      "name": "done",
-     "line": 427,
-     "end": 442,
+     "line": 444,
+     "end": 459,
      "args": [
       "calls"
      ],
@@ -4796,8 +4832,8 @@
      "file": "stage_q2_selfref.py",
      "function": "combine_bam",
      "name": "combine_bam",
-     "line": 456,
-     "end": 464,
+     "line": 473,
+     "end": 481,
      "args": [
       "parts",
       "assembly"
@@ -4814,8 +4850,8 @@
      "file": "stage_q2_selfref.py",
      "function": "lambda_meter",
      "name": "lambda_meter",
-     "line": 466,
-     "end": 483,
+     "line": 483,
+     "end": 500,
      "args": [
       "bam",
       "fa"
@@ -4832,8 +4868,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_bam",
      "name": "count_bam",
-     "line": 485,
-     "end": 489,
+     "line": 502,
+     "end": 506,
      "args": [
       "bam",
       "fa",
@@ -4856,8 +4892,8 @@
      "file": "stage_q2_selfref.py",
      "function": "build_line",
      "name": "build_line",
-     "line": 492,
-     "end": 501,
+     "line": 509,
+     "end": 518,
      "args": [
       "per_sample"
      ],
@@ -4871,8 +4907,8 @@
      "file": "stage_q2_selfref.py",
      "function": "line",
      "name": "line",
-     "line": 503,
-     "end": 508,
+     "line": 520,
+     "end": 525,
      "args": [
       "version"
      ],
@@ -4891,8 +4927,8 @@
      "file": "stage_q2_selfref.py",
      "function": "predict",
      "name": "predict",
-     "line": 509,
-     "end": 510,
+     "line": 526,
+     "end": 527,
      "args": [
       "loose_share",
       "version"
@@ -4907,8 +4943,8 @@
      "file": "stage_q2_selfref.py",
      "function": "residual",
      "name": "residual",
-     "line": 511,
-     "end": 515,
+     "line": 528,
+     "end": 532,
      "args": [
       "rec",
       "version"
@@ -4925,8 +4961,8 @@
      "file": "stage_q2_selfref.py",
      "function": "derived_line",
      "name": "derived_line",
-     "line": 518,
-     "end": 523,
+     "line": 535,
+     "end": 540,
      "args": [],
      "lines": 6,
      "doc": "",
@@ -4942,8 +4978,8 @@
      "file": "stage_q2_selfref.py",
      "function": "derived_reading",
      "name": "derived_reading",
-     "line": 524,
-     "end": 541,
+     "line": 541,
+     "end": 558,
      "args": [
       "rec"
      ],
@@ -4961,8 +4997,8 @@
      "file": "stage_q2_selfref.py",
      "function": "build_shape_reference",
      "name": "build_shape_reference",
-     "line": 548,
-     "end": 555,
+     "line": 565,
+     "end": 572,
      "args": [
       "records"
      ],
@@ -4978,8 +5014,8 @@
      "file": "stage_q2_selfref.py",
      "function": "shape_reference",
      "name": "shape_reference",
-     "line": 557,
-     "end": 562,
+     "line": 574,
+     "end": 579,
      "args": [
       "version"
      ],
@@ -4998,8 +5034,8 @@
      "file": "stage_q2_selfref.py",
      "function": "shape_check",
      "name": "shape_check",
-     "line": 563,
-     "end": 571,
+     "line": 580,
+     "end": 588,
      "args": [
       "rec",
       "cell",
@@ -5018,8 +5054,8 @@
      "file": "stage_q2_selfref.py",
      "function": "reading",
      "name": "reading",
-     "line": 574,
-     "end": 577,
+     "line": 591,
+     "end": 594,
      "args": [
       "rec",
       "version"
@@ -5036,8 +5072,8 @@
      "file": "stage_q2_selfref.py",
      "function": "build_band",
      "name": "build_band",
-     "line": 578,
-     "end": 583,
+     "line": 595,
+     "end": 600,
      "args": [
       "healthy",
       "version"
@@ -5052,8 +5088,8 @@
      "file": "stage_q2_selfref.py",
      "function": "band",
      "name": "band",
-     "line": 588,
-     "end": 589,
+     "line": 605,
+     "end": 606,
      "args": [
       "version"
      ],
@@ -5071,8 +5107,8 @@
      "file": "stage_q2_selfref.py",
      "function": "commissioned_files_ok",
      "name": "commissioned_files_ok",
-     "line": 593,
-     "end": 600,
+     "line": 610,
+     "end": 617,
      "args": [],
      "lines": 8,
      "doc": "True when the line, band and shape reference the chain loads are byte-for-byte the files IAM-A was commissioned on (payload checksums in IAMA_COMMISSIONING['files']); otherwise (False, which file differs). The commissioned label is given only when this is True.",
@@ -5087,8 +5123,8 @@
      "file": "stage_q2_selfref.py",
      "function": "grand_verdict",
      "name": "grand_verdict",
-     "line": 601,
-     "end": 612,
+     "line": 618,
+     "end": 629,
      "args": [
       "records",
       "version",
@@ -12357,5 +12393,5 @@
   }
  ],
  "n_files": 40,
- "n_functions": 635
+ "n_functions": 637
 }

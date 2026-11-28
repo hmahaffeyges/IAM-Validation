@@ -408,7 +408,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Report` | 1 | 50 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py`, `build_chain_sequence.py` | none |
 | `chain/Runtime Matrices/Seq_Atlas` | 66 | 689.4 MB | `donor_sd_part*.parquet` (6 parts, split by cell types), `meth_part*.parquet` (3 parts, split by cell types), `mu_hi_part*.parquet` (3 parts, split by cell types), `mu_lo_part*.parquet` (3 parts, split by cell types), `mu_part*.parquet` (6 parts, split by cell types), `mu_se_part*.parquet` (3 parts, split by cell types), `reads_part*.parquet` (3 parts, split by cell types), `seq_sphere_ref_part*.parquet` (4 parts, split by rows) | `deconv_reference_mk_dev.parquet`: one column per cell type and field (58 cell types); `deconv_reference_v1.parquet`: one column per cell type and field (57 cell types); `donor_sd_part*.parquet`: one column per cell type, the cell types split across the parts (57 cell types); `floor_sites_v1.parquet`: columns not named by cell type and field; and 16 more tables | `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `stage_law_sphere.py`, `stage_seq_atlas.py` | `MethylPhys_Interface/run_sample.py`, `stage_seq_atlas.py` |
 | `chain/Runtime Matrices/Stage_T` | 2 | 26.3 MB | no | no tables | `dev_stages.py`, `release_check_v3.py`, `stage_metaa_atlas.py`, `stage_t_selftare.py` | `stage_metaa_atlas.py` |
-| `chain/Runtime Matrices/Variant_Mask` | 1 | 3.1 MB | no | no tables | none found by name | none |
+| `chain/Runtime Matrices/Variant_Mask` | 3 | 3.1 MB | no | no tables | `stage_q2_selfref.py` | none |
 | `chain/Runtime Matrices/Where` | 23 | 241.1 MB | no | `where_regions_v1.parquet`: columns not named by cell type and field; `where_regions_v2.parquet`: columns not named by cell type and field; `where_units_v1.parquet`: columns not named by cell type and field; `where_units_v2.parquet`: columns not named by cell type and field | `stage_where.py` | `stage_where.py` |
 | `atlas/external_manifests` | 3 | 44.4 MB | no | no tables | none found by name | none |
 | `atlas/healpix_mapping` | 4 | 2.0 MB | no | no tables | none found by name | none |
@@ -536,6 +536,7 @@ Read from `run_sample.py` when this SOP is built, so it cannot fall behind the c
 | `--dev-seq-spread` | DEVELOPMENT (2026-11-27, edit 286): on sequencing, expectations beta-binomial with the atlas's person-to-person spread in the sample's shares, in place of the copy correction, for whole-sample Met-A, the territories and Met-A in the mix | `off` |  |
 | `--dev-seq-trim-ends` | DEVELOPMENT (2026-11-09): on a .pat input, the N outermost CpG calls at each end of every molecule left out before any reading (library chemistry at read ends; stage_seq_values.trim_pat) | `None` |  |
 | `--dev-seq-values` | DEVELOPMENT (to-do step 40): with --pat, also make a value at each IAM-Atlas v2.1 site from the molecules (methylated calls over calls, sites with at least MIN_CALLS calls; chain/stage_seq_values.py), so the IAM-Deconvolver, Met-A for each cell, Met-A against the atlas and the globe read the same sequencing run IAM-A reads. The commissioned array readings (Met-A on neutrophils, the C-Score) are not applied to sequencing values; every reading is flagged | `None` |  |
+| `--dev-seq-variant-mask` | DEVELOPMENT (edit 289): IAM-A's held errors and chances leave out CpGs that are common single-base variants (dbSNP 151 common, Runtime Matrices/Variant_Mask); a sample and its healthy line read alike | `off` |  |
 | `--dev-shares` | DEVELOPMENT, diagnosis only: read every share-based reading against these declared shares instead of the Deconvolver's (which are kept under cell_shares_read) | `None` |  |
 | `--dev-terr-counted` | DEVELOPMENT: on sequencing, the islands' expectation from the reference's own reads in the sample's mix (expected_H_mix_counts), against --dev-seq-ref-half's donors when given | `off` | yes |
 | `--dev-terr-counts` | DEVELOPMENT: a per-half island counts file in the committed format (cell, probe, mA, nA, mB, nB), for synthetics | `None` |  |
@@ -736,9 +737,9 @@ Files: `atlas_ruler_v1.json`, `selftare_typeII_EPIC_v1.json`
 
 ### Variant_Mask
 
-no README yet
+`variant_cpg_mask_v1.npz` (`cpg_index`): the hg19 CpG indices (the wgbstools numbering) whose C or G is a single-base variant found in at least 1 % of samples in dbSNP 151 (UCSC hg19 table `snp151Common`, class 'single', mapped once). A genetic C>T variant at a CpG reads, through bisulfite, as a lost mark on every molecule that carries it; IAM-A leaves these CpGs out as error sites when read with the variant-mask option, on a sample and on its healthy line alike.
 
-Files: `variant_cpg_mask_v1.npz`
+Files: `README.md`, `build_variant_mask.py`, `variant_cpg_mask_v1.npz`
 
 ### Where
 

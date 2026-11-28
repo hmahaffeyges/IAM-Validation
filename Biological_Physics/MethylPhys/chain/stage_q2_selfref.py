@@ -146,6 +146,23 @@ def meter_end_damage(by_dist, limit=None):
     return dict(end_damage=round(d, 5), meter=("noisy meter: end damage above %.3f; not a healthy reference" % limit) if d > limit else "ok")
 
 
+VMASK = None   # edit 289 (development, run_sample.py's variant-mask option): a boolean per hg19 CpG index, True where the CpG is a common variant
+VMASK_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Variant_Mask", "variant_cpg_mask_v1.npz")
+
+def load_variant_mask(path=VMASK_FILE):
+    """Edit 289: the common-variant CpG mask (sorted hg19 CpG indices, the wgbstools numbering) as a boolean array by index."""
+    ix = np.load(path)["cpg_index"].astype(np.int64); m = np.zeros(int(ix.max()) + 2, dtype=bool); m[ix] = True; return m
+
+def held_counts(i, pat, s):
+    """Edit 289: isolated held errors and their chances on one held molecule (start index i, pattern pat, calls s = pat without '.'): a
+    middle call is a chance; a T with C on both sides is an error. With VMASK set, a call at a masked CpG is not a chance (it still counts as a
+    neighbour). Without VMASK, exactly the count used before: chances len(s) - 2."""
+    if VMASK is None:
+        return sum(1 for q in range(1, len(s) - 1) if s[q] == "T" and s[q - 1] == "C" and s[q + 1] == "C"), len(s) - 2
+    ix = [i + j for j, x in enumerate(pat) if x != "."]; L = len(VMASK)
+    mid = [k for k in range(1, len(s) - 1) if not (ix[k] < L and VMASK[ix[k]])]
+    return sum(1 for k in mid if s[k] == "T" and s[k - 1] == "C" and s[k + 1] == "C"), len(mid)
+
 def count_pat(lines, tiles):
     tile_calls = {}; e_iso = e_opp = g_iso = g_opp = 0; M = [0, 0, 0]; QL = {}; QD = {}   # 2026-11-03 (plan 40.11): qualifying molecules by length: [molecules, isolated losses, opportunities]   # 2026-10-24 (plan 40.11): molecules on the tile half: qualifying, below CUT, undecided
     TE = {}   # 2026-11-16 (TERR/GLB, development, recorded only): held losses and opportunities by tile, from the held (odd) half
@@ -166,12 +183,12 @@ def count_pat(lines, tiles):
             if len(s) >= QUAL_MIN_CALLS:   # the loose share counted molecule by molecule, which adds linearly when cell types mix (the tile share does not)
                 f = s.count("C") / len(s); M[0] += n; M[1] += n * (f < CUT); M[2] += n * (QUAL_MAX_METH < f < QUAL_MIN_METH)
         elif len(s) >= QUAL_MIN_CALLS and s.count("C") >= QUAL_MIN_METH * len(s):
-            _iso = sum(1 for q in range(1, len(s) - 1) if s[q] == "T" and s[q - 1] == "C" and s[q + 1] == "C"); e_opp += n * (len(s) - 2); e_iso += n * _iso
-            _ql = QL.setdefault(len(s), [0, 0, 0]); _ql[0] += n; _ql[1] += n * _iso; _ql[2] += n * (len(s) - 2)
+            _iso, _opp = held_counts(i, pat, s); e_opp += n * _opp; e_iso += n * _iso   # edit 289: held_counts (VMASK None: as before)
+            _ql = QL.setdefault(len(s), [0, 0, 0]); _ql[0] += n; _ql[1] += n * _iso; _ql[2] += n * _opp
             _w = tiles.get(c)
             if _w is not None:
                 _j = np.searchsorted(_w[:, 0], i, side="right") - 1
-                if _j >= 0 and i <= _w[_j, 1]: _te = TE.setdefault((c, int(_j)), [0, 0]); _te[0] += n * _iso; _te[1] += n * (len(s) - 2)
+                if _j >= 0 and i <= _w[_j, 1]: _te = TE.setdefault((c, int(_j)), [0, 0]); _te[0] += n * _iso; _te[1] += n * _opp
             for q in range(1, len(s) - 1):   # 2026-11-10 (development, recorded only): the same held error by distance from the molecule's nearer end (1 = the second call in)
                 _d = min(q, len(s) - 1 - q, 6); _qd = QD.setdefault(_d, [0, 0]); _qd[1] += n; _qd[0] += n * (s[q] == "T" and s[q - 1] == "C" and s[q + 1] == "C")
             _L = len(s); _tt = s.count("T"); DV[0] += n; DV[1] += n * _tt; DV[2] += n * _tt * _tt; DV[3] += n * _L; DV[4] += n * _L * _tt; DV[5] += n * _L * _L

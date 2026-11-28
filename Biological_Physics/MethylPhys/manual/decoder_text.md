@@ -4569,3 +4569,9 @@ Edit 286 (development, run_sample.py's spread option; findings F313-F319): the e
 
 ### stage_metaa_atlas.py::_spread
 Edit 286: the variance of a healthy sample's level at each site, sum_k f_k^2 sd_k^2 over the cells in the sample's shares that have a column there (each cell's donor_sd from the atlas), the shares renormalized over those cells as the expectation's own mix rule.
+
+### stage_q2_selfref.py::held_counts
+Edit 289 (development, run_sample.py's variant-mask option; findings F310, F315, F320): IAM-A's isolated held errors and chances on one held molecule. Without VMASK exactly the count used before. With VMASK (load_variant_mask, the common-variant mask in Runtime Matrices/Variant_Mask) a call at a CpG that is a common single-base variant is not a chance, so a DNA variant is not read as a lost mark; it still counts as a marked neighbour. The '.' positions of the pattern keep each call at its own CpG index.
+
+### stage_q2_selfref.py::load_variant_mask
+Edit 289: reads VMASK_FILE (variant_cpg_mask_v1.npz: the sorted hg19 CpG indices whose C or G is a dbSNP 151 common single-base variant, UCSC snp151Common; built by build_variant_mask.py beside it) into a boolean array by CpG index.
