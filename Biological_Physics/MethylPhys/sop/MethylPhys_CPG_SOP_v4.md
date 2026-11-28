@@ -599,6 +599,18 @@ Read from `run_sample.py` when this SOP is built, so it cannot fall behind the c
 | `--specimen` | what the sample is (whole blood, plasma, tissue, sorted cells, ...); picks the route only, never the cell: the Deconvolver decides what is in it | `'whole blood'` |  |
 | `--workers` | processes for counting --bam | `4` |  |
 
+## 4g. How a sequenced sample is read against the atlases
+
+**One ruler for sequenced samples.** A sample read from molecules (a `.pat` file, a BAM, or a GEO accession) is read against the **IAM Sequencing Atlas** only: which cells are present and in what shares (the Deconvolver), every level reading (Met-A, the territories, the C-Scores), and every healthy range. **IAM-Atlas v2.1** is the array atlas; an array sample (IDAT) is read against it on its own sites and scale, with no conversion. The route is chosen by the data type of the input, never by the declared specimen, and the specimen never tells the Deconvolver which cells to expect.
+
+**Why not v2.1 on sequenced samples.** Two tests decided it, each through the one button.
+- *Presence:* six in-silico mixtures of never-used healthy sorted libraries, three repeats of a blood mixture, one at plasma depth (about 3 calls per site), one with 10 % erythrocyte progenitors and one of liver cells. The Sequencing Atlas read every blood mixture correctly, with no false cell above 5 %. On the same sequenced blood, v2.1 read monocytes and NK cells at 0 and put 26-36 % into lung macrophages; on the liver mixture the two agreed.
+- *Healthy ruler:* 17 never-used healthy libraries whose cell type both atlases hold, read on v2.1 with each of the three conversions of a sequenced level onto the array scale. None met the bar set beforehand (at least 15 of 17 inside the Sequencing Atlas's healthy range); the offset depends on the cell type, about 2-3 % for cardiomyocytes and up to 18-23 % for cortical neurons, so no single conversion makes v2.1 a fair healthy ruler for sequenced samples.
+
+**What this costs, said plainly.** Cells that only v2.1 holds (the six marrow progenitors, eosinophils, basophils and some T and NK subsets) are not named on sequenced samples, because no open sequenced data of those sorted cells was found (the survey and its candidates are listed in "What we could not test, and why"). Cells that only the Sequencing Atlas holds (granulocytes; megakaryocytes, for identification only) are named. The v2.1 presence reading and level fallback remain in the chain as development options for later tests; they are off by default and every bundle that uses one says so.
+
+**Adding a cell to the Sequencing Atlas.** A new column is built from its own healthy sorted inputs with the one command's atlas builds, and added without recounting any other cell; the other cells' identity sites and per-input rows are checked unchanged. Each input is then read through the one button against the atlas rebuilt without it. The cord blood B cell column (three open CD19+ cord blood donors of GSE116229, the leukemia study's own healthy comparison) was added this way; it is read at IAM-Atlas v2.1's naive B cell identity sites, as the granulocyte column is read at the neutrophils', because cord blood B cells are mostly naive.
+
 ## 8b. Reference folders and how each was built
 
 Every folder under `chain/Runtime Matrices`, its README's opening paragraph and its files, read when this SOP is built.
