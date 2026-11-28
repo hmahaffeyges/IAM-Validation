@@ -122,7 +122,7 @@ def cells_found(cell_shares, floor=CELL_FLOOR):
 LINEAGE = {   # 2026-11-18 (overhaul E2b): sibling types pooled before the mixture test (the purity check's largest second shares were siblings)
     "T cells": ("cd4 t cells", "cd8 t cells", "naive cd4 t cells", "naive cd8 t cells", "effector memory cd8 t cells", "t central memory cd4",
                 "t effector cell cd8", "t effector memory cd4"),
-    "B cells": ("b cells", "memory b cells"),
+    "B cells": ("b cells", "memory b cells", "cord blood b cells"),   # edit 290: the cord blood B column is B lineage
     "monocytes and macrophages": ("monocytes", "colon macrophages", "lung alveolar macrophages", "lung interstitial macrophages"),
     "neural": ("cortical neurons", "oligodendrocytes"),
     "kidney endothelium": ("kidney glomerular endothelium", "kidney tubular endothelium"),

@@ -1734,6 +1734,7 @@ of each type), and anything else as its own group. Used by `mixture_check` (over
 
 ### `stage_0_intake.py::mixture_check`
 
+Edit 290: the cord blood B cell column of the IAM Sequencing Atlas is in the B cell lineage group (LINEAGE), so a sorted cord blood CD19+ sample read as cord blood and adult B cells is one cell type for IAM-A.
 One cell type or a mixture? The cells found are pooled into lineage groups (`LINEAGE`: the T-cell subsets, the B cells, monocytes with the
 macrophages, neurons with oligodendrocytes, and the sibling kidney, stomach, islet, breast and tonsil types; any other cell is its own group),
 and the sample is a mixture when a second group holds more than 0.12 (`MIX_FLOOR`). The floor is measured: in 154 sorted atlas libraries the
