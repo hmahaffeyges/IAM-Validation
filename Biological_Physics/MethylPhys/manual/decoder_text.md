@@ -3681,6 +3681,7 @@ With `--dev-pred-raw` (PRED_RAW; development, 2026-11-07) the healthy prediction
 The weighted reading over one group of sites (all, or one place), with its standard error over sites; a group with fewer than 500 sites is not read.
 
 ### stage_metaa_atlas.py::tare_shares
+Edit 292 (TARE_OWN): the cord blood B column is a different life stage of the B lineage, not a near-identical reference, so the tare keeps its share and adult B's as measured; on the column's three held-out donors the measured mix read whole-sample Met-A 0.880 to 0.988, the pooled mix 1.041 to 1.226. The mixture test for IAM-A still counts them as one B lineage.
 
 Met-A's mix for its healthy expectation on a SORTED sequenced sample (edit 236): shares in the main cell's tissue family count as the main cell (the Deconvolver's main cell; a disagreeing sorted label is flagged, never used), other families only at or above SPILL_FLOOR = 0.05, megakaryocytes left out. Whole blood, plasma and tissue keep the Deconvolver's shares. Full rule, numbers, method (GUM), known-answer test, limits and how to rebuild it: the section 'The Deconvolver and Met-A's tare on sorted sequenced samples' above (stage_metaa_atlas.METAA_TARE_TEXT).
 

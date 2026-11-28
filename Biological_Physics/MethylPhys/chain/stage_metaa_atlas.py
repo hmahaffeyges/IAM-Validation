@@ -1470,6 +1470,8 @@ def width_state(cell, a, share=None):
 # ---- edit 236: Met-A's tare on sequencing (register F266)
 SPILL_FLOOR = 0.05   # the Deconvolver's measured spill on pure healthy atlas-type libraries (95th percentile 0.053, spill25)
 ID_ONLY = ("megakaryocytes",)   # identification only, never a healthy reference
+TARE_OWN = {"cord blood b cells"}   # edit 292 (F325): columns of a different life stage of a lineage; Met-A's tare never pools them with their siblings
+
 def tare_shares(shares, floor=None, declared=None, support=None):
     """Met-A's mix for its healthy expectation on a sequenced sample. shares: {cell: share} from the Deconvolver. The largest share is the main cell;
     shares in the main cell's tissue family (stage_0_intake.lineage_group) count as the main cell (the Deconvolver's near-miss between near-identical
@@ -1481,14 +1483,14 @@ def tare_shares(shares, floor=None, declared=None, support=None):
     f = SPILL_FLOOR if floor is None else float(floor)
     sh = {c: float(v) for c, v in (shares or {}).items() if v and v > 0 and c not in ID_ONLY}
     if not sh: return dict(shares or {}), dict(status="NOT_RUN", reason="no shares")
-    called = max(sh, key=sh.get); fam = _S0.lineage_group(called); main = called
+    called = max(sh, key=sh.get); fam = _S0.lineage_group(called) if called not in TARE_OWN else None; main = called   # edit 292: TARE_OWN keeps its own share
     lo = (support or {}).get(declared, 0.0) if declared else 0.0   # the declared type's own lower 95 % bound, recorded only
     # 2026-11-21 (register F267): the label NEVER names the main cell. Tested on three podocyte libraries the Deconvolver calls kidney tubular epithelium:
     # read against the label's type (glomerular) Met-A moved AWAY from 1 (1.208 -> 1.271, 1.016 -> 1.092); the molecules side with the Deconvolver.
     out = {main: 0.0}; moved, dropped = {}, {}
     for c, v in sh.items():
         if c == main: out[main] += v
-        elif fam and _S0.lineage_group(c) == fam: out[main] += v; moved[c] = round(v, 5)
+        elif fam and c not in TARE_OWN and _S0.lineage_group(c) == fam: out[main] += v; moved[c] = round(v, 5)
         elif v >= f: out[c] = out.get(c, 0.0) + v
         else: dropped[c] = round(v, 5)
     t = sum(out.values()); out = {c: v / t for c, v in out.items()}

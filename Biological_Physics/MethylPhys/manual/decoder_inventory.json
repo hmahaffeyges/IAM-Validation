@@ -7873,7 +7873,7 @@
   },
   {
    "file": "stage_metaa_atlas.py",
-   "lines": 1498,
+   "lines": 1500,
    "functions": [
     {
      "file": "stage_metaa_atlas.py",
@@ -9371,8 +9371,8 @@
      "file": "stage_metaa_atlas.py",
      "function": "tare_shares",
      "name": "tare_shares",
-     "line": 1473,
-     "end": 1496,
+     "line": 1475,
+     "end": 1498,
      "args": [
       "shares",
       "floor",
@@ -9383,7 +9383,8 @@
      "doc": "Met-A's mix for its healthy expectation on a sequenced sample. shares: {cell: share} from the Deconvolver. The largest share is the main cell; shares in the main cell's tissue family (stage_0_intake.lineage_group) count as the main cell (the Deconvolver's near-miss between near-identical references); a cell in another family keeps its share only at or above the floor; identification-only cells are",
      "constants": [
       "ID_ONLY",
-      "SPILL_FLOOR"
+      "SPILL_FLOOR",
+      "TARE_OWN"
      ],
      "data_files": [],
      "traced_calls": {}

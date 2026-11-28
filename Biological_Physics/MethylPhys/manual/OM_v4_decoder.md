@@ -70,7 +70,7 @@ Read from the code at build time: the one command can load **40 Python files** h
 | `stage_groupa.py` | 215 | 9 | 0 | 0 |
 | `MethylPhys_Interface/report_globe_v4.py` | 489 | 25 | 0 | 0 |
 | `MethylPhys_Interface/globe_viewer.py` | 145 | 7 | 0 | 0 |
-| `stage_metaa_atlas.py` | 1,498 | 77 | 0 | 0 |
+| `stage_metaa_atlas.py` | 1,500 | 77 | 0 | 0 |
 | `reference_door.py` | 81 | 5 | 0 | 0 |
 | `stage_q2_globe.py` | 162 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
@@ -5119,9 +5119,11 @@ The weighted reading over one group of sites (all, or one place), with its stand
 
 ### `stage_metaa_atlas.py::tare_shares`
 
+Edit 292 (TARE_OWN): the cord blood B column is a different life stage of the B lineage, not a near-identical reference, so the tare keeps its share and adult B's as measured; on the column's three held-out donors the measured mix read whole-sample Met-A 0.880 to 0.988, the pooled mix 1.041 to 1.226. The mixture test for IAM-A still counts them as one B lineage.
+
 Met-A's mix for its healthy expectation on a SORTED sequenced sample (edit 236): shares in the main cell's tissue family count as the main cell (the Deconvolver's main cell; a disagreeing sorted label is flagged, never used), other families only at or above SPILL_FLOOR = 0.05, megakaryocytes left out. Whole blood, plasma and tissue keep the Deconvolver's shares. Full rule, numbers, method (GUM), known-answer test, limits and how to rebuild it: the section 'The Deconvolver and Met-A's tare on sorted sequenced samples' above (stage_metaa_atlas.METAA_TARE_TEXT).
 
-*Code:* `stage_metaa_atlas.py` line 1473 (24 lines) · arguments: shares, floor, declared, support · calls: not called on the traced runs · constants read: `ID_ONLY`, `SPILL_FLOOR`
+*Code:* `stage_metaa_atlas.py` line 1475 (24 lines) · arguments: shares, floor, declared, support · calls: not called on the traced runs · constants read: `ID_ONLY`, `SPILL_FLOOR`, `TARE_OWN`
 
 ### `stage_metaa_atlas.py::territory_sets`
 
