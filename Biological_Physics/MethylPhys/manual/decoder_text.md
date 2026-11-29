@@ -4597,3 +4597,24 @@ Edit 295 (findings F331, F334): the term taken out of the sample's observed gain
 
 ### stage_law_sphere.py::_writes_expect
 Edit 295: the exact expected gain errors over opportunities on the sample's own molecules after an added conversion d, by IAM-A's molecule rule (b side; at least the minimum calls; unmarked class): summed over the number j of a molecule's T calls converted (binomial in d); a C between two T's survives with C(t-2, j)/C(t, j), a T between two T's becomes one with C(t-3, j-1)/C(t, j). At d 0 it equals the counter exactly.
+
+### stage_where_groups.py::load_sets
+Edit 296: one family's region sets from the Locator's folder Runtime Matrices/Where (WDIR), file where_sets_v1.npz (SETS_FILE): for each set its side and its groups of Law Sphere units.
+
+### stage_where_groups.py::expected_per_unit
+Edit 296: the Locator's own per-unit observed and expected count on one side (held errors on the loss side, stray marks on the gain side): the healthy relative rate in the sample's Deconvolver mix times the sample's own rate, over the reference's units.
+
+### stage_where_groups.py::group_counts
+Edit 296: observed and expected summed over each group's units, with the number of its units the reference reads.
+
+### stage_where_groups.py::pval_g
+Edit 296: the upper-tail p of a group's observed count: negative binomial with mean the expected count and variance phi times it, phi measured on the healthy null in bins of expected count (EBG); Poisson when phi is at most 1.
+
+### stage_where_groups.py::detection_limit_g
+Edit 296: the detection limit printed per region set: at the median group's expected count, the smallest observed count, as a multiple of expected, called at the sample's own false-discovery cut.
+
+### stage_where_groups.py::read
+Edit 296: the called groups of each region set (Benjamini-Hochberg 5 % per sample, set and side), with observed, expected, times expected and z; at most TOP_GROUPS kept in the bundle.
+
+### stage_where_groups.py::read_all
+Edit 296: every region set on one sample, from the measured null (NULL_FILE, where_groups_null_v2.json): copy-timing domains for each of FAMILIES (the default timing thirds and the blood, endothelial and epithelial lines, as the copy-timing instrument counts them); clock sites and islands once. Bundle block 'where_regions'.

@@ -551,6 +551,10 @@ def _law_sphere(a, cnt, o):
                     _T["probable_variant"] = [_V.get((sd, un), "") for sd, un in zip(_T["side"], _T["unit"])]; _T.to_csv(_wcsv, index=False)
                 print("The Locator: " + "; ".join(f"{k} {(o['where'].get(k) or {}).get('called_changes')} changes and {(o['where'].get(k) or {}).get('probable_variants')} probable genetic variants" for k in ("loss", "gain")), flush=True)
         except Exception as e: o["where"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+        try:   # edit 296: where it changed, by each instrument's own regions (copy timing, clock sites, islands)
+            import stage_where_groups as _WG; print("The Locator by region: copy-timing domains, clock sites and islands against their measured healthy null", flush=True)
+            o["where_regions"] = _WG.read_all(C, sh)
+        except Exception as e: o["where_regions"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     elif getattr(a, "no_locator", False): o["where"] = dict(status="NOT_RUN", reason="switched off (--no-locator)")
     U_ = rec.pop("_units", None)
     if getattr(a, "out", None) and Lay is not None and U_ is not None:   # edit 208: the Law Sphere page beside the report

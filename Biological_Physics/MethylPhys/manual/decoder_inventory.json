@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1886,
+   "lines": 1890,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -270,13 +270,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 522,
-     "end": 564,
+     "end": 568,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 43,
+     "lines": 47,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -289,8 +289,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 566,
-     "end": 588,
+     "line": 570,
+     "end": 592,
      "args": [
       "a",
       "cnt",
@@ -306,8 +306,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 591,
-     "end": 632,
+     "line": 595,
+     "end": 636,
      "args": [
       "a",
       "o",
@@ -327,8 +327,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 636,
-     "end": 669,
+     "line": 640,
+     "end": 673,
      "args": [
       "pat"
      ],
@@ -348,8 +348,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 671,
-     "end": 682,
+     "line": 675,
+     "end": 686,
      "args": [
       "a"
      ],
@@ -363,8 +363,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 685,
-     "end": 1883,
+     "line": 689,
+     "end": 1887,
      "args": [],
      "lines": 1199,
      "doc": "",
@@ -398,8 +398,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1090,
-     "end": 1094,
+     "line": 1094,
+     "end": 1098,
      "args": [
       "r"
      ],
@@ -415,8 +415,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1325,
-     "end": 1332,
+     "line": 1329,
+     "end": 1336,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -428,8 +428,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1798,
-     "end": 1799,
+     "line": 1802,
+     "end": 1803,
      "args": [
       "b",
       "it",
@@ -10854,6 +10854,143 @@
    "first_entered": null
   },
   {
+   "file": "stage_where_groups.py",
+   "lines": 90,
+   "functions": [
+    {
+     "file": "stage_where_groups.py",
+     "function": "load_sets",
+     "name": "load_sets",
+     "line": 22,
+     "end": 28,
+     "args": [
+      "family",
+      "path"
+     ],
+     "lines": 7,
+     "doc": "{set name: (side, [groups of unit ids])} for one family, from the shipped region-set file.",
+     "constants": [
+      "SETS_FILE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_groups.py",
+     "function": "expected_per_unit",
+     "name": "expected_per_unit",
+     "line": 30,
+     "end": 38,
+     "args": [
+      "C",
+      "shares",
+      "side"
+     ],
+     "lines": 9,
+     "doc": "The Locator's per-unit observed and expected on one side (stage_where's own arithmetic), over the reference's units.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_groups.py",
+     "function": "group_counts",
+     "name": "group_counts",
+     "line": 40,
+     "end": 46,
+     "args": [
+      "u",
+      "obs",
+      "E",
+      "groups"
+     ],
+     "lines": 7,
+     "doc": "Observed and expected summed over each group's units, and the number of its units the reference reads.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_groups.py",
+     "function": "pval_g",
+     "name": "pval_g",
+     "line": 48,
+     "end": 58,
+     "args": [
+      "obs",
+      "E",
+      "bins"
+     ],
+     "lines": 11,
+     "doc": "Upper-tail p: negative binomial with mean E and variance phi x E, phi measured per bin of expected count (EBG); Poisson when phi <= 1.",
+     "constants": [
+      "EBG"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_groups.py",
+     "function": "detection_limit_g",
+     "name": "detection_limit_g",
+     "line": 60,
+     "end": 65,
+     "args": [
+      "E",
+      "bins",
+      "cut"
+     ],
+     "lines": 6,
+     "doc": "At the median group's expected count: the smallest observed count, as a multiple of expected, whose p is below the sample's p cut.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_groups.py",
+     "function": "read",
+     "name": "read",
+     "line": 67,
+     "end": 80,
+     "args": [
+      "C",
+      "shares",
+      "sets",
+      "null"
+     ],
+     "lines": 14,
+     "doc": "Grouped places for every region set given. null: {set name: bins}.",
+     "constants": [
+      "TOP_GROUPS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_groups.py",
+     "function": "read_all",
+     "name": "read_all",
+     "line": 82,
+     "end": 89,
+     "args": [
+      "C",
+      "shares"
+     ],
+     "lines": 8,
+     "doc": "Every region set of every family on one sample: copy timing for each family's timing lines; clock sites and islands once.",
+     "constants": [
+      "FAMILIES",
+      "NULL_FILE"
+     ],
+     "data_files": [
+      "where_groups_null_v2.json"
+     ],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
    "file": "MethylPhys_Interface/reference_globes.py",
    "lines": 279,
    "functions": [
@@ -12454,6 +12591,6 @@
    "first_entered": null
   }
  ],
- "n_files": 40,
- "n_functions": 640
+ "n_files": 41,
+ "n_functions": 647
 }
