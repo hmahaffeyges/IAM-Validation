@@ -4588,3 +4588,6 @@ Edit 289 (development, run_sample.py's variant-mask option; findings F310, F315,
 
 ### stage_q2_selfref.py::load_variant_mask
 Edit 289: reads VMASK_FILE (variant_cpg_mask_v1.npz: the sorted hg19 CpG indices whose C or G is a dbSNP 151 common single-base variant, UCSC snp151Common; built by build_variant_mask.py beside it) into a boolean array by CpG index.
+
+### report_globe_v4.py::_drop_id_only
+Edit 293 (finding F328): before the globe's healthy mix is built, cells the IAM Sequencing Atlas holds for identification only (stage_metaa_atlas.ID_ONLY, megakaryocytes: named by the Deconvolver, no healthy levels) are left out and the remaining shares renormalized, as the Law Sphere and the Locator do. The reference name prints the share left out. Without this, a plasma sample with any megakaryocyte share drew no globe and no information sphere. Any other cell missing from the atlas levels still stops the globe, as before.

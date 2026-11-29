@@ -225,6 +225,16 @@ def _cell_change(d, ids_ordered, npix, look):
     a = np.clip(np.abs(zv) / 10, 0, 1); c = np.where(np.isfinite(zv), np.where(zv != 0, 128 + np.sign(zv) * np.round(48 + 79 * a), 128), 0)
     return np.repeat(np.clip(c, 0, 255).astype(np.uint8)[..., None], 3, -1), int((np.abs(bz) > line).sum()), int(nb)
 
+def _drop_id_only(w, have):
+    """Edit 293 (F328): leave identification-only cells (stage_metaa_atlas.ID_ONLY, e.g. megakaryocytes: no healthy levels) without a column
+    in the atlas levels out of the healthy mix and renormalize the rest, as the Law Sphere and the Locator do. Returns (weights, dropped, share)."""
+    import sys; sys.path.insert(0, CH); import stage_metaa_atlas as _SAg
+    drop = [c for c in w if c in _SAg.ID_ONLY and c not in have]
+    if not drop: return w, [], 0.0
+    lost = sum(w[c] for c in drop) / max(sum(w.values()), 1e-12); keep = {c: v for c, v in w.items() if c not in drop}; t = sum(keep.values())
+    return ({c: v / t for c, v in keep.items()} if t > 0 else keep), drop, lost
+
+
 def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=None, cell_departures=None, counts=None):
     import pyarrow.parquet as pq
     from matplotlib.colors import ListedColormap
@@ -237,6 +247,9 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
     if hashlib.sha256(open(os.path.join(ATLAS, "sites.parquet"), "rb").read()).hexdigest() != str(Z["sites_sha256"]):
         return {"drawn": False, "reason": "the atlas site list differs from the one the frozen layout was built on"}
     mu = _mu(list(w)); missing = [c for c in w if c not in mu]
+    if missing:   # edit 293 (F328): identification-only cells leave the healthy mix, the rest renormalized
+        w, _dropped, _dl = _drop_id_only(w, mu)
+        if _dropped: name = f"{name}; identification-only, left out of the healthy mix: {', '.join(_dropped)} ({_dl:.4f} of the shares)"; missing = [c for c in w if c not in mu]
     if missing and str(name).startswith("healthy reference for this sample's own cells"):   # 2026-11-19 (edit 183): read_in_mix's coverage rule
         _lost = sum(w[c] for c in missing) / max(sum(w.values()), 1e-12)
         if _lost <= 0.01:
