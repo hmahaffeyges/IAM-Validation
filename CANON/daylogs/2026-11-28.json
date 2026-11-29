@@ -1,0 +1,93 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-11-28",
+ "title": "The cord blood B column tested (B share and presence met); the atlas route explained; the variant mask as an option; the globe fixed for plasma",
+ "set_out": "Test the cord blood B cell column: each donor read through the one button against the atlas built without it, then the presence test with the new column. Put the common-variant mask for IAM-A into the chain as a development option. Explain the atlas route for sequenced samples in the SOP and the Decoder. Start one supplement for the report that answers, entry by entry, why the chain reads a sample the way it does.",
+ "open_at_turnover": "The cord blood B column's own references for the hold and the Law Sphere, then bar 1 again; its Zenodo record on the author's yes. The supplement \"Findings and decisions\": a public record for each entry's numbers, and the report's links to it. The rest of the atlas-route explanation: the report, the instruments database, the book chapter, the atlas READMEs. The leukemia study design: the UHRF1 knockout against the law's hold, and the Locator's places against the study's own tracks.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "What ran, and how each came out",
+   "entries": [
+    {
+     "title": "Cord blood B column, first held-out reads",
+     "what": "Cord blood B column, first held-out reads",
+     "status": "development",
+     "outcome": "the atlas rebuilds had been made from the piece folders one at a time instead of merged, so the floor-site table held 757,980 sites instead of about 47,000 and the copy correction read about 3 copies (finding F323). The four atlases were rebuilt from merged 58-cell pieces: floor tables of 32,423-44,616 sites, copies 1.018-1.033, the other 57 cells unchanged (finding F324).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas (GSE186458); GSE116229 cord blood donors; UCSC hg19 snp151Common"
+    },
+    {
+     "title": "Held-out reads on the corrected atlases",
+     "what": "Held-out reads on the corrected atlases",
+     "status": "development",
+     "outcome": "B cells (cord blood and adult) 0.932, 0.927 and 0.893, above the 0.80 bar set beforehand; sequencing whole-sample Met-A 0.880, 0.967 and 0.988 (finding F324).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas (GSE186458); GSE116229 cord blood donors; UCSC hg19 snp151Common"
+    },
+    {
+     "title": "IAM-A on the cord blood donors (edit 290, the column in the B cell lineage group of the mixture test)",
+     "what": "IAM-A on the cord blood donors (edit 290, the column in the B cell lineage group of the mixture test)",
+     "status": "development",
+     "outcome": "0.769, 0.7945 and 0.7906. The same grouping moved Met-A's tare onto cord blood B alone (1.041-1.226), so edit 292 keeps the two B shares as measured for Met-A (findings F325, F326).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas (GSE186458); GSE116229 cord blood donors; UCSC hg19 snp151Common"
+    },
+    {
+     "title": "Healthy ranges for the column (bar 1)",
+     "what": "Healthy ranges for the column (bar 1)",
+     "status": "development",
+     "outcome": "20, 22 and 19 of 25 readings inside the report's ranges, using adult B cells' per-type ranges as the nearest. Not met as written: the readings outside in every donor are referenced to adult B cells (the hold alarm's type position and the Law Sphere halves) or are a purity share; the column needs its own references (finding F327).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas (GSE186458); GSE116229 cord blood donors; UCSC hg19 snp151Common"
+    },
+    {
+     "title": "Presence (bar 3)",
+     "what": "Presence (bar 3)",
+     "status": "development",
+     "outcome": "seven samples without cord blood cells, each read with and without the column on identical molecules. Cord blood B read at most 0.0102 (bar 0.02), and no other cell's share moved by more than 0.015 (finding F330).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas (GSE186458); GSE116229 cord blood donors; UCSC hg19 snp151Common"
+    },
+    {
+     "title": "The common-variant mask for IAM-A as a development option, off by default, with its file on main (edit 289).",
+     "what": "The common-variant mask for IAM-A as a development option, off by default, with its file on main (edit 289).",
+     "status": "development",
+     "outcome": "The common-variant mask for IAM-A as a development option, off by default, with its file on main (edit 289).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas (GSE186458); GSE116229 cord blood donors; UCSC hg19 snp151Common"
+    },
+    {
+     "title": "SOP section 4g and the Decoder's atlas section",
+     "what": "SOP section 4g and the Decoder's atlas section",
+     "status": "development",
+     "outcome": "which atlas reads a sequenced sample, the two tests that decided it, and how a new cell is added (edit 291).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas (GSE186458); GSE116229 cord blood donors; UCSC hg19 snp151Common"
+    },
+    {
+     "title": "The globe on plasma",
+     "what": "The globe on plasma",
+     "status": "development",
+     "outcome": "any identification-only cell (megakaryocytes, which have no healthy levels) stopped the globe and the information sphere; edit 293 leaves such cells out of the healthy mix and renormalizes, as the Law Sphere and the Locator do (finding F328).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas (GSE186458); GSE116229 cord blood donors; UCSC hg19 snp151Common"
+    },
+    {
+     "title": "A draft of the supplement \"Findings and decisions\"",
+     "what": "A draft of the supplement \"Findings and decisions\"",
+     "status": "development",
+     "outcome": "nine entries, generated from a database table, with a build that refuses conversation wording, internal codes and words from the private domains.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas (GSE186458); GSE116229 cord blood donors; UCSC hg19 snp151Common"
+    }
+   ]
+  }
+ ]
+}

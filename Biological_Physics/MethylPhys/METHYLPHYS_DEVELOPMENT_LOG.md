@@ -7371,3 +7371,70 @@ _Written from the day's record (the chat, the findings ledger, the day's commits
 - The common-variant mask as a gated edit, applied to sample and healthy line alike, then IAM-A's healthy ranges re-read.
 - The Locator's "where it changed" for the other instruments, and its supplement.
 - The atlas routes explained in every document, and the outside-reader audit of the report.
+
+### 2026-11-28 · Day summary
+_Written from the day's record (the chat, the findings ledger, the day's commits on main, the day's runs on Google and GitHub, and the instruments database), in the fixed outline; work in the private domains is kept off this public page._
+
+**Set out:**
+- Test the cord blood B cell column: each donor read through the one button against the atlas built without it, then the presence test with the new column.
+- Put the common-variant mask for IAM-A into the chain as a development option.
+- Explain the atlas route for sequenced samples in the SOP and the Decoder.
+- Start one supplement for the report that answers, entry by entry, why the chain reads a sample the way it does.
+
+**Ran, and how each came out:**
+- Cord blood B column, first held-out reads: the atlas rebuilds had been made from the piece folders one at a time instead of merged, so the floor-site table held 757,980 sites instead of about 47,000 and the copy correction read about 3 copies (finding F323). The four atlases were rebuilt from merged 58-cell pieces: floor tables of 32,423-44,616 sites, copies 1.018-1.033, the other 57 cells unchanged (finding F324).
+- Held-out reads on the corrected atlases: B cells (cord blood and adult) 0.932, 0.927 and 0.893, above the 0.80 bar set beforehand; sequencing whole-sample Met-A 0.880, 0.967 and 0.988 (finding F324).
+- IAM-A on the cord blood donors (edit 290, the column in the B cell lineage group of the mixture test): 0.769, 0.7945 and 0.7906. The same grouping moved Met-A's tare onto cord blood B alone (1.041-1.226), so edit 292 keeps the two B shares as measured for Met-A (findings F325, F326).
+- Healthy ranges for the column (bar 1): 20, 22 and 19 of 25 readings inside the report's ranges, using adult B cells' per-type ranges as the nearest. Not met as written: the readings outside in every donor are referenced to adult B cells (the hold alarm's type position and the Law Sphere halves) or are a purity share; the column needs its own references (finding F327).
+- Presence (bar 3): seven samples without cord blood cells, each read with and without the column on identical molecules. Cord blood B read at most 0.0102 (bar 0.02), and no other cell's share moved by more than 0.015 (finding F330).
+- The common-variant mask for IAM-A as a development option, off by default, with its file on main (edit 289).
+- SOP section 4g and the Decoder's atlas section: which atlas reads a sequenced sample, the two tests that decided it, and how a new cell is added (edit 291).
+- The globe on plasma: any identification-only cell (megakaryocytes, which have no healthy levels) stopped the globe and the information sphere; edit 293 leaves such cells out of the healthy mix and renormalizes, as the Law Sphere and the Locator do (finding F328).
+- A draft of the supplement "Findings and decisions": nine entries, generated from a database table, with a build that refuses conversation wording, internal codes and words from the private domains.
+
+**Successes:**
+- The cord blood B column passes its presence test and its B-share test, and adds a cell without moving any other.
+- A defect that would have stopped the globe on nearly every real plasma sample was found by a test and fixed on main.
+- The reasoning behind each choice the chain makes now has one place for researchers to read it.
+
+**Learned:**
+- An atlas rebuild must merge its pieces before the builders that read one piece at a time run; a rebuilt atlas is checked against the committed one before use.
+- Newborn B cells hold their marks with fewer errors than adult B cells, so a healthy B lineage for children's leukemia needs its own references, not adult B cells'.
+- Paired mixtures must draw the same molecules: unpaired draws of one recipe moved cell shares by up to 0.07 at plasma depth.
+
+**Errors (the agent's own), and what caught each:**
+- The first atlas rebuilds passed the piece folders separately; the held-out reads caught it (finding F323).
+- The held-out launcher went through four failed starts (wrong set names, a done marker without a bundle, chunk files in a subfolder, a shell brace slip); each was caught by reading the machine's log.
+- The with-column and control mixtures were seeded from each sample's own name, so they were not paired; comparing molecule counts caught it (finding F329).
+- The supplement's first draft carried the author's quoted words and an account of a build error; the author caught it.
+- In answering what the work shows researchers, the agent drifted from the derivation (calling the floor and the healthy hold measured) and from the record of earlier tests; the author caught both.
+- A plain wait-timer command and a clean-up step were held for an approval that never appeared, so work stood from about 2:30 to 8:30 AM.
+
+**The author's instructions and corrections:**
+- Reports carry data and the reason for each choice; conversation and errors stay in the logs.
+- One linked supplement holds the findings and decisions, and the report links to its entries.
+- Reread the full-form derivation and every attachment in full when asked.
+- Results from the earlier engine used class values that were fitted, not derived; none is cited until the new chain re-reads it.
+- Keep the cord blood column, read as a second, labeled reference beside the committed atlas.
+- The paper for the leukemia study's authors stays short and built around their questions, with the physics in brief and everything else linked in the repository.
+
+**Path changes:**
+- The cord blood B column in the B cell lineage group of the mixture test (edit 290).
+- Met-A's tare keeps the cord blood B and adult B shares as measured (edit 292).
+- A development option for the common-variant mask in IAM-A (edit 289).
+- The globe leaves identification-only cells out of the healthy mix (edit 293).
+
+**Data:**
+- GSE116229: the three open sorted CD19+ cord blood donors (GSM4914800, GSM4914801, GSM4914802).
+- GSE186458: the known-answer library (GSM5652214) and the healthy sorted libraries used in the presence mixtures.
+- UCSC hg19 snp151Common for the variant mask.
+
+**Machines:**
+- Google: four corrected atlas rebuilds, the held-out reads (three rounds), and 19 presence reads with their paired controls.
+- GitHub: the mask's data step and every gated edit.
+
+**Open at turnover:**
+- The cord blood B column's own references for the hold and the Law Sphere, then bar 1 again; its Zenodo record on the author's yes.
+- The supplement "Findings and decisions": a public record for each entry's numbers, and the report's links to it.
+- The rest of the atlas-route explanation: the report, the instruments database, the book chapter, the atlas READMEs.
+- The leukemia study design: the UHRF1 knockout against the law's hold, and the Locator's places against the study's own tracks.
