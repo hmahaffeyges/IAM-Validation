@@ -10074,7 +10074,7 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 381,
+   "lines": 433,
    "functions": [
     {
      "file": "stage_law_sphere.py",
@@ -10227,10 +10227,52 @@
     },
     {
      "file": "stage_law_sphere.py",
+     "function": "_writes_expect",
+     "name": "_writes_expect",
+     "line": 151,
+     "end": 184,
+     "args": [
+      "open_lines",
+      "umap",
+      "ok",
+      "minC",
+      "thr",
+      "ds"
+     ],
+     "lines": 34,
+     "doc": "Edit 295: per added conversion d, the expected gain errors over opportunities on the sample's own molecules (b side, unmarked class), exact over the number j of each molecule's T calls converted: a C between two T's survives with C(t-2, j)/C(t, j), a T between two T's becomes one with C(t-3, j-1)/C(t, j), and the molecule stays unmarked while its C count stays within the class bound.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
+     "function": "writes_conversion",
+     "name": "writes_conversion",
+     "line": 186,
+     "end": 199,
+     "args": [
+      "open_lines",
+      "umap",
+      "ref_units",
+      "C",
+      "q_s",
+      "q_ref"
+     ],
+     "lines": 14,
+     "doc": "Edit 295 (F334): the conversion term to take out of the sample's observed gain rate, moving it to the atlas's conversion q_ref. open_lines: returns the sample's molecule lines afresh. None without both rates.",
+     "constants": [
+      "MIN_OPP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
      "function": "_theta",
      "name": "_theta",
-     "line": 151,
-     "end": 152,
+     "line": 202,
+     "end": 203,
      "args": [
       "b",
       "e"
@@ -10245,8 +10287,8 @@
      "file": "stage_law_sphere.py",
      "function": "push_for_odds",
      "name": "push_for_odds",
-     "line": 156,
-     "end": 158,
+     "line": 207,
+     "end": 209,
      "args": [
       "odds"
      ],
@@ -10263,17 +10305,18 @@
      "file": "stage_law_sphere.py",
      "function": "reading",
      "name": "reading",
-     "line": 160,
-     "end": 237,
+     "line": 211,
+     "end": 289,
      "args": [
       "C",
       "ref",
       "shares",
       "loose_share",
       "conv",
-      "card"
+      "card",
+      "wconv"
      ],
-     "lines": 78,
+     "lines": 79,
      "doc": "One sample on IAM's Law Sphere. C: count_pat_units output; ref: load_ref(); shares: {type: share} from the Deconvolver (types outside the reference are left out and the rest renormalised); loose_share: IAM-A's. Returns (record, per-unit layers).",
      "constants": [
       "CARD",
@@ -10290,8 +10333,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading.summ",
      "name": "summ",
-     "line": 202,
-     "end": 227,
+     "line": 254,
+     "end": 279,
      "args": [
       "m"
      ],
@@ -10305,8 +10348,8 @@
      "file": "stage_law_sphere.py",
      "function": "save_counts",
      "name": "save_counts",
-     "line": 241,
-     "end": 249,
+     "line": 293,
+     "end": 301,
      "args": [
       "path",
       "C",
@@ -10331,8 +10374,8 @@
      "file": "stage_law_sphere.py",
      "function": "load_counts",
      "name": "load_counts",
-     "line": 250,
-     "end": 255,
+     "line": 302,
+     "end": 307,
      "args": [
       "path",
       "ref"
@@ -10349,8 +10392,8 @@
      "file": "stage_law_sphere.py",
      "function": "sweep",
      "name": "sweep",
-     "line": 256,
-     "end": 264,
+     "line": 308,
+     "end": 316,
      "args": [
       "C",
       "ref",
@@ -10372,8 +10415,8 @@
      "file": "stage_law_sphere.py",
      "function": "fit",
      "name": "fit",
-     "line": 265,
-     "end": 277,
+     "line": 317,
+     "end": 329,
      "args": [
       "C",
       "ref",
@@ -10398,8 +10441,8 @@
      "file": "stage_law_sphere.py",
      "function": "fit.best",
      "name": "best",
-     "line": 270,
-     "end": 273,
+     "line": 322,
+     "end": 325,
      "args": [
       "get"
      ],
@@ -10413,8 +10456,8 @@
      "file": "stage_law_sphere.py",
      "function": "departure",
      "name": "departure",
-     "line": 288,
-     "end": 298,
+     "line": 340,
+     "end": 350,
      "args": [
       "key",
       "Lay"
@@ -10431,8 +10474,8 @@
      "file": "stage_law_sphere.py",
      "function": "texture",
      "name": "texture",
-     "line": 299,
-     "end": 306,
+     "line": 351,
+     "end": 358,
      "args": [
       "X",
       "v",
@@ -10449,8 +10492,8 @@
      "file": "stage_law_sphere.py",
      "function": "spec",
      "name": "spec",
-     "line": 307,
-     "end": 332,
+     "line": 359,
+     "end": 384,
      "args": [
       "rec",
       "Lay",
@@ -10470,8 +10513,8 @@
      "file": "stage_law_sphere.py",
      "function": "type_positions",
      "name": "type_positions",
-     "line": 335,
-     "end": 337,
+     "line": 387,
+     "end": 389,
      "args": [],
      "lines": 3,
      "doc": "Each healthy type's measured position on IAM-A's derived line (type_positions_v1.json; measured, not derived).",
@@ -10487,8 +10530,8 @@
      "file": "stage_law_sphere.py",
      "function": "hold_alarm",
      "name": "hold_alarm",
-     "line": 338,
-     "end": 357,
+     "line": 390,
+     "end": 409,
      "args": [
       "C",
       "ref",
@@ -10508,8 +10551,8 @@
      "file": "stage_law_sphere.py",
      "function": "unused_islands",
      "name": "unused_islands",
-     "line": 360,
-     "end": 380,
+     "line": 412,
+     "end": 432,
      "args": [
       "C",
       "shares",
@@ -12412,5 +12455,5 @@
   }
  ],
  "n_files": 40,
- "n_functions": 638
+ "n_functions": 640
 }

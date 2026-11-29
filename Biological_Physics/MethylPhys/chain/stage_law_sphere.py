@@ -92,7 +92,7 @@ LAYERS = [
     ("phi", "Share of each coin kept as hold", "phi", "kicks held over the coin's 20.94 (law 0.1464, P4)"),
     ("coins_per_restore", "Implied coins per restore", "coins", "the push the slow-write rule needs to give the measured hold, in coins (law 2)"),
     ("koide_q", "Koide balance", "Q", "(1 + lost/held)/3 with lost/held = h/(1 - h): 1/3 fully gentle, 2/3 Koide's sudden write (cell's law 0.349; identification conjectured)"),
-    ("write_vs_law", "Stray marks against the law", "x law", "the unit's gain error on unmarked molecules over the law's stray level, meter included"),
+    ("write_vs_law", "Stray marks against the law", "x law", "the unit's gain error on unmarked molecules, the laboratory's conversion taken out on the sample's own molecules, over the law's stray level at the atlas's conversion"),
     ("loose_share", "Loose share", "share", "molecules neither held nor unmarked: marks still being settled"),
     ("halves", "Halves agreement over its floor", "x floor", "the angle between the levels of the two halves of the file over their counting floor: the instrument's own check"),
     ("depth", "Calls per unit", "calls", "how deeply the unit was read: sets every floor")]
@@ -148,6 +148,57 @@ def count_pat_units(lines, umap):
         if len(buf["calls_a"]) > 4_000_000 or len(buf["calls_b"]) > 4_000_000: flush()
     flush(); return A
 
+def _writes_expect(open_lines, umap, ok, minC, thr, ds):
+    """Edit 295: per added conversion d, the expected gain errors over opportunities on the sample's own molecules (b side, unmarked class),
+    exact over the number j of each molecule's T calls converted: a C between two T's survives with C(t-2, j)/C(t, j), a T between two T's
+    becomes one with C(t-3, j-1)/C(t, j), and the molecule stays unmarked while its C count stays within the class bound."""
+    from math import comb
+    acc = {d: [0.0, 0.0] for d in ds}
+    for k, line in enumerate(open_lines()):
+        if k % 2 == 0: continue
+        p = line.rstrip("\n").split("\t")
+        if len(p) < 4: continue
+        i, pat, w = int(p[1]), p[2], int(p[3]); pos = [i + q for q, x in enumerate(pat) if x != "."]; sq = [x for x in pat if x != "."]; L = len(sq)
+        if L < minC: continue
+        nc0 = sq.count("C")
+        if nc0 > thr * L: continue
+        t = L - nc0; a = b = g = 0
+        for q in range(1, L - 1):
+            x = pos[q]
+            if x < 1 or x >= len(umap) - 1 or not ok[umap[x]]: continue
+            g += 1
+            if sq[q - 1] == "T" and sq[q + 1] == "T":
+                if sq[q] == "C": a += 1
+                else: b += 1
+        if not g: continue
+        for d in ds:
+            eg = eo = 0.0
+            for j in range(0, t + 1):
+                if nc0 + j > thr * L: break
+                pj = comb(t, j) * d ** j * (1 - d) ** (t - j) if d > 0 else (1.0 if j == 0 else 0.0)
+                if pj == 0.0: continue
+                ct = comb(t, j)
+                eg += pj * (a * (comb(t - 2, j) / ct if t >= 2 else 0.0) + b * (comb(t - 3, j - 1) / ct if (j >= 1 and t >= 3) else 0.0)); eo += pj * g
+                if d == 0: break
+            acc[d][0] += w * eg; acc[d][1] += w * eo
+    return {d: v[0] / max(v[1], 1e-12) for d, v in acc.items()}
+
+def writes_conversion(open_lines, umap, ref_units, C, q_s, q_ref):
+    """Edit 295 (F334): the conversion term to take out of the sample's observed gain rate, moving it to the atlas's conversion q_ref.
+    open_lines: returns the sample's molecule lines afresh. None without both rates."""
+    if q_s is None or q_ref is None: return None
+    u = np.asarray(ref_units); ok = np.zeros(len(C["gopp"]), bool); ok[u[C["gopp"][u] >= MIN_OPP]] = True
+    thr = 1 - float(Q2.QUAL_MIN_METH); d = abs(float(q_s) - float(q_ref)) / (1 - float(q_ref))
+    if d == 0: return dict(q_sample=q_s, q_ref=q_ref, d=0.0, term=0.0, method="the sample's conversion is the atlas's")
+    if q_s > q_ref:
+        R = _writes_expect(open_lines, umap, ok, Q2.QUAL_MIN_CALLS, thr, (0.0, d, 2 * d)); r_ref = 3 * R[0.0] - 3 * R[d] + R[2 * d]
+        how = "quadratic extrapolation from R(0), R(d), R(2d) to R(-d)"
+    else:
+        R = _writes_expect(open_lines, umap, ok, Q2.QUAL_MIN_CALLS, thr, (0.0, d)); r_ref = R[d]; how = "exact R(+d)"
+    return dict(q_sample=round(float(q_s), 6), q_ref=round(float(q_ref), 6), d=round(d, 6), R={str(round(k, 6)): round(v, 7) for k, v in R.items()},
+                rate_at_ref=round(r_ref, 7), term=round(R[0.0] - r_ref, 7), method=how)
+
+
 def _theta(b, e):
     return np.arccos(np.clip(np.sqrt(np.clip(b, 0, 1) * np.clip(e, 0, 1)) + np.sqrt(np.clip(1 - b, 0, 1) * np.clip(1 - e, 0, 1)), -1, 1))
 
@@ -157,7 +208,7 @@ def push_for_odds(odds):
     """Invert the slow-write rule held/lost = (x/2)/(1 - (1 - e^-x)/x) (identity with A4's driven passage) for the push x, in kicks."""
     o = np.asarray(odds, float); return np.where(np.isfinite(o) & (o > _OG[0]), np.interp(np.log(np.clip(o, _OG[0], _OG[-1])), np.log(_OG), _XG), np.nan)
 
-def reading(C, ref, shares, loose_share, conv=None, card=None):
+def reading(C, ref, shares, loose_share, conv=None, card=None, wconv=None):
     """One sample on IAM's Law Sphere. C: count_pat_units output; ref: load_ref(); shares: {type: share} from the Deconvolver (types outside
     the reference are left out and the rest renormalised); loose_share: IAM-A's. Returns (record, per-unit layers)."""
     import stage_info_sphere as IS
@@ -189,13 +240,14 @@ def reading(C, ref, shares, loose_share, conv=None, card=None):
     err, opp = C["err"][u], C["opp"][u]; okH = opp >= MIN_OPP; h = np.where(okH, err / np.maximum(opp, 1), np.nan)
     odds = np.where(okH & (h > 0), (1 - h) / np.maximum(h, 1e-12), np.nan)
     gerr, gopp = C["gerr"][u], C["gopp"][u]; okG = gopp >= MIN_OPP
+    _wt, _wu = (float(wconv["term"]), stray + float(wconv["q_ref"]) * (1 - stray)) if wconv else (0.0, u_law)   # edit 295: conversion out of the observed writes
     nm = C["held"][u] + C["unm"][u] + C["loose"][u]
     ba = np.where(ca > 0, ma / np.maximum(ca, 1), np.nan); bb = np.where(cb > 0, mb / np.maximum(cb, 1), np.nan)
     okHv = (ca >= MIN_CALLS) & (cb >= MIN_CALLS); hfl = np.sqrt(np.where(okHv, IS.counting_floor(ca, e) + IS.counting_floor(cb, e), np.nan))
     kicks = np.log(odds)
     Lay = dict(angle_law=th, alarm_law=th / fl, fidelity_law=np.cos(th) ** 2, power_factor=np.cos(th), angle_law_atlas=th_la, angle_atlas=np.where(okL, _theta(b, a), np.nan),
                hold_vs_self=h / p, hold_vs_law=h / eps_c, kicks_held=kicks, phi=kicks / M_c, coins_per_restore=push_for_odds(odds) / M_c,
-               koide_q=(1 + h / np.maximum(1 - h, 1e-12)) / 3, write_vs_law=np.where(okG, (gerr / np.maximum(gopp, 1)) / u_law, np.nan),
+               koide_q=(1 + h / np.maximum(1 - h, 1e-12)) / 3, write_vs_law=np.where(okG, (gerr / np.maximum(gopp, 1) - _wt) / _wu, np.nan),
                loose_share=np.where(nm >= 20, C["loose"][u] / np.maximum(nm, 1), np.nan),
                halves=np.where(okHv, _theta(ba, bb) / hfl, np.nan), depth=calls)
     pile = pileup_mask(calls)
@@ -222,7 +274,7 @@ def reading(C, ref, shares, loose_share, conv=None, card=None):
             _ok = np.isfinite(_f2) & np.isfinite(_t); r.update(halves_excess=round(float(np.sqrt(max(0.0, float(np.mean(_t[_ok] ** 2) - np.mean(_f2[_ok]))))), 5))
         r.update(pileup_units=int((m & pile).sum()))
         mg = m & okG & ~pile
-        if mg.any(): r.update(write_vs_law=round(float(gerr[mg].sum() / max(gopp[mg].sum(), 1)) / u_law, 4))
+        if mg.any(): r.update(write_vs_law=round((float(gerr[mg].sum() / max(gopp[mg].sum(), 1)) - _wt) / _wu, 4))
         if (m & (nm > 0)).any(): r.update(loose_share=round(float(C["loose"][u][m].sum() / max(nm[m].sum(), 1)), 4))
         return r
     terr = T["territory"].to_numpy(); jobs = {t: summ(terr == t) for t in sorted(set(terr))}

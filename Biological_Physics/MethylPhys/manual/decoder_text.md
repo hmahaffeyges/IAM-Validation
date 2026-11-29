@@ -4591,3 +4591,9 @@ Edit 289: reads VMASK_FILE (variant_cpg_mask_v1.npz: the sorted hg19 CpG indices
 
 ### report_globe_v4.py::_drop_id_only
 Edit 293 (finding F328): before the globe's healthy mix is built, cells the IAM Sequencing Atlas holds for identification only (stage_metaa_atlas.ID_ONLY, megakaryocytes: named by the Deconvolver, no healthy levels) are left out and the remaining shares renormalized, as the Law Sphere and the Locator do. The reference name prints the share left out. Without this, a plasma sample with any megakaryocyte share drew no globe and no information sphere. Any other cell missing from the atlas levels still stops the globe, as before.
+
+### stage_law_sphere.py::writes_conversion
+Edit 295 (findings F331, F334): the term taken out of the sample's observed gain rate so that the Law Sphere's writes (stray marks against the law) are read at the atlas's conversion (Runtime Matrices/Lab_Correction, q_ref) rather than the sample's. Uses the sample's islands meter q_s; returns None when the laboratory correction is off. The writes then read (observed - term) / (stray + q_ref (1 - stray)). On the known-answer library with a planted 1 % non-conversion, planted over unplanted moved from x1.042 to x1.0017. One extra pass over the molecules.
+
+### stage_law_sphere.py::_writes_expect
+Edit 295: the exact expected gain errors over opportunities on the sample's own molecules after an added conversion d, by IAM-A's molecule rule (b side; at least the minimum calls; unmarked class): summed over the number j of a molecule's T calls converted (binomial in d); a C between two T's survives with C(t-2, j)/C(t, j), a T between two T's becomes one with C(t-3, j-1)/C(t, j). At d 0 it equals the counter exactly.
