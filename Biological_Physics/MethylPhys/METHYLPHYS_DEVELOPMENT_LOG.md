@@ -7438,3 +7438,62 @@ _Written from the day's record (the chat, the findings ledger, the day's commits
 - The supplement "Findings and decisions": a public record for each entry's numbers, and the report's links to it.
 - The rest of the atlas-route explanation: the report, the instruments database, the book chapter, the atlas READMEs.
 - The leukemia study design: the UHRF1 knockout against the law's hold, and the Locator's places against the study's own tracks.
+
+### 2026-11-29 · Day summary
+_Written from the day's record (the chat, the findings ledger, the day's commits on main, the day's runs on Google and GitHub, and the instruments database), in the fixed outline; work in the private domains is kept off this public page._
+
+**Set out:**
+- Finish the laboratory correction for the Law Sphere's writes and halves.
+- Put "where it changed" by region into the one button, and extend it to the islands meter, coupling and run lengths.
+- Sign off the serial-sample instrument's mechanics on a known answer.
+- Finish the cord blood B cell column's presence test.
+
+**Ran, and how each came out:**
+- Cord blood column presence test, seven one-button reads on the atlas with the column: met. Plasma with any identification-only cell is refused by the globe as designed; the paired mixtures were found not to be paired (each seeded by its own name) and were re-read paired.
+- Writes correction by in-silico re-planting on the planted 1 % non-conversion pair: planted over unplanted 1.006, against 1.042 before.
+- The exact writes correction (each molecule's expected gain errors summed over how many of its T calls convert): identical to brute-force re-planting at zero added conversion and within Monte Carlo noise at 0.01 and 0.02; on the real pair planted over unplanted 1.0017.
+- The halves under the planted conversion: the earlier x0.597 is the planting script writing one molecule per line, not the conversion; against a control written the same way the halves move x1.0035.
+- The Law Sphere through the one button on the new main against that control: writes x1.0165 (0.66 combined counting uncertainties), halves x1.0035, hold x0.995.
+- The region-set null rebuilt leave-one-out from the 156 healthy atlas libraries' all-unit recounts; through the one button the new block reads every set and calls nothing on the healthy test library.
+- The islands meter's own islands as a region set (113 runs of 100 islands): nothing called unplanted, under a uniform rise of every gain unit, or under a rise of every island; local x2 found 25/25.
+- Per-unit coupling and run-length counts for all 156 atlas libraries (8 Google machines), checked against the chain's whole-sample coupling on the first library; windows of 500 to 10,000 units: nothing called unplanted or under a uniform rise; at 10,000 units the limit is 1.35x and x1.6 plants are found 25/25.
+- Serial samples: one library split at random into two draws: 0 regions changed; a 1 % non-conversion in the later draw: 0 changed; planted 10,000-CpG regions found 0 / 0 / 5 / 7 of 10 at added loss 0.02 / 0.04 / 0.08 / 0.12, nothing false at any strength.
+
+**Successes:**
+- The laboratory correction is complete for every sequencing reading (edit 295 on main).
+- "Where it changed" by region is in the one button (edit 296 on main): copy-timing domains, clock sites and CpG islands.
+- Serial samples: wired, smoke, known answer, laboratory correction and where signed off on a known answer.
+- Sign-off from 46 open in the morning to 22 owed and 7 waiting.
+
+**Learned:**
+- A healthy sample sits near 0.78 of the law's writes, so moving the expectation by the conversion term still drifts; the term has to come out of the observed rate.
+- Any planted file written one molecule per line needs a control written the same way, because the halves split by line.
+- The healthy atlas libraries are deeper than most samples, so a null by bins of expected count leaves the test library's groups in thin bins; each region's own spread across the healthy libraries is the measurement to use.
+- At about 36 million molecules per draw, a 10,000-CpG region's held error has to rise about threefold to be found half the time between two draws.
+
+**Errors (the agent's own), and what caught each:**
+- A value in the writes finding was computed by hand; recomputing it in code changed 0.7810 to 0.7811.
+- The region code fell back to plain counting noise in bins with too few healthy groups, which made the printed detection limits too optimistic; caught when planted changes disagreed with the stated limit. Fixed by each group's own spread (edit 297).
+- The first serial plant used the Locator's 50-CpG blocks, below the pair globe's region size; caught when two plant strengths read identically. Replaced by plants at the instrument's own scale.
+- The serial scorer first read 100-CpG regions instead of the one button's 1,000.
+- A wait-timer and later a dry-run command were each held for an approval that did not reach the author, stopping work for hours.
+
+**The author's instructions and corrections:**
+- Confirmed the order: sequencing sign-off, then the report audit, then the outside-researcher audit, then the leukemia study.
+- On serial samples: "I want whatever is best for our project, best for IAM." Decision: test the mechanics now on a known answer; only the healthy over-time range waits for repeated draws in the plasma phase.
+- "dont go to sleep with work to do"
+
+**Path changes:**
+- Serial samples split into mechanics (signed off now) and the healthy over-time range (waiting for plasma).
+- Region readings use each region's own healthy spread.
+
+**Data:**
+- GSE186458: the known-answer library GSM5652214 and the 156 healthy atlas libraries' molecule files (bucket); GSE116229 cord blood donors for the presence test.
+
+**Machines:**
+- Google: about 30 machines over the day (writes and halves tests, one-button pairs, region nulls, shape counts on 8 machines, serial reads); recalled machines relaunched by watchers.
+- GitHub: the gate runs for edits 295 and 296 and the day summary.
+
+**Open at turnover:**
+- Edit 297 (each region's own spread, the islands meter's runs) to the gate after today's backup.
+- Coupling and run lengths by window into the one button; line locality; the level-based "where" group; healthy bars; records.

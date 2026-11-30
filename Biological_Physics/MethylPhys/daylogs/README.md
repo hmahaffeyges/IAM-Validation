@@ -4,6 +4,7 @@ _One per day, generated from `CANON/daylogs/` by `CANON/daylog.py`. Each is what
 
 | date | the day |
 |---|---|
+| [2026-11-29](2026-11-29.md) | The laboratory correction complete for every sequencing reading; where it changed by region in the one button; serial samples signed off on a known answer |
 | [2026-11-28](2026-11-28.md) | The cord blood B column tested (B share and presence met); the atlas route explained; the variant mask as an option; the globe fixed for plasma |
 | [2026-11-27](2026-11-27.md) | The atlas route decided; the cord blood B column built; a common-variant mask for IAM-A; the cause of the last laboratory-correction residual |
 | [2026-11-26](2026-11-26.md) | The Locator in the one button and on every place; the variant guard; presence on two atlases; the laboratory correction without the clip |
