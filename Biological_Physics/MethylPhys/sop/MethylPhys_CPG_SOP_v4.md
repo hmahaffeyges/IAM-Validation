@@ -398,7 +398,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Directional Panel` | 2 | 28 kB | no | no tables | none found by name | none |
 | `chain/Runtime Matrices/Gauge` | 1 | 5 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py` | none |
 | `chain/Runtime Matrices/IAM_A_Positions` | 3 | 4 kB | no | no tables | `MethylPhys_Interface/run_sample.py`, `stage_q0_intake.py`, `stage_q2_selfref.py`, `stage_q_iam_a.py`, `stage_where_shape.py` | `MethylPhys_Interface/run_sample.py`, `stage_q_iam_a.py` |
-| `chain/Runtime Matrices/IAM_A_SelfRef` | 5 | 80 kB | no | no tables | `stage_metaa_atlas.py`, `stage_q2_selfref.py`, `stage_v4.py` | `stage_metaa_atlas.py` |
+| `chain/Runtime Matrices/IAM_A_SelfRef` | 8 | 0.1 MB | no | no tables | `stage_metaa_atlas.py`, `stage_q2_selfref.py`, `stage_v4.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Info_Sphere` | 1 | 2.7 MB | no | no tables | `stage_info_sphere.py` | none |
 | `chain/Runtime Matrices/Intake` | 2 | 5 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/run_sample.py`, `stage_0_intake.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Lab_Correction` | 1 | 18 kB | no | no tables | `stage_conv_corr.py` | none |
@@ -677,7 +677,9 @@ Files: `hg19_cpg_chrom_ranges.json`, `iama_positions_v1.json`, `iama_positions_v
 
 no README yet
 
-Files: `band_v1.json`, `band_v2.json`, `derived_line_v1.json`, `selfref_line_v1.json`, `shape_reference_v1.json`
+Sections of its README: Files; How each was built.
+
+Files: `README.md`, `band_v1.json`, `band_v2.json`, `build_shape_ref_v2.py`, `derived_line_v1.json`, `selfref_line_v1.json`, `shape_reference_v1.json`, `shape_reference_v2.json`
 
 ### Info_Sphere
 

@@ -1,0 +1,43 @@
+{
+ "margin_v1": 0.05426611336258584,
+ "margin_v2": 0.05377112183110604,
+ "cells_v1": 56,
+ "cells_v2": 57,
+ "granulocytes": {
+  "min_p10": 0.7133111398389846,
+  "n": 3
+ },
+ "decisions_changed": [],
+ "decisions_compared": 158,
+ "granulocytes_held_out": [
+  {
+   "file": "GSM5652313.json",
+   "read": true,
+   "tile_p10": 0.7360137504548548,
+   "limit": 0.6595400180078786
+  },
+  {
+   "file": "GSM5652314.json",
+   "read": true,
+   "tile_p10": 0.7133111398389846,
+   "limit": 0.6735897392267415
+  },
+  {
+   "file": "GSM5652315.json",
+   "read": true,
+   "tile_p10": 0.7273608610578475,
+   "limit": 0.6595400180078786
+  }
+ ],
+ "default_version": 1,
+ "chain_stamp": {
+  "stage": "Q2 self-reference",
+  "chain_sha": "0e03a0e006c5ba1cc9d73313cb8d62df99f45fd9c19722a1a890b76b43e1956b",
+  "payload_sha256": "b0394805724a456353b09f101b3e62eff7d7004e3482de733971219b9951b49d",
+  "inputs": [],
+  "manifest": [
+   "COM-IAMA-053"
+  ],
+  "utc": "2026-11-30T21:00:52Z"
+ }
+}

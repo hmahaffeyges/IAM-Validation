@@ -6789,7 +6789,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Directional Panel` | 2 | 28 kB | no | no tables | none found by name | none |
 | `chain/Runtime Matrices/Gauge` | 1 | 5 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py` | none |
 | `chain/Runtime Matrices/IAM_A_Positions` | 3 | 4 kB | no | no tables | `MethylPhys_Interface/run_sample.py`, `stage_q0_intake.py`, `stage_q2_selfref.py`, `stage_q_iam_a.py`, `stage_where_shape.py` | `MethylPhys_Interface/run_sample.py`, `stage_q_iam_a.py` |
-| `chain/Runtime Matrices/IAM_A_SelfRef` | 5 | 80 kB | no | no tables | `stage_metaa_atlas.py`, `stage_q2_selfref.py`, `stage_v4.py` | `stage_metaa_atlas.py` |
+| `chain/Runtime Matrices/IAM_A_SelfRef` | 8 | 0.1 MB | no | no tables | `stage_metaa_atlas.py`, `stage_q2_selfref.py`, `stage_v4.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Info_Sphere` | 1 | 2.7 MB | no | no tables | `stage_info_sphere.py` | none |
 | `chain/Runtime Matrices/Intake` | 2 | 5 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/run_sample.py`, `stage_0_intake.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Lab_Correction` | 1 | 18 kB | no | no tables | `stage_conv_corr.py` | none |
@@ -6886,9 +6886,20 @@ Files: `hg19_cpg_chrom_ranges.json`, `iama_positions_v1.json`, `iama_positions_v
 
 ### IAM_A_SelfRef
 
-No README yet.
+#### IAM_A_SelfRef: IAM-A's self-reference files (read by chain Stage Q2, stage_q2_selfref.py)
 
-Files: `band_v1.json`, `band_v2.json`, `derived_line_v1.json`, `selfref_line_v1.json`, `shape_reference_v1.json`
+##### Files
+- selfref_line_v1.json: the measured self-reference line (153 atlas samples, 56 types; intercept and slope measured), IAM-A's default line.
+- derived_line_v1.json: the derived line (intercept from M alone through the counter, eps0 0.04454; slope measured), read beside it on every sample.
+- band_v1.json, band_v2.json: IAM-A's healthy bands.
+- shape_reference_v1.json: the sample-shape reference (153 atlas samples, 56 types); the commissioned file and the default (SHAPE_DEFAULT = 1).
+- shape_reference_v2.json: v1 plus the three atlas granulocyte libraries (edit 302); default only after its rehearsal is judged.
+- build_shape_ref_v2.py: builds v2 from v1's stamped counts and the granulocyte counts (doors/data/DEV_CHAIN_Q2_01/shape_out and shape_out_v2) and writes the rehearsal.
+
+##### How each was built
+Every file is written by the chain's own write_json with a chain stamp: v1 by doors/data/DEV_CHAIN_Q2_01/build_shape_ref_v1.py, v2 by build_shape_ref_v2.py in this folder.
+
+Files: `README.md`, `band_v1.json`, `band_v2.json`, `build_shape_ref_v2.py`, `derived_line_v1.json`, `selfref_line_v1.json`, `shape_reference_v1.json`, `shape_reference_v2.json`
 
 ### Info_Sphere
 

@@ -26782,17 +26782,17 @@
    "chain_outputs": [
     {
      "folder": "Biological_Physics/MethylPhys/chain/Runtime Matrices/IAM_A_SelfRef",
-     "files": 1,
+     "files": 2,
      "stage": "Q2 self-reference",
-     "chain": "a78b5f14bd02",
-     "latest_utc": "2026-10-16T06:36:17Z"
+     "chain": "0e03a0e006c5",
+     "latest_utc": "2026-11-30T21:00:52Z"
     },
     {
      "folder": "Biological_Physics/MethylPhys/doors/data/DEV_CHAIN_Q2_01",
-     "files": 2,
+     "files": 3,
      "stage": "Q2 self-reference",
-     "chain": "52e94725c307",
-     "latest_utc": "2026-10-16T10:55:32Z"
+     "chain": "0e03a0e006c5",
+     "latest_utc": "2026-11-30T21:00:52Z"
     },
     {
      "folder": "Biological_Physics/MethylPhys/doors/data/DEV_CHAIN_Q2_01/shape_out",
@@ -26800,6 +26800,13 @@
      "stage": "Q2 self-reference",
      "chain": "d7f64ca700df",
      "latest_utc": "2026-10-16T06:35:38Z"
+    },
+    {
+     "folder": "Biological_Physics/MethylPhys/doors/data/DEV_CHAIN_Q2_01/shape_out_v2",
+     "files": 3,
+     "stage": "Q2 self-reference",
+     "chain": "0e03a0e006c5",
+     "latest_utc": "2026-11-30T21:00:51Z"
     },
     {
      "folder": "Biological_Physics/MethylPhys/doors/data/DEV_SECONDLAB_02",
