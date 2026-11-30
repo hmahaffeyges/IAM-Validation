@@ -3604,7 +3604,7 @@ The probability that raises a library's floor from f to F: (F - f) / (1 - f).
 The disorder of j methylated of m reads after each unmethylated read is turned methylated with probability u (a library's floor raised).
 
 ### stage_metaa_atlas.py::ceiling_counted
-The distance to the entropy ceiling on sequencing: the reading the sample would give with every site at one half, read at its own reads by the reading's own expectation; distance, headroom used and the share of sites that crossed one half.
+The distance to the entropy ceiling on sequencing: the reading the sample would give with every site at one half, read at its own reads by the reading's own expectation; distance, headroom used and the share of sites that crossed one half. Edit 301 (F348): the whole-sample Met-A ceiling on sequencing now uses this counted form too (before, the plain entropy read 1.14 on the healthy test library); a healthy sample reads 1 at any depth.
 
 ### stage_metaa_atlas.py::_cs_cell_factor
 

@@ -1267,8 +1267,10 @@ def read_whole(beta, shares, counts=None, raw=None):
         out["sites_table"] = os.path.basename(WHOLE_SITE_OUT)
     def one(m):
         if m.sum() < 500: return None
-        _c = ceiling_reading(xs.to_numpy()[m], es.to_numpy()[m], w[m])   # 2026-10-23: distance to the entropy ceiling, for this group of sites
         A = float((w[m] * hx[m]).sum() / (w[m] * he[m]).sum()); dv = hx[m] - A * he[m]
+        if counts is None: _c = ceiling_reading(xs.to_numpy()[m], es.to_numpy()[m], w[m])   # 2026-10-23: distance to the entropy ceiling, for this group of sites
+        else:   # edit 301 (F348): counted, the same expectation as A (every site's level one half, read at the sample's own reads)
+            _h5 = _he(pd.Series(0.5, index=es.index), counts); _c = ceiling_counted(A, float((w[m] * _h5[m]).sum() / (w[m] * he[m]).sum()), xs.to_numpy()[m], es.to_numpy()[m])
         return dict(A=round(A, 5), se_over_sites=round(float(np.sqrt((w[m] ** 2 * dv ** 2).sum()) / (w[m] * he[m]).sum()), 6), sites=int(m.sum()),
                     ceiling={k: v for k, v in _c.items() if k != "A"})
     allm = np.ones(len(xs), bool); r = one(allm)
