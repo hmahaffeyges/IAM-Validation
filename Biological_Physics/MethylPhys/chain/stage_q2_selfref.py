@@ -571,6 +571,7 @@ def build_shape_reference(records):
     return dict(kind="IAM-A sample-shape reference", margin=float(np.quantile(spread, SHAPE_Q)), margin_basis=f"{SHAPE_Q:.0%} quantile of within-type spread of tile_p10 over {len(spread)} cell types",
                 cells={c: dict(min_p10=min(v), n=len(v)) for c, v in sorted(G.items())}, samples=int(sum(len(v) for v in G.values())))
 SHAPE_DEFAULT = 1   # the commissioned shape reference; v2 (granulocytes, megakaryocytes) becomes default only with a rehearsal
+SHAPE_FALLBACK = 2   # edit 303: v1 plus the atlas granulocytes (edit 302), used only for types v1 does not hold
 def shape_reference(version=None):
     fs = sorted(glob.glob(os.path.join(LINE_DIR, "shape_reference_v*.json")))
     if not fs: raise RuntimeError("no shape reference in the chain yet: build it with build_shape_reference()")
@@ -579,12 +580,17 @@ def shape_reference(version=None):
     return J
 def shape_check(rec, cell, version=None, ref=None):
     """Returns dict(read=bool, reason, ...). ref: a reference dict (for tests); else the chain's stored reference."""
-    J = ref if ref is not None else shape_reference(version); c = J["cells"].get(cell)
+    J = ref if ref is not None else shape_reference(version); c = J["cells"].get(cell); _ver = J.get("version")
+    if c is None and ref is None and version is None:   # edit 303: a type v1 does not hold (granulocytes) is read against v2; v1's types stay on v1
+        try:
+            J2 = shape_reference(SHAPE_FALLBACK); c2 = J2["cells"].get(cell)
+            if c2 is not None: J, c, _ver = J2, c2, J2.get("version")
+        except (IndexError, RuntimeError): pass
     if c is None: return dict(read=False, reason=f"not read: no healthy reference of this type ({cell})", cell=cell)
     lo = c["min_p10"] - J["margin"]; p = rec.get("tile_p10")
     if p is None: return dict(read=False, reason="not read: no tile shape in this count", cell=cell)
     ok = p >= lo
-    return dict(read=bool(ok), cell=cell, tile_p10=p, healthy_min_p10=c["min_p10"], margin=J["margin"], limit=lo, healthy_n=c["n"],
+    return dict(read=bool(ok), cell=cell, tile_p10=p, healthy_min_p10=c["min_p10"], margin=J["margin"], limit=lo, healthy_n=c["n"], shape_reference_version=_ver,
                 reason="read" if ok else f"not read: its lowest tenth of tiles reads {p:.3f}, below its healthy type's limit {lo:.3f} (sample shape outside healthy)")   # 2026-10-25: plain words; the report may not print "percentile"
 
 # ---------------------------------------------------------------- the reading and its healthy band (COM-IAMA-054, sealed by the author 2026-10-16)

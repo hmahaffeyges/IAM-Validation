@@ -4244,7 +4244,7 @@
   },
   {
    "file": "stage_q2_selfref.py",
-   "lines": 630,
+   "lines": 636,
    "functions": [
     {
      "file": "stage_q2_selfref.py",
@@ -5014,8 +5014,8 @@
      "file": "stage_q2_selfref.py",
      "function": "shape_reference",
      "name": "shape_reference",
-     "line": 574,
-     "end": 579,
+     "line": 575,
+     "end": 580,
      "args": [
       "version"
      ],
@@ -5034,17 +5034,19 @@
      "file": "stage_q2_selfref.py",
      "function": "shape_check",
      "name": "shape_check",
-     "line": 580,
-     "end": 588,
+     "line": 581,
+     "end": 594,
      "args": [
       "rec",
       "cell",
       "version",
       "ref"
      ],
-     "lines": 9,
+     "lines": 14,
      "doc": "Returns dict(read=bool, reason, ...). ref: a reference dict (for tests); else the chain's stored reference.",
-     "constants": [],
+     "constants": [
+      "SHAPE_FALLBACK"
+     ],
      "data_files": [],
      "traced_calls": {
       "bam": 1
@@ -5054,8 +5056,8 @@
      "file": "stage_q2_selfref.py",
      "function": "reading",
      "name": "reading",
-     "line": 591,
-     "end": 594,
+     "line": 597,
+     "end": 600,
      "args": [
       "rec",
       "version"
@@ -5072,8 +5074,8 @@
      "file": "stage_q2_selfref.py",
      "function": "build_band",
      "name": "build_band",
-     "line": 595,
-     "end": 600,
+     "line": 601,
+     "end": 606,
      "args": [
       "healthy",
       "version"
@@ -5088,8 +5090,8 @@
      "file": "stage_q2_selfref.py",
      "function": "band",
      "name": "band",
-     "line": 605,
-     "end": 606,
+     "line": 611,
+     "end": 612,
      "args": [
       "version"
      ],
@@ -5107,8 +5109,8 @@
      "file": "stage_q2_selfref.py",
      "function": "commissioned_files_ok",
      "name": "commissioned_files_ok",
-     "line": 610,
-     "end": 617,
+     "line": 616,
+     "end": 623,
      "args": [],
      "lines": 8,
      "doc": "True when the line, band and shape reference the chain loads are byte-for-byte the files IAM-A was commissioned on (payload checksums in IAMA_COMMISSIONING['files']); otherwise (False, which file differs). The commissioned label is given only when this is True.",
@@ -5123,8 +5125,8 @@
      "file": "stage_q2_selfref.py",
      "function": "grand_verdict",
      "name": "grand_verdict",
-     "line": 618,
-     "end": 629,
+     "line": 624,
+     "end": 635,
      "args": [
       "records",
       "version",

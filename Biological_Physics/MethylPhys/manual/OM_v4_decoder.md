@@ -53,7 +53,7 @@ Read from the code at build time: the one command can load **42 Python files** h
 | `dev_stages.py` | 400 | 30 | 1 | 0 |
 | `stage_v4.py` | 191 | 11 | 4 | 2 |
 | `stage_deconv_v21.py` | 221 | 7 | 4 | 0 |
-| `stage_q2_selfref.py` | 630 | 51 | 0 | 11 |
+| `stage_q2_selfref.py` | 636 | 51 | 0 | 11 |
 | `stage_atlas_commission.py` | 62 | 8 | 1 | 0 |
 | `MethylPhys_Interface/report_pdf_v4.py` | 123 | 8 | 6 | 6 |
 | `MethylPhys_Interface/info_sphere_viewer.py` | 194 | 5 | 0 | 0 |
@@ -3356,43 +3356,45 @@ How the shape reference was built: per cell type, the lowest healthy 10th percen
 
 Loads the frozen shape reference and refuses it if edited.
 
-*Code:* `stage_q2_selfref.py` line 574 (6 lines) · arguments: version · calls: bam run 2 · constants read: `LINE_DIR`, `SHAPE_DEFAULT`
+*Code:* `stage_q2_selfref.py` line 575 (6 lines) · arguments: version · calls: bam run 2 · constants read: `LINE_DIR`, `SHAPE_DEFAULT`
 
 ### `stage_q2_selfref.py::shape_check`
 
 The sample-shape gate described above, with the measured percentile, the limit and the reason.
+
+**Edit 303 (2026-11-30).** A cell type the commissioned shape reference v1 does not hold (today the granulocytes) is read against shape reference v2 (v1's 153 libraries plus the three atlas granulocyte libraries, edit 302); every type v1 holds is read against v1 exactly as before (edit 302's rehearsal: 0 of 158 decisions differ). The record names the version used (shape_reference_version). Constant `SHAPE_FALLBACK = 2`.
 
 **The X and Y on the two routes (Decoder finding F37, measured 2026-10-21).** On the `.pat` route the held error is counted on every
 chromosome and the loose share on the autosomes; the aligned-read route counts both on the autosomes. On 17 healthy samples of the committed
 line, counting the held error on the autosomes only moved IAM-A by a mean of −0.32 % (range −0.71 % to +0.09 %), at most about 2.5 % of the
 band's width (`doors/DEV_IAMA_SEX_01.md`). The commissioned line and band were built on the `.pat` route and are kept.
 
-*Code:* `stage_q2_selfref.py` line 580 (9 lines) · arguments: rec, cell, version, ref · calls: bam run 1
+*Code:* `stage_q2_selfref.py` line 581 (14 lines) · arguments: rec, cell, version, ref · calls: bam run 1 · constants read: `SHAPE_FALLBACK`
 
 ### `stage_q2_selfref.py::reading`
 
 IAM-A = measured ε / predicted ε.
 
-*Code:* `stage_q2_selfref.py` line 591 (4 lines) · arguments: rec, version · calls: bam run 1
+*Code:* `stage_q2_selfref.py` line 597 (4 lines) · arguments: rec, version · calls: bam run 1
 
 ### `stage_q2_selfref.py::build_band`
 
 How band v1 was built: the 2.5th to 97.5th percentile of pooled healthy readings. Not called at run time.
 
-*Code:* `stage_q2_selfref.py` line 595 (6 lines) · arguments: healthy, version · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 601 (6 lines) · arguments: healthy, version · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::band`
 
 Loads band v1 and refuses it if edited.
 
-*Code:* `stage_q2_selfref.py` line 605 (2 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DIR`
+*Code:* `stage_q2_selfref.py` line 611 (2 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DIR`
 
 ### `stage_q2_selfref.py::grand_verdict`
 
 The sealed grand test's scorer: each healthy sample shape-checked, each read sample inside or outside the band; met when at least 75 % of at
 least 8 read samples are inside.
 
-*Code:* `stage_q2_selfref.py` line 618 (12 lines) · arguments: records, version, B, ref · calls: not called on the traced runs · constants read: `GRAND_MIN_READ`, `GRAND_SHARE`
+*Code:* `stage_q2_selfref.py` line 624 (12 lines) · arguments: records, version, B, ref · calls: not called on the traced runs · constants read: `GRAND_MIN_READ`, `GRAND_SHARE`
 
 ### `stage_q2_selfref.py::derived_line`
 
@@ -3468,7 +3470,7 @@ When the Deconvolver's cells hold no IAM-A shape reference (for example granuloc
 does not yet carry), IAM-A is not read and the record says 'IAM-A not read' with the cells found; no cell is taken from the specimen's
 words.
 
-*Code:* `stage_q2_selfref.py` line 610 (8 lines) · arguments: none · calls: not called on the traced runs · constants read: `IAMA_COMMISSIONING`, `LINE_DIR`
+*Code:* `stage_q2_selfref.py` line 616 (8 lines) · arguments: none · calls: not called on the traced runs · constants read: `IAMA_COMMISSIONING`, `LINE_DIR`
 
 ## 10. Stage Q0, intake for sequencing files: `stage_q0_intake.py`
 

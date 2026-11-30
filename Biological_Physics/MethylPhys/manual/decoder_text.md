@@ -2559,6 +2559,8 @@ Loads the frozen shape reference and refuses it if edited.
 ### stage_q2_selfref.py::shape_check
 The sample-shape gate described above, with the measured percentile, the limit and the reason.
 
+**Edit 303 (2026-11-30).** A cell type the commissioned shape reference v1 does not hold (today the granulocytes) is read against shape reference v2 (v1's 153 libraries plus the three atlas granulocyte libraries, edit 302); every type v1 holds is read against v1 exactly as before (edit 302's rehearsal: 0 of 158 decisions differ). The record names the version used (shape_reference_version). Constant `SHAPE_FALLBACK = 2`.
+
 **The X and Y on the two routes (Decoder finding F37, measured 2026-10-21).** On the `.pat` route the held error is counted on every
 chromosome and the loose share on the autosomes; the aligned-read route counts both on the autosomes. On 17 healthy samples of the committed
 line, counting the held error on the autosomes only moved IAM-A by a mean of −0.32 % (range −0.71 % to +0.09 %), at most about 2.5 % of the
