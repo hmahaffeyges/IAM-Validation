@@ -10855,14 +10855,14 @@
   },
   {
    "file": "stage_where_groups.py",
-   "lines": 90,
+   "lines": 123,
    "functions": [
     {
      "file": "stage_where_groups.py",
      "function": "load_sets",
      "name": "load_sets",
-     "line": 22,
-     "end": 28,
+     "line": 26,
+     "end": 32,
      "args": [
       "family",
       "path"
@@ -10879,8 +10879,8 @@
      "file": "stage_where_groups.py",
      "function": "expected_per_unit",
      "name": "expected_per_unit",
-     "line": 30,
-     "end": 38,
+     "line": 34,
+     "end": 42,
      "args": [
       "C",
       "shares",
@@ -10896,8 +10896,8 @@
      "file": "stage_where_groups.py",
      "function": "group_counts",
      "name": "group_counts",
-     "line": 40,
-     "end": 46,
+     "line": 44,
+     "end": 50,
      "args": [
       "u",
       "obs",
@@ -10914,14 +10914,14 @@
      "file": "stage_where_groups.py",
      "function": "pval_g",
      "name": "pval_g",
-     "line": 48,
-     "end": 58,
+     "line": 52,
+     "end": 63,
      "args": [
       "obs",
       "E",
       "bins"
      ],
-     "lines": 11,
+     "lines": 12,
      "doc": "Upper-tail p: negative binomial with mean E and variance phi x E, phi measured per bin of expected count (EBG); Poisson when phi <= 1.",
      "constants": [
       "EBG"
@@ -10933,8 +10933,8 @@
      "file": "stage_where_groups.py",
      "function": "detection_limit_g",
      "name": "detection_limit_g",
-     "line": 60,
-     "end": 65,
+     "line": 65,
+     "end": 70,
      "args": [
       "E",
       "bins",
@@ -10948,10 +10948,79 @@
     },
     {
      "file": "stage_where_groups.py",
+     "function": "pval_own",
+     "name": "pval_own",
+     "line": 72,
+     "end": 77,
+     "args": [
+      "obs",
+      "E",
+      "phi"
+     ],
+     "lines": 6,
+     "doc": "Edit 297: negative binomial upper tail with each group's own measured phi (its healthy spread; Poisson where phi is 1).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_groups.py",
+     "function": "_split_null",
+     "name": "_split_null",
+     "line": 79,
+     "end": 81,
+     "args": [
+      "nl"
+     ],
+     "lines": 3,
+     "doc": "A region set's null: {'bins': [...], 'group_phi': [...]} (edit 297) or the earlier list of bins.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_groups.py",
+     "function": "_pvals",
+     "name": "_pvals",
+     "line": 83,
+     "end": 90,
+     "args": [
+      "O",
+      "X",
+      "m",
+      "nl"
+     ],
+     "lines": 8,
+     "doc": "Each group's own phi where it was measured (at least 50 healthy libraries), else the bin's (nearest measured bin).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_groups.py",
+     "function": "_limit",
+     "name": "_limit",
+     "line": 92,
+     "end": 98,
+     "args": [
+      "X",
+      "m",
+      "nl",
+      "gp",
+      "cut"
+     ],
+     "lines": 7,
+     "doc": "The detection limit at the median tested group: its expected count and, with own spreads, the median own phi.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_groups.py",
      "function": "read",
      "name": "read",
-     "line": 67,
-     "end": 80,
+     "line": 100,
+     "end": 113,
      "args": [
       "C",
       "shares",
@@ -10970,8 +11039,8 @@
      "file": "stage_where_groups.py",
      "function": "read_all",
      "name": "read_all",
-     "line": 82,
-     "end": 89,
+     "line": 115,
+     "end": 122,
      "args": [
       "C",
       "shares"
@@ -10983,7 +11052,7 @@
       "NULL_FILE"
      ],
      "data_files": [
-      "where_groups_null_v2.json"
+      "where_groups_null_v4.json"
      ],
      "traced_calls": {}
     }
@@ -12592,5 +12661,5 @@
   }
  ],
  "n_files": 41,
- "n_functions": 647
+ "n_functions": 651
 }

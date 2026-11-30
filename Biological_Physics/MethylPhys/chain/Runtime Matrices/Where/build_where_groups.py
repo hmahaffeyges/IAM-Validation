@@ -7,6 +7,8 @@ it, summed per group; phi = var(z) per bin of expected count, per family, region
 import os, json, numpy as np
 
 CHAIN = None
+METER_RUN = 100   # islands per run of the islands meter's region set
+
 def _chain():
     return CHAIN or os.environ.get("IAM_CHAIN") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
@@ -42,6 +44,16 @@ def region_sets(timing_family="blood"):   # timing_family None: the default thir
     ix = K[K.probe.isin(set(P))].dropna().loyfer_cpg_index.astype(int)
     R["clock_sites"] = ("gain", [sorted({int(um[i + d]) for d in range(-25, 26) if 1 <= i + d <= n}) for i in ix])
     R["islands_territory"] = ("gain", [[j] for j in range(nI)])
+    # the islands meter's own islands (stage_metaa_atlas.territory_sets()["islands"]: the island sites every healthy type keeps unmarked), in runs
+    # of METER_RUN consecutive islands along one chromosome: a laboratory error raises every island alike and is absorbed by the sample's own rate;
+    # a local gain is named by its run
+    import sys as _s; _s.path.insert(0, _chain()); import stage_metaa_atlas as SA
+    mi = K[K.probe.isin(set(SA.territory_sets()["islands"]))].dropna().loyfer_cpg_index.astype(int).to_numpy(); mi = mi[(mi >= 1) & (mi <= n)]
+    mu = np.unique(um[mi]); mu = mu[mu < nI]; mf = np.full(nI, n + 1); np.minimum.at(mf, um[1:n + 1][um[1:n + 1] < nI], np.arange(1, n + 1)[um[1:n + 1] < nI])
+    mu = mu[np.argsort(mf[mu])]; mc = np.searchsorted(_chrom_starts(), mf[mu], side="right"); runs = []
+    for c in np.unique(mc):
+        q = mu[mc == c].tolist(); runs += [q[i:i + METER_RUN] for i in range(0, len(q), METER_RUN) if len(q[i:i + METER_RUN]) >= METER_RUN // 2]
+    R["islands_meter_runs"] = ("gain", runs)
     return R
 
 def _chrom_starts():
@@ -66,6 +78,34 @@ def group_counts(u, obs, E, groups):
         if ks: O[g] = obs[ks].sum(); X[g] = E[ks].sum(); nu[g] = len(ks)
     return O, X, nu
 
+def pval_own(obs, E, phi):
+    """Edit 297: negative binomial upper tail with each group's own measured phi (its healthy spread; Poisson where phi is 1)."""
+    from scipy.stats import nbinom, poisson
+    p = np.where(phi <= 1.0001, poisson.sf(obs - 1, E), 1.0); m = phi > 1.0001
+    if m.any(): r = E[m] / (phi[m] - 1); p[m] = nbinom.sf(obs[m] - 1, r, r / (r + E[m]))
+    return np.clip(p, 1e-300, 1)
+
+def _split_null(nl):
+    """A region set's null: {'bins': [...], 'group_phi': [...]} (edit 297) or the earlier list of bins."""
+    return (nl, None) if isinstance(nl, list) else (nl["bins"], nl.get("group_phi"))
+
+def _pvals(O, X, m, nl):
+    """Each group's own phi where it was measured (at least 50 healthy libraries), else the bin's (nearest measured bin)."""
+    bins, gp = _split_null(nl); p = np.ones(len(O))
+    if gp is None: p[m] = pval_g(O[m], X[m], bins); return p, None
+    gp = np.array([np.nan if v is None else v for v in gp], float); own = m & np.isfinite(gp); rest = m & ~own
+    if own.any(): p[own] = pval_own(O[own], X[own], gp[own])
+    if rest.any(): p[rest] = pval_g(O[rest], X[rest], bins)
+    return p, gp
+
+def _limit(X, m, nl, gp, cut):
+    """The detection limit at the median tested group: its expected count and, with own spreads, the median own phi."""
+    bins, _ = _split_null(nl)
+    if gp is None or not np.isfinite(gp[m]).any(): return detection_limit_g(X[m], bins, cut)
+    e = float(np.median(X[m])); ph = float(np.nanmedian(gp[m])); k = np.arange(int(np.ceil(e)), int(np.ceil(e * 40)) + 2, max(1, int(e // 200) or 1)).astype(float)
+    pk = pval_own(k, np.full(len(k), e), np.full(len(k), ph)); ok = np.nonzero(pk <= cut)[0]
+    return dict(median_expected=round(e, 2), median_phi=round(ph, 2), times_expected=round(float(k[ok[0]] / e), 2) if len(ok) else None)
+
 def read(C, shares, sets, null):
     """Grouped places for every region set. null: {set name: bins} from null_of_groups (bins as stage_where's null)."""
     import stage_where as SW
@@ -73,10 +113,10 @@ def read(C, shares, sets, null):
     for name, (side, groups) in sets.items():
         if name not in null: out[name] = dict(status="NOT_RUN", reason="no measured null for this region set yet"); continue
         u, obs, E = expected_per_unit(C, shares, side); O, X, nu = group_counts(u, obs, E, groups); m = X > 0
-        p = np.ones(len(groups)); p[m] = pval_g(O[m], X[m], null[name]); keep, qv, cut = SW.bh(p[m]); idx = np.where(m)[0]; P = idx[keep]
+        p, gp = _pvals(O, X, m, null[name]); keep, qv, cut = SW.bh(p[m]); idx = np.where(m)[0]; P = idx[keep]
         z = (O[P] - X[P]) / np.sqrt(X[P]); order = np.argsort(-z)
         out[name] = dict(side=side, groups=len(groups), tested=int(m.sum()), called=int(len(P)), p_cut=float(cut),
-                         detection_limit=detection_limit_g(X[m], null[name], cut),
+                         detection_limit=_limit(X, m, null[name], gp, cut),
                          places=[dict(group=int(g), units=[int(x) for x in groups[g]][:60], observed=int(O[g]), expected=round(float(X[g]), 3),
                                       times_expected=round(float(O[g] / X[g]), 2), z=round(float(zz), 2)) for g, zz in zip(P[order], z[order])])
     return out
@@ -87,10 +127,11 @@ def pval_g(obs, E, bins):
     """As stage_where.pval, on the extended bins EBG: negative binomial, mean E, variance phi x E (phi measured per bin); Poisson when phi <= 1."""
     from scipy.stats import nbinom, poisson
     p = np.ones(len(obs)); b = np.clip(np.digitize(E, EBG) - 1, 0, len(EBG) - 2)
+    meas = [k for k, B in enumerate(bins) if B.get("phi")]   # edit 297: a bin with too few healthy groups takes the nearest measured bin's phi, never Poisson
     for k, B in enumerate(bins):
         m = b == k
         if not m.any(): continue
-        phi = B.get("phi") or 1.0
+        phi = B.get("phi") or (bins[min(meas, key=lambda j: (abs(j - k), -j))]["phi"] if meas else 1.0)
         if phi <= 1.0001: p[m] = poisson.sf(obs[m] - 1, E[m])
         else: r = E[m] / (phi - 1); p[m] = nbinom.sf(obs[m] - 1, r, r / (r + E[m]))
     return np.clip(p, 1e-300, 1)
@@ -141,16 +182,30 @@ def build_null(atlas_csv, cdir, sets_npz, out_json):
         S = load_sets(sets_npz, None if fam == "default" else fam)
         for nm, (side, G) in S.items():
             sd = 0 if side == "loss" else 1; gi = [np.array([ix[x] for x in g if x in ix], np.int64) for g in G]
-            gi = [q for q in gi if len(q)]; flat = np.concatenate(gi) if gi else np.zeros(0, np.int64); off = np.cumsum([0] + [len(q) for q in gi])[:-1]
-            zs, Es = [], []
+            keepg = np.array([len(q) > 0 for q in gi], bool); gq = [q for q in gi if len(q)]; flat = np.concatenate(gq) if gq else np.zeros(0, np.int64); off = np.cumsum([0] + [len(q) for q in gq])[:-1]
+            zs, Es = [], []; S1 = np.zeros(len(gq)); S2 = np.zeros(len(gq)); NN = np.zeros(len(gq))
             for g, t, row in per:
                 j, e, os_ = row[sd]; ne = NE[sd, t, j] - e; de = DE[sd, t, j] - os_; ok = de > 0
                 Eu = np.zeros(n); Ou = np.zeros(n); Eu[j[ok]] = os_[ok] * (ne[ok] / de[ok]); Ou[j[ok]] = e[ok]
                 O = np.add.reduceat(Ou[flat], off) if len(flat) else np.zeros(0); X = np.add.reduceat(Eu[flat], off) if len(flat) else np.zeros(0); m = X > 0
-                zs.append((O[m] - X[m]) / np.sqrt(X[m])); Es.append(X[m])
+                zz = (O[m] - X[m]) / np.sqrt(X[m]); zs.append(zz); Es.append(X[m]); S1[m] += zz; S2[m] += zz * zz; NN[m] += 1
             z = np.concatenate(zs); E = np.concatenate(Es); b = np.clip(np.digitize(E, EBG) - 1, 0, len(EBG) - 2)
-            res["sets"][f"{fam}|{nm}"] = [dict(lo=float(EBG[k]), hi=float(EBG[k + 1]), n=int((b == k).sum()), phi=float(np.var(z[b == k])) if (b == k).sum() > 50 else None) for k in range(len(EBG) - 1)]
-    json.dump(res, open(out_json, "w"), indent=1); return len(L), len(res["sets"])
+            ph = np.full(len(G), np.nan); v = np.where(NN >= 50, (S2 - S1 * S1 / np.maximum(NN, 1)) / np.maximum(NN, 1), np.nan); ph[np.nonzero(keepg)[0]] = np.where(np.isfinite(v), np.maximum(1.0, v), np.nan)
+            res["sets"][f"{fam}|{nm}"] = dict(bins=[dict(lo=float(EBG[k]), hi=float(EBG[k + 1]), n=int((b == k).sum()), phi=float(np.var(z[b == k])) if (b == k).sum() > 50 else None) for k in range(len(EBG) - 1)],
+                                              group_phi=[None if not np.isfinite(x) else round(float(x), 4) for x in ph])   # edit 297: each group's own healthy spread (at least 50 libraries; floored at counting noise)
+    res = compact_null(res); json.dump(res, open(out_json, "w"), separators=(",", ":")); return len(L), len(res["sets"])
+
+def compact_null(res):
+    """Edit 297: the shipped form. Each group's own spread (rounded to 0.01) for the sets of domains and runs; single islands (median expected below 1)
+    keep the spread by bin, every bin measured from 100,000s of healthy islands; sets that are the same groups in every family stored once (default)."""
+    out = {k: v for k, v in res.items() if k != "sets"}; out["sets"] = {}
+    for k, v in res["sets"].items():
+        fam, nm = k.split("|")
+        if fam != "default" and not nm.startswith("copy_timing"): continue
+        out["sets"][k] = dict(bins=v["bins"]) if nm == "islands_territory" else dict(bins=v["bins"], group_phi=[None if x is None else round(x, 2) for x in v["group_phi"]])
+    out["note"] = ("edit 297: each group's own healthy spread (group_phi: variance of its leave-one-out healthy z, floored at 1) for the region sets of domains and runs; "
+                   "single islands keep the spread by bin of expected count; clock sites, islands and the meter runs are the same groups in every family, stored once under default")
+    return out
 
 
 if __name__ == "__main__":

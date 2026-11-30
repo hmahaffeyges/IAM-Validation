@@ -37,7 +37,7 @@ make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **41 Python files** holding **647 functions** (nested ones included); 647 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **41 Python files** holding **651 functions** (nested ones included); 651 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ Read from the code at build time: the one command can load **41 Python files** h
 | `stage_law_sphere.py` | 433 | 26 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 177 | 8 | 0 | 0 |
-| `stage_where_groups.py` | 90 | 7 | 0 | 0 |
+| `stage_where_groups.py` | 123 | 11 | 0 | 0 |
 | `MethylPhys_Interface/reference_globes.py` | 279 | 15 | 0 | 0 |
 | `MethylPhys_Interface/run_series.py` | 199 | 7 | 0 | 0 |
 | `MethylPhys_Interface/run_draw.py` | 91 | 5 | 0 | 0 |
@@ -6675,47 +6675,71 @@ Edit 295: the exact expected gain errors over opportunities on the sample's own 
 
 Edit 296: one family's region sets from the Locator's folder Runtime Matrices/Where (WDIR), file where_sets_v1.npz (SETS_FILE): for each set its side and its groups of Law Sphere units.
 
-*Code:* `stage_where_groups.py` line 22 (7 lines) · arguments: family, path · calls: not called on the traced runs · constants read: `SETS_FILE`
+*Code:* `stage_where_groups.py` line 26 (7 lines) · arguments: family, path · calls: not called on the traced runs · constants read: `SETS_FILE`
 
 ### `stage_where_groups.py::expected_per_unit`
 
 Edit 296: the Locator's own per-unit observed and expected count on one side (held errors on the loss side, stray marks on the gain side): the healthy relative rate in the sample's Deconvolver mix times the sample's own rate, over the reference's units.
 
-*Code:* `stage_where_groups.py` line 30 (9 lines) · arguments: C, shares, side · calls: not called on the traced runs
+*Code:* `stage_where_groups.py` line 34 (9 lines) · arguments: C, shares, side · calls: not called on the traced runs
 
 ### `stage_where_groups.py::group_counts`
 
 Edit 296: observed and expected summed over each group's units, with the number of its units the reference reads.
 
-*Code:* `stage_where_groups.py` line 40 (7 lines) · arguments: u, obs, E, groups · calls: not called on the traced runs
+*Code:* `stage_where_groups.py` line 44 (7 lines) · arguments: u, obs, E, groups · calls: not called on the traced runs
 
 ### `stage_where_groups.py::pval_g`
 
 Edit 296: the upper-tail p of a group's observed count: negative binomial with mean the expected count and variance phi times it, phi measured on the healthy null in bins of expected count (EBG); Poisson when phi is at most 1.
 
-*Code:* `stage_where_groups.py` line 48 (11 lines) · arguments: obs, E, bins · calls: not called on the traced runs · constants read: `EBG`
+*Code:* `stage_where_groups.py` line 52 (12 lines) · arguments: obs, E, bins · calls: not called on the traced runs · constants read: `EBG`
 
 ### `stage_where_groups.py::detection_limit_g`
 
 Edit 296: the detection limit printed per region set: at the median group's expected count, the smallest observed count, as a multiple of expected, called at the sample's own false-discovery cut.
 
-*Code:* `stage_where_groups.py` line 60 (6 lines) · arguments: E, bins, cut · calls: not called on the traced runs
+*Code:* `stage_where_groups.py` line 65 (6 lines) · arguments: E, bins, cut · calls: not called on the traced runs
 
 ### `stage_where_groups.py::read`
 
 Edit 296: the called groups of each region set (Benjamini-Hochberg 5 % per sample, set and side), with observed, expected, times expected and z; at most TOP_GROUPS kept in the bundle.
 
-*Code:* `stage_where_groups.py` line 67 (14 lines) · arguments: C, shares, sets, null · calls: not called on the traced runs · constants read: `TOP_GROUPS`
+*Code:* `stage_where_groups.py` line 100 (14 lines) · arguments: C, shares, sets, null · calls: not called on the traced runs · constants read: `TOP_GROUPS`
 
 ### `stage_where_groups.py::read_all`
 
 Edit 296: every region set on one sample, from the measured null (NULL_FILE, where_groups_null_v2.json): copy-timing domains for each of FAMILIES (the default timing thirds and the blood, endothelial and epithelial lines, as the copy-timing instrument counts them); clock sites and islands once. Bundle block 'where_regions'.
 
-*Code:* `stage_where_groups.py` line 82 (8 lines) · arguments: C, shares · calls: not called on the traced runs · constants read: `FAMILIES`, `NULL_FILE` · files named: `where_groups_null_v2.json`
+*Code:* `stage_where_groups.py` line 115 (8 lines) · arguments: C, shares · calls: not called on the traced runs · constants read: `FAMILIES`, `NULL_FILE` · files named: `where_groups_null_v4.json`
+
+### `stage_where_groups.py::pval_own`
+
+Edit 297 (findings F338, F344): the upper-tail p of a group's observed count against its expected count, negative binomial with variance phi x E where phi is that group's own healthy spread (the variance of its 156 leave-one-out healthy z, floored at 1); Poisson where phi is 1.
+
+*Code:* `stage_where_groups.py` line 72 (6 lines) · arguments: obs, E, phi · calls: not called on the traced runs
+
+### `stage_where_groups.py::_split_null`
+
+Edit 297: reads one region set's null in either form: the earlier list of bins, or {bins, group_phi}.
+
+*Code:* `stage_where_groups.py` line 79 (3 lines) · arguments: nl · calls: not called on the traced runs
+
+### `stage_where_groups.py::_pvals`
+
+Edit 297: each group's p from its own measured spread where at least 50 healthy libraries gave it one; otherwise from its expected-count bin, a bin with too few healthy groups taking the nearest measured bin's spread (never plain counting noise).
+
+*Code:* `stage_where_groups.py` line 83 (8 lines) · arguments: O, X, m, nl · calls: not called on the traced runs
+
+### `stage_where_groups.py::_limit`
+
+Edit 297: the detection limit at the median tested group: its expected count, the median own spread, and the smallest count over expected that passes the false-discovery cut.
+
+*Code:* `stage_where_groups.py` line 92 (7 lines) · arguments: X, m, nl, gp, cut · calls: not called on the traced runs
 
 ## How the references are split and loaded
 
-Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 989.4 MB; `atlas/` holds 512.8 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
+Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 989.5 MB; `atlas/` holds 512.8 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
 
 | Folder | Files | Size | Split into parts | Tables and how they hold cell types | Read by | Readers that read selected columns |
 |---|---|---|---|---|---|---|
@@ -6741,7 +6765,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Seq_Atlas` | 66 | 689.4 MB | `donor_sd_part*.parquet` (6 parts, split by cell types), `meth_part*.parquet` (3 parts, split by cell types), `mu_hi_part*.parquet` (3 parts, split by cell types), `mu_lo_part*.parquet` (3 parts, split by cell types), `mu_part*.parquet` (6 parts, split by cell types), `mu_se_part*.parquet` (3 parts, split by cell types), `reads_part*.parquet` (3 parts, split by cell types), `seq_sphere_ref_part*.parquet` (4 parts, split by rows) | `deconv_reference_mk_dev.parquet`: 5,799 rows, 117 columns, one column per cell type and field (58 cell types); `deconv_reference_v1.parquet`: 5,699 rows, 115 columns, one column per cell type and field (57 cell types); `donor_sd_part*.parquet`: 813,951 rows, 19 columns, one column per cell type, the cell types split across the parts (57 cell types); `floor_sites_v1.parquet`: 46,947 rows, 3 columns, columns not named by cell type and field; and 16 more tables | `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `stage_law_sphere.py`, `stage_seq_atlas.py` | `MethylPhys_Interface/run_sample.py`, `stage_seq_atlas.py` |
 | `chain/Runtime Matrices/Stage_T` | 2 | 26.3 MB | no | no tables | `dev_stages.py`, `release_check_v3.py`, `stage_metaa_atlas.py`, `stage_t_selftare.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Variant_Mask` | 3 | 3.1 MB | no | no tables | `stage_q2_selfref.py` | none |
-| `chain/Runtime Matrices/Where` | 26 | 243.9 MB | no | `where_regions_v1.parquet`: 28,218 rows, 9 columns, columns not named by cell type and field; `where_regions_v2.parquet`: 28,218 rows, 20 columns, columns not named by cell type and field; `where_units_v1.parquet`: 592,067 rows, 10 columns, columns not named by cell type and field; `where_units_v2.parquet`: 592,067 rows, 21 columns, columns not named by cell type and field | `stage_where.py`, `stage_where_groups.py` | `stage_where.py` |
+| `chain/Runtime Matrices/Where` | 26 | 244.0 MB | no | `where_regions_v1.parquet`: 28,218 rows, 9 columns, columns not named by cell type and field; `where_regions_v2.parquet`: 28,218 rows, 20 columns, columns not named by cell type and field; `where_units_v1.parquet`: 592,067 rows, 10 columns, columns not named by cell type and field; `where_units_v2.parquet`: 592,067 rows, 21 columns, columns not named by cell type and field | `stage_where.py`, `stage_where_groups.py` | `stage_where.py` |
 | `atlas/external_manifests` | 3 | 44.4 MB | no | no tables | none found by name | none |
 | `atlas/healpix_mapping` | 4 | 2.0 MB | no | no tables | none found by name | none |
 | `atlas/sources` | 10 | 97 kB | no | no tables | `MethylPhys_Interface/run_draw.py` | none |
@@ -6973,9 +6997,11 @@ Built by `build_where_null.py build` (then `split`) from the per-unit counts the
 
 ##### Region sets for instruments that read regions (edit 296)
 
-`where_sets_v1.npz`: the region sets of 'where it changed' for instruments that read regions, built by `build_where_groups.py sets` from frozen files on main: copy-timing domains (runs of consecutive Law Sphere units of one replication-timing third on one chromosome, for the default thirds and the blood, endothelial and epithelial lines), epiTOC2 clock sites (the units holding each clock CpG and 25 CpGs either side; Teschendorff 2020) and CpG islands. `where_groups_null_v2.json`: their measured healthy null, built by `build_where_groups.py null` leave-one-out from the 156 healthy atlas libraries' counts on every unit: each library's counts against its own cell type's rate built without it, summed per group, the variance inflation phi per bin of expected count, per family, set and side. Read by `stage_where_groups.py` beside the Locator.
+`where_sets_v2.npz`: the region sets of 'where it changed' for instruments that read regions, built by `build_where_groups.py sets` from frozen files on main: copy-timing domains (runs of consecutive Law Sphere units of one replication-timing third on one chromosome, for the default thirds and the blood, endothelial and epithelial lines), epiTOC2 clock sites (the units holding each clock CpG and 25 CpGs either side; Teschendorff 2020) and CpG islands. `where_groups_null_v4.json`: their measured healthy null, built by `build_where_groups.py null` leave-one-out from the 156 healthy atlas libraries' counts on every unit: each library's counts against its own cell type's rate built without it, summed per group, the variance inflation phi per bin of expected count, per family, set and side. Read by `stage_where_groups.py` beside the Locator.
 
-Files: `README.md`, `build_where_genes_v2.py`, `build_where_groups.py`, `build_where_null.py`, `build_where_ref.py`, `where_groups_null_v2.json`, `where_null_v1.json`, `where_null_v2.json`, `where_rates_v1_part1.npz`, `where_rates_v1_part2.npz`, `where_rates_v1_part3.npz`, `where_rates_v2_part1.npz`, `where_rates_v2_part2.npz`, `where_rates_v2_part3.npz`, `where_rates_v2_part4.npz`, `where_rates_v2_part5.npz`, `where_rates_v2_part6.npz`, `where_rates_v2_part7.npz`, `where_rates_v2_part8.npz`, `where_ref_v1.json`, `where_ref_v2.json`, `where_regions_v1.parquet`, `where_regions_v2.parquet`, `where_sets_v1.npz`, `where_units_v1.parquet`, `where_units_v2.parquet`
+Edit 297: `where_sets_v2.npz` adds `islands_meter_runs` (the islands meter's own islands, the island sites every healthy type keeps unmarked, in runs of 100 consecutive islands along one chromosome). `where_groups_null_v4.json` gives each group of the domain and run sets its own healthy spread (`group_phi`: the variance of its leave-one-out healthy z over the 156 atlas libraries, floored at 1), built by `build_where_groups.py null`; single islands keep the spread by bin of expected count; sets that are the same groups in every family are stored once under `default`.
+
+Files: `README.md`, `build_where_genes_v2.py`, `build_where_groups.py`, `build_where_null.py`, `build_where_ref.py`, `where_groups_null_v4.json`, `where_null_v1.json`, `where_null_v2.json`, `where_rates_v1_part1.npz`, `where_rates_v1_part2.npz`, `where_rates_v1_part3.npz`, `where_rates_v2_part1.npz`, `where_rates_v2_part2.npz`, `where_rates_v2_part3.npz`, `where_rates_v2_part4.npz`, `where_rates_v2_part5.npz`, `where_rates_v2_part6.npz`, `where_rates_v2_part7.npz`, `where_rates_v2_part8.npz`, `where_ref_v1.json`, `where_ref_v2.json`, `where_regions_v1.parquet`, `where_regions_v2.parquet`, `where_sets_v2.npz`, `where_units_v1.parquet`, `where_units_v2.parquet`
 
 ## Every sequencing instrument: full record, inputs and outputs
 

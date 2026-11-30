@@ -4618,3 +4618,15 @@ Edit 296: the called groups of each region set (Benjamini-Hochberg 5 % per sampl
 
 ### stage_where_groups.py::read_all
 Edit 296: every region set on one sample, from the measured null (NULL_FILE, where_groups_null_v2.json): copy-timing domains for each of FAMILIES (the default timing thirds and the blood, endothelial and epithelial lines, as the copy-timing instrument counts them); clock sites and islands once. Bundle block 'where_regions'.
+
+### stage_where_groups.py::pval_own
+Edit 297 (findings F338, F344): the upper-tail p of a group's observed count against its expected count, negative binomial with variance phi x E where phi is that group's own healthy spread (the variance of its 156 leave-one-out healthy z, floored at 1); Poisson where phi is 1.
+
+### stage_where_groups.py::_split_null
+Edit 297: reads one region set's null in either form: the earlier list of bins, or {bins, group_phi}.
+
+### stage_where_groups.py::_pvals
+Edit 297: each group's p from its own measured spread where at least 50 healthy libraries gave it one; otherwise from its expected-count bin, a bin with too few healthy groups taking the nearest measured bin's spread (never plain counting noise).
+
+### stage_where_groups.py::_limit
+Edit 297: the detection limit at the median tested group: its expected count, the median own spread, and the smallest count over expected that passes the false-discovery cut.
