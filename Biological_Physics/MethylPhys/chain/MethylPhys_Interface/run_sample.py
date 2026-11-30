@@ -555,6 +555,11 @@ def _law_sphere(a, cnt, o):
             import stage_where_groups as _WG; print("The Locator by region: copy-timing domains, clock sites and islands against their measured healthy null", flush=True)
             o["where_regions"] = _WG.read_all(C, sh)
         except Exception as e: o["where_regions"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+        try:   # edit 300: where coupling and run lengths changed, by window (one more pass over the molecules)
+            if getattr(a, "pat", None):
+                import stage_where_shape as _WSH; print("The Locator by window: coupling and run lengths against each window's own healthy spread", flush=True)
+                o["where_shape"] = _WSH.read_all(op(a.pat), sh)
+        except Exception as e: o["where_shape"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     elif getattr(a, "no_locator", False): o["where"] = dict(status="NOT_RUN", reason="switched off (--no-locator)")
     U_ = rec.pop("_units", None)
     if getattr(a, "out", None) and Lay is not None and U_ is not None:   # edit 208: the Law Sphere page beside the report

@@ -4630,3 +4630,21 @@ Edit 297: each group's p from its own measured spread where at least 50 healthy 
 
 ### stage_where_groups.py::_limit
 Edit 297: the detection limit at the median tested group: its expected count, the median own spread, and the smallest count over expected that passes the false-discovery cut.
+
+### stage_where_shape.py::unit_windows
+Edit 300 (F345): each Law Sphere unit's window: units in order of their first CpG, cut every win_units along one chromosome.
+
+### stage_where_shape.py::count_units
+Edit 300: one pass over the molecule lines by the held error's own rule (b side; at least QUAL_MIN_CALLS calls, QUAL_MIN_METH methylated): per unit the adjacent loss pairs and runs of 2 or more losses, observed and expected under independent placement (k(k-1)/L; _runs_expected).
+
+### stage_where_shape.py::pval_w
+Edit 300: negative binomial upper tail with each window's own healthy spread phi (Poisson where phi is 1).
+
+### stage_where_shape.py::read_window
+Edit 300: one reading at one window size: expected = the sample's independent-placement count x the mix of healthy types' window ratios in its shares x its own overall ratio; Benjamini-Hochberg 5 %; detection limit at the median window.
+
+### stage_where_shape.py::ref
+Edit 300: loads where_shape_ref_v1 (the .npz, or its two parts joined), decoding ratios and spreads stored to 0.001.
+
+### stage_where_shape.py::read_all
+Edit 300: coupling and run lengths by window (2,000 and 10,000 Law Sphere units) on one sample: bundle block where_shape.
