@@ -347,7 +347,7 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
     rec = {"drawn": True, "reference": name, "weights": {c: round(v, 4) for c, v in w.items()}, "sites_compared": int(both.sum()),
            "pixels_compared": int(len(m)), "median_abs_difference": round(float(np.median(m)), 4) if len(m) else None,
            "share_above": {"0.05": above[5], "0.10": above[10], "0.20": above[20], "0.30": above[30]},
-           "change_rule": "blocks of 10 neighboring sites, each site's difference in its healthy width in IAM-Atlas v2.1, the block mean in the sample's own block spread, beyond the 5 % family-wise line", "sites_changed": n_changed, "sites_with_range": n_ranged, "width_borrowed": _borrowed,
+           "change_rule": f"blocks of 10 neighboring sites, each site's difference in its healthy width in {ATLAS_NAME}, the block mean in the sample's own block spread, beyond the 5 % family-wise line", "sites_changed": n_changed, "sites_with_range": n_ranged, "width_borrowed": _borrowed,
            "layout": "IAM-Atlas v2.1 genome-order sky, NSIDE 256 NESTED (sky_order_v21.npz)", "scored": False}
     J = lambda b: "data:image/jpeg;base64," + b; P_ = lambda b: "data:image/png;base64," + b
     R_ = J(_jpg_b64(rgb(ref_s)))

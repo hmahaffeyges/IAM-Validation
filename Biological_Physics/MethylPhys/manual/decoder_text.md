@@ -4377,6 +4377,7 @@ The exact expected disorder of a site's reads drawn down to fewer reads without 
 
 ### report_globe_v4.py::use_atlas
 Read the globe's healthy reference from another atlas in v2.1's layout (the sequencing atlas for a sequenced sample).
+Edit 305: the record's change_rule names the atlas the Globe read (IAM-Atlas v2.1 for arrays; the IAM Sequencing Atlas, its own donors' widths, for sequenced samples).
 
 ### stage_seq_atlas.py::bridge
 Each cell's sequencing level against IAM-Atlas v2.1's at the sites both measure (`--build seq-bridge`).
