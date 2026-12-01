@@ -808,6 +808,7 @@ def main():
     ap.add_argument("--no-locator", action="store_true", help="skip the Locator (where the sample changed, place by place), which runs with the Law Sphere")
     ap.add_argument("--no-lab-correction", action="store_true", help="development: read without the laboratory correction from the sample's own reads (edit 246)")
     ap.add_argument("--law-card", default=None, metavar="FILE.json", help="IAM's Law Sphere input card from a file (any keys of stage_law_sphere.CARD)")
+    ap.add_argument("--globe-blocks-out", default=None, metavar="OUT.npz", help="development (edit 310): save the Globe's score per fixed block of 10 neighboring sites of the frozen layout (mean standardized site score, sites measured), so each block's own healthy spread can be measured across healthy libraries; changes no reading")
     ap.add_argument("--law-counts-out", default=None, metavar="OUT.npz", help="with the Law Sphere: save the sample's per-unit molecule counts, so any card can be read again with --build law-sphere-sweep/-fit")
     ap.add_argument("--law-counts", default=None, metavar="FILE.npz", help="with --build law-sphere-sweep or law-sphere-fit: the saved counts")
     ap.add_argument("--law-vary", default=None, metavar="KEY=LO:HI:N", help="with --build law-sphere-sweep or law-sphere-fit: the input varied and its range")
@@ -1594,6 +1595,9 @@ def main():
                            fractions=(o.get("composition") or {}).get("fractions"),
                            sex=(intake or {}).get("declared_sex") or (intake or {}).get("predicted_sex"), out_html=os.path.splitext(os.path.abspath(a.out))[0] + "_globe.html",
                            cell_departures=getattr(a, "_cell_dep", None), counts=getattr(a, "_seqc", None) if getattr(a, "dev_seq_ref", None) and not getattr(a, "dev_globe_v21", False) else None)
+            _bf = _g.pop("_blocks_fixed", None)   # edit 310
+            if _bf is not None and getattr(a, "globe_blocks_out", None):
+                import numpy as _npb; _npb.savez_compressed(a.globe_blocks_out, block=_bf["block"], n_measured=_bf["n_measured"], mean_z=_bf["mean_z"], first_site=_bf["first_site"].astype(str)); _g["blocks_file"] = os.path.basename(a.globe_blocks_out)
             _fr = _g.pop("fragment", ""); _spec = _g.pop("spec", None); o["_globe_prose"] = _g.pop("prose", ""); _sites = _g.pop("_sites", None); _sfloor = _g.pop("_sites_floor", None)
             if getattr(a, "_seqv", False) and getattr(a, "dev_seq_ref", None):   # 2026-11-01 (plan 35.30): the sequencing atlas's sphere columns pool every input donor
                 _ins = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "doors", "data", "DEV_ATLAS_V21_01", "seq_atlas", "seq_atlas_inputs.csv")

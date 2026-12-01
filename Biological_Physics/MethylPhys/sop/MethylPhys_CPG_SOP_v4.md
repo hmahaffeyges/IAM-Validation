@@ -556,6 +556,7 @@ Read from `run_sample.py` when this SOP is built, so it cannot fall behind the c
 | `--genome-region` | with --dev-genome-globe: CpGs per region (default 1000) | `1000` |  |
 | `--geo-dir` | where --geo-pat files are written (default: a temporary folder) | `None` |  |
 | `--geo-pat` | fetch this GEO sample's .pat file and read it as --pat; the chain takes the file on the build it reads (hg19), never another build (stage_q0_intake.geo_pat; Decoder: genome builds) | `None` |  |
+| `--globe-blocks-out` | development (edit 310): save the Globe's score per fixed block of 10 neighboring sites of the frozen layout (mean standardized site score, sites measured), so each block's own healthy spread can be measured across healthy libraries; changes no reading | `None` |  |
 | `--grn` | the array's green-channel raw file (IDAT, .gz allowed), with --red; Stage 1 calibrates it | `none` |  |
 | `--iama-ref-table` | CSV of same-run healthy references for IAM-A (column A, optional id, pipeline): same laboratory, kit and pipeline; >= 3 rows -> IAM-A median tare | `None` |  |
 | `--id` | the sample's name in the report and bundle | `None` |  |

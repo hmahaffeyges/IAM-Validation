@@ -292,6 +292,10 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
     c_ = float(np.median(bm_)); s_ = float(np.median(np.abs(bm_ - c_))) * 1.4826 or 1.0; bz = (bm_ - c_) / s_; line = FW_LINE(nb)
     ex = np.where(np.isfinite(zg), 0.0, np.nan); ex[mi[:nb * BLOCK]] = np.repeat(np.where(np.abs(bz) > line, bz, 0.0), BLOCK)
     n_changed = int((np.abs(bz) > line).sum()); n_ranged = int(nb); ex_s = _to_sky_extreme(ex, npix)
+    _nfb = (len(zg) + BLOCK - 1) // BLOCK; _fb = np.arange(len(zg)) // BLOCK; _okz = np.isfinite(zg)   # edit 310: fixed blocks of the frozen layout
+    _fn = np.bincount(_fb[_okz], minlength=_nfb); _fs = np.bincount(_fb[_okz], np.asarray(zg)[_okz], minlength=_nfb)
+    _blocks_fixed = dict(block=BLOCK, n_measured=_fn.astype(np.int16), mean_z=np.where(_fn > 0, _fs / np.maximum(_fn, 1), np.nan).astype(np.float32),
+                         first_site=np.array([str(x) for x in ids[order][::BLOCK]], dtype=object))
     n_xy = _xy_blocks(ids[order], mi, nb, np.abs(bz) > line)
     look = _lookup(nside)
     cm = ListedColormap(np.loadtxt(os.path.join(HERE, "Planck_Parchment_RGB.txt")) / 255.0)
@@ -400,6 +404,7 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
                                  "share of the sample, so a small cell needs a larger loss to show.")))
         if CL: groups.append(dict(name="each cell's change (development)", layers=CL)); rec["cell_blocks_changed"] = CR
     rec["layers"] = [x["name"] for g in groups for x in g["layers"]]
+    rec["_blocks_fixed"] = _blocks_fixed   # edit 310: popped by run_sample.py (--globe-blocks-out), never in the bundle
     rec["blocks_changed"] = n_changed; rec["blocks"] = n_ranged; rec["blocks_changed_on_XY"] = n_xy; rec["sex"] = sex
     if zabove: rec["metaa_blocks_changed"] = {"rule": "blocks of 10 neighboring sites, mean departure in standard errors beyond the 5 % family-wise line (the C-Score's blocks)", "changed": zabove[0], "blocks": zabove[1]}
     # every layer: an id a link can open (?layer=), the color key's words, and the whole-genome layer pointing at the Met-A layer
