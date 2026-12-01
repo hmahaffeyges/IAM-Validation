@@ -281,6 +281,12 @@
    "centre": 1.1272,
    "n": 3,
    "u_rel_k1": 0.0423
+  },
+  "cord blood b cells": {
+   "centre": 0.889,
+   "n": 3,
+   "u_rel_k1": 0.0423,
+   "source": "GSE116229 GSM4914800-02, one button on main 0ffdfdcd (pass 11); edit 307, F367"
   }
  },
  "version": 1

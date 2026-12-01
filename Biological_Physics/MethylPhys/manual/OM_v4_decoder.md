@@ -5723,6 +5723,7 @@ whole-sample summaries, each against its counting floor.
 ### `stage_law_sphere.py::type_positions`
 
 Reads type_positions_v1.json: each healthy cell type's measured position on IAM-A's derived line (A8-POSITION), with its relative uncertainty and library count. Measured, not derived: a substitute for the underived A8, like a scheduled value for a missing meter. The between-lab term is not in it (edit 212).
+Edit 307: 57 types, with cord blood B cells (centre 0.889, the three GSE116229 cord blood donors; F367).
 
 *Code:* `stage_law_sphere.py` line 387 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `REF_DIR` · files named: `type_positions_v1.json`
 
