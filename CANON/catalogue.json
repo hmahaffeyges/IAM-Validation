@@ -275,6 +275,12 @@
    "record": "Biological_Physics/MethylPhys/doors/DEV_GLOBE_COMMISSION_01.md"
   },
   {
+   "name": "The Locator",
+   "record": "Biological_Physics/MethylPhys/doors/data/DEV_WHERE_01/README.md",
+   "what": "Method: names the places where a sequenced sample departs from healthy, and the genes there. Every Law Sphere unit is a place (each CpG island, and each block of 50 CpGs between islands). At each place the sample's own count, held errors on the marked side and marks gained on the unmarked side, is set against what the healthy Sequencing Atlas expects at the sample's depth and cell mix, judged against the healthy spread measured across the atlas's 156 libraries, with the false-discovery rate held at 5 % (Benjamini and Hochberg). Each named place carries its chromosome and coordinates, its CpG-island context, the nearest gene and its relation (promoter, gene body, nearby), and whether any array probe covers it. A guard marks a place whose excess sits at one or two CpGs changed on nearly every molecule as a probable genetic variant, not a change in writing. Tested on the known-answer library: read as it is, with nothing planted, it names no gain place, and its one loss place is a genetic variant the guard marks; with planted changes it names 18 to 19 of 20 planted islands and nothing else, and 2, 8, 12 and 12 of 30 planted blocks at planted loss rates of 0.30, 0.50, 0.70 and 0.95, with no false place at any rate. On 34 healthy libraries that built none of its references, 255 places that are not variants were named in 21 libraries, most in a liver from a donor with liver disease, in cortical neurons (a reference of three people), in a prostate with benign enlargement and in cord blood read against adult references; its false-call rate is therefore stated per cell type. Adds: where a change sits and in which genes, including the places no array reads.",
+   "next": "the judging rule per cell type from the readability table, and its own section of the report"
+  },
+  {
    "name": "Serial samples from one person",
    "what": "Two or more draws of the same person, read the same way: the later against the earlier, at every site both measured, so the person is their own reference.",
    "next": "the tools are being moved onto the current chain's records; public data with repeated draws of the same healthy people is held for its test",
