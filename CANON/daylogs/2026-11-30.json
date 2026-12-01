@@ -1,0 +1,101 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-11-30",
+ "title": "Where it changed by region and window in the one button; the ceiling, clock sites, C-Score and line locality signed off; IAM-A reads granulocytes; the order of work to the release decided",
+ "set_out": "Put \"where it changed\" by region and by window into the one button, each group read against its own healthy spread. Close the open sequencing sign-off cells that one held-out pass can settle: the ceiling, the C-Score, clock sites, line locality, the Law Sphere. Read IAM-A on granulocytes, which its shape reference did not hold. Find where the Law Sphere's level alarm on healthy libraries comes from.",
+ "open_at_turnover": "The law's level point: derive the run structure of losses from the law itself; the measured run structure as the fallback. The level alarm's own healthy range, after the level point. The Globe's healthy widths from the Sequencing Atlas, then its held-out range. \"Where\" false-call rates written into each instrument's record and the report. The cord blood B column's healthy ranges.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "What ran, and how each came out",
+   "entries": [
+    {
+     "title": "Region sets and windows, each against its own healthy spread across the 156 healthy atlas libraries",
+     "what": "Region sets and windows, each against its own healthy spread across the 156 healthy atlas libraries",
+     "status": "development",
+     "outcome": "on main (edits 297, 299, 300). The known-answer library calls nothing in any set.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: each group's own spread across its 156 healthy libraries"
+    },
+    {
+     "title": "The 31 never-used healthy libraries through the region readers",
+     "what": "The 31 never-used healthy libraries through the region readers",
+     "status": "development",
+     "outcome": "windows called nothing; most region sets called nothing; a few libraries called many. References rebuilt from purer atlas libraries did not remove the calls.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: each group's own spread across its 156 healthy libraries"
+    },
+    {
+     "title": "Donor condition of every atlas library, from the atlas authors' own sample table",
+     "what": "Donor condition of every atlas library, from the atlas authors' own sample table",
+     "status": "development",
+     "outcome": "blood cell types come from healthy blood donors; brain, pancreas and fat mostly from autopsy or organ donors; for 37 of 57 types the sorted cells come from surgery on organs with cancer or benign disease.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas (GSE186458): the atlas authors' own sample table"
+    },
+    {
+     "title": "IAM-A against the law by donor condition",
+     "what": "IAM-A against the law by donor condition",
+     "status": "development",
+     "outcome": "no difference (disease-free types 1.128, patient-organ types 1.122, p 0.75); the atlas's 12 % above the law belongs to its laboratory, not its donors.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "the law's derived held error, 0.04454 per site, on the IAM Sequencing Atlas's 56 healthy types"
+    },
+    {
+     "title": "The counted ceiling",
+     "what": "The counted ceiling",
+     "status": "development",
+     "outcome": "on main (edit 301); the test library reads 1.0067, exactly its own Met-A carried through the formula.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: the full surface, every identity site at a coin flip"
+    },
+    {
+     "title": "Held-out pass 11, 34 healthy libraries read once by the one button",
+     "what": "Held-out pass 11, 34 healthy libraries read once by the one button",
+     "status": "development",
+     "outcome": "the Locator named non-variant places in 21, mostly a diseased-donor hepatocyte, neurons, a prostate with benign enlargement and cord blood; the Locator's record was corrected.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: each group's own healthy spread"
+    },
+    {
+     "title": "IAM-A shape reference v2 with the three atlas granulocytes",
+     "what": "IAM-A shape reference v2 with the three atlas granulocytes",
+     "status": "development",
+     "outcome": "on main (edits 302, 303). 0 of 158 read-or-refuse decisions changed; each granulocyte held out still reads; the original reference stays default.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM-A's shape reference v1 (153 IAM Sequencing Atlas libraries)"
+    },
+    {
+     "title": "Held-out pass 12, all 156 atlas libraries read once by the one button",
+     "what": "Held-out pass 12, all 156 atlas libraries read once by the one button",
+     "status": "development",
+     "outcome": "healthy ranges for the readings measured against the law or the sample itself, judged on the never-used libraries. Readings measured against the atlas's own type are in-sample on atlas libraries and keep held-out ranges.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: its 156 libraries, judged on 31 never-used healthy libraries"
+    },
+    {
+     "title": "The ceiling's held-out range",
+     "what": "The ceiling's held-out range",
+     "status": "development",
+     "outcome": "0.932-1.071, on the agreed pure libraries 18 of 21 inside.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: held-out donor halves, judged on 31 never-used healthy libraries"
+    },
+    {
+     "title": "The level alarm",
+     "what": "The level alarm",
+     "status": "development",
+     "outcome": "the counting floor leaves out how much healthy people differ place by place. With that spread measured per cell type, each atlas library held out of its own type, healthy libraries centre on 1 (median 0.97, against 3 to 5 with counting alone). The fixed 1 +/- 0.2 bar is not met (14 of 31).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: each type's levels and spread, each library held out"
+    }
+   ]
+  }
+ ]
+}

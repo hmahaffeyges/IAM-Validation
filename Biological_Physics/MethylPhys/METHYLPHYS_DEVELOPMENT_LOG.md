@@ -7497,3 +7497,68 @@ _Written from the day's record (the chat, the findings ledger, the day's commits
 **Open at turnover:**
 - Edit 297 (each region's own spread, the islands meter's runs) to the gate after today's backup.
 - Coupling and run lengths by window into the one button; line locality; the level-based "where" group; healthy bars; records.
+
+### 2026-11-30 · Day summary
+_Written from the day's record (the chat, the findings ledger, the day's commits on main, the day's runs on Google and GitHub, and the instruments database), in the fixed outline; work in the private domains is kept off this public page._
+
+**Set out:**
+- Put "where it changed" by region and by window into the one button, each group read against its own healthy spread.
+- Close the open sequencing sign-off cells that one held-out pass can settle: the ceiling, the C-Score, clock sites, line locality, the Law Sphere.
+- Read IAM-A on granulocytes, which its shape reference did not hold.
+- Find where the Law Sphere's level alarm on healthy libraries comes from.
+
+**Ran, and how each came out:**
+- Region sets and windows, each against its own healthy spread across the 156 healthy atlas libraries: on main (edits 297, 299, 300). The known-answer library calls nothing in any set.
+- The 31 never-used healthy libraries through the region readers: windows called nothing; most region sets called nothing; a few libraries called many. References rebuilt from purer atlas libraries did not remove the calls.
+- Donor condition of every atlas library, from the atlas authors' own sample table: blood cell types come from healthy blood donors; brain, pancreas and fat mostly from autopsy or organ donors; for 37 of 57 types the sorted cells come from surgery on organs with cancer or benign disease.
+- IAM-A against the law by donor condition: no difference (disease-free types 1.128, patient-organ types 1.122, p 0.75); the atlas's 12 % above the law belongs to its laboratory, not its donors.
+- The counted ceiling: on main (edit 301); the test library reads 1.0067, exactly its own Met-A carried through the formula.
+- Held-out pass 11, 34 healthy libraries read once by the one button: the Locator named non-variant places in 21, mostly a diseased-donor hepatocyte, neurons, a prostate with benign enlargement and cord blood; the Locator's record was corrected.
+- IAM-A shape reference v2 with the three atlas granulocytes: on main (edits 302, 303). 0 of 158 read-or-refuse decisions changed; each granulocyte held out still reads; the original reference stays default.
+- Held-out pass 12, all 156 atlas libraries read once by the one button: healthy ranges for the readings measured against the law or the sample itself, judged on the never-used libraries. Readings measured against the atlas's own type are in-sample on atlas libraries and keep held-out ranges.
+- The ceiling's held-out range: 0.932-1.071, on the agreed pure libraries 18 of 21 inside.
+- The level alarm: the counting floor leaves out how much healthy people differ place by place. With that spread measured per cell type, each atlas library held out of its own type, healthy libraries centre on 1 (median 0.97, against 3 to 5 with counting alone). The fixed 1 +/- 0.2 bar is not met (14 of 31).
+
+**Successes:**
+- Sequencing sign-off cells closed: the ceiling (both cells), clock sites, the IAM-A C-Score, line locality, IAM-A's granulocyte coverage. Sequencing: 300 pass, 86 do not apply, 24 owed, 1 waiting for data.
+- IAM-A reads granulocytes.
+- The order of work decided: finish the whole chain, plasma moved up, arrays, every owed and held-out item; tag a release candidate; re-run the earlier validation tests on it; the report audits; the DOI on that candidate; the leukemia study once on it; then its authors.
+
+**Learned:**
+- The field compares against controls of its choosing, with no zero and no scale; IAM's Law fixes the gauge from physics, so one sample is measured, cell by cell, with its uncertainty.
+- "Normal" in the sorted-cell atlas means normal under the microscope; the readings on the law's derived points do not depend on the donors' condition, the atlas-based expectations do.
+- The field effect in breast tissue is published, on the series read in the earlier field test; IAM offers its measurement.
+- The law's level point assumes losses fall independently along a molecule; healthy held sites carry about twice the loss that implies.
+
+**Errors (the agent's own), and what caught each:**
+- Wrote that the field "measures" the field effect as group differences. Caught by the author; withdrawn after re-reading the framework reference and the long form in full.
+- Built a scale running from healthy down to the coin flip, with tumors between a floor and the ceiling: the misreading the book's gauge chapter warns against. Caught by the author; withdrawn, and the gauge written into the profile's instructions from the book.
+- Wrote that arrays would take an input from the Sequencing Atlas; arrays use their own atlas. Caught by the author.
+- Copied the previous form's checklist answers forward. Caught by the checklist's new question; answers written fresh.
+- A launcher copied to a new prefix checked the old done marker and relaunched finished libraries; caught by the run's own progress count. The machines were not stopped at once; the author required it, and a stop function was added.
+- Stopped work for hours twice while background jobs ran. Caught by the author.
+
+**The author's instructions and corrections:**
+- The field compares; IAM measures. "They have NO WAY to measure it without our physics."
+- Finish the whole chain, including plasma and arrays, before the leukemia study; the validation re-run on the same version that goes on Zenodo.
+- Every owed and held-out item closed before the validation re-run, the cord blood healthy ranges included.
+- The full gauge, both directions, on the final report: most cancers to the right, some B and T cells to the left (senescence).
+- The A-score database started fresh on the finished chain.
+- Unneeded machines are stopped at once.
+
+**Path changes:**
+- Plasma and cfDNA move ahead of arrays.
+- The leukemia study is read once, on the frozen release, as a blind test.
+
+**Data:**
+- No new data downloaded; every read used molecule files already in the Google bucket.
+
+**Machines:**
+- Google: held-out passes 11 and 12, counts reads for 77 atlas libraries, the level-alarm jobs, the granulocyte counts. GitHub: every edit's gate.
+
+**Open at turnover:**
+- The law's level point: derive the run structure of losses from the law itself; the measured run structure as the fallback.
+- The level alarm's own healthy range, after the level point.
+- The Globe's healthy widths from the Sequencing Atlas, then its held-out range.
+- "Where" false-call rates written into each instrument's record and the report.
+- The cord blood B column's healthy ranges.
