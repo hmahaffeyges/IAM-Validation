@@ -22,8 +22,10 @@ ATP's free energy at body temperature, M = 20.94 k_B T, sets the floor, 1/(1+e^M
 keeps its identity. The slow-write rule at x = 2M sets the healthy hold: 21.45 restores per loss,
 3.066 k_B T per held mark, a share ln M/M = 0.1464 of each ATP (measured
 0.1473), and a held error of 0.04454 per site before the eraser (healthy pool measured
-0.0453). It is derived from M alone, and it met a blind test in a laboratory the derivation had never seen, with one cell type on watch. The other
-end is the full surface: every identity site at a coin flip. Right of healthy is more writing, filling toward the full surface; a tumor reads there with its identity intact. Since the 2019
+0.0453). That held error is derived from M alone, before the cell's eraser acts. With one measured input, the eraser's share of held losses, the
+law predicts the healthy held error inside the measured healthy range; that prediction met a blind test in a second laboratory by the
+standard agreed before the test, with one cell type on watch (by the test's own stricter wording it was not met). The other end is the
+full surface: every identity site at a coin flip. Right of healthy is more writing, filling toward the full surface; a tumor reads there with its identity intact. Since the 2019
 redefinition of the SI fixed the Boltzmann and Avogadro constants exactly, the scale traces to the SI's defining constants; its
 uncertainty comes from the measured free energy of ATP and the cell's temperature.
 
@@ -38,7 +40,7 @@ uncertainty comes from the measured free energy of ATP and the cell's temperatur
 **What is derived, what is measured, and what is open.** For every reading on the gauge the two ends, the floor and the full surface,
 are derived. The healthy middle is derived for IAM-A's derived line (A_derived): its held error at a firm hold is the law's value carried
 through the chain's own counter; how that held error changes with a cell's loosely held share (the line's slope) is measured on the
-atlas, and the line assumes no eraser input, which is a lead for mature blood and open for other tissues. Met-A's healthy middle, IAM-A's
+atlas, and the line does not yet carry the measured eraser share. Met-A's healthy middle, IAM-A's
 default line and both healthy bands are measured on purified healthy cells, not chosen by the researcher; the atlas laboratory reads its
 cells at about 1.12 times the law's held error and a second laboratory at 0.96 to 1.03 times, which is why the derived and the measured
 line are both printed on every sample. The healthy spread is measured from healthy people. That the methyl mark is a record the law prices
