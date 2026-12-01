@@ -1,17 +1,55 @@
-# Why the chain works: IAM's physics
+# Physical Metrology of the Methylome: what this work claims, and why the chain works
 
-Every reading this chain makes rests on one physical fact. A methyl mark on DNA is a stored record, and keeping a record against heat
-costs energy. Landauer's principle sets the least energy that can hold one bit against thermal noise. IAM's Law is that this price
-governs every physical record: a qubit, a transistor, the large-scale structure of the universe, and a methyl mark. Two consequences
-make the instruments possible.
+**What the field already measures.** Methylation research already counts what this chain counts: isolated losses on methylated reads
+(the maintenance failure rate, measured from hairpin bisulfite data, and discordance scores such as the proportion of discordant reads),
+disorder (methylation entropy), neighboring CpGs lost together (co-methylation), each sample's mix of cells (reference-based
+deconvolution) and where a change sits (calling of differentially methylated regions). The chain uses these methods and credits them.
 
-1. **The scale is derived, not learned.** The energy a cell spends holding a mark sets the least error it can reach: the floor. A site
-   whose mark is lost entirely reads as a coin flip, one bit of disorder: the ceiling. Counting single DNA molecules in 56 healthy human
-   cell types, the energy that holds a methyl mark is {{canon:E_hold_meth:.2f}} k_B T, about {{canon:phi:.3f}} of the ATP the cell pays to keep each site (M = {{canon:M_cell:.2f}} k_B T). The restore odds behind that share follow the same rule as a slowly ramped write; restored suddenly, a mark would be a coin flip.
-   A healthy cell sits at a measured place between the floor and the ceiling, so a reading in bits means the same thing in any
-   laboratory, for any cell type, before anything has been trained. A candidate derives that place from M and the price of the methyl
-   donor (one SAM costs about {{canon:SAM_cost_ATP:.1f}} ATP): restoring paid against thermal kicks gives a held error of
-   {{canon:eps0_candidate:.4f}} and {{canon:E_hold_candidate:.2f}} k_B T, against the measured {{canon:eps_healthy_pool:.4f}} (candidate, not yet tested).
+**How the field decides what is healthy.** By comparison. A tumor is read against adjacent tissue, a patient against a reference cohort,
+a methylation clock against the people it was trained on; even the statistical-physics models of methylation (energy landscapes) fit
+their parameters to each sample. Healthy is whatever the chosen controls show, so the answer moves when the controls change, and the
+scale has no zero and no ends. Analytical methylation metrology (reference materials, methylation ratios traceable to the SI) calibrates
+how accurately a level is read; it does not say where healthy has to sit.
+
+**What this work offers that does not yet exist: a scale fixed by physics.** IAM's Law sets the scale before any control is read. One
+ATP's free energy at body temperature, M = {{canon:M_cell:.2f}} k_B T, sets the floor, 1/(1+e^M): the least writing on which a cell
+keeps its identity. The slow-write rule at x = 2M sets the healthy hold: {{canon:odds_restore:.2f}} restores per loss,
+{{canon:E_hold_candidate:.3f}} k_B T per held mark, a share ln M/M = {{canon:phi_candidate:.4f}} of each ATP (measured
+{{canon:phi:.4f}}), and a held error of {{canon:eps0_candidate:.5f}} per site before the eraser (healthy pool measured
+{{canon:eps_healthy_pool:.4f}}). It is derived from M alone, and it met a blind test in a laboratory the derivation had never seen, with one cell type on watch. The other
+end is the full surface: every identity site at a coin flip. Right of healthy is more writing, filling toward the full surface; a tumor reads there with its identity intact. Since the 2019
+redefinition of the SI fixed the Boltzmann and Avogadro constants exactly, the scale traces to the SI's defining constants; its
+uncertainty comes from the measured free energy of ATP and the cell's temperature.
+
+**What that makes possible.**
+1. **One sample is enough.** Each sample gets a distance from healthy and a distance to the full surface, each with its uncertainty,
+   with no matched control group.
+2. **The readings are predictions.** If healthy samples do not sit where the law says, the law fails. A comparison has nothing to
+   predict, so it cannot fail that way.
+3. **A direction.** A reading says which way and how far, not only "different": less writing to the left of healthy, more writing to
+   the right, toward the full surface.
+
+**What is derived, what is measured, and what is open.** For every reading on the gauge the two ends, the floor and the full surface,
+are derived. The healthy middle is derived for IAM-A's derived line (A_derived): its held error at a firm hold is the law's value carried
+through the chain's own counter; how that held error changes with a cell's loosely held share (the line's slope) is measured on the
+atlas, and the line assumes no eraser input, which is a lead for mature blood and open for other tissues. Met-A's healthy middle, IAM-A's
+default line and both healthy bands are measured on purified healthy cells, not chosen by the researcher; the atlas laboratory reads its
+cells at about 1.12 times the law's held error and a second laboratory at 0.96 to 1.03 times, which is why the derived and the measured
+line are both printed on every sample. The healthy spread is measured from healthy people. That the methyl mark is a record the law prices
+is an identification of IAM, not yet a derivation. Most tissue references in the public sequencing atlas come from patients' organs;
+blood comes from healthy donors. The plasma route, and with it a reading from one blood draw, is not yet signed off.
+
+**Why the chain works.** Every reading this chain makes rests on one physical fact. A methyl mark on DNA is a stored record, and keeping a
+record against heat costs energy. Landauer's principle sets the least energy that can hold one bit against thermal noise. IAM's Law is
+that this price governs every physical record: a qubit, a transistor, the large-scale structure of the universe, and a methyl mark. Two
+consequences make the instruments possible.
+
+1. **The scale is derived, not learned.** The floor, the healthy hold and the full surface above follow from M. Counting single DNA
+   molecules in 56 healthy human cell types, the energy that holds a methyl mark is {{canon:E_hold_meth:.2f}} k_B T, about
+   {{canon:phi:.3f}} of the ATP the cell pays to keep each site, against {{canon:E_hold_candidate:.3f}} k_B T and
+   {{canon:phi_candidate:.4f}} derived. The restore odds behind that share follow the same rule as a slowly ramped write; restored
+   suddenly, a mark would be a coin flip. So a reading means the same thing in any laboratory, for any cell type, before anything has
+   been trained.
 2. **Disorder is counted, and counting has exact statistics.** A sample's disorder at a site is the binary entropy of its measured level,
    and the disorder that heat and counting alone would give at that site's number of reads follows exactly. So every instrument sets a
    measured disorder beside an expectation derived from the physics and from the sample's own reads. Nothing is fitted to the sample.
@@ -20,13 +58,14 @@ make the instruments possible.
 - **Met-A** reads a sample's disorder at its cells' identity sites against the disorder healthy cells of the same kind carry there, on
   the floor-to-ceiling scale; 1 is healthy.
 - **IAM-A** reads the held error on single molecules against what the cell's own loosely held share predicts, on a line whose form comes
-  from the holding physics. The sample is its own reference.
+  from the holding physics and whose height and slope are measured on the atlas; A_derived reads the same held error against the law's
+  derived line, beside it on every sample.
 - **The C-Score** asks whether departures from the expected disorder are scattered along the genome, as ordinary wear is, or clustered,
-  as when a whole region loses its holding.
+  as when a whole region changes its holding.
 - **The territories** make the same comparison at the islands every healthy cell holds unmethylated and the domains some cell types hold
   loosely.
 - **Coupling-A** asks whether neighboring marks on one molecule were lost together, against its counted floor and ceiling.
-- **The tumor gauge** reads the distance from the measured disorder to the entropy ceiling.
+- **The tumor gauge** reads the distance from the sample to the full surface.
 - **Group-A** asks whether a whole group has moved against the healthy samples of its own series.
 - **The atlases and the IAM-Deconvolver are the rulers.** They say which healthy cells a sample is made of and where healthy disorder
   sits for each, so the physics can be applied to each person's own mix of cells.
