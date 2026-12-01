@@ -584,7 +584,10 @@ def _genome_globe(a, cnt, sid):
     R = S.count_pat_regions(op(a.pat)); groups = []; rec = {"label": DV.DEV_LABEL, "status": "OK", "region_cpgs": a.genome_region, "loose_share": cnt.get("loose_share")}
     if cnt.get("loose_share") is not None:
         sp, r1 = S.self_globe(R, cnt["loose_share"], "self", f"{sid} against its own prediction"); groups += sp["groups"]; rec["self"] = r1
-    try: rec["iama_cscore"] = S.cscore_regions(R)   # edit 216: IAM-A C-Score (v2 definition) on the globe's regions, every sequenced file
+    try:   # edit 216: IAM-A C-Score (v2 definition) on the globe's regions, every sequenced file; edit 312 (F372): each held line counted once
+        rec["iama_cscore"] = S.cscore_regions(dict(err=R["err1"], opp=R["opp1"], region=R.get("region")))
+        rec["iama_cscore"]["counting"] = "each held molecule line once, both halves (its identical copies are one draw; edit 312, F372)"
+        _cw = S.cscore_regions(R); rec["iama_cscore"]["copy_weighted"] = {k: _cw.get(k) for k in ("C", "rho", "regions", "eps")}
     except Exception as e: rec["iama_cscore"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if a.prior_pat:
         Rb = S.count_pat_regions(op(a.prior_pat)); sp, r2 = S.pair_globe(R, Rb, "prior", f"{sid} against {a.prior_name}", a.prior_name)

@@ -3817,6 +3817,7 @@ The atlas sites that have a CpG index, with their atlas rows, for counting on th
 ### stage_q2_globe.py::cscore_regions
 
 The IAM-A C-Score on the sequencing globe's regions (edit 216). Physics: IAM's Law prices each held mark independently, so losses of held marks should fall like independent coin flips; the C-Score asks whether they do. Same definition as stage_q_iam_a.cscore: C = sum over blocks of (k - eps o)^2 / sum eps (1 - eps) o, eps the sample's pooled held error, here with the globe's regions (1,000 CpGs by default) as the blocks. Independent losses give 1 with null spread sqrt(2 / regions). Each region's term is the globe's own departure, so the globe shows where C comes from. Healthy regions also differ by nature, so the healthy band is measured on the atlas libraries, not assumed. Development; on in the full chain.
+Edit 312: the one button reads the C-Score on err1/opp1 (each held line once, both halves); the copy-weighted value is kept beside it as iama_cscore.copy_weighted (F372: copy-weighted rho moved about 80 times its null se under a planted change).
 
 ### stage_q2_globe.py::_owner_of
 The atlas row of each CpG index, by binary search.
@@ -3832,6 +3833,7 @@ Blocks of neighboring counted atlas sites: each block's z of observed against pr
 
 ### stage_q2_globe.py::count_pat_regions
 The same counts per region of 1,000 consecutive CpG indexes on the autosomes.
+Edit 312: also returns err1 and opp1: held errors and opportunities with every held line counted once, from both halves (a line's identical copies are one draw; F372).
 
 ### stage_q2_globe.py::count_pat_regions.flush
 Adds the buffered counts to the region totals.

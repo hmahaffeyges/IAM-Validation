@@ -68,14 +68,19 @@ def count_pat_regions(lines, region=None):
     """count_pat's rule and line split, per region of `region` consecutive CpG indexes: held errors and opportunities, methylated calls and calls."""
     region = region or REGION; n = N_CPG // region + 1; E = np.zeros(n); O = np.zeros(n); MC = np.zeros(n); C = np.zeros(n); tot_e = tot_o = 0
     bE, bO, bM, bC = [], [], [], []
+    E1 = np.zeros(n); O1 = np.zeros(n); bE1, bO1 = [], []   # edit 312: every held line once, both halves (the C-Score's count)
     def flush():
-        for b, a in ((bE, E), (bO, O), (bM, MC), (bC, C)):
+        for b, a in ((bE, E), (bO, O), (bM, MC), (bC, C), (bE1, E1), (bO1, O1)):
             if b: x = np.array(b, dtype=np.int64).reshape(-1, 2); x = x[x[:, 0] <= N_CPG]; a += np.bincount((x[:, 0] - 1) // region, x[:, 1], n); b.clear()
     for k, line in enumerate(lines):
         p = line.rstrip("\n").split("\t")
         if len(p) < 4: continue
         i, pat, w = int(p[1]), p[2], int(p[3]); pos = [i + q for q, x in enumerate(pat) if x != "."]; s = [x for x in pat if x != "."]
         if not s: continue
+        if len(s) >= Q2.QUAL_MIN_CALLS and s.count("C") >= Q2.QUAL_MIN_METH * len(s):   # edit 312
+            for q in range(1, len(s) - 1):
+                bO1.extend((pos[q], 1))
+                if s[q] == "T" and s[q - 1] == "C" and s[q + 1] == "C": bE1.extend((pos[q], 1))
         if k % 2 == 0:
             for q, x in zip(pos, s):
                 bC.extend((q, w))
@@ -84,8 +89,8 @@ def count_pat_regions(lines, region=None):
             for q in range(1, len(s) - 1):
                 bO.extend((pos[q], w)); tot_o += w
                 if s[q] == "T" and s[q - 1] == "C" and s[q + 1] == "C": bE.extend((pos[q], w)); tot_e += w
-        if len(bO) > 4_000_000 or len(bC) > 4_000_000: flush()
-    flush(); return dict(err=E, opp=O, meth=MC, calls=C, total_err=float(E.sum()), total_opp=float(O.sum()), region=region)   # autosomes
+        if len(bO) > 4_000_000 or len(bC) > 4_000_000 or len(bO1) > 4_000_000: flush()
+    flush(); return dict(err=E, opp=O, meth=MC, calls=C, total_err=float(E.sum()), total_opp=float(O.sum()), region=region, err1=E1, opp1=O1)   # autosomes
 MIN_OPP = 200   # a region is drawn when it holds at least this many held-error opportunities
 def _z_self(R, p):
     o = R["opp"][:len(R["err"])]; ok = o >= MIN_OPP; z = np.where(ok, (R["err"] - o * p) / np.sqrt(np.maximum(o * p * (1 - p), 1e-12)), np.nan); return z, ok

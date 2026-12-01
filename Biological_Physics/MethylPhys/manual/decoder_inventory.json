@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1899,
+   "lines": 1902,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -290,13 +290,13 @@
      "function": "_genome_globe",
      "name": "_genome_globe",
      "line": 575,
-     "end": 597,
+     "end": 600,
      "args": [
       "a",
       "cnt",
       "sid"
      ],
-     "lines": 23,
+     "lines": 26,
      "doc": "--dev-genome-globe (DEV-IAMA-GLOBE-01, development, not commissioned): the whole genome from the --pat file's molecules, cut into regions of --genome-region CpGs on the autosomes (stage_q2_globe), each drawn on every pixel of its span: the sample against its own predicted held error (its loose share, the self-reference line), and, with --prior-pat, against an earlier reading. Layers: methylation l",
      "constants": [],
      "data_files": [],
@@ -306,8 +306,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 600,
-     "end": 641,
+     "line": 603,
+     "end": 644,
      "args": [
       "a",
       "o",
@@ -327,8 +327,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 645,
-     "end": 678,
+     "line": 648,
+     "end": 681,
      "args": [
       "pat"
      ],
@@ -348,8 +348,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 680,
-     "end": 691,
+     "line": 683,
+     "end": 694,
      "args": [
       "a"
      ],
@@ -363,8 +363,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 694,
-     "end": 1896,
+     "line": 697,
+     "end": 1899,
      "args": [],
      "lines": 1203,
      "doc": "",
@@ -398,8 +398,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1100,
-     "end": 1104,
+     "line": 1103,
+     "end": 1107,
      "args": [
       "r"
      ],
@@ -415,8 +415,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1335,
-     "end": 1342,
+     "line": 1338,
+     "end": 1345,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -428,8 +428,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1811,
-     "end": 1812,
+     "line": 1814,
+     "end": 1815,
      "args": [
       "b",
       "it",
@@ -9502,7 +9502,7 @@
   },
   {
    "file": "stage_q2_globe.py",
-   "lines": 162,
+   "lines": 167,
    "functions": [
     {
      "file": "stage_q2_globe.py",
@@ -9595,12 +9595,12 @@
      "function": "count_pat_regions",
      "name": "count_pat_regions",
      "line": 67,
-     "end": 88,
+     "end": 93,
      "args": [
       "lines",
       "region"
      ],
-     "lines": 22,
+     "lines": 27,
      "doc": "count_pat's rule and line split, per region of `region` consecutive CpG indexes: held errors and opportunities, methylated calls and calls.",
      "constants": [
       "N_CPG",
@@ -9613,8 +9613,8 @@
      "file": "stage_q2_globe.py",
      "function": "count_pat_regions.flush",
      "name": "flush",
-     "line": 71,
-     "end": 73,
+     "line": 72,
+     "end": 74,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -9628,8 +9628,8 @@
      "file": "stage_q2_globe.py",
      "function": "_z_self",
      "name": "_z_self",
-     "line": 90,
-     "end": 91,
+     "line": 95,
+     "end": 96,
      "args": [
       "R",
       "p"
@@ -9646,8 +9646,8 @@
      "file": "stage_q2_globe.py",
      "function": "_z_pair",
      "name": "_z_pair",
-     "line": 92,
-     "end": 95,
+     "line": 97,
+     "end": 100,
      "args": [
       "A",
       "B"
@@ -9664,8 +9664,8 @@
      "file": "stage_q2_globe.py",
      "function": "_own_spread",
      "name": "_own_spread",
-     "line": 96,
-     "end": 100,
+     "line": 101,
+     "end": 105,
      "args": [
       "z",
       "ok"
@@ -9680,8 +9680,8 @@
      "file": "stage_q2_globe.py",
      "function": "_page_layers",
      "name": "_page_layers",
-     "line": 101,
-     "end": 126,
+     "line": 106,
+     "end": 131,
      "args": [
       "z",
       "ok",
@@ -9707,8 +9707,8 @@
      "file": "stage_q2_globe.py",
      "function": "_page_layers.rgb",
      "name": "rgb",
-     "line": 111,
-     "end": 112,
+     "line": 116,
+     "end": 117,
      "args": [
       "m"
      ],
@@ -9722,8 +9722,8 @@
      "file": "stage_q2_globe.py",
      "function": "self_globe",
      "name": "self_globe",
-     "line": 131,
-     "end": 137,
+     "line": 136,
+     "end": 142,
      "args": [
       "R",
       "loose_share",
@@ -9743,8 +9743,8 @@
      "file": "stage_q2_globe.py",
      "function": "pair_globe",
      "name": "pair_globe",
-     "line": 138,
-     "end": 144,
+     "line": 143,
+     "end": 149,
      "args": [
       "A",
       "B",
@@ -9765,8 +9765,8 @@
      "file": "stage_q2_globe.py",
      "function": "cscore_regions",
      "name": "cscore_regions",
-     "line": 147,
-     "end": 161,
+     "line": 152,
+     "end": 166,
      "args": [
       "R",
       "min_opp"

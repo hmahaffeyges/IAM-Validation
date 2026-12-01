@@ -41,7 +41,7 @@ Read from the code at build time: the one command can load **42 Python files** h
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 1,899 | 22 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 1,902 | 22 | 11 | 10 |
 | `stage_0_intake.py` | 1,281 | 48 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -72,7 +72,7 @@ Read from the code at build time: the one command can load **42 Python files** h
 | `MethylPhys_Interface/globe_viewer.py` | 145 | 7 | 0 | 0 |
 | `stage_metaa_atlas.py` | 1,502 | 77 | 0 | 0 |
 | `reference_door.py` | 81 | 5 | 0 | 0 |
-| `stage_q2_globe.py` | 162 | 15 | 0 | 0 |
+| `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
 | `stage_law_sphere.py` | 433 | 26 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
@@ -1477,7 +1477,7 @@ Register T1 and C3: in every sequencing reading, the held and absent sides count
 (count_pat_sites) at the islands territory (sites every healthy cell type keeps unmarked, so what is counted there is the library's own
 meter) and at the epiTOC2 mitotic-clock CpGs with 25 CpGs either side. Written as iam_a.sites; it never changes a reading.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 645 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 648 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
 
 ### `run_sample.py::_bio_root`
 
@@ -1594,7 +1594,7 @@ autosomes (`stage_q2_globe.count_pat_regions`) and draws the sample against its 
 against that second file (`pair_globe`, named by `--prior-name`). Written under bundle `development.genome_globe`; with `--explorer-spec`,
 the Globe Explorer file. In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It draws for mixtures too, each region against the sample's own prediction from its loose share (edit 211).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 575 (23 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 575 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
 
 ### `run_sample.py::_build`
 
@@ -1610,7 +1610,7 @@ Runs the development readings named by `--dev-*` flags (direction, trace cell, f
 B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each writes its own record under `bundle["development"]`,
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 600 (42 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 603 (42 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
 ### `run_sample.py::main`
 
@@ -1624,14 +1624,14 @@ For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified .
 
 **One scale (2026-11-09).** The self-tare map rescales only the 6,963 probes in its own table and leaves the rest at Stage 1's values; the per-cell readings read those values while the array's line is measured on sites almost all outside that table, so 3 to 7 % of each cell's identity sites were corrected twice. `--dev-one-scale` reads them on Stage 1's values with the same line, the old path's per-cell Met-A beside it. The curve calibration (`--dev-curve-cal`) first took the same short design table; it now takes the ruler's full one (`stage_metaa_atlas._ruler`). The default chain (no `--commissioned-only`) reads with every atlas cell (`--cell-panel` left unset becomes 'atlas'); on arrays the six-cell commissioned reading is written beside it as `cell_shares_blood6`. Isolated / sorted neutrophils get the atlas readings (cells found, Met-A per cell, whole-sample Met-A, C-Score per cell, territories) like every other specimen, beside the first commissioning's neutrophil path, which still runs and is flagged as being re-commissioned.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 694 (1203 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`, `array_sites/mu_part1.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 697 (1203 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`, `array_sites/mu_part1.parquet`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1335 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1338 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1639,13 +1639,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1100 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1103 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1811 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1814 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -5328,8 +5328,9 @@ The atlas sites that have a CpG index, with their atlas rows, for counting on th
 ### `stage_q2_globe.py::cscore_regions`
 
 The IAM-A C-Score on the sequencing globe's regions (edit 216). Physics: IAM's Law prices each held mark independently, so losses of held marks should fall like independent coin flips; the C-Score asks whether they do. Same definition as stage_q_iam_a.cscore: C = sum over blocks of (k - eps o)^2 / sum eps (1 - eps) o, eps the sample's pooled held error, here with the globe's regions (1,000 CpGs by default) as the blocks. Independent losses give 1 with null spread sqrt(2 / regions). Each region's term is the globe's own departure, so the globe shows where C comes from. Healthy regions also differ by nature, so the healthy band is measured on the atlas libraries, not assumed. Development; on in the full chain.
+Edit 312: the one button reads the C-Score on err1/opp1 (each held line once, both halves); the copy-weighted value is kept beside it as iama_cscore.copy_weighted (F372: copy-weighted rho moved about 80 times its null se under a planted change).
 
-*Code:* `stage_q2_globe.py` line 147 (15 lines) · arguments: R, min_opp · calls: not called on the traced runs · constants read: `MIN_OPP`, `REGION`
+*Code:* `stage_q2_globe.py` line 152 (15 lines) · arguments: R, min_opp · calls: not called on the traced runs · constants read: `MIN_OPP`, `REGION`
 
 ### `stage_q2_globe.py::_owner_of`
 
@@ -5358,56 +5359,57 @@ Blocks of neighboring counted atlas sites: each block's z of observed against pr
 ### `stage_q2_globe.py::count_pat_regions`
 
 The same counts per region of 1,000 consecutive CpG indexes on the autosomes.
+Edit 312: also returns err1 and opp1: held errors and opportunities with every held line counted once, from both halves (a line's identical copies are one draw; F372).
 
-*Code:* `stage_q2_globe.py` line 67 (22 lines) · arguments: lines, region · calls: not called on the traced runs · constants read: `N_CPG`, `REGION`
+*Code:* `stage_q2_globe.py` line 67 (27 lines) · arguments: lines, region · calls: not called on the traced runs · constants read: `N_CPG`, `REGION`
 
 ### `stage_q2_globe.py::count_pat_regions.flush`
 
 Adds the buffered counts to the region totals.
 
-*Code:* `stage_q2_globe.py` line 71 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `N_CPG`
+*Code:* `stage_q2_globe.py` line 72 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `N_CPG`
 
 ### `stage_q2_globe.py::_z_self`
 
 Each region's held errors against the number its chances predict at the sample's own predicted held error, in counting noise.
 
-*Code:* `stage_q2_globe.py` line 90 (2 lines) · arguments: R, p · calls: not called on the traced runs · constants read: `MIN_OPP`
+*Code:* `stage_q2_globe.py` line 95 (2 lines) · arguments: R, p · calls: not called on the traced runs · constants read: `MIN_OPP`
 
 ### `stage_q2_globe.py::_z_pair`
 
 Each region's held error against the other reading's, in both regions' counting noise; with which regions both readings drew.
 
-*Code:* `stage_q2_globe.py` line 92 (4 lines) · arguments: A, B · calls: not called on the traced runs · constants read: `MIN_OPP`
+*Code:* `stage_q2_globe.py` line 97 (4 lines) · arguments: A, B · calls: not called on the traced runs · constants read: `MIN_OPP`
 
 ### `stage_q2_globe.py::_own_spread`
 
 The sample's (or pair's) own spread of region departures: MAD × 1.4826 over the drawn regions, never below 1.
 
-*Code:* `stage_q2_globe.py` line 96 (5 lines) · arguments: z, ok · calls: not called on the traced runs
+*Code:* `stage_q2_globe.py` line 101 (5 lines) · arguments: z, ok · calls: not called on the traced runs
 
 ### `stage_q2_globe.py::_page_layers`
 
 The globe's layers: methylation level, held error, and the change (departures over the own spread, beyond the line), with their keys.
 
-*Code:* `stage_q2_globe.py` line 101 (26 lines) · arguments: z, ok, err_rate, meth, p, change_name, about_ref, scale · calls: not called on the traced runs · constants read: `HERE`, `REGION` · files named: `Planck_Parchment_RGB.txt`
+*Code:* `stage_q2_globe.py` line 106 (26 lines) · arguments: z, ok, err_rate, meth, p, change_name, about_ref, scale · calls: not called on the traced runs · constants read: `HERE`, `REGION` · files named: `Planck_Parchment_RGB.txt`
 
 ### `stage_q2_globe.py::_page_layers.rgb`
 
 Turns a coded map into the page's colors.
 
-*Code:* `stage_q2_globe.py` line 111 (2 lines) · arguments: m · calls: not called on the traced runs
+*Code:* `stage_q2_globe.py` line 116 (2 lines) · arguments: m · calls: not called on the traced runs
 
 ### `stage_q2_globe.py::self_globe`
 
 The sample against itself (its own predicted held error), with the count of changed regions.
 
-*Code:* `stage_q2_globe.py` line 131 (7 lines) · arguments: R, loose_share, gid, title · calls: not called on the traced runs · constants read: `ABOUT`, `REGION`
+*Code:* `stage_q2_globe.py` line 136 (7 lines) · arguments: R, loose_share, gid, title · calls: not called on the traced runs · constants read: `ABOUT`, `REGION`
 
 ### `stage_q2_globe.py::pair_globe`
 
 The sample against another reading, with the count of changed regions.
 
-*Code:* `stage_q2_globe.py` line 138 (7 lines) · arguments: A, B, gid, title, name_b · calls: not called on the traced runs · constants read: `ABOUT`, `REGION`
+*Code:* `stage_q2_globe.py` line 143 (7 lines) · arguments: A, B, gid, title, name_b · calls: not called on the traced runs · constants read: `ABOUT`, `REGION`
 
 ## 18. The information sphere (development): `stage_info_sphere.py`
 
@@ -6532,7 +6534,7 @@ Edit 246: the same correction for one molecule-counted gain rate.
 
 Edit 246: the islands meter and clock counts, counted once and reused by the IAM-A step; the clock's gain rate is also given on the atlas's conversion scale (gain_err_on_atlas_scale).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 680 (12 lines) · arguments: a · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 683 (12 lines) · arguments: a · calls: not called on the traced runs
 
 ### `stage_where.py::load_ref`
 
