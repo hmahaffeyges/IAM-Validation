@@ -403,7 +403,7 @@ def page(art):
         f'<a href="{_root}atlas/information_sphere.html">information sphere</a> places it by how it behaves across the cell types; one page, with a choice of atlas.</p></section>')
     body = f'''<header class="hero" style="background-image:linear-gradient(rgba(10,12,16,.55),rgba(10,12,16,.85)),url({art("web_banner.jpg")})">
 <div class="wrap"><p class="kicker">IAMPerformance · An Introduction to IAM</p>
-<h1>The Physics of Methylation</h1>
+<h1>Physical Metrology of the Methylome</h1>
 <p class="lead"><b>How our instruments work, and what makes them different.</b> A methyl mark on DNA is a record, and a cell pays to keep it against the kicks of heat: about one ATP per site. That price is set by physics, not learned from a training set. IAM's instruments read, in bits, how well a cell is holding its marks, on a gauge whose ends are derived from thermodynamics (for IAM-A, even the healthy mark comes from the sample itself). Healthy comes only from the two atlases, and an instrument is commissioned on a test written and sealed before its data was read.</p>
 <p class="lead">The goal is early cancer detection from a blood or stool sample. {_RPN} of {_RPT} headline results rebuild from public data on a fresh machine, one command each, and every result is recorded in the open: <a href="#researchers">the researcher package</a> and <a href="#daylogs">the daily log</a>.</p>
 <p class="sub">To read the genome, we use the measurement methods cosmologists built for the microwave sky: calibration against a reference, null tests, simulations with known answers, and maps with an uncertainty at every point. <a href="{PDF}#page={CH['astro'][1]}">Where these methods came from, the chapter &rarr;</a></p>
@@ -705,7 +705,7 @@ def full(art, css_tag):
     _i = body.rfind("<footer"); body = (body[:_i] + _tab + body[_i:]) if _i >= 0 else body + _tab
     DOCS[:] = []
     head = f'''<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IAMPerformance: the physics of methylation</title>{css_tag}<style>{CSS}</style></head><body>'''
+<title>Physical Metrology of the Methylome · IAMPerformance</title>{css_tag}<style>{CSS}</style></head><body>'''
     return head + body + "</body></html>", body
 
 if __name__ == "__main__":

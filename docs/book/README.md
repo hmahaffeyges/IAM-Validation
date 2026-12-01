@@ -20,7 +20,7 @@ passes. Options: `--part N`, `--label L`, `--fails`, `--json`, `--controls`. Its
 | `part3/` | Part III — Black Holes and Horizons |
 | `part4/` | Part IV — Particles and Quantum Records |
 | `part5/` | Part V — The Quantum Order of Informational Actualization: Qubits and Semiconductors |
-| `part6/` | Part VI — Cellular Physics: Thermodynamics of the Methylome |
+| `part6/` | Part VI — Physical Metrology of the Methylome |
 | `part7/` | Part VII — Thirty-Seven Orders of Magnitude and the Web that is IAM |
 | `appendices/` | constants (generated from `CANON/iam_canon.json`), formulas, notation, glossary, predictions register, provenance |
 | `figures/`, `figscripts/` | every figure in the book, in the folder of its Part, and the script that draws each one |
