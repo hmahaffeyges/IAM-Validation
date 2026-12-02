@@ -1,0 +1,109 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-01",
+ "title": "The level point tested on the law; where it changed judged against healthy chance calls; the field named Physical Metrology of the Methylome; molecule ends ruled out for the laboratory offset",
+ "set_out": "Settle the Law Sphere's level point (decision level-point-from-law) and the remaining sequencing sign-off cells. Measure where each \"where\" reader's healthy chance calls sit, and judge every reader against them. Name what the work brings to the field, and lead every document with it. Read the Globe's blocks against their own healthy spread (pass 13) and finish the cord blood B column's held-out reads.",
+ "open_at_turnover": "Edit 320 (molecule passes side by side) and edit 321 (domains by region) at the gate. The mixed-sample rehearsal and the short-fragment reads finished overnight; their analysis next. Seven owed sequencing cells: the level alarm, line locality by region, the Locator's report section, and the readability table among them.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "What ran, and how each came out",
+   "entries": [
+    {
+     "title": "Level deficit at held places, 152 then 185 libraries (F363, F365, F369)",
+     "what": "Level deficit at held places, 152 then 185 libraries (F363, F365, F369)",
+     "status": "development",
+     "outcome": "held molecules' interiors lose 0.0453 per site against the law's 0.04454; molecule ends carry about a fifth of the deficit (end repair); the rest is loose copies in short reads.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: the 156 healthy atlas libraries (GSE186458), with the 31 never-used healthy libraries and three cord blood donors (GSE116229) as independent checks"
+    },
+    {
+     "title": "The level point tested (F380)",
+     "what": "The level point tested (F380)",
+     "status": "development",
+     "outcome": "the law on held copies plus each sample's own copy mix and end excess predicts the healthy deficit, median 0.94 (atlas) and 0.97 (never-used libraries); cortical neurons 1.50 on watch.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: the 156 healthy atlas libraries (GSE186458), with the 31 never-used healthy libraries and three cord blood donors (GSE116229) as independent checks"
+    },
+    {
+     "title": "Line locality's planted answer, re-judged with the instrument's own tile classes (F366)",
+     "what": "Line locality's planted answer, re-judged with the instrument's own tile classes (F366)",
+     "status": "development",
+     "outcome": "met.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: the 156 healthy atlas libraries (GSE186458), with the 31 never-used healthy libraries and three cord blood donors (GSE116229) as independent checks"
+    },
+    {
+     "title": "Cord blood B's own position for the hold alarm (F367), wired by edit 307, reached by edit 317; bar 1 on today's main (F376, F377)",
+     "what": "Cord blood B's own position for the hold alarm (F367), wired by edit 307, reached by edit 317; bar 1 on today's main (F376, F377)",
+     "status": "development",
+     "outcome": "the hold alarm passes in all three donors; sort impurity and one donor's chemistry remain stated limits; no further open donors found.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: the 156 healthy atlas libraries (GSE186458), with the 31 never-used healthy libraries and three cord blood donors (GSE116229) as independent checks"
+    },
+    {
+     "title": "IAM-A C-Score (F368, F370, F372)",
+     "what": "IAM-A C-Score (F368, F370, F372)",
+     "status": "development",
+     "outcome": "counted once per molecule line it meets its known answer (1.07 x the prediction at both strengths); wired by edit 312.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: the 156 healthy atlas libraries (GSE186458), with the 31 never-used healthy libraries and three cord blood donors (GSE116229) as independent checks"
+    },
+    {
+     "title": "Molecule ends against the two-laboratory offset (F374)",
+     "what": "Molecule ends against the two-laboratory offset (F374)",
+     "status": "development",
+     "outcome": "ruled out; the gap is flat along the molecule in both laboratories. Sequencer false loss (F375): could add only about 1-2 %.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: its healthy blood libraries (GSE186458) beside the blind-test laboratory's healthy blood libraries (GSE173787), each against the law's derived held error"
+    },
+    {
+     "title": "Pass 13, 190 one-button reads with Globe blocks (F378)",
+     "what": "Pass 13, 190 one-button reads with Globe blocks (F378)",
+     "status": "development",
+     "outcome": "a per-block null built from the atlas is in-sample; today's rule kept, its healthy false-call rate recorded.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: the 156 healthy atlas libraries (GSE186458), with the 31 never-used healthy libraries and three cord blood donors (GSE116229) as independent checks"
+    },
+    {
+     "title": "The \"where\" judging rule (F379, F381)",
+     "what": "The \"where\" judging rule (F379, F381)",
+     "status": "development",
+     "outcome": "each reader's calls against the healthy allowance of the sample's main cell, from 34 independent healthy libraries; with each library left out, 28 of 34 flag nothing; wired by edit 319.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: the 156 healthy atlas libraries (GSE186458), with the 31 never-used healthy libraries and three cord blood donors (GSE116229) as independent checks"
+    },
+    {
+     "title": "Read once, step 1 (F382)",
+     "what": "Read once, step 1 (F382)",
+     "status": "development",
+     "outcome": "the five largest molecule passes side by side give identical results in half the time.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "none (not a reading against healthy): the same passes run alone and side by side on the known-answer library"
+    },
+    {
+     "title": "The hg19 CpG dictionary rebuilt from the public genome (F383)",
+     "what": "The hg19 CpG dictionary rebuilt from the public genome (F383)",
+     "status": "development",
+     "outcome": "equal to the chain's numbering at every chromosome.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "none (not a reading against healthy): the public UCSC hg19 genome against the chain's own CpG numbering"
+    },
+    {
+     "title": "The loosely held domains by region (F385)",
+     "what": "The loosely held domains by region (F385)",
+     "status": "development",
+     "outcome": "known-answer library 0 called, local plants x1.6 25/25, a uniform rise 0 called, 29 of 33 independent healthy libraries 0.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: the 156 healthy atlas libraries (GSE186458), with the 31 never-used healthy libraries and three cord blood donors (GSE116229) as independent checks"
+    }
+   ]
+  }
+ ]
+}

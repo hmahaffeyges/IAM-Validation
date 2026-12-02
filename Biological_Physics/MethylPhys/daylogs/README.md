@@ -4,6 +4,7 @@ _One per day, generated from `CANON/daylogs/` by `CANON/daylog.py`. Each is what
 
 | date | the day |
 |---|---|
+| [2026-12-01](2026-12-01.md) | The level point tested on the law; where it changed judged against healthy chance calls; the field named Physical Metrology of the Methylome; molecule ends ruled out for the laboratory offset |
 | [2026-11-30](2026-11-30.md) | Where it changed by region and window in the one button; the ceiling, clock sites, C-Score and line locality signed off; IAM-A reads granulocytes; the order of work to the release decided |
 | [2026-11-29](2026-11-29.md) | The laboratory correction complete for every sequencing reading; where it changed by region in the one button; serial samples signed off on a known answer |
 | [2026-11-28](2026-11-28.md) | The cord blood B column tested (B share and presence met); the atlas route explained; the variant mask as an option; the globe fixed for plasma |
