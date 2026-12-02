@@ -4657,3 +4657,15 @@ Edit 300: loads where_shape_ref_v1 (the .npz, or its two parts joined), decoding
 
 ### stage_where_shape.py::read_all
 Edit 300: coupling and run lengths by window (2,000 and 10,000 Law Sphere units) on one sample: bundle block where_shape.
+
+### stage_where_judge.py::load_rules
+Edit 319 (F379, F381): reads Runtime Matrices/Where/where_rules_v1.json, each where reader's healthy allowance (pooled 95th percentile, and per type where 34 independent healthy libraries give at least 3 of that type).
+
+### stage_where_judge.py::allowance
+Edit 319: the healthy allowance for one reader and cell type: the larger of the type's healthy maximum and the pooled 95th percentile where the type has at least 3 independent healthy libraries, else the pooled 95th percentile.
+
+### stage_where_judge.py::judge.add
+Edit 319: inside judge, adds one reader's result (its key in where_rules_v1.json and its called count) with its allowance, the allowance's basis and its label; readers with no rule or no count are skipped.
+
+### stage_where_judge.py::judge
+Edit 319: labels each where reader's called count already in the bundle (the Locator's places, every region set, the coupling and run-length windows) 'changed places found' when it exceeds the allowance for the sample's main cell, else 'within healthy chance calls'; bundle where_judged. Calibration (each healthy library left out): 28 of 34 healthy libraries flag no reader, mean 0.71 flags across 17 reader sets (F381).

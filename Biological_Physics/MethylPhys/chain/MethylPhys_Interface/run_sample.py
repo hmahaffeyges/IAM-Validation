@@ -561,6 +561,10 @@ def _law_sphere(a, cnt, o):
                 import stage_where_shape as _WSH; print("The Locator by window: coupling and run lengths against each window's own healthy spread", flush=True)
                 o["where_shape"] = _WSH.read_all(op(a.pat), sh)
         except Exception as e: o["where_shape"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+        try:   # edit 319: each where reader judged against healthy chance calls for the sample's main cell (F379)
+            import stage_where_judge as _WJ; o["where_judged"] = _WJ.judge(o, (o.get("label_check") or {}).get("chain_cell"))
+            print("Where it changed, against healthy chance calls: " + (", ".join(o["where_judged"]["changed"]) or "within healthy chance calls on every reader"), flush=True)
+        except Exception as e: o["where_judged"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     elif getattr(a, "no_locator", False): o["where"] = dict(status="NOT_RUN", reason="switched off (--no-locator)")
     U_ = rec.pop("_units", None)
     if getattr(a, "out", None) and Lay is not None and U_ is not None:   # edit 208: the Law Sphere page beside the report

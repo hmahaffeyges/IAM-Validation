@@ -37,3 +37,7 @@ Edit 297: `where_sets_v2.npz` adds `islands_meter_runs` (the islands meter's own
 ## Coupling and run lengths by window (edit 300)
 
 `where_shape_ref_v1.part1` and `.part2` (joined: an .npz, fingerprint 715f73bd74f012aeade1167e8c45b8d56e2ba6cc2321b5e594b451a502b8b04e): for each of the 57 healthy cell types and each window of 2,000 and of 10,000 consecutive Law Sphere units along one chromosome, the ratio of observed to independent-placement expected adjacent loss pairs (coupling) and runs of 2 or more losses (run lengths) on held molecules, and each window's own healthy spread (variance of its leave-one-out z over the 156 healthy atlas libraries, floored at 1); stored to 0.001 as uint16 (65535: none). Built by `build_where_shape.py` from per-unit shape counts of the 156 libraries. Read by `stage_where_shape.py` (bundle block `where_shape`).
+
+## where_rules_v1.json (edit 319)
+
+Each where reader's healthy allowance of chance calls, measured on 34 independent healthy libraries (31 never-used GSE186458, GSM5652214, three cord blood donors; held-out pass 11): the pooled 95th percentile, and per cell type the larger of the type maximum and that percentile where at least 3 libraries of the type exist (findings F379, F381).

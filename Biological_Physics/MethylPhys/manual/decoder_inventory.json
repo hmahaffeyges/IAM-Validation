@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1903,
+   "lines": 1907,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -270,13 +270,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 522,
-     "end": 574,
+     "end": 578,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 53,
+     "lines": 57,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -289,8 +289,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 576,
-     "end": 601,
+     "line": 580,
+     "end": 605,
      "args": [
       "a",
       "cnt",
@@ -306,8 +306,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 604,
-     "end": 645,
+     "line": 608,
+     "end": 649,
      "args": [
       "a",
       "o",
@@ -327,8 +327,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 649,
-     "end": 682,
+     "line": 653,
+     "end": 686,
      "args": [
       "pat"
      ],
@@ -348,8 +348,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 684,
-     "end": 695,
+     "line": 688,
+     "end": 699,
      "args": [
       "a"
      ],
@@ -363,8 +363,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 698,
-     "end": 1900,
+     "line": 702,
+     "end": 1904,
      "args": [],
      "lines": 1203,
      "doc": "",
@@ -398,8 +398,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1104,
-     "end": 1108,
+     "line": 1108,
+     "end": 1112,
      "args": [
       "r"
      ],
@@ -415,8 +415,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1339,
-     "end": 1346,
+     "line": 1343,
+     "end": 1350,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -428,8 +428,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1815,
-     "end": 1816,
+     "line": 1819,
+     "end": 1820,
      "args": [
       "b",
       "it",
@@ -11180,6 +11180,80 @@
    "first_entered": null
   },
   {
+   "file": "stage_where_judge.py",
+   "lines": 32,
+   "functions": [
+    {
+     "file": "stage_where_judge.py",
+     "function": "load_rules",
+     "name": "load_rules",
+     "line": 8,
+     "end": 9,
+     "args": [],
+     "lines": 2,
+     "doc": "",
+     "constants": [
+      "RULES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_judge.py",
+     "function": "allowance",
+     "name": "allowance",
+     "line": 10,
+     "end": 13,
+     "args": [
+      "R",
+      "key",
+      "cell"
+     ],
+     "lines": 4,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_judge.py",
+     "function": "judge",
+     "name": "judge",
+     "line": 14,
+     "end": 31,
+     "args": [
+      "o",
+      "cell",
+      "R"
+     ],
+     "lines": 18,
+     "doc": "",
+     "constants": [],
+     "data_files": [
+      "where_rules_v1.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_judge.py",
+     "function": "judge.add",
+     "name": "add",
+     "line": 16,
+     "end": 19,
+     "args": [
+      "key",
+      "called"
+     ],
+     "lines": 4,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
    "file": "MethylPhys_Interface/reference_globes.py",
    "lines": 279,
    "functions": [
@@ -12780,6 +12854,6 @@
    "first_entered": null
   }
  ],
- "n_files": 42,
- "n_functions": 657
+ "n_files": 43,
+ "n_functions": 661
 }
