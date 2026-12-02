@@ -51,7 +51,7 @@ Record: [COMMISSIONING_NOTE_ATLAS_V21.md](doors/COMMISSIONING_NOTE_ATLAS_V21.md)
 <a id="blood-normal"></a>
 ## A healthy middle for every cell in a regular blood draw
 
-*Running now.* A blood draw is a mix of cells. We read each cell the chain finds in it, and each needs its own healthy range, taken only from the atlas's healthy donors, never from other patients.
+*On hold.* A blood draw is a mix of cells. We read each cell the chain finds in it, and each needs its own healthy range, taken only from the atlas's healthy donors, never from other patients.
 
 ### · We built 200 healthy test bloods from the atlas's own donor cells and read them with the chain. 913 of 939 cell readings landed inside the healthy range measured on the other donors, and every cell type passed. Next: a sealed test on healthy blood from laboratories the atlas has never seen.
 
@@ -66,6 +66,10 @@ Record: [DEV_METAA_HEALTHY_01.md](doors/DEV_METAA_HEALTHY_01.md)
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 ### · Paused while we finish the sequencing chain and its report. Blood is read again with the finished chain, after the leukemia study, together with plasma.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
+### · Paused. Our order is now: finish the sequencing chain, then plasma and arrays, then read the earlier validation tests again, then freeze a numbered release. Blood is read again on that release.
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
@@ -120,6 +124,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
+### · Still on hold. On sequencing, most of this instrument's healthy ranges now pass on libraries held out of its own reference; commissioning follows the chain's sign-off and the numbered release.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
 <a id="neurons"></a>
 ## Brain cells: does healthy order hold in cells that never divide?
 
@@ -156,6 +164,10 @@ Record: [DEV_METAA_HEALTHY_01.md](doors/DEV_METAA_HEALTHY_01.md)
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 ### · Still on hold. The finished sequencing chain comes first; never-used cortical neuron libraries are already read in our healthy checks.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
+### · Still on hold until the chain is finished. Never-used cortical neuron libraries are read in every healthy check.
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
@@ -198,6 +210,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
+### · Still on hold. Most of the atlas's solid-tissue references come from surgery on patients' organs; the report now states this type by type, and healthy-donor lung is on our list of data we need.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
 <a id="blood-group"></a>
 ## Can a tube of blood tell us about a GROUP of people?
 
@@ -228,6 +244,10 @@ Record: [DEV_METAA_HEALTHY_01.md](doors/DEV_METAA_HEALTHY_01.md)
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 ### · Still on hold behind the sequencing chain's sign-off and the leukemia study.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
+### · Still on hold behind the finished chain and the numbered release.
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
@@ -267,5 +287,9 @@ Record: [DEV_ERASE_01.md](doors/DEV_ERASE_01.md)
 Record: [DEV_ERASE_01.md](doors/DEV_ERASE_01.md)
 
 ### · The input card's levers now move the readings they should and no others, measured on one library's saved molecule counts.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
+### · No change this week; the levers wait for the finished chain.
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
