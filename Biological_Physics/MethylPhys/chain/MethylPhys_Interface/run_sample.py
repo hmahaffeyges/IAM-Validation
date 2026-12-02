@@ -534,7 +534,8 @@ def _law_sphere(a, cnt, o):
     C = LS.count_pat_units(op(a.pat), umap); _qs = None if getattr(a, "no_lab_correction", False) else (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None); rec, Lay = LS.reading(C, ref, sh, cnt.get("loose_share"), conv=_qs, card=card, wconv=_wc); rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
     if rec.get("status") == "OK":   # edit 212: the hold alarm (the level layers are blind to the hold)
         _ia = o.get("iam_a") or {}
-        try: rec["hold_alarm"] = LS.hold_alarm(C, ref, _ia.get("cell") if _ia.get("A_derived") is not None else None, _ia.get("predicted_derived"))
+        _tp = LS.type_positions()["types"]; _cc = (o.get("label_check") or {}).get("chain_cell"); _hc = _cc if _cc in _tp else _ia.get("cell")   # edit 317: the chain's main cell first (cord blood B)
+        try: rec["hold_alarm"] = LS.hold_alarm(C, ref, _hc if _ia.get("A_derived") is not None else None, _ia.get("predicted_derived"))
         except Exception as e: rec["hold_alarm"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if rec.get("status") == "OK":   # edit 215: the islands no healthy cell type writes
         try: import stage_conv_corr as _CCu; rec["unused_islands"] = LS.unused_islands(C, sh, conv=_qs, q_ref=(_CCu.load_ref()["q_ref"] if _qs is not None else None))

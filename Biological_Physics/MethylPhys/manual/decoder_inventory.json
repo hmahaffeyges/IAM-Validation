@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1902,
+   "lines": 1903,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -270,13 +270,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 522,
-     "end": 573,
+     "end": 574,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 52,
+     "lines": 53,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -289,8 +289,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 575,
-     "end": 600,
+     "line": 576,
+     "end": 601,
      "args": [
       "a",
       "cnt",
@@ -306,8 +306,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 603,
-     "end": 644,
+     "line": 604,
+     "end": 645,
      "args": [
       "a",
       "o",
@@ -327,8 +327,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 648,
-     "end": 681,
+     "line": 649,
+     "end": 682,
      "args": [
       "pat"
      ],
@@ -348,8 +348,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 683,
-     "end": 694,
+     "line": 684,
+     "end": 695,
      "args": [
       "a"
      ],
@@ -363,8 +363,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 697,
-     "end": 1899,
+     "line": 698,
+     "end": 1900,
      "args": [],
      "lines": 1203,
      "doc": "",
@@ -398,8 +398,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1103,
-     "end": 1107,
+     "line": 1104,
+     "end": 1108,
      "args": [
       "r"
      ],
@@ -415,8 +415,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1338,
-     "end": 1345,
+     "line": 1339,
+     "end": 1346,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -428,8 +428,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1814,
-     "end": 1815,
+     "line": 1815,
+     "end": 1816,
      "args": [
       "b",
       "it",
