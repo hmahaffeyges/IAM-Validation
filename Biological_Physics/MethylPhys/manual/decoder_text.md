@@ -4669,3 +4669,33 @@ Edit 319: inside judge, adds one reader's result (its key in where_rules_v1.json
 
 ### stage_where_judge.py::judge
 Edit 319: labels each where reader's called count already in the bundle (the Locator's places, every region set, the coupling and run-length windows) 'changed places found' when it exceeds the allowance for the sample's main cell, else 'within healthy chance calls'; bundle where_judged. Calibration (each healthy library left out): 28 of 34 healthy libraries flag no reader, mean 0.71 flags across 17 reader sets (F381).
+
+### stage_prefetch.py::_open
+Edit 320: opens a .pat file as text (gzip when it ends .gz).
+
+### stage_prefetch.py::_q2
+Edit 320: Stage Q2's count, exactly as the one button calls it (stage_v4.count_sequencing(pat=...)).
+
+### stage_prefetch.py::_law_sphere
+Edit 320: the Law Sphere's unit counts, exactly as the one button calls them (stage_law_sphere.count_pat_units on the unit map from load_ref).
+
+### stage_prefetch.py::_globe
+Edit 320: the Globe's region counts (stage_q2_globe.count_pat_regions) at the read's region size.
+
+### stage_prefetch.py::_where_shape
+Edit 320: the where-shape unit counts (stage_where_shape.count_units on the one-unit windows).
+
+### stage_prefetch.py::_site_counts
+Edit 320: the islands and clock site counts, the one button's own _site_counts.
+
+### stage_prefetch.py::free_gb
+Edit 320: memory available on the machine (/proc/meminfo MemAvailable), in GB; None where it cannot be read.
+
+### stage_prefetch.py::start
+Edit 320 (F382): starts the five molecule passes side by side in separate processes when at least MIN_FREE_GB (10 GB) of memory is free; returns the state recorded as pipeline_prefetch.
+
+### stage_prefetch.py::get
+Edit 320: a pass's result from its side-by-side worker if started, otherwise the stage's own call; a failed worker falls back to the stage's own call (recorded).
+
+### stage_prefetch.py::state
+Edit 320: the recorded state (passes started, used, fallen back); closes the worker pool once every started pass is taken.

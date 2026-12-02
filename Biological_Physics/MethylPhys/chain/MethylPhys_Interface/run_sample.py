@@ -531,7 +531,7 @@ def _law_sphere(a, cnt, o):
     ref = LS.load_ref(); umap = LS.unit_map(ref["isl_first"], ref["isl_last"], ref["block"], ref["n"])
     card = LS.card_of(json.load(open(a.law_card)) if getattr(a, "law_card", None) else None)
     if getattr(a, "law_set", None): card.update({k: v for k, v in LS.card_of(a.law_set).items() if v != LS.CARD.get(k)})
-    C = LS.count_pat_units(op(a.pat), umap); _qs = None if getattr(a, "no_lab_correction", False) else (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None); rec, Lay = LS.reading(C, ref, sh, cnt.get("loose_share"), conv=_qs, card=card, wconv=_wc); rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
+    C = __import__("stage_prefetch").get("law_sphere", lambda: LS.count_pat_units(op(a.pat), umap)); _qs = None if getattr(a, "no_lab_correction", False) else (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None); rec, Lay = LS.reading(C, ref, sh, cnt.get("loose_share"), conv=_qs, card=card, wconv=_wc); rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
     if rec.get("status") == "OK":   # edit 212: the hold alarm (the level layers are blind to the hold)
         _ia = o.get("iam_a") or {}
         _tp = LS.type_positions()["types"]; _cc = (o.get("label_check") or {}).get("chain_cell"); _hc = _cc if _cc in _tp else _ia.get("cell")   # edit 317: the chain's main cell first (cord blood B)
@@ -559,7 +559,7 @@ def _law_sphere(a, cnt, o):
         try:   # edit 300: where coupling and run lengths changed, by window (one more pass over the molecules)
             if getattr(a, "pat", None):
                 import stage_where_shape as _WSH; print("The Locator by window: coupling and run lengths against each window's own healthy spread", flush=True)
-                o["where_shape"] = _WSH.read_all(op(a.pat), sh)
+                o["where_shape"] = _WSH.read_all(op(a.pat), sh, A=__import__("stage_prefetch").get("where_shape", lambda: None))   # edit 320
         except Exception as e: o["where_shape"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
         try:   # edit 319: each where reader judged against healthy chance calls for the sample's main cell (F379)
             import stage_where_judge as _WJ; o["where_judged"] = _WJ.judge(o, (o.get("label_check") or {}).get("chain_cell"))
@@ -586,7 +586,7 @@ def _genome_globe(a, cnt, sid):
     if not a.pat: return {"label": DV.DEV_LABEL, "status": "NOT_RUN", "reason": "needs --pat (the regions are counted from molecules)"}
     S.REGION = a.genome_region; op = (lambda f: gzip.open(f, "rt")) if a.pat.endswith(".gz") else (lambda f: open(f))
     print(f"Development: whole-genome globe, regions of {a.genome_region} CpGs", flush=True)
-    R = S.count_pat_regions(op(a.pat)); groups = []; rec = {"label": DV.DEV_LABEL, "status": "OK", "region_cpgs": a.genome_region, "loose_share": cnt.get("loose_share")}
+    R = __import__("stage_prefetch").get("globe", lambda: S.count_pat_regions(op(a.pat))) if S.REGION == __import__("stage_prefetch")._STATE.get("region_cpgs", S.REGION) else S.count_pat_regions(op(a.pat)); groups = []; rec = {"label": DV.DEV_LABEL, "status": "OK", "region_cpgs": a.genome_region, "loose_share": cnt.get("loose_share")}
     if cnt.get("loose_share") is not None:
         sp, r1 = S.self_globe(R, cnt["loose_share"], "self", f"{sid} against its own prediction"); groups += sp["groups"]; rec["self"] = r1
     try:   # edit 216: IAM-A C-Score (v2 definition) on the globe's regions, every sequenced file; edit 312 (F372): each held line counted once
@@ -688,7 +688,7 @@ def _site_counts(pat):
 def _lab_sites(a):
     """Edit 246: the meter and clock counts, counted once (before the Deconvolver when the laboratory correction ran) and reused here, with the
     clock's gain rate also on the atlas's conversion scale (stage_conv_corr.to_ref)."""
-    sc = getattr(a, "_site_counts", None) or _site_counts(a.pat)
+    sc = getattr(a, "_site_counts", None) or __import__("stage_prefetch").get("site_counts", lambda: _site_counts(a.pat))
     try:
         import stage_conv_corr as _CC; ref = _CC.load_ref(); q_s, _, _ = _CC.meter(sc)
         e = sc.get("epitoc2")
@@ -813,6 +813,7 @@ def main():
     ap.add_argument("--dev-law-sphere", action="store_true", help="DEVELOPMENT (DEV-SPHERE-01, edit 205): with --pat, IAM's Law Sphere: each sequencing-sphere unit from the sample's molecules against the law's expected point (14 layers); on in the full chain")
     ap.add_argument("--law-set", action="append", default=None, metavar="KEY=VALUE", help="IAM's Law Sphere input card: set one input (repeatable; JSON values, e.g. coins=1.9, held=\"law\", by_type={...}); keys in stage_law_sphere.CARD")
     ap.add_argument("--no-floor-class", action="store_true", help="development: read the islands without the islands floor route (on for sequencing since edit 248)")
+    ap.add_argument("--no-prefetch", action="store_true", help="run each molecule pass in its own stage, one after another, instead of side by side from the start of a --pat read (edit 320; results are identical either way)")
     ap.add_argument("--no-locator", action="store_true", help="skip the Locator (where the sample changed, place by place), which runs with the Law Sphere")
     ap.add_argument("--no-lab-correction", action="store_true", help="development: read without the laboratory correction from the sample's own reads (edit 246)")
     ap.add_argument("--law-card", default=None, metavar="FILE.json", help="IAM's Law Sphere input card from a file (any keys of stage_law_sphere.CARD)")
@@ -1058,6 +1059,8 @@ def main():
     if sum(bool(x) for x in (a.pat, a.site_table, a.bam)) > 1: ap.error("give one of --pat, --bam or --site-table")
     if a.out and os.path.isdir(a.out): ap.error(f"--out {a.out} is a folder; give the report's file name, e.g. --out {os.path.join(a.out, 'report.html')} (the bundle and PDFs are written beside it)")
     if a.bam and not a.ref_fasta: ap.error("--bam needs --ref-fasta: the reference it was aligned to")
+    if a.pat and not a.bam and not getattr(a, "no_prefetch", False):   # edit 320: the molecule passes side by side (stage_prefetch)
+        _pfs = __import__("stage_prefetch").start(a.pat, a.genome_region); print(f"Molecule passes side by side: {_pfs.get('status')}" + (f" ({_pfs.get('reason')})" if _pfs.get("reason") else ""), flush=True)
     if a.site_table and not a.seq_pipeline: ap.error("--site-table needs --seq-pipeline: the pipeline that produced the table")
     if a.slide_ref_A and a.slide_ref_table: ap.error("give --slide-ref-A or --slide-ref-table, not both")
 
@@ -1466,7 +1469,7 @@ def main():
         if a.pat and getattr(a, "_seqv", None) and not getattr(a, "no_lab_correction", False):   # edit 246 (F275): the laboratory correction from the sample's own reads
             try:
                 import stage_conv_corr as _CCv
-                a._site_counts = _site_counts(a.pat); _beta_raw = beta; beta, o["lab_correction"] = _CCv.apply_levels(beta, a._site_counts, _CCv.load_ref(), clip=False)   # edit 276 (F302)
+                a._site_counts = __import__("stage_prefetch").get("site_counts", lambda: _site_counts(a.pat)); _beta_raw = beta; beta, o["lab_correction"] = _CCv.apply_levels(beta, a._site_counts, _CCv.load_ref(), clip=False)   # edit 276 (F302)
                 if o["lab_correction"].get("applied"):
                     _beta_fit = beta; beta = ({k: (None if v is None else min(1.0, max(0.0, v))) for k, v in beta.items()} if (hasattr(beta, "items") and not hasattr(beta, "clip")) else beta.clip(0, 1))
                     import stage_metaa_atlas as _SAl; _SAl.LAB = dict(q_sample=o["lab_correction"]["q_sample"], q_atlas=o["lab_correction"]["q_atlas"])
@@ -1675,7 +1678,7 @@ def main():
         qi = o.get("iam_a_intake") or {}
         if a.dev_count_only and a.pat:   # 2026-10-22 (to-do 14; read and flag): Stage Q2's count recorded even where intake refuses a reading
             print("Stage Q2: counting only (development, --dev-count-only): held error and its opportunities, flagged", flush=True)
-            _c0 = V4.count_sequencing(pat=a.pat)
+            _c0 = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat))
             o["iam_a_count_only"] = dict(stage="Q2 count (development)", flag="DEVELOPMENT, NOT COMMISSIONED: Stage Q2's count only; no IAM-A reading",
                                          genome=a.dev_count_genome, intake_decision=qi.get("decision"), intake_refusal=qi.get("refusal"),
                                          count={k: _c0.get(k) for k in ("held_err", "held_opp", "loose_share", "tiles", "gain_err", "gain_opp", "mol_n", "mol_low_share", "mol_mid_share", "held_err_length", "held_e_call", "held_by_length", "held_by_distance", "end_damage", "meter", "tc_err", "conv_fail", "conv_fail_lambda", "loss_dispersion", "loss_dispersion_molecules", "coupling", "coupling_err_share", "coupling_pair_share", "coupling_pairs", "loss_runs", "loss_run_ratio", "loss_run_excess_2", "loss_run_excess_3", "held_err_firm_tiles", "held_err_loose_tiles", "tile_line_n", "held_err_by_tile_call")},
@@ -1747,7 +1750,7 @@ def main():
             # IAM-A is read on its cell-independent part, the self-reference line (the held error against the one predicted from the sample's own
             # loose share), with the shape check not applied, and flagged; every other intake rule still stops the file
             print("Stage Q2: a mixed specimen: IAM-A read on the self-reference line, flagged (no healthy shape reference for a mix)", flush=True)
-            _cnt = V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
+            _cnt = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)) if a.pat and not a.bam else V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
             _B = _Q2.band(1); _r = _Q2.reading(_cnt) if _cnt.get("held_opp") and _cnt.get("loose_share") is not None else None
             o["iam_a"] = {"stage": "Q2", "reading": "IAM-A", "cell": "mixed specimen (" + str(a.specimen) + ")", "input": src, "A": None,
                           "count": {k: _cnt.get(k) for k in ("loose_share", "held_err", "held_opp", "tiles", "tile_p10", "gain_err", "gain_opp", "mol_n", "mol_low_share", "mol_mid_share", "held_err_length", "held_e_call", "held_by_length", "held_by_distance", "end_damage", "meter", "tc_err", "conv_fail", "conv_fail_lambda", "loss_dispersion", "loss_dispersion_molecules", "coupling", "coupling_err_share", "coupling_pair_share", "coupling_pairs", "loss_runs", "loss_run_ratio", "loss_run_excess_2", "loss_run_excess_3", "held_err_firm_tiles", "held_err_loose_tiles", "tile_line_n", "held_err_by_tile_call")}, "band": {"lo": _B["lo"], "hi": _B["hi"]},
@@ -1765,14 +1768,14 @@ def main():
         elif qi.get("refusal_code"):
             o["iam_a"] = {"stage": "Q2", "reading": "IAM-A", "cell": a.seq_cell, "A": None, "refusal_code": qi["refusal_code"], "refusal": (f"IAM-A not read: {qi['refusal']}" if qi.get('refusal_code') in ('NO_CHAIN_CELL', 'MIXED_SAMPLE') else f"Stage Q0 stopped the file: {qi['refusal']}"), "input": src}
             if qi.get("refusal_code") == "MIXED_SAMPLE" and (a.pat or a.bam):   # edit 239: IAM-A refused as a mixture; every other molecule reading still runs
-                _cnt = V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
+                _cnt = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)) if a.pat and not a.bam else V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
                 o["iam_a"]["count"] = {k: _cnt.get(k) for k in ("loose_share", "held_err", "held_opp", "tiles", "tile_p10", "gain_err", "gain_opp", "mol_n", "loss_runs", "loss_run_ratio", "loss_run_excess_2", "loss_run_excess_3")}
                 o["iam_a"]["count_note"] = "molecules counted for the other instruments (edit 239); IAM-A's number is not read for a refused mixture"
                 if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites
                 if a.dev_genome_globe and a.pat: o.setdefault("development", {})["genome_globe"] = _genome_globe(a, _cnt, sid)
         else:
             print(f"Stage Q2: counting {os.path.basename(a.pat or a.bam)} (held error and loose share, one pass)", flush=True)
-            _cnt = V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
+            _cnt = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)) if a.pat and not a.bam else V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
             o["iam_a"] = V4.stage_q2(_cnt, a.seq_cell, chemistry=a.seq_chemistry, source=src)
             import stage_coupling as _CP; o["coupling_a"] = _CP.read(o["iam_a"], a.seq_cell)   # 2026-10-28: coupling-A, in development (plan 49.5)
             if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites, in every reading
@@ -1882,6 +1885,7 @@ def main():
     if getattr(a, "dev_seq_atlas_dir", None) and isinstance(o.get("reference"), dict):   # 2026-11-09: the rebuilt atlas named, and not door-checked
         o["reference"]["development_atlas"] = dict(folder=os.path.basename(os.path.normpath(a.dev_seq_atlas_dir)), files=getattr(a, "_atlas_swapped", ["array_sites/", "deconv_reference_v1.parquet"]), checked=False, megakaryocyte_column="left out (not in the rebuilt atlas)",
                                                    about="a development rebuild of the IAM Sequencing Atlas read in place of the committed one (--dev-seq-atlas-dir); not in the reference manifest")
+    o["pipeline_prefetch"] = __import__("stage_prefetch").state()   # edit 320
     if not a.no_bundle:
         bundle_path = a.bundle or (os.path.splitext(a.out)[0] + "_bundle.json")
         _json.dump(o, open(bundle_path, "w"), default=str)

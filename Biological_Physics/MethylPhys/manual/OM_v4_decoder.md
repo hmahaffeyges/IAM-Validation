@@ -80,11 +80,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **43 Python files** holding **661 functions** (nested ones included); 661 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **44 Python files** holding **671 functions** (nested ones included); 671 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 1,907 | 22 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 1,911 | 22 | 11 | 10 |
 | `stage_0_intake.py` | 1,281 | 48 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -122,6 +122,7 @@ Read from the code at build time: the one command can load **43 Python files** h
 | `stage_where.py` | 177 | 8 | 0 | 0 |
 | `stage_where_groups.py` | 123 | 11 | 0 | 0 |
 | `stage_where_shape.py` | 94 | 6 | 0 | 0 |
+| `stage_prefetch.py` | 55 | 10 | 0 | 0 |
 | `stage_where_judge.py` | 32 | 4 | 0 | 0 |
 | `MethylPhys_Interface/reference_globes.py` | 279 | 15 | 0 | 0 |
 | `MethylPhys_Interface/run_series.py` | 199 | 7 | 0 | 0 |
@@ -130,7 +131,7 @@ Read from the code at build time: the one command can load **43 Python files** h
 
 ## The one command's options
 
-Read from `run_sample.py`'s own option definitions at build time: **143 options**. Without `--commissioned-only` the full development chain runs on every sample (each development reading flagged); the last column says whether that default turns the option on. A push is refused when an option has no description.
+Read from `run_sample.py`'s own option definitions at build time: **144 options**. Without `--commissioned-only` the full development chain runs on every sample (each development reading flagged); the last column says whether that default turns the option on. A push is refused when an option has no description.
 
 | option | default | on in the default chain | what it does |
 |---|---|---|---|
@@ -255,6 +256,7 @@ Read from `run_sample.py`'s own option definitions at build time: **143 options*
 | `--no-intake` | off |  | skip Stage 0 (recorded in the report as skipped) |
 | `--no-lab-correction` | off |  | development: read without the laboratory correction from the sample's own reads (edit 246) |
 | `--no-locator` | off |  | skip the Locator (where the sample changed, place by place), which runs with the Law Sphere |
+| `--no-prefetch` | off |  | run each molecule pass in its own stage, one after another, instead of side by side from the start of a --pat read (edit 320; results are identical either way) |
 | `--no-territories` | none |  | skip the territory readings |
 | `--out` | 'methylphys_report.html' |  | the report (HTML) to write |
 | `--pat` | None |  | chain v4 Stage Q2 (IAM-A against the sample's own reference); with --dev-iama-position the retired v3 Stage Q: a wgbstools .pat / .pat.gz file; read with the loyfer_pat_v1 extractor (stage_q_iam_a.pat_site_table) |
@@ -1668,14 +1670,14 @@ For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified .
 
 **One scale (2026-11-09).** The self-tare map rescales only the 6,963 probes in its own table and leaves the rest at Stage 1's values; the per-cell readings read those values while the array's line is measured on sites almost all outside that table, so 3 to 7 % of each cell's identity sites were corrected twice. `--dev-one-scale` reads them on Stage 1's values with the same line, the old path's per-cell Met-A beside it. The curve calibration (`--dev-curve-cal`) first took the same short design table; it now takes the ruler's full one (`stage_metaa_atlas._ruler`). The default chain (no `--commissioned-only`) reads with every atlas cell (`--cell-panel` left unset becomes 'atlas'); on arrays the six-cell commissioned reading is written beside it as `cell_shares_blood6`. Isolated / sorted neutrophils get the atlas readings (cells found, Met-A per cell, whole-sample Met-A, C-Score per cell, territories) like every other specimen, beside the first commissioning's neutrophil path, which still runs and is flagged as being re-commissioned.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 702 (1203 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`, `array_sites/mu_part1.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 702 (1207 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`, `array_sites/mu_part1.parquet`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1343 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1346 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1683,13 +1685,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1108 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1111 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1819 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1822 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -6826,7 +6828,7 @@ Edit 300: loads where_shape_ref_v1 (the .npz, or its two parts joined), decoding
 
 Edit 300: coupling and run lengths by window (2,000 and 10,000 Law Sphere units) on one sample: bundle block where_shape.
 
-*Code:* `stage_where_shape.py` line 80 (14 lines) · arguments: lines, shares · calls: not called on the traced runs · constants read: `FDR`, `READ`, `WINDOWS` · files named: `where_shape_ref_v1.npz`
+*Code:* `stage_where_shape.py` line 80 (14 lines) · arguments: lines, shares, A · calls: not called on the traced runs · constants read: `FDR`, `READ`, `WINDOWS` · files named: `where_shape_ref_v1.npz`
 
 ### `stage_where_judge.py::load_rules`
 
@@ -6851,6 +6853,66 @@ Edit 319: inside judge, adds one reader's result (its key in where_rules_v1.json
 Edit 319: labels each where reader's called count already in the bundle (the Locator's places, every region set, the coupling and run-length windows) 'changed places found' when it exceeds the allowance for the sample's main cell, else 'within healthy chance calls'; bundle where_judged. Calibration (each healthy library left out): 28 of 34 healthy libraries flag no reader, mean 0.71 flags across 17 reader sets (F381).
 
 *Code:* `stage_where_judge.py` line 14 (18 lines) · arguments: o, cell, R · calls: not called on the traced runs · files named: `where_rules_v1.json`
+
+### `stage_prefetch.py::_open`
+
+Edit 320: opens a .pat file as text (gzip when it ends .gz).
+
+*Code:* `stage_prefetch.py` line 10 (2 lines) · arguments: pat · calls: not called on the traced runs
+
+### `stage_prefetch.py::_q2`
+
+Edit 320: Stage Q2's count, exactly as the one button calls it (stage_v4.count_sequencing(pat=...)).
+
+*Code:* `stage_prefetch.py` line 12 (2 lines) · arguments: pat, region · calls: not called on the traced runs
+
+### `stage_prefetch.py::_law_sphere`
+
+Edit 320: the Law Sphere's unit counts, exactly as the one button calls them (stage_law_sphere.count_pat_units on the unit map from load_ref).
+
+*Code:* `stage_prefetch.py` line 14 (3 lines) · arguments: pat, region · calls: not called on the traced runs
+
+### `stage_prefetch.py::_globe`
+
+Edit 320: the Globe's region counts (stage_q2_globe.count_pat_regions) at the read's region size.
+
+*Code:* `stage_prefetch.py` line 17 (2 lines) · arguments: pat, region · calls: not called on the traced runs
+
+### `stage_prefetch.py::_where_shape`
+
+Edit 320: the where-shape unit counts (stage_where_shape.count_units on the one-unit windows).
+
+*Code:* `stage_prefetch.py` line 19 (2 lines) · arguments: pat, region · calls: not called on the traced runs
+
+### `stage_prefetch.py::_site_counts`
+
+Edit 320: the islands and clock site counts, the one button's own _site_counts.
+
+*Code:* `stage_prefetch.py` line 21 (2 lines) · arguments: pat, region · calls: not called on the traced runs
+
+### `stage_prefetch.py::free_gb`
+
+Edit 320: memory available on the machine (/proc/meminfo MemAvailable), in GB; None where it cannot be read.
+
+*Code:* `stage_prefetch.py` line 25 (6 lines) · arguments: none · calls: not called on the traced runs
+
+### `stage_prefetch.py::start`
+
+Edit 320 (F382): starts the five molecule passes side by side in separate processes when at least MIN_FREE_GB (10 GB) of memory is free; returns the state recorded as pipeline_prefetch.
+
+*Code:* `stage_prefetch.py` line 32 (11 lines) · arguments: pat, region, names · calls: not called on the traced runs · constants read: `MIN_FREE_GB`, `PASSES`, `_P`, `_POOL`, `_STATE`
+
+### `stage_prefetch.py::get`
+
+Edit 320: a pass's result from its side-by-side worker if started, otherwise the stage's own call; a failed worker falls back to the stage's own call (recorded).
+
+*Code:* `stage_prefetch.py` line 44 (6 lines) · arguments: name, fallback · calls: not called on the traced runs · constants read: `_P`, `_STATE`
+
+### `stage_prefetch.py::state`
+
+Edit 320: the recorded state (passes started, used, fallen back); closes the worker pool once every started pass is taken.
+
+*Code:* `stage_prefetch.py` line 51 (4 lines) · arguments: none · calls: not called on the traced runs · constants read: `_P`, `_POOL`, `_STATE`
 
 ## How the references are split and loaded
 

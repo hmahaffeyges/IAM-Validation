@@ -397,6 +397,7 @@ Every Python file in `chain/` and `chain/MethylPhys_Interface/`, with the first 
 | `stage_law_sphere.py` | IAM's Law Sphere (sequencing; development, DEV-SPHERE-01). The information sphere of the IAM Sequencing Atlas, read against IAM's Law. |
 | `stage_m_met_a.py` | Stage M - Met-A. COMMISSIONED 2026-10-09 on isolated neutrophils, EPIC v1 (doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md). |
 | `stage_metaa_atlas.py` | stage_metaa_atlas.py - Met-A read against IAM-Atlas v2.1, for any atlas cell (DEVELOPMENT, DEV-METAA-ATLAS-01, written 2026-10-21). |
+| `stage_prefetch.py` | Read once, step 2: the one button's five largest molecule passes started side by side at the beginning of a --pat read, each in its own process, each called exactly as its stage calls it; each stage then takes its own pass's result from here (g |
 | `stage_provisional.py` | stage_provisional.py - provisional reference columns beside IAM-Atlas v2.1. |
 | `stage_q0_intake.py` | Stage Q0 - intake for a .pat file before IAM-A (Stage Q2; the retired position reading, Stage Q, also reads it). Its rule checks stop a file; its limit checks record until a limit is set from healthy files (doors/DEV_IAMA_INTAKE_01.md). The Chain Decoder, section 10. |
 | `stage_q2_globe.py` | The IAM-A globe (DEVELOPMENT, 2026-10-22; to-do step 29; not commissioned by our standards). IAM-A read region by region on the atlas's globe, with no other person in the reading. 1. Counting: chain Stage Q2's own rule (stage_q2_selfref.count_pat), unchanged, but kept per place: on the .pat route th |
@@ -623,6 +624,7 @@ Read from `run_sample.py` when this SOP is built, so it cannot fall behind the c
 | `--no-intake` | skip Stage 0 (recorded in the report as skipped) | `off` |  |
 | `--no-lab-correction` | development: read without the laboratory correction from the sample's own reads (edit 246) | `off` |  |
 | `--no-locator` | skip the Locator (where the sample changed, place by place), which runs with the Law Sphere | `off` |  |
+| `--no-prefetch` | run each molecule pass in its own stage, one after another, instead of side by side from the start of a --pat read (edit 320; results are identical either way) | `off` |  |
 | `--no-territories` | skip the territory readings | `none` |  |
 | `--out` | the report (HTML) to write | `'methylphys_report.html'` |  |
 | `--pat` | chain v4 Stage Q2 (IAM-A against the sample's own reference); with --dev-iama-position the retired v3 Stage Q: a wgbstools .pat / .pat.gz file; read with the loyfer_pat_v1 extractor (stage_q_iam_a.pat_site_table) | `None` |  |

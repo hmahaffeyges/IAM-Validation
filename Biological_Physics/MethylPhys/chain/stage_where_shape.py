@@ -77,12 +77,12 @@ def ref():
         a = Z[k]; out[k] = np.where(a == 65535, np.nan, a / 1000.0) if (k.startswith(("ratio_", "phi_")) and a.dtype == np.uint16) else a
     return out
 
-def read_all(lines, shares):
-    """Every reading at every window size on one sample's molecule lines (b side read)."""
+def read_all(lines, shares, A=None):
+    """Every reading at every window size on one sample's molecule lines (b side read); A, the unit counts, when already counted (edit 320)."""
     R = ref(); types = [str(t) for t in R["types"]]
     w = np.array([float(shares.get(t, 0.0)) for t in types]); tot = w.sum()
     if tot <= 0: return dict(status="NOT_RUN", reason="no Deconvolver share on the reference's cell types")
-    w = w / tot; um, _, _ = unit_windows(1); A = count_units(lines, um)
+    w = w / tot; um, _, _ = unit_windows(1); A = count_units(lines, um) if A is None else A
     out = dict(status="OK", fdr=FDR, reference="where_shape_ref_v1.npz (156 healthy atlas libraries; each window's own healthy spread)", shares_on_reference=round(float(tot), 4), windows={})
     for wu in WINDOWS:
         _, win, nW = unit_windows(wu); m = win >= 0; res = {}

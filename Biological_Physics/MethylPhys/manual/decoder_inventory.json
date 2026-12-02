@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1907,
+   "lines": 1911,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -364,9 +364,9 @@
      "function": "main",
      "name": "main",
      "line": 702,
-     "end": 1904,
+     "end": 1908,
      "args": [],
-     "lines": 1203,
+     "lines": 1207,
      "doc": "",
      "constants": [
       "BIO",
@@ -398,8 +398,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1108,
-     "end": 1112,
+     "line": 1111,
+     "end": 1115,
      "args": [
       "r"
      ],
@@ -415,8 +415,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1343,
-     "end": 1350,
+     "line": 1346,
+     "end": 1353,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -428,8 +428,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1819,
-     "end": 1820,
+     "line": 1822,
+     "end": 1823,
      "args": [
       "b",
       "it",
@@ -11162,10 +11162,11 @@
      "end": 93,
      "args": [
       "lines",
-      "shares"
+      "shares",
+      "A"
      ],
      "lines": 14,
-     "doc": "Every reading at every window size on one sample's molecule lines (b side read).",
+     "doc": "Every reading at every window size on one sample's molecule lines (b side read); A, the unit counts, when already counted (edit 320).",
      "constants": [
       "FDR",
       "READ",
@@ -11174,6 +11175,180 @@
      "data_files": [
       "where_shape_ref_v1.npz"
      ],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_prefetch.py",
+   "lines": 55,
+   "functions": [
+    {
+     "file": "stage_prefetch.py",
+     "function": "_open",
+     "name": "_open",
+     "line": 10,
+     "end": 11,
+     "args": [
+      "pat"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
+     "function": "_q2",
+     "name": "_q2",
+     "line": 12,
+     "end": 13,
+     "args": [
+      "pat",
+      "region"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
+     "function": "_law_sphere",
+     "name": "_law_sphere",
+     "line": 14,
+     "end": 16,
+     "args": [
+      "pat",
+      "region"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
+     "function": "_globe",
+     "name": "_globe",
+     "line": 17,
+     "end": 18,
+     "args": [
+      "pat",
+      "region"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
+     "function": "_where_shape",
+     "name": "_where_shape",
+     "line": 19,
+     "end": 20,
+     "args": [
+      "pat",
+      "region"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
+     "function": "_site_counts",
+     "name": "_site_counts",
+     "line": 21,
+     "end": 22,
+     "args": [
+      "pat",
+      "region"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
+     "function": "free_gb",
+     "name": "free_gb",
+     "line": 25,
+     "end": 30,
+     "args": [],
+     "lines": 6,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
+     "function": "start",
+     "name": "start",
+     "line": 32,
+     "end": 42,
+     "args": [
+      "pat",
+      "region",
+      "names"
+     ],
+     "lines": 11,
+     "doc": "Starts the passes (all of PASSES, or names) for one .pat file; returns the state recorded in the bundle (pipeline_prefetch).",
+     "constants": [
+      "MIN_FREE_GB",
+      "PASSES",
+      "_P",
+      "_POOL",
+      "_STATE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
+     "function": "get",
+     "name": "get",
+     "line": 44,
+     "end": 49,
+     "args": [
+      "name",
+      "fallback"
+     ],
+     "lines": 6,
+     "doc": "The pass's result from the side-by-side worker if started; otherwise (or if the worker failed) the stage's own call, fallback().",
+     "constants": [
+      "_P",
+      "_STATE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
+     "function": "state",
+     "name": "state",
+     "line": 51,
+     "end": 54,
+     "args": [],
+     "lines": 4,
+     "doc": "The recorded state; closes the worker pool once every started pass has been taken.",
+     "constants": [
+      "_P",
+      "_POOL",
+      "_STATE"
+     ],
+     "data_files": [],
      "traced_calls": {}
     }
    ],
@@ -12854,6 +13029,6 @@
    "first_entered": null
   }
  ],
- "n_files": 43,
- "n_functions": 661
+ "n_files": 44,
+ "n_functions": 671
 }
