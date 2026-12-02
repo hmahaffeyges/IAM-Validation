@@ -18,7 +18,7 @@ Benjamini-Hochberg 5 % per sample, region set and side. Each set prints its dete
 import os, json, numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WDIR = os.path.join(HERE, "Runtime Matrices", "Where")
-SETS_FILE = os.path.join(WDIR, "where_sets_v2.npz"); NULL_FILE = os.path.join(WDIR, "where_groups_null_v4.json")
+SETS_FILE = os.path.join(WDIR, "where_sets_v3.npz"); NULL_FILE = os.path.join(WDIR, "where_groups_null_v5.json")
 FAMILIES = ("default", "blood", "endothelial", "epithelial")   # the copy-timing families; clock sites and islands are the same in every family
 TOP_GROUPS = 200   # places per region set kept in the bundle
 EBG = np.array([0, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 1e12])   # bins of expected count (groups reach thousands)
@@ -114,7 +114,7 @@ def read(C, shares, sets, null):
 
 def read_all(C, shares):
     """Every region set of every family on one sample: copy timing for each family's timing lines; clock sites and islands once."""
-    N = json.load(open(NULL_FILE))["sets"]; out = dict(status="OK", fdr=0.05, null="where_groups_null_v4.json (leave-one-out, 156 healthy atlas libraries, every unit; each group's own spread)", families={})
+    N = json.load(open(NULL_FILE))["sets"]; out = dict(status="OK", fdr=0.05, null="where_groups_null_v5.json (leave-one-out, 156 healthy atlas libraries, every unit; each group's own spread)", families={})
     for fam in FAMILIES:
         S = load_sets(fam)
         if fam != "default": S = {k: v for k, v in S.items() if k.startswith("copy_timing")}   # clock sites, islands and the meter runs are the same in every family

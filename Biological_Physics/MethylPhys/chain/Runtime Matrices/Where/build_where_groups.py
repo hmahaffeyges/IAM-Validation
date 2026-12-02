@@ -8,6 +8,7 @@ import os, json, numpy as np
 
 CHAIN = None
 METER_RUN = 100   # islands per run of the islands meter's region set
+DOMAIN_RUN = 100   # units per run of the loosely held domains' region set (seq.14.where)
 
 def _chain():
     return CHAIN or os.environ.get("IAM_CHAIN") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -54,6 +55,14 @@ def region_sets(timing_family="blood"):   # timing_family None: the default thir
     for c in np.unique(mc):
         q = mu[mc == c].tolist(); runs += [q[i:i + METER_RUN] for i in range(0, len(q), METER_RUN) if len(q[i:i + METER_RUN]) >= METER_RUN // 2]
     R["islands_meter_runs"] = ("gain", runs)
+    # the territories' loosely held domains (stage_metaa_atlas.territory_sets()["domains"]: sites every healthy type keeps mostly marked, mean
+    # >= 0.75, but loosely: some type at 0.2-0.7), on the LOSS side, in runs of DOMAIN_RUN consecutive units along one chromosome (seq.14.where)
+    di = K[K.probe.isin(set(SA.territory_sets()["domains"]))].dropna().loyfer_cpg_index.astype(int).to_numpy(); di = di[(di >= 1) & (di <= n)]
+    du = np.unique(um[di]); df_ = np.full(int(um.max()) + 1, n + 1); np.minimum.at(df_, um[1:n + 1], np.arange(1, n + 1))
+    du = du[np.argsort(df_[du])]; dc = np.searchsorted(_chrom_starts(), df_[du], side="right"); druns = []
+    for c in np.unique(dc):
+        q = du[dc == c].tolist(); druns += [q[i:i + DOMAIN_RUN] for i in range(0, len(q), DOMAIN_RUN) if len(q[i:i + DOMAIN_RUN]) >= DOMAIN_RUN // 2]
+    R["domains_runs"] = ("loss", druns)
     return R
 
 def _chrom_starts():

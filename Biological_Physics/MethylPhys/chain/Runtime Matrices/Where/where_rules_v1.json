@@ -1,6 +1,6 @@
 {
  "version": 1,
- "source": "34 independent healthy libraries (31 never-used GSE186458, GSM5652214, 3 cord blood GSE116229) read by the one button: held-out pass 11 (main 0ffdfdcd); findings F379, F381",
+ "source": "34 independent healthy libraries (31 never-used GSE186458, GSM5652214, 3 cord blood GSE116229) read by the one button: held-out pass 11 (main 0ffdfdcd); findings F379, F381; domains_runs from pass 13 counts (edit 321, F385)",
  "rule": "a reader's result is 'changed places found' when its called count exceeds the healthy allowance of the sample's main cell type: the larger of the type's healthy maximum (types with >= 3 independent libraries) and the pooled 95th percentile; else the pooled 95th percentile",
  "pooled": {
   "locator|places|all_places": 43.8,
@@ -18,7 +18,8 @@
   "where_shape|windows/10000|coupling": 0.0,
   "where_shape|windows/10000|run_lengths": 0.0,
   "where_shape|windows/2000|coupling": 0.0,
-  "where_shape|windows/2000|run_lengths": 0.0
+  "where_shape|windows/2000|run_lengths": 0.0,
+  "regions|default|domains_runs": 3.0499999999999936
  },
  "types": {
   "locator|places|all_places": {
@@ -130,6 +131,13 @@
    "cortical neurons": 0.0,
    "hepatocyte": 0.0,
    "kidney glomerular epithelium": 0.0
+  },
+  "regions|default|domains_runs": {
+   "cardiomyocyte": 3.0499999999999936,
+   "cord blood b cells": 3.0499999999999936,
+   "cortical neurons": 39.0,
+   "hepatocyte": 5.0,
+   "kidney glomerular epithelium": 3.0499999999999936
   }
  }
 }
