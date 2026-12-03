@@ -129,5 +129,9 @@
     }
    ]
   }
+ ],
+ "items_worked": [
+  "CASCADE",
+  "PERCELL"
  ]
 }
