@@ -194,7 +194,7 @@ GSE185556,,,,,,,,DEV_ATLAS_V21_01,not usable (not healthy (cystic fibrosis child
 GSE186007,,,,,,,,DEV_METAA_HEALTHY_01; DEV_ONE_DRAW_01,,,,,,
 GSE186458,,,,,,,,COMMISSIONING_NOTE_DECONV_V21; COMMISSIONING_NOTE_IAMA; DEV_ALL_INFO_01; DEV_ATLAS_USE_02; DEV_ATLAS_V21_01; DEV_IAMA_BAND_01; DEV_IAMA_NEURON_01; DEV_IAMA_P_WH,,,,,,
 GSE186458 blood granulocytes (GSM5652313; GSM5652314; GSM5652315),,,,,spent (development),,,,,,,,,
-GSE186888,,,,,,,,DEV_ONE_DRAW_01,,,,,,
+GSE186888,,,,,reserved (one-draw test),,,DEV_ONE_DRAW_01,,,,,,
 GSE187291,,,,,spent,,,DEV_DIRECTION_01; DEV_DIRECTION_02,,,,,,
 GSE188573,,,,,spent (IAM-Atlas v2.1 build or held-out test),,,COMMISSIONING_NOTE_ATLAS_V21,held-out test,monocytes,yes,IDAT listed for 59/59 samples,Epigenetic and transcriptomic remodeling in monocytes of severe COVID-19 patients mirrors systemic changes in cytokines and immune cell crosstalk,gold-mine map; candidates DEV_ATLAS_COMMISSION_01
 GSE189255,,,,,spent (IAM-Atlas v2.1 build or held-out test),,,COMMISSIONING_NOTE_ATLAS_V21,held-out test,cd4 t cells,yes,IDAT listed for 14/14 samples,Genome-wide DNA methylation profiling identifies epigenetic changes in CD4+ and CD14+ cells of multiple sclerosis patients [CD4],gold-mine map; candidates DEV_ATLAS_COMMISSION_01

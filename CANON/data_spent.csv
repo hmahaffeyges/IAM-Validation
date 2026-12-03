@@ -275,3 +275,4 @@ GSE189426,spent,monocytes read in COMMISSION-METAA-SORTED-01,2026-11-09
 GSE196071,spent,monocytes read in COMMISSION-METAA-SORTED-01,2026-11-09
 GSE131627,reserved,healthy-control monocytes reserved for COMMISSION-MONO450-01,2026-11-09
 ENCSR284TCU,reserved,"ENCODE/Roadmap healthy adult B cells, WGBS (aligned GRCh38 BAM deposited); reserved for commissioning IAM-A on sequencing B cells (2026-11-13); not read","ENCODE portal, 2026-11-13"
+GSE186888,reserved (one-draw test),"re-deposited in GSE186458 as GSM6810003-GSM6810048; 23 healthy donors' matched plasma cfDNA and white blood cells from the atlas laboratory, kept whole for the one-draw test; eight reads (four donors) were once dispatched by mistake and cancelled before any molecule was read, and the partial downloads were deleted unopened",GEO
