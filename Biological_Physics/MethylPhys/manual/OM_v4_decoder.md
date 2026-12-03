@@ -7643,6 +7643,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **How well does it recover known mixes?** Planted two-cell mixtures read 0.043-0.522 for planted 0.05-0.50 (heart + liver) and 0.046-0.459 (oligodendrocytes + acinar); pure healthy libraries give others a median 0.006. *(Evidence: plantmix_14.csv; spill25.csv)*
 - **What happens with a cell type the atlas lacks?** Its signal spreads over related types as small 'ghost' shares; an identification-only column (as for megakaryocytes) is added only when real samples show it. *(Evidence: megakaryocyte column; identification-only rule)*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The Deconvolver names the cells in a plasma. Its precision falls with depth: in a pure sample the main cell's share falls from 0.99-1.00 at full depth to 0.90-0.97 at 0.5x, the rest spilling onto other cells; on the 30 plasmas it read megakaryocytes far below the published share and hepatocytes implausibly high. The mixture check's call is right at every depth ('pure' in all 24 reads; second group at most 0.094 against its 0.12 floor).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** at plasma depth a few percent of spill sets the smallest share one cell can be read at; the plasma cell shares are not yet reliable
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The Deconvolver names the cells in a plasma. Limit: at plasma depth a few percent of spill sets the smallest share one cell can be read at; the plasma cell shares are not yet reliable. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 #### Input: marker sites and atlas columns
 
 - **IAM's name:** deconv_reference_v1 marker sites (marker sites and atlas columns)
@@ -7736,7 +7751,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Label check
 
 - **IAM's name:** Label check (instrument 3, Deconvolver and the mixture check).
-- **In the field's terms:** Specimen-label concordance with the deconvolved cell of origin.
+- **In the field's terms:** mislabeled-sample check (identity check)
 - **Definition:** The specimen word recorded with the file, compared with the cell the Deconvolver finds.
 - **What it does:** It records whether the specimen label and the Deconvolver's cell agree. The label is recorded and compared with the fit, never obeyed.
 - **Why the instrument needs it:** The Deconvolver's job is purity, so a mix cannot pose as a type difference. The chain's rule is: 'A specimen's words choose the route only; which cells are in the sample, and the atlas reference each is read against, come only from the IAM-Deconvolver'.
@@ -7787,6 +7802,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Was it tested on data it never saw?** Yes: commissioned on a second laboratory's CD8 T cells (GSE144691), 7 of 8 Normal against a bar sealed in advance; the per-type check read 40 of 41 held-out healthy libraries within. *(Evidence: COMMISSIONING_NOTE_IAMA.md; DEV_IAMA_BAND_01.md)*
 - **What does IAM-A above 1 mean biologically?** More marks lost on molecules the cell holds firmly than its own looseness predicts: in the field's terms, reduced maintenance-methylation fidelity after replication (DNMT1 with UHRF1). Whether IAM-A also separates active demethylation (TET) is not yet tested; the planned test is the UHRF1 knockout pair in GSE116229. *(Evidence: field description; relay test)*
 - **How is the band set?** From measured healthy spread with a Student's t prediction interval (GUM type A), never a chosen number; band v1 0.779-1.055 is commissioned, the per-type band is the development substitute. *(Evidence: grand_rule.json; DEV_IAMA_BAND_01.md)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** IAM-A on one sorted cell type: IAM-A: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A derived line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A in the mix: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). A plasma is a mixture, so IAM-A itself refuses it (MIXED_SAMPLE); IAM-A in the mix (development) returns no reading on plasma, because megakaryocytes have no measured held-error rates (predicted before the first plasma read, and met). At cfDNA lengths the held error falls about 6 %, mostly CpG-density composition; the density standard is desk work, not yet in the chain. Per-cell IAM-A on the law, the plasma goal, is in development.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** refuses mixtures; per-cell reading not yet built; density standard not yet in the chain
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** IAM-A on one sorted cell type: IAM-A: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A derived line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A in the mix: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). Limit: refuses mixtures; per-cell reading not yet built; density standard not yet in the chain. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 #### Input: M = 20.94 (dG_ATP 54 kJ/mol at 310.15 K)
 
@@ -7950,24 +7980,6 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Limits and what is open:** One window for every type (pooled), built from the same libraries it is read on (in-sample), and in commissioning. Not yet on the card.
 - **Credit:** IAM (this work): measured by the chain on the IAM Sequencing Atlas libraries
 
-#### Output: Predicted held error (derived line)
-
-- **IAM's name:** Predicted held error (derived line)
-- **In the field's terms:** Predicted maintenance-methylation fidelity baseline: the held error (isolated-unmethylated-CpG discordance on fully methylated molecules) expected for a cell of the sample's own looseness, from the derived line (intercept from M alone, slope measured).
-- **Definition:** The held error that IAM-A's derived line predicts a healthy cell of the sample's own looseness should show: an intercept derived from M alone, with a slope that is measured rather than derived.
-- **What it does:** From the sample's own share of loosely held (intermediate) CpGs, it gives the held error a healthy cell of that same looseness would be expected to lose — the baseline the sample's observed held error is compared against to form the IAM-A score.
-- **Why the instrument needs it:** IAM-A needs a looseness-matched baseline rather than a flat threshold, so that a sample's observed held error (isolated unmethylated CpGs on reads at least 80% methylated) is judged against what a healthy cell this loose would itself lose; IAM-A is read as the observed held error over this prediction, with 1 as healthy and above 1 flagging marks lost on firmly held molecules.
-- **How it is obtained or computed:** Computed by the chain from the sample's own molecules and its references: on every read at least 80% methylated, isolated unmethylated CpGs (unmethylated between two methylated neighbors) are counted as held error; the sample's own share of loosely held (intermediate) CpGs is then fed into a line measured on healthy cells, with intercept derived from M alone and slope measured, to give the predicted held error. The value read out is 0.040183.
-- **Where it is read:** Not a single locus: it is computed from the sample's own share of loosely held (intermediate) CpGs through IAM-A's derived line.
-- **Where IAM's Law enters:** This sits in IAM's Law link 1d, the maintained-hold link (long form section 1d): held/lost = (x/2) / (1 - (1 - e^{-x})/x), evaluated at the cell's restore position x = w = 2M = 41.9, giving odds 21.45, E_hold = 3.066 kT, and phi = 0.1464 ≈ ln M / M — the same function the surfaces check derived for a ramp write. Status: identity confirmed symbolically on GitHub (sudden limit odds = 1); this particular predicted-value row is itself 'partly derived' (intercept from M alone, slope measured).
-- **Long-form section:** link 1d: long form section 1d
-- **Healthy value and how it is set:** Owed: the healthy value/basis for this row is not yet set in the records — it is to be fixed 'by the 2026-11-07 rule from the held-out bar pass.'
-- **Where its value comes from:** computed by the chain from the sample's molecules and its references
-- **Its setting on IAM's Law Sphere:** a reading, not a setting (the lever map shows which settings move it)
-- **Lever range (what moves, by how much):** open: not written yet
-- **Limits and what is open:** This row's own basis is 'partly derived' — the line's intercept comes from M alone but its slope is only measured, not derived from the law — and its healthy range is 'owed,' not yet fixed (due by the 2026-11-07 rule from the held-out bar pass).
-- **Credit:** IAM (this work): derived by IAM's Law
-
 #### Output: Per-type band (the measured stand-in for each cell type's own healthy level)
 
 - **IAM's name:** Per-type band (each cell type's own healthy level's measured substitute)
@@ -7986,10 +7998,28 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Limits and what is open:** Leave-one-donor-out coverage is 91.9 % against an intended 95 %, and flags an 8.5 % rise in held error in every type; the pooled (non-per-type) band instead holds 115 of 123 but flags anywhere from 0.7 % to 47 % depending on the type. The underlying per-type level (each cell type's own healthy level) itself remains OPEN, 'not yet tied to the law', and the chain is only partly in_chain: the hold alarm reads against the type position, while IAM-A's state still uses band v1 and band v2.
 - **Credit:** IAM (this work): measured by the chain on the IAM Sequencing Atlas libraries
 
+#### Output: Predicted held error (derived line)
+
+- **IAM's name:** Predicted held error (derived line)
+- **In the field's terms:** expected discordance at a given methylation level (stochastic-model expected PDR)
+- **Definition:** The held error that IAM-A's derived line predicts a healthy cell of the sample's own looseness should show: an intercept derived from M alone, with a slope that is measured rather than derived.
+- **What it does:** From the sample's own share of loosely held (intermediate) CpGs, it gives the held error a healthy cell of that same looseness would be expected to lose — the baseline the sample's observed held error is compared against to form the IAM-A score.
+- **Why the instrument needs it:** IAM-A needs a looseness-matched baseline rather than a flat threshold, so that a sample's observed held error (isolated unmethylated CpGs on reads at least 80% methylated) is judged against what a healthy cell this loose would itself lose; IAM-A is read as the observed held error over this prediction, with 1 as healthy and above 1 flagging marks lost on firmly held molecules.
+- **How it is obtained or computed:** Computed by the chain from the sample's own molecules and its references: on every read at least 80% methylated, isolated unmethylated CpGs (unmethylated between two methylated neighbors) are counted as held error; the sample's own share of loosely held (intermediate) CpGs is then fed into a line measured on healthy cells, with intercept derived from M alone and slope measured, to give the predicted held error. The value read out is 0.040183.
+- **Where it is read:** Not a single locus: it is computed from the sample's own share of loosely held (intermediate) CpGs through IAM-A's derived line.
+- **Where IAM's Law enters:** This sits in IAM's Law link 1d, the maintained-hold link (long form section 1d): held/lost = (x/2) / (1 - (1 - e^{-x})/x), evaluated at the cell's restore position x = w = 2M = 41.9, giving odds 21.45, E_hold = 3.066 kT, and phi = 0.1464 ≈ ln M / M — the same function the surfaces check derived for a ramp write. Status: identity confirmed symbolically on GitHub (sudden limit odds = 1); this particular predicted-value row is itself 'partly derived' (intercept from M alone, slope measured).
+- **Long-form section:** link 1d: long form section 1d
+- **Healthy value and how it is set:** Owed: the healthy value/basis for this row is not yet set in the records — it is to be fixed 'by the 2026-11-07 rule from the held-out bar pass.'
+- **Where its value comes from:** computed by the chain from the sample's molecules and its references
+- **Its setting on IAM's Law Sphere:** a reading, not a setting (the lever map shows which settings move it)
+- **Lever range (what moves, by how much):** open: not written yet
+- **Limits and what is open:** This row's own basis is 'partly derived' — the line's intercept comes from M alone but its slope is only measured, not derived from the law — and its healthy range is 'owed,' not yet fixed (due by the 2026-11-07 rule from the held-out bar pass).
+- **Credit:** IAM (this work): derived by IAM's Law
+
 #### Output: Held error, length bias removed
 
 - **IAM's name:** Held error, length bias removed
-- **In the field's terms:** Read-level maintenance discordance (isolated unmethylated CpGs) without the read-qualifying rule, corrected for read-length bias (short-molecule dropout)
+- **In the field's terms:** failure-of-maintenance rate (per-CpG), estimated with read-length correction
 - **Definition:** The held error with no qualifying rule: the per-call loss e solved so that the expected isolated losses of the molecules counted, length by length, equal those actually counted, returned as e(1-e)^2 (per-call loss in held_e_call).
 - **What it does:** It gives the held error with no qualifying rule, corrected for short molecules that drop out of the count (test reading 0.048507599569027275, state: read).
 - **Why the instrument needs it:** Short molecules drop out of the count; solving the per-call loss length by length removes that bias. A further reason is open: not in the records yet.
@@ -8007,7 +8037,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Molecule loose shares
 
 - **IAM's name:** Molecule loose shares
-- **In the field's terms:** Molecule-level loose/mid methylation share: the fraction of molecules falling below the loose-call cutoff (mol_low_share) and the fraction held neither fully marked nor unmarked (mol_mid_share).
+- **In the field's terms:** U/X/M fragment proportions (mostly unmethylated / mixed / mostly methylated fragments)
 - **Definition:** Of molecules with at least 6 calls, the share below the loose cut (mol_low_share) and the share held neither marked nor unmarked (mol_mid_share), out of mol_n molecules; they add linearly when cells mix.
 - **What it does:** How many molecules are loosely held, counted molecule by molecule.
 - **Why the instrument needs it:** IAM-A (instrument 4): the sample's own share of loosely held (intermediate) CpGs predicts the held error a healthy cell of that looseness makes, from a line measured on healthy cells. This row counts that looseness molecule by molecule.
@@ -8043,7 +8073,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Held error by molecule length and by CpG distance
 
 - **IAM's name:** held_by_length / held_by_distance (the meter_end_damage check)
-- **In the field's terms:** Read-level discordance (held error) on fully methylated molecules, broken out by molecule length and by distance from the molecule's end
+- **In the field's terms:** M-bias (methylation call bias by read position), applied to the held error
 - **Definition:** Isolated losses and chances per molecule length, and per distance from the molecule's end (held_by_distance); this is the base of the length correction and the end-damage check.
 - **What it does:** Counts isolated unmethylated CpGs (held error) and their chances, split out by molecule length and by distance from the molecule's end, so that length- and end-related effects can be separated out before the length correction and the end-damage check are applied.
 - **Why the instrument needs it:** IAM-A's job is to read how well the cell holds its record against its own physics; splitting the held error by molecule length and by distance from the molecule's end gives the base figures that the length correction and the end-damage check draw on.
@@ -8061,7 +8091,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Gain error (whole sample)
 
 - **IAM's name:** Gain error (whole sample)
-- **In the field's terms:** Methylation gain rate on mostly unmethylated reads (methylated calls per opportunity), whole sample
+- **In the field's terms:** de novo methylation rate (methylation gain on unmethylated sites)
 - **Definition:** Marks gained where a molecule is mostly unmarked, over the whole sample — methylated calls on mostly-unmethylated molecules over chances, whole sample, where the islands meter reads the same at the always-unmarked islands.
 - **What it does:** Counts methylated calls on mostly unmethylated molecules over their chances, across the whole sample. The islands meter reads the same quantity at the always-unmarked islands.
 - **Why the instrument needs it:** It reports marks gained where a molecule is mostly unmarked, over the whole sample, alongside IAM-A's count of marks lost. Why IAM-A needs it beyond that: open: not in the records yet.
@@ -8133,7 +8163,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: A
 
 - **IAM's name:** A
-- **In the field's terms:** Observed-over-expected maintenance-methylation discordance ratio (read-level discordance on fully methylated molecules over the sample's own expected value)
+- **In the field's terms:** read-level methylation disorder relative to normal (e.g. proportion of discordant reads, PDR, read against normal controls)
 - **Definition:** The held error over the commissioned line's prediction: on every read that is at least 80% methylated, the isolated unmethylated CpGs (an unmethylated CpG sitting between two methylated neighbors) are counted as the held error, and IAM-A is that observed held error divided by what the sample's own share of loosely held (intermediate) CpGs predicts a healthy cell of that same looseness would show.
 - **What it does:** It counts lost marks on firmly-held (fully methylated) molecules and compares that count to a line fitted on healthy cells, so that 1 reads as healthy and values above 1 mean marks are being lost on molecules the cell is supposed to be holding firmly.
 - **Why the instrument needs it:** IAM-A reads how well the cell holds its record, against its own physics: 1 is healthy; above 1 means marks are being lost on molecules the cell holds firmly, the footprint of failed maintenance after DNA replication (DNMT1 with UHRF1).
@@ -8151,7 +8181,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: A_derived
 
 - **IAM's name:** A_derived
-- **In the field's terms:** Observed-over-expected maintenance-methylation discordance against a physics-derived expected line
+- **In the field's terms:** read-level methylation disorder relative to normal (PDR) / maintenance-failure rate
 - **Definition:** Held error over the derived line's prediction. The held error is counted as in IAM-A (isolated unmethylated CpGs on reads at least 80 % methylated); the expected value comes from the derived line rather than the commissioned line.
 - **What it does:** It divides the sample's held error by the derived line's prediction (code stage_q2_selfref.derived_reading).
 - **Why the instrument needs it:** IAM-A reads how well the cell holds its record against its own physics; A_derived states the held error against the derived line's prediction. Further reason: open: not in the records yet.
@@ -8169,7 +8199,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: State (derived)
 
 - **IAM's name:** State (derived), IAM-A.
-- **In the field's terms:** Pass/out-of-range call for maintenance-methylation fidelity on a derived band.
+- **In the field's terms:** within/outside reference interval (normal-range flag)
 - **Definition:** Normal or not on the derived band.
 - **What it does:** It states whether the IAM-A reading sits on the derived band (Normal) or not.
 - **Why the instrument needs it:** IAM-A reads how well the cell holds its record against its own physics; the state gives that reading a plain call against a band derived rather than only observed.
@@ -8187,7 +8217,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Held error
 
 - **IAM's name:** Held error (IAM-A).
-- **In the field's terms:** Read-level discordance on fully methylated molecules: the rate of isolated unmethylated CpGs.
+- **In the field's terms:** failure-of-maintenance rate (per-CpG maintenance error); nearest single-strand read metric: proportion of discordant reads (PDR)
 - **Definition:** Isolated losses over chances on held molecules.
 - **What it does:** It is the observed numerator of IAM-A: IAM-A is the held error over the sample's own prediction.
 - **Why the instrument needs it:** IAM-A reads how well the cell holds its record against its own physics; marks lost on molecules the cell holds firmly are the footprint of failed maintenance after DNA replication (DNMT1 with UHRF1).
@@ -8205,7 +8235,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Loose share
 
 - **IAM's name:** Loose share (IAM-A).
-- **In the field's terms:** Fraction of the genome in partially methylated (intermediately methylated) regions, read from the sample's own reads: the share of 2,000-CpG tiles whose mean methylation is below 0.70 (comparable to the partially methylated domain, PMD, fraction).
+- **In the field's terms:** nearest: fraction of genome in partially methylated domains (PMD fraction)
 - **Definition:** Share of loosely held molecules.
 - **What it does:** It sets the sample's own prediction for IAM-A: the sample's share of loosely held (intermediate) CpGs predicts the held error a healthy cell of that looseness makes.
 - **Why the instrument needs it:** IAM-A judges the cell against its own physics, so the expected held error must come from the sample itself rather than from an outside reference.
@@ -12588,6 +12618,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Method and standard:** generated by jobs/commissioning_supplement.py from CANON/commissioning.json, the commissioning notes and the sign-off table; never typed
 - **How to rebuild it:** regenerated with every report build
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The report (HTML, Globe, Information Sphere, C-Score sky) was written for every one of the 30 spent plasmas.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** the report does not yet print each reading's plasma depth limit
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The report (HTML, Globe, Information Sphere, C-Score sky) was written for every one of the 30 spent plasmas.. Limit: the report does not yet print each reading's plasma depth limit. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 #### Input: report builder
 
 - **IAM's name:** report builder
@@ -12681,7 +12726,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Scope
 
 - **IAM's name:** Scope (a field of instrument 18, the Report)
-- **In the field's terms:** open: not in the records yet
+- **In the field's terms:** Scope / intended-use statement of the report
 - **Definition:** Scope is the chain-rule field stating what the report covers, described in the row itself simply as: 'What the report covers.'
 - **What it does:** Its recorded test value states that the report's figures are "values made from sequencing molecules at IAM-Atlas v2.1's sites (development): the cell shares, Met-A for each cell and the globe read them; the commissioned M…" — the record itself cuts off at that point — and its test_state is logged as OK.
 - **Why the instrument needs it:** It is marked as a chain rule (law_part: 'not the law: a chain rule') and is in_chain 'yes (one button)', so the Report instrument can state, on its one page, what each reading covers alongside its healthy value and basis.

@@ -977,6 +977,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **How well does it recover known mixes?** Planted two-cell mixtures read 0.043-0.522 for planted 0.05-0.50 (heart + liver) and 0.046-0.459 (oligodendrocytes + acinar); pure healthy libraries give others a median 0.006. *(Evidence: plantmix_14.csv; spill25.csv)*
 - **What happens with a cell type the atlas lacks?** Its signal spreads over related types as small 'ghost' shares; an identification-only column (as for megakaryocytes) is added only when real samples show it. *(Evidence: megakaryocyte column; identification-only rule)*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The Deconvolver names the cells in a plasma. Its precision falls with depth: in a pure sample the main cell's share falls from 0.99-1.00 at full depth to 0.90-0.97 at 0.5x, the rest spilling onto other cells; on the 30 plasmas it read megakaryocytes far below the published share and hepatocytes implausibly high. The mixture check's call is right at every depth ('pure' in all 24 reads; second group at most 0.094 against its 0.12 floor).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** at plasma depth a few percent of spill sets the smallest share one cell can be read at; the plasma cell shares are not yet reliable
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The Deconvolver names the cells in a plasma. Limit: at plasma depth a few percent of spill sets the smallest share one cell can be read at; the plasma cell shares are not yet reliable. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 ### 4. IAM-A
 
 - **In the field's terms:** Maintenance-methylation fidelity: read-level discordance on fully methylated molecules, against the sample's own expectation
@@ -1013,6 +1028,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Was it tested on data it never saw?** Yes: commissioned on a second laboratory's CD8 T cells (GSE144691), 7 of 8 Normal against a bar sealed in advance; the per-type check read 40 of 41 held-out healthy libraries within. *(Evidence: COMMISSIONING_NOTE_IAMA.md; DEV_IAMA_BAND_01.md)*
 - **What does IAM-A above 1 mean biologically?** More marks lost on molecules the cell holds firmly than its own looseness predicts: in the field's terms, reduced maintenance-methylation fidelity after replication (DNMT1 with UHRF1). Whether IAM-A also separates active demethylation (TET) is not yet tested; the planned test is the UHRF1 knockout pair in GSE116229. *(Evidence: field description; relay test)*
 - **How is the band set?** From measured healthy spread with a Student's t prediction interval (GUM type A), never a chosen number; band v1 0.779-1.055 is commissioned, the per-type band is the development substitute. *(Evidence: grand_rule.json; DEV_IAMA_BAND_01.md)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** IAM-A on one sorted cell type: IAM-A: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A derived line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A in the mix: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). A plasma is a mixture, so IAM-A itself refuses it (MIXED_SAMPLE); IAM-A in the mix (development) returns no reading on plasma, because megakaryocytes have no measured held-error rates (predicted before the first plasma read, and met). At cfDNA lengths the held error falls about 6 %, mostly CpG-density composition; the density standard is desk work, not yet in the chain. Per-cell IAM-A on the law, the plasma goal, is in development.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** refuses mixtures; per-cell reading not yet built; density standard not yet in the chain
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** IAM-A on one sorted cell type: IAM-A: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A derived line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A in the mix: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). Limit: refuses mixtures; per-cell reading not yet built; density standard not yet in the chain. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 4b. What sets each cell type's own healthy level
 
@@ -1691,6 +1721,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **The numbers:** none: a label is a record of tests, not a measured value
 - **Method and standard:** generated by jobs/commissioning_supplement.py from CANON/commissioning.json, the commissioning notes and the sign-off table; never typed
 - **How to rebuild it:** regenerated with every report build
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The report (HTML, Globe, Information Sphere, C-Score sky) was written for every one of the 30 spent plasmas.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** the report does not yet print each reading's plasma depth limit
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The report (HTML, Globe, Information Sphere, C-Score sky) was written for every one of the 30 spent plasmas.. Limit: the report does not yet print each reading's plasma depth limit. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 19. Cell simulator levers (minicell, public)
 

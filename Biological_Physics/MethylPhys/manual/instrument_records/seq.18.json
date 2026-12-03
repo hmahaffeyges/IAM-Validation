@@ -346,7 +346,7 @@
      ],
      [
       "In the field's terms",
-      "open: not in the records yet"
+      "Scope / intended-use statement of the report"
      ],
      [
       "Definition",
@@ -601,6 +601,45 @@
     "paths": [],
     "questions": [],
     "status": "agreed 2026-11-26 (report_spec RS57)"
+   },
+   {
+    "fields": [
+     [
+      "How it works",
+      "The report (HTML, Globe, Information Sphere, C-Score sky) was written for every one of the 30 spent plasmas."
+     ],
+     [
+      "Why",
+      "the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma"
+     ],
+     [
+      "The numbers",
+      "depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv"
+     ],
+     [
+      "Method and standard",
+      "Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off."
+     ],
+     [
+      "Limits",
+      "the report does not yet print each reading's plasma depth limit"
+     ],
+     [
+      "How to rebuild it",
+      "1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json)."
+     ]
+    ],
+    "id": "PL-seq.18",
+    "name": "On plasma and cfDNA (development)",
+    "paths": [],
+    "questions": [
+     [
+      "Does this read on plasma (cfDNA)?",
+      "The report (HTML, Globe, Information Sphere, C-Score sky) was written for every one of the 30 spent plasmas.. Limit: the report does not yet print each reading's plasma depth limit.",
+      "30 spent plasmas PRJNA929650"
+     ]
+    ],
+    "status": "development: plasma route not signed off"
    }
   ],
   "report_section": "",

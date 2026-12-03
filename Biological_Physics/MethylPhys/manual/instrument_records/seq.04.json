@@ -602,71 +602,6 @@
     "fields": [
      [
       "IAM's name",
-      "Predicted held error (derived line)"
-     ],
-     [
-      "In the field's terms",
-      "Predicted maintenance-methylation fidelity baseline: the held error (isolated-unmethylated-CpG discordance on fully methylated molecules) expected for a cell of the sample's own looseness, from the derived line (intercept from M alone, slope measured)."
-     ],
-     [
-      "Definition",
-      "The held error that IAM-A's derived line predicts a healthy cell of the sample's own looseness should show: an intercept derived from M alone, with a slope that is measured rather than derived."
-     ],
-     [
-      "What it does",
-      "From the sample's own share of loosely held (intermediate) CpGs, it gives the held error a healthy cell of that same looseness would be expected to lose — the baseline the sample's observed held error is compared against to form the IAM-A score."
-     ],
-     [
-      "Why the instrument needs it",
-      "IAM-A needs a looseness-matched baseline rather than a flat threshold, so that a sample's observed held error (isolated unmethylated CpGs on reads at least 80% methylated) is judged against what a healthy cell this loose would itself lose; IAM-A is read as the observed held error over this prediction, with 1 as healthy and above 1 flagging marks lost on firmly held molecules."
-     ],
-     [
-      "How it is obtained or computed",
-      "Computed by the chain from the sample's own molecules and its references: on every read at least 80% methylated, isolated unmethylated CpGs (unmethylated between two methylated neighbors) are counted as held error; the sample's own share of loosely held (intermediate) CpGs is then fed into a line measured on healthy cells, with intercept derived from M alone and slope measured, to give the predicted held error. The value read out is 0.040183."
-     ],
-     [
-      "Where it is read",
-      "Not a single locus: it is computed from the sample's own share of loosely held (intermediate) CpGs through IAM-A's derived line."
-     ],
-     [
-      "Where IAM's Law enters",
-      "This sits in IAM's Law link 1d, the maintained-hold link (long form section 1d): held/lost = (x/2) / (1 - (1 - e^{-x})/x), evaluated at the cell's restore position x = w = 2M = 41.9, giving odds 21.45, E_hold = 3.066 kT, and phi = 0.1464 ≈ ln M / M — the same function the surfaces check derived for a ramp write. Status: identity confirmed symbolically on GitHub (sudden limit odds = 1); this particular predicted-value row is itself 'partly derived' (intercept from M alone, slope measured)."
-     ],
-     [
-      "Long-form section",
-      "link 1d: long form section 1d"
-     ],
-     [
-      "Healthy value and how it is set",
-      "Owed: the healthy value/basis for this row is not yet set in the records — it is to be fixed 'by the 2026-11-07 rule from the held-out bar pass.'"
-     ],
-     [
-      "Where its value comes from",
-      "computed by the chain from the sample's molecules and its references"
-     ],
-     [
-      "Its setting on IAM's Law Sphere",
-      "a reading, not a setting (the lever map shows which settings move it)"
-     ],
-     [
-      "Lever range (what moves, by how much)",
-      "open: not written yet"
-     ],
-     [
-      "Limits and what is open",
-      "This row's own basis is 'partly derived' — the line's intercept comes from M alone but its slope is only measured, not derived from the law — and its healthy range is 'owed,' not yet fixed (due by the 2026-11-07 rule from the held-out bar pass)."
-     ],
-     [
-      "Credit",
-      "IAM (this work): derived by IAM's Law"
-     ]
-    ],
-    "name": "Predicted held error (derived line)"
-   },
-   {
-    "fields": [
-     [
-      "IAM's name",
       "Per-type band (each cell type's own healthy level's measured substitute)"
      ],
      [
@@ -732,11 +667,76 @@
     "fields": [
      [
       "IAM's name",
+      "Predicted held error (derived line)"
+     ],
+     [
+      "In the field's terms",
+      "expected discordance at a given methylation level (stochastic-model expected PDR)"
+     ],
+     [
+      "Definition",
+      "The held error that IAM-A's derived line predicts a healthy cell of the sample's own looseness should show: an intercept derived from M alone, with a slope that is measured rather than derived."
+     ],
+     [
+      "What it does",
+      "From the sample's own share of loosely held (intermediate) CpGs, it gives the held error a healthy cell of that same looseness would be expected to lose — the baseline the sample's observed held error is compared against to form the IAM-A score."
+     ],
+     [
+      "Why the instrument needs it",
+      "IAM-A needs a looseness-matched baseline rather than a flat threshold, so that a sample's observed held error (isolated unmethylated CpGs on reads at least 80% methylated) is judged against what a healthy cell this loose would itself lose; IAM-A is read as the observed held error over this prediction, with 1 as healthy and above 1 flagging marks lost on firmly held molecules."
+     ],
+     [
+      "How it is obtained or computed",
+      "Computed by the chain from the sample's own molecules and its references: on every read at least 80% methylated, isolated unmethylated CpGs (unmethylated between two methylated neighbors) are counted as held error; the sample's own share of loosely held (intermediate) CpGs is then fed into a line measured on healthy cells, with intercept derived from M alone and slope measured, to give the predicted held error. The value read out is 0.040183."
+     ],
+     [
+      "Where it is read",
+      "Not a single locus: it is computed from the sample's own share of loosely held (intermediate) CpGs through IAM-A's derived line."
+     ],
+     [
+      "Where IAM's Law enters",
+      "This sits in IAM's Law link 1d, the maintained-hold link (long form section 1d): held/lost = (x/2) / (1 - (1 - e^{-x})/x), evaluated at the cell's restore position x = w = 2M = 41.9, giving odds 21.45, E_hold = 3.066 kT, and phi = 0.1464 ≈ ln M / M — the same function the surfaces check derived for a ramp write. Status: identity confirmed symbolically on GitHub (sudden limit odds = 1); this particular predicted-value row is itself 'partly derived' (intercept from M alone, slope measured)."
+     ],
+     [
+      "Long-form section",
+      "link 1d: long form section 1d"
+     ],
+     [
+      "Healthy value and how it is set",
+      "Owed: the healthy value/basis for this row is not yet set in the records — it is to be fixed 'by the 2026-11-07 rule from the held-out bar pass.'"
+     ],
+     [
+      "Where its value comes from",
+      "computed by the chain from the sample's molecules and its references"
+     ],
+     [
+      "Its setting on IAM's Law Sphere",
+      "a reading, not a setting (the lever map shows which settings move it)"
+     ],
+     [
+      "Lever range (what moves, by how much)",
+      "open: not written yet"
+     ],
+     [
+      "Limits and what is open",
+      "This row's own basis is 'partly derived' — the line's intercept comes from M alone but its slope is only measured, not derived from the law — and its healthy range is 'owed,' not yet fixed (due by the 2026-11-07 rule from the held-out bar pass)."
+     ],
+     [
+      "Credit",
+      "IAM (this work): derived by IAM's Law"
+     ]
+    ],
+    "name": "Predicted held error (derived line)"
+   },
+   {
+    "fields": [
+     [
+      "IAM's name",
       "Held error, length bias removed"
      ],
      [
       "In the field's terms",
-      "Read-level maintenance discordance (isolated unmethylated CpGs) without the read-qualifying rule, corrected for read-length bias (short-molecule dropout)"
+      "failure-of-maintenance rate (per-CpG), estimated with read-length correction"
      ],
      [
       "Definition",
@@ -801,7 +801,7 @@
      ],
      [
       "In the field's terms",
-      "Molecule-level loose/mid methylation share: the fraction of molecules falling below the loose-call cutoff (mol_low_share) and the fraction held neither fully marked nor unmarked (mol_mid_share)."
+      "U/X/M fragment proportions (mostly unmethylated / mixed / mostly methylated fragments)"
      ],
      [
       "Definition",
@@ -931,7 +931,7 @@
      ],
      [
       "In the field's terms",
-      "Read-level discordance (held error) on fully methylated molecules, broken out by molecule length and by distance from the molecule's end"
+      "M-bias (methylation call bias by read position), applied to the held error"
      ],
      [
       "Definition",
@@ -996,7 +996,7 @@
      ],
      [
       "In the field's terms",
-      "Methylation gain rate on mostly unmethylated reads (methylated calls per opportunity), whole sample"
+      "de novo methylation rate (methylation gain on unmethylated sites)"
      ],
      [
       "Definition",
@@ -1256,7 +1256,7 @@
      ],
      [
       "In the field's terms",
-      "Observed-over-expected maintenance-methylation discordance ratio (read-level discordance on fully methylated molecules over the sample's own expected value)"
+      "read-level methylation disorder relative to normal (e.g. proportion of discordant reads, PDR, read against normal controls)"
      ],
      [
       "Definition",
@@ -1321,7 +1321,7 @@
      ],
      [
       "In the field's terms",
-      "Observed-over-expected maintenance-methylation discordance against a physics-derived expected line"
+      "read-level methylation disorder relative to normal (PDR) / maintenance-failure rate"
      ],
      [
       "Definition",
@@ -1386,7 +1386,7 @@
      ],
      [
       "In the field's terms",
-      "Pass/out-of-range call for maintenance-methylation fidelity on a derived band."
+      "within/outside reference interval (normal-range flag)"
      ],
      [
       "Definition",
@@ -1451,7 +1451,7 @@
      ],
      [
       "In the field's terms",
-      "Read-level discordance on fully methylated molecules: the rate of isolated unmethylated CpGs."
+      "failure-of-maintenance rate (per-CpG maintenance error); nearest single-strand read metric: proportion of discordant reads (PDR)"
      ],
      [
       "Definition",
@@ -1516,7 +1516,7 @@
      ],
      [
       "In the field's terms",
-      "Fraction of the genome in partially methylated (intermediately methylated) regions, read from the sample's own reads: the share of 2,000-CpG tiles whose mean methylation is below 0.70 (comparable to the partially methylated domain, PMD, fraction)."
+      "nearest: fraction of genome in partially methylated domains (PMD fraction)"
      ],
      [
       "Definition",
@@ -1801,6 +1801,45 @@
      ]
     ],
     "status": "commissioned on healthy blood CD8 T cells (WGBS, second laboratory, 2026-10-17); development on other types"
+   },
+   {
+    "fields": [
+     [
+      "How it works",
+      "IAM-A on one sorted cell type: IAM-A: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A derived line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A in the mix: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). A plasma is a mixture, so IAM-A itself refuses it (MIXED_SAMPLE); IAM-A in the mix (development) returns no reading on plasma, because megakaryocytes have no measured held-error rates (predicted before the first plasma read, and met). At cfDNA lengths the held error falls about 6 %, mostly CpG-density composition; the density standard is desk work, not yet in the chain. Per-cell IAM-A on the law, the plasma goal, is in development."
+     ],
+     [
+      "Why",
+      "the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma"
+     ],
+     [
+      "The numbers",
+      "depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv"
+     ],
+     [
+      "Method and standard",
+      "Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off."
+     ],
+     [
+      "Limits",
+      "refuses mixtures; per-cell reading not yet built; density standard not yet in the chain"
+     ],
+     [
+      "How to rebuild it",
+      "1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json)."
+     ]
+    ],
+    "id": "PL-seq.04",
+    "name": "On plasma and cfDNA (development)",
+    "paths": [],
+    "questions": [
+     [
+      "Does this read on plasma (cfDNA)?",
+      "IAM-A on one sorted cell type: IAM-A: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A derived line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); IAM-A in the mix: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). Limit: refuses mixtures; per-cell reading not yet built; density standard not yet in the chain.",
+      "30 spent plasmas PRJNA929650"
+     ]
+    ],
+    "status": "development: plasma route not signed off"
    }
   ],
   "report_section": "v4-iama",
