@@ -865,6 +865,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **What did the chromosome coverage check actually confirm, and what doesn't it confirm?** In testing, all 22 autosomes passed with just over 33.9 million interior calls recorded as okay, confirming coverage was present and even across chromosomes. It does not confirm the methylation signal itself is healthy, and the records only mention autosomes, not sex chromosomes. *(Evidence: outputs[2].healthy_how; outputs[2].limits)*
 - **Are the 98% conversion and 100,000-opportunity thresholds derived from a specific study, or just chosen operationally?** Not yet recorded: the packet states these limits are operational choices rather than values derived from a calculation or external study, but it does not document how the specific 98% and 100,000 cutoffs were originally set. *(Evidence: rules[0].limits ('Limits are operational, not derived'))*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Intake accepts the specimen word 'plasma' and reads cfDNA molecule files like any sequencing file; all 30 spent plasmas passed intake.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** none known on plasma
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Intake accepts the specimen word 'plasma' and reads cfDNA molecule files like any sequencing file; all 30 spent plasmas passed intake.. Limit: none known on plasma. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 ### 1. Reference and tare (the reference block)
 
 - **In the field's terms:** Healthy reference and batch correction without matched controls
@@ -1271,6 +1286,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Could general background methylation gain be mistaken for a mitotic-division signal?** Yes. The clock shares some CpG addresses with the island-methylation instrument, so when islands gain methylation generally, that overlap raises the clock's reading somewhat too, independent of actual cell division history. *(Evidence: rules[0].limits, item 2)*
 - **What is the input to this instrument, and is it well characterized?** Not yet recorded: the input is described only as 'fixed addresses that gain with each division,' with the limits field explicitly marked as open and not yet documented in the records. *(Evidence: inputs[0].plain and inputs[0].limits)*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Clock sites: Clock sites: gain rate: reads down to only own depth (~24) calls per CpG (in range at 1x 3/4, at 0.5x 1/4); Clock sites: held error: reads down to only own depth (~24) calls per CpG (in range at 1x 2/3, at 0.5x 0/2). NOT READABLE AT PLASMA DEPTH: it needs full depth (about 24 calls per CpG) or a rule that knows the depth.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** not readable at plasma depth
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Clock sites: Clock sites: gain rate: reads down to only own depth (~24) calls per CpG (in range at 1x 3/4, at 0.5x 1/4); Clock sites: held error: reads down to only own depth (~24) calls per CpG (in range at 1x 2/3, at 0.5x 0/2). Limit: not readable at plasma depth. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 ### 9. Copy timing
 
 - **In the field's terms:** Loss by replication timing: early-, mid- and late-replicating DNA (the late-replicating loss seen with repeated cell division and with age)
@@ -1306,6 +1336,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Do the replication-timing tracks actually come from the same tissue as the samples being tested?** No. The replication-timing tracks come from cell lines, not from each atlas tissue type, and the records state this mismatch as a limit of the instrument. *(Evidence: instrument record: rule limits, point (1) on timing tracks coming from cell lines, not each atlas type)*
 - **What counts as a normal, healthy result for this measure, and is that based on real data?** The expected healthy pattern is 'late slightly higher' than early or mid replicating regions, and this is described as being on a measured basis. However, no measured healthy baseline has been recorded yet, so this expected pattern isn't yet backed by a confirmed reference bar. *(Evidence: instrument record: outputs healthy_how fields and rule limits, point (2) on no measured healthy bar yet)*
 - **Why does the method use ratios within each sample instead of absolute error counts?** Ratios within the sample are self-normalizing ('tare themselves'), which avoids needing an external calibration and controls for sample-to-sample differences. *(Evidence: instrument record: rule 'why' field describing ratios within the sample tareing themselves)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Copy timing: Copy timing: late over early: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** none at these depths
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Copy timing: Copy timing: late over early: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4).. Limit: none at these depths. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 10. Line locality
 
@@ -1919,21 +1964,22 @@ Generated from the instruments database (manual/instrument_records/), never type
 
 #### Serial samples: a later sample against the same person's earlier one
 
-*Status:* not part of the sequencing readiness check (needs a prior sample of the same person)
+*Status:* mechanics signed off on a known answer; healthy over-time range waiting for repeated draws (plasma and cfDNA phase)
 
-- **How it works:** With --prior-pat, the later sample is read against the same person's earlier sample at every site both measured.
-- **Why:** The person is their own reference: no healthy reference group needed.
-- **Physics:** Not IAM's Law: a chain rule.
-- **Where the data comes from:** Two molecule files of the same person.
-- **The numbers:** Not yet tested: public repeated-draw data are held for its test.
-- **Method and standard:** Site-by-site change between draws (test owed).
-- **Known-answer test:** Owed.
-- **Limits:** Not part of this sign-off.
-- **Where the result goes:** bundle change between draws.
-- **Code:** run_sample.py (--prior-pat)
-- **How to rebuild it:** Read both files; compare at shared sites.
+- **How it works:** With --prior-pat (or --prior-betas) and --dev-genome-globe, the one button counts held error (IAM-A's molecule rule) in regions of --genome-region consecutive CpGs (default 1,000; 10,000 for samples near 30-40 million molecules) in both draws. In each region drawn in both (at least 200 held-error opportunities each), the change is the difference of the two held-error rates over its counting noise at the pair's pooled rate; the pair's own spread of these departures (median absolute deviation x 1.4826, never below 1) scales them, and a region is called changed beyond the family-wise line (about 4.3-4.5 for 2,600-7,700 regions), as more or less loss in the later draw.
+- **Why:** The person is their own reference: a change between two draws of one person is read without a healthy reference group, and each region's own nature cancels in the difference. The laboratory correction carries the conversion of each draw, so two draws from different laboratory runs can be compared.
+- **Physics:** Not IAM's Law itself: a chain rule that reads the law's held error (the restore's failures between divisions) in the same person over time; a rise means more unrepaired loss in that region since the earlier draw.
+- **Where the data comes from:** Two molecule files (.pat) of the same person: the later as --pat, the earlier as --prior-pat; or the earlier as counts (--prior-betas).
+- **The numbers:** Known answer (2026-11-29, GSM5652214, 72.4 million molecules split at random into two draws of 36.18 and 36.21 million, both one molecule per line): no change: 0 of 7,720 regions changed at 1,000 CpGs and 0 of 2,625 at 10,000 CpGs; planted 1 % non-conversion in the later draw: 0 of 7,740 changed, held error x0.995; 10 planted regions of 10,000 CpGs (about 1,600 held opportunities each) with added loss 0.02 / 0.04 / 0.08 / 0.12 on the later draw's held molecules: found 0 / 0 / 5 / 7 of 10, lit elsewhere 0 at every strength (planted z up to 2.84 / 4.13 / 5.26 / 6.91; line 4.28). At 1,000 CpGs, added loss up to 0.04 lit nothing (z up to 2.1, line 4.51).
+- **Method and standard:** Two-sample comparison of proportions per region in counting noise, scaled by the pair's own spread (robust: MAD x 1.4826), family-wise line over the drawn regions; uncertainties by the GUM (counting, Type A). Known answer by a split-sample null test and injection-recovery, as a survey checks a pipeline on jackknife halves and injected sources.
+- **Known-answer test:** (2026-11-29): no change on the split pair; conversion error absorbed; planted regions found from added loss about 0.08 (about 3x the region's healthy held error of 0.042), nothing false.
+- **Limits:** (1) Detection depends on depth: at about 36 million molecules per draw a 10,000-CpG region's held error must rise about threefold to be found half the time; deeper draws or larger regions see less. (2) The healthy over-time range (how much a healthy person's regions drift between draws) is not measured: no open sequencing study offers repeated draws of the same healthy people; it waits for the plasma and cfDNA phase. (3) Only the held error is compared; level readings between draws are read by each instrument on its own.
+- **Where the result goes:** bundle development.genome_globe.against_prior (regions drawn, line, own spread, changed, more loss, less loss, prior); the changed regions named on the globe page.
+- **Where on the DNA:** Each changed region is named by its index (CpGs region x size from the start of the CpG list), with more or less loss; the planted regions were the only ones named.
+- **Code:** stage_q2_globe: count_pat_regions, _z_pair, _own_spread, pair_globe; run_sample.py --prior-pat, --dev-genome-globe, --genome-region
+- **How to rebuild it:** 1. Count held error and opportunities per region of N consecutive CpGs in both draws. 2. In regions with at least 200 opportunities in both, z = (rate_later - rate_earlier) / sqrt(p(1-p)(1/n_a + 1/n_b)) at the pooled rate p. 3. Divide by the pair's own MAD x 1.4826 (at least 1). 4. Call regions beyond the family-wise line.
 - **History:** Dated entries in the development log (METHYLPHYS_DEVELOPMENT_LOG.md) and the instrument's development record.
-- **Files in the repository:** [run_sample.py](https://github.com/hmahaffeyges/IAM-Validation/blob/main/Biological_Physics/MethylPhys/chain/MethylPhys_Interface/run_sample.py), [decoder_text.md](https://github.com/hmahaffeyges/IAM-Validation/blob/main/Biological_Physics/MethylPhys/manual/decoder_text.md), [MethylPhys_CPG_SOP_v4.md](https://github.com/hmahaffeyges/IAM-Validation/blob/main/Biological_Physics/MethylPhys/sop/MethylPhys_CPG_SOP_v4.md), [METHYLPHYS_DEVELOPMENT_LOG.md](https://github.com/hmahaffeyges/IAM-Validation/blob/main/Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md)
+- **Files in the repository:** [stage_q2_globe.py](https://github.com/hmahaffeyges/IAM-Validation/blob/main/Biological_Physics/MethylPhys/chain/stage_q2_globe.py), [run_sample.py](https://github.com/hmahaffeyges/IAM-Validation/blob/main/Biological_Physics/MethylPhys/chain/MethylPhys_Interface/run_sample.py), [decoder_text.md](https://github.com/hmahaffeyges/IAM-Validation/blob/main/Biological_Physics/MethylPhys/manual/decoder_text.md), [MethylPhys_CPG_SOP_v4.md](https://github.com/hmahaffeyges/IAM-Validation/blob/main/Biological_Physics/MethylPhys/sop/MethylPhys_CPG_SOP_v4.md)
 
 *Questions a researcher will ask:*
 
@@ -1941,6 +1987,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Why use the person's own earlier sample instead of comparing against a panel of healthy people?** Because the person acts as their own reference point, so a separate healthy reference group isn't needed for this comparison. *(Evidence: instrument record: rule 'why' explanation)*
 - **Is this comparison based on some established statistical law?** No. It is a comparison rule of the pipeline: the person's earlier sample serves as the reference; IAM's Law does not enter it. *(Evidence: instrument record: law field)*
 - **What are the limitations of this method that I should know about before relying on it?** Not yet recorded: the limits of serial comparison (how far apart the samples may be, and how depth differences are handled) have not been written for this instrument. *(Evidence: instrument record: rule 'limits' field)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Serial samples: the mechanics are closed on sequencing; the healthy over-time bar waits for serial plasma.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** waiting for serial plasma
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Serial samples: the mechanics are closed on sequencing; the healthy over-time bar waits for serial plasma.. Limit: waiting for serial plasma. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 21. Candidates (catalogue): territory contrast; plasma fragment tail
 
@@ -1974,3 +2035,18 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **How do you know a named place is not just noise?** Each place is judged against how far healthy libraries actually stray there (measured on the 205 atlas libraries), not against counting alone, with false-discovery control. In every healthy and unplanted read so far, no place was named; planted places were found (9 of 10 planted gains; loss blocks at 6.3 times their healthy level and above). *(Evidence: findings)*
 - **Why do the gene calls follow one study's definitions?** So named genes compare directly with that study's published gene lists: promoter within 2 kb of a transcription start, shores within 2 kb of an island, shelves 2 to 4 kb. Both RefSeq and the UCSC known-genes table are given, since the second calls more promoters. *(Evidence: a chain update; finding)*
 - **What does 'array-blind' mean for a gene?** No array probe covers that place, so no array study could have measured it. 18,755 of the Locator's promoter places (RefSeq) have no probe. *(Evidence: finding)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The Locator ran on all 30 plasmas; its places are not yet judged on plasma (per cell, after the per-cell reading).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** not yet judged on plasma
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The Locator ran on all 30 plasmas; its places are not yet judged on plasma (per cell, after the per-cell reading).. Limit: not yet judged on plasma. *(Evidence: 30 spent plasmas PRJNA929650)*
