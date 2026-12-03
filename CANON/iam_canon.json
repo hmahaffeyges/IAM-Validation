@@ -567,6 +567,11 @@
       "status": "current",
       "definition": "A place the Locator named whose excess sits at one or two CpGs changed on most of the molecules covering them (about half for one copy, nearly all for two). A DNA change such as C to T at a CpG reads, through bisulfite, as a lost mark on every molecule that carries it; a change of methylation spreads over the place. Such a place is printed with the CpG and not counted as a change of methylation.",
       "note": "stage_where.variant_check (edit 277); first found in the healthy known-answer library GSM5652214 (one CpG in ABCA2 changed on 147 of 152 held molecules)."
+    },
+    "Detection limit (the Locator)": {
+      "status": "current",
+      "definition": "The smallest change the Locator can name at one place in this sample: how many times the healthy count a place must show before it is named, given the sample's own depth, cell mix and the measured healthy spread, under the 5 % false discovery rate. Printed with every sample, so 'nothing found' is read against it. Measured on the known-answer library (about 30-fold): a loss block expecting about 5 held errors is named at about 4 to 6 times that (F287); on every place, by lost marks added per 50-CpG block, under 10: 0 of 4 found, 10-19: 13 %, 20-39: 67 %, 40 or more: 3 of 3; gain side 18-19 of 20 planted islands; no false place in six reads (F306, F308). Not the array 'Detection limit' (the smallest loss of the neutrophil pattern a tared array could have shown).",
+      "note": "Added 2026-12-02 (OW-DOCS-1127 item 2); sources F287, F306, F308."
     }
   },
   "retired": {
