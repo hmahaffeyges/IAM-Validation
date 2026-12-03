@@ -216,7 +216,7 @@
      ],
      [
       "In the field's terms",
-      "Neighboring-CpG co-loss: adjacent unmethylated pairs on single reads over the number expected if losses were independent"
+      "co-methylation / methylation linkage disequilibrium between neighboring CpGs on one molecule"
      ],
      [
       "Definition",
@@ -281,7 +281,7 @@
      ],
      [
       "In the field's terms",
-      "Neighboring-CpG co-loss ratio (adjacent unmethylated pairs on single reads over the independent expectation), expressed relative to its healthy value"
+      "co-methylation / methylation linkage disequilibrium, expressed relative to a healthy reference"
      ],
      [
       "Definition",
@@ -337,6 +337,71 @@
      ]
     ],
     "name": "Coupling-A"
+   },
+   {
+    "fields": [
+     [
+      "IAM's name",
+      "Where it changed: coupling by window"
+     ],
+     [
+      "In the field's terms",
+      "single-sample outlier-region (epivariation) calling against a reference panel, sliding windows; DMR calling with FDR control"
+     ],
+     [
+      "Definition",
+      "the same reading over windows of consecutive units (2,000 and 10,000 units): the window's count against its healthy expectation, with the window's own spread across the 156 healthy atlas libraries, Benjamini-Hochberg at 5 %, the sample's detection limit stated"
+     ],
+     [
+      "What it does",
+      "names the groups of places where the coupling (adjacent loss pairs) depart from healthy"
+     ],
+     [
+      "Why the instrument needs it",
+      "open: not written yet"
+     ],
+     [
+      "How it is obtained or computed",
+      "open: not written yet"
+     ],
+     [
+      "Where it is read",
+      "open: not written yet"
+     ],
+     [
+      "Where IAM's Law enters",
+      "open: not written yet"
+     ],
+     [
+      "Long-form section",
+      "open: not written yet"
+     ],
+     [
+      "Healthy value and how it is set",
+      "each group's own spread across 156 healthy atlas libraries"
+     ],
+     [
+      "Where its value comes from",
+      "open: not written yet"
+     ],
+     [
+      "Its setting on IAM's Law Sphere",
+      "open: not written yet"
+     ],
+     [
+      "Lever range (what moves, by how much)",
+      "open: not written yet"
+     ],
+     [
+      "Limits and what is open",
+      "about 2x at 2,000 units, 1.35x at 10,000 units"
+     ],
+     [
+      "Credit",
+      "IAM (this work); false-discovery control: Benjamini & Hochberg 1995 (J. R. Stat. Soc. B 57:289-300); overdispersed counts: negative binomial (Williams 1982, Appl. Stat. 31:144-148)"
+     ]
+    ],
+    "name": "Where it changed: coupling by window"
    }
   ],
   "reads_from": "molecules (each read followed CpG by CpG; needs a molecule file)",
@@ -420,6 +485,45 @@
      ]
     ],
     "status": "development (not commissioned); band confirmed on never-used libraries"
+   },
+   {
+    "fields": [
+     [
+      "How it works",
+      "Coupling-A: Coupling-A: reads down to 2 calls per CpG (in range at 1x 3/4, at 0.5x 2/4)."
+     ],
+     [
+      "Why",
+      "the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma"
+     ],
+     [
+      "The numbers",
+      "depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv"
+     ],
+     [
+      "Method and standard",
+      "Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off."
+     ],
+     [
+      "Limits",
+      "below 2 calls per CpG it leaves its healthy range"
+     ],
+     [
+      "How to rebuild it",
+      "1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json)."
+     ]
+    ],
+    "id": "PL-seq.05",
+    "name": "On plasma and cfDNA (development)",
+    "paths": [],
+    "questions": [
+     [
+      "Does this read on plasma (cfDNA)?",
+      "Coupling-A: Coupling-A: reads down to 2 calls per CpG (in range at 1x 3/4, at 0.5x 2/4).. Limit: below 2 calls per CpG it leaves its healthy range.",
+      "30 spent plasmas PRJNA929650"
+     ]
+    ],
+    "status": "development: plasma route not signed off"
    }
   ],
   "report_section": "v4-coupling",

@@ -903,6 +903,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Is the older method, using same-run healthy samples as a tare, still sitting in the codebase?** No. On a sequenced sample the same-run tare options are refused, and the word 'untared' no longer appears in any reading or note: every atlas-referenced reading states the IAM Sequencing Atlas as its reference. The option stays only for arrays. *(Evidence: chain update of 2026-11-22 (reference block on sequencing))*
 - **Has the laboratory correction been tested with a planted known answer?** Yes. Incomplete bisulfite conversion was planted in the known-answer library (1% of unmethylated calls turned methylated). The laboratory part, read at the always-unmarked islands, rose by 0.00973 against 0.0099 predicted, while IAM-A, the held error and the Law Sphere hold moved by less than 0.3%. *(Evidence: planted answer 2026-11-22 (incomplete conversion))*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The reference and tare block is the same on plasma; the two-laboratory offset carries to a plasma from the atlas laboratory until resolved (decision offset-parked).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** the offset (about 1.12 x the law in the atlas laboratory)
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The reference and tare block is the same on plasma; the two-laboratory offset carries to a plasma from the atlas laboratory until resolved (decision offset-parked).. Limit: the offset (about 1.12 x the law in the atlas laboratory). *(Evidence: 30 spent plasmas PRJNA929650)*
+
 ### 2. Sequencing Atlas
 
 - **In the field's terms:** Cell-type-resolved healthy methylation reference: whole-genome bisulfite sequencing, 28.2 million CpGs, 58 cell types
@@ -939,6 +954,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **For a cell type with just one sequencing library, how trustworthy is its person-to-person spread estimate?** Not very, for that specific type on its own: when only one library exists, the person-to-person spread isn't independently measured but is borrowed from related cell types in the same lineage. The true person-to-person spread for that individual type is not yet in the records. *(Evidence: instrument record: input describing person-to-person spread (donor_sd) and its limits)*
 - **Can the megakaryocyte columns be used to judge whether a sample's megakaryocyte DNA is at a healthy level?** No. Those columns exist only so megakaryocyte DNA can be named as itself instead of being wrongly spread across other cell types. No instrument reads a sample against it, no healthy band is set from it, and its share is left out of every expected-healthy mix - it is identification-only and still provisional. *(Evidence: instrument record: input on identification-only columns (megakaryocytes; provisional))*
 - **How pure are the atlas's own libraries, and were any donors ill?** The atlas inputs carry the.96; Supplementary Table S10), listed per library in supplement S4. About a third were collected during surgery for another condition (each donor's background is in the ); their readings did not differ from the others' (Met-A median 0.986 against 1.006, Mann-Whitney p 0.47). *(Evidence: finding)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The IAM Sequencing Atlas is the same ruler on plasma; megakaryocytes are identification-only (no healthy levels), about a quarter of healthy plasma cfDNA.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** readings built on healthy levels cannot score megakaryocytes
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The IAM Sequencing Atlas is the same ruler on plasma; megakaryocytes are identification-only (no healthy levels), about a quarter of healthy plasma cfDNA.. Limit: readings built on healthy levels cannot score megakaryocytes. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 3. Deconvolver and the mixture check
 
@@ -1082,6 +1112,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **What does coupling above 1 mean?** Lost marks arrive next to each other more often than chance on the same molecule: in the field's terms, neighboring-CpG co-loss (correlated demethylation) rather than independent single-site failures. *(Evidence: stage_coupling docstring)*
 - **Is coupling just a read-length artifact?** No: the independence expectation is computed per molecule from its own length and loss count, so longer reads raise the expectation too. *(Evidence: stage_coupling counter)*
 - **Was the band tested on unseen data?** Yes: 27 of 30 healthy libraries the atlas never held fell inside (P 0.19 against 95 % coverage); the three outside are named. *(Evidence: inst_history 2026-11-20)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Coupling-A: Coupling-A: reads down to 2 calls per CpG (in range at 1x 3/4, at 0.5x 2/4).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** below 2 calls per CpG it leaves its healthy range
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Coupling-A: Coupling-A: reads down to 2 calls per CpG (in range at 1x 3/4, at 0.5x 2/4).. Limit: below 2 calls per CpG it leaves its healthy range. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 6. Run lengths
 
@@ -1298,6 +1343,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Does this test explain why held error falls region by region, or just whether it does?** Just whether it does. The test only reports counts of firm and loose tiles and their opportunities, to see if the fidelity line holds regionally as well as per sample; it doesn't by itself establish the reason for any pattern found. *(Evidence: instrument record: outputs - 'Firm and loose tile held error' (limits field))*
 - **Has the core question of this instrument - whether the line holds tile by tile and not just sample by sample - actually been answered yet?** No. The rule's own limits note that the per-region test is still owed, and the inputs section says explicitly that whether the line holds region by region or only per sample is what this instrument is meant to test, with the outcome not yet in the record. *(Evidence: instrument record: rules - 'limits' field and inputs - 'IAM-A's line' (limits field))*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Line locality: Line locality: firm-tile held error: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Line locality: loose-tile held error: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** none at these depths
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Line locality: Line locality: firm-tile held error: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Line locality: loose-tile held error: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4).. Limit: none at these depths. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 ### 11. IAM-A C-Score (molecules: clumping of held errors)
 
 - **In the field's terms:** Overdispersion of discordance along the genome: clumped or even (a dispersion index; 1 = independent)
@@ -1476,6 +1536,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **What are the known limitations of this measure?** It depends entirely on the accuracy of the main disorder score's own expectations, so any bias there carries through. It places a sample's reading on a 0-to-1 scale but doesn't explain what caused that reading. It has not yet been tested against samples with known, confirmed abnormalities, and no healthy-range band has been set for the islands version. *(Evidence: rule limits; outputs limits for both Met-A and islands versions)*
 - **What inputs does it take, and has it been tested on samples with known departures?** Not yet recorded: no inputs of its own are listed (it reuses Met-A's reading and the depth-matched disorder ceiling), and it has not yet been read on samples with planted departures. *(Evidence: inputs (empty); rule limits, point (2))*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The distance to the ceiling is drawn from Met-A's levels and IAM-A's line; on plasma it inherits their depth limits (Met-A about 1 call per CpG).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** not judged separately on the depth ladder
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The distance to the ceiling is drawn from Met-A's levels and IAM-A's line; on plasma it inherits their depth limits (Met-A about 1 call per CpG).. Limit: not judged separately on the depth ladder. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 ### 13. Met-A-side C-Score on sequencing (levels against the atlas: each cell, whole genome, sky)
 
 - **In the field's terms:** Spatial clustering of methylation departures along the genome
@@ -1561,6 +1636,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Is there currently an established healthy range for the islands and domains scores, or is the 0.95-1.05 window in the code a validated reference?** There is no healthy band yet. The center (the type's healthy median) and width (measured spread) still need to be set from the 152 atlas libraries. The 0.95-1.05 figure currently in the code is only a holdover, not an established healthy range, and this applies to both the islands and domains outputs as well as to the overall territories state. *(Evidence: instrument record: outputs (Territories, islands / Territories, domains / Territories state) healthy_how and limits fields)*
 - **How many CpG island sites make up the islands territory reading?** 66,986 sites, defined as sites that every healthy cell type keeps unmarked. *(Evidence: instrument record: rules[0].rule)*
 - **What happens to cell types that make up only a small share of a sample when computing the Territories score?** Cells below a minimum share of the sample are left out of the territories score. The minimum is a rule of the pipeline, not a measured quantity; its value is not yet printed beside the reading. *(Evidence: instrument record: inputs (minimum share) plain and limits fields)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Territories: Territories: islands: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Territories: domains: reads down to 1 calls per CpG (in range at 1x 3/4, at 0.5x 2/4). Unused islands off the array: Unused islands off the array: stray vs atlas: reads down to 1 calls per CpG (in range at 1x 4/4, at 0.5x 3/4).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** the domains reading needs about 1 call per CpG
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Territories: Territories: islands: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Territories: domains: reads down to 1 calls per CpG (in range at 1x 3/4, at 0.5x 2/4). Limit: the domains reading needs about 1 call per CpG. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 15. Information sphere (array-sited)
 
