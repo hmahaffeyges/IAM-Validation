@@ -1117,6 +1117,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Do healthy cells have random losses?** No: in the healthy test library runs of 3+ occur 2.4 times more often than independent placement, so the healthy bar must be measured, not assumed to be 1. *(Evidence: known235 bundle)*
 - **Is end damage counted as loss?** It is measured separately (excess loss at molecule ends) against the measured limit 0.002. *(Evidence: METER_END_MAX)*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Run lengths: Run lengths: excess of 2-runs: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Run lengths: excess of 3-runs: reads down to 5 calls per CpG (in range at 1x 3/4, at 0.5x 2/4); Loss dispersion: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** 3-runs need about 5 calls per CpG
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Run lengths: Run lengths: excess of 2-runs: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Run lengths: excess of 3-runs: reads down to 5 calls per CpG (in range at 1x 3/4, at 0.5x 2/4); Loss dispersion: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4).. Limit: 3-runs need about 5 calls per CpG. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 ### 7. Islands meter
 
 - **In the field's terms:** Library false-methylation rate at CpG islands every healthy cell keeps unmethylated; island hypermethylation above it
@@ -1156,6 +1171,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **What's the expected baseline reading in a healthy sample?** In a healthy sample, the expected island gain is about 0.004, which corresponds to the library's own false-call rate. This figure was established by direct measurement rather than estimated or assumed. *(Evidence: outputs field 'Islands held error and gain', healthy_how)*
 - **Is there a healthy range across the atlas libraries, beyond correcting each library against itself?** Not yet: it is being built now from the molecule pass over the atlas's healthy libraries (one observed normal operating range, Student's t), and checked on libraries never used to build it. *(Evidence: plan step 11)*
 - **Do any of the atlas libraries have a conversion spike-in that could sharpen this correction?** No. The packet states that none of the atlas libraries carry a conversion spike-in, so there is no secondary check available to separate conversion failure from sequencing error in any of these samples — this is recorded as a known gap, not estimated around. *(Evidence: inputs field 'conversion spike-in', limits)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Islands meter: Islands meter (false-mark rate): reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** none at these depths
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Islands meter: Islands meter (false-mark rate): reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4).. Limit: none at these depths. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 8. Clock sites (the mitotic clock)
 
@@ -1306,6 +1336,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **A result of 2.17 is mentioned, with a note that it mostly reflects 'ordinary healthy differences between regions' — what does that mean?** That run used a single pooled held-error estimate applied to all roughly 20,000 regions, with a very small expected natural spread (about 0.01). Because of this, the elevated score mostly captures normal region-to-region variation rather than genuine clumping of errors — a known, unresolved design limitation. *(Evidence: outputs.limits (design finding 11-20))*
 - **Did this test behave as expected across all sample types tried so far?** Not yet on every chemistry: on RRBS libraries it did not reach its independent-loss value of 1, which is open (the reduced-representation sampling clusters sites by design). Two design changes are owed and there is no healthy range yet. *(Evidence: rules.limits)*
 - **What changes are planned to make this score more trustworthy?** Two fixes are proposed but not yet done: saving region-level counts so a healthy comparison range can eventually be built from reference sample libraries, and scoring each region against its own locally predicted error rate instead of one shared pooled value across all regions. *(Evidence: outputs.limits (Fix 1, Fix 2))*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** IAM-A C-Score: IAM-A C-Score (globe): reads down to 1 calls per CpG (in range at 1x 4/4, at 0.5x 3/3).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** reads down to 1 call per CpG
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** IAM-A C-Score: IAM-A C-Score (globe): reads down to 1 calls per CpG (in range at 1x 4/4, at 0.5x 3/3).. Limit: reads down to 1 call per CpG. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 12. Met-A sequencing
 
@@ -1467,6 +1512,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **What caveats should I keep in mind before trusting this instrument's output?** Three are listed: it hasn't been commissioned on unseen data; it depends on the Deconvolver's cell-type share estimates for whole blood, plasma, and sorted samples; and the legacy same-run tare option is being retired. Block size, the allowed share of flagged blocks, and how the limit itself is derived are not recorded in the packet. *(Evidence: rule R13-METACS limits; inputs (block size, flag share, limit) limits)*
 - **Do the per-cell and sky-level readings tell us anything the whole-genome score doesn't?** The per-cell reading (cardiomyocyte) gave 1.0071 against a limit of 1.0909, within range. The sky reading (share of sky pixels beyond 3 sigma) was 0, matching the expected healthy value of about 0. Neither pinpoints where or why clustering occurs - the packet notes the whole-genome score tells you only whether departures cluster, not their location or cause. *(Evidence: outputs Met-A-side C-Score own cell; outputs C-Score sky; outputs Met-A-side C-Score own cell limits)*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Met-A C-Score: Met-A C-Score: reads down to 2 calls per CpG (in range at 1x 3/4, at 0.5x 3/4).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** needs about 2 calls per CpG
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Met-A C-Score: Met-A C-Score: reads down to 2 calls per CpG (in range at 1x 3/4, at 0.5x 3/4).. Limit: needs about 2 calls per CpG. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 ### 14. Territories (islands and loosely held domains)
 
 - **In the field's terms:** Entropy change at CpG islands and at partially methylated (loosely held) domains
@@ -1530,6 +1590,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **How to rebuild it:** 1. Square-root level vectors of every site across the atlas types. 2. Subtract the flat profile at each site's mean level; normalise. 3. Three leading principal directions; place each site. 4. For a sample: the angle at each measured site, its rms, and the counting floor at each site's depth. 5. Territories: mean change per family group, judged in the sample's own spread.
 - **History:** Dated entries in the development log (METHYLPHYS_DEVELOPMENT_LOG.md) and the instrument's development record.
 - **Files in the repository:** [stage_info_sphere.py](https://github.com/hmahaffeyges/IAM-Validation/blob/main/Biological_Physics/MethylPhys/chain/stage_info_sphere.py), [layout_v5.npz](https://github.com/hmahaffeyges/IAM-Validation/blob/main/Biological_Physics/MethylPhys/chain/Runtime%20Matrices/Info_Sphere/layout_v5.npz)
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The Information Sphere ran on all 30 plasmas and wrote its block; its plasma range is not yet judged.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** not yet judged on plasma
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The Information Sphere ran on all 30 plasmas and wrote its block; its plasma range is not yet judged.. Limit: not yet judged on plasma. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 16. Sequencing Globe
 
