@@ -151,7 +151,7 @@ python3 run_sample.py --bam S.bam --ref-fasta hg19.fa --assembly hg19 --seq-cell
 | Noise index | 48,528 sites, 95 on the X and 15 on the Y. Even if every one of them read at maximum noise, the index could move by at most 0.0023 bits (0.23 % of its 1-bit scale). |
 | Stage A, the blood mix | 963 markers, 0 on the X or Y. |
 | IAM-Deconvolver | 600 markers, 0 on the X, 0 on the Y. |
-| IAM-A | Each sample is read against its own predicted error, so no other person, of either sex, enters its reading. Aligned files (BAM) are counted on chromosomes 1 to 22 only. From a .pat file both counts use chromosomes 1 to 22. |
+| IAM-A | Each sample is read against its own predicted error, so no other person, of either sex, enters its reading. Aligned files (BAM) are counted on chromosomes 1 to 22 only. From a .pat file the loose share is counted on chromosomes 1 to 22, and the held error on every chromosome the file holds (the route IAM-A was commissioned on). With the X and Y left out, IAM-A moves by -0.32 % on average (at most -0.71 %), well inside the band, so the line and the band are kept (Decoder finding F37). |
 | Group-A | Compares groups run in the same series; its sealed bar 2 is a women-against-men null (above). |
 | IAM-Atlas v2.1 and the globes | 813,951 atlas sites, 14,759 on the X and 3 on the Y. The atlas's donors are women and men, so it is 2.5 to 3.6 times less sure on the X and Y than elsewhere (the noise globe shows it). Every change count on a globe is also given on the X and Y, and the page prints the sex Stage 0 read. When a tumor is drawn against its own normal tissue (same person, same sex), its change is counted with and without the X and Y: in a tumor an X change can be real biology. |
 <!-- SEX-SECTION:END -->
@@ -408,7 +408,7 @@ Every Python file in `chain/` and `chain/MethylPhys_Interface/`, with the first 
 | `stage_seq_values.py` | stage_seq_values.py - a methylation value at each IAM-Atlas v2.1 site from sequencing molecules (DEVELOPMENT, written 2026-10-22, to-do step 40). |
 | `stage_t_selftare.py` | stage_t_selftare.py - Stage T step 1, the self-tare (self-tare II; adopted 2026-10-04 and run by conductor_v3.stage_t_selftare_ii on every reading). Moved here unchanged from dev_stages.py on 2026-10-22: the step is commissioned and runs on every reading, so it does not belong  |
 | `stage_temperature.py` | Chain stage TL: the temperature law on single molecules (PRED-TEMPERATURE-01, PHY-057). Written 2026-10-17, before any read is opened. |
-| `stage_v4.py` | Chain v4 stages (2026-10-17): the commissioned instruments that ran from their own scripts, brought into the one run. |
+| `stage_v4.py` | no description in the file yet |
 | `stage_where.py` | The Locator (instrument 22): where the sample changed, place by place, and the name of each place. |
 | `stage_where_groups.py` | 'Where it changed' for instruments that read regions, not single places: the Locator's reading (stage_where) on GROUPS of Law Sphere units, one region set per instrument, each read on the instrument's own side against its own measured healthy null. |
 | `stage_where_judge.py` | Where it changed, judged against healthy chance calls. Every 'where' reader calls some places in healthy libraries by chance. This stage reads each reader's called count already in the bundle (o['where'], o['where_regions' |
@@ -634,6 +634,8 @@ Read from `run_sample.py` when this SOP is built, so it cannot fall behind the c
 | `--prior-geo-pat` | the same for --prior-pat | `None` |  |
 | `--prior-name` | with --prior-pat: what the other file is, as the globe names it | `'the earlier reading'` |  |
 | `--prior-pat` | with --dev-genome-globe: a .pat file of an earlier reading of the same person or specimen | `None` |  |
+| `--q2-counts-out` | edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint | `None` |  |
+| `--q2-positions` | edit 332 (development): hg19 CpG positions; Stage Q2 also tallies held error by molecule CpG density (held_by_density, recorded only) | `None` |  |
 | `--red` | the array's red-channel raw file (IDAT, .gz allowed), with --grn | `none` |  |
 | `--ref-fasta` | the reference FASTA the --bam was aligned to (indexed) | `None` |  |
 | `--save-betas` | also write this specimen's Stage 1 beta vector (after the detection mask) to this path as a two-column file cpg_id,beta (.parquet or .csv); recorded in the bundle | `None` |  |

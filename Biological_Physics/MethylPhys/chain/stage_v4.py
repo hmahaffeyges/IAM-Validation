@@ -1,3 +1,4 @@
+import json
 #!/usr/bin/env python3
 """Chain v4 stages (2026-10-17): the commissioned instruments that ran from their own scripts, brought into the one run.
 
@@ -80,7 +81,12 @@ def stage_d21_provisional(beta, panel, cells, sequencing=False):
 def count_sequencing(pat=None, bam=None, ref_fasta=None, workers=4, assembly="hg19"):
     if pat:
         op = gzip.open if pat.endswith(".gz") else open
-        with op(pat, "rt") as fh: return Q2.count_pat(fh, Q2.hg19_tiles())
+        if os.environ.get("IAM_Q2_POSITIONS"): Q2.POS = Q2.load_positions(os.environ["IAM_Q2_POSITIONS"])   # edit 332 (development)
+        _q = Q2.Q2Counter(Q2.hg19_tiles())
+        with op(pat, "rt") as fh: _r = Q2.count_pat(fh, _q.tiles, counter=_q)
+        if os.environ.get("IAM_Q2_COUNTS_OUT"):   # edit 332: the raw tallies, stamped with the counter's fingerprint (read once, step 3)
+            with gzip.open(os.environ["IAM_Q2_COUNTS_OUT"], "wt") as _f: json.dump(dict(counter="stage_q2_selfref.Q2Counter v1", counter_sha256=Q2.file_sha(Q2.__file__), sample=os.path.basename(pat), positions=os.environ.get("IAM_Q2_POSITIONS"), state=_q.state()), _f)
+        return _r
     return Q2.count_bam(bam, ref_fasta, workers, assembly)
 
 def counting_error(rec, A, B):

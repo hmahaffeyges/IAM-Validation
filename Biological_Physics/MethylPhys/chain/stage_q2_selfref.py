@@ -163,47 +163,86 @@ def held_counts(i, pat, s):
     mid = [k for k in range(1, len(s) - 1) if not (ix[k] < L and VMASK[ix[k]])]
     return sum(1 for k in mid if s[k] == "T" and s[k - 1] == "C" and s[k + 1] == "C"), len(mid)
 
-def count_pat(lines, tiles):
-    tile_calls = {}; e_iso = e_opp = g_iso = g_opp = 0; M = [0, 0, 0]; QL = {}; QD = {}   # 2026-11-03 (plan 40.11): qualifying molecules by length: [molecules, isolated losses, opportunities]   # 2026-10-24 (plan 40.11): molecules on the tile half: qualifying, below CUT, undecided
-    TE = {}   # 2026-11-16 (TERR/GLB, development, recorded only): held losses and opportunities by tile, from the held (odd) half
-    RL = [0, 0, 0, 0, 0]; RE = [0.0, 0.0, 0.0, 0.0, 0.0]   # 2026-11-16 (CP1, development, recorded only): runs of consecutive losses 1-4, 5+ on held molecules: observed, expected
-    DV = [0, 0, 0, 0, 0, 0]   # loss spread across held molecules (A8): molecules, sum t, sum t^2, sum L, sum L t, sum L^2
-    K = [0, 0, 0, 0, 0]   # 2026-10-28: K[4] the most adjacent pairs possible (each molecule's errors in one run, t - 1); 2026-10-25 (plan 49.5, development, recorded only): on held molecules, unmethylated calls, calls, adjacent unmethylated pairs, adjacent pairs
-    for k, line in enumerate(lines):
-        p = line.rstrip("\n").split("\t")
-        if len(p) < 4: continue
-        c, i, pat, n = p[0], int(p[1]), p[2], int(p[3]); s = [x for x in pat if x != "."]
-        if not s: continue
+POS = None   # read once, step 3 (OW-READ-ONCE; F388): hg19 CpG positions (bp) by index; set by load_positions() to tally held error by molecule CpG density
+POS_FILE = os.environ.get("IAM_Q2_POSITIONS")   # hg19 CpG positions (F383; public genome; in the bucket and on Zenodo, too large for the repository), given by --q2-positions
+DENSITY_EDGES = (0, 2, 3, 4, 5, 6, 8, 10, 15, 1000)   # called CpGs per 100 bp of the molecule's span (F388; jobs/density_test.py)
+
+def load_positions(path=POS_FILE):
+    """Read once, step 3: the hg19 CpG positions (bp) by CpG index (wgbstools numbering, index i at POS[i - 1]); built from the public genome (F383)."""
+    return np.load(path)["pos"]
+
+class Q2Counter:
+    """Read once, step 3 (OW-READ-ONCE, design private READ_ONCE_DESIGN_2026-12-01): count_pat as an accumulator. add() takes one molecule line
+    (chromosome, start index, pattern, copies, line number); finish() returns exactly count_pat's result; state() gives the raw tallies before
+    any reading, and from_state() rebuilds the counter from them, so every Stage Q2 reading can be recomputed from a stored count file.
+    With POS set, held error is also tallied by molecule CpG density (held_by_density: bin -> [isolated losses, opportunities]); without it,
+    nothing changes."""
+    def __init__(self, tiles):
+        self.tiles = tiles; self.tile_calls = {}; self.e_iso = self.e_opp = self.g_iso = self.g_opp = 0; self.M = [0, 0, 0]; self.QL = {}; self.QD = {}
+        self.TE = {}; self.RL = [0, 0, 0, 0, 0]; self.RE = [0.0, 0.0, 0.0, 0.0, 0.0]; self.DV = [0, 0, 0, 0, 0, 0]; self.K = [0, 0, 0, 0, 0]; self.QDEN = {}
+    def add(self, c, i, pat, n, k):
+        s = [x for x in pat if x != "."]
+        if not s: return
+        tiles = self.tiles
         if k % 2 == 0:
             w = tiles.get(c)
-            if w is None: continue
+            if w is None: return
             j = np.searchsorted(w[:, 0], i, side="right") - 1
-            if j < 0 or i > w[j, 1]: continue
-            a = tile_calls.setdefault((c, j), [0, 0]); a[0] += n * s.count("C"); a[1] += n * len(s)
-            if len(s) >= QUAL_MIN_CALLS:   # the loose share counted molecule by molecule, which adds linearly when cell types mix (the tile share does not)
-                f = s.count("C") / len(s); M[0] += n; M[1] += n * (f < CUT); M[2] += n * (QUAL_MAX_METH < f < QUAL_MIN_METH)
+            if j < 0 or i > w[j, 1]: return
+            a = self.tile_calls.setdefault((c, j), [0, 0]); a[0] += n * s.count("C"); a[1] += n * len(s)
+            if len(s) >= QUAL_MIN_CALLS:
+                f = s.count("C") / len(s); self.M[0] += n; self.M[1] += n * (f < CUT); self.M[2] += n * (QUAL_MAX_METH < f < QUAL_MIN_METH)
         elif len(s) >= QUAL_MIN_CALLS and s.count("C") >= QUAL_MIN_METH * len(s):
-            _iso, _opp = held_counts(i, pat, s); e_opp += n * _opp; e_iso += n * _iso   # edit 289: held_counts (VMASK None: as before)
-            _ql = QL.setdefault(len(s), [0, 0, 0]); _ql[0] += n; _ql[1] += n * _iso; _ql[2] += n * _opp
+            _iso, _opp = held_counts(i, pat, s); self.e_opp += n * _opp; self.e_iso += n * _iso
+            _ql = self.QL.setdefault(len(s), [0, 0, 0]); _ql[0] += n; _ql[1] += n * _iso; _ql[2] += n * _opp
+            if POS is not None and i - 1 + len(pat) - 1 < len(POS):
+                _span = int(POS[i - 1 + len(pat) - 1] - POS[i - 1]) + 2; _dn = 100.0 * len(s) / _span
+                _b = int(np.searchsorted(DENSITY_EDGES, _dn, side="right") - 1); _qd = self.QDEN.setdefault(_b, [0, 0]); _qd[0] += n * _iso; _qd[1] += n * _opp
             _w = tiles.get(c)
             if _w is not None:
                 _j = np.searchsorted(_w[:, 0], i, side="right") - 1
-                if _j >= 0 and i <= _w[_j, 1]: _te = TE.setdefault((c, int(_j)), [0, 0]); _te[0] += n * _iso; _te[1] += n * _opp
-            for q in range(1, len(s) - 1):   # 2026-11-10 (development, recorded only): the same held error by distance from the molecule's nearer end (1 = the second call in)
-                _d = min(q, len(s) - 1 - q, 6); _qd = QD.setdefault(_d, [0, 0]); _qd[1] += n; _qd[0] += n * (s[q] == "T" and s[q - 1] == "C" and s[q + 1] == "C")
-            _L = len(s); _tt = s.count("T"); DV[0] += n; DV[1] += n * _tt; DV[2] += n * _tt * _tt; DV[3] += n * _L; DV[4] += n * _L * _tt; DV[5] += n * _L * _L
-            _t = s.count("T"); K[0] += n * _t; K[1] += n * len(s); K[2] += n * sum(1 for q in range(1, len(s)) if s[q] == "T" and s[q - 1] == "T"); K[3] += n * _t * (_t - 1) / len(s); K[4] += n * max(_t - 1, 0)
+                if _j >= 0 and i <= _w[_j, 1]: _te = self.TE.setdefault((c, int(_j)), [0, 0]); _te[0] += n * _iso; _te[1] += n * _opp
+            for q in range(1, len(s) - 1):
+                _d = min(q, len(s) - 1 - q, 6); _qd = self.QD.setdefault(_d, [0, 0]); _qd[1] += n; _qd[0] += n * (s[q] == "T" and s[q - 1] == "C" and s[q + 1] == "C")
+            _L = len(s); _tt = s.count("T"); DV = self.DV; DV[0] += n; DV[1] += n * _tt; DV[2] += n * _tt * _tt; DV[3] += n * _L; DV[4] += n * _L * _tt; DV[5] += n * _L * _L
+            _t = s.count("T"); K = self.K; K[0] += n * _t; K[1] += n * len(s); K[2] += n * sum(1 for q in range(1, len(s)) if s[q] == "T" and s[q - 1] == "T"); K[3] += n * _t * (_t - 1) / len(s); K[4] += n * max(_t - 1, 0)
             _rl = 0
             for _c in list(s) + ["C"]:
                 if _c == "T": _rl += 1
-                elif _rl: RL[min(_rl, 5) - 1] += n; _rl = 0
+                elif _rl: self.RL[min(_rl, 5) - 1] += n; _rl = 0
             if _t:
                 _e = _runs_expected(len(s), _t)
-                for _r in range(5): RE[_r] += n * _e[_r]
+                for _r in range(5): self.RE[_r] += n * _e[_r]
         elif len(s) >= QUAL_MIN_CALLS and s.count("C") <= QUAL_MAX_METH * len(s):
-            g_opp += n * (len(s) - 2); g_iso += n * sum(1 for q in range(1, len(s) - 1) if s[q] == "C" and s[q - 1] == "T" and s[q + 1] == "T")
-    return _finish(tile_calls, e_iso, e_opp, dict(reader="pat", assembly="hg19", **_mol(M), **_coupling(K), **_dispersion(DV), **_loss_runs(RL, RE), **_tile_line(tile_calls, TE), **held_err_length(QL), held_by_length={str(k): v for k, v in sorted(QL.items())},
-                   held_by_distance={str(k): v for k, v in sorted(QD.items())}, **meter_end_damage({str(k): v for k, v in QD.items()})), g_iso, g_opp)
+            self.g_opp += n * (len(s) - 2); self.g_iso += n * sum(1 for q in range(1, len(s) - 1) if s[q] == "C" and s[q - 1] == "T" and s[q + 1] == "T")
+    def finish(self):
+        QL, QD, tc = self.QL, self.QD, self.tile_calls
+        out = _finish(tc, self.e_iso, self.e_opp, dict(reader="pat", assembly="hg19", **_mol(self.M), **_coupling(self.K), **_dispersion(self.DV), **_loss_runs(self.RL, self.RE), **_tile_line(tc, self.TE), **held_err_length(QL), held_by_length={str(k): v for k, v in sorted(QL.items())},
+                      held_by_distance={str(k): v for k, v in sorted(QD.items())}, **meter_end_damage({str(k): v for k, v in QD.items()})), self.g_iso, self.g_opp)
+        if self.QDEN:   # only with POS set: held error by molecule CpG density (development, F388; recorded beside, used by no reading yet)
+            out["held_by_density"] = {f"{DENSITY_EDGES[b]}-{DENSITY_EDGES[b + 1]}": v for b, v in sorted(self.QDEN.items())}
+        return out
+    def state(self):
+        """The raw tallies, as plain lists (json-safe); from_state(state, tiles).finish() equals finish()."""
+        return dict(version=1, scalars=[self.e_iso, self.e_opp, self.g_iso, self.g_opp], M=self.M, RL=self.RL, RE=self.RE, DV=self.DV, K=self.K,
+                    tile_calls=[[c, int(j), a[0], a[1]] for (c, j), a in self.tile_calls.items()], TE=[[c, int(j), a[0], a[1]] for (c, j), a in self.TE.items()],
+                    QL=[[k, *v] for k, v in self.QL.items()], QD=[[k, *v] for k, v in self.QD.items()], QDEN=[[k, *v] for k, v in self.QDEN.items()])
+    @classmethod
+    def from_state(cls, st, tiles):
+        q = cls(tiles); q.e_iso, q.e_opp, q.g_iso, q.g_opp = st["scalars"]; q.M = list(st["M"]); q.RL = list(st["RL"]); q.RE = list(st["RE"]); q.DV = list(st["DV"]); q.K = list(st["K"])
+        q.tile_calls = {(c, j): [a, b] for c, j, a, b in st["tile_calls"]}; q.TE = {(c, j): [a, b] for c, j, a, b in st["TE"]}
+        q.QL = {int(r[0]): list(r[1:]) for r in st["QL"]}; q.QD = {int(r[0]): list(r[1:]) for r in st["QD"]}; q.QDEN = {int(r[0]): list(r[1:]) for r in st.get("QDEN", [])}
+        return q
+
+def count_pat(lines, tiles, counter=None):
+    """The held error, loose share and every Stage Q2 tally from .pat lines, through Q2Counter (read once, step 3). Pass counter= to keep the
+    raw tallies (counter.state()); the result is exactly what count_pat returned before the accumulator."""
+    q = counter if counter is not None else Q2Counter(tiles)
+    for k, line in enumerate(lines):
+        p = line.rstrip("\n").split("\t")
+        if len(p) < 4: continue
+        q.add(p[0], int(p[1]), p[2], int(p[3]), k)
+    return q.finish()
 
 def _dispersion(DV):
     """Register A8 (development, recorded only): how the held losses spread across held molecules. p = pooled loss share; index = observed

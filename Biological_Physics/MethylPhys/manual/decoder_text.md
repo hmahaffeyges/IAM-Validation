@@ -1167,7 +1167,7 @@ Source: `stage_metaa_atlas.METAA_TARE_TEXT`, generated from the cell instruments
 | Noise index | 48,528 sites, 95 on the X and 15 on the Y. Even if every one of them read at maximum noise, the index could move by at most 0.0023 bits (0.23 % of its 1-bit scale). |
 | Stage A, the blood mix | 963 markers, 0 on the X or Y. |
 | IAM-Deconvolver | 600 markers, 0 on the X, 0 on the Y. |
-| IAM-A | Each sample is read against its own predicted error, so no other person, of either sex, enters its reading. Aligned files (BAM) are counted on chromosomes 1 to 22 only. From a .pat file both counts use chromosomes 1 to 22. |
+| IAM-A | Each sample is read against its own predicted error, so no other person, of either sex, enters its reading. Aligned files (BAM) are counted on chromosomes 1 to 22 only. From a .pat file the loose share is counted on chromosomes 1 to 22, and the held error on every chromosome the file holds (the route IAM-A was commissioned on). With the X and Y left out, IAM-A moves by -0.32 % on average (at most -0.71 %), well inside the band, so the line and the band are kept (Decoder finding F37). |
 | Group-A | Compares groups run in the same series; its sealed bar 2 is a women-against-men null (above). |
 | IAM-Atlas v2.1 and the globes | 813,951 atlas sites, 14,759 on the X and 3 on the Y. The atlas's donors are women and men, so it is 2.5 to 3.6 times less sure on the X and Y than elsewhere (the noise globe shows it). Every change count on a globe is also given on the X and Y, and the page prints the sex Stage 0 read. When a tumor is drawn against its own normal tissue (same person, same sex), its change is counted with and without the X and Y: in a tumor an X change can be real biology. |
 <!-- SEX-SECTION:END -->
@@ -4699,3 +4699,21 @@ Edit 320: a pass's result from its side-by-side worker if started, otherwise the
 
 ### stage_prefetch.py::state
 Edit 320: the recorded state (passes started, used, fallen back); closes the worker pool once every started pass is taken.
+
+### stage_q2_selfref.py::load_positions
+Edit 332: the hg19 CpG positions (bp) by CpG index, built from the public genome (F383); used only for the development density tally.
+
+### stage_q2_selfref.py::Q2Counter.__init__
+Edit 332 (read once, step 3; OW-READ-ONCE): Stage Q2's count as an accumulator: add() takes one molecule line, finish() returns exactly count_pat's result, state() the raw tallies before any reading, from_state() rebuilds the counter from a stored count file. With POS set, held error is also tallied by molecule CpG density (held_by_density, development, F388). The constructor starts an empty count for the given tiling (tile index of each CpG block); every tally at zero.
+
+### stage_q2_selfref.py::Q2Counter.add
+Adds one molecule (chromosome, first CpG index, call string, count) to the tallies by Stage Q2's own rules: tile calls, isolated losses and gains with their opportunities, the length, distance and (with POS) CpG-density tallies.
+
+### stage_q2_selfref.py::Q2Counter.finish
+Turns the tallies into the Stage Q2 result, exactly what count_pat returned before edit 332 (checked on synthetic lines and the gate's known-answer read).
+
+### stage_q2_selfref.py::Q2Counter.state
+The raw tallies as plain numbers, before any reading, for the stored count file (--q2-counts-out), so a later counter version reads them without re-reading molecules.
+
+### stage_q2_selfref.py::Q2Counter.from_state
+Rebuilds a counter from a stored state; finish() then gives the same result as the original count (round trip checked in the edit's smoke test).
