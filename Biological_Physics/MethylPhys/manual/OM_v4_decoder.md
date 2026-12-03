@@ -11433,10 +11433,25 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Reads from:** counts per CpG (the sample globe appears in a counts-only read)
 - **Where IAM's Law enters:** Not the law: geometry (a yardstick).
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The Sample Globe ran on all 30 plasmas; not yet judged on plasma.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** not yet judged on plasma
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The Sample Globe ran on all 30 plasmas; not yet judged on plasma.. Limit: not yet judged on plasma. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 #### Output: Blocks changed
 
 - **IAM's name:** Blocks changed (instrument 16b, Sample Globe).
-- **In the field's terms:** Number of 10-CpG blocks departing from the sample's expected healthy profile.
+- **In the field's terms:** Differentially methylated blocks (count), against a composition-matched expected healthy profile
 - **Definition:** The count of 10-site blocks where the sample departs from its own expected healthy profile.
 - **What it does:** It counts where the sample departs from its own expected healthy profile (atlas cells mixed at its shares), block by block.
 - **Why the instrument needs it:** The Sample Globe shows WHERE the sample departs, so the count of changed blocks summarises how widespread the departure is.
@@ -11454,7 +11469,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Width borrowed (one-library cells)
 
 - **IAM's name:** Width borrowed (one-library cells), instrument 16b, Sample Globe.
-- **In the field's terms:** Borrowed reference variance for cell types with a single reference library.
+- **In the field's terms:** Pooled (borrowed) variance; empirical-Bayes variance moderation, 'borrowing information' across units
 - **Definition:** The healthy width borrowed for cells that have only one library in the reference.
 - **What it does:** It names, when used, which cells had their width borrowed because they have only one library.
 - **Why the instrument needs it:** A cell with one library has no spread of its own, so its width must be borrowed and the borrowing named.
@@ -11504,6 +11519,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **How many units of DNA does the Law Sphere actually score for one sample?** 237,850 units, where each unit is either an island or a block of 50 CpGs, each read from the molecules by IAM-A's rule. *(Evidence: instrument record: rules[0].rule)*
 - **Does the Law Sphere treat a sample made of mixed cell types the same way as a pure cell-type sample?** No. For the 'hold vs self' reading, IAM-A does not supply a separate expected value for each cell type in a mixture, so the sphere falls back to one pooled value applied across the whole mix. That means this layer (and anything built from it, like coins per restore) is not a true reading of any single cell type in a mixture — the per-job layers should be used instead. *(Evidence: instrument record: outputs (Hold vs self).limits)*
 - **Which layers does the Law Sphere report for each unit?** The angle between the sample and the law (Fisher-Rao distance) with its fidelity; the hold against the law and against the sample's own line; kicks held; the share of each coin kept as hold; coins per restore; the Koide balance (a conjectured mapping); writes against the law; and the hold alarm against each cell type's measured healthy level. Each is given per unit, per job and for the whole sample (16 layers in all). *(Evidence: instrument record: rules[0].rule)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** IAM's Law Sphere: Law Sphere: hold vs law: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: hold vs own line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: angle to the law (rms): reads down to 1 calls per CpG (in range at 1x 4/4, at 0.5x 3/4); Law Sphere: writes vs law: reads down to 10 calls per CpG (in range at 1x 0/0, at 0.5x 0/0); Law Sphere: halves: reads down to 10 calls per CpG (in range at 1x 1/4, at 0.5x 1/4); Hold alarm: ratio to type position: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). The writes against the law and the halves need about 10 calls per CpG: not readable at plasma depth.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** writes and halves not readable at plasma depth
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** IAM's Law Sphere: Law Sphere: hold vs law: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: hold vs own line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: angle to the law (rms): reads down to 1 calls per CpG (in range at 1x 4/4, at 0.5x 3/4); Law Sphere: writes vs law: reads down to 10 calls per CpG (in range at 1x 0/0, at 0.5x 0/0); Law Sphere: halves: reads down to 10 calls per CpG (in range at 1x 1/4, at 0.5x 1/4); Hold alarm: ratio to type position: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). Limit: writes and halves not readable at plasma depth. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 #### Input: input card (CARD)
 
@@ -12084,7 +12114,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Alarm
 
 - **IAM's name:** Alarm
-- **In the field's terms:** A standardized deviation score for how far the sample's measured methylation state sits from the law's predicted state, expressed in units of counting noise alone (an angle-to-model ratio).
+- **In the field's terms:** Standardized deviation (signal-to-noise ratio) of an angular distance, here from a derived reference point
 - **Definition:** alarm = theta_law / theta_floor: the angle to the law divided by the counting floor. A value of 1 means the sample is indistinguishable from the law's prediction at this depth.
 - **What it does:** It measures how far the sample sits from the law's expected state, in units of what counting noise alone would give. 1 = indistinguishable from the law at this depth.
 - **Why the instrument needs it:** The Law Sphere reads how the cell is performing against the law; the alarm states the departure from the law's expected state in units of what counting noise alone gives.
@@ -12138,7 +12168,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Power-factor reading
 
 - **IAM's name:** Power-factor reading (the power_factor layer of IAM's Law Sphere, code_ref stage_law_sphere.LAYERS.power_factor)
-- **In the field's terms:** Cosine of the angle between the sample's state and the law's expected state (a cosine similarity; its square is the fidelity)
+- **In the field's terms:** Bhattacharyya coefficient (Hellinger affinity; cosine of the Bhattacharyya angle)
 - **Definition:** PF = cos(theta), the cosine of the angle between the sample's state and the law's expected state, read through geometry (the cosine of the angle, the quantity electrical engineering calls power factor).
 - **What it does:** Reads the law (links 1d and 2) through geometry: PF = cos theta, the cosine of the angle between the sample's state and the law's state. Fidelity is its square.
 - **Why the instrument needs it:** The Law Sphere shows how the cell is performing against the law; the power-factor reading condenses that into the cosine of the angle between the sample's state and the law's state (healthy ~1).
@@ -12156,7 +12186,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Angle between law and atlas
 
 - **IAM's name:** Angle between law and atlas
-- **In the field's terms:** Angle between the law's predicted state and the measured healthy atlas
+- **In the field's terms:** Fisher-Rao (Rao) distance between two reference distributions; no methylation-field counterpart for the distance of healthy cells from a physics-derived prediction
 - **Definition:** The angle (theta) between the law's derived reference point and the atlas's measured reference point, with no sample included — how far healthy sits from the law, not how far any one sample sits from anything.
 - **What it does:** It measures how far healthy cells sit from the law. If the law layer were complete this angle would be near 0.
 - **Why the instrument needs it:** It shows how far healthy cells sit from the law, with no sample in it; if the law layer were complete it would be near 0.
@@ -12192,7 +12222,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Hold vs law
 
 - **IAM's name:** Hold vs law
-- **In the field's terms:** Held methylation error measured against the physics-only (energetics-of-maintenance) baseline error, region by region
+- **In the field's terms:** Maintenance methylation failure rate (1 - maintenance fidelity / efficiency), here divided by a physics-derived error
 - **Definition:** Held error divided by the law's own predicted error: 'Held error against physics alone (not self-referenced).'
 - **What it does:** Computed as eps_read / eps0, with eps0 = 0.04454 — the measured hold error in a unit (an island, or 50 CpGs) is expressed as a ratio to the baseline hold error the law alone predicts.
 - **Why the instrument needs it:** IAM's Law Sphere judges HOW the cell performs against the law. This layer compares held error with physics alone (eps0 = 0.04454 from the held error set by the coin and the two-coin push), not self-referenced; it reads 1 at the median type, and each cell type's own healthy level moves it.
@@ -12210,7 +12240,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Hold vs self
 
 - **IAM's name:** Hold vs self
-- **In the field's terms:** Observed held (methylation) error measured against the sample's own predicted held error — a self-referenced fidelity ratio
+- **In the field's terms:** Maintenance methylation failure rate relative to a sample-specific expected rate
 - **Definition:** eps_read ÷ eps_pred(L): the sample's measured held error compared with the held error IAM-A's own baseline line predicts for that sample's loose share, L. Plain: 'Held error against the sample's own line: IAM-A's self-reference.'
 - **What it does:** Gives held error ÷ IAM-A's own prediction for the sample. Caveat: on a mixture, IAM-A gives no loose share, so the sphere uses its own pooled value over the mix; this layer (and coins-per-restore built on it) is then not one cell's reading, so the per-job layers should be used instead.
 - **Why the instrument needs it:** The instrument's job is judging HOW the cell is performing against IAM's Law, with each reading checked against its own noise; the hold alarm compares each type's hold with its measured healthy level, so a self-referenced ratio is needed to judge a sample's held error against the line expected for that sample rather than a generic one.
@@ -12246,7 +12276,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: φ
 
 - **IAM's name:** φ (phi)
-- **In the field's terms:** No standard field term in the records; in thermodynamic terms, the fraction of the ATP free-energy drive (M, in units of kT) retained as the hold: ln(odds)/M
+- **In the field's terms:** Thermodynamic (free-energy transduction) efficiency: fraction of the ATP free energy retained as useful work
 - **Definition:** The share of each coin kept as hold. A share of the coin, not the slow-close version of the energy half.
 - **What it does:** It records, for the sample, the fraction of each coin's drive that ends up retained as held maintenance, computed as kicks held / M.
 - **Why the instrument needs it:** The register frames this as asking why the cell holds phi = 0.147 of its drive, contrasting it with the black hole (which hold 1/2) and the horizon (which holds 1) — IAM's Law Sphere instrument uses it to judge HOW the cell is performing against the law, region by region, against the state predicted from the energetics of maintenance in the sample's own cell mix.
@@ -12264,7 +12294,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Coins per restore
 
 - **IAM's name:** Coins per restore
-- **In the field's terms:** Inferred ATP equivalents per remethylation event (the energy cost per restore implied by the observed maintenance error)
+- **In the field's terms:** Energy cost per error correction (free energy spent per proofreading/restore event to reach a given error)
 - **Definition:** The coin count that would give the held error read: the number of ATP-equivalent coins that, run through the held-error formula, would produce the held error actually observed in a unit.
 - **What it does:** It is the coin count that gives the held error read.
 - **Why the instrument needs it:** The Law Sphere's job is to judge how the cell is performing against IAM's Law, region by region, against the state predicted from the energetics of maintenance. This quantity sits at link 2b of that Law, the funding step - the free energy that pays each write - so it lets the instrument express an observed held error back in terms of the coin cost that would explain it.
@@ -12300,7 +12330,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Write vs law
 
 - **IAM's name:** Write vs law (stage_law_sphere.LAYERS.write_vs_law)
-- **In the field's terms:** Observed write-error (stray-mark) rate measured against the law-predicted write-error rate
+- **In the field's terms:** De novo methylation rate (de novo efficiency E_d), plus the meter's bisulfite non-conversion (false-methylation) rate
 - **Definition:** The ratio of stray marks actually read (u_read) to the law's expected write-error rate plus the meter's own false-mark rate (u_law + meter): formula u_read / (u_law + meter). In plain terms, stray marks against the writer's expected rate.
 - **What it does:** For each unit (an island, or 50 CpGs) it judges how far the observed rate of stray (wrongly placed) marks departs from what IAM's Law predicts for the write step, after subtracting the sequencing chemistry's own false-mark contribution.
 - **Why the instrument needs it:** The Law Sphere's job is to show HOW the cell is performing against the law. This layer checks the write step (link 1): stray marks read against the writer's expected rate 1/(1 + D) plus the meter.
@@ -12318,7 +12348,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Loose share
 
 - **IAM's name:** Loose share (a layer of IAM's Law Sphere).
-- **In the field's terms:** Fraction of the genome in partially methylated (intermediately methylated) regions, read from the sample's own reads: the share of 2,000-CpG tiles whose mean methylation is below 0.70 (comparable to the partially methylated domain, PMD, fraction).
+- **In the field's terms:** No exact counterpart; nearest is the PMD fraction (share of the genome in partially methylated domains)
 - **Definition:** The share of the sample's molecules that are loosely held: how much of the record is loosely held.
 - **What it does:** It is one of the Law Sphere's layers and sets the sample's expected loss: in the baseline line eps_pred(L) = firm + 0.034625 x L, L is the sample's loose share, and cells with more loosely held territory lose more marks.
 - **Why the instrument needs it:** The Law Sphere reads how the cell is performing against the law, so it needs each sample's own expectation; that line is each library's self-reference, and the loose share is its input.
@@ -12336,7 +12366,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Halves
 
 - **IAM's name:** Halves
-- **In the field's terms:** Read-half agreement check (split-read concordance)
+- **In the field's terms:** strand (hemimethylation) concordance between the two halves of a record (hairpin bisulfite)
 - **Definition:** An instrument check between two halves of the sample's reads: the agreement of the two read halves over their floor (basis: statistics). Register the information sphere (the information sphere); computed by the chain from the sample's molecules and its references.
 - **What it does:** It measures how well the two halves of the reads agree with each other, judged against the floor set by counting statistics, and is carried in the chain as part of the Law Sphere stage's processing.
 - **Why the instrument needs it:** It is an instrument check ('not the law: instrument or meter'): it compares two halves of the reads against their floor. Further purpose: open: not in the records yet.
@@ -12354,7 +12384,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Halves, strand difference beyond counting
 
 - **IAM's name:** Halves, depth-free
-- **In the field's terms:** Strand (read-half) concordance beyond sampling noise (bias-corrected angular distance)
+- **In the field's terms:** Noise-corrected split-half discordance (disattenuated for sampling error)
 - **Definition:** The root-mean-square Fisher-Rao angle between the levels of the two halves of the sample's reads at each unit, with the expected angle from counting alone subtracted in quadrature; the counting floor is taken at the sample's own pooled level, the null for two halves of one sample.
 - **What it does:** It shows the real disagreement between the two halves of the reads, in a unit (radians) that does not depend on how deeply the library was read.
 - **Why the instrument needs it:** Halves over its floor grows with depth because a fixed real difference is divided by a floor that shrinks as 1 over the square root of the reads (correlation with depth +0.79 over 205 healthy libraries); the difference beyond counting does not (-0.07).
@@ -12390,7 +12420,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Hold alarm (held error vs its reference, over the counting floor)
 
 - **IAM's name:** Hold alarm (held error vs its reference, over the counting floor)
-- **In the field's terms:** Per-library z-score of maintenance-methylation error against the cell type's healthy reference (jackknife standard error plus band uncertainty)
+- **In the field's terms:** z-score with jackknife standard error
 - **Definition:** The sphere's hold reading against the law, IAM-A's own line, or the substituted per-type position: a z-score showing how far the sample's held record sits from its reference, in units of its counting noise.
 - **What it does:** Compares each type's hold with its measured healthy level, judging the departure against counting noise.
 - **Why the instrument needs it:** The instrument needs it to show HOW the cell is performing against the law, region by region, against the state predicted from the energetics of maintenance in the sample's own cell mix.
@@ -12408,7 +12438,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Stray writing at the unused islands
 
 - **IAM's name:** Stray writing at the unused islands
-- **In the field's terms:** Ectopic/stray methylation ratio at CpG islands that no healthy cell type ever methylates, scored against the law-predicted and atlas-observed baseline
+- **In the field's terms:** Aberrant CpG island hypermethylation at islands unmethylated in normal tissues
 - **Definition:** The pooled share of methylated calls at the 8,567 CpG islands that no healthy type writes (516 of them off every array), as a ratio and a z from counting only, against both the law's stray level and the atlas's own healthy level in the sample's cell shares.
 - **What it does:** It flags methylation appearing at islands that should stay unmarked in every healthy tissue, reporting how far the sample's pooled methylated share departs from the law-predicted stray level and from the atlas's healthy reference, using a ratio and a counting-noise z-score.
 - **Why the instrument needs it:** IAM's Law (the write side: the writer's selection 1/(1 + D), the eraser's clean-up, the meter) predicts how little stray methylation should accumulate at islands no healthy type ever writes; the instrument needs this reading to check whether the sample's write-side fidelity still matches that prediction or has drifted toward unwanted gain.

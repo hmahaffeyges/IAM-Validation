@@ -1527,6 +1527,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Reads from:** counts per CpG (the sample globe appears in a counts-only read)
 - **Where IAM's Law enters:** Not the law: geometry (a yardstick).
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The Sample Globe ran on all 30 plasmas; not yet judged on plasma.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** not yet judged on plasma
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The Sample Globe ran on all 30 plasmas; not yet judged on plasma.. Limit: not yet judged on plasma. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 ### 17. IAM's Law Sphere
 
 - **In the field's terms:** Measured fidelity, gain and level region by region, against the state predicted from the energetics of maintenance in the sample's own cell mix
@@ -1562,6 +1577,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **How many units of DNA does the Law Sphere actually score for one sample?** 237,850 units, where each unit is either an island or a block of 50 CpGs, each read from the molecules by IAM-A's rule. *(Evidence: instrument record: rules[0].rule)*
 - **Does the Law Sphere treat a sample made of mixed cell types the same way as a pure cell-type sample?** No. For the 'hold vs self' reading, IAM-A does not supply a separate expected value for each cell type in a mixture, so the sphere falls back to one pooled value applied across the whole mix. That means this layer (and anything built from it, like coins per restore) is not a true reading of any single cell type in a mixture — the per-job layers should be used instead. *(Evidence: instrument record: outputs (Hold vs self).limits)*
 - **Which layers does the Law Sphere report for each unit?** The angle between the sample and the law (Fisher-Rao distance) with its fidelity; the hold against the law and against the sample's own line; kicks held; the share of each coin kept as hold; coins per restore; the Koide balance (a conjectured mapping); writes against the law; and the hold alarm against each cell type's measured healthy level. Each is given per unit, per job and for the whole sample (16 layers in all). *(Evidence: instrument record: rules[0].rule)*
+
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** IAM's Law Sphere: Law Sphere: hold vs law: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: hold vs own line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: angle to the law (rms): reads down to 1 calls per CpG (in range at 1x 4/4, at 0.5x 3/4); Law Sphere: writes vs law: reads down to 10 calls per CpG (in range at 1x 0/0, at 0.5x 0/0); Law Sphere: halves: reads down to 10 calls per CpG (in range at 1x 1/4, at 0.5x 1/4); Hold alarm: ratio to type position: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). The writes against the law and the halves need about 10 calls per CpG: not readable at plasma depth.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** writes and halves not readable at plasma depth
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** IAM's Law Sphere: Law Sphere: hold vs law: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: hold vs own line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: angle to the law (rms): reads down to 1 calls per CpG (in range at 1x 4/4, at 0.5x 3/4); Law Sphere: writes vs law: reads down to 10 calls per CpG (in range at 1x 0/0, at 0.5x 0/0); Law Sphere: halves: reads down to 10 calls per CpG (in range at 1x 1/4, at 0.5x 1/4); Hold alarm: ratio to type position: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). Limit: writes and halves not readable at plasma depth. *(Evidence: 30 spent plasmas PRJNA929650)*
 
 ### 18. Report
 

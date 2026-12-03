@@ -2101,7 +2101,7 @@
      ],
      [
       "In the field's terms",
-      "A standardized deviation score for how far the sample's measured methylation state sits from the law's predicted state, expressed in units of counting noise alone (an angle-to-model ratio)."
+      "Standardized deviation (signal-to-noise ratio) of an angular distance, here from a derived reference point"
      ],
      [
       "Definition",
@@ -2296,7 +2296,7 @@
      ],
      [
       "In the field's terms",
-      "Cosine of the angle between the sample's state and the law's expected state (a cosine similarity; its square is the fidelity)"
+      "Bhattacharyya coefficient (Hellinger affinity; cosine of the Bhattacharyya angle)"
      ],
      [
       "Definition",
@@ -2361,7 +2361,7 @@
      ],
      [
       "In the field's terms",
-      "Angle between the law's predicted state and the measured healthy atlas"
+      "Fisher-Rao (Rao) distance between two reference distributions; no methylation-field counterpart for the distance of healthy cells from a physics-derived prediction"
      ],
      [
       "Definition",
@@ -2491,7 +2491,7 @@
      ],
      [
       "In the field's terms",
-      "Held methylation error measured against the physics-only (energetics-of-maintenance) baseline error, region by region"
+      "Maintenance methylation failure rate (1 - maintenance fidelity / efficiency), here divided by a physics-derived error"
      ],
      [
       "Definition",
@@ -2556,7 +2556,7 @@
      ],
      [
       "In the field's terms",
-      "Observed held (methylation) error measured against the sample's own predicted held error — a self-referenced fidelity ratio"
+      "Maintenance methylation failure rate relative to a sample-specific expected rate"
      ],
      [
       "Definition",
@@ -2686,7 +2686,7 @@
      ],
      [
       "In the field's terms",
-      "No standard field term in the records; in thermodynamic terms, the fraction of the ATP free-energy drive (M, in units of kT) retained as the hold: ln(odds)/M"
+      "Thermodynamic (free-energy transduction) efficiency: fraction of the ATP free energy retained as useful work"
      ],
      [
       "Definition",
@@ -2751,7 +2751,7 @@
      ],
      [
       "In the field's terms",
-      "Inferred ATP equivalents per remethylation event (the energy cost per restore implied by the observed maintenance error)"
+      "Energy cost per error correction (free energy spent per proofreading/restore event to reach a given error)"
      ],
      [
       "Definition",
@@ -2881,7 +2881,7 @@
      ],
      [
       "In the field's terms",
-      "Observed write-error (stray-mark) rate measured against the law-predicted write-error rate"
+      "De novo methylation rate (de novo efficiency E_d), plus the meter's bisulfite non-conversion (false-methylation) rate"
      ],
      [
       "Definition",
@@ -2946,7 +2946,7 @@
      ],
      [
       "In the field's terms",
-      "Fraction of the genome in partially methylated (intermediately methylated) regions, read from the sample's own reads: the share of 2,000-CpG tiles whose mean methylation is below 0.70 (comparable to the partially methylated domain, PMD, fraction)."
+      "No exact counterpart; nearest is the PMD fraction (share of the genome in partially methylated domains)"
      ],
      [
       "Definition",
@@ -3011,7 +3011,7 @@
      ],
      [
       "In the field's terms",
-      "Read-half agreement check (split-read concordance)"
+      "strand (hemimethylation) concordance between the two halves of a record (hairpin bisulfite)"
      ],
      [
       "Definition",
@@ -3076,7 +3076,7 @@
      ],
      [
       "In the field's terms",
-      "Strand (read-half) concordance beyond sampling noise (bias-corrected angular distance)"
+      "Noise-corrected split-half discordance (disattenuated for sampling error)"
      ],
      [
       "Definition",
@@ -3206,7 +3206,7 @@
      ],
      [
       "In the field's terms",
-      "Per-library z-score of maintenance-methylation error against the cell type's healthy reference (jackknife standard error plus band uncertainty)"
+      "z-score with jackknife standard error"
      ],
      [
       "Definition",
@@ -3271,7 +3271,7 @@
      ],
      [
       "In the field's terms",
-      "Ectopic/stray methylation ratio at CpG islands that no healthy cell type ever methylates, scored against the law-predicted and atlas-observed baseline"
+      "Aberrant CpG island hypermethylation at islands unmethylated in normal tissues"
      ],
      [
       "Definition",
@@ -3484,6 +3484,45 @@
      ]
     ],
     "status": "development; hold alarm confirmed out of sample (40 of 41); level-side alarm owed"
+   },
+   {
+    "fields": [
+     [
+      "How it works",
+      "IAM's Law Sphere: Law Sphere: hold vs law: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: hold vs own line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: angle to the law (rms): reads down to 1 calls per CpG (in range at 1x 4/4, at 0.5x 3/4); Law Sphere: writes vs law: reads down to 10 calls per CpG (in range at 1x 0/0, at 0.5x 0/0); Law Sphere: halves: reads down to 10 calls per CpG (in range at 1x 1/4, at 0.5x 1/4); Hold alarm: ratio to type position: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). The writes against the law and the halves need about 10 calls per CpG: not readable at plasma depth."
+     ],
+     [
+      "Why",
+      "the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma"
+     ],
+     [
+      "The numbers",
+      "depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv"
+     ],
+     [
+      "Method and standard",
+      "Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off."
+     ],
+     [
+      "Limits",
+      "writes and halves not readable at plasma depth"
+     ],
+     [
+      "How to rebuild it",
+      "1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json)."
+     ]
+    ],
+    "id": "PL-seq.17",
+    "name": "On plasma and cfDNA (development)",
+    "paths": [],
+    "questions": [
+     [
+      "Does this read on plasma (cfDNA)?",
+      "IAM's Law Sphere: Law Sphere: hold vs law: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: hold vs own line: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4); Law Sphere: angle to the law (rms): reads down to 1 calls per CpG (in range at 1x 4/4, at 0.5x 3/4); Law Sphere: writes vs law: reads down to 10 calls per CpG (in range at 1x 0/0, at 0.5x 0/0); Law Sphere: halves: reads down to 10 calls per CpG (in range at 1x 1/4, at 0.5x 1/4); Hold alarm: ratio to type position: reads down to 0.5 or lower calls per CpG (in range at 1x 4/4, at 0.5x 4/4). Limit: writes and halves not readable at plasma depth.",
+      "30 spent plasmas PRJNA929650"
+     ]
+    ],
+    "status": "development: plasma route not signed off"
    }
   ],
   "report_section": "v4-lawsphere",
