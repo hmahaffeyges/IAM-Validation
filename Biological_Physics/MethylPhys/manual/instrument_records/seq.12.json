@@ -1085,6 +1085,47 @@
     "fields": [
      [
       "How it works",
+      "The laboratory correction of the level readings (a chain update, main c7da010, 2026-11-27; findings ). Each sample's own bisulfite conversion q_s is counted on its own reads (the islands meter). Level fits take the corrected levels unclipped. The Met-A family (Met-A in the mix, whole-sample Met-A, departures, C-Scores, territories) reads entropy, which a corrected level below 0 does not have, so it keeps the sample's own uncorrected levels and instead moves each healthy expectation built from the atlas onto the sample's conversion: e' = q_s + (e - q_atlas)(1 - q_s)/(1 - q_atlas), the exact inverse of the correction's level map (stage_conv_corr.apply_levels), q_atlas 0.003767 (153 atlas libraries, a chain update)."
+     ],
+     [
+      "Why",
+      "a sample converted worse or better than the atlas laboratory would otherwise read as more or less writing; the correction puts sample and expectation on one conversion"
+     ],
+     [
+      "The numbers",
+      "planted 1 % non-conversion (GSM5652214): whole-sample Met-A planted/unplanted x0.995 (before a chain update x1.039); Met-A in the mix x0.988; second share x0.966 (before x1.129); unplanted change after vs before under 1 %"
+     ],
+     [
+      "Method and standard",
+      "known-answer pair through the one button on Google: the same library unplanted and with 1 % non-conversion planted (jobs/inject_faults.py 'conversion')"
+     ],
+     [
+      "Known-answer test",
+      ": met for Met-A, its ceiling distance and the mixture check's second share; the Law Sphere's writes and halves corrected separately"
+     ],
+     [
+      "Limits",
+      "the conversion is read from the sample's own islands meter; a sample with too few island reads carries a wider uncertainty"
+     ],
+     [
+      "Code",
+      "stage_metaa_atlas.py::_lab; stage_conv_corr.apply_levels"
+     ],
+     [
+      "How to rebuild it",
+      "stage_conv_corr.py (level map), stage_metaa_atlas.py::_lab (expectation map); q_atlas from the 153 atlas libraries (a chain update)"
+     ]
+    ],
+    "id": "R12-LABCORR",
+    "name": "Laboratory correction of the level readings (two-sided, a chain update)",
+    "paths": [],
+    "questions": [],
+    "status": "in the chain (one button); development"
+   },
+   {
+    "fields": [
+     [
+      "How it works",
       "Met-A: Met-A whole sample: reads down to 1 calls per CpG (in range at 1x 3/4, at 0.5x 2/4). Met-A in the mix reads each named cell against the atlas in the sample's own shares, so on plasma it inherits the Deconvolver's spill, and it cannot read megakaryocytes (no healthy levels)."
      ],
      [
