@@ -1,0 +1,133 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-02",
+ "title": "Plasma begun: every IAM-A reading reads at plasma depth; 30 spent plasmas through the one button; per-cell reading on the law designed; the atlas donors stated by condition",
+ "set_out": "Start the plasma and cfDNA route in earnest: what a short fragment does to every reading, at what depth each instrument still reads, and how each cell in a plasma sample is scored on the law. Close the morning gate (the backup in two places, the summary of the 1st) and land the queued chain edits: running the largest molecule passes side by side (edit 320) and \"where it changed\" for the loosely held domains (edit 321). Judge the mixed-sample rehearsal on matched pairs, and keep the work plan tied to the audit database line by line.",
+ "open_at_turnover": "The per-cell known-answer test (rerun whole with step guards) and the cascade recount at the healthy colon's bare sites are running. The day summary and the iCloud copy of the 3rd's backup archive wait for the author's approval. Owed: the report's Deconvolver page and methods; the held-side per-cell IAM-A design; cascade pairs 2-6; the law-calibrated reference's open physics (A8 and the partly held continuum).",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "What ran, and how each came out",
+   "entries": [
+    {
+     "title": "Short fragments, the first plasma step (F384)",
+     "what": "Short fragments, the first plasma step (F384)",
+     "status": "development",
+     "outcome": "twelve healthy atlas libraries cut to cfDNA lengths in the computer and read through the one button; no instrument refused; molecule-shape readings moved together, levels moved slightly.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Does the law alone account for IAM-A's shift at cfDNA lengths (F387)",
+     "what": "Does the law alone account for IAM-A's shift at cfDNA lengths (F387)",
+     "status": "development",
+     "outcome": "the law's held error run through the chain's counter at full and cut lengths; not met, so length alone does not explain the shift.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "CpG-density composition (F388)",
+     "what": "CpG-density composition (F388)",
+     "status": "development",
+     "outcome": "binned per molecule, standardizing cut and full reads to one fixed density mix brought them within about a percent in four blood libraries; scoped to those four libraries after the register's tile-scale result of 19 November was read.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Depth ladder (F391, F394)",
+     "what": "Depth ladder (F391, F394)",
+     "status": "development",
+     "outcome": "four healthy libraries, cfDNA-length, thinned to 10, 5, 2, 1 and 0.5 calls per CpG. Every IAM-A reading, the Law Sphere's hold against the law, the hold alarm, run lengths, the islands meter, copy timing, line locality, the shape check and the territories' islands read correctly at 0.5; the C-Score and some run measures to 1; the Law Sphere's writes and halves need 10; clock sites need full depth. The mixture check's call is right at every depth; the Deconvolver's precision falls at low depth (a pure sample's main share 0.90-0.97 at 0.5).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "The two-laboratory offset (F392, F393, F396)",
+     "what": "The two-laboratory offset (F392, F393, F396)",
+     "status": "development",
+     "outcome": "held error agrees between the laboratories on matched cell types; the loose share differs. The tile-coverage explanation was tested on the same tiles (edit 324's tool) and not met, so it was withdrawn.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "The first spent plasma (F395) and then all 30 spent healthy plasmas of DEV-ONE-DRAW-01's tuning set (F398) through the one button",
+     "what": "The first spent plasma (F395) and then all 30 spent healthy plasmas of DEV-ONE-DRAW-01's tuning set (F398) through the one button",
+     "status": "development",
+     "outcome": "every instrument wrote its block; IAM-A refused the mixture as designed; the mixed-sample IAM-A gave no reading because megakaryocytes have no measured rate, as predicted before the read; the Deconvolver at plasma depth put megakaryocytes far below published values.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Per-cell IAM-A by tile-scale unmixing (F397)",
+     "what": "Per-cell IAM-A by tile-scale unmixing (F397)",
+     "status": "development",
+     "outcome": "the cells do not come apart (their held maps are collinear); the fragment route was chosen.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Mixed-sample rehearsal on matched pairs (F399, F403, F404)",
+     "what": "Mixed-sample rehearsal on matched pairs (F399, F403, F404)",
+     "status": "development",
+     "outcome": "a loss plant cannot show at a blood cell's unwritten identity sites; a granulocyte gain plant was found but moved the minor cells too; a monocyte gain plant was not found and moved the monocytes' share instead. Met-A per cell in a mixture is not cell-specific for change.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Identity blocks of every atlas cell, both sides, whole genome (F400, F401)",
+     "what": "Identity blocks of every atlas cell, both sides, whole genome (F400, F401)",
+     "status": "development",
+     "outcome": "blood identity sits on the unwritten side; at their unwritten identity blocks cells are mostly, not fully, bare (median level 0.15).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Two-state test at unwritten identity blocks (F405)",
+     "what": "Two-state test at unwritten identity blocks (F405)",
+     "status": "development",
+     "outcome": "not two-state; the stray rate on bare molecules rises continuously with the site's level; after the conversion error is taken out, the barest sites sit below detection.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Healthy baseline for the cascade test (F409), six libraries the atlas never used",
+     "what": "Healthy baseline for the cascade test (F409), six libraries the atlas never used",
+     "status": "development",
+     "outcome": "isolated strays at islands 0.005-0.012 per opportunity after the conversion error; neighbouring marks on mostly bare molecules 1.3-1.5 times independence in every class.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Level readings by donor condition (F408)",
+     "what": "Level readings by donor condition (F408)",
+     "status": "development",
+     "outcome": "every level reading sits near 1 in both donor groups by construction; only a reading whose healthy point comes from the law can test a reference.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "M's uncertainty budget, first pass (F407)",
+     "what": "M's uncertainty budget, first pass (F407)",
+     "status": "development",
+     "outcome": "the ATP free energy dominates.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "none (not a reading against healthy): M from published thermodynamic values"
+    },
+    {
+     "title": "Edits on main",
+     "what": "Edits on main",
+     "status": "development",
+     "outcome": "320 (largest passes side by side, aa5b9347), 321 (where-domains, 8d8eb9cb), 322 (the summary of the 1st, 9e574382), 323 (reader for spent plasmas stored as run artifacts, 1660f596), 324 (tile-coverage tool, d8cf77ed), 325 (reader fix, a8a3988e), 326 parts 1-6 (plasma entries in every instrument record), 327 (the Locator's detection limit, 80a5940c), 328 (the sequencing route and the atlas donors by condition in the README, book and Q&A, de1f73fd), 329 (the two-sided laboratory correction in the Met-A record, 76d24cc2).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "none (not a reading against healthy): chain edits on main"
+    }
+   ]
+  }
+ ]
+}
