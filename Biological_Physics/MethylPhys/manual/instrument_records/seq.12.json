@@ -671,7 +671,7 @@
      ],
      [
       "In the field's terms",
-      "Normalized methylation entropy band status (inside vs. outside the cell-type-matched healthy reference) — sorted cell, each cell in a mixture, or whole sample"
+      "reference interval (inside/outside the healthy reference range)"
      ],
      [
       "Definition",
@@ -736,7 +736,7 @@
      ],
      [
       "In the field's terms",
-      "Normalized methylation entropy at each deconvolved cell type's identity CpGs, against the atlas mixed in the sample's own composition."
+      "no field term found; components: reference-based fragment-level deconvolution (UXM) plus methylome entropy"
      ],
      [
       "Definition",
@@ -1080,6 +1080,45 @@
      ]
     ],
     "status": "development; in the chain (a chain update, 71d2275d); known-answer run and bar pass 9 next"
+   },
+   {
+    "fields": [
+     [
+      "How it works",
+      "Met-A: Met-A whole sample: reads down to 1 calls per CpG (in range at 1x 3/4, at 0.5x 2/4). Met-A in the mix reads each named cell against the atlas in the sample's own shares, so on plasma it inherits the Deconvolver's spill, and it cannot read megakaryocytes (no healthy levels)."
+     ],
+     [
+      "Why",
+      "the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma"
+     ],
+     [
+      "The numbers",
+      "depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv"
+     ],
+     [
+      "Method and standard",
+      "Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off."
+     ],
+     [
+      "Limits",
+      "needs about 1 call per CpG; per-cell values follow the Deconvolver's precision"
+     ],
+     [
+      "How to rebuild it",
+      "1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json)."
+     ]
+    ],
+    "id": "PL-seq.12",
+    "name": "On plasma and cfDNA (development)",
+    "paths": [],
+    "questions": [
+     [
+      "Does this read on plasma (cfDNA)?",
+      "Met-A: Met-A whole sample: reads down to 1 calls per CpG (in range at 1x 3/4, at 0.5x 2/4). Limit: needs about 1 call per CpG; per-cell values follow the Deconvolver's precision.",
+      "30 spent plasmas PRJNA929650"
+     ]
+    ],
+    "status": "development: plasma route not signed off"
    }
   ],
   "report_section": "v4-each",

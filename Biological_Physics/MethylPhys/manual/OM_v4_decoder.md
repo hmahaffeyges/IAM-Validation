@@ -10209,6 +10209,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Why only sorted samples?** Because only there is one cell type expected; in whole blood, plasma and tissue a few per cent of any cell may be real (e.g. liver DNA in plasma), so dropping small shares there would assume absence. The rule was tested only on sorted libraries. *(Evidence: a chain update (_tare_on);)*
 - **What is a tissue family?** The chain's existing grouping (stage_0_intake.lineage_group), also used by the mixture check: stromal (6): adipocytes, cardiomyocyte, colon fibroblasts, heart fibroblasts, smooth muscle, striated muscle; endothelial (6): aorta endothelium, kidney glomerular endothelium, kidney tubular endothelium, lung alveolar endothelium, pancreas endothelium, vascular saphenous endothelium; B cells (2): b cells, memory b cells; epithelial (26): bladder epithelium, breast basal epithelium, breast luminal epithelium, colon enteroendocrine, colon epithelium, endometrium epithelium, fallopien tubes epithelium, gastric antrum epithelium, gastric body epithelium, gastric fundus epithelium, hepatocyte, kidney glomerular epithelium, kidney tubular epithelium, lung alveolar epithelium, lung bronchus epithelium, pancreatic acinar, pancreatic alpha, pancreatic beta, pancreatic delta, pancreatic duct, prostate epithelium, small intestine epithelium, thyroid epithelium, tongue epithelium, tonsil palatine epithelium, tonsil pharyngeal epithelium; T cells (8): cd4 t cells, cd8 t cells, effector memory cd8 t cells, naive cd4 t cells, naive cd8 t cells, t central memory cd4, t effector cell cd8, t effector memory cd4; monocytes and macrophages (4): colon macrophages, lung alveolar macrophages, lung interstitial macrophages, monocytes; neural (2): cortical neurons, oligodendrocytes; erythrocyte progenitors (1): erythrocyte progenitors; granulocytes (1): granulocytes; nk cells (1): nk cells. *(Evidence: stage_0_intake.FAMILY_OF / LINEAGE_OF)*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** Met-A: Met-A whole sample: reads down to 1 calls per CpG (in range at 1x 3/4, at 0.5x 2/4). Met-A in the mix reads each named cell against the atlas in the sample's own shares, so on plasma it inherits the Deconvolver's spill, and it cannot read megakaryocytes (no healthy levels).
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** needs about 1 call per CpG; per-cell values follow the Deconvolver's precision
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** Met-A: Met-A whole sample: reads down to 1 calls per CpG (in range at 1x 3/4, at 0.5x 2/4). Limit: needs about 1 call per CpG; per-cell values follow the Deconvolver's precision. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 #### Input: identity sites rule
 
 - **IAM's name:** identity sites rule
@@ -10392,7 +10407,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Met-A state
 
 - **IAM's name:** Met-A state
-- **In the field's terms:** Normalized methylation entropy band status (inside vs. outside the cell-type-matched healthy reference) — sorted cell, each cell in a mixture, or whole sample
+- **In the field's terms:** reference interval (inside/outside the healthy reference range)
 - **Definition:** State: inside or outside the type's measured healthy width. This is the output of Met-A sequencing, which reads the healthy height of each cell's identity sites and tests whether a type's level is physics or a quirk of IAM-A. 'untared' in today's bundle is a legacy word from the retired same-run tare, not a missing step.
 - **What it does:** It flags whether a sample's Met-A reading sits inside or outside the cell type's measured healthy width, for a sorted cell, each cell found in a mixture, or the whole sample.
 - **Why the instrument needs it:** Met-A reads the healthy height of each cell's identity sites and tests whether a type's level is physics or a quirk of IAM-A; this row says whether the reading sits inside its type's measured healthy width.
@@ -10410,7 +10425,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Met-A each cell
 
 - **IAM's name:** Met-A each cell.
-- **In the field's terms:** Normalized methylation entropy at each deconvolved cell type's identity CpGs, against the atlas mixed in the sample's own composition.
+- **In the field's terms:** no field term found; components: reference-based fragment-level deconvolution (UXM) plus methylome entropy
 - **Definition:** Met-A for each cell in the sample's mix: each found cell's identity sites against the atlas mixed in the sample's own shares.
 - **What it does:** It says which cell moved, giving one Met-A value per cell found in the sample.
 - **Why the instrument needs it:** Instrument 12 reads the healthy height of each cell's identity sites and tests whether a type's level is physics or a quirk of IAM-A; in a mixed sample that needs one reading per cell, not one for the whole.
@@ -10996,6 +11011,21 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Does the globe put an error bar or confidence band around each region's result so we know if a departure is real or just noise?** Not yet recorded: the rule calls for each site to get a 'healthy width' borrowed from the atlas's person-to-person spread (cells with one library borrowing their lineage's spread), but the limits note that this healthy bar is still owed and has not been delivered. *(Evidence: instrument record: rules: R16-GLOBE limits, item (1) 'Healthy bar owed')*
 - **Why are regions defined as blocks of 1,000 CpGs instead of looking at single sites or smaller windows?** Because held error is rare (roughly 4%), a window needs about 1,000 CpGs to accumulate enough chances of a departure to clear the counting floor; smaller windows would not gather enough events to be statistically meaningful, and the packet does not give any finer resolution than this 1,000-CpG region (or 10-site block) scheme. *(Evidence: instrument record: inputs: 'Region size' plain and limits)*
 
+#### On plasma and cfDNA (development)
+
+*Status:* development: plasma route not signed off
+
+- **How it works:** The Sequencing Globe ran on all 30 plasmas and wrote its block; its healthy range waits for named data even on sequencing (seq.16.so3), and it is not yet judged on plasma.
+- **Why:** the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma
+- **The numbers:** depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv
+- **Method and standard:** Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off.
+- **Limits:** not yet judged on plasma
+- **How to rebuild it:** 1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json).
+
+*Questions a researcher will ask:*
+
+- **Does this read on plasma (cfDNA)?** The Sequencing Globe ran on all 30 plasmas and wrote its block; its healthy range waits for named data even on sequencing (seq.16.so3), and it is not yet judged on plasma.. Limit: not yet judged on plasma. *(Evidence: 30 spent plasmas PRJNA929650)*
+
 #### Input: Never-marked islands set, sequencing (shared by the globe and the Law Sphere)
 
 - **IAM's name:** Never-marked islands set, sequencing (shared by the globe and the Law Sphere)
@@ -11413,7 +11443,7 @@ Generated from the instruments database (manual/instrument_records/), never type
 #### Output: Globe regions
 
 - **IAM's name:** Globe regions
-- **In the field's terms:** Number of genomic regions read and number changed (1,000-CpG regions whose maintenance fidelity departs from the sample's own prediction)
+- **In the field's terms:** Count of differentially methylated regions (here: 1,000-CpG regions whose maintenance error departs from a derived prediction rather than from controls)
 - **Definition:** Regions read and regions changed: each 1,000-CpG region's held error is compared against the sample's own predicted held error, and the result is drawn on a sphere of equal-area pixels.
 - **What it does:** It reports regions read and regions changed: each region's held error against the sample's own predicted held error, drawn on a sphere of equal-area pixels (recorded run: 20147 drawn, 16 changed: 15 more loss, 1 less loss).
 - **Why the instrument needs it:** The instrument's job is to show WHERE the problem is located across the genome, rather than giving only a single whole-sample number.
@@ -11427,6 +11457,24 @@ Generated from the instruments database (manual/instrument_records/), never type
 - **Lever range (what moves, by how much):** open: not written yet
 - **Limits and what is open:** The basis for 'few changed' is marked partly derived, and the recorded test_value is itself only a single run's snapshot (regions_drawn, line, own_spread, changed, predicted, loose_share as given); beyond what is in this record, open: not in the records yet.
 - **Credit:** IAM (this work): derived by IAM's Law
+
+#### Output: Where it changed: the Globe's blocks
+
+- **IAM's name:** Where it changed: the Globe's blocks
+- **In the field's terms:** single-sample outlier-region calling against a reference (epivariation calling)
+- **Definition:** a block is called when its score departs from the sample's own block median by more than the family-wise line in MAD units
+- **What it does:** names the blocks where the sample departs from its expected healthy level
+- **Why the instrument needs it:** open: not written yet
+- **How it is obtained or computed:** open: not written yet
+- **Where it is read:** open: not written yet
+- **Where IAM's Law enters:** open: not written yet
+- **Long-form section:** open: not written yet
+- **Healthy value and how it is set:** measured on 34 independent healthy libraries (pass 13)
+- **Where its value comes from:** open: not written yet
+- **Its setting on IAM's Law Sphere:** open: not written yet
+- **Lever range (what moves, by how much):** open: not written yet
+- **Limits and what is open:** every healthy library calls some blocks (median 97); a per-block spread from the atlas is in-sample, one from 34 independent libraries halves the calls but is not near zero and is not explained by purity; a per-type block null waits for more independent healthy libraries
+- **Credit:** IAM (this work); robust scale: median absolute deviation (Hampel 1974, J. Am. Stat. Assoc. 69:383-393)
 
 ### 16b. Sample Globe (each site against the sample's own expected healthy profile)
 

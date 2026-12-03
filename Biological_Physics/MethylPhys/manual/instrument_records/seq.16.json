@@ -1516,7 +1516,7 @@
      ],
      [
       "In the field's terms",
-      "Number of genomic regions read and number changed (1,000-CpG regions whose maintenance fidelity departs from the sample's own prediction)"
+      "Count of differentially methylated regions (here: 1,000-CpG regions whose maintenance error departs from a derived prediction rather than from controls)"
      ],
      [
       "Definition",
@@ -1572,6 +1572,71 @@
      ]
     ],
     "name": "Globe regions"
+   },
+   {
+    "fields": [
+     [
+      "IAM's name",
+      "Where it changed: the Globe's blocks"
+     ],
+     [
+      "In the field's terms",
+      "single-sample outlier-region calling against a reference (epivariation calling)"
+     ],
+     [
+      "Definition",
+      "a block is called when its score departs from the sample's own block median by more than the family-wise line in MAD units"
+     ],
+     [
+      "What it does",
+      "names the blocks where the sample departs from its expected healthy level"
+     ],
+     [
+      "Why the instrument needs it",
+      "open: not written yet"
+     ],
+     [
+      "How it is obtained or computed",
+      "open: not written yet"
+     ],
+     [
+      "Where it is read",
+      "open: not written yet"
+     ],
+     [
+      "Where IAM's Law enters",
+      "open: not written yet"
+     ],
+     [
+      "Long-form section",
+      "open: not written yet"
+     ],
+     [
+      "Healthy value and how it is set",
+      "measured on 34 independent healthy libraries (pass 13)"
+     ],
+     [
+      "Where its value comes from",
+      "open: not written yet"
+     ],
+     [
+      "Its setting on IAM's Law Sphere",
+      "open: not written yet"
+     ],
+     [
+      "Lever range (what moves, by how much)",
+      "open: not written yet"
+     ],
+     [
+      "Limits and what is open",
+      "every healthy library calls some blocks (median 97); a per-block spread from the atlas is in-sample, one from 34 independent libraries halves the calls but is not near zero and is not explained by purity; a per-type block null waits for more independent healthy libraries"
+     ],
+     [
+      "Credit",
+      "IAM (this work); robust scale: median absolute deviation (Hampel 1974, J. Am. Stat. Assoc. 69:383-393)"
+     ]
+    ],
+    "name": "Where it changed: the Globe's blocks"
    }
   ],
   "reads_from": "counts per CpG (methylated and unmethylated reads at each CpG; a molecule file is counted into them, and arrays or per-CpG files supply them directly)",
@@ -1664,6 +1729,45 @@
      ]
     ],
     "status": "development; drawn on real files since a chain update"
+   },
+   {
+    "fields": [
+     [
+      "How it works",
+      "The Sequencing Globe ran on all 30 plasmas and wrote its block; its healthy range waits for named data even on sequencing (seq.16.so3), and it is not yet judged on plasma."
+     ],
+     [
+      "Why",
+      "the plasma route is the sequencing instrument reading shorter, thinner molecules; each reading's depth limit decides what reads on plasma"
+     ],
+     [
+      "The numbers",
+      "depth/plasma_readability_by_depth.csv; handoff/pl30_summary.csv"
+     ],
+     [
+      "Method and standard",
+      "Evidence: the depth ladder (four healthy sorted libraries, monocytes, NK, B, CD4 T, cut to cfDNA lengths in the computer and thinned to 10, 5, 2, 1 and 0.5 calls per CpG; a reading 'reads' a depth when all four stay inside their healthy range moved by each library's own cfDNA-length shift; published plasma runs sit at about 0.2-1.3 calls per CpG) and the 30 spent healthy plasmas (PRJNA929650) read end to end through the one button (exit code 0 in 30 of 30). Development: the plasma route is not signed off."
+     ],
+     [
+      "Limits",
+      "not yet judged on plasma"
+     ],
+     [
+      "How to rebuild it",
+      "1. jobs/cfdna_cut.py cuts each library to cfDNA lengths; jobs/thin_depth.py thins it to 10, 5, 2, 1 and 0.5 calls per CpG; each is read through run_sample.py on Google (depth_launch.py). 2. Each reading is judged against its pass 12 healthy range moved by the library's own cfDNA-length shift (depth/depth_ladder_judged.csv). 3. The 30 plasmas: tools/read_stored_pat.py through run_sample.py on GitHub (handoff/pl30_runs.json)."
+     ]
+    ],
+    "id": "PL-seq.16",
+    "name": "On plasma and cfDNA (development)",
+    "paths": [],
+    "questions": [
+     [
+      "Does this read on plasma (cfDNA)?",
+      "The Sequencing Globe ran on all 30 plasmas and wrote its block; its healthy range waits for named data even on sequencing (seq.16.so3), and it is not yet judged on plasma.. Limit: not yet judged on plasma.",
+      "30 spent plasmas PRJNA929650"
+     ]
+    ],
+    "status": "development: plasma route not signed off"
    }
   ],
   "report_section": "v4-globe-sum",
