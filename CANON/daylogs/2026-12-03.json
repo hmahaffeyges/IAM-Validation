@@ -1,0 +1,109 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-03",
+ "title": "Plasma read like for like; density standardization removes IAM-A's plasma shift on a second lineage; per-cell change readable near 10x; alignment saved in pieces",
+ "set_out": "Make the per-cell reading work at the molecule level and run the four plasma waves with bars written before each run; store Stage Q2's raw counts once per library (read once, step 3); enforce in code the full reading of the references at every compaction.",
+ "open_at_turnover": "Running: patient 1's tumor alignment in saved pieces; the first chunk of one deep non-cancer plasma (PRJNA952575); the counting pass on Google and GitHub; component separation version 2. Owed: density standardization into the chain, the level alarm's wiring, the islands meter's per-sample inversion, the loose domains' 'where', the plasma sign-off plan.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "What ran, and how each came out",
+   "entries": [
+    {
+     "title": "Cascade canary, patient 1 (F410, F411)",
+     "what": "Cascade canary, patient 1 (F410, F411)",
+     "status": "development",
+     "outcome": "counted at the healthy colon's bare sites: island bars underpowered at 10 M read pairs; a lead for clustered marks before isolated strays; full depth now aligning in saved pieces.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "GSE284325 early-onset colorectal tumor and adjacent normal, against the IAM Sequencing Atlas's healthy colon"
+    },
+    {
+     "title": "Per-cell reader v3 (F414, F415)",
+     "what": "Per-cell reader v3 (F414, F415)",
+     "status": "development",
+     "outcome": "the leak onto cells absent from a pure library fell from 2-7 % to a median of zero; with the Deconvolver's own shares the mixture reads as the pure library and other cells stay put; the planted change in a small cell points the right way, counting-limited at depth 10.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Clock sites at plasma depth (F413)",
+     "what": "Clock sites at plasma depth (F413)",
+     "status": "development",
+     "outcome": "counting-limited, not biased: each low-depth reading is judged with its own counting uncertainty.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Level alarm on the law's level point (F416)",
+     "what": "Level alarm on the law's level point (F416)",
+     "status": "development",
+     "outcome": "23 of 29 never-used libraries within the bar; all six outside are cortical neurons, every library alike (the 5hmC lead).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Plasma known answer, wave 2 (F419, F421, F434)",
+     "what": "Plasma known answer, wave 2 (F419, F421, F434)",
+     "status": "development",
+     "outcome": "cut against full length judged against thirty never-used healthy libraries' own cut/full ratios, each reading widened by its counting uncertainty: every instrument passes; the islands meter reads a planted non-conversion low at cfDNA length because of its own bare-molecule rule (a per-sample inversion is owed).",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Density standardization (F424)",
+     "what": "Density standardization (F424)",
+     "status": "development",
+     "outcome": "on the cardiomyocyte known answer, cut over full for IAM-A goes from 0.957 to 1.004 and 0.997 at one fixed CpG-density mix: the plasma shift is composition.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Alignment in saved pieces (F426)",
+     "what": "Alignment in saved pieces (F426)",
+     "status": "audit",
+     "outcome": "a forced stop and resume give the same molecule file byte for byte; one go and two pieces differ in about 0.01 % of lines.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Plasma wave 3 (F427, F429, F431)",
+     "what": "Plasma wave 3 (F427, F429, F431)",
+     "status": "development",
+     "outcome": "the 31 never-used healthy libraries at cfDNA length and 1x: plasma healthy ranges for most instruments; the C-Score's rho question was a comparison of two counting conventions.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Per-cell reading by depth (F432)",
+     "what": "Per-cell reading by depth (F432)",
+     "status": "development",
+     "outcome": "from stored counts: a 5 % gain of writing in a cell at 2.7 % share is found at 10x with every identity block (z 3.4), borderline at 5x, not below; no false call in any other cell.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Plasma wave 4 (F433)",
+     "what": "Plasma wave 4 (F433)",
+     "status": "development",
+     "outcome": "the Locator at cfDNA length finds 7 of 10 planted gain islands with no false call, none of the planted losses in held blocks, nothing at 1x; serial halves read no change.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    },
+    {
+     "title": "Component separation over the Law Sphere's units (F435)",
+     "what": "Component separation over the Law Sphere's units (F435)",
+     "status": "development",
+     "outcome": "per cell no better than the block reader; read as an organ the planted colon change reads clearly at 10x and 5x; version 2 reads organs directly. Credit: CelFiE, CellDMC, TCA, CeDAR and UXM for the field's methods, CMB component separation for the idea.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md",
+     "reference": "IAM Sequencing Atlas: healthy atlas libraries (GSE186458), with never-used healthy libraries as independent checks"
+    }
+   ]
+  }
+ ]
+}
