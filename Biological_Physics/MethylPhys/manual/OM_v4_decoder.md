@@ -80,11 +80,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **44 Python files** holding **677 functions** (nested ones included); 677 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **44 Python files** holding **678 functions** (nested ones included); 678 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 1,915 | 22 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 1,917 | 22 | 11 | 10 |
 | `stage_0_intake.py` | 1,281 | 48 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -94,9 +94,9 @@ Read from the code at build time: the one command can load **44 Python files** h
 | `MethylPhys_Interface/report_v3.py` | 297 | 9 | 9 | 9 |
 | `MethylPhys_Interface/report_figs_v4.py` | 157 | 8 | 6 | 2 |
 | `dev_stages.py` | 400 | 30 | 1 | 0 |
-| `stage_v4.py` | 197 | 11 | 4 | 2 |
+| `stage_v4.py` | 199 | 11 | 4 | 2 |
 | `stage_deconv_v21.py` | 221 | 7 | 4 | 0 |
-| `stage_q2_selfref.py` | 696 | 57 | 0 | 11 |
+| `stage_q2_selfref.py` | 722 | 58 | 0 | 11 |
 | `stage_atlas_commission.py` | 62 | 8 | 1 | 0 |
 | `MethylPhys_Interface/report_pdf_v4.py` | 123 | 8 | 6 | 6 |
 | `MethylPhys_Interface/info_sphere_viewer.py` | 194 | 5 | 0 | 0 |
@@ -267,7 +267,7 @@ Read from `run_sample.py`'s own option definitions at build time: **146 options*
 | `--prior-name` | 'the earlier reading' |  | with --prior-pat: what the other file is, as the globe names it |
 | `--prior-pat` | None |  | with --dev-genome-globe: a .pat file of an earlier reading of the same person or specimen |
 | `--q2-counts-out` | None |  | edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint; edit 337 (state v2): also the error pass's molecules by (calls, marked) for the islands meter's inversion, and with --q2-positions coupling, loss runs, dispersion, the meter's gains and the tile pass's loose share by molecule CpG density (stored only; no reading changes) |
-| `--q2-positions` | None |  | edit 332 (development): hg19 CpG positions; Stage Q2 also tallies held error by molecule CpG density (held_by_density, recorded only) |
+| `--q2-positions` | None |  | edit 332 (development): hg19 CpG positions; Stage Q2 also tallies held error by molecule CpG density (held_by_density); edit 341: IAM-A is then also read at the standard CpG-density mix v1 (iam_a.density_standardized: held_err_std, A_std, A_derived_std), beside A, development |
 | `--red` | none |  | the array's red-channel raw file (IDAT, .gz allowed), with --grn |
 | `--ref-fasta` | None |  | the reference FASTA the --bam was aligned to (indexed) |
 | `--save-betas` | None |  | also write this specimen's Stage 1 beta vector (after the detection mask) to this path as a two-column file cpg_id,beta (.parquet or .csv); recorded in the bundle |
@@ -1672,7 +1672,7 @@ For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified .
 
 **One scale (2026-11-09).** The self-tare map rescales only the 6,963 probes in its own table and leaves the rest at Stage 1's values; the per-cell readings read those values while the array's line is measured on sites almost all outside that table, so 3 to 7 % of each cell's identity sites were corrected twice. `--dev-one-scale` reads them on Stage 1's values with the same line, the old path's per-cell Met-A beside it. The curve calibration (`--dev-curve-cal`) first took the same short design table; it now takes the ruler's full one (`stage_metaa_atlas._ruler`). The default chain (no `--commissioned-only`) reads with every atlas cell (`--cell-panel` left unset becomes 'atlas'); on arrays the six-cell commissioned reading is written beside it as `cell_shares_blood6`. Isolated / sorted neutrophils get the atlas readings (cells found, Met-A per cell, whole-sample Met-A, C-Score per cell, territories) like every other specimen, beside the first commissioning's neutrophil path, which still runs and is flagged as being re-commissioned.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 702 (1211 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`
+*Code:* `MethylPhys_Interface/run_sample.py` line 702 (1213 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`
 
 ### `run_sample.py::main._panel`
 
@@ -1693,7 +1693,7 @@ mismatch was reported as a detection failure).
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1826 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1828 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -2805,7 +2805,7 @@ observed runs / expected runs: 1 for independent point losses, below 1 when loss
 `meter`), all from `stage_q2_selfref.count_pat`. This function's count list passes them on to the bundle with every reading. Development, recorded only, never used in A (register CP1; book
 Part VI, 'Run-length spectrum of losses').
 
-*Code:* `stage_v4.py` line 105 (30 lines) · arguments: rec, cell, chemistry, source · calls: bam run 1 · constants read: `CD8_TYPES` · files named: `Runtime Matrices/IAM_A_SelfRef/shape_reference_v1.json`
+*Code:* `stage_v4.py` line 105 (32 lines) · arguments: rec, cell, chemistry, source · calls: bam run 1 · constants read: `CD8_TYPES` · files named: `Runtime Matrices/IAM_A_SelfRef/shape_reference_v1.json`
 
 ### `stage_q2_selfref.py::_runs_expected`
 
@@ -2834,26 +2834,26 @@ firm tiles read the line at loose share 0 and loose tiles at loose share 1. Deve
 
 Takes every other bit of an integer: the step of the HEALPix algorithm that splits a NESTED pixel index into its x and y coordinates.
 
-*Code:* `stage_v4.py` line 142 (3 lines) · arguments: v · calls: array run 6
+*Code:* `stage_v4.py` line 144 (3 lines) · arguments: v · calls: array run 6
 
 ### `stage_v4.py::nest_pix2ang`
 
 HEALPix NESTED pixel centers to colatitude and longitude.
 
-*Code:* `stage_v4.py` line 145 (10 lines) · arguments: nside, ipix · calls: array run 3 · constants read: `JPLL`, `JRLL`
+*Code:* `stage_v4.py` line 147 (10 lines) · arguments: nside, ipix · calls: array run 3 · constants read: `JPLL`, `JRLL`
 
 ### `stage_v4.py::cscore_sky`
 
 Draws the C-Score's departures on the sphere in a Mollweide view and returns a summary (NSIDE, sites, pixels drawn, the share of
 departures beyond 3). Without a departure map it draws nothing and says why.
 
-*Code:* `stage_v4.py` line 156 (38 lines) · arguments: z, out_png, title, vlim, readings · calls: array run 1
+*Code:* `stage_v4.py` line 158 (38 lines) · arguments: z, out_png, title, vlim, readings · calls: array run 1
 
 ### `stage_v4.py::png_data_uri`
 
 Embeds a figure in the HTML report as a data URI.
 
-*Code:* `stage_v4.py` line 195 (2 lines) · arguments: path · calls: not called on the traced runs
+*Code:* `stage_v4.py` line 197 (2 lines) · arguments: path · calls: not called on the traced runs
 
 ## 7. The IAM-Deconvolver: `stage_deconv_v21.py`
 
@@ -3399,13 +3399,13 @@ A count against the line: measured ε, predicted ε, and their difference.
 
 How the shape reference was built: per cell type, the lowest healthy 10th percentile, and the margin. Not called at run time.
 
-*Code:* `stage_q2_selfref.py` line 625 (8 lines) · arguments: records · calls: not called on the traced runs · constants read: `SHAPE_Q`
+*Code:* `stage_q2_selfref.py` line 651 (8 lines) · arguments: records · calls: not called on the traced runs · constants read: `SHAPE_Q`
 
 ### `stage_q2_selfref.py::shape_reference`
 
 Loads the frozen shape reference and refuses it if edited.
 
-*Code:* `stage_q2_selfref.py` line 635 (6 lines) · arguments: version · calls: bam run 2 · constants read: `LINE_DIR`, `SHAPE_DEFAULT`
+*Code:* `stage_q2_selfref.py` line 661 (6 lines) · arguments: version · calls: bam run 2 · constants read: `LINE_DIR`, `SHAPE_DEFAULT`
 
 ### `stage_q2_selfref.py::shape_check`
 
@@ -3418,32 +3418,32 @@ chromosome and the loose share on the autosomes; the aligned-read route counts b
 line, counting the held error on the autosomes only moved IAM-A by a mean of −0.32 % (range −0.71 % to +0.09 %), at most about 2.5 % of the
 band's width (`doors/DEV_IAMA_SEX_01.md`). The commissioned line and band were built on the `.pat` route and are kept.
 
-*Code:* `stage_q2_selfref.py` line 641 (14 lines) · arguments: rec, cell, version, ref · calls: bam run 1 · constants read: `SHAPE_FALLBACK`
+*Code:* `stage_q2_selfref.py` line 667 (14 lines) · arguments: rec, cell, version, ref · calls: bam run 1 · constants read: `SHAPE_FALLBACK`
 
 ### `stage_q2_selfref.py::reading`
 
 IAM-A = measured ε / predicted ε.
 
-*Code:* `stage_q2_selfref.py` line 657 (4 lines) · arguments: rec, version · calls: bam run 1
+*Code:* `stage_q2_selfref.py` line 683 (4 lines) · arguments: rec, version · calls: bam run 1
 
 ### `stage_q2_selfref.py::build_band`
 
 How band v1 was built: the 2.5th to 97.5th percentile of pooled healthy readings. Not called at run time.
 
-*Code:* `stage_q2_selfref.py` line 661 (6 lines) · arguments: healthy, version · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 687 (6 lines) · arguments: healthy, version · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::band`
 
 Loads band v1 and refuses it if edited.
 
-*Code:* `stage_q2_selfref.py` line 671 (2 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DIR`
+*Code:* `stage_q2_selfref.py` line 697 (2 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DIR`
 
 ### `stage_q2_selfref.py::grand_verdict`
 
 The sealed grand test's scorer: each healthy sample shape-checked, each read sample inside or outside the band; met when at least 75 % of at
 least 8 read samples are inside.
 
-*Code:* `stage_q2_selfref.py` line 684 (12 lines) · arguments: records, version, B, ref · calls: not called on the traced runs · constants read: `GRAND_MIN_READ`, `GRAND_SHARE`
+*Code:* `stage_q2_selfref.py` line 710 (12 lines) · arguments: records, version, B, ref · calls: not called on the traced runs · constants read: `GRAND_MIN_READ`, `GRAND_SHARE`
 
 ### `stage_q2_selfref.py::derived_line`
 
@@ -3462,6 +3462,12 @@ When band_v2.json exists (refused if edited after the chain wrote it), the readi
 below Normal on band v2) and the band it used, marked 'in commissioning'.
 
 *Code:* `stage_q2_selfref.py` line 601 (18 lines) · arguments: rec · calls: not called on the traced runs · constants read: `LINE_DIR` · files named: `band_v2.json`
+
+### `stage_q2_selfref.py::density_standardized`
+
+IAM-A at one stated CpG-density mix (edit 341, development). Denser molecules hold their marks better (F388), and cfDNA fragments carry a denser mix than whole-genome libraries, so a plasma library's raw held error sits about 4-5 % low. This function reweights the held error to the standard mix v1 (the mean share of held-error opportunities per density bin over 55 atlas libraries, F441) and reads it on the measured line (A_std) and on the derived line (A_derived_std), beside A and A_derived, never instead of them. It needs the count's held_by_density, present only when the read was made with --q2-positions; without it nothing is added. A sample whose density bins cover less than 0.95 of the standard mix is not read. Evidence: density standardization works on six libraries of five cell types (F424, F441): cfDNA-length over full-length held error went from 0.950-0.965 raw to 1.000-1.014 standardized (pancreatic endothelium, heart fibroblasts, three cardiomyocytes, oligodendrocytes), as on four blood libraries (F388: 0.993-0.999); at full length it moves a library by a median 0.05 %.
+
+*Code:* `stage_q2_selfref.py` line 624 (21 lines) · arguments: rec, version · calls: not called on the traced runs · constants read: `DENSITY_MIN_COVER`, `STANDARD_DENSITY_MIX`
 
 ### `stage_metaa_atlas.py::sequencing_reference`
 
@@ -3519,7 +3525,7 @@ When the Deconvolver's cells hold no IAM-A shape reference (for example granuloc
 does not yet carry), IAM-A is not read and the record says 'IAM-A not read' with the cells found; no cell is taken from the specimen's
 words.
 
-*Code:* `stage_q2_selfref.py` line 676 (8 lines) · arguments: none · calls: not called on the traced runs · constants read: `IAMA_COMMISSIONING`, `LINE_DIR`
+*Code:* `stage_q2_selfref.py` line 702 (8 lines) · arguments: none · calls: not called on the traced runs · constants read: `IAMA_COMMISSIONING`, `LINE_DIR`
 
 ## 10. Stage Q0, intake for sequencing files: `stage_q0_intake.py`
 

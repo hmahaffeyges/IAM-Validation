@@ -819,7 +819,7 @@ def main():
     ap.add_argument("--law-card", default=None, metavar="FILE.json", help="IAM's Law Sphere input card from a file (any keys of stage_law_sphere.CARD)")
     ap.add_argument("--globe-blocks-out", default=None, metavar="OUT.npz", help="development (edit 310): save the Globe's score per fixed block of 10 neighboring sites of the frozen layout (mean standardized site score, sites measured), so each block's own healthy spread can be measured across healthy libraries; changes no reading")
     ap.add_argument("--q2-counts-out", default=None, metavar="OUT.json.gz", help="edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint; edit 337 (state v2): also the error pass's molecules by (calls, marked) for the islands meter's inversion, and with --q2-positions coupling, loss runs, dispersion, the meter's gains and the tile pass's loose share by molecule CpG density (stored only; no reading changes)")
-    ap.add_argument("--q2-positions", default=None, metavar="POS.npz", help="edit 332 (development): hg19 CpG positions; Stage Q2 also tallies held error by molecule CpG density (held_by_density, recorded only)")
+    ap.add_argument("--q2-positions", default=None, metavar="POS.npz", help="edit 332 (development): hg19 CpG positions; Stage Q2 also tallies held error by molecule CpG density (held_by_density); edit 341: IAM-A is then also read at the standard CpG-density mix v1 (iam_a.density_standardized: held_err_std, A_std, A_derived_std), beside A, development")
     ap.add_argument("--law-counts-out", default=None, metavar="OUT.npz", help="with the Law Sphere: save the sample's per-unit molecule counts, so any card can be read again with --build law-sphere-sweep/-fit")
     ap.add_argument("--law-counts", default=None, metavar="FILE.npz", help="with --build law-sphere-sweep or law-sphere-fit: the saved counts")
     ap.add_argument("--law-vary", default=None, metavar="KEY=LO:HI:N", help="with --build law-sphere-sweep or law-sphere-fit: the input varied and its range")
@@ -1765,6 +1765,8 @@ def main():
                                                        state="Normal" if _B["lo"] <= _A <= _B["hi"] else ("above Normal" if _A > _B["hi"] else "below Normal"), shape_check="not applied (mixed specimen)")
                 o["iam_a"].update({k: (round(float(x), 6) if isinstance(x, float) else x) for k, x in _Q2.derived_reading(_cnt).items()})   # 2026-11-16: the derived line beside
                 o["iam_a"]["counting"] = V4.counting_error(_cnt, _A, _B)
+                _ds = _Q2.density_standardized(_cnt)   # edit 341 (development): IAM-A at the standard CpG-density mix, only with --q2-positions
+                if _ds: o["iam_a"]["density_standardized"] = {k: (round(float(x), 6) if isinstance(x, float) else x) for k, x in _ds.items()}
             else: o["iam_a"]["refusal"] = "no qualifying molecules or tiles in this file: IAM-A not read"
             if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites, in every reading
             if a.dev_genome_globe and a.pat:   # edit 211: the whole-genome globe on mixtures too

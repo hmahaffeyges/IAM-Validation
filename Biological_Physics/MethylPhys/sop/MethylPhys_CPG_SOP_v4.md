@@ -635,7 +635,7 @@ Read from `run_sample.py` when this SOP is built, so it cannot fall behind the c
 | `--prior-name` | with --prior-pat: what the other file is, as the globe names it | `'the earlier reading'` |  |
 | `--prior-pat` | with --dev-genome-globe: a .pat file of an earlier reading of the same person or specimen | `None` |  |
 | `--q2-counts-out` | edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint; edit 337 (state v2): also the error pass's molecules by (calls, marked) for the islands meter's inversion, and with --q2-positions coupling, loss runs, dispersion, the meter's gains and the tile pass's loose share by molecule CpG density (stored only; no reading changes) | `None` |  |
-| `--q2-positions` | edit 332 (development): hg19 CpG positions; Stage Q2 also tallies held error by molecule CpG density (held_by_density, recorded only) | `None` |  |
+| `--q2-positions` | edit 332 (development): hg19 CpG positions; Stage Q2 also tallies held error by molecule CpG density (held_by_density); edit 341: IAM-A is then also read at the standard CpG-density mix v1 (iam_a.density_standardized: held_err_std, A_std, A_derived_std), beside A, development | `None` |  |
 | `--red` | the array's red-channel raw file (IDAT, .gz allowed), with --grn | `none` |  |
 | `--ref-fasta` | the reference FASTA the --bam was aligned to (indexed) | `None` |  |
 | `--save-betas` | also write this specimen's Stage 1 beta vector (after the detection mask) to this path as a two-column file cpg_id,beta (.parquet or .csv); recorded in the bundle | `None` |  |

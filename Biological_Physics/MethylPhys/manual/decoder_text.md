@@ -2593,6 +2593,9 @@ slope x loose share). Never extrapolated: outside the table's coupling range it 
 When band_v2.json exists (refused if edited after the chain wrote it), the reading also carries state_derived (Normal, above Normal or
 below Normal on band v2) and the band it used, marked 'in commissioning'.
 
+### stage_q2_selfref.py::density_standardized
+IAM-A at one stated CpG-density mix (edit 341, development). Denser molecules hold their marks better (F388), and cfDNA fragments carry a denser mix than whole-genome libraries, so a plasma library's raw held error sits about 4-5 % low. This function reweights the held error to the standard mix v1 (the mean share of held-error opportunities per density bin over 55 atlas libraries, F441) and reads it on the measured line (A_std) and on the derived line (A_derived_std), beside A and A_derived, never instead of them. It needs the count's held_by_density, present only when the read was made with --q2-positions; without it nothing is added. A sample whose density bins cover less than 0.95 of the standard mix is not read. Evidence: density standardization works on six libraries of five cell types (F424, F441): cfDNA-length over full-length held error went from 0.950-0.965 raw to 1.000-1.014 standardized (pancreatic endothelium, heart fibroblasts, three cardiomyocytes, oligodendrocytes), as on four blood libraries (F388: 0.993-0.999); at full length it moves a library by a median 0.05 %.
+
 ### stage_metaa_atlas.py::sequencing_reference
 For a sequenced sample, replaces the legacy state 'untared' in every atlas-referenced reading (Met-A sequencing, the territories, the Met-A-side C-Score) with what the reading is referenced to (the atlas ruler, the laboratory part from the sample's own reads) and puts SEQ_REFERENCE_RULE, one line per sequencing instrument, in the bundle as reference_rule; numbers are unchanged.
 

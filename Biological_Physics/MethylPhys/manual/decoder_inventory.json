@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1915,
+   "lines": 1917,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -364,9 +364,9 @@
      "function": "main",
      "name": "main",
      "line": 702,
-     "end": 1912,
+     "end": 1914,
      "args": [],
-     "lines": 1211,
+     "lines": 1213,
      "doc": "",
      "constants": [
       "BIO",
@@ -428,8 +428,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1826,
-     "end": 1827,
+     "line": 1828,
+     "end": 1829,
      "args": [
       "b",
       "it",
@@ -3858,7 +3858,7 @@
   },
   {
    "file": "stage_v4.py",
-   "lines": 197,
+   "lines": 199,
    "functions": [
     {
      "file": "stage_v4.py",
@@ -3985,14 +3985,14 @@
      "function": "stage_q2",
      "name": "stage_q2",
      "line": 105,
-     "end": 134,
+     "end": 136,
      "args": [
       "rec",
       "cell",
       "chemistry",
       "source"
      ],
-     "lines": 30,
+     "lines": 32,
      "doc": "",
      "constants": [
       "CD8_TYPES"
@@ -4008,8 +4008,8 @@
      "file": "stage_v4.py",
      "function": "_compress",
      "name": "_compress",
-     "line": 142,
-     "end": 144,
+     "line": 144,
+     "end": 146,
      "args": [
       "v"
      ],
@@ -4025,8 +4025,8 @@
      "file": "stage_v4.py",
      "function": "nest_pix2ang",
      "name": "nest_pix2ang",
-     "line": 145,
-     "end": 154,
+     "line": 147,
+     "end": 156,
      "args": [
       "nside",
       "ipix"
@@ -4046,8 +4046,8 @@
      "file": "stage_v4.py",
      "function": "cscore_sky",
      "name": "cscore_sky",
-     "line": 156,
-     "end": 193,
+     "line": 158,
+     "end": 195,
      "args": [
       "z",
       "out_png",
@@ -4067,8 +4067,8 @@
      "file": "stage_v4.py",
      "function": "png_data_uri",
      "name": "png_data_uri",
-     "line": 195,
-     "end": 196,
+     "line": 197,
+     "end": 198,
      "args": [
       "path"
      ],
@@ -4244,7 +4244,7 @@
   },
   {
    "file": "stage_q2_selfref.py",
-   "lines": 696,
+   "lines": 722,
    "functions": [
     {
      "file": "stage_q2_selfref.py",
@@ -5102,10 +5102,29 @@
     },
     {
      "file": "stage_q2_selfref.py",
+     "function": "density_standardized",
+     "name": "density_standardized",
+     "line": 624,
+     "end": 644,
+     "args": [
+      "rec",
+      "version"
+     ],
+     "lines": 21,
+     "doc": "Held error reweighted to STANDARD_DENSITY_MIX from the count's held_by_density (only present when the read was made with positions): sum over bins of share x (losses / opportunities), over the bins the sample covers, divided by their share. A_std = that held error over the measured line's prediction at the sample's own loose share; A_derived_std the same on the derived line. Returns {} without hel",
+     "constants": [
+      "DENSITY_MIN_COVER",
+      "STANDARD_DENSITY_MIX"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_q2_selfref.py",
      "function": "build_shape_reference",
      "name": "build_shape_reference",
-     "line": 625,
-     "end": 632,
+     "line": 651,
+     "end": 658,
      "args": [
       "records"
      ],
@@ -5121,8 +5140,8 @@
      "file": "stage_q2_selfref.py",
      "function": "shape_reference",
      "name": "shape_reference",
-     "line": 635,
-     "end": 640,
+     "line": 661,
+     "end": 666,
      "args": [
       "version"
      ],
@@ -5141,8 +5160,8 @@
      "file": "stage_q2_selfref.py",
      "function": "shape_check",
      "name": "shape_check",
-     "line": 641,
-     "end": 654,
+     "line": 667,
+     "end": 680,
      "args": [
       "rec",
       "cell",
@@ -5163,8 +5182,8 @@
      "file": "stage_q2_selfref.py",
      "function": "reading",
      "name": "reading",
-     "line": 657,
-     "end": 660,
+     "line": 683,
+     "end": 686,
      "args": [
       "rec",
       "version"
@@ -5181,8 +5200,8 @@
      "file": "stage_q2_selfref.py",
      "function": "build_band",
      "name": "build_band",
-     "line": 661,
-     "end": 666,
+     "line": 687,
+     "end": 692,
      "args": [
       "healthy",
       "version"
@@ -5197,8 +5216,8 @@
      "file": "stage_q2_selfref.py",
      "function": "band",
      "name": "band",
-     "line": 671,
-     "end": 672,
+     "line": 697,
+     "end": 698,
      "args": [
       "version"
      ],
@@ -5216,8 +5235,8 @@
      "file": "stage_q2_selfref.py",
      "function": "commissioned_files_ok",
      "name": "commissioned_files_ok",
-     "line": 676,
-     "end": 683,
+     "line": 702,
+     "end": 709,
      "args": [],
      "lines": 8,
      "doc": "True when the line, band and shape reference the chain loads are byte-for-byte the files IAM-A was commissioned on (payload checksums in IAMA_COMMISSIONING['files']); otherwise (False, which file differs). The commissioned label is given only when this is True.",
@@ -5232,8 +5251,8 @@
      "file": "stage_q2_selfref.py",
      "function": "grand_verdict",
      "name": "grand_verdict",
-     "line": 684,
-     "end": 695,
+     "line": 710,
+     "end": 721,
      "args": [
       "records",
       "version",
@@ -13137,5 +13156,5 @@
   }
  ],
  "n_files": 44,
- "n_functions": 677
+ "n_functions": 678
 }
