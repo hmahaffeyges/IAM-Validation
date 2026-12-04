@@ -4707,13 +4707,13 @@ Edit 332: the hg19 CpG positions (bp) by CpG index, built from the public genome
 Edit 332 (read once, step 3; OW-READ-ONCE): Stage Q2's count as an accumulator: add() takes one molecule line, finish() returns exactly count_pat's result, state() the raw tallies before any reading, from_state() rebuilds the counter from a stored count file. With POS set, held error is also tallied by molecule CpG density (held_by_density, development, F388). The constructor starts an empty count for the given tiling (tile index of each CpG block); every tally at zero.
 
 ### stage_q2_selfref.py::Q2Counter.add
-Adds one molecule (chromosome, first CpG index, call string, count) to the tallies by Stage Q2's own rules: tile calls, isolated losses and gains with their opportunities, the length, distance and (with POS) CpG-density tallies.
+Adds one molecule (chromosome, first CpG index, call string, count) to the tallies by Stage Q2's own rules: tile calls, isolated losses and gains with their opportunities, the length, distance and (with POS) CpG-density tallies. Edit 337: also tallies, for the stored count file only, the error pass's molecules by (calls, marked calls), the input of the islands meter's response to its 0.2 rule (F421), and with POS set coupling, loss runs and dispersion of held molecules, the meter's gains on bare molecules, and the tile pass's molecule classes, each by molecule CpG density (F419, F424, F392).
 
 ### stage_q2_selfref.py::Q2Counter.finish
 Turns the tallies into the Stage Q2 result, exactly what count_pat returned before edit 332 (checked on synthetic lines and the gate's known-answer read).
 
 ### stage_q2_selfref.py::Q2Counter.state
-The raw tallies as plain numbers, before any reading, for the stored count file (--q2-counts-out), so a later counter version reads them without re-reading molecules.
+The raw tallies as plain numbers, before any reading, for the stored count file (--q2-counts-out), so a later counter version reads them without re-reading molecules. Edit 337: state version 2 adds KDEN, RLDEN, REDEN, DVDEN, GDEN, MDEN (by density bin, DENSITY_EDGES stored beside them) and CK ((calls, marked) -> molecules); finish() does not read them, so no reading changes.
 
 ### stage_q2_selfref.py::Q2Counter.from_state
-Rebuilds a counter from a stored state; finish() then gives the same result as the original count (round trip checked in the edit's smoke test).
+Rebuilds a counter from a stored state; finish() then gives the same result as the original count (round trip checked in the edit's smoke test). Edit 337: reads version 2 and still reads version 1 files (the new tallies then start empty).

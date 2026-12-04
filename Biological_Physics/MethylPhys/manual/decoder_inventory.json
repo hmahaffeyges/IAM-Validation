@@ -4244,7 +4244,7 @@
   },
   {
    "file": "stage_q2_selfref.py",
-   "lines": 675,
+   "lines": 696,
    "functions": [
     {
      "file": "stage_q2_selfref.py",
@@ -4546,12 +4546,12 @@
      "function": "Q2Counter.__init__",
      "name": "__init__",
      "line": 180,
-     "end": 182,
+     "end": 183,
      "args": [
       "self",
       "tiles"
      ],
-     "lines": 3,
+     "lines": 4,
      "doc": "",
      "constants": [],
      "data_files": [],
@@ -4561,8 +4561,8 @@
      "file": "stage_q2_selfref.py",
      "function": "Q2Counter.add",
      "name": "add",
-     "line": 183,
-     "end": 217,
+     "line": 184,
+     "end": 233,
      "args": [
       "self",
       "c",
@@ -4571,7 +4571,7 @@
       "n",
       "k"
      ],
-     "lines": 35,
+     "lines": 50,
      "doc": "",
      "constants": [
       "DENSITY_EDGES",
@@ -4585,8 +4585,8 @@
      "file": "stage_q2_selfref.py",
      "function": "Q2Counter.finish",
      "name": "finish",
-     "line": 218,
-     "end": 224,
+     "line": 234,
+     "end": 240,
      "args": [
       "self"
      ],
@@ -4602,14 +4602,16 @@
      "file": "stage_q2_selfref.py",
      "function": "Q2Counter.state",
      "name": "state",
-     "line": 225,
-     "end": 229,
+     "line": 241,
+     "end": 248,
      "args": [
       "self"
      ],
-     "lines": 5,
+     "lines": 8,
      "doc": "The raw tallies, as plain lists (json-safe); from_state(state, tiles).finish() equals finish().",
-     "constants": [],
+     "constants": [
+      "DENSITY_EDGES"
+     ],
      "data_files": [],
      "traced_calls": {}
     },
@@ -4617,14 +4619,14 @@
      "file": "stage_q2_selfref.py",
      "function": "Q2Counter.from_state",
      "name": "from_state",
-     "line": 231,
-     "end": 235,
+     "line": 250,
+     "end": 256,
      "args": [
       "cls",
       "st",
       "tiles"
      ],
-     "lines": 5,
+     "lines": 7,
      "doc": "",
      "constants": [],
      "data_files": [],
@@ -4634,8 +4636,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat",
      "name": "count_pat",
-     "line": 237,
-     "end": 245,
+     "line": 258,
+     "end": 266,
      "args": [
       "lines",
       "tiles",
@@ -4651,8 +4653,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_dispersion",
      "name": "_dispersion",
-     "line": 247,
-     "end": 254,
+     "line": 268,
+     "end": 275,
      "args": [
       "DV"
      ],
@@ -4666,8 +4668,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_coupling",
      "name": "_coupling",
-     "line": 256,
-     "end": 264,
+     "line": 277,
+     "end": 285,
      "args": [
       "K"
      ],
@@ -4681,8 +4683,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_runs_expected",
      "name": "_runs_expected",
-     "line": 267,
-     "end": 279,
+     "line": 288,
+     "end": 300,
      "args": [
       "L",
       "k"
@@ -4699,8 +4701,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_loss_runs",
      "name": "_loss_runs",
-     "line": 281,
-     "end": 287,
+     "line": 302,
+     "end": 308,
      "args": [
       "RL",
       "RE"
@@ -4715,8 +4717,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_tile_line",
      "name": "_tile_line",
-     "line": 289,
-     "end": 304,
+     "line": 310,
+     "end": 325,
      "args": [
       "tile_calls",
       "TE"
@@ -4731,8 +4733,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_tile_errors",
      "name": "count_pat_tile_errors",
-     "line": 306,
-     "end": 320,
+     "line": 327,
+     "end": 341,
      "args": [
       "lines",
       "tile"
@@ -4747,8 +4749,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_tile_calls",
      "name": "count_pat_tile_calls",
-     "line": 322,
-     "end": 333,
+     "line": 343,
+     "end": 354,
      "args": [
       "lines",
       "tile"
@@ -4763,8 +4765,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_sites",
      "name": "count_pat_sites",
-     "line": 335,
-     "end": 354,
+     "line": 356,
+     "end": 375,
      "args": [
       "lines",
       "sites"
@@ -4781,8 +4783,8 @@
      "file": "stage_q2_selfref.py",
      "function": "timing_runs",
      "name": "timing_runs",
-     "line": 356,
-     "end": 361,
+     "line": 377,
+     "end": 382,
      "args": [
       "path"
      ],
@@ -4799,8 +4801,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_timing",
      "name": "count_pat_timing",
-     "line": 363,
-     "end": 382,
+     "line": 384,
+     "end": 403,
      "args": [
       "lines",
       "starts",
@@ -4818,8 +4820,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_timing_sets",
      "name": "count_pat_timing_sets",
-     "line": 384,
-     "end": 406,
+     "line": 405,
+     "end": 427,
      "args": [
       "lines",
       "sets"
@@ -4836,8 +4838,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_pat_site_classes",
      "name": "count_pat_site_classes",
-     "line": 408,
-     "end": 431,
+     "line": 429,
+     "end": 452,
      "args": [
       "lines",
       "groups"
@@ -4854,8 +4856,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_cpg_index",
      "name": "_cpg_index",
-     "line": 435,
-     "end": 436,
+     "line": 456,
+     "end": 457,
      "args": [
       "seq"
      ],
@@ -4869,8 +4871,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_calls_of",
      "name": "_calls_of",
-     "line": 437,
-     "end": 469,
+     "line": 458,
+     "end": 490,
      "args": [
       "r",
       "ref",
@@ -4887,8 +4889,8 @@
      "file": "stage_q2_selfref.py",
      "function": "_merge",
      "name": "_merge",
-     "line": 470,
-     "end": 475,
+     "line": 491,
+     "end": 496,
      "args": [
       "a",
       "b"
@@ -4903,8 +4905,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_bam_region",
      "name": "count_bam_region",
-     "line": 476,
-     "end": 511,
+     "line": 497,
+     "end": 532,
      "args": [
       "args"
      ],
@@ -4920,8 +4922,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_bam_region.done",
      "name": "done",
-     "line": 483,
-     "end": 498,
+     "line": 504,
+     "end": 519,
      "args": [
       "calls"
      ],
@@ -4937,8 +4939,8 @@
      "file": "stage_q2_selfref.py",
      "function": "combine_bam",
      "name": "combine_bam",
-     "line": 512,
-     "end": 520,
+     "line": 533,
+     "end": 541,
      "args": [
       "parts",
       "assembly"
@@ -4955,8 +4957,8 @@
      "file": "stage_q2_selfref.py",
      "function": "lambda_meter",
      "name": "lambda_meter",
-     "line": 522,
-     "end": 539,
+     "line": 543,
+     "end": 560,
      "args": [
       "bam",
       "fa"
@@ -4973,8 +4975,8 @@
      "file": "stage_q2_selfref.py",
      "function": "count_bam",
      "name": "count_bam",
-     "line": 541,
-     "end": 545,
+     "line": 562,
+     "end": 566,
      "args": [
       "bam",
       "fa",
@@ -4997,8 +4999,8 @@
      "file": "stage_q2_selfref.py",
      "function": "build_line",
      "name": "build_line",
-     "line": 548,
-     "end": 557,
+     "line": 569,
+     "end": 578,
      "args": [
       "per_sample"
      ],
@@ -5012,8 +5014,8 @@
      "file": "stage_q2_selfref.py",
      "function": "line",
      "name": "line",
-     "line": 559,
-     "end": 564,
+     "line": 580,
+     "end": 585,
      "args": [
       "version"
      ],
@@ -5032,8 +5034,8 @@
      "file": "stage_q2_selfref.py",
      "function": "predict",
      "name": "predict",
-     "line": 565,
-     "end": 566,
+     "line": 586,
+     "end": 587,
      "args": [
       "loose_share",
       "version"
@@ -5048,8 +5050,8 @@
      "file": "stage_q2_selfref.py",
      "function": "residual",
      "name": "residual",
-     "line": 567,
-     "end": 571,
+     "line": 588,
+     "end": 592,
      "args": [
       "rec",
       "version"
@@ -5066,8 +5068,8 @@
      "file": "stage_q2_selfref.py",
      "function": "derived_line",
      "name": "derived_line",
-     "line": 574,
-     "end": 579,
+     "line": 595,
+     "end": 600,
      "args": [],
      "lines": 6,
      "doc": "",
@@ -5083,8 +5085,8 @@
      "file": "stage_q2_selfref.py",
      "function": "derived_reading",
      "name": "derived_reading",
-     "line": 580,
-     "end": 597,
+     "line": 601,
+     "end": 618,
      "args": [
       "rec"
      ],
@@ -5102,8 +5104,8 @@
      "file": "stage_q2_selfref.py",
      "function": "build_shape_reference",
      "name": "build_shape_reference",
-     "line": 604,
-     "end": 611,
+     "line": 625,
+     "end": 632,
      "args": [
       "records"
      ],
@@ -5119,8 +5121,8 @@
      "file": "stage_q2_selfref.py",
      "function": "shape_reference",
      "name": "shape_reference",
-     "line": 614,
-     "end": 619,
+     "line": 635,
+     "end": 640,
      "args": [
       "version"
      ],
@@ -5139,8 +5141,8 @@
      "file": "stage_q2_selfref.py",
      "function": "shape_check",
      "name": "shape_check",
-     "line": 620,
-     "end": 633,
+     "line": 641,
+     "end": 654,
      "args": [
       "rec",
       "cell",
@@ -5161,8 +5163,8 @@
      "file": "stage_q2_selfref.py",
      "function": "reading",
      "name": "reading",
-     "line": 636,
-     "end": 639,
+     "line": 657,
+     "end": 660,
      "args": [
       "rec",
       "version"
@@ -5179,8 +5181,8 @@
      "file": "stage_q2_selfref.py",
      "function": "build_band",
      "name": "build_band",
-     "line": 640,
-     "end": 645,
+     "line": 661,
+     "end": 666,
      "args": [
       "healthy",
       "version"
@@ -5195,8 +5197,8 @@
      "file": "stage_q2_selfref.py",
      "function": "band",
      "name": "band",
-     "line": 650,
-     "end": 651,
+     "line": 671,
+     "end": 672,
      "args": [
       "version"
      ],
@@ -5214,8 +5216,8 @@
      "file": "stage_q2_selfref.py",
      "function": "commissioned_files_ok",
      "name": "commissioned_files_ok",
-     "line": 655,
-     "end": 662,
+     "line": 676,
+     "end": 683,
      "args": [],
      "lines": 8,
      "doc": "True when the line, band and shape reference the chain loads are byte-for-byte the files IAM-A was commissioned on (payload checksums in IAMA_COMMISSIONING['files']); otherwise (False, which file differs). The commissioned label is given only when this is True.",
@@ -5230,8 +5232,8 @@
      "file": "stage_q2_selfref.py",
      "function": "grand_verdict",
      "name": "grand_verdict",
-     "line": 663,
-     "end": 674,
+     "line": 684,
+     "end": 695,
      "args": [
       "records",
       "version",

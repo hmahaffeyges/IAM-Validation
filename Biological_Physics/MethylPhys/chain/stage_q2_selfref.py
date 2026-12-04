@@ -180,10 +180,14 @@ class Q2Counter:
     def __init__(self, tiles):
         self.tiles = tiles; self.tile_calls = {}; self.e_iso = self.e_opp = self.g_iso = self.g_opp = 0; self.M = [0, 0, 0]; self.QL = {}; self.QD = {}
         self.TE = {}; self.RL = [0, 0, 0, 0, 0]; self.RE = [0.0, 0.0, 0.0, 0.0, 0.0]; self.DV = [0, 0, 0, 0, 0, 0]; self.K = [0, 0, 0, 0, 0]; self.QDEN = {}
+        self.KDEN = {}; self.RLDEN = {}; self.REDEN = {}; self.DVDEN = {}; self.GDEN = {}; self.MDEN = {}; self.CK = {}   # edit 337: stored-count tallies only (state v2)
     def add(self, c, i, pat, n, k):
         s = [x for x in pat if x != "."]
         if not s: return
         tiles = self.tiles
+        _b7 = None   # edit 337: the molecule's CpG-density bin (called CpGs per 100 bp of span), only with POS set
+        if POS is not None and i - 1 + len(pat) - 1 < len(POS): _b7 = int(np.searchsorted(DENSITY_EDGES, 100.0 * len(s) / (int(POS[i - 1 + len(pat) - 1] - POS[i - 1]) + 2), side="right") - 1)
+        if k % 2 == 1 and len(s) >= QUAL_MIN_CALLS: _ck = (min(len(s), 60), s.count("C")); self.CK[_ck] = self.CK.get(_ck, 0) + n   # edit 337: (calls, marked) of the error pass
         if k % 2 == 0:
             w = tiles.get(c)
             if w is None: return
@@ -192,6 +196,7 @@ class Q2Counter:
             a = self.tile_calls.setdefault((c, j), [0, 0]); a[0] += n * s.count("C"); a[1] += n * len(s)
             if len(s) >= QUAL_MIN_CALLS:
                 f = s.count("C") / len(s); self.M[0] += n; self.M[1] += n * (f < CUT); self.M[2] += n * (QUAL_MAX_METH < f < QUAL_MIN_METH)
+                if _b7 is not None: _m7 = self.MDEN.setdefault(_b7, [0, 0, 0]); _m7[0] += n; _m7[1] += n * (f < CUT); _m7[2] += n * (QUAL_MAX_METH < f < QUAL_MIN_METH)
         elif len(s) >= QUAL_MIN_CALLS and s.count("C") >= QUAL_MIN_METH * len(s):
             _iso, _opp = held_counts(i, pat, s); self.e_opp += n * _opp; self.e_iso += n * _iso
             _ql = self.QL.setdefault(len(s), [0, 0, 0]); _ql[0] += n; _ql[1] += n * _iso; _ql[2] += n * _opp
@@ -213,8 +218,19 @@ class Q2Counter:
             if _t:
                 _e = _runs_expected(len(s), _t)
                 for _r in range(5): self.RE[_r] += n * _e[_r]
+            if _b7 is not None:   # edit 337: coupling, runs and dispersion of held molecules by density (same increments as K, RL, RE, DV above)
+                _k7 = self.KDEN.setdefault(_b7, [0, 0, 0, 0, 0]); _k7[0] += n * _t; _k7[1] += n * len(s); _k7[2] += n * sum(1 for q in range(1, len(s)) if s[q] == "T" and s[q - 1] == "T"); _k7[3] += n * _t * (_t - 1) / len(s); _k7[4] += n * max(_t - 1, 0)
+                _d7 = self.DVDEN.setdefault(_b7, [0, 0, 0, 0, 0, 0]); _d7[0] += n; _d7[1] += n * _tt; _d7[2] += n * _tt * _tt; _d7[3] += n * _L; _d7[4] += n * _L * _tt; _d7[5] += n * _L * _L
+                _rl7 = self.RLDEN.setdefault(_b7, [0, 0, 0, 0, 0]); _r7 = 0
+                for _c in list(s) + ["C"]:
+                    if _c == "T": _r7 += 1
+                    elif _r7: _rl7[min(_r7, 5) - 1] += n; _r7 = 0
+                if _t:
+                    _re7 = self.REDEN.setdefault(_b7, [0.0, 0.0, 0.0, 0.0, 0.0])
+                    for _r in range(5): _re7[_r] += n * _e[_r]
         elif len(s) >= QUAL_MIN_CALLS and s.count("C") <= QUAL_MAX_METH * len(s):
             self.g_opp += n * (len(s) - 2); self.g_iso += n * sum(1 for q in range(1, len(s) - 1) if s[q] == "C" and s[q - 1] == "T" and s[q + 1] == "T")
+            if _b7 is not None: _g7 = self.GDEN.setdefault(_b7, [0, 0, 0]); _g7[0] += n * sum(1 for q in range(1, len(s) - 1) if s[q] == "C" and s[q - 1] == "T" and s[q + 1] == "T"); _g7[1] += n * (len(s) - 2); _g7[2] += n   # edit 337: the meter by density
     def finish(self):
         QL, QD, tc = self.QL, self.QD, self.tile_calls
         out = _finish(tc, self.e_iso, self.e_opp, dict(reader="pat", assembly="hg19", **_mol(self.M), **_coupling(self.K), **_dispersion(self.DV), **_loss_runs(self.RL, self.RE), **_tile_line(tc, self.TE), **held_err_length(QL), held_by_length={str(k): v for k, v in sorted(QL.items())},
@@ -224,14 +240,19 @@ class Q2Counter:
         return out
     def state(self):
         """The raw tallies, as plain lists (json-safe); from_state(state, tiles).finish() equals finish()."""
-        return dict(version=1, scalars=[self.e_iso, self.e_opp, self.g_iso, self.g_opp], M=self.M, RL=self.RL, RE=self.RE, DV=self.DV, K=self.K,
+        return dict(version=2, scalars=[self.e_iso, self.e_opp, self.g_iso, self.g_opp], M=self.M, RL=self.RL, RE=self.RE, DV=self.DV, K=self.K,
                     tile_calls=[[c, int(j), a[0], a[1]] for (c, j), a in self.tile_calls.items()], TE=[[c, int(j), a[0], a[1]] for (c, j), a in self.TE.items()],
-                    QL=[[k, *v] for k, v in self.QL.items()], QD=[[k, *v] for k, v in self.QD.items()], QDEN=[[k, *v] for k, v in self.QDEN.items()])
+                    QL=[[k, *v] for k, v in self.QL.items()], QD=[[k, *v] for k, v in self.QD.items()], QDEN=[[k, *v] for k, v in self.QDEN.items()],
+                    KDEN=[[k, *v] for k, v in self.KDEN.items()], RLDEN=[[k, *v] for k, v in self.RLDEN.items()], REDEN=[[k, *v] for k, v in self.REDEN.items()],
+                    DVDEN=[[k, *v] for k, v in self.DVDEN.items()], GDEN=[[k, *v] for k, v in self.GDEN.items()], MDEN=[[k, *v] for k, v in self.MDEN.items()],
+                    CK=[[a, b, v] for (a, b), v in self.CK.items()], density_edges=list(DENSITY_EDGES))
     @classmethod
     def from_state(cls, st, tiles):
         q = cls(tiles); q.e_iso, q.e_opp, q.g_iso, q.g_opp = st["scalars"]; q.M = list(st["M"]); q.RL = list(st["RL"]); q.RE = list(st["RE"]); q.DV = list(st["DV"]); q.K = list(st["K"])
         q.tile_calls = {(c, j): [a, b] for c, j, a, b in st["tile_calls"]}; q.TE = {(c, j): [a, b] for c, j, a, b in st["TE"]}
         q.QL = {int(r[0]): list(r[1:]) for r in st["QL"]}; q.QD = {int(r[0]): list(r[1:]) for r in st["QD"]}; q.QDEN = {int(r[0]): list(r[1:]) for r in st.get("QDEN", [])}
+        for _nm in ("KDEN", "RLDEN", "REDEN", "DVDEN", "GDEN", "MDEN"): setattr(q, _nm, {int(r[0]): list(r[1:]) for r in st.get(_nm, [])})   # edit 337; absent in v1 files
+        q.CK = {(int(a), int(b)): v for a, b, v in st.get("CK", [])}
         return q
 
 def count_pat(lines, tiles, counter=None):

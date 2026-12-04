@@ -96,7 +96,7 @@ Read from the code at build time: the one command can load **44 Python files** h
 | `dev_stages.py` | 400 | 30 | 1 | 0 |
 | `stage_v4.py` | 197 | 11 | 4 | 2 |
 | `stage_deconv_v21.py` | 221 | 7 | 4 | 0 |
-| `stage_q2_selfref.py` | 675 | 57 | 0 | 11 |
+| `stage_q2_selfref.py` | 696 | 57 | 0 | 11 |
 | `stage_atlas_commission.py` | 62 | 8 | 1 | 0 |
 | `MethylPhys_Interface/report_pdf_v4.py` | 123 | 8 | 6 | 6 |
 | `MethylPhys_Interface/info_sphere_viewer.py` | 194 | 5 | 0 | 0 |
@@ -266,7 +266,7 @@ Read from `run_sample.py`'s own option definitions at build time: **146 options*
 | `--prior-geo-pat` | None |  | the same for --prior-pat |
 | `--prior-name` | 'the earlier reading' |  | with --prior-pat: what the other file is, as the globe names it |
 | `--prior-pat` | None |  | with --dev-genome-globe: a .pat file of an earlier reading of the same person or specimen |
-| `--q2-counts-out` | None |  | edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint |
+| `--q2-counts-out` | None |  | edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint; edit 337 (state v2): also the error pass's molecules by (calls, marked) for the islands meter's inversion, and with --q2-positions coupling, loss runs, dispersion, the meter's gains and the tile pass's loose share by molecule CpG density (stored only; no reading changes) |
 | `--q2-positions` | None |  | edit 332 (development): hg19 CpG positions; Stage Q2 also tallies held error by molecule CpG density (held_by_density, recorded only) |
 | `--red` | none |  | the array's red-channel raw file (IDAT, .gz allowed), with --grn |
 | `--ref-fasta` | None |  | the reference FASTA the --bam was aligned to (indexed) |
@@ -2813,14 +2813,14 @@ The expected number of runs of exactly 1, 2, 3, 4 and 5 or more consecutive loss
 L calls: a run inside the molecule needs both neighbours unlost, one at either end needs one; divided by the number of ways to place k
 losses. Exact (checked against every arrangement of small molecules); nothing fitted. Development, recorded only (register CP1).
 
-*Code:* `stage_q2_selfref.py` line 267 (13 lines) · arguments: L, k · calls: not called on the traced runs · constants read: `_RUNS_CACHE`
+*Code:* `stage_q2_selfref.py` line 288 (13 lines) · arguments: L, k · calls: not called on the traced runs · constants read: `_RUNS_CACHE`
 
 ### `stage_q2_selfref.py::_loss_runs`
 
 The run-length spectrum of losses on held molecules: observed runs by length beside the expectation above, and loss_run_ratio = observed
 runs / expected runs (1 for independent losses, below 1 when losses come in stretches). Recorded only, never used in A (register CP1).
 
-*Code:* `stage_q2_selfref.py` line 281 (7 lines) · arguments: RL, RE · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 302 (7 lines) · arguments: RL, RE · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::_tile_line`
 
@@ -2828,7 +2828,7 @@ The locality test of IAM-A's line inside one sample: the held error pooled in ti
 half of the sample and its held error from the odd half, so no half judges itself; also by four bands of tile mean call. If the line is local,
 firm tiles read the line at loose share 0 and loose tiles at loose share 1. Development, recorded only, never used in A (TERR, GLB).
 
-*Code:* `stage_q2_selfref.py` line 289 (16 lines) · arguments: tile_calls, TE · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 310 (16 lines) · arguments: tile_calls, TE · calls: not called on the traced runs
 
 ### `stage_v4.py::_compress`
 
@@ -3184,19 +3184,19 @@ Register A8, development, recorded only: how the held losses spread across held 
 losses about L p over the binomial L p (1 - p). An even per-site rate keeps it near 1 (a little below, from the held rule's cut); a
 damaged share of cells raises it. Read across cell types; never changes A.
 
-*Code:* `stage_q2_selfref.py` line 247 (8 lines) · arguments: DV · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 268 (8 lines) · arguments: DV · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::_coupling`
 
 Nearest-neighbor coupling on held molecules (development, recorded only, plan 49.5): the adjacent pairs of unmethylated calls, set against what random placement gives each molecule from its own length L and its own number k of unmethylated calls, k (k - 1) / L. 1 when errors fall independently, above 1 when they cluster along the molecule. Nothing fitted. Clustered errors lower the lone-error count IAM-A uses at the same error share, so the two are reported together.
 
-*Code:* `stage_q2_selfref.py` line 256 (9 lines) · arguments: K · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 277 (9 lines) · arguments: K · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::lambda_meter`
 
 The meter's own false marks read on the unmethylated lambda spike-in (2026-11-15, PHY-091 amendment 3). Every cytosine of the lambda genome is unmethylated, so every C read as C there, CpG or not, is the meter: incomplete bisulfite conversion. Genomic non-CpG sites cannot give that alone, because neurons and stem or progenitor cells carry real CpH methylation. Same read rules and end skip as the genomic count; reads with fewer than 50 aligned bases are left out (partial alignments of genomic reads onto the small lambda genome). Returns None when the reference or alignment has no lambda contig. Where IAM's Law is: it is the meter, not the law; it lets the unmarked side's write error, the writer's one selection step 1/(1+D), be read with the meter removed in any cell type. Synthetic: doors/data/DEV_ERASE_01/conv_01/lambda_synthetic.py.
 
-*Code:* `stage_q2_selfref.py` line 522 (18 lines) · arguments: bam, fa · calls: not called on the traced runs · constants read: `LAMBDA_CONTIGS`
+*Code:* `stage_q2_selfref.py` line 543 (18 lines) · arguments: bam, fa · calls: not called on the traced runs · constants read: `LAMBDA_CONTIGS`
 
 ### `stage_q2_selfref.py::meter_end_damage`
 
@@ -3210,13 +3210,13 @@ The held error tile by tile (DEV-ERASE-01 graded maintenance test): held molecul
 
 Since 2026-11-10 it also records, for development only, the same held error by distance from the molecule's nearer end (held_by_distance: 1 is the second call in, 6 means six or more), so the meter's end error inside the counted interior can be measured; the reading is unchanged. Since 2026-11-14 the tile file written by `run_sample.py --dev-count-tiles` also carries each tile's calls and mean call (count_pat_tile_calls), columns `calls` and `mean_call`; readers that take only the four count columns are unchanged.
 
-*Code:* `stage_q2_selfref.py` line 306 (15 lines) · arguments: lines, tile · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 327 (15 lines) · arguments: lines, tile · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::count_pat_tile_calls`
 
 Each tile's calls and methylated calls over all its molecules, by the same tiling as count_pat_tile_errors (each molecule in the tile of its first CpG, blocks of 2,000 consecutive CpG indices). The tile's mean call is methylated over calls; its looseness is one minus that. Added 2026-11-14 for PHY-087 step 2, so a tile's looseness comes from the chain, not from a script reading the molecule file.
 
-*Code:* `stage_q2_selfref.py` line 322 (12 lines) · arguments: lines, tile · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 343 (12 lines) · arguments: lines, tile · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::chain_sha`
 
@@ -3289,21 +3289,21 @@ The loose share counted molecule by molecule (development, recorded only): of th
 
 Every call at a set of sites, grouped (for Met-A: the cell's held and held-absent identity sites), split by the molecule's class from all its calls by Stage Q2's rules (held, held absent, loose, short): the site level and each class's share and level, so a site's level is shown as the loose share beside the held error (development, step 3 version 3). A synthetic file with planted classes is recovered.
 
-*Code:* `stage_q2_selfref.py` line 408 (24 lines) · arguments: lines, groups · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 429 (24 lines) · arguments: lines, groups · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::timing_runs`
 
 Loads the frozen replication-timing thirds (Runtime Matrices/Replication_Timing/hg19_cpg_timing_thirds_v1.npz): the CpG index where each run
 starts, its label (0 no timing value, 1 early, 2 mid, 3 late) and the two cuts. Development (register A8L2).
 
-*Code:* `stage_q2_selfref.py` line 356 (6 lines) · arguments: path · calls: not called on the traced runs · files named: `Runtime Matrices/Replication_Timing/hg19_cpg_timing_thirds_v1.npz`, `hg19_cpg_timing_thirds_v1.npz`
+*Code:* `stage_q2_selfref.py` line 377 (6 lines) · arguments: path · calls: not called on the traced runs · files named: `Runtime Matrices/Replication_Timing/hg19_cpg_timing_thirds_v1.npz`, `hg19_cpg_timing_thirds_v1.npz`
 
 ### `stage_q2_selfref.py::count_pat_timing_sets`
 
 count_pat_timing for several timing references in one pass over the molecule file (the 15-line mean and each family's own lines); the same rules.
 Recorded under iam_a.sites.timing_by_family; never changes a reading. Development (register A8).
 
-*Code:* `stage_q2_selfref.py` line 384 (23 lines) · arguments: lines, sets · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 405 (23 lines) · arguments: lines, sets · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::count_pat_timing`
 
@@ -3311,25 +3311,25 @@ Stage Q2's held and gain counts by the replication-timing third of each molecule
 classes from all their calls, the isolated error at interior calls). Every sequencing reading records it under iam_a.sites.timing; it never
 changes a reading. Development (register A8L2, the location test).
 
-*Code:* `stage_q2_selfref.py` line 363 (20 lines) · arguments: lines, starts, labels · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 384 (20 lines) · arguments: lines, starts, labels · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::count_pat_sites`
 
 The held error counted only at a chosen set of sites (development, Met-A's derived baseline, step 3 version 2): Stage Q2's own rules unchanged, the same held and held-absent molecules classed from all their calls, only the calls counted restricted to the sites. A synthetic file with planted rates 0.06 and 0.05 at a site set returns them once the neighbors' rate is divided out.
 
-*Code:* `stage_q2_selfref.py` line 335 (20 lines) · arguments: lines, sites · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 356 (20 lines) · arguments: lines, sites · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::count_pat`
 
 The `.pat` reader: even lines are added to their tile; odd lines that qualify as held runs add their interior calls and isolated holes. Since DEV-METAA-HEALTHY-01 it also counts the gain side, the mirror image: on molecules held unmarked (at least 6 calls, at most 20 % methylated, QUAL_MAX_METH), a lone methylated call between two unmethylated ones over the interior calls (gain_err, gain_opp). The loss side and every earlier output are unchanged.
 
-*Code:* `stage_q2_selfref.py` line 237 (9 lines) · arguments: lines, tiles, counter · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 258 (9 lines) · arguments: lines, tiles, counter · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::_cpg_index`
 
 The positions of every CpG in a chromosome's sequence.
 
-*Code:* `stage_q2_selfref.py` line 435 (2 lines) · arguments: seq · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 456 (2 lines) · arguments: seq · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::_calls_of`
 
@@ -3337,75 +3337,75 @@ One aligned read's methylation calls at CpGs, from the Bismark XM tag or, for ge
 and last 3 aligned bases. Also counts non-CpG conversion (a check on bisulfite conversion) and, on every 20th read, A/T mismatches (a check
 on sequencing error).
 
-*Code:* `stage_q2_selfref.py` line 437 (33 lines) · arguments: r, ref, ref0, sub · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 458 (33 lines) · arguments: r, ref, ref0, sub · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::_merge`
 
 Merges the calls of the two reads of a pair into one molecule; a CpG on which they disagree is dropped.
 
-*Code:* `stage_q2_selfref.py` line 470 (6 lines) · arguments: a, b · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 491 (6 lines) · arguments: a, b · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::count_bam_region`
 
 Counts one 10 Mb region of an alignment file: primary, mapped, non-duplicate reads with mapping quality at least 10, pairs merged, then
 the same alternation and the same two counts as the `.pat` reader. Also counts calls per qualifying molecule for the response curve.
 
-*Code:* `stage_q2_selfref.py` line 476 (36 lines) · arguments: args · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 497 (36 lines) · arguments: args · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::count_bam_region.done`
 
 Counts one finished molecule: even molecules to their tile, odd held runs to ε.
 
-*Code:* `stage_q2_selfref.py` line 483 (16 lines) · arguments: calls · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 504 (16 lines) · arguments: calls · calls: not called on the traced runs · constants read: `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::combine_bam`
 
 Adds the regions' counts into one record, with the conversion-failure and substitution rates.
 
-*Code:* `stage_q2_selfref.py` line 512 (9 lines) · arguments: parts, assembly · calls: bam run 1
+*Code:* `stage_q2_selfref.py` line 533 (9 lines) · arguments: parts, assembly · calls: bam run 1
 
 ### `stage_q2_selfref.py::count_bam`
 
 Splits the autosomes into 10 Mb regions and counts them in parallel.
 
-*Code:* `stage_q2_selfref.py` line 541 (5 lines) · arguments: bam, fa, workers, assembly, chroms, span · calls: bam run 1 · constants read: `AUTOSOMES`
+*Code:* `stage_q2_selfref.py` line 562 (5 lines) · arguments: bam, fa, workers, assembly, chroms, span · calls: bam run 1 · constants read: `AUTOSOMES`
 
 ### `stage_q2_selfref.py::build_line`
 
 How the line was built: per cell type, the median L and the opportunity-weighted ε, then a Theil–Sen line across cell types. Not called at
 run time; the line is read from its frozen file.
 
-*Code:* `stage_q2_selfref.py` line 548 (10 lines) · arguments: per_sample · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 569 (10 lines) · arguments: per_sample · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::line`
 
 Loads the frozen line and refuses it if it was edited after the chain wrote it.
 
-*Code:* `stage_q2_selfref.py` line 559 (6 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DEFAULT`, `LINE_DIR`
+*Code:* `stage_q2_selfref.py` line 580 (6 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DEFAULT`, `LINE_DIR`
 
 ### `stage_q2_selfref.py::predict`
 
 ε predicted at a loose share: firm + slope × L.
 
-*Code:* `stage_q2_selfref.py` line 565 (2 lines) · arguments: loose_share, version · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 586 (2 lines) · arguments: loose_share, version · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::residual`
 
 A count against the line: measured ε, predicted ε, and their difference.
 
-*Code:* `stage_q2_selfref.py` line 567 (5 lines) · arguments: rec, version · calls: bam run 1
+*Code:* `stage_q2_selfref.py` line 588 (5 lines) · arguments: rec, version · calls: bam run 1
 
 ### `stage_q2_selfref.py::build_shape_reference`
 
 How the shape reference was built: per cell type, the lowest healthy 10th percentile, and the margin. Not called at run time.
 
-*Code:* `stage_q2_selfref.py` line 604 (8 lines) · arguments: records · calls: not called on the traced runs · constants read: `SHAPE_Q`
+*Code:* `stage_q2_selfref.py` line 625 (8 lines) · arguments: records · calls: not called on the traced runs · constants read: `SHAPE_Q`
 
 ### `stage_q2_selfref.py::shape_reference`
 
 Loads the frozen shape reference and refuses it if edited.
 
-*Code:* `stage_q2_selfref.py` line 614 (6 lines) · arguments: version · calls: bam run 2 · constants read: `LINE_DIR`, `SHAPE_DEFAULT`
+*Code:* `stage_q2_selfref.py` line 635 (6 lines) · arguments: version · calls: bam run 2 · constants read: `LINE_DIR`, `SHAPE_DEFAULT`
 
 ### `stage_q2_selfref.py::shape_check`
 
@@ -3418,32 +3418,32 @@ chromosome and the loose share on the autosomes; the aligned-read route counts b
 line, counting the held error on the autosomes only moved IAM-A by a mean of −0.32 % (range −0.71 % to +0.09 %), at most about 2.5 % of the
 band's width (`doors/DEV_IAMA_SEX_01.md`). The commissioned line and band were built on the `.pat` route and are kept.
 
-*Code:* `stage_q2_selfref.py` line 620 (14 lines) · arguments: rec, cell, version, ref · calls: bam run 1 · constants read: `SHAPE_FALLBACK`
+*Code:* `stage_q2_selfref.py` line 641 (14 lines) · arguments: rec, cell, version, ref · calls: bam run 1 · constants read: `SHAPE_FALLBACK`
 
 ### `stage_q2_selfref.py::reading`
 
 IAM-A = measured ε / predicted ε.
 
-*Code:* `stage_q2_selfref.py` line 636 (4 lines) · arguments: rec, version · calls: bam run 1
+*Code:* `stage_q2_selfref.py` line 657 (4 lines) · arguments: rec, version · calls: bam run 1
 
 ### `stage_q2_selfref.py::build_band`
 
 How band v1 was built: the 2.5th to 97.5th percentile of pooled healthy readings. Not called at run time.
 
-*Code:* `stage_q2_selfref.py` line 640 (6 lines) · arguments: healthy, version · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 661 (6 lines) · arguments: healthy, version · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::band`
 
 Loads band v1 and refuses it if edited.
 
-*Code:* `stage_q2_selfref.py` line 650 (2 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DIR`
+*Code:* `stage_q2_selfref.py` line 671 (2 lines) · arguments: version · calls: bam run 1 · constants read: `LINE_DIR`
 
 ### `stage_q2_selfref.py::grand_verdict`
 
 The sealed grand test's scorer: each healthy sample shape-checked, each read sample inside or outside the band; met when at least 75 % of at
 least 8 read samples are inside.
 
-*Code:* `stage_q2_selfref.py` line 663 (12 lines) · arguments: records, version, B, ref · calls: not called on the traced runs · constants read: `GRAND_MIN_READ`, `GRAND_SHARE`
+*Code:* `stage_q2_selfref.py` line 684 (12 lines) · arguments: records, version, B, ref · calls: not called on the traced runs · constants read: `GRAND_MIN_READ`, `GRAND_SHARE`
 
 ### `stage_q2_selfref.py::derived_line`
 
@@ -3451,7 +3451,7 @@ Loads the derived line (Runtime Matrices/IAM_A_SelfRef/derived_line_v1.json): th
 sample's clustering (coupling), from the held error derived from M alone (0.0445, no eraser input) read through this
 counter on planted molecules, and the measured slope. Refuses the file if it was edited after the chain wrote it (its stamp).
 
-*Code:* `stage_q2_selfref.py` line 574 (6 lines) · arguments: none · calls: not called on the traced runs · constants read: `LINE_DIR` · files named: `derived_line_v1.json`
+*Code:* `stage_q2_selfref.py` line 595 (6 lines) · arguments: none · calls: not called on the traced runs · constants read: `LINE_DIR` · files named: `derived_line_v1.json`
 
 ### `stage_q2_selfref.py::derived_reading`
 
@@ -3461,7 +3461,7 @@ slope x loose share). Never extrapolated: outside the table's coupling range it 
 When band_v2.json exists (refused if edited after the chain wrote it), the reading also carries state_derived (Normal, above Normal or
 below Normal on band v2) and the band it used, marked 'in commissioning'.
 
-*Code:* `stage_q2_selfref.py` line 580 (18 lines) · arguments: rec · calls: not called on the traced runs · constants read: `LINE_DIR` · files named: `band_v2.json`
+*Code:* `stage_q2_selfref.py` line 601 (18 lines) · arguments: rec · calls: not called on the traced runs · constants read: `LINE_DIR` · files named: `band_v2.json`
 
 ### `stage_metaa_atlas.py::sequencing_reference`
 
@@ -3519,7 +3519,7 @@ When the Deconvolver's cells hold no IAM-A shape reference (for example granuloc
 does not yet carry), IAM-A is not read and the record says 'IAM-A not read' with the cells found; no cell is taken from the specimen's
 words.
 
-*Code:* `stage_q2_selfref.py` line 655 (8 lines) · arguments: none · calls: not called on the traced runs · constants read: `IAMA_COMMISSIONING`, `LINE_DIR`
+*Code:* `stage_q2_selfref.py` line 676 (8 lines) · arguments: none · calls: not called on the traced runs · constants read: `IAMA_COMMISSIONING`, `LINE_DIR`
 
 ## 10. Stage Q0, intake for sequencing files: `stage_q0_intake.py`
 
@@ -6926,31 +6926,31 @@ Edit 332: the hg19 CpG positions (bp) by CpG index, built from the public genome
 
 Edit 332 (read once, step 3; OW-READ-ONCE): Stage Q2's count as an accumulator: add() takes one molecule line, finish() returns exactly count_pat's result, state() the raw tallies before any reading, from_state() rebuilds the counter from a stored count file. With POS set, held error is also tallied by molecule CpG density (held_by_density, development, F388). The constructor starts an empty count for the given tiling (tile index of each CpG block); every tally at zero.
 
-*Code:* `stage_q2_selfref.py` line 180 (3 lines) · arguments: self, tiles · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 180 (4 lines) · arguments: self, tiles · calls: not called on the traced runs
 
 ### `stage_q2_selfref.py::Q2Counter.add`
 
-Adds one molecule (chromosome, first CpG index, call string, count) to the tallies by Stage Q2's own rules: tile calls, isolated losses and gains with their opportunities, the length, distance and (with POS) CpG-density tallies.
+Adds one molecule (chromosome, first CpG index, call string, count) to the tallies by Stage Q2's own rules: tile calls, isolated losses and gains with their opportunities, the length, distance and (with POS) CpG-density tallies. Edit 337: also tallies, for the stored count file only, the error pass's molecules by (calls, marked calls), the input of the islands meter's response to its 0.2 rule (F421), and with POS set coupling, loss runs and dispersion of held molecules, the meter's gains on bare molecules, and the tile pass's molecule classes, each by molecule CpG density (F419, F424, F392).
 
-*Code:* `stage_q2_selfref.py` line 183 (35 lines) · arguments: self, c, i, pat, n, k · calls: not called on the traced runs · constants read: `DENSITY_EDGES`, `POS`, `QUAL_MAX_METH`
+*Code:* `stage_q2_selfref.py` line 184 (50 lines) · arguments: self, c, i, pat, n, k · calls: not called on the traced runs · constants read: `DENSITY_EDGES`, `POS`, `QUAL_MAX_METH`
 
 ### `stage_q2_selfref.py::Q2Counter.finish`
 
 Turns the tallies into the Stage Q2 result, exactly what count_pat returned before edit 332 (checked on synthetic lines and the gate's known-answer read).
 
-*Code:* `stage_q2_selfref.py` line 218 (7 lines) · arguments: self · calls: not called on the traced runs · constants read: `DENSITY_EDGES`
+*Code:* `stage_q2_selfref.py` line 234 (7 lines) · arguments: self · calls: not called on the traced runs · constants read: `DENSITY_EDGES`
 
 ### `stage_q2_selfref.py::Q2Counter.state`
 
-The raw tallies as plain numbers, before any reading, for the stored count file (--q2-counts-out), so a later counter version reads them without re-reading molecules.
+The raw tallies as plain numbers, before any reading, for the stored count file (--q2-counts-out), so a later counter version reads them without re-reading molecules. Edit 337: state version 2 adds KDEN, RLDEN, REDEN, DVDEN, GDEN, MDEN (by density bin, DENSITY_EDGES stored beside them) and CK ((calls, marked) -> molecules); finish() does not read them, so no reading changes.
 
-*Code:* `stage_q2_selfref.py` line 225 (5 lines) · arguments: self · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 241 (8 lines) · arguments: self · calls: not called on the traced runs · constants read: `DENSITY_EDGES`
 
 ### `stage_q2_selfref.py::Q2Counter.from_state`
 
-Rebuilds a counter from a stored state; finish() then gives the same result as the original count (round trip checked in the edit's smoke test).
+Rebuilds a counter from a stored state; finish() then gives the same result as the original count (round trip checked in the edit's smoke test). Edit 337: reads version 2 and still reads version 1 files (the new tallies then start empty).
 
-*Code:* `stage_q2_selfref.py` line 231 (5 lines) · arguments: cls, st, tiles · calls: not called on the traced runs
+*Code:* `stage_q2_selfref.py` line 250 (7 lines) · arguments: cls, st, tiles · calls: not called on the traced runs
 
 ## How the references are split and loaded
 
