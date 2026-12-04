@@ -375,6 +375,53 @@ counts would weigh against it. \openprob
 
 The algebra here is exact, and anyone can check it in an afternoon. A particle physicist can set the next $\tau$ mass measurement against it, or take up the offset and the scale, the two pieces that would complete the spectrum.
 
+\section{Koide in the cell}\label{sec:ko:cell}
+\paragraph{What the two parts weigh.} Section~\ref{sec:ko:virial} reads Koide's relation as equal power in the zero-sequence and balanced parts of
+the square roots (Fortescue's symmetrical components~\cite{Fortescue1918}). Written with Brannen's parametrization~\cite{Brannen2006},
+$\sqrt{m_j}=S_0\,[1+\sqrt2\,k\cos(\delta+2\pi j/3)]$, the relation is $Q=(1+k^2)/3$ with $k^2=y^2/(2S_0^2)$ (Eq.~\eqref{eq:ko:seq}), the ratio of the balanced part's power to the
+zero-sequence part's: the ripple of a balanced three-phase set over its steady level. \derived{} (standard) Koide's $2/3$ is $k=1$, ripple power equal
+to steady power. Read with IAM's Law, the steady part is what one write holds and the ripple what it spends (Section~\ref{sec:ko:virial}, the sudden
+write), so for one write $k^2=$ lost$/$held and
+\begin{equation}
+Q=\frac{1}{3}\Big(1+\frac{\rm lost}{\rm held}\Big).\label{eq:ko:cellQ}
+\end{equation}
+\interp{} That the cell's record is read with the same split is IAM's identification. \conjecture
+
+\paragraph{The cell writes slowly.} Chromatin at $310$\,K pays one ATP per coin, $M=20.94$, and restores a lost mark with $x=2M$ thermal kicks rather
+than one jolt. The long form's slow-write rule gives held$/$lost $=(x/2)/\big(1-(1-e^{-x})/x\big)$: $1$ for a sudden write and $21.45$ at
+$x=2M$. \derived{} With Eq.~\eqref{eq:ko:cellQ} the cell's Koide number is
+\begin{equation}
+Q_{\rm cell}=\frac13\Big(1+\frac{1}{21.45}\Big)=0.349,\label{eq:ko:Qcell}
+\end{equation}
+\derived{} (given the identification): $k^2=0.0466$, so $95.5\,\%$ of the record's power is steady and the ripple's root-mean-square is $0.22$ of the
+steady level. \calc{} The charged leptons and the cell sit at the two ends of one curve $Q(x)$: a record written at once ($Q=2/3$) and one rewritten
+gently, coin by coin, every division ($Q$ near the reversible floor $1/3$). The other cell number, $\varphi=\ln M/M=0.146$ of each coin kept as hold,
+is the pump's ledger (kept against paid), not the split within one write, and is not the cell's Koide number. \derived
+
+\paragraph{Koide and Boltzmann.} For a one-step thermal write, lost$/$held $=e^{-E/k_{\rm B}T}$, so
+\begin{equation}
+Q-\frac13=\frac{e^{-E/k_{\rm B}T}}{3}:\label{eq:ko:boltz}
+\end{equation}
+Koide's excess above the reversible floor is a Boltzmann factor, $2/3$ at $E=0$ (the sudden write) and $1/3$ as $E\to\infty$. \derived{} (given the
+identification) The cell's hold is the slow write, held$/$lost $\simeq x/2$ for large $x$, so $Q_{\rm cell}-1/3\simeq 2/(3x)$. \derived
+
+\paragraph{The gauge in Koide units.} The cell gauge's three marks (Chapter~\ref{ch:gauge}) read on the same curve: the floor $1/(1+e^{M})$, lost$/$held
+$=e^{-M}$, gives $Q=1/3+2.7\times10^{-10}$; the derived healthy hold gives $0.349$; the full surface, every identity site at a coin flip, lost $=$ held,
+gives $2/3$. Moving right on the gauge, toward more writing, is moving toward the sudden write's value. \derived{} (given the identification)
+
+\paragraph{What is measured.} A record read three ways at one site does exist in the cell: one CpG pair, with neither strand, one strand or both
+strands marked. Hairpin sequencing reads it directly (mouse embryonic stem cells, GEO GSE116482; Wang et al., Nat.\ Genet.\ 52, 828, 2020,
+doi:10.1038/s41588-020-0661-y). At the most fully held sites its $Q$ is $0.54$--$0.55$ in wild type and $0.58$--$0.60$ in cells keeping only the copier
+DNMT1; the law's held error per strand, $0.04454$, with the two strands lost independently, predicts $0.599$. \measured{} (exploration) This triple
+counts sites, not energies, so it is not the cell's Koide number; it would reach $2/3$ only at a per-strand loss of $0.0259$. \derived{} The per-strand
+held error itself reads $0.051$--$0.055$ in wild type, where the law with the eraser's measured share predicts $0.0515$. \measured{} (lead, one cell
+type, level-binned after the fact)
+
+\paragraph{What stays open.} If every cell type sits on the one curve $Q(x)$, a type's healthy level is its position on it: how gently its restores run.
+The curve is fixed by the law; each type's position is measured, and how it depends on the type's loosely held territory is measured and not yet
+derived (A8). \openprob{} To our knowledge Koide's relation has not been used before outside particle masses; this was checked against the published
+literature before writing and is checked again before publication.
+
 \section{Status}\label{sec:ko:status}
 \begin{center}\small\begin{tabular}{p{0.62\textwidth}l}\toprule
 statement & label\\\midrule
@@ -390,6 +437,11 @@ Koide as equal power in the zero-sequence and balanced parts of $\sqrt{m_k}$; $F
 the equal split from a sudden write (held offset on the axis, one ringing pair in the plane); spin-1 $\langle J_n\rangle^2=\langle J_\perp^2\rangle$ & \derived{} (model)\\
 that the lepton triple is read out as offset and ringing pair & \conjecture\\
 the offset $\delta=0.2222$ and the scale $x$; why pole masses; $\delta\approx2/9$ & \openprob\\
+$Q=(1+k^2)/3$, $k^2$ the balanced over zero-sequence power; $Q-1/3=e^{-E/k_{\rm B}T}/3$ for a one-step thermal write & \derived\\
+the cell's Koide number $Q_{\rm cell}=0.349$ from the slow write at $x=2M$ & \derived{} (given the identification)\\
+that the cell's record is read with the held/spent split & \conjecture\\
+CpG-pair triple $Q$ $0.54$--$0.60$ against $0.599$; per-strand held error $0.051$--$0.055$ against $0.0515$ & \measured{} (exploration)\\
+each cell type's position on $Q(x)$ (A8) & \openprob\\
 $m_\tau=1776.969$\,MeV from $Q=2/3$ & \prediction\\\bottomrule
 \end{tabular}\end{center}
 The chain closes the value $2/3$ and the bound on the count. The spectrum is the next step to close: with the offset that its own symmetry selects, the electron and the muon would weigh the same.
