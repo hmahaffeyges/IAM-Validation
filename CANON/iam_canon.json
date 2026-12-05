@@ -375,6 +375,46 @@
       "units": "per unit redshift",
       "derivation": "IAM PREDICTION, the deciding test: dR/dz at z = 0.3 is negative (gas turbulence predicts positive)",
       "source": "docs/book/part2/p2_18_three_way_clusters.tex"
+    },
+    "lab_reading_atlas": {
+      "value": 1.12,
+      "units": "ratio",
+      "derivation": "MEASURED; the laboratory's reading, not the cells (the law's healthy level is the same for every healthy person; donor condition and age do not move it; one common shift across four types of one donor; equal held error at matched types, the shift in the loose share each laboratory reads); the step inside the laboratory open; IAM-A firm held error over the law's level, atlas laboratory (F033)"
+    },
+    "lab_reading_second_lo": {
+      "value": 0.956,
+      "units": "ratio",
+      "derivation": "MEASURED; the laboratory's reading, not the cells (the law's healthy level is the same for every healthy person; donor condition and age do not move it; one common shift across four types of one donor; equal held error at matched types, the shift in the loose share each laboratory reads); the step inside the laboratory open; same, second laboratory, lowest of four blood types (F353)"
+    },
+    "lab_reading_second_hi": {
+      "value": 1.03,
+      "units": "ratio",
+      "derivation": "MEASURED; the laboratory's reading, not the cells (the law's healthy level is the same for every healthy person; donor condition and age do not move it; one common shift across four types of one donor; equal held error at matched types, the shift in the loose share each laboratory reads); the step inside the laboratory open; same, second laboratory, highest of four blood types (F353)"
+    },
+    "lab_donor_free": {
+      "value": 1.128,
+      "units": "ratio",
+      "derivation": "MEASURED; the laboratory's reading, not the cells (the law's healthy level is the same for every healthy person; donor condition and age do not move it; one common shift across four types of one donor; equal held error at matched types, the shift in the loose share each laboratory reads); the step inside the laboratory open; atlas types from disease-free donors over the law (F353)"
+    },
+    "lab_donor_patient": {
+      "value": 1.122,
+      "units": "ratio",
+      "derivation": "MEASURED; the laboratory's reading, not the cells (the law's healthy level is the same for every healthy person; donor condition and age do not move it; one common shift across four types of one donor; equal held error at matched types, the shift in the loose share each laboratory reads); the step inside the laboratory open; atlas types from patients' organs over the law (F353; p 0.75)"
+    },
+    "lab_shift_one_donor": {
+      "value": -5.2,
+      "units": "percent",
+      "derivation": "MEASURED; the laboratory's reading, not the cells (the law's healthy level is the same for every healthy person; donor condition and age do not move it; one common shift across four types of one donor; equal held error at matched types, the shift in the loose share each laboratory reads); the step inside the laboratory open; percent: one common shift of four cell types of one donor in the second laboratory, spread 2.2 % (F184)"
+    },
+    "lab_matched_held_lo": {
+      "value": 0.99,
+      "units": "ratio",
+      "derivation": "MEASURED; the laboratory's reading, not the cells (the law's healthy level is the same for every healthy person; donor condition and age do not move it; one common shift across four types of one donor; equal held error at matched types, the shift in the loose share each laboratory reads); the step inside the laboratory open; held error, atlas over second laboratory, matched types, lowest (F392)"
+    },
+    "lab_matched_held_hi": {
+      "value": 1.02,
+      "units": "ratio",
+      "derivation": "MEASURED; the laboratory's reading, not the cells (the law's healthy level is the same for every healthy person; donor condition and age do not move it; one common shift across four types of one donor; equal held error at matched types, the shift in the loose share each laboratory reads); the step inside the laboratory open; same, highest (F392)"
     }
   },
   "names": {

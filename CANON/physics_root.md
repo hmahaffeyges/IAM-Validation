@@ -35,11 +35,14 @@ uncertainty comes from the measured free energy of ATP and the cell's temperatur
 **What is derived, what is measured, and what is open.** For every reading on the gauge the two ends, the floor and the full surface,
 are derived. The healthy middle is derived for IAM-A's derived line (A_derived): its held error at a firm hold is the law's value carried
 through the chain's own counter; how that held error changes with a cell's loosely held share (the line's slope) is measured on the
-atlas, and the line carries no eraser share. What still separates the two laboratories, about 12 %, and each cell type's own
-level are the open items. Met-A's healthy middle, IAM-A's
-default line and both healthy bands are measured on purified healthy cells, not chosen by the researcher; the atlas laboratory reads its
-cells at about 1.12 times the law's held error and a second laboratory at 0.96 to 1.03 times, which is why the derived and the measured
-line are both printed on every sample. The healthy spread is measured from healthy people. That the methyl mark is a record the law prices
+atlas, and the line carries no eraser share. Each cell type's own level is the open item; its form is measured (a local term set by the looseness of each
+site's surrounding domain and a whole-cell term, no constant per type). Met-A's healthy middle, IAM-A's
+default line and both healthy bands are measured on purified healthy cells, not chosen by the researcher. The atlas laboratory reads its
+cells at {{canon:lab_reading_atlas:.2f}} times the law's held error and a second laboratory at {{canon:lab_reading_second_lo:.2f}} to {{canon:lab_reading_second_hi:.2f}} times. That difference is the laboratories', not the cells':
+the law's level is the same for every healthy person; donors' disease status does not move it ({{canon:lab_donor_free:.3f}} against {{canon:lab_donor_patient:.3f}}), nor does age;
+four cell types of one donor in the second laboratory shift together ({{canon:lab_shift_one_donor:.1f}} %); and at matched types the held error is equal
+({{canon:lab_matched_held_lo:.2f}}-{{canon:lab_matched_held_hi:.2f}}), the shift sitting in the loose share each laboratory reads. One term per laboratory corrects it; which step inside the
+atlas laboratory produces it is open. Both lines are printed on every sample until one healthy band is shown to serve every cell type. The healthy spread is measured from healthy people. That the methyl mark is a record the law prices
 is an identification of IAM, not yet a derivation. Most tissue references in the public sequencing atlas come from patients' organs;
 blood comes from healthy donors. The plasma route, and with it a reading from one blood draw, is not yet signed off.
 

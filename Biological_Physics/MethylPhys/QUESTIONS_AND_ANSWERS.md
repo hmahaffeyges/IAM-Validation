@@ -281,6 +281,10 @@ erythroid at the identity sites but more ordered at the domains than the atlas's
 Evidence: [DEV_ONE_DRAW_01.md](doors/DEV_ONE_DRAW_01.md),
 [plasma_band_02_summary.txt](doors/data/DEV_ONE_DRAW_01/plasma_seq_02/plasma_band_02_summary.txt).
 
+**Two laboratories read the same healthy cells about 12 % apart. Is that biology?**
+
+No. It is the laboratories' reading. IAM's Law sets the healthy held error from physics that is the same in every healthy person (the ATP price and the temperature), so two laboratories that disagree on the same healthy cell type cannot both be reading the cells. The data agree: the atlas donors' disease status does not move it (1.128 against 1.122 of the law, p 0.75); age does not move it; four cell types of one donor in the second laboratory shift together by one amount (-5.2 %, spread 2.2 %); and at matched cell types the held error itself is equal in the two laboratories (ratio 0.99-1.02), the difference sitting entirely in how much of the genome each laboratory reads as loosely held. The second laboratory reads the law's level (0.96-1.03); the atlas laboratory reads 1.12. One term per laboratory corrects it. Which step inside the atlas laboratory produces it is still open: not molecule ends, not which stretches of the genome are covered, and sequencing error could give at most 1-2 %. This is the difference between comparing and measuring: a comparison against one laboratory's controls would carry that laboratory's 12 % into every answer; a reading against the law shows it as the laboratory's own term.
+
 ## Measurement quality
 
 **Why are sequenced samples read only against the IAM Sequencing Atlas?**

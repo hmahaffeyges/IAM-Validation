@@ -53,8 +53,8 @@ the chain reads comes from that one statement; everything else in the chain is s
   needed (a lead); in stem and progenitor types the measured eraser share is part of that type's distance from IAM-A's one line. Read through
   the counter at the sample's own clustering it gives IAM-A's derived intercept, 0.0359 at the healthy clustering (Section 9), and through H(β)
   the healthy level at fully held sites, which arrays cannot resolve (Section 5). The chain reads against the measured references; the
-  derivation explains them, and the measured IAM-A line sits 1.12 times the derived level in the atlas laboratory and 0.96 to 1.03 times it in
-  the blind-test laboratory.
+  derivation explains them. The measured IAM-A line sits {{canon:lab_reading_atlas:.2f}} times the derived level in the atlas laboratory and {{canon:lab_reading_second_lo:.2f}} to {{canon:lab_reading_second_hi:.2f}} times it in
+  the blind-test laboratory: the laboratories' reading, not the cells (Physics root, 'What is derived, what is measured, and what is open').
 - **What every IAM-A reading carries.** Besides A, each reading keeps the count's run lengths (loss runs against the
   independent expectation), the held error in firm and loose tiles (the line tested tile by tile), and the meter's own fields. On a molecule
   file (.pat) the meter's fields are empty: conversion failure and the T-to-C slip are counted only from an aligned BAM, and the lambda
@@ -62,8 +62,8 @@ the chain reads comes from that one statement; everything else in the chain is s
 - **The derived line beside A.** An IAM-A reading from a molecule file whose clustering (coupling) lies inside the forward table's range also gives A_derived: the held error over the line whose
   intercept is the held error from M alone ({{canon:eps0_candidate:.4f}}, no eraser input in mature blood, a lead) read through this counter
   at the sample's own clustering (Runtime Matrices/IAM_A_SelfRef/derived_line_v1.json), with the measured slope. A (the measured line) stays
-  the default while the two laboratories disagree: the atlas laboratory reads 1.12 times the derived level, the blind-test laboratory
-  0.96-1.03 times.
+  the default until the control-free test shows one healthy band serves every cell type; the atlas laboratory's {{canon:lab_reading_atlas:.2f}} times the derived
+  level ({{canon:lab_reading_second_lo:.2f}} to {{canon:lab_reading_second_hi:.2f}} in the blind-test laboratory) is that laboratory's reading, corrected by one laboratory term, not the cells.
 - **Islands and clock sites in every reading.** Each sequencing reading also counts, by the same rules as the held error, the held and
   absent sides at the islands territory (sites every healthy cell type keeps unmarked, so what is counted there is the library's own meter,
   register T1) and at the epiTOC2 mitotic-clock CpGs with 25 CpGs either side (register C3), written as iam_a.sites. No reading uses them yet.
@@ -2315,7 +2315,8 @@ factor anywhere. What the intercept means physically is derived from M alone (PH
 A per-site loss and the counter's lone-loss reading are different quantities, so the comparison is made like for like: molecules planted at
 that loss are read by this same counter (the forward table, register A6), which gives 0.0359 at the healthy clustering 1.33 and 0.0364 to
 0.0333 over clustering 0.94 to 2.27, with no eraser input (in mature blood the eraser share drops out, register A5, a lead). The stored firm,
-measured in the atlas laboratory, is 1.12 times that level; the blind-test laboratory's healthy samples read 0.96 to 1.03 times it. The
+measured in the atlas laboratory, is {{canon:lab_reading_atlas:.2f}} times that level; the blind-test laboratory's healthy samples read {{canon:lab_reading_second_lo:.2f}} to {{canon:lab_reading_second_hi:.2f}} times it: the laboratories'
+reading, not the cells. The
 spread of healthy cell types about this one line, about 81 % of its healthy spread, is each type's own level, open (register A8); the
 measured eraser share of stem and progenitor types is one contributor to it. The slope 0.034625 is measured; the part of it that is mixing
 inside a sample, about 40 %, follows from the pump (register A7, partly derived). The reading still uses the measured constants.
@@ -2375,8 +2376,8 @@ open, with the register row that decides it. Every number can be recomputed with
    contributor to each type's own level (A8), not a separate item.
 9. **The line (measured; intercept derived, slope partly derived).** ε_predicted = firm + slope × L, one line for every cell type, read against
    each sample's own loose share; no atlas enters the prediction. The chain's line v1 (`selfref_line_v1.json`) is measured: firm 0.04026 and
-   slope 0.034625 on 153 healthy samples of 56 types. Its firm is 1.12 times the level from M alone in the atlas laboratory; the blind-test
-   laboratory's healthy samples read 0.96 to 1.03 times it (F033). About 40 % of the slope is mixing inside a sample and follows from the pump
+   slope 0.034625 on 153 healthy samples of 56 types. Its firm is {{canon:lab_reading_atlas:.2f}} times the level from M alone in the atlas laboratory; the blind-test
+   laboratory's healthy samples read {{canon:lab_reading_second_lo:.2f}} to {{canon:lab_reading_second_hi:.2f}} times it (F033): the laboratories' reading, not the cells. About 40 % of the slope is mixing inside a sample and follows from the pump
    when the restore push scales with the held share of the neighborhood (A7, partly derived, replicated in a second laboratory, median ratio
    1.03); the rest is cell type and completes with A8.
 10. **The reading (measured against the line).** IAM-A = ε measured / ε predicted at the sample's own L (`stage_q2_selfref.reading`). The chain
@@ -2415,8 +2416,8 @@ open, with the register row that decides it. Every number can be recomputed with
     the distance tally on every `.pat` count; `count_bam` adds conv_fail, sub_err and tc_err. The main reading's count (`stage_v4.stage_q2`)
     carries the coupling, the run lengths, the tile line and the meter's fields; on a molecule file the meter's fields are empty (they come
     from an aligned BAM), and the lambda meter is read only on the count-only route (`--dev-count-only`).
-18. **What is open.** Each cell type's own level (A8, the deciding item; it also completes A7's slope); the 12 % between-laboratory offset that
-    keeps the measured line the default (A5 lead, A8, the meter); band v2; the mitotic clock's tick from the writer's error (C3); the domains'
+18. **What is open.** Each cell type's own level (A8, the deciding item; it also completes A7's slope); which step inside the atlas laboratory produces its
+    offset (the offset itself is the laboratory's reading, not the cells; not molecule ends, not which tiles; sequencer false loss at most 1-2 %); band v2; the mitotic clock's tick from the writer's error (C3); the domains'
     level from the line (T2); each type's own coin (A16); IAM's Law inside the coupling (CP1); and inside the information sphere (SP1).
 
 
