@@ -397,6 +397,7 @@ Every Python file in `chain/` and `chain/MethylPhys_Interface/`, with the first 
 | `stage_deconv_v21.py` | Stage D21 - the deconvolution tool (IAM-Deconvolver) on IAM-Atlas v2.1. Written 2026-10-16; COMMISSIONED 2026-10-17 for the shares of neutrophils, monocytes, CD4 T and CD8 T cells on arrays (DECONV_V21_COMMISSIONING below); error bars are information. Called by chain v4 (stage_v4.stage_d21). Job: gi |
 | `stage_groupa.py` | stage_groupa.py - Group-A: has a whole group moved? (commissioned 2026-10-20, doors/COMMISSIONING_NOTE_GROUPA.md) |
 | `stage_info_sphere.py` | stage_info_sphere.py - the information sphere (DEVELOPMENT, not commissioned; DEV-SPHERE-01, moved into the chain 2026-10-22). |
+| `stage_law_expect.py` | IAM's Law with the measured neighborhood law: the expected held error of a sample's firm sites from its own map of loosely held territory, with no per-type healthy value. |
 | `stage_law_sphere.py` | IAM's Law Sphere (sequencing; development, DEV-SPHERE-01). The information sphere of the IAM Sequencing Atlas, read against IAM's Law. |
 | `stage_m_met_a.py` | Stage M - Met-A. COMMISSIONED 2026-10-09 on isolated neutrophils, EPIC v1 (doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md). |
 | `stage_metaa_atlas.py` | stage_metaa_atlas.py - Met-A read against IAM-Atlas v2.1, for any atlas cell (DEVELOPMENT, DEV-METAA-ATLAS-01, written 2026-10-21). |

@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1917,
+   "lines": 1922,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -270,13 +270,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 522,
-     "end": 578,
+     "end": 583,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 57,
+     "lines": 62,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -289,8 +289,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 580,
-     "end": 605,
+     "line": 585,
+     "end": 610,
      "args": [
       "a",
       "cnt",
@@ -306,8 +306,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 608,
-     "end": 649,
+     "line": 613,
+     "end": 654,
      "args": [
       "a",
       "o",
@@ -327,8 +327,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 653,
-     "end": 686,
+     "line": 658,
+     "end": 691,
      "args": [
       "pat"
      ],
@@ -348,8 +348,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 688,
-     "end": 699,
+     "line": 693,
+     "end": 704,
      "args": [
       "a"
      ],
@@ -363,8 +363,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 702,
-     "end": 1914,
+     "line": 707,
+     "end": 1919,
      "args": [],
      "lines": 1213,
      "doc": "",
@@ -398,8 +398,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1115,
-     "end": 1119,
+     "line": 1120,
+     "end": 1124,
      "args": [
       "r"
      ],
@@ -415,8 +415,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1350,
-     "end": 1357,
+     "line": 1355,
+     "end": 1362,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -428,8 +428,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1828,
-     "end": 1829,
+     "line": 1833,
+     "end": 1834,
      "args": [
       "b",
       "it",
@@ -10704,6 +10704,37 @@
    "first_entered": null
   },
   {
+   "file": "stage_law_expect.py",
+   "lines": 60,
+   "functions": [
+    {
+     "file": "stage_law_expect.py",
+     "function": "read",
+     "name": "read",
+     "line": 30,
+     "end": 59,
+     "args": [
+      "C",
+      "ref",
+      "loose_share"
+     ],
+     "lines": 30,
+     "doc": "A_control_free = the firm units' held error over the law's expectation from the sample's own loose territory.",
+     "constants": [
+      "BAND",
+      "BINS",
+      "FIRM_LEVEL",
+      "LABEL",
+      "P",
+      "REACH"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
    "file": "stage_conv_corr.py",
    "lines": 65,
    "functions": [
@@ -13155,6 +13186,6 @@
    "first_entered": null
   }
  ],
- "n_files": 44,
- "n_functions": 678
+ "n_files": 45,
+ "n_functions": 679
 }

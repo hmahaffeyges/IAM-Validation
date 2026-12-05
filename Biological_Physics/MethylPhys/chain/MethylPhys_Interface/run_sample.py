@@ -537,6 +537,11 @@ def _law_sphere(a, cnt, o):
         _tp = LS.type_positions()["types"]; _cc = (o.get("label_check") or {}).get("chain_cell"); _hc = _cc if _cc in _tp else _ia.get("cell")   # edit 317: the chain's main cell first (cord blood B)
         try: rec["hold_alarm"] = LS.hold_alarm(C, ref, _hc if _ia.get("A_derived") is not None else None, _ia.get("predicted_derived"))
         except Exception as e: rec["hold_alarm"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    if rec.get("status") == "OK":   # edit 347 (A8 answered, P2): IAM-A with no per-type healthy value, from the sample's own loose territory
+        try:
+            import stage_law_expect as _LE; _ls = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share")); rec["control_free"] = _LE.read(C, ref, _ls)
+            if isinstance(o.get("iam_a"), dict) and rec["control_free"].get("status") == "OK": o["iam_a"]["A_control_free"] = rec["control_free"]["A_control_free"]
+        except Exception as e: rec["control_free"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if rec.get("status") == "OK":   # edit 215: the islands no healthy cell type writes
         try: import stage_conv_corr as _CCu; rec["unused_islands"] = LS.unused_islands(C, sh, conv=_qs, q_ref=(_CCu.load_ref()["q_ref"] if _qs is not None else None))
         except Exception as e: rec["unused_islands"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
