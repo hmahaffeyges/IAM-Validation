@@ -39,7 +39,7 @@ uncertainty comes from the measured free energy of ATP and the cell's temperatur
 **What is derived, what is measured, and what is open.** For every reading on the gauge the two ends, the floor and the full surface,
 are derived. The healthy middle is derived for IAM-A's derived line (A_derived): its held error at a firm hold is the law's value carried
 through the chain's own counter; how that held error changes with a cell's loosely held share (the line's slope) is measured on the
-atlas, and the line carries no eraser share. Each cell type's own level is the open item; its form is measured (a local term set by the looseness of each
+atlas, and the line carries no eraser share. Each cell type's own level is set by the same law through the cell's own map of loosely held territory, with no constant per type; the two terms' form and constants are measured once (a local term set by the looseness of each
 site's surrounding domain and a whole-cell term, no constant per type). Met-A's healthy middle, IAM-A's
 default line and both healthy bands are measured on purified healthy cells, not chosen by the researcher. The atlas laboratory reads its
 cells at 1.12 times the law's held error and a second laboratory at 0.96 to 1.03 times. That difference is the laboratories', not the cells':

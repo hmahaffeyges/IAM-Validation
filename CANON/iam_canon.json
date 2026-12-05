@@ -312,7 +312,7 @@
         1.07
       ],
       "units": "IAM-A reading",
-      "derivation": "MEASURED (one command run_sample.py, 31 atlas libraries GSE186458, exploration; IAM-A commissioned for CD8 T cells only): healthy types sit at FIXED A: cortical neurons 0.77-0.85, naive T 0.80-0.83, smooth muscle 0.86-0.90 (loose share outside the line's range), hepatocytes 0.88-0.93, oligodendrocytes 0.91-0.95, effector memory T 0.91-0.99, cardiomyocytes 0.948-0.953 (donors 54-83, flat), adipocytes 1.006-1.024, effector CD8 T 1.01-1.04, striated muscle 1.04-1.07, central memory CD4 T 1.059-1.061; no non-dividing type rises with donor age (register A8, open)",
+      "derivation": "MEASURED (one command run_sample.py, 31 atlas libraries GSE186458, exploration; IAM-A commissioned for CD8 T cells only): healthy types sit at FIXED A: cortical neurons 0.77-0.85, naive T 0.80-0.83, smooth muscle 0.86-0.90 (loose share outside the line's range), hepatocytes 0.88-0.93, oligodendrocytes 0.91-0.95, effector memory T 0.91-0.99, cardiomyocytes 0.948-0.953 (donors 54-83, flat), adipocytes 1.006-1.024, effector CD8 T 1.01-1.04, striated muscle 1.04-1.07, central memory CD4 T 1.059-1.061; no non-dividing type rises with donor age (register A8, answered 2026-12-04: each type's level from its own loose territory through the law's neighborhood terms)",
       "source": "Biological_Physics/MethylPhys/doors/data/DEV_CHAIN_Q2_01/a8_onecmd_readings.csv"
     },
     "MetA_array_held_height": {

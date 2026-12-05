@@ -37,7 +37,7 @@ uncertainty comes from the measured free energy of ATP and the cell's temperatur
 **What is derived, what is measured, and what is open.** For every reading on the gauge the two ends, the floor and the full surface,
 are derived. The healthy middle is derived for IAM-A's derived line (A_derived): its held error at a firm hold is the law's value carried
 through the chain's own counter; how that held error changes with a cell's loosely held share (the line's slope) is measured on the
-atlas, and the line carries no eraser share. Each cell type's own level is the open item; its form is measured (a local term set by the looseness of each
+atlas, and the line carries no eraser share. Each cell type's own level is set by the same law through the cell's own map of loosely held territory, with no constant per type; the two terms' form and constants are measured once (a local term set by the looseness of each
 site's surrounding domain and a whole-cell term, no constant per type). Met-A's healthy middle, IAM-A's
 default line and both healthy bands are measured on purified healthy cells, not chosen by the researcher. The atlas laboratory reads its
 cells at 1.12 times the law's held error and a second laboratory at 0.96 to 1.03 times. That difference is the laboratories', not the cells':
@@ -365,7 +365,7 @@ the chain reads comes from that one statement; everything else in the chain is s
 - **The eraser (measured, by cell type).** The share of losses the erasers cause is measured in eraser-removal libraries (PHY-085, PHY-086,
   PHY-090): 13.6 % in stem cells, about 5 % in hematopoietic progenitors, near zero in mature B cells; its price per erasure is calculated
   (PHY-088). IAM-A has one line for every cell type: in mature blood the share drops out (a lead), and in stem and progenitor types it is one
-  contributor to that type's distance from the line, inside each type's own level, which is open (register A8).
+  contributor to that type's distance from the line, inside each type's own level, which the law sets from the cell's own loose territory (register A8, answered).
 - **The bit.** Met-A reads disorder in bits, H(β); IAM-A reads the held error, the share of held sites wrong at any moment.
 
 ## Inputs: every number the chain reads, with its physics
@@ -596,13 +596,13 @@ checks the atlases against their checksums before any reading (`reference_door.p
 
 **What it is:** Where healthy cell types sit on IAM-A, read by the one command on 31 atlas libraries: A from 0.77 (cortical neurons) to 1.07 (striated muscle).
 
-**Physics / equation:** Measured: each type sits at its own fixed A, with no rise over donor age in any non-dividing type; T-cell memory sits above naive inside the same donors. This spread, about 81 % of IAM-A's healthy spread, is each type's own level, the open item of the cell's derivation.
+**Physics / equation:** Measured: each type sits at its own fixed A, with no rise over donor age in any non-dividing type; T-cell memory sits above naive inside the same donors. This spread, about 81 % of IAM-A's healthy spread, is each type's own level, which the law sets from each cell's own map of loosely held territory (a local neighborhood term and a whole-cell term, constants measured once; register A8, answered).
 
 **How the chain uses it:** Not read by the chain. It is why IAM-A is commissioned for CD8 T cells only and every other type is labeled development.
 
 **Reproduce it:** `run_sample.py` on the 31 libraries (GSE186458) with its defaults.
 
-**Status and open parts:** Measured. Deriving each type's level is register A8 (open); ruled out so far: the coin, the temperature, the SAM price (energy levers), division rate, a duty-cycle crew form, cooperativity.
+**Status and open parts:** Measured. Each type's level is register A8, answered: set by the cell's own loose territory through the law's neighborhood terms, whose constants are measured once and whose derivation from M is refinement; ruled out as causes: the coin, the temperature, the SAM price (energy levers), division rate, a duty-cycle crew form, cooperativity.
 
 #### Input: strand_coupling_maintenance_only and strand_coupling_wild_type (canon)
 
@@ -3059,7 +3059,7 @@ that loss are read by this same counter (the forward table, register A6), which 
 0.0333 over clustering 0.94 to 2.27, with no eraser input (in mature blood the eraser share drops out, register A5, a lead). The stored firm,
 measured in the atlas laboratory, is 1.12 times that level; the blind-test laboratory's healthy samples read 0.96 to 1.03 times it: the laboratories'
 reading, not the cells. The
-spread of healthy cell types about this one line, about 81 % of its healthy spread, is each type's own level, open (register A8); the
+spread of healthy cell types about this one line, about 81 % of its healthy spread, is each type's own level, set by each cell's own loose territory through the law's neighborhood terms (register A8, answered); the
 measured eraser share of stem and progenitor types is one contributor to it. The slope 0.034625 is measured; the part of it that is mixing
 inside a sample, about 40 %, follows from the pump (register A7, partly derived). The reading still uses the measured constants.
 
