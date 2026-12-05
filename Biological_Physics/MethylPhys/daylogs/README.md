@@ -4,6 +4,7 @@ _One per day, generated from `CANON/daylogs/` by `CANON/daylog.py`. Each is what
 
 | date | the day |
 |---|---|
+| [2026-12-04](2026-12-04.md) | A8 answered: each cell type's healthy level from its own territory through one measured law; control-free IAM-A in the chain; plasma presence forecast; first new atlas column tested in real plasma |
 | [2026-12-03](2026-12-03.md) | Plasma read like for like; density standardization removes IAM-A's plasma shift on a second lineage; per-cell change readable near 10x; alignment saved in pieces |
 | [2026-12-02](2026-12-02.md) | Plasma begun: every IAM-A reading reads at plasma depth; 30 spent plasmas through the one button; per-cell reading on the law designed; the atlas donors stated by condition |
 | [2026-12-01](2026-12-01.md) | The level point tested on the law; where it changed judged against healthy chance calls; the field named Physical Metrology of the Methylome; molecule ends ruled out for the laboratory offset |

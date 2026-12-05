@@ -7815,3 +7815,82 @@ _Written from the day's record (the chat walked through the evening, the finding
 - Owed: density standardization into the chain (first), the level-alarm wiring, the islands meter's per-sample inversion, the loose domains' 'where', the plasma sign-off plan (OW-PLASMA-SIGNOFF-PLAN).
 
 **Items worked on 12-03, by their checklist names:** COMPSEP (component separation over the Law Sphere's units), PLADEEP (deep real plasma, PRJNA952575 non-cancer), PLAWAVE4 (plasma wave 4: planted places and serial halves), PLAKA (the plasma known answer), PLAWAVE3 (31 never-used libraries at cfDNA length), READONCE (stored counts), CASCADE (patient 1), MIDDLETAG (the healthy hold derived in the book), DAYLOG.
+
+### 2026-12-04 · Day summary
+_Written from the day's record (the chat walked line by line, private/days/2026-12-04_walk.md, the findings ledger F437-F498, the instruments database, the day's commits on main, the runs on Google and GitHub), in the fixed outline; completed 2026-12-05 ~12:45 AM Pacific; work in the private domains is kept off this public page._
+
+**Set out:**
+- A8 (SLOPE60): finish the question of each cell type's own level, the 60 % of the self-reference line's slope that was still open in the morning, from stored per-unit counts, with bars written before every read; then put the answer into the chain and every live document.
+- Plasma (PRESENCE, PLAEMSEQ): judge the plasma waves; read the EM-seq pilot (a second chemistry and laboratory) and the deep non-cancer plasma; build a presence fitter that finds the smallest share of each cell one plasma sample can show, the field's way (Fisher forecast, joint fit, error budget).
+- New atlas columns (NEWCOLS): with A8 answered, single-donor columns become usable; prove the method on one cell (Kupffer cells, liver macrophages) before adding the rest.
+- The documents: the two-laboratory offset (LABOFFSET), the cell's Koide number (KOIDEDOCS), CpG-density standardization (DENSEDIT), the control-free reading as a chain stage (P2LAW).
+- Late: the constants left in A8, the neuron 5hmC question (NEURO5HMC) and the factor 2 in the A8 amount (FACTOR2).
+
+**Ran, and how each came out:**
+- SLOPE60, the slope inside one cell (F454-F464): the held error of firm units rises with the looseness of their own neighbourhood, inside every cell type; not a threshold artefact (F459); the law has a reach of about ten Law Sphere units at first sight (F462) and holds with density and copy class fixed (F463, F464).
+- SLOPE60, the whole-cell law at fixed neighbourhood (F466) and the two forms not one law at two scales (F465); the Boltzmann tail of restore drives NOT MET (F467); one near-universal exponent in hold energy (F468); the reach is domain scale, not enzyme processivity (F469).
+- SLOPE60, the square-root form (F470) sealed in the atlas laboratory on 13 never-used libraries (F471), then put OUT at long reach: the power plateaus near 0.8 (F472). The three pieces move together with the window (F474).
+- The two-laboratory offset settled as the laboratory's reading, one term per laboratory (F473).
+- Control-free IAM-A (F475): one healthy band for every type, met on libraries never used: each type's level from its own partially methylated (loose) territory through the law's neighbourhood terms, with no healthy reference per type. A8 declared ANSWERED; the three residuals traced: the low liver readings follow the tissue source (F476), the leftover spread is library noise (F477).
+- P2LAW: edit 347, the control-free reading as a development stage beside A and A_derived (main 47dc8d3a), after its gate refused it three times for missing parts (numpy on the edit machine, the chain manifest, the Decoder inventory).
+- Documents on main: edit 341 density standardization (DENSEDIT, 342253c4); the cell's Koide number (KOIDEDOCS, 88b5ec46, df3ccf3f); the offset (LABOFFSET, 9ab886a0); the gauge rows and the marks' rule (c38f471d); A8 answered in every live document (a30f4356).
+- PLAEMSEQ: EM-seq replicates 1 and 2 of one healthy plasma: the island excess of real plasma is not bisulfite (F480, F482). Deep non-cancer plasma read at its own depth and at 1x (F487, F490): the excess is in every source, its size varies between plasmas.
+- PRESENCE: synthetic smoke (F445); Fisher forecast v2 (F449): at 1x the median cell is findable near 1 %, the Deconvolver today is 3-10x above that limit; fitter v2 judged (F481): bars 0-2 not met (sibling blood types, errors without person spread).
+- Megakaryocytes: MK1 (F450), MK2 (F455), MK3a (F457): the column is right, its markers were chosen on donor noise, so plasma shares read low by construction.
+- NEWCOLS: Kupffer pieces and block purity (F483, F484); law-based purity v1 not met as built (F485), v2 at strictly held units nearly holds (F486); Stage A judged (F489) against the family baseline, in which every macrophage-family column fails the same identification test (F492): Stage B opened by lineage.
+- NEWCOLS Stage B in real plasma: v3.0 did not find Kupffer and had two faults of mine (F497); v3.1 does not find it as a cell, but finds its DNA as the macrophage family's excess, linear from 0.3 % to 30 % at 0.66-0.75 of truth (F498).
+- TWOLEN (F479, F488): two correlation lengths, about 60 kb and 0.5 Mb.
+- A8 constants (F491, F493, F494, F496): the local/whole-cell split is set by the window, the total invariant (0.104-0.110 kT per e-fold); the amount falls with the cell's partially methylated share (physics, not range); the amount at the atlas's typical cell matches 2 phi = 0.293 on 13 never-used libraries (0.291, 0.257-0.310), a lead.
+- NEURO5HMC step A (F495): in one adult brain, 5hmC at the law's held units is 11-14 % (oxidative bisulfite minus bisulfite), far more than the neurons' gap; the islands null under 1 %.
+- FACTOR2: v1 withdrawn on paper before any read (the ratio could not decide); v2 (the strand coupling against domain looseness) launched; result after midnight.
+
+**Successes:**
+- A8 answered: each cell type's healthy level comes from its own territory through one measured law; control-free IAM-A met on never-used libraries (F475).
+- The control-free reading is in the chain (edit 347), and A8 answered is in every live document (edit 348).
+- The island excess of real plasma survives a second chemistry and laboratory (F482).
+- The presence forecast gives the information limit for one plasma sample (F449), and the planted-cell test now recovers a family's DNA linearly down to 0.3 % in real plasma (F498).
+- Brain 5hmC at held units measured from an open deposit, with a chemistry null (F495).
+
+**Learned:**
+- A firm site's hold is set by the methylation state of its domain (about 150-500 kb, the partially methylated domain scale), one term that saturates; what a short window calls 'whole cell' is the part of the domain it misses (F493).
+- In the cell, the potential half of IAM's two halves is the chromatin surface and its held pattern, the kinetic half the ATP coin's writing, as the book's two ledgers already state; the coin's kept share phi = 0.146 is the cell's record already written (the author's dark-sector reading, recorded as an identification).
+- The pair of strands at a CpG is a two-copy code: a half-marked pair says a restore is owed (established biology, UHRF1/DNMT1); IAM's measurement of its cost is the open part.
+- Single-donor columns of cells whose siblings are in the atlas cannot be separated by methylation levels alone (Kupffer against lung macrophages 0.960, its own halves 0.977).
+
+**Errors (the agent's own), and what caught each:**
+- Presented the low megakaryocyte share of the EM-seq plasma as new; it was already known (MK3a). Caught by the author.
+- Asked the author whether room and geometry sit on the potential side in the cell instead of reading the book. Caught by the author; answered from the book.
+- Created a duplicate owed row for the liver columns without searching; merged. Caught by the prior search.
+- Claimed the eraser-free knockouts had no steady state, and that one eraser ratio might hold in every type; both withdrawn against the record and the deposit. Caught by the record search.
+- Presence v3.0: subtracted the background undiluted and chained lineages; NEURO5HMC: missing-value bug in the null sets; FACTOR2 v1: a ratio that arithmetic fixes; FACTOR2 v2: a bootstrap that dropped repeats; the 'held-out' flag misread as the never-used set. Each caught by checking before or right after the run, and fixed before any result was judged.
+- Dated two findings in UTC instead of Pacific; corrected.
+- Three definitions of 'loose' in use (tiles below 0.70, mixed molecules, my 0.5 unit cut), and the database definition of the loose share wrong (it says molecules; the code counts tiles). Caught by the author's question about field terms.
+
+**The author's instructions and corrections:**
+- 'We DO NOT have 60 percent left to derive': use the derivation as fully derived where it suffices, and keep deriving the rest.
+- The offset is the laboratory's reading, not open.
+- Single-donor columns: calibrate to the law and use them; prove the method on one first; success needs the whole detection stack (the field's tools, the law, the Law Sphere).
+- 'Go read the book and start with cosmology and tell me yourself': gravity, the potential half, makes room; the bits are written by the kinetic half and dissipate; two sides of one coin.
+- Keep the two-strand reading ready and, if verified, put it everywhere, the book first.
+- 'What would a cosmologist do?': a simpler test that breaks the degeneracy.
+- Use the field's terms; update the glossary from the database by code; check what already exists before building anything.
+
+**Path changes:**
+- A8 moved from open to answered; its constants became the derivation work (amount from the coin, reach from domain geometry).
+- Presence moved from fitting shares to the field's way: forecast first, then the joint fit with a full error budget, then the posterior sampled near zero.
+- New columns: Kupffer first, in three stages (the column, the detection stack on planted DNA in real plasma, the whole genome), before liver endothelium and the other sixteen.
+- Terminology: field term first in all prose (partially methylated fraction for the loose share), from the instruments database (OW-TERMS-FIELD).
+
+**Data:**
+- Spent for development: GSE186458 atlas libraries and stored counts; PRJNA952575 Non_CRC_01 (deep plasma); GSE306695 EM-seq replicates; GSE94331 (brain bisulfite and oxidative bisulfite, deposited table); GSE116482 hairpin per-dyad tables (mouse ES).
+- Found, not used: GSE47966 (neuron non-CpG methylation, different machinery); human double-strand data likely controlled (not used).
+
+**Machines:**
+- Google spot machines all day, each with its launcher as watcher and every output kept: SLOPE60 runs, the CpG-resolution run, deep plasma stages, EM-seq pilot, presence v2 (four machines), Kupffer pieces, Stage A, baseline, law purity, Stage B (three machines, twice), NEURO5HMC, FACTOR2. GitHub for the five chain and document edits. Twenty-minute checks through the night; no alarms left.
+
+**Open at turnover:**
+- FACTOR2 v2 result (wild type read, DNMT1-only rerunning after a malformed deposit row); Stage B deep plasma at 1x and 5x.
+- Presence: the family lineage rule from the forecast, the law channel per cell, the posterior sampled near zero, the family's background spread over the 30 spent plasmas.
+- A8 constants: the factor 2 and the fall with the partially methylated share, on paper.
+- Documents: F493 and the two halves into the long form, framework, Decoder and book; OW-TERMS-FIELD (the loose-share definition corrected in the database, the glossary regenerated).
+- Arrays by 11 December; liver endothelium and the sixteen new columns after Kupffer.

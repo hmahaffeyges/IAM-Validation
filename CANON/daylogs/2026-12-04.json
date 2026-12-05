@@ -1,0 +1,105 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-04",
+ "title": "A8 answered: each cell type's healthy level from its own territory through one measured law; control-free IAM-A in the chain; plasma presence forecast; first new atlas column tested in real plasma",
+ "set_out": "Finish A8 from stored counts with bars written first and put it into the chain and every live document; judge the plasma reads (EM-seq, deep non-cancer plasma); build the presence fitter the field's way; test single-donor columns on Kupffer cells first; then the A8 constants, brain 5hmC and the factor 2 of the A8 amount.",
+ "open_at_turnover": "FACTOR2 v2 result (DNMT1-only rerunning); Stage B deep plasma; presence family lineage rule, law channel and posterior near zero; the A8 factor 2 and the fall with the partially methylated share on paper; F493 and the two halves into the documents; OW-TERMS-FIELD (loose-share definition and glossary from the database); arrays by 11 December.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "What ran, and how each came out",
+   "entries": [
+    {
+     "title": "SLOPE60, the slope inside one cell (F454-F464, F468, F469)",
+     "what": "SLOPE60, the slope inside one cell (F454-F464, F468, F469)",
+     "status": "development",
+     "outcome": "held error of firm units rises with the methylation state of their own domain inside every type; one near-universal exponent; domain-scale reach",
+     "reference": "IAM Sequencing Atlas (GSE186458 healthy libraries)"
+    },
+    {
+     "title": "SLOPE60, square-root form sealed then replaced (F470-F472, F474)",
+     "what": "SLOPE60, square-root form sealed then replaced (F470-F472, F474)",
+     "status": "development",
+     "outcome": "sealed in the atlas laboratory on 13 never-used libraries; at long reach the power plateaus near 0.8",
+     "reference": "IAM Sequencing Atlas (GSE186458 healthy libraries)"
+    },
+    {
+     "title": "Two-laboratory offset (F473)",
+     "what": "Two-laboratory offset (F473)",
+     "status": "development",
+     "outcome": "the laboratory's reading, one term per laboratory",
+     "reference": "IAM Sequencing Atlas (GSE186458 healthy libraries)"
+    },
+    {
+     "title": "Control-free IAM-A (F475-F477)",
+     "what": "Control-free IAM-A (F475-F477)",
+     "status": "development",
+     "outcome": "one healthy band for every type on never-used libraries; residuals traced to tissue source and library noise; A8 answered",
+     "reference": "IAM Sequencing Atlas (GSE186458 healthy libraries)"
+    },
+    {
+     "title": "Chain and document edits 341, 343-348",
+     "what": "Chain and document edits 341, 343-348",
+     "status": "structure",
+     "outcome": "density standardization, the cell's Koide number, the offset, gauge rows, A8 answered, control-free stage on main 47dc8d3a",
+     "reference": "none (not a reading against healthy)"
+    },
+    {
+     "title": "EM-seq pilot and deep non-cancer plasma (F480, F482, F487, F490)",
+     "what": "EM-seq pilot and deep non-cancer plasma (F480, F482, F487, F490)",
+     "status": "development",
+     "outcome": "real plasma's island excess is not bisulfite; present in every source, size varies",
+     "reference": "IAM Sequencing Atlas (GSE186458 healthy libraries)"
+    },
+    {
+     "title": "Presence forecast v2 and fitter v2 (F449, F481)",
+     "what": "Presence forecast v2 and fitter v2 (F449, F481)",
+     "status": "development",
+     "outcome": "median cell findable near 1 % at 1x; fitter v2 bars 0-2 not met",
+     "reference": "IAM Sequencing Atlas (GSE186458 healthy libraries)"
+    },
+    {
+     "title": "Megakaryocyte column MK1-MK3a (F450, F455, F457)",
+     "what": "Megakaryocyte column MK1-MK3a (F450, F455, F457)",
+     "status": "development",
+     "outcome": "column right; markers chosen on donor noise; plasma shares low by construction",
+     "reference": "IAM Sequencing Atlas (GSE186458 healthy libraries)"
+    },
+    {
+     "title": "New columns, Kupffer Stage A and baseline (F483-F486, F489, F492)",
+     "what": "New columns, Kupffer Stage A and baseline (F483-F486, F489, F492)",
+     "status": "development",
+     "outcome": "every macrophage-family column fails the same identification test; Stage B opened by lineage",
+     "reference": "IAM Sequencing Atlas (GSE186458 healthy libraries)"
+    },
+    {
+     "title": "New columns, Kupffer Stage B in real plasma (F497, F498)",
+     "what": "New columns, Kupffer Stage B in real plasma (F497, F498)",
+     "status": "development",
+     "outcome": "not found as a cell; found as the macrophage family's excess, linear 0.3-30 % at 0.66-0.75 of truth",
+     "reference": "IAM Sequencing Atlas (GSE186458 healthy libraries)"
+    },
+    {
+     "title": "A8 constants (F491, F493, F494, F496)",
+     "what": "A8 constants (F491, F493, F494, F496)",
+     "status": "development",
+     "outcome": "split set by the window, total invariant; amount falls with the partially methylated share; amount 2 phi met on never-used libraries, a lead",
+     "reference": "IAM Sequencing Atlas (GSE186458 healthy libraries)"
+    },
+    {
+     "title": "Brain 5hmC, NEURO5HMC step A (F495)",
+     "what": "Brain 5hmC, NEURO5HMC step A (F495)",
+     "status": "development",
+     "outcome": "5hmC at the law's held units 11-14 %; islands null under 1 %",
+     "reference": "none (not a reading against healthy)"
+    }
+   ]
+  }
+ ]
+}
