@@ -1023,7 +1023,7 @@ late-copied DNA? The timing is from cell lines, not each type's own.
 
 **Register:** A1; M1
 
-**What it is:** The gauge's marks: the floor 1/(1 + e^M), the Normal band around healthy 1, and saturation (every identity site fully scrambled).
+**What it is:** The gauge's marks: the floor 1/(1 + e^M), the Normal band around healthy 1, and saturation (every identity site fully scrambled). Its direction rule, carried in the file's own rule text: the gauge reads writing on the cell's surface; right of Normal is more writing toward the full surface (where cancer sits, identity kept), left of Normal is less writing than healthy, toward the floor, and below the floor identity can no longer be held.
 
 **Physics / equation:** Floor and ceiling derived (A1, M1): floor H(1/(1 + e^M)) = 2.5e-08 bits; ceiling one bit per site at β = 0.5. Healthy = 1 is measured (each reading's own reference).
 

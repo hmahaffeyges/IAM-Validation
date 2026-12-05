@@ -1,5 +1,5 @@
 {
- "_rule": "The cell gauge's marks, the single source the chain's report draws from (2026-10-13, author: 'placing it back in the report will help you remember'). Every value must match the book's gauge table, docs/book/part6/p6_06_gauge.tex, where the full surface is computed by verify_book.py; CANON/status_check.py refuses a mismatch. The DIRECTION is CANON/foundation.json entry gauge_direction, remembered by the black hole: right is over-writing toward the full surface; left of Normal is more order than healthy; below the floor identity can no longer be held.",
+ "_rule": "The cell gauge's marks, the single source the chain's report draws from (2026-10-13, author: 'placing it back in the report will help you remember'). Every value must match the book's gauge table, docs/book/part6/p6_06_gauge.tex, where the full surface is computed by verify_book.py; CANON/status_check.py refuses a mismatch. The DIRECTION is CANON/foundation.json entry gauge_direction, remembered by the black hole: right is more writing toward the full surface; left of Normal is less writing than healthy, toward the floor; below the floor identity can no longer be held.",
  "book": "docs/book/part6/p6_06_gauge.tex",
  "floor": {
   "A": 1e-07,
