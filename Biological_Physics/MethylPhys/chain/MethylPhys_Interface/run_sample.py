@@ -638,6 +638,21 @@ def _dev_run(a, o, beta, intake):
         return
     b = _pd.Series(beta, dtype="float64") if not isinstance(beta, _pd.Series) else beta
     b.index = b.index.astype(str); comp = o.get("composition") or {}; fr = comp.get("fractions"); sp = a.specimen
+    # 2026-12-06 (test everything): on sequencing there is no array composition (Stage A), so direction, brightness and the per-cell B reading
+    # skipped every sample ('no composition'). They now take the Deconvolver's own shares, mapped to the eight blood groups and renormalized over
+    # the blood share, which is recorded (eosinophils and basophils: no column in the sequencing atlas, 0).
+    if not fr and (o.get("cell_shares") or {}).get("cells"):
+        _G8 = {"granulocytes": "NEU", "neutrophils": "NEU", "monocytes": "MONO", "colon macrophages": "MONO", "lung alveolar macrophages": "MONO",
+               "lung interstitial macrophages": "MONO", "b cells": "B", "memory b cells": "B", "naive b cells": "B", "nk cells": "NK"}
+        _f = {}
+        for r in o["cell_shares"]["cells"]:
+            c = str(r["cell"]).lower(); g = _G8.get(c) or ("CD4T" if "cd4" in c else "CD8T" if "cd8" in c else None)
+            if g and r.get("share"): _f[g] = _f.get(g, 0.0) + float(r["share"])
+        _bs = sum(_f.values())
+        if _bs > 0:
+            fr = {g: _f.get(g, 0.0) / _bs for g in DV.BLOOD8}
+            comp = dict(comp, fractions=fr, source="the Deconvolver's shares (sequencing), mapped to eight blood groups and renormalized",
+                        blood_share=round(_bs, 4), flag=("" if _bs >= 0.5 else "less than half the sample is blood cells: the blood-group expectation covers only that part"))
     st1 = (o.get("tare") or {}).get("selftare_ii") or {}
     calls = {"selftare_ii": lambda: DV._rec("selftare_ii", status=st1.get("status", "NOT_RUN"), A_selftared=(o.get("met_a") or {}).get("A"),
                                             **({k: v for k, v in st1.items() if k not in ("step", "status", "note")} if st1 else {"reason": "Stage T did not run on this specimen"}),
@@ -645,7 +660,9 @@ def _dev_run(a, o, beta, intake):
                                                  "A_selftared repeats met_a.A; nothing is recomputed"),
              "direction": lambda: DV.direction_record(b, sp, comp),
              "trace": lambda: DV.trace_cell(b), "foreign": lambda: DV.foreign_cell(b), "brightness": lambda: DV.brightness(b, sp, comp),
-             "nilc": lambda: DV.nilc_e(b, a.atlas_v2), "atlas_e": lambda: DV.atlas_e(b, a.atlas_v2), "percell_b": lambda: DV.percell_b(b, fr, a.atlas_v2),
+             "nilc": lambda: DV.nilc_e(b, a.atlas_v2) if not (getattr(a, "_seqv", None) is not None or getattr(a, "pat", None) or getattr(a, "bam", None)) else DV._rec("nilc_e", status="NOT_RUN", reason="the array route's composition method (12 array-measured circulating columns); on sequencing the composition is the Deconvolver's (cell_shares), and the array atlas misreads sequenced blood (monocytes and NK as tissue)"),
+             "atlas_e": lambda: DV.atlas_e(b, a.atlas_v2) if not (getattr(a, "_seqv", None) is not None or getattr(a, "pat", None) or getattr(a, "bam", None)) else DV._rec("atlas_e", status="NOT_RUN", reason="the array route's composition method; on sequencing the composition is the Deconvolver's (cell_shares)"),
+             "percell_b": lambda: DV.percell_b(b, fr, a.atlas_v2),
              "sky": lambda: DV.sky(b, fr, a.atlas_v2) if a.atlas_v2 else DV.sky_in_mix(b, {r["cell"]: r["share"] for r in (o.get("cell_shares") or {}).get("cells") or []}, counts=getattr(a, "_seqc", None)),
              "metaa_atlas": lambda: _metaa_atlas(a, b)}
     for k in flags:
@@ -1755,7 +1772,11 @@ def main():
             _lm = _Q2.lambda_meter(a.lambda_bam or a.bam, a.lambda_fasta or a.ref_fasta)   # 2026-11-15 (PHY-091 amendment 3): the meter on the lambda spike-in, when the library has one
             o["iam_a_count_only"]["lambda_meter"] = _lm
             print("Stage Q2 lambda meter:", _lm if _lm else "no lambda contig or no lambda reads", flush=True)
-        elif qi.get("refusal_code") and _mixed and _only_q07:   # 2026-10-23 (read and flag): a mixed specimen has no single cell's healthy shape, so
+        # 2026-12-06 (author: 'there are old guards that will stop things from running and that goes against our test everything policy'): a sample
+        # the Deconvolver finds to be a mixture (MIXED_SAMPLE) is READ here too, on the cell-independent self-reference line and the law at the
+        # sample's own loose share (A8, control-free), flagged; before, IAM-A counted its molecules and read nothing, and the Law Sphere was skipped.
+        # A failed file check still stops the reading.
+        elif (qi.get("refusal_code") and _mixed and _only_q07) or (qi.get("refusal_code") == "MIXED_SAMPLE" and (a.pat or a.bam) and not qi.get("file_checks_failed")):   # 2026-10-23 (read and flag): a mixed specimen has no single cell's healthy shape, so
             # IAM-A is read on its cell-independent part, the self-reference line (the held error against the one predicted from the sample's own
             # loose share), with the shape check not applied, and flagged; every other intake rule still stops the file
             print("Stage Q2: a mixed specimen: IAM-A read on the self-reference line, flagged (no healthy shape reference for a mix)", flush=True)
@@ -1776,6 +1797,13 @@ def main():
             if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites, in every reading
             if a.dev_genome_globe and a.pat:   # edit 211: the whole-genome globe on mixtures too
                 o.setdefault("development", {})["genome_globe"] = _genome_globe(a, _cnt, sid)
+            if qi.get("refusal_code") == "MIXED_SAMPLE":   # 2026-12-06: the mixture's own record beside the reading; per-cell scores are the open part
+                o["iam_a"].update(mixture=o.get("mixture_check"), cell="mixture (" + ", ".join(f"{g['group']} {g['share']:.0%}" for g in (o.get("mixture_check") or {}).get("groups", [])[:4]) + ")",
+                                  per_cell="each found cell's own score on the law is not yet reliable in a mixture (unmixing held error between cells is biased; molecule-level assignment owed); "
+                                           "this is the WHOLE-SAMPLE reading against the law at the sample's own loose share, a summary line")
+            if getattr(a, "dev_law_sphere", False) and (a.pat or a.bam):   # 2026-12-06: IAM's Law Sphere (A8's control-free reading) on mixtures and mixed specimens too
+                try: o.setdefault("development", {})["law_sphere"] = _law_sphere(a, _cnt, o)
+                except Exception as _e: o.setdefault("development", {})["law_sphere"] = {"status": "NOT_RUN", "reason": f"{type(_e).__name__}: {_e}"[:240]}
         elif qi.get("refusal_code"):
             o["iam_a"] = {"stage": "Q2", "reading": "IAM-A", "cell": a.seq_cell, "A": None, "refusal_code": qi["refusal_code"], "refusal": (f"IAM-A not read: {qi['refusal']}" if qi.get('refusal_code') in ('NO_CHAIN_CELL', 'MIXED_SAMPLE') else f"Stage Q0 stopped the file: {qi['refusal']}"), "input": src}
             if qi.get("refusal_code") == "MIXED_SAMPLE" and (a.pat or a.bam):   # edit 239: IAM-A refused as a mixture; every other molecule reading still runs

@@ -53,7 +53,32 @@ def read(C, ref, loose_share):
         bins.append(dict(bin=f"{b0}-{min(b1, 1)}", units=int(m.sum()), x_mean=round(xm, 6), held_err=float(e[m].sum() / ob), expected=round(float(pb), 6), opp=ob))
         w_ += ob; pred_ += ob * pb
     expected = pred_ / w_; measured = float(e.sum() / o.sum()); A = measured / expected
-    return dict(status="OK", label=LABEL, A_control_free=round(A, 4), measured_held_err=round(measured, 6), expected_held_err=round(expected, 6),
+    der = derived_a8(bins, L)
+    return dict(status="OK", label=LABEL, A_control_free=round(A, 4), measured_held_err=round(measured, 6), expected_held_err=round(expected, 6), derived_a8=der,
                 loose_share=L, e0=round(float(e0), 6), b=round(float(b), 6), p=P, reach=REACH, firm_units=int(len(u)), bins=bins,
                 band=list(BAND), inside_band=bool(BAND[0] <= A <= BAND[1]),
                 note="beside A and A_derived, never instead of them; read against the atlas laboratory's term; another laboratory carries its own term")
+
+
+# ---- 2026-12-06 (author: 'confirm that the new derived A8 is added to ALL the instruments it needs to be'): A8 AS DERIVED, beside the measured-constant
+# form above. A firm site's held energy E = ln((1 - eps)/eps) answers its domain's looseness l in one term, E = E_law - n ln(l / l*), with
+#   E_law = ln((1 - eps_law)/eps_law), eps_law = 0.04454: the law's held error from M (the slow-write rule at x = 2M; DERIVED);
+#   n = Q_cell (1 - L): Q_cell = (1 + lost/held)/3 = 0.34887 at held/lost = 21.45 (the cell's Koide number, DERIVED from M, met blind on 31 unread
+#       libraries), falling with the cell's held share (1 - L) (DERIVED form, met blind);
+#   l*: the domain looseness at which a firm site holds exactly E_law: MEASURED here, per sample, and reported; it is not imposed. Its level carries
+#       a laboratory component (the atlas laboratory reads ~1/4 raw, ~0.37 on the law's scale); 1/e is a lead (post hoc), judged blind on a seventh
+#       laboratory. The reading uses the neighbourhood bins above (reach 60 units), x between 0.05 and 0.30 as in the derivation's tests.
+EPS_LAW_A8 = 0.04454; HELD_OVER_LOST = 21.45
+E_LAW = float(np.log((1 - EPS_LAW_A8) / EPS_LAW_A8)); Q_CELL = (1 + 1 / HELD_OVER_LOST) / 3
+L_STAR_LEAD = float(np.exp(-1))
+def derived_a8(bins, L):
+    """The sample's own intercept on A8's derived law, and its residual from the 1/e lead (development; reported, never imposed)."""
+    n = Q_CELL * (1 - float(L))
+    use = [b for b in bins if 0.05 <= b["x_mean"] <= 0.30 and 0 < b["held_err"] < 1]
+    if n <= 0.02 or not use: return dict(status="NOT_RUN", reason="too loose a cell (n = Q_cell (1 - L) near 0) or no neighbourhood bins in 0.05-0.30")
+    w = np.array([b["opp"] for b in use]); E0s = np.array([np.log((1 - b["held_err"]) / b["held_err"]) + n * np.log(b["x_mean"]) for b in use])
+    E0 = float((w * E0s).sum() / w.sum()); l_star = float(np.exp((E0 - E_LAW) / n))
+    return dict(status="OK", label="development: A8 as derived (E_law and Q_cell from M, the fall (1 - L)); the intercept read, not imposed",
+                E_law=round(E_LAW, 4), Q_cell=round(Q_CELL, 5), n=round(n, 5), E0=round(E0, 4), l_star=round(l_star, 4),
+                residual_from_lead_kT=round(E0 - (E_LAW + n * np.log(L_STAR_LEAD)), 4), lead="l* = 1/e (post hoc lead; judged blind on a seventh laboratory)",
+                bins_used=len(use), note="on the sample's raw scale; a laboratory's term (its law reading) moves l*: the atlas laboratory reads ~1/4 raw")

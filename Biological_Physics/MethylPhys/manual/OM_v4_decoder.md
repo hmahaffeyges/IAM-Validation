@@ -83,12 +83,12 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **45 Python files** holding **679 functions** (nested ones included); 679 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **45 Python files** holding **681 functions** (nested ones included); 681 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 1,922 | 22 | 11 | 10 |
-| `stage_0_intake.py` | 1,281 | 48 | 33 | 1 |
+| `MethylPhys_Interface/run_sample.py` | 1,950 | 22 | 11 | 10 |
+| `stage_0_intake.py` | 1,310 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
 | `conductor_v3.py` | 321 | 20 | 18 | 0 |
@@ -121,7 +121,7 @@ Read from the code at build time: the one command can load **45 Python files** h
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
 | `stage_law_sphere.py` | 433 | 26 | 0 | 0 |
-| `stage_law_expect.py` | 60 | 1 | 0 | 0 |
+| `stage_law_expect.py` | 85 | 2 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 177 | 8 | 0 | 0 |
 | `stage_where_groups.py` | 123 | 11 | 0 | 0 |
@@ -1529,7 +1529,7 @@ Register T1 and C3: in every sequencing reading, the held and absent sides count
 (count_pat_sites) at the islands territory (sites every healthy cell type keeps unmarked, so what is counted there is the library's own
 meter) and at the epiTOC2 mitotic-clock CpGs with 25 CpGs either side. Written as iam_a.sites; it never changes a reading.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 658 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 675 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
 
 ### `run_sample.py::_bio_root`
 
@@ -1662,7 +1662,7 @@ Runs the development readings named by `--dev-*` flags (direction, trace cell, f
 B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each writes its own record under `bundle["development"]`,
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 613 (42 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 613 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
 ### `run_sample.py::main`
 
@@ -1674,16 +1674,16 @@ For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified .
 
 **The default chain (2026-11-08, author: nothing built sits switched off).** Without `--commissioned-only`, every built development reading runs on every sample, each flagged, including on arrays the wide line, and on sequencing input the IAM Sequencing Atlas as ruler, the donors' levels, the counted island expectation, the copy correction and the megakaryocyte column. Off: the two library floors (failed their own tests), the measured middle (held), `--dev-curve-cal` and `--dev-one-scale` (until their synthetics). The table of options above says which are on.
 
-**One scale (2026-11-09).** The self-tare map rescales only the 6,963 probes in its own table and leaves the rest at Stage 1's values; the per-cell readings read those values while the array's line is measured on sites almost all outside that table, so 3 to 7 % of each cell's identity sites were corrected twice. `--dev-one-scale` reads them on Stage 1's values with the same line, the old path's per-cell Met-A beside it. The curve calibration (`--dev-curve-cal`) first took the same short design table; it now takes the ruler's full one (`stage_metaa_atlas._ruler`). The default chain (no `--commissioned-only`) reads with every atlas cell (`--cell-panel` left unset becomes 'atlas'); on arrays the six-cell commissioned reading is written beside it as `cell_shares_blood6`. Isolated / sorted neutrophils get the atlas readings (cells found, Met-A per cell, whole-sample Met-A, C-Score per cell, territories) like every other specimen, beside the first commissioning's neutrophil path, which still runs and is flagged as being re-commissioned.
+**One scale (2026-11-09).** The self-tare map rescales only the 6,963 probes in its own table and leaves the rest at Stage 1's values; the per-cell readings read those values while the array's line is measured on sites almost all outside that table, so 3 to 7 % of each cell's identity sites were corrected twice. `--dev-one-scale` reads them on Stage 1's values with the same line, the old path's per-cell Met-A beside it. The curve calibration (`--dev-curve-cal`) first took the same short design table; it now takes the ruler's full one (`stage_metaa_atlas._ruler`). The default chain (no `--commissioned-only`) reads with every atlas cell (`--cell-panel` left unset becomes 'atlas'); on arrays the six-cell commissioned reading is written beside it as `cell_shares_blood6`. Isolated / sorted neutrophils get the atlas readings (cells found, Met-A per cell, whole-sample Met-A, C-Score per cell, territories) like every other specimen, beside the first commissioning's neutrophil path, which still runs and is flagged as being re-commissioned. run_sample.py, mixtures (edit 353): a sample the Deconvolver finds to be a mixture (MIXED_SAMPLE) is read on IAM-A's cell-independent self-reference line and on the Law Sphere (with A8's control-free and derived readings), flagged, with the mixture record beside it; before, IAM-A counted its molecules and read nothing and the Law Sphere was skipped. Per-cell scores in a mixture remain the open part. Development layers on sequencing (direction, brightness, the B-cell reading) take the Deconvolver's own shares mapped to eight blood groups, with the blood share recorded; NILC-e and atlas_e stay on the array route with a stated reason.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 707 (1213 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`
+*Code:* `MethylPhys_Interface/run_sample.py` line 724 (1224 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1355 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1372 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1691,13 +1691,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1120 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1137 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1833 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1861 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -1775,9 +1775,9 @@ reading uses (rule 23b-h).
 
 ### `stage_0_intake.py::is_isolated`
 
-A sample of isolated, sorted or purified cells, of a named cell or none ('sorted cells'), routed to the atlas readings like whole blood: the IAM-Deconvolver decides which cells it holds and each cell found is read against its own atlas reference. The label picks this route and never the cell. Isolated neutrophils keep the commissioned neutrophil route. Added when a constructed 'sorted cells' sample got no atlas readings at all.
+A sample of one named cell type (route 3 of three): isolated, sorted or purified cells, or a cell named without those words ('B cells', 'CD4 T cells', 'monocytes', 'hepatocytes'; edit 353). Routed to the atlas readings: the IAM-Deconvolver decides which cells it holds (label_check records any disagreement) and each cell found is read against its own atlas reference. The label picks this route and never the cell. Isolated neutrophils keep the commissioned neutrophil route.
 
-*Code:* `stage_0_intake.py` line 201 (7 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `ACCEPTED_SPECIMENS`, `ATLAS_CELL_WORDS`
+*Code:* `stage_0_intake.py` line 216 (11 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `ACCEPTED_SPECIMENS`, `ATLAS_CELL_WORDS`
 
 ### `stage_0_intake.py::cells_found`
 
@@ -1830,38 +1830,34 @@ array measured. The bundle records this under `atlas_readers_on_450k`.
 
 ### `stage_0_intake.py::is_plasma`
 
-True for plasma cell-free DNA (plasma, cfDNA, cell-free DNA): accepted at intake since 2026-10-22 and read as a development specimen. The
-IAM-Deconvolver splits it on IAM-Atlas v2.1's full panel (every cell and tissue type the atlas holds, since plasma DNA comes from cells all over
-the body) and Met-A reads each source it finds against the atlas in the sample's own shares; the commissioned Met-A and C-Score read whole
-blood and are not applied.
+True for cell-free DNA of any source (route 1 of three; 2026-12-06, edit 353): plasma, serum, cfDNA, cell-free DNA, liquid biopsy, urine or CSF cell-free DNA. 'plasma cells' (B lineage) is a cell type, not plasma. Read as a development specimen: the IAM-Deconvolver says which cells shed into it, and each found cell is read against the atlas in the sample's own shares. Before edit 353 only plasma, cfDNA and cell-free DNA were accepted; serum was refused and 'liquid biopsy' was read as tissue.
 
-*Code:* `stage_0_intake.py` line 183 (3 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `PLASMA_WORDS`
+*Code:* `stage_0_intake.py` line 191 (4 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `CELL_FREE_RE`, `PLASMA_WORDS`
 
 ### `stage_0_intake.py::is_tissue`
 
-True for a solid tissue, a tumor, a biopsy, or a specimen not named ('unknown', for blind runs). Such a sample is read on IAM-Atlas v2.1's full panel, flagged, as plasma is: the IAM-Deconvolver says what it is made of, and Met-A reads each cell it finds against the atlas in the sample's own shares. The commissioned readers read blood and are not applied. Bone marrow, a marrow aspirate and a blood-and-marrow mix are read on this route too, with the marrow progenitors kept in the mix (read and flag; it was refused at intake before).
+True for a cellular mixture (route 2 of three; edit 353): solid tissue, tumor, biopsy, bone marrow, cultured cells and cell lines, PBMC, stool, urine and urine sediment, ductal fluid, saliva, sputum, lavage, swabs, placenta, organoids, effusions, and any specimen not named or not recognized. Read on the full atlas panel, flagged: the IAM-Deconvolver says what the sample is made of, and every instrument reads it. No sample is refused for its type (the test-everything policy, author 2026-12-06); only a defect in the data stops a file (Stage Q0).
 
-*Code:* `stage_0_intake.py` line 188 (12 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `TISSUE_WORDS`
+*Code:* `stage_0_intake.py` line 197 (18 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `ACCEPTED_SPECIMENS`, `TISSUE_WORDS`
 
 ### `stage_0_intake.py::specimen_refusal`
 
-Returns nothing when the specimen is accepted, otherwise the plain refusal: which specimen, why the chain has no reference for it,
-and what is accepted. Called by `run_sample.py` before any file is read.
+Since edit 353 (2026-12-06) returns nothing for every specimen: no sample is refused for its type. The words choose one of three routes (specimen_route: cell-free DNA, cellular mixture, named cell; whole blood, buffy coat, isolated neutrophils and constructed DNA mixtures keep their commissioned routes). Before, serum, urine, stool, ductal fluid, saliva, PBMC and an unsorted named cell were refused here.
 
-*Code:* `stage_0_intake.py` line 209 (9 lines) · arguments: specimen · calls: array run 2 · constants read: `ACCEPTED_SPECIMENS`, `REFUSED_SPECIMEN_REASONS`
+*Code:* `stage_0_intake.py` line 228 (9 lines) · arguments: specimen · calls: array run 2 · constants read: `ACCEPTED_SPECIMENS`, `REFUSED_SPECIMEN_REASONS`
 
 ### `stage_0_intake.py::_infer_platform`
 
 Turns the IDAT header's address count into a platform: below 800,000 is 450K, below 1,080,000 EPIC v1, otherwise EPIC v2.
 
-*Code:* `stage_0_intake.py` line 230 (8 lines) · arguments: nsnps · calls: array run 2
+*Code:* `stage_0_intake.py` line 249 (8 lines) · arguments: nsnps · calls: array run 2
 
 ### `stage_0_intake.py::read_idat_nsnps`
 
 Reads only the start of the green IDAT: the four-byte `IDAT` mark, the field table, and field 1000 (the number of addresses). It never
 decodes intensities. Returns the count and a status (OK, NOT_IDAT, NO_NSNPS_FIELD, FILE_NOT_FOUND or a read error).
 
-*Code:* `stage_0_intake.py` line 242 (24 lines) · arguments: path · calls: array run 2
+*Code:* `stage_0_intake.py` line 261 (24 lines) · arguments: path · calls: array run 2
 
 ### `stage_0_intake.py::step_0_1_idat_arrival`
 
@@ -1869,39 +1865,39 @@ Step 0.1: checks the manifest's required fields and array type, that both channe
 header's platform family agrees with the declared one; warns on a repeat intake within 24 hours. Stamps a run identifier and the
 arrival time, and logs the result.
 
-*Code:* `stage_0_intake.py` line 270 (89 lines) · arguments: manifest_entry, grn_path, red_path, intake_log_path · calls: array run 1 · constants read: `MIN_PLAUSIBLE_IDAT_BYTES`, `REQUIRED_MANIFEST_FIELDS`, `VALID_ARRAY_TYPES`
+*Code:* `stage_0_intake.py` line 289 (89 lines) · arguments: manifest_entry, grn_path, red_path, intake_log_path · calls: array run 1 · constants read: `MIN_PLAUSIBLE_IDAT_BYTES`, `REQUIRED_MANIFEST_FIELDS`, `VALID_ARRAY_TYPES`
 
 ### `stage_0_intake.py::_log_intake`
 
 Appends one row per intake step to the intake log, when one is given: time, run identifier, Sentrix ID, declared and detected array
 type, specimen, declared sex and age, status and flags.
 
-*Code:* `stage_0_intake.py` line 363 (10 lines) · arguments: intake_log_path, result · calls: array run 1
+*Code:* `stage_0_intake.py` line 382 (10 lines) · arguments: intake_log_path, result · calls: array run 1
 
 ### `stage_0_intake.py::_is_duplicate_within_24h`
 
 True when the intake log already holds the same Sentrix ID from the last 24 hours. Only a warning; the array still advances.
 
-*Code:* `stage_0_intake.py` line 375 (21 lines) · arguments: intake_log_path, sentrix_id · calls: array run 1
+*Code:* `stage_0_intake.py` line 394 (21 lines) · arguments: intake_log_path, sentrix_id · calls: array run 1
 
 ### `stage_0_intake.py::_is_null_answer`
 
 For storing questionnaire answers: a blank or "prefer not to say" becomes no answer; "No" is kept as a real answer.
 
-*Code:* `stage_0_intake.py` line 458 (3 lines) · arguments: v · calls: not called on the traced runs · constants read: `_NULL_FOR_STORAGE`
+*Code:* `stage_0_intake.py` line 477 (3 lines) · arguments: v · calls: not called on the traced runs · constants read: `_NULL_FOR_STORAGE`
 
 ### `stage_0_intake.py::_answer_present`
 
 For the questionnaire's context modes: true only for an affirmative answer (not blank, not "prefer not to say", not No, none or not
 applicable).
 
-*Code:* `stage_0_intake.py` line 463 (5 lines) · arguments: v · calls: not called on the traced runs · constants read: `_NEGATIVE`, `_NULL_FOR_STORAGE`
+*Code:* `stage_0_intake.py` line 482 (5 lines) · arguments: v · calls: not called on the traced runs · constants read: `_NEGATIVE`, `_NULL_FOR_STORAGE`
 
 ### `stage_0_intake.py::_age_from_dob`
 
 Age in decimal years from a date of birth and the intake date, rounded to 0.1.
 
-*Code:* `stage_0_intake.py` line 470 (8 lines) · arguments: dob, on_date · calls: not called on the traced runs
+*Code:* `stage_0_intake.py` line 489 (8 lines) · arguments: dob, on_date · calls: not called on the traced runs
 
 ### `stage_0_intake.py::parse_questionnaire`
 
@@ -1909,59 +1905,59 @@ Maps a digital questionnaire's answers to the stored covariate record: each fiel
 a list of context modes. The record is stored with the manifest. No stage of the current chain reads these covariates or modes; the
 stage names in its field table belong to an earlier engine.
 
-*Code:* `stage_0_intake.py` line 480 (18 lines) · arguments: answers, intake_date · calls: not called on the traced runs · constants read: `COVARIATE_FIELDS`, `_CONTEXT_MODE_TRIGGERS`
+*Code:* `stage_0_intake.py` line 499 (18 lines) · arguments: answers, intake_date · calls: not called on the traced runs · constants read: `COVARIATE_FIELDS`, `_CONTEXT_MODE_TRIGGERS`
 
 ### `stage_0_intake.py::_looks_like_cleartext_pii`
 
 True when an identifier looks like a name rather than a hash: empty, containing a space or an @, shorter than 16 characters once
 dashes and underscores are removed, or not purely letters and digits.
 
-*Code:* `stage_0_intake.py` line 500 (9 lines) · arguments: patient_id · calls: array run 1
+*Code:* `stage_0_intake.py` line 519 (9 lines) · arguments: patient_id · calls: array run 1
 
 ### `stage_0_intake.py::_write_manifest`
 
 Writes the per-sample manifest as `patient_manifest_<run id>.json` in the manifest folder, when one is given.
 
-*Code:* `stage_0_intake.py` line 511 (8 lines) · arguments: manifest_dir, record · calls: array run 1 · files named: `Write the immutable per-sample patient_manifest.json`
+*Code:* `stage_0_intake.py` line 530 (8 lines) · arguments: manifest_dir, record · calls: array run 1 · files named: `Write the immutable per-sample patient_manifest.json`
 
 ### `stage_0_intake.py::step_0_2_manifest_creation`
 
 Step 0.2: builds the immutable manifest from the 0.1 record (and questionnaire answers, when given), quarantines a cleartext
 identifier or a missing core field, and writes the file.
 
-*Code:* `stage_0_intake.py` line 521 (40 lines) · arguments: step_0_1_result, questionnaire_answers, manifest_dir, intake_date · calls: array run 1
+*Code:* `stage_0_intake.py` line 540 (40 lines) · arguments: step_0_1_result, questionnaire_answers, manifest_dir, intake_date · calls: array run 1
 
 ### `stage_0_intake.py::_sha256_file`
 
 The SHA-256 of a whole file, read in 1 MB pieces.
 
-*Code:* `stage_0_intake.py` line 569 (6 lines) · arguments: path · calls: array run 2
+*Code:* `stage_0_intake.py` line 588 (6 lines) · arguments: path · calls: array run 2
 
 ### `stage_0_intake.py::_prior_hashes_for_sentrix`
 
 The pairs of file hashes earlier intakes recorded for the same Sentrix ID in the integrity log.
 
-*Code:* `stage_0_intake.py` line 577 (14 lines) · arguments: integrity_log_path, sentrix_id · calls: array run 1
+*Code:* `stage_0_intake.py` line 596 (14 lines) · arguments: integrity_log_path, sentrix_id · calls: array run 1
 
 ### `stage_0_intake.py::_log_integrity`
 
 Appends one row to the integrity log (also used for the decision gate's verdict row).
 
-*Code:* `stage_0_intake.py` line 593 (6 lines) · arguments: integrity_log_path, row · calls: array run 1
+*Code:* `stage_0_intake.py` line 612 (6 lines) · arguments: integrity_log_path, row · calls: array run 1
 
 ### `stage_0_intake.py::step_0_3_integrity_hash`
 
 Step 0.3: hashes both files and compares them with earlier intakes of the same Sentrix ID. Identical bytes again is a re-transmission
 and stops the run; the same Sentrix ID with different bytes is flagged as a fresh re-run and advances.
 
-*Code:* `stage_0_intake.py` line 601 (37 lines) · arguments: record, grn_path, red_path, integrity_log_path · calls: array run 1
+*Code:* `stage_0_intake.py` line 620 (37 lines) · arguments: record, grn_path, red_path, integrity_log_path · calls: array run 1
 
 ### `stage_0_intake.py::extract_control_probes`
 
 Gets the control-probe medians by class from the IDAT pair through the QC hand-off (`stage_0_1_qc_handoff.decode_qc_inputs`), the
 same decoder Stage 1 uses. The array's own controls only.
 
-*Code:* `stage_0_intake.py` line 659 (7 lines) · arguments: grn_path, red_path, array_type · calls: not called on the traced runs
+*Code:* `stage_0_intake.py` line 678 (7 lines) · arguments: grn_path, red_path, array_type · calls: not called on the traced runs
 
 ### `stage_0_intake.py::validate_control_probes`
 
@@ -1975,107 +1971,107 @@ the record calls these "meth" and "unmeth", which they are not. The three limits
 limit is marked provisional in that file, a bisulfite failure alone is recorded and the array advances (the rule before 2026-10-21). Records the
 raw medians the gates tested.
 
-*Code:* `stage_0_intake.py` line 668 (53 lines) · arguments: control_summary · calls: array run 2 · constants read: `BS_CONVERSION_MIN`, `BS_THRESHOLD_CALIBRATED`, `EXTENSION_BALANCE_RANGE`, `HYB_HIGH_LOW_MIN_RATIO`
+*Code:* `stage_0_intake.py` line 687 (53 lines) · arguments: control_summary · calls: array run 2 · constants read: `BS_CONVERSION_MIN`, `BS_THRESHOLD_CALIBRATED`, `EXTENSION_BALANCE_RANGE`, `HYB_HIGH_LOW_MIN_RATIO`
 
 ### `stage_0_intake.py::step_0_4_control_probe_validation`
 
 Step 0.4: runs `validate_control_probes` on the hand-off's control summary and stamps the verdict and its numbers. With no decoder
 available it marks the check deferred rather than inventing a pass.
 
-*Code:* `stage_0_intake.py` line 723 (20 lines) · arguments: record, grn_path, red_path, control_summary · calls: array run 1
+*Code:* `stage_0_intake.py` line 742 (20 lines) · arguments: record, grn_path, red_path, control_summary · calls: array run 1
 
 ### `stage_0_intake.py::_normal_sf`
 
 The normal survival function, 1 − Φ(z), from scipy when it is installed, otherwise from the complementary error function.
 
-*Code:* `stage_0_intake.py` line 762 (9 lines) · arguments: z · calls: array run 2
+*Code:* `stage_0_intake.py` line 781 (9 lines) · arguments: z · calls: array run 2
 
 ### `stage_0_intake.py::compute_detection_p`
 
 Per probe, the detection p-value 1 − Φ((I − μ_bg)/σ_bg), with μ_bg and σ_bg this array's negative-control background.
 
-*Code:* `stage_0_intake.py` line 773 (6 lines) · arguments: probe_intensities, mu_bg, sigma_bg · calls: array run 2
+*Code:* `stage_0_intake.py` line 792 (6 lines) · arguments: probe_intensities, mu_bg, sigma_bg · calls: array run 2
 
 ### `stage_0_intake.py::validate_detection_p`
 
 The share of probes with detection p ≤ 0.01, graded against the thresholds file: above 0.99 PASS, from 0.93 BORDERLINE, below FAIL.
 
-*Code:* `stage_0_intake.py` line 781 (15 lines) · arguments: detection_p_array · calls: array run 2 · constants read: `DETECTION_BORDERLINE_FRACTION`, `DETECTION_PASS_FRACTION`, `DETECTION_P_THRESHOLD` · files named: `intake_thresholds_v1.json`
+*Code:* `stage_0_intake.py` line 800 (15 lines) · arguments: detection_p_array · calls: array run 2 · constants read: `DETECTION_BORDERLINE_FRACTION`, `DETECTION_PASS_FRACTION`, `DETECTION_P_THRESHOLD` · files named: `intake_thresholds_v1.json`
 
 ### `stage_0_intake.py::step_0_5_detection_pvalue_qc`
 
 Step 0.5: computes and grades detection. Without intensities the check is deferred, and a deferred detection never advances.
 
-*Code:* `stage_0_intake.py` line 798 (22 lines) · arguments: record, probe_intensities, neg_control_stats · calls: array run 1
+*Code:* `stage_0_intake.py` line 817 (22 lines) · arguments: record, probe_intensities, neg_control_stats · calls: array run 1
 
 ### `stage_0_intake.py::validate_bead_count`
 
 The share of probes with at least 3 beads: 0.995 or more PASS, otherwise a warning. Never stops an array.
 
-*Code:* `stage_0_intake.py` line 830 (8 lines) · arguments: bead_counts, min_beads · calls: array run 1 · constants read: `BEAD_COUNT_MIN`, `BEAD_PASS_FRACTION`
+*Code:* `stage_0_intake.py` line 849 (8 lines) · arguments: bead_counts, min_beads · calls: array run 1 · constants read: `BEAD_COUNT_MIN`, `BEAD_PASS_FRACTION`
 
 ### `stage_0_intake.py::step_0_6_bead_count_qc`
 
 Step 0.6: grades the bead counts and flags a low count. Always advances.
 
-*Code:* `stage_0_intake.py` line 840 (14 lines) · arguments: record, bead_counts · calls: array run 1
+*Code:* `stage_0_intake.py` line 859 (14 lines) · arguments: record, bead_counts · calls: array run 1
 
 ### `stage_0_intake.py::validate_call_rate`
 
 The share of probes passing both detection and bead count, graded: 0.98 or more PASS, from 0.93 BORDERLINE, below FAIL.
 
-*Code:* `stage_0_intake.py` line 864 (9 lines) · arguments: n_passing_both, n_total · calls: array run 2 · constants read: `CALL_RATE_BORDERLINE`, `CALL_RATE_PASS`
+*Code:* `stage_0_intake.py` line 883 (9 lines) · arguments: n_passing_both, n_total · calls: array run 2 · constants read: `CALL_RATE_BORDERLINE`, `CALL_RATE_PASS`
 
 ### `stage_0_intake.py::step_0_7_call_rate`
 
 Step 0.7: combines the detection and bead masks probe by probe and grades the call rate. Without masks the check is deferred, and a
 deferred call rate never advances.
 
-*Code:* `stage_0_intake.py` line 875 (22 lines) · arguments: record, detection_pass_mask, bead_pass_mask · calls: array run 1
+*Code:* `stage_0_intake.py` line 894 (22 lines) · arguments: record, detection_pass_mask, bead_pass_mask · calls: array run 1
 
 ### `stage_0_intake.py::step_0_7b_platform_coverage`
 
 Step 0.7b: stamps the platform tag. On a 450K array it stops below 80 % of the reference sites; on EPIC it records `NA_EPIC` and passes.
 
-*Code:* `stage_0_intake.py` line 906 (25 lines) · arguments: record, reference_cpg_coverage · calls: array run 2 · constants read: `HM450_COVERAGE_MIN`
+*Code:* `stage_0_intake.py` line 925 (25 lines) · arguments: record, reference_cpg_coverage · calls: array run 2 · constants read: `HM450_COVERAGE_MIN`
 
 ### `stage_0_intake.py::predict_sex`
 
 Female when the median log2 Y intensity minus the median log2 X intensity is below −2, otherwise male (minfi's getSex rule).
 
-*Code:* `stage_0_intake.py` line 940 (2 lines) · arguments: log2_x_median, log2_y_median, cutoff · calls: array run 1 · constants read: `SEX_GETSEX_CUTOFF`
+*Code:* `stage_0_intake.py` line 959 (2 lines) · arguments: log2_x_median, log2_y_median, cutoff · calls: array run 1 · constants read: `SEX_GETSEX_CUTOFF`
 
 ### `stage_0_intake.py::validate_sex`
 
 Compares the predicted sex with a declared one. No declared sex: the array's sex is recorded and nothing is compared. A mismatch stops
 the array.
 
-*Code:* `stage_0_intake.py` line 944 (7 lines) · arguments: log2_x_median, log2_y_median, declared_sex · calls: array run 1
+*Code:* `stage_0_intake.py` line 963 (7 lines) · arguments: log2_x_median, log2_y_median, declared_sex · calls: array run 1
 
 ### `stage_0_intake.py::step_0_8_sex_check`
 
 Step 0.8: runs the sex check on the hand-off's X and Y medians and stamps the result.
 
-*Code:* `stage_0_intake.py` line 953 (15 lines) · arguments: record, sex_intensities · calls: array run 1
+*Code:* `stage_0_intake.py` line 972 (15 lines) · arguments: record, sex_intensities · calls: array run 1
 
 ### `stage_0_intake.py::_fmt`
 
 Formats a measured number for an explanation, or says "not measured".
 
-*Code:* `stage_0_intake.py` line 982 (2 lines) · arguments: x, nd · calls: array run 2
+*Code:* `stage_0_intake.py` line 1001 (2 lines) · arguments: x, nd · calls: array run 2
 
 ### `stage_0_intake.py::explain_stage0`
 
 Builds the five-part explanation of every check that stopped, penalized or deferred the array (measured on this array, the limit, the
 limit's source and whether it is provisional, what it means, what to do). Changes no decision.
 
-*Code:* `stage_0_intake.py` line 984 (60 lines) · arguments: record, hard_fail, borderline, deferred · calls: array run 2 · constants read: `BEAD_COUNT_MIN`, `BEAD_PASS_FRACTION`, `BS_CONVERSION_MIN`, `BS_THRESHOLD_CALIBRATED`, `CALL_RATE_BORDERLINE`, `CALL_RATE_PASS`, `DETECTION_BORDERLINE_FRACTION`, `DETECTION_PASS_FRACTION`, `EXTENSION_BALANCE_RANGE`, `HM450_COVERAGE_MIN`, `HYB_HIGH_LOW_MIN_RATIO`, `SEX_GETSEX_CUTOFF`, `_TH_SRC` · files named: `Runtime Matrices/Intake/intake_thresholds_v2.json`
+*Code:* `stage_0_intake.py` line 1003 (60 lines) · arguments: record, hard_fail, borderline, deferred · calls: array run 2 · constants read: `BEAD_COUNT_MIN`, `BEAD_PASS_FRACTION`, `BS_CONVERSION_MIN`, `BS_THRESHOLD_CALIBRATED`, `CALL_RATE_BORDERLINE`, `CALL_RATE_PASS`, `DETECTION_BORDERLINE_FRACTION`, `DETECTION_PASS_FRACTION`, `EXTENSION_BALANCE_RANGE`, `HM450_COVERAGE_MIN`, `HYB_HIGH_LOW_MIN_RATIO`, `SEX_GETSEX_CUTOFF`, `_TH_SRC` · files named: `Runtime Matrices/Intake/intake_thresholds_v2.json`
 
 ### `stage_0_intake.py::explain_stage0.add`
 
 Adds one explanation to the list.
 
-*Code:* `stage_0_intake.py` line 986 (2 lines) · arguments: check, outcome, measured, limit, source, provisional, means, todo · calls: array run 2
+*Code:* `stage_0_intake.py` line 1005 (2 lines) · arguments: check, outcome, measured, limit, source, provisional, means, todo · calls: array run 2
 
 ### `stage_0_intake.py::step_0_9_decision_gate`
 
@@ -2083,7 +2079,7 @@ Step 0.9: sorts every step's outcome into hard failures, penalties and deferrals
 or PROCEED). A deferred detection or call rate is a hard failure; a deferred bead count is recorded.
 Attaches the explanations and logs the verdict.
 
-*Code:* `stage_0_intake.py` line 1046 (80 lines) · arguments: record, verdict_log_path · calls: array run 2
+*Code:* `stage_0_intake.py` line 1065 (80 lines) · arguments: record, verdict_log_path · calls: array run 2
 
 ## 3. The QC hand-off: `stage_0_1_qc_handoff.py`
 
@@ -2114,6 +2110,12 @@ the control addresses of the array's own manifest. Nothing from any other sample
 
 **How to break it.** A truncated or corrupt IDAT makes the decoder fail; `run_sample.py` then quarantines the array as a corrupt IDAT.
 A missing manifest on the machine is an environment failure (exit code 3), never a judgment of the array.
+
+### `stage_0_intake.py::specimen_route`
+
+The route a specimen's words choose (edit 353): 'cell-free DNA', 'cellular mixture', 'named cell', or a commissioned route ('whole blood', 'buffy coat', 'isolated neutrophils', 'constructed DNA mixture'). The words never choose the cells: the IAM-Deconvolver does.
+
+*Code:* `stage_0_intake.py` line 1302 (8 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `ACCEPTED_SPECIMENS`
 
 ### `stage_0_1_qc_handoff.py::_manifest`
 
@@ -5793,15 +5795,21 @@ Edit 307: 57 types, with cord blood B cells (centre 0.889, the three GSE116229 c
 
 The Law Sphere's hold alarm (edit 212). Physics: the held record is the potential side of IAM's Law in the cell (the slow close, A4); the level layers see the hold only as 1 - q, so they cannot confirm a reference for it. The alarm counts the sample's held error from the same molecules (IAM-A's rule) and compares it with three references: the law (two coins, 0.04454), IAM-A's own derived line at the sample's loose share, and that line times the type's measured position. z = log(held / reference) / sqrt(se^2 + u^2), with se from a block jackknife over the sphere's units (the measured spread between units and molecules, about four times plain counting noise) and u the type's band uncertainty (GUM). |z| <= 2 reads within. Mixtures are not read: the line is defined for one cell type. Development; on in the full chain with the Law Sphere.
 
-Edit 317: the type position is looked up by the chain's main cell (the Deconvolver's main cell, label_check.chain_cell) when the positions file has it, else by IAM-A's cell; IAM-A's lineage grouping (edit 290) would otherwise send cord blood B cells to adult B's position.
+Edit 317: the type position is looked up by the chain's main cell (the Deconvolver's main cell, label_check.chain_cell) when the positions file has it, else by IAM-A's cell; IAM-A's lineage grouping (edit 290) would otherwise send cord blood B cells to adult B's position. Edit 353 (2026-12-06, test everything): a mixture is no longer turned away. Its whole-sample held error is read against the law itself (cell-independent); the own-line and type-position references need one cell type and report NOT_RUN on a mixture with that reason.
 
 *Code:* `stage_law_sphere.py` line 390 (20 lines) · arguments: C, ref, cell, predicted_derived, blocks · calls: not called on the traced runs · constants read: `EPS_LAW`
 
 ### `stage_law_expect.py::read`
 
-IAM-A with no per-type healthy value (edit 347, development; the A8 integration program's shared stage). The healthy hold is derived from M (the slow-write rule at x = 2M); each cell type's own healthy level follows from the cell's own map of loosely held territory through two measured terms: a firm site's held error rises with its neighborhood's loose share of molecules (60 Law Sphere units on either side, the unit itself left out) as eps = e0 + b x^0.8, and e0 and b each move linearly with the ln of the whole cell's loose share L. The constants were measured once on the 156 healthy libraries of the IAM Sequencing Atlas and fixed before any never-used library was read. The function takes the Law Sphere's per-unit counts, the reference units and IAM-A's loose share, keeps firm units (level >= 0.85 at >= 20 calls, pile-ups out), bins them by neighborhood looseness (ten bins), and returns A_control_free = the firm units' held error over the opportunity-weighted expectation, with each bin's held error and expectation. Evidence: on 30 never-used libraries of 17 types it collapsed the type levels to 0.62 of the single line's spread, read a median of 0.985, and one band 0.87-1.12 held 22 of 24 (cortical neurons apart: 5hmC reads as a mark); a second laboratory's three cord-blood donors fell inside with one laboratory term; the type spread left over is consistent with library noise. It reads against the atlas laboratory's term; a sample from another laboratory carries that laboratory's own term. Printed beside A and A_derived (bundle iam_a.A_control_free, development.law_sphere.control_free), never instead of them; it runs with the Law Sphere (--dev-law-sphere).
+IAM-A with no per-type healthy value (edit 347, development; the A8 integration program's shared stage). The healthy hold is derived from M (the slow-write rule at x = 2M); each cell type's own healthy level follows from the cell's own map of loosely held territory through two measured terms: a firm site's held error rises with its neighborhood's loose share of molecules (60 Law Sphere units on either side, the unit itself left out) as eps = e0 + b x^0.8, and e0 and b each move linearly with the ln of the whole cell's loose share L. The constants were measured once on the 156 healthy libraries of the IAM Sequencing Atlas and fixed before any never-used library was read. The function takes the Law Sphere's per-unit counts, the reference units and IAM-A's loose share, keeps firm units (level >= 0.85 at >= 20 calls, pile-ups out), bins them by neighborhood looseness (ten bins), and returns A_control_free = the firm units' held error over the opportunity-weighted expectation, with each bin's held error and expectation. Evidence: on 30 never-used libraries of 17 types it collapsed the type levels to 0.62 of the single line's spread, read a median of 0.985, and one band 0.87-1.12 held 22 of 24 (cortical neurons apart: 5hmC reads as a mark); a second laboratory's three cord-blood donors fell inside with one laboratory term; the type spread left over is consistent with library noise. It reads against the atlas laboratory's term; a sample from another laboratory carries that laboratory's own term. Printed beside A and A_derived (bundle iam_a.A_control_free, development.law_sphere.control_free), never instead of them; it runs with the Law Sphere (--dev-law-sphere). Edit 353: also returns derived_a8 (A8 as derived: E_law and Q_cell from M, the fall (1 - L), the sample's own intercept read and its distance from the 1/e lead), beside the measured-constant reading.
 
-*Code:* `stage_law_expect.py` line 30 (30 lines) · arguments: C, ref, loose_share · calls: not called on the traced runs · constants read: `BAND`, `BINS`, `FIRM_LEVEL`, `LABEL`, `P`, `REACH`
+*Code:* `stage_law_expect.py` line 30 (31 lines) · arguments: C, ref, loose_share · calls: not called on the traced runs · constants read: `BAND`, `BINS`, `FIRM_LEVEL`, `LABEL`, `P`, `REACH`
+
+### `stage_law_expect.py::derived_a8`
+
+A8 as DERIVED, beside the measured-constant form of read() (edit 353, development). A firm site's held energy E = ln((1 - eps)/eps) answers its domain's looseness l in one term, E = E_law - n ln(l / l*): E_law from the law's held error 0.04454 (derived from M, the slow-write rule at x = 2M); n = Q_cell (1 - L), Q_cell = (1 + lost/held)/3 = 0.34887 at held/lost = 21.45 (the cell's Koide number, derived from M and met blind on 31 unread libraries), falling with the cell's held share (1 - L) (derived form, met blind). The intercept l* is READ per sample from read()'s neighbourhood bins (reach 60 units, domain looseness 0.05-0.30), reported with its distance from the lead 1/e; it is never imposed. Its level carries a laboratory component: the atlas laboratory reads about 1/4 raw (through its own held-error term 1.128) and about 0.37 on the law's scale. Known answer: on the 24 blind atlas libraries the function reproduces the stored per-library l* to 5e-5.
+
+*Code:* `stage_law_expect.py` line 74 (11 lines) · arguments: bins, L · calls: not called on the traced runs · constants read: `E_LAW`, `L_STAR_LEAD`, `Q_CELL`
 
 ### `stage_law_sphere.py::pileup_mask`
 
@@ -6601,7 +6609,7 @@ Edit 246: the same correction for one molecule-counted gain rate.
 
 Edit 246: the islands meter and clock counts, counted once and reused by the IAM-A step; the clock's gain rate is also given on the atlas's conversion scale (gain_err_on_atlas_scale).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 693 (12 lines) · arguments: a · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 710 (12 lines) · arguments: a · calls: not called on the traced runs
 
 ### `stage_where.py::load_ref`
 

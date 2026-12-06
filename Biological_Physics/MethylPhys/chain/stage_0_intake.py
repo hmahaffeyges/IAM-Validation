@@ -180,9 +180,18 @@ def label_check(specimen, cell_shares):
 SEQ_ATLAS_ONLY_CELLS = ("granulocytes",)   # 2026-11-02: read against the IAM Sequencing Atlas (Met-A at v2.1's neutrophil sites, stage_metaa_atlas.IDENTITY_OF)
 
 PLASMA_WORDS = ("plasma", "cfdna", "cell-free dna", "cell free dna", "plasma cfdna", "plasma cell-free dna", "serum cfdna")
+import re as _re_spec
+# 2026-12-06 (author: 'make sure the intake works for plasma too, so it recognizes and does what it needs to regardless of the sample type'; the
+# test-everything policy): THREE ROUTES, NO REFUSAL FOR SAMPLE TYPE. (1) cell-free DNA: plasma, serum, cfDNA, liquid biopsy, urine or CSF cell-free
+# DNA; (2) a cellular mixture: blood, buffy coat, PBMC, tissue, tumor, marrow, stool, urine sediment, ductal fluid, saliva, cultured cells, or a
+# specimen not named; (3) a named cell type, with or without 'sorted'. The Deconvolver says what is in every sample. A sample is stopped only for a
+# defect in its data (Stage Q0). Before: serum, urine, stool, ductal fluid, saliva, PBMC and 'B cells' were refused, and 'liquid biopsy' was read
+# as tissue. 'plasma cells' (B lineage) is a cell type, not plasma.
+CELL_FREE_RE = _re_spec.compile(r"\b(cfdna|ccfdna|cell[- ]free|liquid biopsy|serum|plasma(?! cells?\b))\b")
 def is_plasma(specimen):
-    """True for plasma cell-free DNA (2026-10-22, to-do steps 39-40): accepted at intake and read on IAM-Atlas v2.1's full panel; development."""
-    return normalise_specimen(specimen) in PLASMA_WORDS
+    """True for cell-free DNA of any source (route 1): plasma, serum, cfDNA, liquid biopsy, urine or CSF cell-free DNA; development."""
+    s = normalise_specimen(specimen)
+    return s in PLASMA_WORDS or bool(CELL_FREE_RE.search(s))
 
 TISSUE_WORDS = ("tissue", "solid tissue", "tumor", "tumor tissue", "biopsy", "unknown", "unknown specimen", "not stated")
 def is_tissue(specimen):
@@ -196,7 +205,13 @@ def is_tissue(specimen):
     # 2026-10-25 (author: read and flag; the leukemia study's Reh line): a cell line or cultured cells are read on this route too, flagged; they
     # were refused at intake ("no reference"), against the read-and-flag rule. The Deconvolver says what the cells resemble.
     if any(w in s for w in ("cell line", "cultured", "culture")): return True
-    return s in TISSUE_WORDS or s.endswith(" tissue") or s.endswith(" tumor") or s.endswith(" biopsy")
+    if is_plasma(specimen): return False   # 2026-12-06: cell-free DNA keeps its own route ('liquid biopsy' was read as tissue)
+    # 2026-12-06: every other cellular specimen is a mixture on this route (no refusal for type): PBMC, stool, urine sediment, ductal fluid, saliva,
+    # sputum, lavage, swabs, placenta, organoids; anything not named.
+    if any(w in s for w in ("pbmc", "mononuclear", "stool", "feces", "faeces", "fecal", "faecal", "urine", "urinary", "sediment", "ductal", "nipple",
+                            "breast fluid", "saliva", "buccal", "sputum", "lavage", "swab", "brushing", "placenta", "organoid", "aspirate", "smear", "effusion", "ascites")): return True
+    return (s in TISSUE_WORDS or s.endswith(" tissue") or s.endswith(" tumor") or s.endswith(" biopsy") or s in ("", "unspecified", "not given")
+            or not (s in ACCEPTED_SPECIMENS or is_isolated(specimen)))
 
 def is_isolated(specimen):
     """2026-11-07 (the label picks the route, never the cell): a sample of isolated, sorted or purified cells, of any named cell or none
@@ -204,12 +219,16 @@ def is_isolated(specimen):
     read against its own atlas reference. Found when the width synthetic's 'sorted cells' arrays got no atlas readings at all."""
     s = normalise_specimen(specimen)
     if ACCEPTED_SPECIMENS.get(s, s) == "isolated neutrophils" or s.endswith(" neutrophils"): return False   # the commissioned neutrophil route keeps its own branch
-    return any(s.startswith(w) for w in ATLAS_CELL_WORDS) or s in ("isolated cells", "sorted cells", "purified cells")
+    if any(s.startswith(w) for w in ATLAS_CELL_WORDS) or s in ("isolated cells", "sorted cells", "purified cells"): return True
+    # 2026-12-06: a named cell type without 'sorted' ('B cells', 'CD4 T cells', 'monocytes', 'hepatocytes') is route 3; the Deconvolver checks the label
+    if is_plasma(specimen) or any(w in s for w in ("cell line", "cultured", "culture", "pbmc", "mononuclear", "tissue", "tumor", "marrow", "blood", "buffy")): return False
+    return bool(_re_spec.search(r"\b(cells?|cytes?|phages?|phils?|blasts?|cd[0-9]+|t cells?|b cells?|nk|neurons?|epithelium|endothelium|fibroblasts?|adipocytes?|"
+                                r"monocytes?|macrophages?|granulocytes?|erythro\w*|megakaryocytes?|hepatocytes?|cardiomyocytes?|oligodendrocytes?|muscle)\b", s))
 
 def specimen_refusal(specimen):
     """None when intake accepts the specimen (ACCEPTED_SPECIMENS, or an isolated IAM-Atlas v2.1 cell); otherwise the plain refusal text naming the specimen (decision L)."""
     s = normalise_specimen(specimen)
-    if s in ACCEPTED_SPECIMENS or atlas_cell_of(specimen) or is_isolated(specimen) or is_plasma(specimen) or is_tissue(specimen): return None
+    if s in ACCEPTED_SPECIMENS or is_isolated(specimen) or is_plasma(specimen) or is_tissue(specimen) or atlas_cell_of(specimen): return None
     why = next((r for keys, r in REFUSED_SPECIMEN_REASONS if any(k and k in s for k in keys) or (s == "" and "" in keys)), None)
     why = why or f"'{specimen}' is not a blood specimen the chain has a reference for (tissue, placenta and other specimens each need their own reference)"
     return (f"specimen '{specimen}' refused at intake: {why}. Accepted: whole blood, buffy coat, isolated / sorted / purified neutrophils, constructed DNA mixtures of blood cells (test material), and "
@@ -1278,3 +1297,13 @@ if __name__ == "__main__":
     print("Step 0.6-0.9 self-tests: PASS (bead / call-rate / platform-coverage / sex / decision gate)")
     print("  NOTE: these self-tests run the gates on constructed inputs; on a real array the intensities come from stage_0_1_qc_handoff.py,")
     print("        and a check that cannot be measured is marked deferred, never passed.")
+
+
+def specimen_route(specimen):
+    """2026-12-06: the route a specimen's words choose (never the cells): 'cell-free DNA', 'cellular mixture', 'named cell', or the commissioned
+    'whole blood' / 'isolated neutrophils' / 'constructed DNA mixture' routes. Recorded in the bundle; the Deconvolver decides what is present."""
+    s = normalise_specimen(specimen)
+    if s in ACCEPTED_SPECIMENS: return ACCEPTED_SPECIMENS[s]
+    if is_plasma(specimen): return "cell-free DNA"
+    if is_isolated(specimen) or atlas_cell_of(specimen): return "named cell"
+    return "cellular mixture"
