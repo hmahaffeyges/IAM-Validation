@@ -596,7 +596,7 @@ def _genome_globe(a, cnt, sid):
         sp, r1 = S.self_globe(R, cnt["loose_share"], "self", f"{sid} against its own prediction"); groups += sp["groups"]; rec["self"] = r1
     try:   # edit 216: IAM-A C-Score (v2 definition) on the globe's regions, every sequenced file; edit 312 (F372): each held line counted once
         rec["iama_cscore"] = S.cscore_regions(dict(err=R["err1"], opp=R["opp1"], region=R.get("region")))
-        rec["iama_cscore"]["counting"] = "each held molecule line once, both halves (its identical copies are one draw; edit 312, F372)"
+        rec["iama_cscore"]["counting"] = "each held molecule line once, both halves (its identical copies are one draw; edit 312)"
         _cw = S.cscore_regions(R); rec["iama_cscore"]["copy_weighted"] = {k: _cw.get(k) for k in ("C", "rho", "regions", "eps")}
     except Exception as e: rec["iama_cscore"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if a.prior_pat:
@@ -797,7 +797,7 @@ def main():
     ap.add_argument("--pat", default=None, help="chain v4 Stage Q2 (IAM-A against the sample's own reference); with --dev-iama-position the retired v3 Stage Q: a wgbstools .pat / .pat.gz file; read with the loyfer_pat_v1 extractor (stage_q_iam_a.pat_site_table)")
     ap.add_argument("--dev-allow-partial-genome", action="store_true", help="development: skip the genome-coverage intake check (a synthetic that reads part of a genome on purpose); every reading is flagged")
     ap.add_argument("--dev-v21-cells", default=None, metavar="CELLS", help="DEVELOPMENT (edit 268): on sequencing, read these cells (comma-separated; underscores for spaces) on IAM-Atlas v2.1 in sequencing units even where the IAM Sequencing Atlas holds them: the agreement test before the v2.1 fallback is trusted")
-    ap.add_argument("--dev-v21-presence", action="store_true", help="DEVELOPMENT (edit 280): on sequencing, also read which cells are present against IAM-Atlas v2.1 and let cells only v2.1 holds take v2.1 levels. Off by default: on sequenced samples v2.1 misreads blood (presence test, finding F307) and is not a healthy ruler (agreement test, F301); the IAM Sequencing Atlas is the only reference")
+    ap.add_argument("--dev-v21-presence", action="store_true", help="DEVELOPMENT (edit 280): on sequencing, also read which cells are present against IAM-Atlas v2.1 and let cells only v2.1 holds take v2.1 levels. Off by default: on sequenced samples v2.1 misreads blood (presence test, finding and is not a healthy ruler (agreement test, F301); the IAM Sequencing Atlas is the only reference")
     ap.add_argument("--dev-v21-conv", default=None, choices=("linear", "bounded", "none"), help="DEVELOPMENT (edit 269): how an IAM-Atlas v2.1 level is put in sequencing units for Met-A and the readings built on it: linear (default), bounded (the adopted transfer) or none")
     ap.add_argument("--alignment-qc", default=None, help="Stage Q0: JSON from the alignment step with conversion_rate and/or duplicate_fraction")
     ap.add_argument("--iama-ref-table", default=None, help="CSV of same-run healthy references for IAM-A (column A, optional id, pipeline): same laboratory, kit and pipeline; >= 3 rows -> IAM-A median tare")
@@ -1506,7 +1506,7 @@ def main():
         elif a.pat and getattr(a, "_seqv", None): o["lab_correction"] = dict(applied=False, reason="--no-lab-correction (development)")
         o["cell_shares"] = V4.stage_d21(_pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_dsr, counts=(a._seqc if (a._seqv and getattr(a, "dev_seq_noise_weight", False) and a._seqc is not None) else None))
         if a._seqv and _dsr is not None and not getattr(a, "dev_v21_presence", False):   # edit 280: the IAM Sequencing Atlas only
-            o["cell_shares_v21"] = dict(status="NOT_RUN", reason="sequenced samples are read against the IAM Sequencing Atlas only; IAM-Atlas v2.1 is the array atlas (on sequenced blood it misreads monocytes and NK as tissue macrophages, presence test F307; its levels are not a healthy ruler for sequencing, F301); development option --dev-v21-presence")
+            o["cell_shares_v21"] = dict(status="NOT_RUN", reason="sequenced samples are read against the IAM Sequencing Atlas only; IAM-Atlas v2.1 is the array atlas (on sequenced blood it misreads monocytes and NK as tissue macrophages, presence test its levels are not a healthy ruler for sequencing, F301); development option --dev-v21-presence")
         if a._seqv and _dsr is not None and getattr(a, "dev_v21_presence", False):   # edit 267: which cells are present, also read against IAM-Atlas v2.1 (79 types), development
             try:
                 import numpy as _np71   # edit 271: the sample's sequencing levels on v2.1's array scale (inverse of the adopted bounded transfer, F108)
@@ -1926,6 +1926,25 @@ def main():
                                                    about="a development rebuild of the IAM Sequencing Atlas read in place of the committed one (--dev-seq-atlas-dir); not in the reference manifest")
     o["pipeline_prefetch"] = __import__("stage_prefetch").state()   # edit 320
     if not a.no_bundle:
+        try:   # edit 354 (2026-12-06): each atlas column's calibration to IAM's Law beside EVERY reading that names an atlas cell (author: 'make sure it works
+            # for anything that uses the atlas regardless of instrument'): Met-A, the C-Score, territories, the Deconvolver, the Law Sphere, IAM-A per cell,
+            # whichever order a cell reaches its score in. Attached as a short record (on the law, the two residuals); the full record once in reference.
+            _LC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Runtime Matrices", "Atlas_Law_Calibration", "atlas_law_calibration_v1.json"), encoding="utf-8"))
+            _cal = {k.lower(): v for k, v in _LC["columns"].items()}; _seen = set()
+            def _short(v): return dict(on_the_law=v["on_the_law"], held=(v.get("held") or {}).get("residual"), level=(v.get("level_held_places") or {}).get("residual"))
+            def _walk(x, depth=0):
+                if depth > 8: return
+                if isinstance(x, dict):
+                    c_ = x.get("cell")
+                    if isinstance(c_, str) and c_.lower() in _cal and "law_calibration" not in x: x["law_calibration"] = _short(_cal[c_.lower()]); _seen.add(c_.lower())
+                    for k_, v_ in list(x.items()):
+                        if k_ != "reference": _walk(v_, depth + 1)
+                elif isinstance(x, list):
+                    for v_ in x: _walk(v_, depth + 1)
+            _walk(o)
+            o["reference"] = dict(o.get("reference") or {}, law_calibration=dict(version=_LC["version"], laboratory_terms=_LC["laboratory_terms"], rule=_LC["_rule"],
+                                  columns_read_in_this_sample={c: _cal[c] for c in sorted(_seen)}, flagged_in_this_sample=sorted(c for c in _seen if not _cal[c]["on_the_law"])))
+        except Exception as _e: o["reference"] = dict(o.get("reference") or {}, law_calibration=dict(status="NOT_RUN", reason=f"{type(_e).__name__}: {_e}"[:200]))
         bundle_path = a.bundle or (os.path.splitext(a.out)[0] + "_bundle.json")
         _json.dump(o, open(bundle_path, "w"), default=str)
         row = {"run_id": o["run_id"], "engine": "v4 (conductor_v3)", "sample_id": hid, "utc": _dt.datetime.utcnow().isoformat(timespec="seconds"),

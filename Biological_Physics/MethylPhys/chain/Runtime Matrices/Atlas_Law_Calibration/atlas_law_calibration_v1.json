@@ -1,0 +1,878 @@
+{
+ "_rule": "IAM Sequencing Atlas calibrated to IAM's Law, column by column (development; F529 held side, F533 level side at held places; rules written before the tables). The atlas laboratory's terms: held error 1.128 (95 % 1.084-1.147), level at held places 1.046 (1.019-1.072), each the median over disease-free libraries with purity >= 0.85. A column's residual is its median reading over the laboratory's term; flagged columns are outside 0.90-1.10 or fail a written rule, each with candidate causes. on_the_law: the column is a valid healthy reference on both sides measured. The level side at bare sites (Met-A's low identity sites against the law's stray level) is NOT yet measured. Used by: Met-A and the Deconvolver (the columns are their reference); IAM-A needs no atlas.",
+ "laboratory_terms": {
+  "held": 1.128,
+  "held_ci": [
+   1.084,
+   1.147
+  ],
+  "level_held_places": 1.046,
+  "level_ci": [
+   1.019,
+   1.072
+  ]
+ },
+ "columns": {
+  "adipocytes": {
+   "held": {
+    "residual": 1.0844,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0374,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": true
+  },
+  "aorta endothelium": {
+   "held": {
+    "residual": 1.0201,
+    "libraries": 2,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9829,
+    "libraries": 2,
+    "flagged": false,
+    "causes": "donor condition: benign disease; not stated"
+   },
+   "on_the_law": true
+  },
+  "b cells": {
+   "held": {
+    "residual": 0.9236,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.1263,
+    "libraries": 3,
+    "flagged": true,
+    "causes": "open"
+   },
+   "on_the_law": false
+  },
+  "bladder epithelium": {
+   "held": {
+    "residual": 1.0543,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0651,
+    "libraries": 5,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: benign disease; cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "breast basal epithelium": {
+   "held": {
+    "residual": 0.9166,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9216,
+    "libraries": 4,
+    "flagged": false,
+    "causes": "donor condition: benign disease; cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "breast luminal epithelium": {
+   "held": {
+    "residual": 0.9334,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9944,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: benign disease; cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "cardiomyocyte": {
+   "held": {
+    "residual": 0.99,
+    "libraries": 6,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9953,
+    "libraries": 6,
+    "flagged": false,
+    "causes": "donor condition: benign disease; not stated"
+   },
+   "on_the_law": true
+  },
+  "cd4 t cells": {
+   "held": {
+    "residual": 0.9465,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.1229,
+    "libraries": 3,
+    "flagged": true,
+    "causes": "open"
+   },
+   "on_the_law": false
+  },
+  "cd4 t cells + cd8 t cells": {
+   "held": {
+    "residual": 0.9759,
+    "libraries": 2,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": null,
+   "on_the_law": true
+  },
+  "cd8 t cells": {
+   "held": {
+    "residual": 1.0111,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0879,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "purity<0.85"
+   },
+   "on_the_law": true
+  },
+  "colon enteroendocrine": {
+   "held": {
+    "residual": 0.9519,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0288,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "colon epithelium": {
+   "held": {
+    "residual": 0.974,
+    "libraries": 5,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.049,
+    "libraries": 5,
+    "flagged": false,
+    "causes": "donor condition: benign disease; cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "colon fibroblasts": {
+   "held": {
+    "residual": 1.059,
+    "libraries": 2,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0305,
+    "libraries": 2,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "colon macrophages": {
+   "held": {
+    "residual": 0.9132,
+    "libraries": 2,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9773,
+    "libraries": 2,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "cortical neurons": {
+   "held": {
+    "residual": 0.7509,
+    "libraries": 8,
+    "flagged": true,
+    "causes": "purity<0.85; neurons (5hmC, F416)"
+   },
+   "level_held_places": {
+    "residual": 0.6371,
+    "libraries": 9,
+    "flagged": true,
+    "causes": "purity<0.85; neurons (5hmC, F416)"
+   },
+   "on_the_law": false
+  },
+  "effector memory cd8 t cells": {
+   "held": {
+    "residual": 0.9987,
+    "libraries": 1,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.953,
+    "libraries": 1,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": true
+  },
+  "endometrium epithelium": {
+   "held": {
+    "residual": 0.9532,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0314,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: benign disease"
+   },
+   "on_the_law": true
+  },
+  "erythrocyte progenitors": {
+   "held": {
+    "residual": 0.71,
+    "libraries": 3,
+    "flagged": true,
+    "causes": "purity<0.85; donor condition: benign disease"
+   },
+   "level_held_places": {
+    "residual": 0.8701,
+    "libraries": 3,
+    "flagged": true,
+    "causes": "purity<0.85; donor condition: benign disease"
+   },
+   "on_the_law": false
+  },
+  "fallopien tubes epithelium": {
+   "held": {
+    "residual": 0.9623,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9563,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: cancer in organ; no organ disease"
+   },
+   "on_the_law": true
+  },
+  "gastric antrum epithelium": {
+   "held": {
+    "residual": 1.0328,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0664,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: benign disease; no organ disease"
+   },
+   "on_the_law": true
+  },
+  "gastric body epithelium": {
+   "held": {
+    "residual": 1.0158,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0425,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: benign disease; no organ disease"
+   },
+   "on_the_law": true
+  },
+  "gastric fundus epithelium": {
+   "held": {
+    "residual": 1.0219,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0059,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: benign disease; no organ disease"
+   },
+   "on_the_law": true
+  },
+  "granulocytes": {
+   "held": null,
+   "level_held_places": {
+    "residual": 0.9953,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": true
+  },
+  "heart fibroblasts": {
+   "held": {
+    "residual": 0.9771,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0631,
+    "libraries": 4,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: not stated"
+   },
+   "on_the_law": true
+  },
+  "hepatocyte": {
+   "held": {
+    "residual": 0.9169,
+    "libraries": 6,
+    "flagged": true,
+    "causes": "purity<0.85; donor condition: benign disease,cancer in organ,not stated"
+   },
+   "level_held_places": {
+    "residual": 0.9835,
+    "libraries": 6,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: benign disease; cancer in organ; not stated"
+   },
+   "on_the_law": false
+  },
+  "kidney glomerular endothelium": {
+   "held": {
+    "residual": 1.0936,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0241,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "kidney glomerular epithelium": {
+   "held": {
+    "residual": 1.0239,
+    "libraries": 5,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9186,
+    "libraries": 5,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "kidney tubular endothelium": {
+   "held": {
+    "residual": 1.0793,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0165,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "kidney tubular epithelium": {
+   "held": {
+    "residual": 1.015,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9093,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "lung alveolar endothelium": {
+   "held": {
+    "residual": 1.0407,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9966,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "lung alveolar epithelium": {
+   "held": {
+    "residual": 0.9959,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0079,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: benign disease; cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "lung alveolar macrophages": {
+   "held": {
+    "residual": 0.8562,
+    "libraries": 2,
+    "flagged": true,
+    "causes": "donor condition: cancer in organ"
+   },
+   "level_held_places": {
+    "residual": 0.9195,
+    "libraries": 2,
+    "flagged": false,
+    "causes": "donor condition: cancer in organ"
+   },
+   "on_the_law": false
+  },
+  "lung bronchus epithelium": {
+   "held": {
+    "residual": 1.072,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0337,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "lung interstitial macrophages": {
+   "held": {
+    "residual": 0.8506,
+    "libraries": 3,
+    "flagged": true,
+    "causes": "donor condition: cancer in organ"
+   },
+   "level_held_places": {
+    "residual": 0.922,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: cancer in organ"
+   },
+   "on_the_law": false
+  },
+  "memory b cells": {
+   "held": {
+    "residual": 1.0665,
+    "libraries": 2,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.021,
+    "libraries": 2,
+    "flagged": false,
+    "causes": "purity<0.85"
+   },
+   "on_the_law": true
+  },
+  "monocytes": {
+   "held": {
+    "residual": 0.9186,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9935,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": true
+  },
+  "naive cd4 t cells": {
+   "held": {
+    "residual": 0.8382,
+    "libraries": 1,
+    "flagged": true,
+    "causes": "open"
+   },
+   "level_held_places": {
+    "residual": 0.8758,
+    "libraries": 1,
+    "flagged": true,
+    "causes": "open"
+   },
+   "on_the_law": false
+  },
+  "naive cd8 t cells": {
+   "held": {
+    "residual": 0.8068,
+    "libraries": 1,
+    "flagged": true,
+    "causes": "open"
+   },
+   "level_held_places": {
+    "residual": 0.8127,
+    "libraries": 1,
+    "flagged": true,
+    "causes": "open"
+   },
+   "on_the_law": false
+  },
+  "nk cells": {
+   "held": {
+    "residual": 0.9291,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0137,
+    "libraries": 3,
+    "flagged": true,
+    "causes": "open"
+   },
+   "on_the_law": false
+  },
+  "oligodendrocytes": {
+   "held": {
+    "residual": 0.9452,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.8971,
+    "libraries": 4,
+    "flagged": true,
+    "causes": "open"
+   },
+   "on_the_law": false
+  },
+  "pancreas endothelium": {
+   "held": {
+    "residual": 1.114,
+    "libraries": 4,
+    "flagged": true,
+    "causes": "purity<0.85"
+   },
+   "level_held_places": {
+    "residual": 1.0507,
+    "libraries": 4,
+    "flagged": false,
+    "causes": "purity<0.85"
+   },
+   "on_the_law": false
+  },
+  "pancreatic acinar": {
+   "held": {
+    "residual": 0.9882,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0749,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": true
+  },
+  "pancreatic alpha": {
+   "held": {
+    "residual": 1.0857,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9918,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": true
+  },
+  "pancreatic beta": {
+   "held": {
+    "residual": 1.0522,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9981,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": true
+  },
+  "pancreatic delta": {
+   "held": {
+    "residual": 1.1152,
+    "libraries": 3,
+    "flagged": true,
+    "causes": "open"
+   },
+   "level_held_places": {
+    "residual": 1.0212,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": false
+  },
+  "pancreatic duct": {
+   "held": {
+    "residual": 0.9937,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9707,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": true
+  },
+  "prostate epithelium": {
+   "held": {
+    "residual": 0.9575,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0285,
+    "libraries": 4,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: benign disease; cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "small intestine epithelium": {
+   "held": {
+    "residual": 1.0012,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.1246,
+    "libraries": 4,
+    "flagged": true,
+    "causes": "donor condition: benign disease; cancer in organ"
+   },
+   "on_the_law": false
+  },
+  "smooth muscle": {
+   "held": {
+    "residual": 0.9841,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0343,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: not stated"
+   },
+   "on_the_law": true
+  },
+  "striated muscle": {
+   "held": {
+    "residual": 1.1279,
+    "libraries": 2,
+    "flagged": true,
+    "causes": "donor condition: cancer in organ"
+   },
+   "level_held_places": {
+    "residual": 1.0194,
+    "libraries": 2,
+    "flagged": false,
+    "causes": "donor condition: cancer in organ"
+   },
+   "on_the_law": false
+  },
+  "t central memory cd4": {
+   "held": {
+    "residual": 1.1114,
+    "libraries": 3,
+    "flagged": true,
+    "causes": "open"
+   },
+   "level_held_places": {
+    "residual": 1.0657,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": false
+  },
+  "t effector cell cd8": {
+   "held": {
+    "residual": 1.1034,
+    "libraries": 3,
+    "flagged": true,
+    "causes": "purity<0.85"
+   },
+   "level_held_places": {
+    "residual": 0.9944,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "purity<0.85"
+   },
+   "on_the_law": false
+  },
+  "t effector memory cd4": {
+   "held": {
+    "residual": 1.0371,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.9746,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "on_the_law": true
+  },
+  "thyroid epithelium": {
+   "held": {
+    "residual": 1.0474,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 0.916,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: benign disease; cancer in organ"
+   },
+   "on_the_law": true
+  },
+  "tongue epithelium": {
+   "held": {
+    "residual": 1.0834,
+    "libraries": 4,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.1106,
+    "libraries": 4,
+    "flagged": true,
+    "causes": "donor condition: cancer in organ"
+   },
+   "on_the_law": false
+  },
+  "tonsil palatine epithelium": {
+   "held": {
+    "residual": 1.1095,
+    "libraries": 3,
+    "flagged": true,
+    "causes": "donor condition: benign disease"
+   },
+   "level_held_places": {
+    "residual": 1.0802,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "donor condition: benign disease"
+   },
+   "on_the_law": false
+  },
+  "tonsil pharyngeal epithelium": {
+   "held": {
+    "residual": 1.0774,
+    "libraries": 2,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.032,
+    "libraries": 2,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: benign disease"
+   },
+   "on_the_law": true
+  },
+  "vascular saphenous endothelium": {
+   "held": {
+    "residual": 1.0578,
+    "libraries": 3,
+    "flagged": false,
+    "causes": ""
+   },
+   "level_held_places": {
+    "residual": 1.0585,
+    "libraries": 3,
+    "flagged": false,
+    "causes": "purity<0.85; donor condition: benign disease"
+   },
+   "on_the_law": true
+  }
+ },
+ "version": "v1 (2026-12-06)"
+}

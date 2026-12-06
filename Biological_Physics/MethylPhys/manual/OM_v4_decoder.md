@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **45 Python files** holding **681 functions** (nested ones included); 681 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **45 Python files** holding **683 functions** (nested ones included); 683 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 1,950 | 22 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 1,969 | 24 | 11 | 10 |
 | `stage_0_intake.py` | 1,310 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -229,7 +229,7 @@ Read from `run_sample.py`'s own option definitions at build time: **146 options*
 | `--dev-tiles` | 'table' |  | DEVELOPMENT (plan 14.9): Stage Q2's tiles from the commissioned table (default) or from the genome dictionary's chromosome ranges |
 | `--dev-v21-cells` | None |  | DEVELOPMENT (edit 268): on sequencing, read these cells (comma-separated; underscores for spaces) on IAM-Atlas v2.1 in sequencing units even where the IAM Sequencing Atlas holds them: the agreement test before the v2.1 fallback is trusted |
 | `--dev-v21-conv` | None |  | DEVELOPMENT (edit 269): how an IAM-Atlas v2.1 level is put in sequencing units for Met-A and the readings built on it: linear (default), bounded (the adopted transfer) or none |
-| `--dev-v21-presence` | off |  | DEVELOPMENT (edit 280): on sequencing, also read which cells are present against IAM-Atlas v2.1 and let cells only v2.1 holds take v2.1 levels. Off by default: on sequenced samples v2.1 misreads blood (presence test, finding F307) and is not a healthy ruler (agreement test, F301); the IAM Sequencing Atlas is the only reference |
+| `--dev-v21-presence` | off |  | DEVELOPMENT (edit 280): on sequencing, also read which cells are present against IAM-Atlas v2.1 and let cells only v2.1 holds take v2.1 levels. Off by default: on sequenced samples v2.1 misreads blood (presence test, finding and is not a healthy ruler (agreement test, F301); the IAM Sequencing Atlas is the only reference |
 | `--dev-whole-sites` | off |  | DEVELOPMENT: write Met-A for the whole sample's per-site table (level, expectation, reads, weight, disorder, territory) beside the bundle (NAME_whole_sites.csv.gz) |
 | `--engine` | 'v3' |  | kept so recorded commands still run: v3 names the conductor (conductor_v3.py), which chain v4 runs; the class-floor engine was retired 2026-10-03 |
 | `--explorer-spec` | None |  | also write the report globe's layers as a Globe Explorer spec (JSON) to this path, for the site's Globe Explorer (website/art/make_explorer.py sample), so every sample globe on the site is the one this command drew |
@@ -1674,9 +1674,11 @@ For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified .
 
 **The default chain (2026-11-08, author: nothing built sits switched off).** Without `--commissioned-only`, every built development reading runs on every sample, each flagged, including on arrays the wide line, and on sequencing input the IAM Sequencing Atlas as ruler, the donors' levels, the counted island expectation, the copy correction and the megakaryocyte column. Off: the two library floors (failed their own tests), the measured middle (held), `--dev-curve-cal` and `--dev-one-scale` (until their synthetics). The table of options above says which are on.
 
-**One scale (2026-11-09).** The self-tare map rescales only the 6,963 probes in its own table and leaves the rest at Stage 1's values; the per-cell readings read those values while the array's line is measured on sites almost all outside that table, so 3 to 7 % of each cell's identity sites were corrected twice. `--dev-one-scale` reads them on Stage 1's values with the same line, the old path's per-cell Met-A beside it. The curve calibration (`--dev-curve-cal`) first took the same short design table; it now takes the ruler's full one (`stage_metaa_atlas._ruler`). The default chain (no `--commissioned-only`) reads with every atlas cell (`--cell-panel` left unset becomes 'atlas'); on arrays the six-cell commissioned reading is written beside it as `cell_shares_blood6`. Isolated / sorted neutrophils get the atlas readings (cells found, Met-A per cell, whole-sample Met-A, C-Score per cell, territories) like every other specimen, beside the first commissioning's neutrophil path, which still runs and is flagged as being re-commissioned. run_sample.py, mixtures (edit 353): a sample the Deconvolver finds to be a mixture (MIXED_SAMPLE) is read on IAM-A's cell-independent self-reference line and on the Law Sphere (with A8's control-free and derived readings), flagged, with the mixture record beside it; before, IAM-A counted its molecules and read nothing and the Law Sphere was skipped. Per-cell scores in a mixture remain the open part. Development layers on sequencing (direction, brightness, the B-cell reading) take the Deconvolver's own shares mapped to eight blood groups, with the blood share recorded; NILC-e and atlas_e stay on the array route with a stated reason.
+**One scale (2026-11-09).** The self-tare map rescales only the 6,963 probes in its own table and leaves the rest at Stage 1's values; the per-cell readings read those values while the array's line is measured on sites almost all outside that table, so 3 to 7 % of each cell's identity sites were corrected twice. `--dev-one-scale` reads them on Stage 1's values with the same line, the old path's per-cell Met-A beside it. The curve calibration (`--dev-curve-cal`) first took the same short design table; it now takes the ruler's full one (`stage_metaa_atlas._ruler`). The default chain (no `--commissioned-only`) reads with every atlas cell (`--cell-panel` left unset becomes 'atlas'); on arrays the six-cell commissioned reading is written beside it as `cell_shares_blood6`. Isolated / sorted neutrophils get the atlas readings (cells found, Met-A per cell, whole-sample Met-A, C-Score per cell, territories) like every other specimen, beside the first commissioning's neutrophil path, which still runs and is flagged as being re-commissioned. run_sample.py, mixtures (edit 353): a sample the Deconvolver finds to be a mixture (MIXED_SAMPLE) is read on IAM-A's cell-independent self-reference line and on the Law Sphere (with the control-free and derived healthy-level readings), flagged, with the mixture record beside it; before, IAM-A counted its molecules and read nothing and the Law Sphere was skipped. Per-cell scores in a mixture remain the open part. Development layers on sequencing (direction, brightness, the B-cell reading) take the Deconvolver's own shares mapped to eight blood groups, with the blood share recorded; NILC-e and atlas_e stay on the array route with a stated reason.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 724 (1224 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`
+The atlas calibrated to IAM's Law (edit 354, development). Read from Runtime Matrices/Atlas_Law_Calibration/atlas_law_calibration_v1.json; every reading in the bundle that names an atlas cell (Met-A, the C-Score, territories, the Deconvolver, the Law Sphere, per-cell IAM-A) carries law_calibration (on the law; held and level residuals); the bundle's reference block holds the full record of each column read and names those flagged. Method of the file: for each atlas library, its law reading R = (held error at zero loose share along IAM-A's line) / (the law's held error through the counter at the library's own coupling); the atlas laboratory's held-side term T_h = median R over libraries from donors with no organ disease and purity >= 0.85 (1.128, 95 % 1.084-1.147, bootstrap); a column's held residual = median over its libraries of R / T_h. The level side at held places: each library's methylation level at firmly held sites over the law's level point through the counter, the laboratory's term 1.046 (1.019-1.072) by the same rule, and the column residual likewise. A column is flagged when either residual is outside 0.90-1.10 or a rule written before the tables fails (purity < 0.85, donor condition, too few libraries); each flag carries its candidate causes. 58 columns, 19 flagged. Nothing is rescaled by this step; the level side at bare sites (against the law's stray level) is not yet measured.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 724 (1243 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`
 
 ### `run_sample.py::main._panel`
 
@@ -1775,7 +1777,7 @@ reading uses (rule 23b-h).
 
 ### `stage_0_intake.py::is_isolated`
 
-A sample of one named cell type (route 3 of three): isolated, sorted or purified cells, or a cell named without those words ('B cells', 'CD4 T cells', 'monocytes', 'hepatocytes'; edit 353). Routed to the atlas readings: the IAM-Deconvolver decides which cells it holds (label_check records any disagreement) and each cell found is read against its own atlas reference. The label picks this route and never the cell. Isolated neutrophils keep the commissioned neutrophil route.
+Route 3 of three: one named cell type. True when the word starts with an atlas cell name (ATLAS_CELL_WORDS) or is 'isolated/sorted/purified cells'; and, since edit 353, for a cell named without those words: after excluding cell-free DNA, cell lines, culture, PBMC, mononuclear, tissue, tumor, marrow, blood and buffy coat, True when the word matches `\b(cells?|cytes?|phages?|phils?|blasts?|cd[0-9]+|t cells?|b cells?|nk|neurons?|epithelium|endothelium|fibroblasts?|adipocytes?|monocytes?|macrophages?|granulocytes?|erythro\w*|megakaryocytes?|hepatocytes?|cardiomyocytes?|oligodendrocytes?|muscle)\b`. The label picks the route, never the cell: the IAM-Deconvolver decides which cells the sample holds and label_check records any disagreement; each found cell is read against its own atlas reference. Isolated neutrophils keep the commissioned neutrophil route.
 
 *Code:* `stage_0_intake.py` line 216 (11 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `ACCEPTED_SPECIMENS`, `ATLAS_CELL_WORDS`
 
@@ -1830,19 +1832,19 @@ array measured. The bundle records this under `atlas_readers_on_450k`.
 
 ### `stage_0_intake.py::is_plasma`
 
-True for cell-free DNA of any source (route 1 of three; 2026-12-06, edit 353): plasma, serum, cfDNA, cell-free DNA, liquid biopsy, urine or CSF cell-free DNA. 'plasma cells' (B lineage) is a cell type, not plasma. Read as a development specimen: the IAM-Deconvolver says which cells shed into it, and each found cell is read against the atlas in the sample's own shares. Before edit 353 only plasma, cfDNA and cell-free DNA were accepted; serum was refused and 'liquid biopsy' was read as tissue.
+Route 1 of three: cell-free DNA. Returns True when the normalised specimen word (lower case, spaces collapsed) is one of PLASMA_WORDS or matches CELL_FREE_RE = `\b(cfdna|ccfdna|cell[- ]free|liquid biopsy|serum|plasma(?! cells?\b))\b`. So plasma, serum, cfDNA, cell-free DNA, liquid biopsy, and urine or CSF cell-free DNA take this route; 'plasma cells' (the B lineage) does not (negative lookahead). Method on this route: fragment rules on; the IAM-Deconvolver reads the sample on the full atlas panel (every cell and tissue type, since cell-free DNA is shed from cells all over the body) and Met-A reads each found source in the sample's own shares. Before edit 353 (2026-12-06) only plasma, cfDNA and cell-free DNA were accepted; serum was refused and 'liquid biopsy' fell to the tissue route.
 
 *Code:* `stage_0_intake.py` line 191 (4 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `CELL_FREE_RE`, `PLASMA_WORDS`
 
 ### `stage_0_intake.py::is_tissue`
 
-True for a cellular mixture (route 2 of three; edit 353): solid tissue, tumor, biopsy, bone marrow, cultured cells and cell lines, PBMC, stool, urine and urine sediment, ductal fluid, saliva, sputum, lavage, swabs, placenta, organoids, effusions, and any specimen not named or not recognized. Read on the full atlas panel, flagged: the IAM-Deconvolver says what the sample is made of, and every instrument reads it. No sample is refused for its type (the test-everything policy, author 2026-12-06); only a defect in the data stops a file (Stage Q0).
+Route 2 of three: a cellular mixture. Order of the rule: (1) cultured cells and cell lines: True; (2) anything is_plasma accepts: False (cell-free DNA keeps its own route); (3) True for any specimen word containing pbmc, mononuclear, stool, feces/faeces, fecal/faecal, urine, urinary, sediment, ductal, nipple, breast fluid, saliva, buccal, sputum, lavage, swab, brushing, placenta, organoid, aspirate, smear, effusion or ascites; (4) True for TISSUE_WORDS, a word ending in ' tissue', ' tumor' or ' biopsy', an empty or unspecified specimen, and any word that is neither a commissioned specimen (ACCEPTED_SPECIMENS) nor a named cell (is_isolated). Method on this route: no cell is assumed; the IAM-Deconvolver reads the sample on the full atlas panel and says what it holds; every instrument reads it (no reading is withheld for the specimen's type, edit 353). Bone marrow keeps its progenitors in the mix.
 
 *Code:* `stage_0_intake.py` line 197 (18 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `ACCEPTED_SPECIMENS`, `TISSUE_WORDS`
 
 ### `stage_0_intake.py::specimen_refusal`
 
-Since edit 353 (2026-12-06) returns nothing for every specimen: no sample is refused for its type. The words choose one of three routes (specimen_route: cell-free DNA, cellular mixture, named cell; whole blood, buffy coat, isolated neutrophils and constructed DNA mixtures keep their commissioned routes). Before, serum, urine, stool, ductal fluid, saliva, PBMC and an unsorted named cell were refused here.
+Returns None for every specimen word since edit 353: no sample is refused for its type (the test-everything policy). The word only chooses a route (specimen_route). A sample is stopped only for a defect in its data, by Stage Q0 (file checks, genome build, conversion). Before edit 353 this function refused serum, urine, stool, ductal fluid, saliva, PBMC and a named cell without 'sorted', each with the sentence 'not a blood specimen the chain has a reference for'.
 
 *Code:* `stage_0_intake.py` line 228 (9 lines) · arguments: specimen · calls: array run 2 · constants read: `ACCEPTED_SPECIMENS`, `REFUSED_SPECIMEN_REASONS`
 
@@ -2113,7 +2115,7 @@ A missing manifest on the machine is an environment failure (exit code 3), never
 
 ### `stage_0_intake.py::specimen_route`
 
-The route a specimen's words choose (edit 353): 'cell-free DNA', 'cellular mixture', 'named cell', or a commissioned route ('whole blood', 'buffy coat', 'isolated neutrophils', 'constructed DNA mixture'). The words never choose the cells: the IAM-Deconvolver does.
+The route a specimen's words choose (edit 353). In order: a commissioned specimen returns its own route from ACCEPTED_SPECIMENS ('whole blood', 'buffy coat', 'isolated neutrophils', 'constructed DNA mixture'); is_plasma gives 'cell-free DNA'; is_isolated or an atlas cell name gives 'named cell'; everything else gives 'cellular mixture'. Recorded in the bundle. Known answer in edit 353: 35 specimen words, each to its expected route, none refused.
 
 *Code:* `stage_0_intake.py` line 1302 (8 lines) · arguments: specimen · calls: not called on the traced runs · constants read: `ACCEPTED_SPECIMENS`
 
@@ -5801,13 +5803,21 @@ Edit 317: the type position is looked up by the chain's main cell (the Deconvolv
 
 ### `stage_law_expect.py::read`
 
-IAM-A with no per-type healthy value (edit 347, development; the A8 integration program's shared stage). The healthy hold is derived from M (the slow-write rule at x = 2M); each cell type's own healthy level follows from the cell's own map of loosely held territory through two measured terms: a firm site's held error rises with its neighborhood's loose share of molecules (60 Law Sphere units on either side, the unit itself left out) as eps = e0 + b x^0.8, and e0 and b each move linearly with the ln of the whole cell's loose share L. The constants were measured once on the 156 healthy libraries of the IAM Sequencing Atlas and fixed before any never-used library was read. The function takes the Law Sphere's per-unit counts, the reference units and IAM-A's loose share, keeps firm units (level >= 0.85 at >= 20 calls, pile-ups out), bins them by neighborhood looseness (ten bins), and returns A_control_free = the firm units' held error over the opportunity-weighted expectation, with each bin's held error and expectation. Evidence: on 30 never-used libraries of 17 types it collapsed the type levels to 0.62 of the single line's spread, read a median of 0.985, and one band 0.87-1.12 held 22 of 24 (cortical neurons apart: 5hmC reads as a mark); a second laboratory's three cord-blood donors fell inside with one laboratory term; the type spread left over is consistent with library noise. It reads against the atlas laboratory's term; a sample from another laboratory carries that laboratory's own term. Printed beside A and A_derived (bundle iam_a.A_control_free, development.law_sphere.control_free), never instead of them; it runs with the Law Sphere (--dev-law-sphere). Edit 353: also returns derived_a8 (A8 as derived: E_law and Q_cell from M, the fall (1 - L), the sample's own intercept read and its distance from the 1/e lead), beside the measured-constant reading. The law's numbers it uses are module constants: EPS_LAW_A8 = 0.04454 (the law's held error per site before the eraser, derived from M; the name is internal), HELD_OVER_LOST = 21.45 (restores per loss at the slow-write rule), E_LAW = ln((1 - EPS_LAW_A8)/EPS_LAW_A8) = 3.066 kT (the healthy hold) and Q_CELL = (1 + 1/HELD_OVER_LOST)/3 (the cell's Koide number).
+IAM-A with no per-type healthy value (edit 347, development). The healthy hold is derived from M (the slow-write rule at x = 2M); each cell type's own healthy level follows from the cell's own map of loosely held territory through two measured terms: a firm site's held error rises with its neighborhood's loose share of molecules (60 Law Sphere units on either side, the unit itself left out) as eps = e0 + b x^0.8, and e0 and b each move linearly with the ln of the whole cell's loose share L. The constants were measured once on the 156 healthy libraries of the IAM Sequencing Atlas and fixed before any never-used library was read. The function takes the Law Sphere's per-unit counts, the reference units and IAM-A's loose share, keeps firm units (level >= 0.85 at >= 20 calls, pile-ups out), bins them by neighborhood looseness (ten bins), and returns A_control_free = the firm units' held error over the opportunity-weighted expectation, with each bin's held error and expectation. Evidence: on 30 never-used libraries of 17 types it collapsed the type levels to 0.62 of the single line's spread, read a median of 0.985, and one band 0.87-1.12 held 22 of 24 (cortical neurons apart: 5hmC reads as a mark); a second laboratory's three cord-blood donors fell inside with one laboratory term; the type spread left over is consistent with library noise. It reads against the atlas laboratory's term; a sample from another laboratory carries that laboratory's own term. Printed beside A and A_derived (bundle iam_a.A_control_free, development.law_sphere.control_free), never instead of them; it runs with the Law Sphere (--dev-law-sphere). Edit 353: also returns derived_level (each type's healthy level as derived: E_law and Q_cell from M, the fall (1 - L), the sample's own intercept read and its distance from the 1/e lead), beside the measured-constant reading. The law's numbers it uses are module constants: EPS_LAW_A8 = 0.04454 (the law's held error per site before the eraser, derived from M; the name is internal), HELD_OVER_LOST = 21.45 (restores per loss at the slow-write rule), E_LAW = ln((1 - EPS_LAW_A8)/EPS_LAW_A8) = 3.066 kT (the healthy hold) and Q_CELL = (1 + 1/HELD_OVER_LOST)/3 (the cell's Koide number).
 
 *Code:* `stage_law_expect.py` line 30 (31 lines) · arguments: C, ref, loose_share · calls: not called on the traced runs · constants read: `BAND`, `BINS`, `FIRM_LEVEL`, `LABEL`, `P`, `REACH`
 
-### `stage_law_expect.py::derived_a8`
+### `stage_law_expect.py::derived_level`
 
-A8 as DERIVED, beside the measured-constant form of read() (edit 353, development). A firm site's held energy E = ln((1 - eps)/eps) answers its domain's looseness l in one term, E = E_law - n ln(l / l*): E_law from the law's held error 0.04454 (derived from M, the slow-write rule at x = 2M); n = Q_cell (1 - L), Q_cell = (1 + lost/held)/3 = 0.34887 at held/lost = 21.45 (the cell's Koide number, derived from M and met blind on 31 unread libraries), falling with the cell's held share (1 - L) (derived form, met blind). The intercept l* is READ per sample from read()'s neighbourhood bins (reach 60 units, domain looseness 0.05-0.30), reported with its distance from the lead 1/e; it is never imposed. Its level carries a laboratory component: the atlas laboratory reads about 1/4 raw (through its own held-error term 1.128) and about 0.37 on the law's scale. Known answer: on the 24 blind atlas libraries the function reproduces the stored per-library l* to 5e-5.
+Each cell type's healthy level as DERIVED, printed beside the measured-constant form of read() (edit 353, development). The law: a firm site's held energy E = ln((1 - eps)/eps) answers the looseness l of its domain (about 150-500 kb) in one term,
+
+  E = E_law - n ln(l / l*),   n = Q_cell (1 - L).
+
+Method, step by step: (1) take read()'s neighbourhood bins of firm units (reach 60 Law Sphere units each side, the unit left out), each with its mean neighbourhood loose share x, its held error and its held opportunities; keep bins with 0.05 <= x <= 0.30 and 0 < held error < 1; (2) n = Q_cell (1 - L), L the sample's own loose share from IAM-A's count; if n <= 0.02 (an almost wholly loose cell) the intercept cannot be read and the step stops with that reason; (3) in each bin, E0 = ln((1 - eps)/eps) + n ln x; their opportunity-weighted mean is the sample's intercept energy E0; (4) l* = exp((E0 - E_law) / n); (5) the distance from the lead, E0 - (E_law + n ln(1/e)), in kT.
+
+Constants (module level), each with its source: EPS_LAW_A8 = 0.04454, the law's held error from M (the slow-write rule at x = 2M; the same value as stage_law_sphere.EPS_LAW); HELD_OVER_LOST = 21.45, the restore odds of that rule; E_LAW = ln((1 - EPS_LAW_A8)/EPS_LAW_A8) = 3.066 kT; Q_CELL = (1 + 1/HELD_OVER_LOST)/3 = 0.34887, the cell's Koide number (derived from M given the identification; met blind as the amount on 31 unread libraries); L_STAR_LEAD = 1/e, a lead found after the fact, against which each sample is reported, never imposed.
+
+Tags: E_law and Q_cell DERIVED from M; the fall (1 - L) DERIVED in form, met blind; l* MEASURED per sample; its level is open and carries a laboratory component (the atlas laboratory reads about 1/4 raw, through its held-error term 1.128, and about 0.37 on the law's scale). Known answer: on the 24 blind atlas libraries this function reproduces the stored per-library l* to 5e-5.
 
 *Code:* `stage_law_expect.py` line 74 (11 lines) · arguments: bins, L · calls: not called on the traced runs · constants read: `E_LAW`, `L_STAR_LEAD`, `Q_CELL`
 
@@ -6611,6 +6621,18 @@ Edit 246: the islands meter and clock counts, counted once and reused by the IAM
 
 *Code:* `MethylPhys_Interface/run_sample.py` line 710 (12 lines) · arguments: a · calls: not called on the traced runs
 
+### `run_sample.py::main._short`
+
+The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 1934 (1 lines) · arguments: v · calls: not called on the traced runs
+
+### `run_sample.py::main._walk`
+
+Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354; author: the calibration must reach anything that uses the atlas). Collects the columns read, so the reference block can hold their full records and name those flagged.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 1935 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+
 ### `stage_where.py::load_ref`
 
 Edit 259: reads Runtime Matrices/Where once: the healthy relative rates from where_rates_v1_part1-3.npz (split by groups of 19 cell types; every part holds all 237,850 units, checked to agree) and the measured null where_null_v1.json.
@@ -6983,6 +7005,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 
 | Folder | Files | Size | Split into parts | Tables and how they hold cell types | Read by | Readers that read selected columns |
 |---|---|---|---|---|---|---|
+| `chain/Runtime Matrices/Atlas_Law_Calibration` | 2 | 19 kB | no | no tables | `MethylPhys_Interface/run_sample.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Atlas_V21` | 4 | 3.0 MB | no | no tables | `MethylPhys_Interface/report_globe_v4.py`, `stage_metaa_atlas.py`, `stage_q2_globe.py` | `MethylPhys_Interface/report_globe_v4.py`, `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/CScore_Limits` | 2 | 1 kB | no | no tables | `stage_metaa_atlas.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Celltype_Marker` | 6 | 1.1 MB | no | no tables | `toolkit_foreign_detection.py` | none |
@@ -7016,6 +7039,14 @@ Generated from the reference files when this document is built. `chain/Runtime M
 ## Reference folders and how each was built
 
 Every folder under `chain/Runtime Matrices`, with its README in full and its files, read when this Decoder is built (a reference built before any chain code reads it is documented here from the day it lands).
+
+### Atlas_Law_Calibration
+
+#### The IAM Sequencing Atlas calibrated to IAM's Law
+
+Generated from IAM-Web's database. Each atlas column's residual against the law after the atlas laboratory's own terms (held error 1.128, level at held places 1.046), its flag and candidate causes. Read by run_sample.py and attached to every reading that names an atlas cell; nothing is rescaled. Rules and method: the Decoder, run_sample.py::main.
+
+Files: `README.md`, `atlas_law_calibration_v1.json`
 
 ### Atlas_V21
 

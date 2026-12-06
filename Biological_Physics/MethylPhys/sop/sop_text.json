@@ -1,0 +1,25 @@
+{
+ "_source": "generated from IAM-Web's database (private/board/sopdb.py); do not edit by hand",
+ "sections": [
+  {
+   "key": "routes",
+   "title": "Every sample type: the three routes",
+   "text": "Give the chain any sample: it reads every one, and no sample is turned away for its type. Declare the specimen with `--specimen` in your own words; the words only choose one of three routes, and the IAM-Deconvolver, not the words, says which cells the sample holds.\n\n- **Cell-free DNA**: plasma, serum, cfDNA, cell-free DNA, liquid biopsy, urine or CSF cell-free DNA. The chain applies the fragment rules and reads which cells shed into the sample. (\"Plasma cells\", the antibody-making B cells, are a cell type, not plasma.)\n- **A cellular mixture**: whole blood, buffy coat, PBMC, tissue, a tumor or biopsy, bone marrow, stool, urine or its sediment, ductal fluid, saliva, sputum, lavage, swabs, cultured cells, or a specimen you do not name. The Deconvolver says what is there; every instrument reads it.\n- **One named cell type**: sorted, isolated or purified cells, or a cell named without those words (\"B cells\", \"monocytes\", \"hepatocytes\"). The chain checks your label against what the Deconvolver finds and reports any disagreement.\n\nWhole blood, buffy coat, isolated neutrophils and constructed DNA mixtures keep their commissioned readings. The report names the route taken. A sample is stopped only for a defect in its data (a damaged file, another genome build, failed conversion), and the report says which."
+  },
+  {
+   "key": "mixtures",
+   "title": "Mixtures are read, not declined",
+   "text": "When the Deconvolver finds a mixture of cell lineages, the report reads it and flags it; it no longer declines. What you see:\n\n- **IAM-A for the whole sample**, on the line that needs no cell type, and against IAM's Law at the sample's own loosely held share. This is a summary line. The per-cell scores in a mixture are not yet reliable and are not printed.\n- **The Law Sphere's hold alarm** against the law itself. Its two one-cell-type references say \"not run\" for a mixture, with that reason.\n- **Each found cell's Met-A reading**, as before.\n\nRead the whole-sample line as the sample's overall distance from the law, not as any one cell's score."
+  },
+  {
+   "key": "derived_level",
+   "title": "The derived healthy level beside IAM-A (development)",
+   "text": "Beside IAM-A, the report prints each cell type's healthy level as derived from IAM's Law (development, flagged). It shows:\n\n- the law's held energy (3.066 kT) and the cell's Koide number (0.349), both derived from one ATP at body temperature, the same for every sample;\n- the sample's own loosely held share, and the slope it gives;\n- the intercept read from this sample, and its distance in kT from the current lead value (1/e).\n\nThe intercept carries the laboratory's own offset: a library from another laboratory reads its own value. Nothing in IAM-A's verdict changes with these lines yet."
+  },
+  {
+   "key": "atlas_calibration",
+   "title": "The atlas calibrated to IAM's Law (development)",
+   "text": "Each atlas column the chain uses as a healthy reference has been checked against IAM's Law. The report attaches that check to every Met-A cell reading and every Deconvolver call (development). It shows:\n\n- whether the column sits on the law (\"on the law\": yes or no);\n- its two residuals, held side and level side, after the atlas laboratory's own offsets (1.128 and 1.046);\n- for a flagged column, its likely causes (low purity, the donor's condition, the neurons' 5-hydroxymethyl marks), or \"open\".\n\nA Met-A reading against a flagged column is still printed. Read it with its flag: its healthy reference is not yet confirmed on the law. Nothing is rescaled yet."
+  }
+ ]
+}

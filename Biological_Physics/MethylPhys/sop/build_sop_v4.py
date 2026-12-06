@@ -95,7 +95,7 @@ def text():
           "  marks: `conv_fail` (non-CpG cytosines read as methylated; also counts real CpH methylation in neurons and stem or progenitor cells, so it is the",
           "  meter alone only in mature blood), `tc_err` (T read as C at quality >= 20, 2026-11-15) and `sub_err`; with `--lambda-bam` and `--lambda-fasta`",
           "  (2026-11-15), `lambda_meter`: the meter read on the unmethylated lambda spike-in, valid in any cell type. Bismark and bwa-meth files (PHY-091).", "",
-          "## 5. What the chain declines, and why", "",
+          "## 5. What the chain declines, and why", "", "- No sample is declined for its type: every specimen is read on one of three routes (section 4h). Only defects in the data stop a file, below.",
           "- An EPIC v2 array: refused at intake with one sentence (`PLATFORM_REFUSED`; Stage 1, methylprep 1.7.1, does not calibrate EPIC v2).",
           "- A 450K array is read: the atlas readers (the IAM-Deconvolver, and Met-A and the C-Score against IAM-Atlas v2.1) read it by site name, flagged with their own coverage; only the earlier same-run readers, built on EPIC v1 references, do not read it.",
           "- A sequencing file on another genome build than hg19: stopped at intake, by its name before any line is read, then by its CpG index ranges.",
@@ -108,7 +108,7 @@ def text():
           "1. Run the release check once per installation and after every update: `python3 release_check_v4.py`. Every check must pass.",
           "2. Arrays: the Illumina manifest must be in `$HOME/.methylprep_manifest_files/` (methylprep fetches it on first use). Read the first array of a batch alone, so the download is not raced.",
           "3. Sequencing: give the cell type with `--seq-cell`, and for a BAM the exact reference FASTA it was aligned to (`--ref-fasta`, indexed).",
-          "4. Declare the specimen (`--specimen`): whole blood, buffy coat, isolated, sorted or purified neutrophils, isolated, sorted or purified cells of any IAM-Atlas v2.1 type, or a constructed DNA mixture of blood cells (test material). Anything else is refused at intake with its reason.",
+          "4. Declare the specimen (`--specimen`) in your own words: whole blood, buffy coat and isolated neutrophils keep their commissioned readings; every other sample is read on one of three routes (section 4h). No sample is refused for its type.",
           "5. Healthy comes only from the atlases: no same-run or same-laboratory healthy references are needed.", "",
           "**When the chain stops.**", "",
           "| exit | printed | meaning | what to do |", "|---|---|---|---|",
@@ -151,6 +151,10 @@ def text():
     L += [f"| `{o}` | {h.replace('|', '/')} | `{d}` | {'yes' if o[2:].replace('-', '_') in _on else ''} |" for o, h, d in _rows]
     _RM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "chain", "Runtime Matrices")
     L += [""] + ATLAS_ROUTE_4G.strip("\n").split("\n")   # edit 291
+    # edit 354 (2026-12-06): the operator prose kept in IAM-Web's database (private/board/sopdb.py), exported to sop/sop_text.json; never typed here
+    _st = json.load(open(os.path.join(HERE, "sop_text.json"), encoding="utf-8"))
+    L += ["", "## 4h. Every sample, and what the report shows", "", "From the operator text kept with the instruments (sop/sop_text.json, generated).", ""]
+    for _sec in _st["sections"]: L += [f"### {_sec['title']}", "", _sec["text"], ""]
     L += ["", "## 8b. Reference folders and how each was built", "", "Every folder under `chain/Runtime Matrices`, its README's opening paragraph and its files, read when this SOP is built.", ""]
     for _d in sorted(x for x in os.listdir(_RM) if os.path.isdir(os.path.join(_RM, x)) and not x.startswith((".", "archive"))):
         _rd = os.path.join(_RM, _d, "README.md"); _t = open(_rd, encoding="utf-8").read() if os.path.exists(_rd) else ""

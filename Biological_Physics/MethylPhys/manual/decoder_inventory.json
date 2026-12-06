@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1950,
+   "lines": 1969,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -364,9 +364,9 @@
      "function": "main",
      "name": "main",
      "line": 724,
-     "end": 1947,
+     "end": 1966,
      "args": [],
-     "lines": 1224,
+     "lines": 1243,
      "doc": "",
      "constants": [
       "BIO",
@@ -436,6 +436,37 @@
       "pipe"
      ],
      "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/run_sample.py",
+     "function": "main._short",
+     "name": "_short",
+     "line": 1934,
+     "end": 1934,
+     "args": [
+      "v"
+     ],
+     "lines": 1,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/run_sample.py",
+     "function": "main._walk",
+     "name": "_walk",
+     "line": 1935,
+     "end": 1943,
+     "args": [
+      "x",
+      "depth"
+     ],
+     "lines": 9,
      "doc": "",
      "constants": [],
      "data_files": [],
@@ -10752,8 +10783,8 @@
     },
     {
      "file": "stage_law_expect.py",
-     "function": "derived_a8",
-     "name": "derived_a8",
+     "function": "derived_level",
+     "name": "derived_level",
      "line": 74,
      "end": 84,
      "args": [
@@ -10761,7 +10792,7 @@
       "L"
      ],
      "lines": 11,
-     "doc": "The sample's own intercept on A8's derived law, and its residual from the 1/e lead (development; reported, never imposed).",
+     "doc": "The sample's own intercept on the derived healthy-level law, and its residual from the 1/e lead (development; reported, never imposed).",
      "constants": [
       "E_LAW",
       "L_STAR_LEAD",
@@ -13226,5 +13257,5 @@
   }
  ],
  "n_files": 45,
- "n_functions": 681
+ "n_functions": 683
 }

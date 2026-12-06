@@ -284,6 +284,7 @@ A public series of arrays: `run_series.py` runs the one command on every array o
 
 ## 5. What the chain declines, and why
 
+- No sample is declined for its type: every specimen is read on one of three routes (section 4h). Only defects in the data stop a file, below.
 - An EPIC v2 array: refused at intake with one sentence (`PLATFORM_REFUSED`; Stage 1, methylprep 1.7.1, does not calibrate EPIC v2).
 - A 450K array is read: the atlas readers (the IAM-Deconvolver, and Met-A and the C-Score against IAM-Atlas v2.1) read it by site name, flagged with their own coverage; only the earlier same-run readers, built on EPIC v1 references, do not read it.
 - A sequencing file on another genome build than hg19: stopped at intake, by its name before any line is read, then by its CpG index ranges.
@@ -300,7 +301,7 @@ Folded in from the operations manual (manual/OM_v4_chain.md, retired into this S
 1. Run the release check once per installation and after every update: `python3 release_check_v4.py`. Every check must pass.
 2. Arrays: the Illumina manifest must be in `$HOME/.methylprep_manifest_files/` (methylprep fetches it on first use). Read the first array of a batch alone, so the download is not raced.
 3. Sequencing: give the cell type with `--seq-cell`, and for a BAM the exact reference FASTA it was aligned to (`--ref-fasta`, indexed).
-4. Declare the specimen (`--specimen`): whole blood, buffy coat, isolated, sorted or purified neutrophils, isolated, sorted or purified cells of any IAM-Atlas v2.1 type, or a constructed DNA mixture of blood cells (test material). Anything else is refused at intake with its reason.
+4. Declare the specimen (`--specimen`) in your own words: whole blood, buffy coat and isolated neutrophils keep their commissioned readings; every other sample is read on one of three routes (section 4h). No sample is refused for its type.
 5. Healthy comes only from the atlases: no same-run or same-laboratory healthy references are needed.
 
 **When the chain stops.**
@@ -438,6 +439,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 
 | Folder | Files | Size | Split into parts | Tables and how they hold cell types | Read by | Readers that read selected columns |
 |---|---|---|---|---|---|---|
+| `chain/Runtime Matrices/Atlas_Law_Calibration` | 2 | 19 kB | no | no tables | `MethylPhys_Interface/run_sample.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Atlas_V21` | 4 | 3.0 MB | no | no tables | `MethylPhys_Interface/report_globe_v4.py`, `stage_metaa_atlas.py`, `stage_q2_globe.py` | `MethylPhys_Interface/report_globe_v4.py`, `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/CScore_Limits` | 2 | 1 kB | no | no tables | `stage_metaa_atlas.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Celltype_Marker` | 6 | 1.1 MB | no | no tables | `toolkit_foreign_detection.py` | none |
@@ -597,7 +599,7 @@ Read from `run_sample.py` when this SOP is built, so it cannot fall behind the c
 | `--dev-tiles` | DEVELOPMENT (plan 14.9): Stage Q2's tiles from the commissioned table (default) or from the genome dictionary's chromosome ranges | `'table'` |  |
 | `--dev-v21-cells` | DEVELOPMENT (edit 268): on sequencing, read these cells (comma-separated; underscores for spaces) on IAM-Atlas v2.1 in sequencing units even where the IAM Sequencing Atlas holds them: the agreement test before the v2.1 fallback is trusted | `None` |  |
 | `--dev-v21-conv` | DEVELOPMENT (edit 269): how an IAM-Atlas v2.1 level is put in sequencing units for Met-A and the readings built on it: linear (default), bounded (the adopted transfer) or none | `None` |  |
-| `--dev-v21-presence` | DEVELOPMENT (edit 280): on sequencing, also read which cells are present against IAM-Atlas v2.1 and let cells only v2.1 holds take v2.1 levels. Off by default: on sequenced samples v2.1 misreads blood (presence test, finding F307) and is not a healthy ruler (agreement test, F301); the IAM Sequencing Atlas is the only reference | `off` |  |
+| `--dev-v21-presence` | DEVELOPMENT (edit 280): on sequencing, also read which cells are present against IAM-Atlas v2.1 and let cells only v2.1 holds take v2.1 levels. Off by default: on sequenced samples v2.1 misreads blood (presence test, finding and is not a healthy ruler (agreement test, F301); the IAM Sequencing Atlas is the only reference | `off` |  |
 | `--dev-whole-sites` | DEVELOPMENT: write Met-A for the whole sample's per-site table (level, expectation, reads, weight, disorder, territory) beside the bundle (NAME_whole_sites.csv.gz) | `off` |  |
 | `--engine` | kept so recorded commands still run: v3 names the conductor (conductor_v3.py), which chain v4 runs; the class-floor engine was retired 2026-10-03 | `'v3'` |  |
 | `--explorer-spec` | also write the report globe's layers as a Globe Explorer spec (JSON) to this path, for the site's Globe Explorer (website/art/make_explorer.py sample), so every sample globe on the site is the one this command drew | `None` |  |
@@ -666,9 +668,60 @@ Read from `run_sample.py` when this SOP is built, so it cannot fall behind the c
 
 **Adding a cell to the Sequencing Atlas.** A new column is built from its own healthy sorted inputs with the one command's atlas builds, and added without recounting any other cell; the other cells' identity sites and per-input rows are checked unchanged. Each input is then read through the one button against the atlas rebuilt without it. The cord blood B cell column (three open CD19+ cord blood donors of GSE116229, the leukemia study's own healthy comparison) was added this way; it is read at IAM-Atlas v2.1's naive B cell identity sites, as the granulocyte column is read at the neutrophils', because cord blood B cells are mostly naive.
 
+## 4h. Every sample, and what the report shows
+
+From the operator text kept with the instruments (sop/sop_text.json, generated).
+
+### Every sample type: the three routes
+
+Give the chain any sample: it reads every one, and no sample is turned away for its type. Declare the specimen with `--specimen` in your own words; the words only choose one of three routes, and the IAM-Deconvolver, not the words, says which cells the sample holds.
+
+- **Cell-free DNA**: plasma, serum, cfDNA, cell-free DNA, liquid biopsy, urine or CSF cell-free DNA. The chain applies the fragment rules and reads which cells shed into the sample. ("Plasma cells", the antibody-making B cells, are a cell type, not plasma.)
+- **A cellular mixture**: whole blood, buffy coat, PBMC, tissue, a tumor or biopsy, bone marrow, stool, urine or its sediment, ductal fluid, saliva, sputum, lavage, swabs, cultured cells, or a specimen you do not name. The Deconvolver says what is there; every instrument reads it.
+- **One named cell type**: sorted, isolated or purified cells, or a cell named without those words ("B cells", "monocytes", "hepatocytes"). The chain checks your label against what the Deconvolver finds and reports any disagreement.
+
+Whole blood, buffy coat, isolated neutrophils and constructed DNA mixtures keep their commissioned readings. The report names the route taken. A sample is stopped only for a defect in its data (a damaged file, another genome build, failed conversion), and the report says which.
+
+### Mixtures are read, not declined
+
+When the Deconvolver finds a mixture of cell lineages, the report reads it and flags it; it no longer declines. What you see:
+
+- **IAM-A for the whole sample**, on the line that needs no cell type, and against IAM's Law at the sample's own loosely held share. This is a summary line. The per-cell scores in a mixture are not yet reliable and are not printed.
+- **The Law Sphere's hold alarm** against the law itself. Its two one-cell-type references say "not run" for a mixture, with that reason.
+- **Each found cell's Met-A reading**, as before.
+
+Read the whole-sample line as the sample's overall distance from the law, not as any one cell's score.
+
+### The derived healthy level beside IAM-A (development)
+
+Beside IAM-A, the report prints each cell type's healthy level as derived from IAM's Law (development, flagged). It shows:
+
+- the law's held energy (3.066 kT) and the cell's Koide number (0.349), both derived from one ATP at body temperature, the same for every sample;
+- the sample's own loosely held share, and the slope it gives;
+- the intercept read from this sample, and its distance in kT from the current lead value (1/e).
+
+The intercept carries the laboratory's own offset: a library from another laboratory reads its own value. Nothing in IAM-A's verdict changes with these lines yet.
+
+### The atlas calibrated to IAM's Law (development)
+
+Each atlas column the chain uses as a healthy reference has been checked against IAM's Law. The report attaches that check to every Met-A cell reading and every Deconvolver call (development). It shows:
+
+- whether the column sits on the law ("on the law": yes or no);
+- its two residuals, held side and level side, after the atlas laboratory's own offsets (1.128 and 1.046);
+- for a flagged column, its likely causes (low purity, the donor's condition, the neurons' 5-hydroxymethyl marks), or "open".
+
+A Met-A reading against a flagged column is still printed. Read it with its flag: its healthy reference is not yet confirmed on the law. Nothing is rescaled yet.
+
+
 ## 8b. Reference folders and how each was built
 
 Every folder under `chain/Runtime Matrices`, its README's opening paragraph and its files, read when this SOP is built.
+
+### Atlas_Law_Calibration
+
+Generated from IAM-Web's database. Each atlas column's residual against the law after the atlas laboratory's own terms (held error 1.128, level at held places 1.046), its flag and candidate causes. Read by run_sample.py and attached to every reading that names an atlas cell; nothing is rescaled. Rules and method: the Decoder, run_sample.py::main.
+
+Files: `README.md`, `atlas_law_calibration_v1.json`
 
 ### Atlas_V21
 

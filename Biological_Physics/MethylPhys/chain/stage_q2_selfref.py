@@ -619,7 +619,7 @@ def derived_reading(rec):
 
 # ---- IAM-A at one stated CpG-density mix (edit 341, 2026-12-04; F388, F424, F441), development: read beside A, never instead of it
 STANDARD_DENSITY_MIX = dict(version=1, edges=list(DENSITY_EDGES), share=[0.0082, 0.0792, 0.1633, 0.1952, 0.1764, 0.2248, 0.0944, 0.0524, 0.0061],
-    source="mean share of held-error opportunities per molecule CpG-density bin over 55 IAM Sequencing Atlas libraries (GSE186458) read on main 8ba41a9b, each weighted equally (F441)")
+    source="mean share of held-error opportunities per molecule CpG-density bin over 55 IAM Sequencing Atlas libraries (GSE186458) read on main 8ba41a9b, each weighted equally")
 DENSITY_MIN_COVER = 0.95   # the bins the sample has opportunities in must carry at least this share of the standard mix, or it is not read
 def density_standardized(rec, version=None):
     """Held error reweighted to STANDARD_DENSITY_MIX from the count's held_by_density (only present when the read was made with positions):

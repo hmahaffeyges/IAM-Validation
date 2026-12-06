@@ -35,7 +35,7 @@ CARD = dict(   # edit 207: every law input, defaults from the cell simulator's l
     eraser_share=0.0,    # share of held losses made by the eraser (minicell eraser_share): held error = restore error / (1 - share)
     eraser_clean=0.18,   # share of strays the eraser cleans (measured; minicell eraser_stray_clean)
     conv=None,           # conversion failure; None = 0.0044 (measured; minicell conv_fail)
-    by_type={},          # per cell type, any of: coins, push, eraser_share, held_mult (A8 written as a multiplier on held error)
+    by_type={},          # per cell type, any of: coins, push, eraser_share, held_mult (the per-type level written as a multiplier on held error)
     by_job={})           # per job (territory), held_mult: a job-specific multiplier
 def card_of(over=None):
     """The default card with overrides (dict, or 'KEY=VALUE' strings); unknown keys are refused."""
@@ -405,7 +405,7 @@ def hold_alarm(C, ref, cell, predicted_derived, blocks=100):
         if e is None: out["refs"][k] = dict(status="NOT_RUN", reason="no measured position for this type" if one_type else "a mixture: one cell type's line does not apply; read against the law"); continue
         z = float(np.log(p / e) / np.sqrt(se ** 2 + ub ** 2)); out["refs"][k] = dict(expected=round(e, 5), ratio=round(p / e, 4), z=round(z, 2), u_band=ub,
             state="within" if abs(z) <= 2 else ("above" if z > 0 else "below"))
-    if P: out["type_position"] = dict(centre=P["centre"], u_rel_k1=P["u_rel_k1"], n=P["n"], basis="measured (A8-POSITION, F132; F248 out of sample)")
+    if P: out["type_position"] = dict(centre=P["centre"], u_rel_k1=P["u_rel_k1"], n=P["n"], basis="measured (each type's position on the derived line, from its healthy atlas libraries; checked out of sample)")
     return out
 
 # ---- edit 215: the islands no healthy cell type writes
