@@ -83,6 +83,8 @@ at every temperature. **DERIVED.** For a quantum mode (displaced thermal state) 
 
 **(1.9) Reading.** *Actualization* is this moment: the local surface is the recorder at its own temperature; the held half is the record kept; the spent half is the price, radiated outward. **IAM IDENTIFICATION** ("written LOCALLY by matter on its own nearest 2D encoding surface").
 
+_(1 line(s) resting on private material removed here.)_
+
 **(1.10) GAP: which real surfaces meet the four conditions.** The free Maxwell field is exactly linear and Gaussian. *Calculation:* switch a classical dipole on in the free Maxwell field over a time τ; compute the static near-field (held) and radiated (spent) energies mode by mode; show they are equal as $\tau\to0$ and follow $\mathrm{sinc}^2$ otherwise; give the cutoff dependence of $U$.
 
 ---
@@ -107,7 +109,23 @@ at every temperature. **DERIVED.** For a quantum mode (displaced thermal state) 
 ### 1d. The maintained hold is the same rule, slow
 One function of how slow a write is, $x$ in kicks: held/lost $=(x/2)/\big(1-(1-e^{-x})/x\big)$. The surfaces check derived it for a ramp write ($x$ = ramp time over the system's own clock); the IAM-A derivation derived the same function for the cell's restore, $x=w=2M$. Sudden ($x\to0$): kept = lost. The cell ($x=2M=41.9$): odds 21.45, $E_{\rm hold}=3.066\,kT$, $\varphi=0.1464\approx\ln M/M$. The cell's position $x=2M$ gives about 21 restores per loss, and $\varphi=\ln({\rm odds})/M$ follows; $\varphi$ is a share of the coin, not the slow-end version of the energy half. Status: identity confirmed symbolically; sudden limit odds = 1. Open: the horizon's held share 1 as the adiabatic limit ($x\to\infty$) needs its own mapping of $x$; a direct mapping attempt failed.
 
-I don't see any derivation content to edit in Block 2 — only the heading "## 2. Step 2: the price" was provided, with no equations, status words, or working-process notes beneath it. Please supply the full text of the block (including its equations, citations, and any bracketed check codes or notes) so I can produce the edited version.
+The cell's types. Every cell type keeps its identity at its own healthy held error, and the spread between types is carried by each cell's own map of loosely held territory (the field's partially methylated domain fraction, PMD fraction) through this same rule, with no constant per type. A firm site's held energy answers the looseness of its DOMAIN, one term: $E_{\rm hold}=E_0-n\ln l_{\rm dom}$, with $l_{\rm dom}$ the loosely held share within about 150-500 kb (the PMD scale) and $n$ the held energy given up per e-fold of the domain's looseness. Splitting this into a local and a whole-cell term moves with the window while the total does not (across-type slope 0.104-0.110 kT per e-fold of the cell's loose share at every window), so it is one domain term.
+
+THE AMOUNT. $n=2\varphi=2E_{\rm hold}/M=0.2928\,kT$ at the typical cell: $\varphi$ is the share of each coin the hold keeps, and the 2 is the CpG pair, both strands of a dyad restored by one coin (strand coupling measured on hairpin bisulfite tables to rise with the domain's partially methylated share, in wild-type and DNMT1-only cells). Read blind on 13 never-used libraries as 0.291 (0.257-0.310). The amount falls in looser cells as the cell's held share, $n(L)=Q_{\rm cell}(1-L)$, with $Q_{\rm cell}=(1+{\rm lost}/{\rm held})/3=0.3489$ from $M$ (Step 4): shape met blind on never-used libraries, and $Q_{\rm cell}$ met blind on 31 unread libraries (median ratio 0.970, 0.923-1.000). At the typical cell ($L\approx0.16$), $Q_{\rm cell}(1-L)=0.293=2\varphi$.
+
+THE INTERCEPT (corrected 2026-12-05). The domain looseness $l^*$ at which a firm site holds the law's own $3.066\,kT$ is not one number. It rises with the cell's PMD fraction by about $0.1\,kT$ per e-fold (atlas $0.099\pm0.018$). Read raw in the atlas laboratory it sits at $l^*\approx1/4$, but that laboratory reads its healthy cells 1.128 times the law (95 % 1.084-1.147), while a second laboratory reads the same cell types at 0.956-1.030. On the libraries' own genome geometry a planted intercept is recovered exactly by the reading (72 of 72 runs within 5 %), and a true $l^*=0.38$ seen through a held-error gain of 1.12 reads 0.256: the quarter is the atlas instrument's reading. On each laboratory's own law reading and at a common PMD fraction, four of six laboratories agree within $0.09\,kT$ ($l^*$ about 0.33-0.44 at $L=0.12$) and two read about $0.12\,kT$ higher: the intercept still carries a laboratory component, and its absolute value is not yet a constant of the law. ($l_{\rm dom}$ counts mixed molecules, methylated fraction 0.2-0.8 at six or more calls; the law's own per-site error makes at most about 5 % of molecules mixed, so the domain's mixed molecules are partially methylated cells' molecules.) So the healthy hold of every cell type reads
+
+$$E_{\rm hold}=E_{\rm law}-Q_{\rm cell}\,(1-L)\,\ln\!\big(l_{\rm dom}/l^*\big),\qquad E_{\rm law}=3.066\,kT,\ Q_{\rm cell}=0.3489\ \text{from }M,$$
+
+with $l^*$ the intercept at the cell's PMD fraction. Two inputs remain measured, each with its role: one term per laboratory (the instrument's calibration to the law, atlas 1.128) and the REACH (about 150-500 kb), geometry, the chromatin's own domain scale, the cell's counterpart of the cosmic $S_{\rm geo}$ in $\beta_m S_{\rm geo}$.
+
+Proof of use: with the law's level and this domain law, 30 never-used healthy libraries of 17 types read with no per-type reference: the type spread falls to 0.62 of the single line's, the median reads 0.985, one band 0.87-1.12 holds 22 of 24 (cortical neurons apart, their 5hmC read as a mark), and the type spread left over is consistent with library noise. In Koide's measure (Step 4) the hold's held/lost split gives $Q=0.349$ for the cell (a sudden write gives $2/3$).
+
+Tags: the hold at $x=2M$ DERIVED; $\varphi$ DERIVED; one coin per CpG pair MEASURED; $n=2\varphi$ DERIVED given that, confirmed blind; the fall in looser cells as the held share $(1-L)$ DERIVED IN FORM, met blind; $n_0=Q_{\rm cell}$ from $M$ MET BLIND, another laboratory owed; the intercept's rise with $L$ MEASURED; its level OPEN, with a laboratory component; each laboratory's term MEASURED; the reach MEASURED (geometry); Q for the cell DERIVED given the IAM identification (Step 4).
+
+_(1 line(s) resting on private material removed here.)_
+
+## 2. Step 2: the price
 
 **(2.1) Landauer.** Erasing one bit into a bath at $T$ dissipates at least $k_BT\ln2$. In the one-molecule gas, $\int_{V/2}^{V}k_BT\,dV'/V'=k_BT\ln2$. **ESTABLISHED** (Landauer 1961; Bennett 1982; measured near the bound by Bérut et al. 2012) / **DERIVED.**
 
@@ -140,11 +158,7 @@ Its third equality is the identity $T(Q/T)=Q$ (**DERIVED**). The reading: "one h
 
 Link 1d derives one protocol in closed form at every speed, the linear ramp (held/lost $=(x/2)/(1-(1-e^{-x})/x)$, sudden limit 1): its spent energy at duration τ is an upper bound on the minimum this gap asks for, not the minimum. The optimal protocol is still open.
 
-The supplied block contains only a heading, with no derivation content, equations, or status-labeled material beneath it:
-
 ## 2b. Step 2b: where the free energy that pays each write comes from
-
-There is nothing else in the submitted text to edit — no equations, citations, numbers, or status words to preserve or clean up. Please provide the full content of block 2b so it can be processed.
 
 **(2b.1) The payment is degraded free energy, not new energy.** Energy is conserved at every write (exactly so in Step 1). The write consumes free energy $F=E-TS$: energy that arrives ordered and leaves as heat at the local temperature. The surroundings gain $\Delta S=Q/T_{\rm loc}\ge k\chi$. **ESTABLISHED** (Clausius; Landauer 1961; Bennett 1982).
 
@@ -222,6 +236,9 @@ equal only at $d=3$ **DERIVED**; circular orbits stable only for $d<4$ (Ehrenfes
 
 **(3.12) GAP: the radiated half as dissipated work.** *Calculation:* a classical charge captured from rest into a bound orbit, coupled to the Maxwell field as the Step-1 Gaussian bath at $T$; compute the field's $D(\rho_0\Vert\rho_1)$ for the radiated packet and compare $k_BT\,D$ with $|E_f|=\langle K\rangle$. This joins the information form (Step 1) to the mechanical form (Step 3) for $1/r$ binding.
 
+
+_(1 line(s) resting on private material removed here.)_
+
 ## 4. Step 4: Koide as the record's compression from 3D to 2D
 
 **(4.1) The state and its two pieces.** $\vec s=(\sqrt{m_e},\sqrt{m_\mu},\sqrt{m_\tau})$, $\hat n=(1,1,1)/\sqrt3$, $\vec s=\vec s_\parallel+\vec s_\perp$. With $Q=\sum m/(\sum\sqrt m)^2$,
@@ -280,6 +297,8 @@ leaves half as working energy; the ledger books the held half, which is $\tfrac1
 term's $1/6$ of matter's horizon-flux entropy is the shell geometry $1/d$. Charged leptons: $Q=0.666661$ (PDG 2024), axis share 0.500004 (both unchanged with PDG 2025).
 GAP: that every record matter writes is Koide-shaped (three components, $Q=2/3$), not only the lepton masses; the light quarks do not satisfy Koide.
 Step 4 already shows a sudden write gives $Q=2/3$ by geometry; the step to close is that matter's records on the local surface are such writes.
+
+**The cell's Koide number (link 1d).** Read with the same identification (axis = held, plane = lost), Koide's balance for one maintained restore is $Q=(1+{\rm lost}/{\rm held})/3$; at the cell's slow write $x=2M$ (odds 21.45) it is $Q_{\rm cell}=0.349$, between the gentle limit $1/3$ and the sudden write's $2/3$. For a one-step thermal write lost/held $=e^{-E/k_BT}$, so $Q-\tfrac13=e^{-E/k_BT}/3$: Koide's excess above $1/3$ is a Boltzmann factor. On the cell's gauge the floor reads $Q=1/3+3\times10^{-10}$, the healthy hold 0.349, the full surface (every identity site at a coin flip) 2/3. **DERIVED GIVEN** the IAM identification (as for the leptons, (4.7) route 3). In power language (Brannen's three-phase form, $Q=(1+k^2)/3$) the held part is the steady (DC) power and the lost part the ripple: the cell runs at $k^2=1/21.45$, 95.5 % steady. Measured beside it, a different quantity: the CpG-pair state triple (unmarked / half / both) at held sites 0.54-0.60 against 0.599 predicted for independent strands (GSE116482 hairpins).
 
 **(4.9) GAPs.** (i) X11 dynamics: show the lepton triple is read out as (held offset, ringing pair). *Calculation:* the Step-1 multi-mode Gaussian surface written with a $Z_3$-symmetric three-phase readout; compute $Q(t;\tau,T)=\tfrac23-(\text{rise-time term})+(\text{thermal term})$, with each mode weighted by $\mathrm{sinc}^2(\omega_k\tau/2)$. Data that decide: the τ mass as it settles. (ii) $N\le3$ inside IAM rests on a single-harmonic encoding (Step 6, conjecture); CV = 1 and positivity alone allow $N\ge4$ (Monte Carlo positive fractions 0.156, 0.103, 0.066 for $N=4,5,6$, provisional). *Calculation:* the Step-4 pointer with $N$ components.
 
@@ -396,6 +415,8 @@ $$A_{\rm info}=4\ell_P^2\sum_i\chi_i,\qquad N_{\rm bits}=\frac{\sum_i\chi_i}{\ln
 - At the ATM (local surface) Landauer is a bound paid twice (held and spent); at the bank it is an equality. Fee/entry $=T_{\rm loc}/T_H\approx10^{32}$ for a warm cell. **DERIVED.**
 - Only the ratio $T_{\rm ledger}/T_{\rm writer}$ enters a heat booking; pricing writer and ledger both at $T_{dS}$ is identical to pricing both at $T_H$ (DERIVED). The one booking that moves the shape is "written at $T_H$, booked at $T_{dS}$" (the 1.0079 booking); same-surface bookings give 1.218 or 0.690 (sixteen-thirds, dark sector). That assignment is fitted. **IAM IDENTIFICATION.**
 
+_(2 line(s) resting on private material removed here.)_
+
 **(7.4) The distance to the horizon: the Hubble sphere is a saturated Bekenstein region.** Bekenstein's bound is $S\le E/T_R$ with $T_R=\hbar c/2\pi k_BR$. For the matter-plus-everything content of the Hubble sphere, $M_H=\rho_{\rm crit}V_H$:
 $$\frac{GM_H}{R_Hc^2}=\frac12,\qquad r_s(M_H)=R_H,\qquad T_{\rm BH}(M_H)=\tfrac12T_{GH}.$$
 **DERIVED.** The horizon's temperature identity: $T_HS_{\rm geo}/V_H=3H^2/8\pi G=\rho_{\rm crit}$ exactly. **ESTABLISHED** (Bekenstein 1981, PRD 23, 287).
@@ -499,4 +520,10 @@ with $\mu(a)=H^2_{\Lambda\rm CDM}/(H^2_{\Lambda\rm CDM}+\beta_mE(a)H_0^2)$, $\mu
 
 **Cell.** Ming et al., Cell Res. 30, 980 (2020), doi:10.1038/s41422-020-0359-9. Busto-Moner et al., PLoS Comput. Biol. (2020). Genereux et al. (2005), as cited in book p6_02. Loyfer et al. (2023), as cited in book p6_02. Pradhan et al., J. Biol. Chem. (1999). Hopfield, PNAS (1974), as cited in book p6_02.
 
+
+
 ---
+
+**Cell, the maintained hold and its neighbourhood.** Wang et al., "Imprecise DNMT1 activity coupled with neighbor-guided correction enables robust yet flexible epigenetic inheritance", Nat. Genet. 52, 828 (2020), doi:10.1038/s41588-020-0661-y (PubMed 32690947, resolved the same day). DNMT1 processivity, bioRxiv doi:10.1101/2021.09.28.462223. UHRF1 and maintenance in low-density, partially methylated domains, Nucleic Acids Res. 52, 13733 (2024). Both web-checked 2026-12-04.
+
+_(1 line(s) resting on private material removed here.)_
