@@ -7896,7 +7896,7 @@ _Written from the day's record (the chat walked line by line, private/days/2026-
 - Arrays by 11 December; liver endothelium and the sixteen new columns after Kupffer.
 
 ### 2026-12-05 · Day summary
-_Written from the day's record (the findings ledger F499-F533, the register, the day's commits on main, the runs on Google and GitHub), in the fixed outline; completed 2026-12-06 ~1:50 AM Pacific; work in the private domains is kept off this public page._
+_Written from the day's record (the findings ledger F499-F533, the register, the day's commits on main, the runs on Google and GitHub), in the fixed outline; completed 2026-12-06 Pacific; work in the private domains is kept off this public page._
 
 **Set out:**
 - The intercept: the last open piece of each cell type's healthy level, read across laboratories with bars written before every read.
@@ -7905,33 +7905,56 @@ _Written from the day's record (the findings ledger F499-F533, the register, the
 - The chain: intake for every sample type.
 
 **Ran, and how each came out:**
-- FACTOR2, the strand coupling (F499): the coupling of the two strands' losses rises with the domain's partially methylated share; bars for (a) met; one confound open (development).
-- The fall in looser cells (F500, F501): three zero-parameter candidates not met; the fourth, the fall as the cell's held share (n = Q_cell (1 - L)), met on never-used libraries (development).
-- Blind test of the amount on 31 unread libraries (F504): n_0 = Q_cell from M met blind, median ratio 0.970; the intercept read in that laboratory near one quarter (development).
-- The intercept across laboratories (F509, F512, F514, F521, F522, F524, F525): one quarter is the atlas laboratory's reading under its 1.12 held-error term; on the law's own scale four of six laboratories agree within 0.09 kT and two read about 0.12 kT higher; no stored instrument readout carries that gap (development).
-- Laboratory simulation, tier A (F527): a planted intercept is recovered exactly on real genome geometry (72 of 72 runs within 5 %); each instrument channel's effect on the intercept measured (synthetic only).
-- l* = 1/e, nothing fitted (F532): met exactly in the atlas laboratory (24 blind libraries, residual +0.000 kT) and within in two more laboratories; two laboratories read high; the blind seventh laboratory (ENCODE adult B cells) decides (development).
-- The atlas calibrated to IAM's Law, held side and level side (F529, F533): atlas laboratory term 1.128 on held error and 1.046 on levels at held places; 45 of 57 columns on the law on the held side, 47 of 57 on the level side; the rest flagged with causes or open (development).
-- Presence in real plasma, six never-used cells (F510, F511, F520): found at 1 % at 1x for cells off the zero boundary, 3 % on it; every atlas cell's healthy range measured in 33 healthy plasmas; the posterior near zero calls the boundary cells at 1 % and never at 0 (development).
-- Megakaryocytes (F508, F519): cross-validated markers not met; the existing column carries megakaryocyte DNA in healthy plasma and calls a new donor at 10 %, recovery about 0.57 (development).
-- Per-cell scores in plasma (F513, F516, F518, F526, F528, F530): four routes not met as written; the threshold below which a found cell cannot yet be scored measured; healthy plasma carries more written fragments at bare sites than the tumor does (failed).
-- The cascade at full depth, patient 1 (F517): blocks of writing seen in the tumor; the cascade's predicted order not seen (development).
-- Neurons with 5-hydroxymethyl marks in and out (F531): first one-button reading of a brain library by both chemistries; interim, two of three bars not yet judgeable (in progress).
-- Stored data inventory (F507) and open liver references (F506): 600.7 GB in the bucket, 1,343 per-unit count files; real plasma with per-unit counts re-readable in minutes; open bile-duct, Kupffer and stellate libraries found (audit).
-- The eraser ratio against the cosmic mu(0) (F523): 0.8642 against 0.8638 checked: a coincidence at present precision (diagnosis).
-- Chain and documents on main: intake reads every sample type on one of three routes; mixtures read, not declined; the derived healthy level printed beside the control-free reading; the atlas calibration stated in the documents; the public long form regenerated (structure).
+- FACTOR2, the strand coupling (F499): the coupling of the two strands' losses rises with the domain's partially methylated share; bars met; one confound open.
+- The fall in looser cells (F500, F501): three zero-parameter candidates not met; the fourth, the fall as the cell's held share, n = Q_cell (1 - L), met on never-used libraries.
+- Blind test of the amount on 31 unread libraries (F504): n_0 = Q_cell from M met blind, median ratio 0.970.
+- The intercept across laboratories (F509-F525): on the law's own scale four of six laboratories agree within 0.09 kT; two (Johns Hopkins CD4 and the sorted-B series) read about 0.12 kT higher; no stored instrument readout carries that gap.
+- Laboratory simulation, tier A (F527): a planted intercept recovered exactly on real genome geometry (72 of 72 runs within 5 %); each instrument channel's effect measured.
+- l* = 1/e with nothing fitted (F532): met exactly in the atlas laboratory and within in two more; the blind seventh laboratory, ENCODE adult B cells, decides.
+- The atlas calibrated to IAM's Law (F529, F533): atlas laboratory term 1.128 on held error, 1.046 on levels at held places; 45 and 47 of 57 columns on the law; the rest flagged with causes or open.
+- Presence in real plasma (F510, F511, F520): six never-used cells found at 1 % at 1x off the zero boundary, 3 % on it; every atlas cell's healthy range measured in 33 healthy plasmas.
+- Megakaryocytes (F508, F519): cross-validated markers not met; the existing column calls a new donor at 10 %, recovery about 0.57.
+- Per-cell plasma scores (F513-F530): four routes not met as written; the threshold below which a found cell cannot yet be scored measured.
+- The cascade at full depth, patient 1 (F517): blocks of writing seen in the tumor; the predicted stray cascade not seen.
+- Neurons with 5-hydroxymethyl marks in and out (F531): interim; two of three bars not yet judgeable.
+
+**Successes:**
+- The intercept's quarter traced to the atlas laboratory's instrument term, and a derived candidate (1/e) that holds in three laboratories with nothing fitted.
+- One calibration of the whole sequencing atlas to the law, on both the held and the level side.
+- Cells found at 1 % in real plasma at 1x.
+- The chain's intake now reads every sample type on one of three routes; mixtures are read, not declined.
 
 **Learned:**
-- The quarter read for the intercept in the atlas laboratory is that instrument's reading: a true value near 0.37-0.38 seen through a held-error gain of 1.12 reads 0.256. On the law's own scale l* = 1/e, with nothing fitted, holds in three laboratories.
-- An instrument's term on levels (1.046) and on held error (1.128) are two different numbers.
-- Finding a cell in plasma and scoring it are two thresholds: cells are found at 1-3 % at 1x; a per-cell score needs far more molecules than that.
+- A laboratory reads the held error and the level through two different terms (1.128 and 1.046).
+- Finding a cell in plasma and scoring it are two thresholds: found at 1-3 % at 1x; a per-cell score needs far more molecules.
+- Healthy plasma carries many more fully written fragments at sites every atlas cell keeps bare than the law expects; their source is open.
 
-**Our own mistakes, and what caught each:**
-- A per-cell plasma score was designed on a route the book had already set aside (tile-scale unmixing of held error); the four-hour review of the book caught it.
-- A review round graded answers without the passages they were about; the round file showed it (F502).
-- A test launched from a copied launcher read the base arm's done marker and stopped early; the machine check's new alarms caught it.
+**Errors (the agent's own), and what caught each:**
+- A per-cell plasma score was designed on a route the book had already set aside (tile-scale unmixing of held error); caught by the four-hourly review of the book.
+- A test launched from a copied launcher read the base arm's done marker and stopped early; caught by the machine check's new alarms.
+- An explanation (both strands at a coin flip) was offered for the quarter before it was checked, then withdrawn; caught by the author.
+- A test that met its written bars was then called a lead over a confound raised afterwards; caught by the author.
+
+**The author's instructions and corrections:**
+- Bars written first decide; no conditions added after reading a result.
+- No explanation offered before it is checked against the chain's own definitions.
+- IAM-A needs no atlas; the atlas calibration serves Met-A and the Deconvolver.
+- Reviews on a four-hour clock rather than on every pause in the conversation.
+- Machines that stop must raise an alarm, never look finished.
+
+**Path changes:**
+- The plasma per-cell score was closed as written (detection about 1 %, scoring with its measured threshold); the Deconvolver's remaining tools come first.
+- The leukemia study runs IAM-A and the gauge only (no open same-type healthy reference for Met-A).
+- The intercept's level recorded as open with a laboratory component until the blind seventh laboratory is read.
+
+**Data:**
+- Read: the IAM Sequencing Atlas (GSE186458) libraries' stored counts; GSE173787, GSE98837, GSE86340, the sorted-B series and the cord-blood donors (GSE116229) for the intercept; PRJNA929650, PRJNA952575 and the EM-seq pilot (GSE306695) for plasma; GSE278289 (patient 1); GSE94331 (brain, BS and oxBS); GSE116482 (strand coupling).
+- New download: ENCODE adult B cells (ENCSR284TCU), the blind seventh laboratory.
+
+**Machines:**
+- Google: LAWCAL3 and LAWCAL4, laboratory simulation, plasma plants, the every-count reads of the 30 spent plasmas, neuron step B, ENCODE alignment in pieces. GitHub: the gated chain and document edits. A fast-failure alarm was added to the twenty-minute machine check.
 
 **Open at turnover:**
 - ENCODE adult B cells, the blind seventh laboratory for the intercept.
-- The Deconvolver's remaining tools built and run together on the stored plants; acceptance later on another dataset.
+- The Deconvolver's remaining tools built and run together; acceptance later on another dataset.
 - The atlas calibration into the chain, with Decoder and SOP from the one database.
