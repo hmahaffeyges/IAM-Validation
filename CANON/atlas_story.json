@@ -157,6 +157,10 @@
    {
     "name": "Fixed, published and checked on every run",
     "text": "Both atlases are on Zenodo with checksums. Every run of the chain checks them before reading anything and stops if a file differs, and every result records the atlas it was read against."
+   },
+   {
+    "name": "Calibrated to IAM's Law, column by column",
+    "text": "Each column of the IAM Sequencing Atlas serves twice: as the Deconvolver's reference for finding the cell and as Met-A's healthy middle for scoring it. So each is read against the law's derived healthy hold, not against other atlas libraries. On the held side, the laboratory that produced the atlas reads its healthy cells 1.128 times the law (95 % 1.084-1.147; 64 libraries from donors with no organ disease and purity at least 0.85): the instrument's offset, not a healthy band, since a second laboratory reads the same cell types at 0.956-1.030 of the law. After that one factor 45 of 57 columns sit within 10 % of the law; 13 are flagged by rules written before the table was computed, each with its likely cause (purity, donor condition, the neurons' 5-hydroxymethyl marks) or marked open, and they carry their flag into Met-A and the Deconvolver until fixed. The level side, each column's identity-site levels against the law, is in progress. IAM-A needs no atlas: it reads each sample against the law with one term for its laboratory."
    }
   ],
   "other_atlases": "Any atlas whose per-donor raw data are public can be rebuilt into a ruler the same way, by the chain's own build command. The IAM Sequencing Atlas is exactly that: it is rebuilt from the per-donor files of the published sequencing atlas of normal human cell types, whose work it rests on and credits. An atlas published only as a table of averages can serve the Deconvolver, but it cannot say whether a sample is healthy.",
