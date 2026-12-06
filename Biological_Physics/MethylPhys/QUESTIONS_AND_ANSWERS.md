@@ -448,6 +448,56 @@ gate, the chain's commit, the checksum of every frozen file it read, and one row
 - Longitudinal cell-free DNA methylome and fragmentome profiles in health (preprint, 2025): https://www.biorxiv.org/content/10.1101/2025.10.25.684551v1
 - Library preparation and tissue-of-origin deconvolution methods for urine and plasma cell-free DNA methylomes: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10417284/
 
+## Calibration to the law, the intercept and plasma
+
+### Calibrating the reference atlas to IAM's Law
+
+**Q. The atlas laboratory's healthy cells read 1.128 of the law (95 % 1.084-1.147). Healthy is supposed to be 1. Why is the range not centred on 1?**
+A. The range is not the healthy band; it is the uncertainty of one laboratory's instrument offset. 1 is the law's healthy hold, derived from M (one ATP at 310 K); a healthy cell read by an instrument calibrated to the law reads 1. The atlas laboratory (Loyfer et al. 2023) reads its disease-free, high-purity healthy cells 12.8 % above the law (median of 64 libraries; all 182 libraries also 1.128). A second laboratory (GSE173787) reads the same blood cell types at 0.956-1.030 of the law. Same cells, different laboratory, different reading: the offset belongs to the laboratory's instrument, not to the cells. The range is narrow and excludes 1, which is the evidence that the offset is real. After dividing by this one factor, 45 of 57 atlas columns sit within 10 % of the law.
+
+**Q. How is a library's "law reading" computed?**
+A. The library's held error at zero loose share (PMD fraction), along IAM-A's line, divided by the law's held error through the counter at the library's own coupling: law_reading = (held error - 0.034625 x PMD fraction) / thermal(coupling). Disclosed: the slope 0.034625 is measured on the atlas; the second laboratory reading 1.00 through the same route supports it.
+
+**Q. Which step of the atlas laboratory's process makes the 12.8 %?**
+A. Open. Ruled out with stored data: the conversion and sequencing floor read on the bare side, the CpG-density mix of the library, calls per molecule, and end damage. The difference sits inside each molecule's reading.
+
+**Q. Which atlas columns do not sit on the law after the laboratory term, and why?**
+A. 13 of 57 are flagged by rules written before the table was computed (column median outside 0.90-1.10, or any library outside 0.85-1.15). Low: erythrocyte progenitors 0.71 (purity 0.76, benign-disease donors), cortical neurons 0.75 (5hmC read as a mark; purity), naive CD8 0.81 and naive CD4 0.84 (one library each, cause open), lung macrophages 0.85-0.86 (donors with cancer in the organ), hepatocyte 0.92 (purity, donors). High, 1.10-1.13: CD8 effector, tonsil palatine, central memory CD4, pancreas endothelium, pancreatic delta, striated muscle (purity or donor condition for four; open for two).
+
+**Q. Does the calibration change which cells the Deconvolver finds?**
+A. No. The Deconvolver works on methylation levels; the laboratory term is a held-error term. The calibration enters IAM-A and every held-error score.
+
+### The domain law's intercept
+
+**Q. Earlier material says the domain law's intercept is l* = 1/4. Is it?**
+A. No. 1/4 is what the atlas laboratory reads with its 1.12 term. The simulator confirms it on real genome geometry: a true intercept of 0.38 read through a held-error gain of 1.12 reads 0.256, the atlas's raw 0.253. The intercept is also not one number: it rises with the cell's PMD fraction by about 0.1 kT per e-fold . Put at a common PMD fraction and on each laboratory's own law reading, four of six laboratories agree within 0.09 kT and two (Johns Hopkins CD4, a sorted B series) read about 0.12 kT higher . Its laboratory component is therefore open, and it is not yet a single derived constant. The form of the law (the amount Q_cell from M, the (1 - L) dependence and the neighbourhood term) was met blind.
+
+**Q. Was a test of a single intercept across laboratories run?**
+A. Yes, and its verdict was withdrawn as mis-specified: it compared one value across laboratories whose cells differ, although it had already been measured that the intercept rises with the PMD fraction, and three laboratories' loose share had been counted by molecules instead of the agreed PMD fraction. The properly specified test was then run.
+
+**Q. Can the reading route itself move the intercept?**
+A. No. A known intercept planted into the 24 blind libraries' own geometry is recovered within 5 % in 72 of 72 runs (median 1.004). Measured effect of each instrument channel alone on the value read (true 0.38): held-error gain 1.12, x0.67; additive floor +0.002, x0.81; looseness counting gain 1.10, x1.16; the law acting at reach 10 read at 60, x1.13; at reach 200, x0.94.
+
+**Q. The eraser ratio 0.8642 is close to the cosmic mu(0) = 1/(1 + beta_m) = 0.8638. Is that a result?**
+A. No, a coincidence at present precision. 0.8642 is one of five eraser-knockout units (0.79-0.99, spread far beyond counting); the agreement is about 20 times finer than the ratio's own reproducibility.
+
+### Plasma: what we detect, what we can score
+
+**Q. How small a share of a cell type can be found in plasma?**
+A. About 1 % at 1x depth for distinctive cells (colon, pancreatic acinar), never called when absent. Look-alike siblings (macrophages, megakaryocytes and erythroid cells) are found as a lineage, not as single cells.
+
+**Q. Can each found cell be scored on the law from plasma?**
+A. Not yet reliably at any share or depth tested, for measured reasons. Unmixing held error between cells is biased for look-alike siblings even when counting error is small (macrophages 0.52-0.62, erythroid progenitors 2.95, se ~0.05). Reading a cell's own identity blocks gives too few molecules (about 100 colon molecules at 10 % in 8.6x plasma). Scoring molecules first at sites every atlas cell keeps bare showed that healthy plasma itself carries about 9,800 fully written fragments per million there, against about 24 expected by the law: a cell that sheds into plasma but is not in the atlas marks those sites (candidate, not yet checked: megakaryocytes). Per-cell scoring is shown where the cells are the sample: tissue, sorted cells, and local samples (stool, urine, ductal fluid).
+
+**Q. Is the Deconvolver free of sibling degeneracy?**
+A. No. It reports look-alike siblings as one lineage with block-jackknife errors and a posterior that shows the trade-off openly, so it no longer gives a confident wrong split; it cannot yet separate them. The whole-atlas detection map (every column held out; pure, in plasma, in tissue) is running.
+
+### Decisions recorded
+
+- Cord blood (GSE116229) is not used as a control, calibrator or reference in any new test: its laboratory term and neonatal biology cannot be separated (law reading 0.86-0.89; its chemistry, density mix and instrument shape also read apart).
+- The pre-B ALL study runs IAM-A and the gauge only; Met-A is not run there (no open same-type healthy reference; the counterpart, bone-marrow pre-B-II, is controlled access) and is shown on studies whose cells have purified atlas references.
+- The field: Physical Metrology of the Methylome. Wording until replicated: "a physically derived reference scale for the methylome".
+
 ## Checking it on samples you already know
 
 Run the chain on samples whose answer you know, and see whether it does what is written here. If it does not, that is a result, and it

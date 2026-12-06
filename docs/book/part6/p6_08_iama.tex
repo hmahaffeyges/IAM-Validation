@@ -240,18 +240,30 @@ The difference is spread evenly over every molecule of a type, as if each type h
 damaged cells among healthy ones. \interp{} Each sample is still read against its own reference, as described above, with one band shared by every type; adding each
 type's own position is in development and waits on a second laboratory and a new rehearsal.
 
-\paragraph{The form of each type's position.} Inside one laboratory, a type's position follows from how much of its own genome it holds loosely, with no
-constant for any type. Two terms are measured. A local term: a firmly held site loses more when the stretch around it, out to about $\pm$40--60\,kb
-(the size of a partially methylated domain, far beyond the 36\,bp an enzyme slides), is loosely held; its strength grows with the width of the
-window over which looseness is measured and settles near a power of 0.8 at domain scale. \measured{} A whole-cell term: every firm site's restore
-weakens a little more as the whole cell's loose share rises. \measured{} Together, with no constant per type, they order the cell types and carry
-their levels, and the form held on 13 libraries of the same laboratory never used to fit it. \measured{} About 40\,\% of IAM-A's slope already
-follows from the cooperative pump; the constants of these two terms are measured and not yet derived. \openprob{} Used as the working standard, they let IAM-A read every cell type against the law with one healthy band and no healthy reference for any type.
-Tested on 30 libraries of 17 types never used to fit them, with the constants fixed beforehand: the spread between cell types shrinks to 0.62 of the
+\paragraph{The form of each type's position.} Inside one laboratory, a type's position follows from how much of its own genome it holds loosely (the field's partially methylated domain fraction, PMD fraction), with no
+constant for any type. A firmly held site's held energy answers the looseness of its domain, the loosely held share within about 150--500\,kb (the
+partially methylated domain scale), in one term: $E_{\rm hold}=E_0-n\ln l_{\rm dom}$. Splitting it into a local and a whole-cell part moves with the
+window while the total does not, so it is one domain term. \measured{} The amount $n$ is twice the share of each coin the hold keeps: $n=2\varphi=2\ln M/M=0.293\,kT$ at the
+typical cell, the 2 being the CpG pair, both strands of a dyad restored by one coin (the two strands' losses are coupled, more so where the domain is
+partially methylated, in wild-type and maintenance-only cells). \derived{} Read blind on 13 libraries never used to fit it: 0.291. \measured{} In looser
+cells the amount falls as the cell's held share, $n=Q_{\rm cell}(1-L)$ with $Q_{\rm cell}=(1+{\rm lost}/{\rm held})/3=0.349$ from $M$, the cell's
+Koide number; this met its bars blind on 31 unread libraries (median ratio 0.970). \measured{}
+
+\paragraph{The intercept, and what it is not.} The domain looseness $l^*$ at which a firm site holds exactly the law's $3.066\,kT$ is not one number:
+it rises with the cell's PMD fraction by about $0.1\,kT$ per e-fold. \measured{} Read raw in the atlas laboratory it sits near one quarter, and an
+earlier reading took that quarter as a constant. It is not: the atlas laboratory reads its healthy cells 1.128 times the law (Section~\ref{sec:atlas:v21story}),
+a planted intercept is recovered exactly from the libraries' own genome geometry (72 of 72 runs within 5\,\%), and a true 0.38 seen through a
+held-error gain of 1.12 reads 0.256: the quarter is that instrument's reading. On each laboratory's own law reading and at a common PMD fraction,
+four of six laboratories agree within $0.09\,kT$ ($l^*$ about 0.33--0.44) and two read about $0.12\,kT$ higher, so the intercept still carries a
+laboratory component. \openprob{} The healthy hold of each cell type is then
+\[E_{\rm hold}=E_{\rm law}-Q_{\rm cell}\,(1-L)\,\ln\!\big(l_{\rm dom}/l^*\big),\qquad E_{\rm law}=3.066\,kT,\]
+with the law's level and $Q_{\rm cell}$ from $M$, the reach (about 150--500\,kb) measured as the chromatin's own geometry, and one term per laboratory
+measured as that instrument's calibration to the law.
+
+Used as the working standard, this lets IAM-A read every cell type against the law with one healthy band and no healthy reference for any type.
+Tested on 30 libraries of 17 types never used to fit it, with the constants fixed beforehand: the spread between cell types shrinks to 0.62 of the
 single line's, the median reads 0.985, and one band, 0.87 to 1.12, holds 22 of the 24 libraries outside the cortical neurons, which were set apart
-before the test because their 5-hydroxymethyl marks read as marks; the two hepatocyte libraries read 0.83 and 0.85, the part still to explain.
-Three cord-blood donors from another laboratory read inside the same band with one term for their laboratory, taken each time from the other two
-donors. \measured{} The law's level is derived; the constants of the two terms and each laboratory's term are measured. \openprob
+before the test because their 5-hydroxymethyl marks read as marks; the two hepatocyte libraries read 0.83 and 0.85, the part still to explain. \measured{}
 
 \section{Tumors}
 
