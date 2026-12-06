@@ -1,0 +1,141 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-05",
+ "title": "The intercept traced to the laboratory; the atlas calibrated to IAM's Law; presence found at 1 % in real plasma; per-cell plasma scores not yet readable",
+ "set_out": "Finish the last open piece of each cell type's healthy level (the intercept) across laboratories with bars written first; calibrate the sequencing atlas to the law; find the smallest share of each atlas cell in real healthy plasma and score each found cell; repair the megakaryocyte column; bring the chain's intake to every sample type.",
+ "open_at_turnover": "ENCODE adult B cells read blind as the seventh laboratory (the intercept's deciding test); the Deconvolver's remaining tools (Koide's null channel on real plants, the law and fragment-class channel, ILC per cell, look-elsewhere, goodness of fit, the joint unknown) built and run together; the atlas calibration into the chain with Decoder and SOP; the bare-site level side of the calibration; the neuron reading's last bars; arrays after the sequencing and plasma work.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "What ran, and how each came out",
+   "entries": [
+    {
+     "title": "FACTOR2, the strand coupling (F499)",
+     "what": "FACTOR2, the strand coupling (F499)",
+     "status": "development",
+     "outcome": "the coupling of the two strands' losses rises with the domain's partially methylated share; bars for (a) met; one confound open",
+     "reference": "IAM Sequencing Atlas; GSE116482",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "The fall in looser cells (F500, F501)",
+     "what": "The fall in looser cells (F500, F501)",
+     "status": "development",
+     "outcome": "three zero-parameter candidates not met; the fourth, the fall as the cell's held share (n = Q_cell (1 - L)), met on never-used libraries",
+     "reference": "IAM Sequencing Atlas and the named public datasets",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "Blind test of the amount on 31 unread libraries (F504)",
+     "what": "Blind test of the amount on 31 unread libraries (F504)",
+     "status": "development",
+     "outcome": "n_0 = Q_cell from M met blind, median ratio 0.970; the intercept read in that laboratory near one quarter",
+     "reference": "IAM Sequencing Atlas and the named public datasets",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "The intercept across laboratories (F509, F512, F514, F521, F522, F524, F525)",
+     "what": "The intercept across laboratories (F509, F512, F514, F521, F522, F524, F525)",
+     "status": "development",
+     "outcome": "one quarter is the atlas laboratory's reading under its 1.12 held-error term; on the law's own scale four of six laboratories agree within 0.09 kT and two read about 0.12 kT higher; no stored instrument readout carries that gap",
+     "reference": "IAM Sequencing Atlas; GSE173787, GSE98837, GSE86340, sorted B series, cord blood",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "Laboratory simulation, tier A (F527)",
+     "what": "Laboratory simulation, tier A (F527)",
+     "status": "synthetic only",
+     "outcome": "a planted intercept is recovered exactly on real genome geometry (72 of 72 runs within 5 %); each instrument channel's effect on the intercept measured",
+     "reference": "IAM Sequencing Atlas and the named public datasets",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "l* = 1/e, nothing fitted (F532)",
+     "what": "l* = 1/e, nothing fitted (F532)",
+     "status": "development",
+     "outcome": "met exactly in the atlas laboratory (24 blind libraries, residual +0.000 kT) and within in two more laboratories; two laboratories read high; the blind seventh laboratory (ENCODE adult B cells) decides",
+     "reference": "IAM Sequencing Atlas; ENCSR284TCU queued",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "The atlas calibrated to IAM's Law, held side and level side (F529, F533)",
+     "what": "The atlas calibrated to IAM's Law, held side and level side (F529, F533)",
+     "status": "development",
+     "outcome": "atlas laboratory term 1.128 on held error and 1.046 on levels at held places; 45 of 57 columns on the law on the held side, 47 of 57 on the level side; the rest flagged with causes or open",
+     "reference": "IAM Sequencing Atlas and the named public datasets",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "Presence in real plasma, six never-used cells (F510, F511, F520)",
+     "what": "Presence in real plasma, six never-used cells (F510, F511, F520)",
+     "status": "development",
+     "outcome": "found at 1 % at 1x for cells off the zero boundary, 3 % on it; every atlas cell's healthy range measured in 33 healthy plasmas; the posterior near zero calls the boundary cells at 1 % and never at 0",
+     "reference": "IAM Sequencing Atlas; PRJNA929650, PRJNA952575, EM-seq pilot",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "Megakaryocytes (F508, F519)",
+     "what": "Megakaryocytes (F508, F519)",
+     "status": "development",
+     "outcome": "cross-validated markers not met; the existing column carries megakaryocyte DNA in healthy plasma and calls a new donor at 10 %, recovery about 0.57",
+     "reference": "IAM Sequencing Atlas and the named public datasets",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "Per-cell scores in plasma (F513, F516, F518, F526, F528, F530)",
+     "what": "Per-cell scores in plasma (F513, F516, F518, F526, F528, F530)",
+     "status": "failed",
+     "outcome": "four routes not met as written; the threshold below which a found cell cannot yet be scored measured; healthy plasma carries more written fragments at bare sites than the tumor does",
+     "reference": "IAM Sequencing Atlas and the named public datasets",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "The cascade at full depth, patient 1 (F517)",
+     "what": "The cascade at full depth, patient 1 (F517)",
+     "status": "development",
+     "outcome": "blocks of writing seen in the tumor; the cascade's predicted order not seen",
+     "reference": "IAM Sequencing Atlas; GSE278289",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "Neurons with 5-hydroxymethyl marks in and out (F531)",
+     "what": "Neurons with 5-hydroxymethyl marks in and out (F531)",
+     "status": "in progress",
+     "outcome": "first one-button reading of a brain library by both chemistries; interim, two of three bars not yet judgeable",
+     "reference": "IAM Sequencing Atlas; GSE94331",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "Stored data inventory (F507) and open liver references (F506)",
+     "what": "Stored data inventory (F507) and open liver references (F506)",
+     "status": "audit",
+     "outcome": "600.7 GB in the bucket, 1,343 per-unit count files; real plasma with per-unit counts re-readable in minutes; open bile-duct, Kupffer and stellate libraries found",
+     "reference": "IAM Sequencing Atlas and the named public datasets",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "The eraser ratio against the cosmic mu(0) (F523)",
+     "what": "The eraser ratio against the cosmic mu(0) (F523)",
+     "status": "diagnosis",
+     "outcome": "0.8642 against 0.8638 checked: a coincidence at present precision",
+     "reference": "IAM Sequencing Atlas and the named public datasets",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    },
+    {
+     "title": "Chain and documents on main",
+     "what": "Chain and documents on main",
+     "status": "structure",
+     "outcome": "intake reads every sample type on one of three routes; mixtures read, not declined; the derived healthy level printed beside the control-free reading; the atlas calibration stated in the documents; the public long form regenerated",
+     "reference": "IAM Sequencing Atlas and the named public datasets",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-05.md"
+    }
+   ]
+  }
+ ]
+}
