@@ -1,0 +1,93 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-06",
+ "title": "The chain's law values computed from M in one place; the Deconvolver's full tool set built and checked on a known answer; the bare side's curve opened",
+ "set_out": "Finish the intercept with ENCODE's adult B cells; wire every Deconvolver tool into the chain for every sample type; attach the atlas calibration to every instrument that names an atlas cell; confirm every equation in the chain is IAM's Law computed from M or credited; start the derivation of the bare side.",
+ "open_at_turnover": "ENCODE adult B cells: the last two stretches of the library aligning on helper machines, then the one-button read and the intercept's verdict; edit 360 (the law computed from M in one module, the physics audit in the push gate) through the gate after this log; edit 358 (the Deconvolver's tools in the chain, development) after it; the bare side's curve over finer bins on 156 stored libraries, then on the neighbourhood's axis; the sibling-marker reference for every lineage group.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "What ran, and how each came out",
+   "entries": [
+    {
+     "title": "The successor Deconvolver's acceptance map (F534)",
+     "what": "The successor Deconvolver's acceptance map (F534)",
+     "status": "development",
+     "outcome": "no false calls in plasma or tissue; called at 3 % in plasma for 33 of 58 cells; not met as written; the full tool set then built and run together as development, acceptance on another dataset",
+     "reference": "IAM Sequencing Atlas; healthy plasma",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-06.md"
+    },
+    {
+     "title": "A missing cell type in healthy plasma (F535)",
+     "what": "A missing cell type in healthy plasma (F535)",
+     "status": "development",
+     "outcome": "solved jointly across 33 healthy plasmas: the atlas explains them to within about 3 %; nothing outside the atlas shows",
+     "reference": "IAM Sequencing Atlas; healthy plasma PRJNA929650 and two EM-seq replicates",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-06.md"
+    },
+    {
+     "title": "Written fragments at bare sites in plasma (F536, F538, F539)",
+     "what": "Written fragments at bare sites in plasma (F536, F538, F539)",
+     "status": "development",
+     "outcome": "not the megakaryocytes, not the bisulfite chemistry, and no atlas cell owns them; recorded without an explanation",
+     "reference": "healthy plasma; IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-06.md"
+    },
+    {
+     "title": "Whole-cell law numbers as a cell signature (F537)",
+     "what": "Whole-cell law numbers as a cell signature (F537)",
+     "status": "development",
+     "outcome": "the loose share varies strongly between types but names the family, not the cell; identity is read from the surface layout per place, the law's counts score the cell",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-06.md"
+    },
+    {
+     "title": "Sibling markers for near-identical cells (F540)",
+     "what": "Sibling markers for near-identical cells (F540)",
+     "status": "development",
+     "outcome": "CD8 T cells met with pair-specific blocks; effector-memory CD8, colon enteroendocrine and gastric body not met; no false calls",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-06.md"
+    },
+    {
+     "title": "The chain's new Deconvolver stage on a known answer (F541)",
+     "what": "The chain's new Deconvolver stage on a known answer (F541)",
+     "status": "development",
+     "outcome": "no false calls; every planted cell called at 3 %, within two errors after the refit of called cells; met by the stage's own stated uncertainty",
+     "reference": "IAM Sequencing Atlas; healthy deep plasma",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-06.md"
+    },
+    {
+     "title": "ENCODE adult B cells, partial read (F542)",
+     "what": "ENCODE adult B cells, partial read (F542)",
+     "status": "development",
+     "outcome": "refused by the chain's coverage guard as intended; the whole library is being completed",
+     "reference": "IAM Sequencing Atlas; ENCODE adult B cells",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-06.md"
+    },
+    {
+     "title": "The chain's equations against IAM's Law",
+     "what": "The chain's equations against IAM's Law",
+     "status": "structure",
+     "outcome": "every law value the chain uses matches its recomputation from M and the exact SI constants; 36 were typed by hand, none computed; one module generated from the derivation record replaces them, with an audit in the push gate",
+     "reference": "IAM Sequencing Atlas and the chain on main",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-06.md"
+    },
+    {
+     "title": "Chain and documents on main",
+     "what": "Chain and documents on main",
+     "status": "structure",
+     "outcome": "the atlas calibration attached to every reading that names an atlas cell, whatever the instrument; the law constants named in the Decoder",
+     "reference": "IAM Sequencing Atlas and the named public datasets",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-06.md"
+    }
+   ]
+  }
+ ]
+}

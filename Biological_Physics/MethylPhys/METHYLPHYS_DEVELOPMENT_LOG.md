@@ -7959,3 +7959,60 @@ _Written from the day's record (the findings ledger F499-F533, the register, the
 - ENCODE adult B cells, the blind seventh laboratory for the intercept.
 - The Deconvolver's remaining tools built and run together; acceptance later on another dataset.
 - The atlas calibration into the chain, with Decoder and SOP from the one database.
+
+### 2026-12-06 · Day summary
+_Written from the day's record (the findings ledger F534-F542, the register, the day's commits on main, the runs on Google and GitHub), in the fixed outline; work in the private domains is kept off this public page._
+
+**Set out:**
+- The intercept's deciding test on ENCODE's adult B cells.
+- Every Deconvolver tool into the chain, for every sample type, so each run teaches.
+- The atlas calibration on every instrument that names an atlas cell.
+- Every equation in the chain confirmed as IAM's Law computed from M, or credited.
+- The bare side's derivation, started on stored data.
+
+**Ran, and how each came out:**
+- The successor Deconvolver's acceptance map (F534): no false calls in plasma or tissue; not met as written; the whole tool set built and run together as development.
+- The joint unknown across 33 healthy plasmas (F535): the atlas explains healthy plasma to within about 3 %.
+- Written fragments at bare sites in plasma (F536, F538, F539): not megakaryocytes, not the chemistry, owned by no atlas cell.
+- Whole-cell law numbers as a signature (F537): they name the family; identity is the surface layout, the law's counts are the score.
+- Sibling markers (F540): CD8 T cells met; three near-identical pairs not met.
+- The chain's Deconvolver stage on a known answer (F541): met by the stage's own stated uncertainty.
+- ENCODE adult B, partial read (F542): refused by the coverage guard; the library is being completed.
+- The chain's equations: every law value correct, but typed by hand in 36 places; one generated module replaces them.
+
+**Successes:**
+- Edit 354 on main: the atlas calibration on every reading that names an atlas cell.
+- The Deconvolver's full tool set built and checked on a known answer.
+- The chain's law values computed from M in one module, with an audit that refuses any typed copy.
+
+**Learned:**
+- The bare side's stray rate is a curve, rising with how written the site's surroundings are, the mirror of the held side's domain law; its form is not yet settled.
+- A cell's identity sits in its surface layout; its writing against the law is its score.
+
+**Errors (the agent's own), and what caught each:**
+- A bar written with no standard (a summed share error below 0.05); judged again by the stage's own uncertainty: met. Caught by the author.
+- Law values typed by hand in the chain. Caught by the code audit the author asked for.
+- Claims of documents read in full when the reading tool had shortened them. Caught by the author; reading now in whole pieces.
+- A night lost waiting on an approval. Caught by the author.
+
+**The author's instructions and corrections:**
+- Test the Deconvolver only when all its tools are built; tune on stored data; accept on another dataset.
+- Wire every tool into the chain as soon as it passes its known answer, for every sample type.
+- Anything that can come from M must come from M; nothing written by hand; everything generated from the one derivation record.
+- Bars are the agreed standard's, never made up.
+- Search the field first; credit what others observed, and only that.
+
+**Path changes:**
+- The bare side's derivation moved ahead into downtime, beside the intercept.
+- The chain audit (every equation labelled and computed) before the Deconvolver's chain edit.
+
+**Data:**
+- No new dataset read; ENCODE adult B being completed; every read today from stored counts and molecule files.
+
+**Machines:**
+- Google: the Deconvolver's tool set, the sibling markers, the known answer, ENCODE's completion with helper machines after a hung stretch, the bare-side curve on 156 libraries. GitHub: the gated edits.
+
+**Open at turnover:**
+- ENCODE adult B's read and the intercept's verdict.
+- The law module and the physics audit onto main, then the Deconvolver's tools.
+- The bare side's curve on the neighbourhood's axis.
