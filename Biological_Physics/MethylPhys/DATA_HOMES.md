@@ -22,7 +22,7 @@ Every reference file the chain loads, with the checksum it is frozen at (chain/F
 | `Runtime Matrices/IAM_A_SelfRef/selfref_line_v1.json` | `540157559b9e` | repository |
 | `Runtime Matrices/IAM_A_SelfRef/shape_reference_v1.json` | `41470faf7355` | repository |
 | `Runtime Matrices/IAM_A_SelfRef/band_v1.json` | `d4c32f760d98` | repository |
-| `Runtime Matrices/Gauge/cell_gauge_marks_v1.json` | `2d880863a098` | repository |
+| `Runtime Matrices/Gauge/cell_gauge_marks_v1.json` | `f7071161476c` | repository |
 | `../atlas/v2.1/compact_manifest.json` | `fafb600b4545` | repository |
 | `Runtime Matrices/Intake/intake_thresholds_v2.json` | `c0941e5a58d2` | repository |
 | `Runtime Matrices/Atlas_V21/sky_order_v21.npz` | `c61c2f7efd8e` | repository |

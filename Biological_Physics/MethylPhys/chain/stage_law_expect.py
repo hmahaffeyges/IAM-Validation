@@ -68,7 +68,8 @@ def read(C, ref, loose_share):
 #   l*: the domain looseness at which a firm site holds exactly E_law: MEASURED here, per sample, and reported; it is not imposed. Its level carries
 #       a laboratory component (the atlas laboratory reads ~1/4 raw, ~0.37 on the law's scale); 1/e is a lead (post hoc), judged blind on a seventh
 #       laboratory. The reading uses the neighbourhood bins above (reach 60 units), x between 0.05 and 0.30 as in the derivation's tests.
-EPS_LAW_A8 = 0.04454; HELD_OVER_LOST = 21.45
+import stage_law_constants as LC   # IAM's Law from M (generated from IAM's derivation record; CHAINAUDIT 2026-12-06)
+EPS_LAW_A8 = LC.EPS_LAW; HELD_OVER_LOST = LC.G_OVER_F
 E_LAW = float(np.log((1 - EPS_LAW_A8) / EPS_LAW_A8)); Q_CELL = (1 + 1 / HELD_OVER_LOST) / 3
 L_STAR_LEAD = float(np.exp(-1))
 def derived_level(bins, L):

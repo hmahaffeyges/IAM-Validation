@@ -14,7 +14,7 @@
   {
    "key": "derived_level",
    "title": "The derived healthy level beside IAM-A (development)",
-   "text": "Beside IAM-A, the report prints each cell type's healthy level as derived from IAM's Law (development, flagged). It shows:\n\n- the law's held energy (3.066 kT) and the cell's Koide number (0.349), both derived from one ATP at body temperature, the same for every sample;\n- the sample's own loosely held share, and the slope it gives;\n- the intercept read from this sample, and its distance in kT from the current lead value (1/e).\n\nThe intercept carries the laboratory's own offset: a library from another laboratory reads its own value. Nothing in IAM-A's verdict changes with these lines yet."
+   "text": "Beside IAM-A, the report prints each cell type's healthy level as derived from IAM's Law (development, flagged). It shows:\n\n- the law's held energy ({{canon:E_hold_candidate:.3f}} kT) and the cell's Koide number ({{canon:Q_cell:.3f}}), both derived from one ATP at body temperature, the same for every sample;\n- the sample's own loosely held share, and the slope it gives;\n- the intercept read from this sample, and its distance in kT from the current lead value (1/e).\n\nThe intercept carries the laboratory's own offset: a library from another laboratory reads its own value. Nothing in IAM-A's verdict changes with these lines yet."
   },
   {
    "key": "atlas_calibration",

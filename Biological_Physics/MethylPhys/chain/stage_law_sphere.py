@@ -17,9 +17,10 @@ import stage_q2_selfref as Q2
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REF_DIR = os.path.join(HERE, "Runtime Matrices", "Seq_Atlas", "law_sphere")
-EPS_LAW = 0.04454        # A4: the held error from M and the two-coin push (driven passage, x = 2M)
-M_COIN = 20.94           # kicks per ATP coin (dG_ATP 54 kJ/mol at 310.15 K)
-PUSH_LAW = 2 * M_COIN    # two coins per restore
+import stage_law_constants as LC   # IAM's Law from M (generated from IAM's derivation record; CHAINAUDIT 2026-12-06)
+EPS_LAW = LC.EPS_LAW     # the law's held error per site: from M and the two-coin push (driven passage, w = 2M)
+M_COIN = LC.M            # kicks per ATP coin: dG_ATP / (N_A k_B T)
+PUSH_LAW = LC.W          # two coins per restore
 D_SELECT = 60            # the writer's selection (A15): stray rate 1/(1 + D)
 ERASER_CLEAN = 0.18      # share of strays the eraser cleans (TET2 + TET3)
 CONV_DEFAULT = 0.0044    # conversion failure when the sample's own is not given (A17)
@@ -87,11 +88,11 @@ LAYERS = [
     ("angle_law_atlas", "Angle between the law and the atlas", "rad", "the angle between the law's expected point and the healthy atlas's, in the sample's cells: how far healthy sits from the law"),
     ("angle_atlas", "Angle to the healthy atlas", "rad", "the angle between the sample's level and the healthy atlas level of the same cells (drift toward another job)"),
     ("hold_vs_self", "Hold against IAM-A's own line", "x predicted", "the unit's held error, from molecules, over the held error the sample's own loose share predicts"),
-    ("hold_vs_law", "Hold against the law", "x law", "the unit's held error over the law's 0.0445 (A4)"),
-    ("kicks_held", "Energy held per mark", "kT", "ln((1 - h)/h): what each held mark carries, in thermal kicks (law: ln 21.45 = 3.07)"),
-    ("phi", "Share of each coin kept as hold", "phi", "kicks held over the coin's 20.94 (law 0.1464, P4)"),
+    ("hold_vs_law", "Hold against the law", "x law", f"the unit's held error over the law's {LC.EPS_LAW:.4f} (derived from M)"),
+    ("kicks_held", "Energy held per mark", "kT", f"ln((1 - h)/h): what each held mark carries, in thermal kicks (law: ln {LC.G_OVER_F:.2f} = {LC.E_HOLD:.3f})"),
+    ("phi", "Share of each coin kept as hold", "phi", f"kicks held over the coin's {LC.M:.2f} (law {LC.PHI:.4f}; compact form ln M/M = {LC.PHI_COMPACT:.4f})"),
     ("coins_per_restore", "Implied coins per restore", "coins", "the push the slow-write rule needs to give the measured hold, in coins (law 2)"),
-    ("koide_q", "Koide balance", "Q", "(1 + lost/held)/3 with lost/held = h/(1 - h): 1/3 fully gentle, 2/3 Koide's sudden write (cell's law 0.349; identification conjectured)"),
+    ("koide_q", "Koide balance", "Q", f"(1 + lost/held)/3 with lost/held = h/(1 - h): 1/3 fully gentle, 2/3 Koide's sudden write (cell's law {LC.Q_CELL:.4f}; {LC.TAGS['Q_CELL'].lower()})"),
     ("write_vs_law", "Stray marks against the law", "x law", "the unit's gain error on unmarked molecules, the laboratory's conversion taken out on the sample's own molecules, over the law's stray level at the atlas's conversion"),
     ("loose_share", "Loose share", "share", "molecules neither held nor unmarked: marks still being settled"),
     ("halves", "Halves agreement over its floor", "x floor", "the angle between the levels of the two halves of the file over their counting floor: the instrument's own check"),
@@ -335,8 +336,8 @@ GROUPS = [("Against the law", ["alarm_law", "angle_law", "fidelity_law", "power_
           ("Write and settling", ["write_vs_law", "loose_share"]),
           ("Healthy and the law", ["angle_law_atlas", "angle_atlas"]),
           ("Instrument", ["halves", "depth"])]
-LAW_VALUE = dict(alarm_law=1.0, hold_vs_law=1.0, hold_vs_self=1.0, write_vs_law=1.0, halves=1.0, kicks_held=3.0657, phi=0.1464, coins_per_restore=2.0,
-                 koide_q=0.3489, angle_law_atlas=0.0)
+LAW_VALUE = dict(alarm_law=1.0, hold_vs_law=1.0, hold_vs_self=1.0, write_vs_law=1.0, halves=1.0, kicks_held=LC.E_HOLD, phi=LC.PHI, coins_per_restore=2.0,
+                 koide_q=LC.Q_CELL, angle_law_atlas=0.0)
 def departure(key, Lay):
     """Each unit's departure from its healthy value: the law's value where there is one; for the angles, from the angle counting alone gives
     (angle / alarm); for loose share and depth, from the sample's own median (no law value; said in the layer's note)."""

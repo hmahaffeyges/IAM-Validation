@@ -12,6 +12,8 @@ HEALPix sphere, and IAM-A against the sample's own reference on its gauge. Back:
 release check reads it as before. Research use; not a diagnostic test."""
 import html, os, re, datetime, json, math, base64
 import report_v3 as R3
+import sys as _sys; _sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+import stage_law_constants as LC   # IAM's Law from M (CHAINAUDIT 2026-12-06)
 import report_figs_v4 as RF
 HERE = os.path.dirname(os.path.abspath(__file__)); CH = os.path.join(HERE, "..")
 from report_v3 import CLAIM_SCAN, REPORT_SECTIONS   # noqa: F401  (the same prose rule and section ids)
@@ -247,8 +249,8 @@ def _figs(o, base):
         F["cscore"] = RF.cscore_png(base + "_gauge_cscore.png", cv, 1.152, 0.877, f"{o.get('specimen', '')}",
                                     str(c.get("C_call") or ("not tared: no reading on the band" if cv is None else "")))
     if q.get("A") is not None and q.get("predicted"):
-        M = G["M_cell"]["value"]; ep = float(q["predicted"])
-        F["iam_a"] = RF.gauge_png(base + "_gauge_iam_a.png", "IAM-A", float(q["A"]), (1 / (1 + math.exp(M))) / ep, 0.5 / ep, (q["band"]["lo"], q["band"]["hi"]),
+        ep = float(q["predicted"])
+        F["iam_a"] = RF.gauge_png(base + "_gauge_iam_a.png", "IAM-A", float(q["A"]), LC.FLOOR / ep, 0.5 / ep, (q["band"]["lo"], q["band"]["hi"]),
                                   f"{cellname(q.get('cell', ''))}, against its own reference", str(q.get("state", "")))
     k = o.get("coupling_a") or {}
     if k.get("A") is not None and k.get("ceiling") and (k.get("band") or {}).get("lo") is not None:
@@ -270,16 +272,16 @@ def _physics(o):
 
 def physics_rows(o):
     """Each reading in the physics it rests on. Every number from this run's record or a committed reference file."""
-    G = _marks(); M = G["M_cell"]["value"]; rows = []; m, t, c, q = o.get("met_a") or {}, o.get("tare") or {}, o.get("met_a_cscore") or {}, o.get("iam_a") or {}
+    G = _marks(); M = LC.M; rows = []; m, t, c, q = o.get("met_a") or {}, o.get("tare") or {}, o.get("met_a_cscore") or {}, o.get("iam_a") or {}
     if q.get("A") is not None and q.get("predicted") and q.get("held_err") is not None:   # the own-reference reading only (the retired position form has no prediction)
-        e, ep, L = float(q["held_err"]), float(q["predicted"]), float(q.get("loose_share") or 0); emin = 1 / (1 + math.exp(M))
+        e, ep, L = float(q["held_err"]), float(q["predicted"]), float(q.get("loose_share") or 0); emin = LC.FLOOR
         rows.append(("IAM-A", f"Held error &epsilon; = {e:.4f}: of the qualifying molecules, the share of sites left unwritten between written neighbors. "
                      f"This sample's loose share L = {L:.3f} predicts &epsilon;<sub>pred</sub>(L) = {ep:.4f} from the self-reference line; "
                      f"<b>A = &epsilon;/&epsilon;<sub>pred</sub> = {float(q['A']):.3f}</b>.",
                      f"In bits: H(&epsilon;) = {_H(e):.3f} bits per site. Holding energy E/kT = ln((1&minus;&epsilon;)/&epsilon;) = {math.log((1 - e) / e):.2f}. "
                      f"<b>Gauge: 0 &middot; healthy 1 &middot; saturation {0.5 / ep:.2f}.</b> Healthy 1 is this sample's own predicted held error, {ep:.4f}. "
                      f"Saturation: half the sites unwritten, nothing held (H = 1 bit per site). The floor sits at A = {_sci(emin / ep)}, effectively 0: "
-                     f"the least error one ATP per site (M = {M}) can buy against thermal noise."))
+                     f"the least error one ATP per site (M = {M:.2f}) can buy against thermal noise."))
     if m.get("A") is not None and str(m.get("state", "")).startswith("withheld"):
         rows.append(("Met-A", "No reading: the noise gate withheld the state on this array (" + E(str(m["state"]).split(":", 1)[-1].split("(")[0].strip()) + ").",
                      "A reading is given only when enough of the array's noise sites are measured to show the array is clean enough to read."))
@@ -508,9 +510,9 @@ def _sections_v5(o):
 LS_BASIS = {"angle_law": ("about the floor", "calculated: measured state against the derived law"), "alarm_law": ("1", "calculated (counting floor, edit 198)"),
             "fidelity_law": ("cos^2 of the floor", "calculated"), "power_factor": ("cos of the floor", "calculated; an analogy to the grid's power factor"),
             "angle_law_atlas": ("small", "derived law against the measured atlas (no sample)"), "angle_atlas": ("about the floor", "measured against the measured atlas"),
-            "hold_vs_self": ("1", "IAM-A's own line (calibrated)"), "hold_vs_law": ("1", "derived: 0.0445 from M and the two-coin push (A4)"),
-            "kicks_held": ("3.07", "derived: ln(21.45)"), "phi": ("0.1464", "derived: ln(M)/M (P4)"), "coins_per_restore": ("2", "derived: two coins per restore (A2), by the slow-write identity"),
-            "koide_q": ("0.349", "derived value under a conjectured identification (Koide's balance)"), "write_vs_law": ("1", "law: the writer's 1/(1 + D) less the eraser, plus the meter"),
+            "hold_vs_self": ("1", "IAM-A's own line (calibrated)"), "hold_vs_law": ("1", f"derived: {LC.EPS_LAW:.4f} from M and the two-coin push"),
+            "kicks_held": (f"{LC.E_HOLD:.3f}", f"derived: ln({LC.G_OVER_F:.2f})"), "phi": (f"{LC.PHI:.4f}", f"derived: E_hold/M (compact form ln M/M = {LC.PHI_COMPACT:.4f})"), "coins_per_restore": ("2", "derived: two coins per restore (A2), by the slow-write identity"),
+            "koide_q": (f"{LC.Q_CELL:.4f}", LC.TAGS["Q_CELL"].lower() + " (Koide's balance)"), "write_vs_law": ("1", "law: the writer's 1/(1 + D) less the eraser, plus the meter"),
             "loose_share": ("", "measured"), "halves": ("1", "instrument check (calculated)"), "depth": ("", "measured")}
 def _law_sphere_sec(o):
     """Edit 206: IAM's Law Sphere in the report: every output, whole and per job, beside its healthy (law) value and its basis."""

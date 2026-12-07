@@ -1,0 +1,79 @@
+"""IAM's Law for the cell: every derived constant, COMPUTED from the inputs below by the law's own equations.
+GENERATED from IAM's private derivation record (its law nodes; fingerprint afa7e5c14a3c51b4). Do not edit by hand: the chain's physics audit refuses a
+module that differs from the database, and any law value typed anywhere else in the chain. Change the database; regenerate.
+
+INPUTS (measured or established, with sources):
+  DG_ATP     54000 J/mol (band 53500-61700)  [MEASURED] in-cell free energy of ATP hydrolysis: Nelson and Cox, Lehninger Principles of Biochemistry (2017); band measured in tissue (Front Physiol 2021, 10.3389/fphys.2021.658997; Iotti et al. 2005 BBA); CANON dG_ATP
+  K_B        1.380649e-23 J/K  [ESTABLISHED] exact SI constant (2019 redefinition); defines the kelvin
+  N_A        6.02214076e+23 1/mol  [ESTABLISHED] exact SI constant (2019 redefinition)
+  T_CELL     310.15 K  [MEASURED] 37 C, mammalian body temperature; CANON T_cell
+
+EQUATIONS (in order; each with its tag and references):
+  M            = DG_ATP / (N_A * K_B * T_CELL)          [DERIVED] one ATP's drive in thermal kicks at the cell's temperature (book p1_02 (the M number); record eq:M)
+  FLOOR        = 1 / (1 + exp(M))                       [DERIVED] the least error one coin can buy against thermal kicks: a record held by the landscape alone (book p6_02; record eq:FLOOR)
+  W            = 2 * M                                  [DERIVED] the work per restore: one methyl transfer, one SAM, two ATP coins (adenylate kinase at equilibrium) (book p6_08 sec:middle_candidate; record eq:W)
+  G_OVER_F     = (W / 2) / (1 - (1 - exp(-W)) / W)      [DERIVED] restore-to-loss odds of a driven passage: undriven over driven first-passage time (the slow-write rule) (book p6_08 eq:middle_passage; record eq:G_OVER_F)
+  EPS_LAW      = 1 / (1 + G_OVER_F)                     [DERIVED] the law's held error per site before the eraser (book p6_08 sec:middle_candidate; record eq:EPS_LAW)
+  E_HOLD       = log(G_OVER_F)                          [DERIVED] energy held per mark, the healthy hold (book p6_08 sec:middle_candidate; record eq:E_HOLD)
+  PHI          = E_HOLD / M                             [DERIVED] the share of each coin delivered as hold (book p6_08 sec:middle_candidate; record eq:PHI)
+  PHI_COMPACT  = log(M) / M                             [DERIVED (approximation)] the strong-push compact form of PHI, within 1 %; printed beside PHI, never instead (book p6_08 (the same rule as a slow write); record eq:PHI_COMPACT)
+  Q_CELL       = (1 + 1 / G_OVER_F) / 3                 [DERIVED given the IAM identification] Koide's balance for one restore, (1 + lost/held)/3 (book p4_15a; record eq:Q_CELL)
+  N_TYPICAL    = 2 * PHI                                [DERIVED given a measured input] the domain law's amount at the typical cell: one coin restores both strands of a CpG pair (F499, measured) times PHI (book p6_08 (positions); record eq:N_TYPICAL)
+  KOIDE_FLOOR  = (1 + FLOOR) / 3                        [DERIVED] the floor in Koide units (Q - 1/3 = e^(-E/kT)/3) (book p4_15a; record eq:KOIDE_FLOOR)
+  KOIDE_SUDDEN = 2 / 3                                  [DERIVED] a sudden write: one restore per loss, the coin flip (book p4_15a; record eq:KOIDE_SUDDEN)
+  PUMP_CEILING = 1 / 3                                  [DERIVED] a paid pump keeps at most 1/3 of what it pays (book p6_02; record eq:PUMP_CEILING)
+  CEILING_EPS  = 1 / 2                                  [DERIVED] the full surface: every identity site at a coin flip (book p6_06_gauge; record eq:CEILING_EPS)
+"""
+from math import exp, log
+
+DATABASE_FINGERPRINT = 'afa7e5c14a3c51b4'
+
+DG_ATP = 54000.0
+K_B = 1.380649e-23
+N_A = 6.02214076e+23
+T_CELL = 310.15
+DG_ATP_BAND = (53500.0, 61700.0)
+INPUTS = dict(DG_ATP=DG_ATP, K_B=K_B, N_A=N_A, T_CELL=T_CELL)
+
+def law(**inputs):
+    """Every derived quantity from the inputs (defaults: the values above). Call with e.g. DG_ATP=57100.0 for another coin."""
+    v = dict(INPUTS); v.update(inputs)
+    DG_ATP, K_B, N_A, T_CELL = v['DG_ATP'], v['K_B'], v['N_A'], v['T_CELL']
+    M = DG_ATP / (N_A * K_B * T_CELL)
+    FLOOR = 1 / (1 + exp(M))
+    W = 2 * M
+    G_OVER_F = (W / 2) / (1 - (1 - exp(-W)) / W)
+    EPS_LAW = 1 / (1 + G_OVER_F)
+    E_HOLD = log(G_OVER_F)
+    PHI = E_HOLD / M
+    PHI_COMPACT = log(M) / M
+    Q_CELL = (1 + 1 / G_OVER_F) / 3
+    N_TYPICAL = 2 * PHI
+    KOIDE_FLOOR = (1 + FLOOR) / 3
+    KOIDE_SUDDEN = 2 / 3
+    PUMP_CEILING = 1 / 3
+    CEILING_EPS = 1 / 2
+    return dict(M=M, FLOOR=FLOOR, W=W, G_OVER_F=G_OVER_F, EPS_LAW=EPS_LAW, E_HOLD=E_HOLD, PHI=PHI, PHI_COMPACT=PHI_COMPACT, Q_CELL=Q_CELL, N_TYPICAL=N_TYPICAL, KOIDE_FLOOR=KOIDE_FLOOR, KOIDE_SUDDEN=KOIDE_SUDDEN, PUMP_CEILING=PUMP_CEILING, CEILING_EPS=CEILING_EPS)
+
+_L = law()
+M = _L['M']
+FLOOR = _L['FLOOR']
+W = _L['W']
+G_OVER_F = _L['G_OVER_F']
+EPS_LAW = _L['EPS_LAW']
+E_HOLD = _L['E_HOLD']
+PHI = _L['PHI']
+PHI_COMPACT = _L['PHI_COMPACT']
+Q_CELL = _L['Q_CELL']
+N_TYPICAL = _L['N_TYPICAL']
+KOIDE_FLOOR = _L['KOIDE_FLOOR']
+KOIDE_SUDDEN = _L['KOIDE_SUDDEN']
+PUMP_CEILING = _L['PUMP_CEILING']
+CEILING_EPS = _L['CEILING_EPS']
+BAND = {}
+for _k in _L:
+    BAND[_k] = (law(DG_ATP=DG_ATP_BAND[0])[_k], law(DG_ATP=DG_ATP_BAND[1])[_k])
+EQUATIONS = [('M', 'DG_ATP / (N_A * K_B * T_CELL)'), ('FLOOR', '1 / (1 + exp(M))'), ('W', '2 * M'), ('G_OVER_F', '(W / 2) / (1 - (1 - exp(-W)) / W)'), ('EPS_LAW', '1 / (1 + G_OVER_F)'), ('E_HOLD', 'log(G_OVER_F)'), ('PHI', 'E_HOLD / M'), ('PHI_COMPACT', 'log(M) / M'), ('Q_CELL', '(1 + 1 / G_OVER_F) / 3'), ('N_TYPICAL', '2 * PHI'), ('KOIDE_FLOOR', '(1 + FLOOR) / 3'), ('KOIDE_SUDDEN', '2 / 3'), ('PUMP_CEILING', '1 / 3'), ('CEILING_EPS', '1 / 2')]   # read by CANON/physics_audit.py, which re-evaluates them independently
+TAGS = {'M': 'DERIVED', 'FLOOR': 'DERIVED', 'W': 'DERIVED', 'G_OVER_F': 'DERIVED', 'EPS_LAW': 'DERIVED', 'E_HOLD': 'DERIVED', 'PHI': 'DERIVED', 'PHI_COMPACT': 'DERIVED (approximation)', 'Q_CELL': 'DERIVED given the IAM identification', 'N_TYPICAL': 'DERIVED given a measured input', 'KOIDE_FLOOR': 'DERIVED', 'KOIDE_SUDDEN': 'DERIVED', 'PUMP_CEILING': 'DERIVED', 'CEILING_EPS': 'DERIVED', 'DG_ATP': 'MEASURED', 'K_B': 'ESTABLISHED', 'N_A': 'ESTABLISHED', 'T_CELL': 'MEASURED'}
+SOURCES = {'M': "one ATP's drive in thermal kicks at the cell's temperature (book p1_02 (the M number))", 'FLOOR': 'the least error one coin can buy against thermal kicks: a record held by the landscape alone (book p6_02)', 'W': 'the work per restore: one methyl transfer, one SAM, two ATP coins (adenylate kinase at equilibrium) (book p6_08 sec:middle_candidate)', 'G_OVER_F': 'restore-to-loss odds of a driven passage: undriven over driven first-passage time (the slow-write rule) (book p6_08 eq:middle_passage)', 'EPS_LAW': "the law's held error per site before the eraser (book p6_08 sec:middle_candidate)", 'E_HOLD': 'energy held per mark, the healthy hold (book p6_08 sec:middle_candidate)', 'PHI': 'the share of each coin delivered as hold (book p6_08 sec:middle_candidate)', 'PHI_COMPACT': 'the strong-push compact form of PHI, within 1 %; printed beside PHI, never instead (book p6_08 (the same rule as a slow write))', 'Q_CELL': "Koide's balance for one restore, (1 + lost/held)/3 (book p4_15a)", 'N_TYPICAL': "the domain law's amount at the typical cell: one coin restores both strands of a CpG pair (F499, measured) times PHI (book p6_08 (positions))", 'KOIDE_FLOOR': 'the floor in Koide units (Q - 1/3 = e^(-E/kT)/3) (book p4_15a)', 'KOIDE_SUDDEN': 'a sudden write: one restore per loss, the coin flip (book p4_15a)', 'PUMP_CEILING': 'a paid pump keeps at most 1/3 of what it pays (book p6_02)', 'CEILING_EPS': 'the full surface: every identity site at a coin flip (book p6_06_gauge)', 'DG_ATP': 'in-cell free energy of ATP hydrolysis: Nelson and Cox, Lehninger Principles of Biochemistry (2017); band measured in tissue (Front Physiol 2021, 10.3389/fphys.2021.658997; Iotti et al. 2005 BBA); CANON dG_ATP', 'K_B': 'exact SI constant (2019 redefinition); defines the kelvin', 'N_A': 'exact SI constant (2019 redefinition)', 'T_CELL': '37 C, mammalian body temperature; CANON T_cell'}
+

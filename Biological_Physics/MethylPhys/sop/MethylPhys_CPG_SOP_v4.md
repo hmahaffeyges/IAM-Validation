@@ -398,6 +398,7 @@ Every Python file in `chain/` and `chain/MethylPhys_Interface/`, with the first 
 | `stage_deconv_v21.py` | Stage D21 - the deconvolution tool (IAM-Deconvolver) on IAM-Atlas v2.1. Written 2026-10-16; COMMISSIONED 2026-10-17 for the shares of neutrophils, monocytes, CD4 T and CD8 T cells on arrays (DECONV_V21_COMMISSIONING below); error bars are information. Called by chain v4 (stage_v4.stage_d21). Job: gi |
 | `stage_groupa.py` | stage_groupa.py - Group-A: has a whole group moved? (commissioned 2026-10-20, doors/COMMISSIONING_NOTE_GROUPA.md) |
 | `stage_info_sphere.py` | stage_info_sphere.py - the information sphere (DEVELOPMENT, not commissioned; DEV-SPHERE-01, moved into the chain 2026-10-22). |
+| `stage_law_constants.py` | IAM's Law for the cell: every derived constant, COMPUTED from the inputs below by the law's own equations. GENERATED from IAM's private derivation record (its law nodes; fingerprint afa7e5c14a3c51b4). Do not edit by hand: the chain's physics audit refuses a module that differs from the database, and |
 | `stage_law_expect.py` | IAM's Law with the measured neighborhood law: the expected held error of a sample's firm sites from its own map of loosely held territory, with no per-type healthy value. |
 | `stage_law_sphere.py` | IAM's Law Sphere (sequencing; development, DEV-SPHERE-01). The information sphere of the IAM Sequencing Atlas, read against IAM's Law. |
 | `stage_m_met_a.py` | Stage M - Met-A. COMMISSIONED 2026-10-09 on isolated neutrophils, EPIC v1 (doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md). |
@@ -482,7 +483,7 @@ Every reference the chain reads is a committed file; nothing is fitted at run ti
 | `Runtime Matrices/Atlas_V21/sex_chromosome_sites_v21.json` | `7cbb4a517fe4ce66…` |
 | `Runtime Matrices/Atlas_V21/sky_order_v21.npz` | `c61c2f7efd8e6b2c…` |
 | `Runtime Matrices/Clock_Sites/epitoc2_sites.csv` | `2839b1f6c1637063…` |
-| `Runtime Matrices/Gauge/cell_gauge_marks_v1.json` | `2d880863a098e129…` |
+| `Runtime Matrices/Gauge/cell_gauge_marks_v1.json` | `f7071161476c8efe…` |
 | `Runtime Matrices/IAM_A_SelfRef/band_v1.json` | `d4c32f760d98ad14…` |
 | `Runtime Matrices/IAM_A_SelfRef/band_v2.json` | `1bbb799403581d0e…` |
 | `Runtime Matrices/IAM_A_SelfRef/derived_line_v1.json` | `8800b4e2a6599339…` |
@@ -696,7 +697,7 @@ Read the whole-sample line as the sample's overall distance from the law, not as
 
 Beside IAM-A, the report prints each cell type's healthy level as derived from IAM's Law (development, flagged). It shows:
 
-- the law's held energy (3.066 kT) and the cell's Koide number (0.349), both derived from one ATP at body temperature, the same for every sample;
+- the law's held energy ({{canon:E_hold_candidate:.3f}} kT) and the cell's Koide number ({{canon:Q_cell:.3f}}), both derived from one ATP at body temperature, the same for every sample;
 - the sample's own loosely held share, and the slope it gives;
 - the intercept read from this sample, and its distance in kT from the current lead value (1/e).
 

@@ -20,7 +20,7 @@
   "IAM-A": null,
   "book_anchor": "full surface & Met-A $3.03$; IAM-A $0.5/\\varepsilon_{\\rm pred}(L)$, $6.68$--$12.42$",
   "label": "full surface: every identity site fully scrambled - the 2D surface is full and past it the reading turns over",
-  "IAM-A_rule": "IAM-A reads each sample against its own line, A = eps/eps_pred(L), so its ends are the sample's own: the full surface is the held error at a coin flip, A = 0.5/eps_pred(L) (12.42 at L = 0, 6.68 at L = 1), and the floor is 1/(1+e^M) = 8.06e-10 over eps_pred(L) (2.0e-8 to 1.1e-8). The report draws them per sample. 4.26 and 1e-7 were the retired position form's ends (2026-10-17). IAM-A_position: 4.26, the end of the retired position form, used only to draw that form behind its development flag.",
+  "IAM-A_rule": "IAM-A reads each sample against its own line, A = eps/eps_pred(L), so its ends are the sample's own: the full surface is the held error at a coin flip, A = 0.5/eps_pred(L) (12.42 at L = 0, 6.68 at L = 1), and the floor is 1/(1+e^M) = 8.05e-10 over eps_pred(L) (2.0e-8 to 1.1e-8). The report draws them per sample. 4.26 and 1e-7 were the retired position form's ends (2026-10-17). IAM-A_position: 4.26, the end of the retired position form, used only to draw that form behind its development flag.",
   "IAM-A_position": 4.26
  },
  "left_region": "less writing than healthy (senescence reads here)",
@@ -73,7 +73,7 @@
  "book_reading_anchor": "A misreading to avoid.",
  "M_cell": {
   "value": 20.94,
-  "source": "CANON/iam_canon.json, Mahaffey number (M): cell 20.94 (one full ATP per site against thermal kicks); the single-molecule floor is 1/(1+e^M) = 8.06e-10",
+  "source": "CANON/iam_canon.json, the M number (M): cell 20.94 (one full ATP per site against thermal kicks); the single-molecule floor is 1/(1+e^M) = 8.05e-10",
   "used_by": "report_v4 physics panel (2026-10-18)"
  }
 }

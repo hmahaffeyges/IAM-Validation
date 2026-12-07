@@ -2227,14 +2227,14 @@
   },
   {
    "file": "MethylPhys_Interface/report_v4.py",
-   "lines": 574,
+   "lines": 576,
    "functions": [
     {
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_uri",
      "name": "_uri",
-     "line": 38,
-     "end": 38,
+     "line": 40,
+     "end": 40,
      "args": [
       "path"
      ],
@@ -2251,8 +2251,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_H",
      "name": "_H",
-     "line": 39,
-     "end": 39,
+     "line": 41,
+     "end": 41,
      "args": [
       "p"
      ],
@@ -2268,8 +2268,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_sci",
      "name": "_sci",
-     "line": 40,
-     "end": 41,
+     "line": 42,
+     "end": 43,
      "args": [
       "v"
      ],
@@ -2285,8 +2285,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_marks",
      "name": "_marks",
-     "line": 42,
-     "end": 42,
+     "line": 44,
+     "end": 44,
      "args": [],
      "lines": 1,
      "doc": "",
@@ -2305,8 +2305,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_href",
      "name": "_href",
-     "line": 45,
-     "end": 46,
+     "line": 47,
+     "end": 48,
      "args": [],
      "lines": 2,
      "doc": "",
@@ -2320,8 +2320,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "cellname",
      "name": "cellname",
-     "line": 47,
-     "end": 48,
+     "line": 49,
+     "end": 50,
      "args": [
       "c"
      ],
@@ -2340,8 +2340,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "untested",
      "name": "untested",
-     "line": 49,
-     "end": 53,
+     "line": 51,
+     "end": 55,
      "args": [
       "what",
       "inst",
@@ -2362,8 +2362,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "chip",
      "name": "chip",
-     "line": 54,
-     "end": 57,
+     "line": 56,
+     "end": 59,
      "args": [
       "status"
      ],
@@ -2382,8 +2382,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_glance",
      "name": "_glance",
-     "line": 59,
-     "end": 61,
+     "line": 61,
+     "end": 63,
      "args": [
       "o"
      ],
@@ -2402,8 +2402,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "glance_rows",
      "name": "glance_rows",
-     "line": 63,
-     "end": 132,
+     "line": 65,
+     "end": 134,
      "args": [
       "o"
      ],
@@ -2420,8 +2420,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_shares",
      "name": "_shares",
-     "line": 134,
-     "end": 145,
+     "line": 136,
+     "end": 147,
      "args": [
       "o"
      ],
@@ -2440,8 +2440,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_meta",
      "name": "_meta",
-     "line": 147,
-     "end": 155,
+     "line": 149,
+     "end": 157,
      "args": [
       "o"
      ],
@@ -2460,8 +2460,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_cscore",
      "name": "_cscore",
-     "line": 157,
-     "end": 165,
+     "line": 159,
+     "end": 167,
      "args": [
       "o"
      ],
@@ -2480,8 +2480,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_iama",
      "name": "_iama",
-     "line": 167,
-     "end": 180,
+     "line": 169,
+     "end": 182,
      "args": [
       "o"
      ],
@@ -2500,8 +2500,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_iama_derived",
      "name": "_iama_derived",
-     "line": 183,
-     "end": 195,
+     "line": 185,
+     "end": 197,
      "args": [
       "q"
      ],
@@ -2517,8 +2517,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_layout",
      "name": "_layout",
-     "line": 198,
-     "end": 222,
+     "line": 200,
+     "end": 224,
      "args": [
       "o"
      ],
@@ -2534,8 +2534,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_coupling",
      "name": "_coupling",
-     "line": 225,
-     "end": 235,
+     "line": 227,
+     "end": 237,
      "args": [
       "o"
      ],
@@ -2551,8 +2551,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_figs",
      "name": "_figs",
-     "line": 237,
-     "end": 258,
+     "line": 239,
+     "end": 260,
      "args": [
       "o",
       "base"
@@ -2570,8 +2570,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_physics",
      "name": "_physics",
-     "line": 264,
-     "end": 269,
+     "line": 266,
+     "end": 271,
      "args": [
       "o"
      ],
@@ -2591,8 +2591,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "physics_rows",
      "name": "physics_rows",
-     "line": 271,
-     "end": 302,
+     "line": 273,
+     "end": 304,
      "args": [
       "o"
      ],
@@ -2611,8 +2611,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_skypair",
      "name": "_skypair",
-     "line": 308,
-     "end": 315,
+     "line": 310,
+     "end": 317,
      "args": [
       "o"
      ],
@@ -2630,8 +2630,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_plain",
      "name": "_plain",
-     "line": 317,
-     "end": 335,
+     "line": 319,
+     "end": 337,
      "args": [
       "o",
       "F"
@@ -2651,8 +2651,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_fam_of",
      "name": "_fam_of",
-     "line": 342,
-     "end": 346,
+     "line": 344,
+     "end": 348,
      "args": [],
      "lines": 5,
      "doc": "",
@@ -2664,8 +2664,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_tl",
      "name": "_tl",
-     "line": 347,
-     "end": 348,
+     "line": 349,
+     "end": 350,
      "args": [
       "o"
      ],
@@ -2679,8 +2679,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_f",
      "name": "_f",
-     "line": 349,
-     "end": 349,
+     "line": 351,
+     "end": 351,
      "args": [
       "v",
       "d"
@@ -2695,8 +2695,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "detail_tables",
      "name": "detail_tables",
-     "line": 352,
-     "end": 445,
+     "line": 354,
+     "end": 447,
      "args": [
       "o"
      ],
@@ -2713,8 +2713,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "detail_tables._cl",
      "name": "_cl",
-     "line": 401,
-     "end": 402,
+     "line": 403,
+     "end": 404,
      "args": [
       "name",
       "A",
@@ -2730,8 +2730,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "report_text",
      "name": "report_text",
-     "line": 451,
-     "end": 454,
+     "line": 453,
+     "end": 456,
      "args": [],
      "lines": 4,
      "doc": "The report's explanations, generated from CANON/catalogue.json by CANON/report_text.py (one source; never written in this file).",
@@ -2748,8 +2748,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_is_seq",
      "name": "_is_seq",
-     "line": 456,
-     "end": 458,
+     "line": 458,
+     "end": 460,
      "args": [
       "o"
      ],
@@ -2763,8 +2763,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_ikey",
      "name": "_ikey",
-     "line": 460,
-     "end": 461,
+     "line": 462,
+     "end": 463,
      "args": [
       "k"
      ],
@@ -2778,8 +2778,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_seq_block",
      "name": "_seq_block",
-     "line": 462,
-     "end": 466,
+     "line": 464,
+     "end": 468,
      "args": [
       "ins"
      ],
@@ -2795,8 +2795,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "explain_seq",
      "name": "explain_seq",
-     "line": 467,
-     "end": 470,
+     "line": 469,
+     "end": 472,
      "args": [
       "sec"
      ],
@@ -2812,8 +2812,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "explain",
      "name": "explain",
-     "line": 471,
-     "end": 481,
+     "line": 473,
+     "end": 483,
      "args": [
       "sec"
      ],
@@ -2830,8 +2830,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "instruments_seq",
      "name": "instruments_seq",
-     "line": 482,
-     "end": 485,
+     "line": 484,
+     "end": 487,
      "args": [],
      "lines": 4,
      "doc": "[(title, [(label, text)])] for every sequencing instrument, in chain order: the report's appendix 'How each instrument works'.",
@@ -2843,8 +2843,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_instruments_seq_html",
      "name": "_instruments_seq_html",
-     "line": 486,
-     "end": 491,
+     "line": 488,
+     "end": 493,
      "args": [],
      "lines": 6,
      "doc": "",
@@ -2859,8 +2859,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_explain_html",
      "name": "_explain_html",
-     "line": 492,
-     "end": 494,
+     "line": 494,
+     "end": 496,
      "args": [
       "sec"
      ],
@@ -2876,8 +2876,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_intro_html",
      "name": "_intro_html",
-     "line": 495,
-     "end": 497,
+     "line": 497,
+     "end": 499,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -2891,8 +2891,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_sections_v5",
      "name": "_sections_v5",
-     "line": 499,
-     "end": 506,
+     "line": 501,
+     "end": 508,
      "args": [
       "o"
      ],
@@ -2908,8 +2908,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "_law_sphere_sec",
      "name": "_law_sphere_sec",
-     "line": 515,
-     "end": 539,
+     "line": 517,
+     "end": 541,
      "args": [
       "o"
      ],
@@ -2926,8 +2926,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "build",
      "name": "build",
-     "line": 541,
-     "end": 573,
+     "line": 543,
+     "end": 575,
      "args": [
       "o",
       "out",
@@ -10252,14 +10252,14 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 433,
+   "lines": 434,
    "functions": [
     {
      "file": "stage_law_sphere.py",
      "function": "card_of",
      "name": "card_of",
-     "line": 40,
-     "end": 54,
+     "line": 41,
+     "end": 55,
      "args": [
       "over"
      ],
@@ -10275,8 +10275,8 @@
      "file": "stage_law_sphere.py",
      "function": "odds_of_push",
      "name": "odds_of_push",
-     "line": 55,
-     "end": 57,
+     "line": 56,
+     "end": 58,
      "args": [
       "x"
      ],
@@ -10290,8 +10290,8 @@
      "file": "stage_law_sphere.py",
      "function": "loss_of_eps",
      "name": "loss_of_eps",
-     "line": 58,
-     "end": 63,
+     "line": 59,
+     "end": 64,
      "args": [
       "eps"
      ],
@@ -10305,8 +10305,8 @@
      "file": "stage_law_sphere.py",
      "function": "eps_of",
      "name": "eps_of",
-     "line": 64,
-     "end": 74,
+     "line": 65,
+     "end": 75,
      "args": [
       "card",
       "cell",
@@ -10324,8 +10324,8 @@
      "file": "stage_law_sphere.py",
      "function": "pileup_mask",
      "name": "pileup_mask",
-     "line": 77,
-     "end": 80,
+     "line": 78,
+     "end": 81,
      "args": [
       "calls"
      ],
@@ -10341,8 +10341,8 @@
      "file": "stage_law_sphere.py",
      "function": "unit_map",
      "name": "unit_map",
-     "line": 100,
-     "end": 106,
+     "line": 101,
+     "end": 107,
      "args": [
       "isl_first",
       "isl_last",
@@ -10359,8 +10359,8 @@
      "file": "stage_law_sphere.py",
      "function": "load_ref",
      "name": "load_ref",
-     "line": 108,
-     "end": 114,
+     "line": 109,
+     "end": 115,
      "args": [
       "ref_dir"
      ],
@@ -10378,8 +10378,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_units",
      "name": "count_pat_units",
-     "line": 116,
-     "end": 149,
+     "line": 117,
+     "end": 150,
      "args": [
       "lines",
       "umap"
@@ -10394,8 +10394,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_units.flush",
      "name": "flush",
-     "line": 121,
-     "end": 125,
+     "line": 122,
+     "end": 126,
      "args": [],
      "lines": 5,
      "doc": "",
@@ -10407,8 +10407,8 @@
      "file": "stage_law_sphere.py",
      "function": "_writes_expect",
      "name": "_writes_expect",
-     "line": 151,
-     "end": 184,
+     "line": 152,
+     "end": 185,
      "args": [
       "open_lines",
       "umap",
@@ -10427,8 +10427,8 @@
      "file": "stage_law_sphere.py",
      "function": "writes_conversion",
      "name": "writes_conversion",
-     "line": 186,
-     "end": 199,
+     "line": 187,
+     "end": 200,
      "args": [
       "open_lines",
       "umap",
@@ -10449,8 +10449,8 @@
      "file": "stage_law_sphere.py",
      "function": "_theta",
      "name": "_theta",
-     "line": 202,
-     "end": 203,
+     "line": 203,
+     "end": 204,
      "args": [
       "b",
       "e"
@@ -10465,8 +10465,8 @@
      "file": "stage_law_sphere.py",
      "function": "push_for_odds",
      "name": "push_for_odds",
-     "line": 207,
-     "end": 209,
+     "line": 208,
+     "end": 210,
      "args": [
       "odds"
      ],
@@ -10483,8 +10483,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading",
      "name": "reading",
-     "line": 211,
-     "end": 289,
+     "line": 212,
+     "end": 290,
      "args": [
       "C",
       "ref",
@@ -10511,8 +10511,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading.summ",
      "name": "summ",
-     "line": 254,
-     "end": 279,
+     "line": 255,
+     "end": 280,
      "args": [
       "m"
      ],
@@ -10526,8 +10526,8 @@
      "file": "stage_law_sphere.py",
      "function": "save_counts",
      "name": "save_counts",
-     "line": 293,
-     "end": 301,
+     "line": 294,
+     "end": 302,
      "args": [
       "path",
       "C",
@@ -10552,8 +10552,8 @@
      "file": "stage_law_sphere.py",
      "function": "load_counts",
      "name": "load_counts",
-     "line": 302,
-     "end": 307,
+     "line": 303,
+     "end": 308,
      "args": [
       "path",
       "ref"
@@ -10570,8 +10570,8 @@
      "file": "stage_law_sphere.py",
      "function": "sweep",
      "name": "sweep",
-     "line": 308,
-     "end": 316,
+     "line": 309,
+     "end": 317,
      "args": [
       "C",
       "ref",
@@ -10593,8 +10593,8 @@
      "file": "stage_law_sphere.py",
      "function": "fit",
      "name": "fit",
-     "line": 317,
-     "end": 329,
+     "line": 318,
+     "end": 330,
      "args": [
       "C",
       "ref",
@@ -10619,8 +10619,8 @@
      "file": "stage_law_sphere.py",
      "function": "fit.best",
      "name": "best",
-     "line": 322,
-     "end": 325,
+     "line": 323,
+     "end": 326,
      "args": [
       "get"
      ],
@@ -10634,8 +10634,8 @@
      "file": "stage_law_sphere.py",
      "function": "departure",
      "name": "departure",
-     "line": 340,
-     "end": 350,
+     "line": 341,
+     "end": 351,
      "args": [
       "key",
       "Lay"
@@ -10652,8 +10652,8 @@
      "file": "stage_law_sphere.py",
      "function": "texture",
      "name": "texture",
-     "line": 351,
-     "end": 358,
+     "line": 352,
+     "end": 359,
      "args": [
       "X",
       "v",
@@ -10670,8 +10670,8 @@
      "file": "stage_law_sphere.py",
      "function": "spec",
      "name": "spec",
-     "line": 359,
-     "end": 384,
+     "line": 360,
+     "end": 385,
      "args": [
       "rec",
       "Lay",
@@ -10691,8 +10691,8 @@
      "file": "stage_law_sphere.py",
      "function": "type_positions",
      "name": "type_positions",
-     "line": 387,
-     "end": 389,
+     "line": 388,
+     "end": 390,
      "args": [],
      "lines": 3,
      "doc": "Each healthy type's measured position on IAM-A's derived line (type_positions_v1.json; measured, not derived).",
@@ -10708,8 +10708,8 @@
      "file": "stage_law_sphere.py",
      "function": "hold_alarm",
      "name": "hold_alarm",
-     "line": 390,
-     "end": 409,
+     "line": 391,
+     "end": 410,
      "args": [
       "C",
       "ref",
@@ -10729,8 +10729,8 @@
      "file": "stage_law_sphere.py",
      "function": "unused_islands",
      "name": "unused_islands",
-     "line": 412,
-     "end": 432,
+     "line": 413,
+     "end": 433,
      "args": [
       "C",
       "shares",
@@ -10755,7 +10755,7 @@
   },
   {
    "file": "stage_law_expect.py",
-   "lines": 85,
+   "lines": 86,
    "functions": [
     {
      "file": "stage_law_expect.py",
@@ -10785,8 +10785,8 @@
      "file": "stage_law_expect.py",
      "function": "derived_level",
      "name": "derived_level",
-     "line": 74,
-     "end": 84,
+     "line": 75,
+     "end": 85,
      "args": [
       "bins",
       "L"
@@ -10797,6 +10797,46 @@
       "E_LAW",
       "L_STAR_LEAD",
       "Q_CELL"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_law_constants.py",
+   "lines": 80,
+   "functions": [
+    {
+     "file": "stage_law_constants.py",
+     "function": "law",
+     "name": "law",
+     "line": 38,
+     "end": 56,
+     "args": [],
+     "lines": 19,
+     "doc": "Every derived quantity from the inputs (defaults: the values above). Call with e.g. DG_ATP=57100.0 for another coin.",
+     "constants": [
+      "CEILING_EPS",
+      "DG_ATP",
+      "EPS_LAW",
+      "E_HOLD",
+      "FLOOR",
+      "G_OVER_F",
+      "INPUTS",
+      "KOIDE_FLOOR",
+      "KOIDE_SUDDEN",
+      "K_B",
+      "M",
+      "N_A",
+      "N_TYPICAL",
+      "PHI",
+      "PHI_COMPACT",
+      "PUMP_CEILING",
+      "Q_CELL",
+      "T_CELL",
+      "W"
      ],
      "data_files": [],
      "traced_calls": {}
@@ -13256,6 +13296,6 @@
    "first_entered": null
   }
  ],
- "n_files": 45,
- "n_functions": 683
+ "n_files": 46,
+ "n_functions": 684
 }

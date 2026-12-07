@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **45 Python files** holding **683 functions** (nested ones included); 683 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **46 Python files** holding **684 functions** (nested ones included); 684 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -93,7 +93,7 @@ Read from the code at build time: the one command can load **45 Python files** h
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
 | `conductor_v3.py` | 321 | 20 | 18 | 0 |
 | `stage_m_met_a.py` | 102 | 7 | 3 | 0 |
-| `MethylPhys_Interface/report_v4.py` | 574 | 40 | 17 | 17 |
+| `MethylPhys_Interface/report_v4.py` | 576 | 40 | 17 | 17 |
 | `MethylPhys_Interface/report_v3.py` | 297 | 9 | 9 | 9 |
 | `MethylPhys_Interface/report_figs_v4.py` | 157 | 8 | 6 | 2 |
 | `dev_stages.py` | 400 | 30 | 1 | 0 |
@@ -120,8 +120,9 @@ Read from the code at build time: the one command can load **45 Python files** h
 | `reference_door.py` | 81 | 5 | 0 | 0 |
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
-| `stage_law_sphere.py` | 433 | 26 | 0 | 0 |
-| `stage_law_expect.py` | 85 | 2 | 0 | 0 |
+| `stage_law_sphere.py` | 434 | 26 | 0 | 0 |
+| `stage_law_expect.py` | 86 | 2 | 0 | 0 |
+| `stage_law_constants.py` | 80 | 1 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 177 | 8 | 0 | 0 |
 | `stage_where_groups.py` | 123 | 11 | 0 | 0 |
@@ -467,9 +468,9 @@ checks the atlases against their checksums before any reading (`reference_door.p
 
 **Register:** A1; M1
 
-**What it is:** The gauge's floor: the least disorder a held mark can carry, 2.5e-08 bits, at held error 1/(1 + e^M) = 8.05 × 10⁻¹⁰.
+**What it is:** The gauge's floor: the least disorder a held mark can carry, 2.5e-08 bits, at held error 1/(1 + e^M) = 8.05e-10.
 
-**Physics / equation:** A mark held behind a wall of M kicks, one coin per copy, is lost with probability ε_min = 1/(1 + e^M) = 1/(1 + e^20.94) = 8.05 × 10⁻¹⁰. Its disorder is H(ε_min) = −ε log₂ ε − (1 − ε) log₂(1 − ε) = 2.5 × 10⁻⁸ bits. Established neighbor: the one-step copy limit of Sartori and Pigolotti (2013), lowest error 1/(1 + e^x) for discrimination x kT (register E3).
+**Physics / equation:** A mark held behind a wall of M kicks, one coin per copy, is lost with probability ε_min = 1/(1 + e^M) = 1/(1 + e^20.94) = 8.05e-10. Its disorder is H(ε_min) = −ε log₂ ε − (1 − ε) log₂(1 − ε) = 2.5 × 10⁻⁸ bits. Established neighbor: the one-step copy limit of Sartori and Pigolotti (2013), lowest error 1/(1 + e^x) for discrimination x kT (register E3).
 
 **How the chain uses it:** Read as the gauge's left end from `Runtime Matrices/Gauge/cell_gauge_marks_v1.json` by `report_figs_v4.gauge_png`; no reading divides by it.
 
@@ -517,7 +518,7 @@ checks the atlases against their checksums before any reading (`reference_door.p
 
 **What it is:** The share of held sites lost at any moment when the hold is paid by M alone: 0.0445 per site (0.04386 to 0.04524 over the SAM price's range, canon eps0_candidate_SAM).
 
-**Physics / equation:** Each interval a held mark is lost with probability f and restored with g; the balance settles at ε = f/(f + g) = 1/(1 + g/f) = 1/(1 + odds(2M)) = 1/22.45 = 0.04454. The balance is set by the ratio, not by how often the cell divides; division only sets how fast it is reached. This is a per-site loss. The counter reads a lone-loss share on qualifying molecules, a different quantity, so it is compared with a measurement only after planting molecules at this loss and reading them with the same counter (the forward table, Section 9).
+**Physics / equation:** Each interval a held mark is lost with probability f and restored with g; the balance settles at ε = f/(f + g) = 1/(1 + g/f) = 1/(1 + odds(2M)) = 1/(1 + 21.45) = 0.04454. The balance is set by the ratio, not by how often the cell divides; division only sets how fast it is reached. This is a per-site loss. The counter reads a lone-loss share on qualifying molecules, a different quantity, so it is compared with a measurement only after planting molecules at this loss and reading them with the same counter (the forward table, Section 9).
 
 **How the chain uses it:** Not read by any stage file at run time. It is the planted loss of the forward table (`doors/data/DEV_CHAIN_Q2_01/forward_line_synthetic.py`) that gives IAM-A's derived intercept, and the held level 1 − ε0 behind Met-A's derived height (register M2).
 
@@ -3093,7 +3094,7 @@ open, with the register row that decides it. Every number can be recomputed with
 1. **The law at the DNA (derived from two measured inputs).** Holding a mark costs energy paid at the surface that holds it, at that surface's
    own temperature. For the cell the surface is the DNA at T = 310.15 K (measured, A11) and the coin is one ATP,
    ΔG_ATP = 54000 J/mol (measured, A10). M = ΔG_ATP / RT = 54000 / (8.314462618 × 310.15) = 20.94 thermal kicks per coin.
-2. **The floor (derived, A1).** A mark held behind a wall of M kicks with one coin per copy is lost with probability 1/(1 + e^M) = 8.05 × 10⁻¹⁰,
+2. **The floor (derived, A1).** A mark held behind a wall of M kicks with one coin per copy is lost with probability 1/(1 + e^M) = 8.05e-10,
    disorder 2.5e-08 bits: the gauge's left end, millions of times below any reading. Established neighbor: the one-step copy
    limit 1/(1 + e^x) of Sartori and Pigolotti (E3).
 3. **The price of one restore (derived, A2).** One S-adenosylmethionine costs two coins (ATP → AMP + 2 Pi, adenylate kinase at equilibrium), so
@@ -3882,98 +3883,98 @@ The report's IAM's Law Sphere section (edit 206): every Law Sphere output for th
 (law) value, its unit and its basis (derived, calculated, measured, conjecture), and the whole-genome globe's numbers; 'not run' with
 the reason when the sample has no molecule file.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 515 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`, `LS_BASIS`
+*Code:* `MethylPhys_Interface/report_v4.py` line 517 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`, `LS_BASIS`
 
 ### `report_v4.py::_tl`
 
 The words the report prints for what an atlas-referenced reading is referenced to: on sequencing, 'atlas ruler; laboratory part from this sample's own reads'; on arrays, the legacy 'untared'.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 347 (2 lines) · arguments: o · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 349 (2 lines) · arguments: o · calls: not called on the traced runs
 
 ### `report_v4.py::_uri`
 
 A figure file as a data URI, so the page is self-contained.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 38 (1 lines) · arguments: path · calls: array run 6, bam run 2
+*Code:* `MethylPhys_Interface/report_v4.py` line 40 (1 lines) · arguments: path · calls: array run 6, bam run 2
 
 ### `report_v4.py::_H`
 
 The entropy of a rate in bits, for the physics rows.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 39 (1 lines) · arguments: p · calls: bam run 2
+*Code:* `MethylPhys_Interface/report_v4.py` line 41 (1 lines) · arguments: p · calls: bam run 2
 
 ### `report_v4.py::_sci`
 
 A number in HTML scientific notation (×10ⁿ).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 40 (2 lines) · arguments: v · calls: bam run 2
+*Code:* `MethylPhys_Interface/report_v4.py` line 42 (2 lines) · arguments: v · calls: bam run 2
 
 ### `report_v4.py::_marks`
 
 Loads the gauge marks file.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 42 (1 lines) · arguments: none · calls: array run 3, bam run 3 · constants read: `CH` · files named: `cell_gauge_marks_v1.json`
+*Code:* `MethylPhys_Interface/report_v4.py` line 44 (1 lines) · arguments: none · calls: array run 3, bam run 3 · constants read: `CH` · files named: `cell_gauge_marks_v1.json`
 
 ### `report_v4.py::_href`
 
 Met-A's healthy reference in bits per site (0.33026), read from `metA_floors_v1_3.json`, never typed.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 45 (2 lines) · arguments: none · calls: not called on the traced runs · files named: `metA_floors_v1_3.json`
+*Code:* `MethylPhys_Interface/report_v4.py` line 47 (2 lines) · arguments: none · calls: not called on the traced runs · files named: `metA_floors_v1_3.json`
 
 ### `report_v4.py::cellname`
 
 A cell type's display name.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 47 (2 lines) · arguments: c · calls: array run 30, bam run 1 · constants read: `_NAMES`
+*Code:* `MethylPhys_Interface/report_v4.py` line 49 (2 lines) · arguments: c · calls: array run 30, bam run 1 · constants read: `_NAMES`
 
 ### `report_v4.py::untested`
 
 The line printed beside a reading outside what its instrument was commissioned on.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 49 (5 lines) · arguments: what, inst, shown, noun · calls: array run 7 · constants read: `_NAMES`
+*Code:* `MethylPhys_Interface/report_v4.py` line 51 (5 lines) · arguments: what, inst, shown, noun · calls: array run 7 · constants read: `_NAMES`
 
 ### `report_v4.py::chip`
 
 The colored status label: commissioned, refused or withheld, not run, or development.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 54 (4 lines) · arguments: status · calls: array run 12, bam run 5 · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 56 (4 lines) · arguments: status · calls: array run 12, bam run 5 · constants read: `E`
 
 ### `report_v4.py::_glance`
 
 The at-a-glance table as HTML.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 59 (3 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 61 (3 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
 
 ### `report_v4.py::glance_rows`
 
 The at-a-glance rows, from the bundle: the Deconvolver's top three shares, Met-A (tared when it can be), the C-Score, and IAM-A, each
 with its state and status. The PDFs use the same rows.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 63 (70 lines) · arguments: o · calls: array run 2, bam run 2
+*Code:* `MethylPhys_Interface/report_v4.py` line 65 (70 lines) · arguments: o · calls: array run 2, bam run 2
 
 ### `report_v4.py::_shares`
 
 The cell-shares section: each share with its 95 % interval and status, or the reason they were withheld.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 134 (12 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 136 (12 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
 
 ### `report_v4.py::_meta`
 
 The Met-A section: its gauge (tared reading; an untared whole-blood reading has no gauge position) and its numbers.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 147 (9 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 149 (9 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
 
 ### `report_v4.py::_cscore`
 
 The C-Score section: its bar, its sky and the overlay.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 157 (9 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 159 (9 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
 
 ### `report_v4.py::_iama`
 
 The IAM-A section: its gauge, or the refusal.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 167 (14 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 169 (14 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
 
 ### `report_v4.py::_iama_derived`
 
@@ -3981,7 +3982,7 @@ IAM-A on the derived line, printed beside A in the IAM-A section and marked in c
 held error against the derived prediction; where it is not given, the reason (a BAM count, or clustering outside the derived line's table).
 A and its state are unchanged.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 183 (13 lines) · arguments: q · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 185 (13 lines) · arguments: q · calls: not called on the traced runs · constants read: `E`
 
 ### `report_v4.py::_layout`
 
@@ -3989,19 +3990,19 @@ The section 'How the losses are laid out along the molecules': run lengths (loss
 by tile (held error in firm and loose tiles), the spread over molecules (loss_dispersion), and the islands meter and clock sites (iam_a.sites).
 Information only: no state uses them. Met-A's held-site score is not printed until its null test on healthy libraries is read.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 198 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 200 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
 
 ### `report_v4.py::_figs`
 
 Draws this sample's gauge and C-Score pictures beside the report.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 237 (22 lines) · arguments: o, base · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/report_v4.py` line 239 (22 lines) · arguments: o, base · calls: array run 1, bam run 1
 
 ### `report_v4.py::_physics`
 
 The physics section as HTML.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 264 (6 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`, `PHYS_INTRO`
+*Code:* `MethylPhys_Interface/report_v4.py` line 266 (6 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`, `PHYS_INTRO`
 
 ### `report_v4.py::physics_rows`
 
@@ -4011,25 +4012,25 @@ what healthy 1 is on this run (the median of the same-run references, or the com
 the reading in bits per site. The C-Score: the clustering ratio and its band. The 0.330263 bits per site it prints is typed in this
 function rather than read from `metA_floors_v1_3.json` (a fix on the Decoder's list).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 271 (32 lines) · arguments: o · calls: array run 2, bam run 2 · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 273 (32 lines) · arguments: o · calls: array run 2, bam run 2 · constants read: `E`
 
 ### `report_v4.py::_skypair`
 
 The overlay of the sample on its healthy reference, with how sure the healthy reference is at those sites.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 308 (8 lines) · arguments: o · calls: array run 1 · constants read: `SKY_CAP`
+*Code:* `MethylPhys_Interface/report_v4.py` line 310 (8 lines) · arguments: o · calls: array run 1 · constants read: `SKY_CAP`
 
 ### `report_v4.py::_plain`
 
 The plain view: one gauge and one sentence per reading.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 317 (19 lines) · arguments: o, F · calls: array run 1, bam run 1 · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 319 (19 lines) · arguments: o, F · calls: array run 1, bam run 1 · constants read: `E`
 
 ### `report_v4.py::build`
 
 Builds the whole page: the technical record from `report_v3.build`, the figures, both views, and the two PDFs.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 541 (33 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `CSS`, `E`, `_SEQ`
+*Code:* `MethylPhys_Interface/report_v4.py` line 543 (33 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `CSS`, `E`, `_SEQ`
 
 ### `report_v3.py::_gauge`
 
@@ -4858,79 +4859,79 @@ flagged on arrays and sequencing (INSTRUMENTS.md, In development).
 
 Each atlas cell type's family (stage_info_sphere.FAMILIES), for the report's unexpected-cell note.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 342 (5 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 344 (5 lines) · arguments: none · calls: not called on the traced runs
 
 ### `report_v4.py::detail_tables`
 
 The one source of the report's instrument sections, drawn by the HTML report and the researcher PDF alike: for each instrument (atlas and ruler, unexpected cells, Met-A whole sample, Met-A for each cell, commissioned Met-A, territories, the four C-Scores, IAM-A, Group-A, the globe, the information sphere) a title, what it reads, a table, and a note that says the state or why it did not fire. Every instrument always appears.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 352 (94 lines) · arguments: o · calls: not called on the traced runs · constants read: `BLOOD_FAMILIES`, `DEV`
+*Code:* `MethylPhys_Interface/report_v4.py` line 354 (94 lines) · arguments: o · calls: not called on the traced runs · constants read: `BLOOD_FAMILIES`, `DEV`
 
 ### `report_v4.py::_f`
 
 Prints a number to a fixed number of decimals, or the value as text.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 349 (1 lines) · arguments: v, d · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 351 (1 lines) · arguments: v, d · calls: not called on the traced runs
 
 ### `report_v4.py::report_text`
 
 Loads the report's explanations from Runtime Matrices/Report/report_text.json, which CANON/report_text.py generates from CANON/catalogue.json (the one source); read once per run.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 451 (4 lines) · arguments: none · calls: not called on the traced runs · constants read: `REPORT_TEXT`, `_RT` · files named: `generated from CANON/catalogue.json`
+*Code:* `MethylPhys_Interface/report_v4.py` line 453 (4 lines) · arguments: none · calls: not called on the traced runs · constants read: `REPORT_TEXT`, `_RT` · files named: `generated from CANON/catalogue.json`
 
 ### `report_v4.py::explain`
 
 The explanation of one report section as (label, text) pairs, in a fixed order: what it measures, where it comes from, what it is compared to, the physics, why it matters, the link to the sky where there is one, and its status.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 471 (11 lines) · arguments: sec · calls: not called on the traced runs · constants read: `EXPLAIN_LABELS`, `_SEQ`
+*Code:* `MethylPhys_Interface/report_v4.py` line 473 (11 lines) · arguments: sec · calls: not called on the traced runs · constants read: `EXPLAIN_LABELS`, `_SEQ`
 
 ### `report_v4.py::_is_seq`
 
 True when the sample was read from sequenced molecules (IAM-A counted reads, or sequencing values). Sets which explanation the report prints (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 456 (3 lines) · arguments: o · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 458 (3 lines) · arguments: o · calls: not called on the traced runs
 
 ### `report_v4.py::_ikey`
 
 Sorts the sequencing instruments in chain order (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 460 (2 lines) · arguments: k · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 462 (2 lines) · arguments: k · calls: not called on the traced runs
 
 ### `report_v4.py::_seq_block`
 
 One sequencing instrument's explanation: the field's terms, how it is measured, IAM's Law (the steps it rests on, with their status), where the method comes from, and the credit for every method it borrows. Text from report_text.json's sequencing part, generated from the cell instruments database (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 462 (5 lines) · arguments: ins · calls: not called on the traced runs · constants read: `SEQ_LABELS`
+*Code:* `MethylPhys_Interface/report_v4.py` line 464 (5 lines) · arguments: ins · calls: not called on the traced runs · constants read: `SEQ_LABELS`
 
 ### `report_v4.py::explain_seq`
 
 The sequencing instruments printed under one report section (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 467 (4 lines) · arguments: sec · calls: not called on the traced runs · files named: `from report_text.json`
+*Code:* `MethylPhys_Interface/report_v4.py` line 469 (4 lines) · arguments: sec · calls: not called on the traced runs · files named: `from report_text.json`
 
 ### `report_v4.py::instruments_seq`
 
 Every sequencing instrument with its explanation, in chain order: the report's appendix 'How each instrument works' (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 482 (4 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 484 (4 lines) · arguments: none · calls: not called on the traced runs
 
 ### `report_v4.py::_instruments_seq_html`
 
 The appendix in the HTML report, printed only for a sequencing sample (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 486 (6 lines) · arguments: none · calls: not called on the traced runs · constants read: `E`, `_SEQ`
+*Code:* `MethylPhys_Interface/report_v4.py` line 488 (6 lines) · arguments: none · calls: not called on the traced runs · constants read: `E`, `_SEQ`
 
 ### `report_v4.py::_explain_html`
 
 Draws one section's explanation as a shaded block under its table in the HTML report.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 492 (3 lines) · arguments: sec · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 494 (3 lines) · arguments: sec · calls: not called on the traced runs · constants read: `E`
 
 ### `report_v4.py::_intro_html`
 
 Draws the report's 'How to read this report' section (the law, the ratio to healthy, the person's own reference, the methods' origin in sky mapping, and what each status means) from the same source.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 495 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 497 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `E`
 
 ### `report_pdf_v4.py::_explain`
 
@@ -4942,13 +4943,13 @@ Draws one section's explanation in the researcher PDF, from the same source as t
 
 Adds one row to the distance-to-the-ceiling table for a reading that carries its ceiling record: the reading, its saturation, its distance to the ceiling, its turnover share, and whether its methylated sites have passed 0.5.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 401 (2 lines) · arguments: name, A, c · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 403 (2 lines) · arguments: name, A, c · calls: not called on the traced runs
 
 ### `report_v4.py::_sections_v5`
 
 All the new sections in their order, after the cell shares.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 499 (8 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 501 (8 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
 
 ### `stage_t_selftare.py::ruler_map`
 
@@ -5677,121 +5678,121 @@ stray marks against the law; loose share; agreement of the file's two halves ove
 The Law Sphere's input card: the defaults (stage_law_sphere.CARD, from the cell simulator's law card) with overrides from a dict or
 KEY=VALUE strings; unknown keys are refused.
 
-*Code:* `stage_law_sphere.py` line 40 (15 lines) · arguments: over · calls: not called on the traced runs · constants read: `CARD`
+*Code:* `stage_law_sphere.py` line 41 (15 lines) · arguments: over · calls: not called on the traced runs · constants read: `CARD`
 
 ### `stage_law_sphere.py::odds_of_push`
 
 Held over lost for a write of x kicks, (x/2)/(1 - (1 - e^-x)/x): the slow-write rule, identical to A4's driven passage.
 
-*Code:* `stage_law_sphere.py` line 55 (3 lines) · arguments: x · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 56 (3 lines) · arguments: x · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::eps_of`
 
 The held error a card predicts for one cell type: IAM-A's line, or the law from the coin, temperature and coins per restore (or a
 set push), the eraser's share, and a per-type multiplier.
 
-*Code:* `stage_law_sphere.py` line 64 (11 lines) · arguments: card, cell, loose_share · calls: not called on the traced runs · constants read: `R_GAS`
+*Code:* `stage_law_sphere.py` line 65 (11 lines) · arguments: card, cell, loose_share · calls: not called on the traced runs · constants read: `R_GAS`
 
 ### `stage_law_sphere.py::loss_of_eps`
 
 The per-call loss whose isolated losses equal the counter's held error (independent losses assumed).
 
-*Code:* `stage_law_sphere.py` line 58 (6 lines) · arguments: eps · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 59 (6 lines) · arguments: eps · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::save_counts`
 
 Saves a sample's per-unit molecule counts with its shares and loose share, so any card can be read again without the file.
 
-*Code:* `stage_law_sphere.py` line 293 (9 lines) · arguments: path, C, ref, shares, loose_share, conv, sample · calls: not called on the traced runs · constants read: `COUNT_KEYS`, `REF_DIR` · files named: `unused_islands_v1.json`
+*Code:* `stage_law_sphere.py` line 294 (9 lines) · arguments: path, C, ref, shares, loose_share, conv, sample · calls: not called on the traced runs · constants read: `COUNT_KEYS`, `REF_DIR` · files named: `unused_islands_v1.json`
 
 ### `stage_law_sphere.py::load_counts`
 
 Reads saved counts back onto the sphere's units.
 
-*Code:* `stage_law_sphere.py` line 302 (6 lines) · arguments: path, ref · calls: not called on the traced runs · constants read: `COUNT_KEYS`
+*Code:* `stage_law_sphere.py` line 303 (6 lines) · arguments: path, ref · calls: not called on the traced runs · constants read: `COUNT_KEYS`
 
 ### `stage_law_sphere.py::sweep`
 
 One card input over a range (or one type's), every summary at each value.
 
-*Code:* `stage_law_sphere.py` line 308 (9 lines) · arguments: C, ref, shares, loose_share, key, values, base, conv, cell · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 309 (9 lines) · arguments: C, ref, shares, loose_share, key, values, base, conv, cell · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::fit`
 
 The value of one card input (whole or one type's) that brings the sample nearest its counting floor, whole and per job, with the curve.
 
-*Code:* `stage_law_sphere.py` line 317 (13 lines) · arguments: C, ref, shares, loose_share, key, lo, hi, n, base, conv, cell, target · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 318 (13 lines) · arguments: C, ref, shares, loose_share, key, lo, hi, n, base, conv, cell, target · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::fit.best`
 
 The minimum of one summary over the fit's grid, and whether it lies at the grid's edge.
 
-*Code:* `stage_law_sphere.py` line 322 (4 lines) · arguments: get · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 323 (4 lines) · arguments: get · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::departure`
 
 Each unit's departure from its healthy value for one output: the law's value where it gives one; the angles from what counting
 alone gives; loose share and depth from the sample's own median.
 
-*Code:* `stage_law_sphere.py` line 340 (11 lines) · arguments: key, Lay · calls: not called on the traced runs · constants read: `LAW_VALUE`
+*Code:* `stage_law_sphere.py` line 341 (11 lines) · arguments: key, Lay · calls: not called on the traced runs · constants read: `LAW_VALUE`
 
 ### `stage_law_sphere.py::texture`
 
 The mean of the units' values in each cell of an equirectangular grid on the sphere (the information sphere's direction convention).
 
-*Code:* `stage_law_sphere.py` line 351 (8 lines) · arguments: X, v, H, W · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 352 (8 lines) · arguments: X, v, H, W · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::spec`
 
 The Law Sphere page's globe-viewer spec: one group per family of outputs, one coded-difference layer per output with its scale,
 its share above each step and its note.
 
-*Code:* `stage_law_sphere.py` line 359 (26 lines) · arguments: rec, Lay, positions, sample · calls: not called on the traced runs · constants read: `GROUPS`, `LAYERS`
+*Code:* `stage_law_sphere.py` line 360 (26 lines) · arguments: rec, Lay, positions, sample · calls: not called on the traced runs · constants read: `GROUPS`, `LAYERS`
 
 ### `stage_law_sphere.py::unit_map`
 
 CpG index to sphere unit: each island one unit, then blocks of 50 consecutive CpGs outside islands.
 
-*Code:* `stage_law_sphere.py` line 100 (7 lines) · arguments: isl_first, isl_last, block, n · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 101 (7 lines) · arguments: isl_first, isl_last, block, n · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::load_ref`
 
 Reads the runtime reference: island bounds, block size, and the per-unit table of jobs, levels and held shares.
 
-*Code:* `stage_law_sphere.py` line 108 (7 lines) · arguments: ref_dir · calls: not called on the traced runs · constants read: `REF_DIR` · files named: `units.npz`
+*Code:* `stage_law_sphere.py` line 109 (7 lines) · arguments: ref_dir · calls: not called on the traced runs · constants read: `REF_DIR` · files named: `units.npz`
 
 ### `stage_law_sphere.py::count_pat_units`
 
 IAM-A's molecule rule per unit: levels from even lines; from odd lines held, unmarked and loose molecules, isolated errors
 and gains on interior calls, with their opportunities.
 
-*Code:* `stage_law_sphere.py` line 116 (34 lines) · arguments: lines, umap · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 117 (34 lines) · arguments: lines, umap · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::_theta`
 
 The Fisher-Rao angle between two Bernoulli states.
 
-*Code:* `stage_law_sphere.py` line 202 (2 lines) · arguments: b, e · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 203 (2 lines) · arguments: b, e · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::push_for_odds`
 
 Inverts the slow-write rule held/lost = (x/2)/(1 - (1 - e^-x)/x) for the push x in kicks.
 
-*Code:* `stage_law_sphere.py` line 207 (3 lines) · arguments: odds · calls: not called on the traced runs · constants read: `_OG`, `_XG`
+*Code:* `stage_law_sphere.py` line 208 (3 lines) · arguments: odds · calls: not called on the traced runs · constants read: `_OG`, `_XG`
 
 ### `stage_law_sphere.py::reading`
 
 One sample on the Law Sphere: the law's expected point in the sample's own shares, the 14 layers per unit, and per job and
 whole-sample summaries, each against its counting floor.
 
-*Code:* `stage_law_sphere.py` line 211 (79 lines) · arguments: C, ref, shares, loose_share, conv, card, wconv · calls: not called on the traced runs · constants read: `CARD`, `CONV_DEFAULT`, `LAYERS`, `MIN_CALLS`, `MIN_OPP`, `R_GAS`
+*Code:* `stage_law_sphere.py` line 212 (79 lines) · arguments: C, ref, shares, loose_share, conv, card, wconv · calls: not called on the traced runs · constants read: `CARD`, `CONV_DEFAULT`, `LAYERS`, `MIN_CALLS`, `MIN_OPP`, `R_GAS`
 
 ### `stage_law_sphere.py::type_positions`
 
 Reads type_positions_v1.json: each healthy cell type's measured position on IAM-A's derived line (A8-POSITION), with its relative uncertainty and library count. Measured, not derived: a substitute for the underived A8, like a scheduled value for a missing meter. The between-lab term is not in it (edit 212).
 Edit 307: 57 types, with cord blood B cells (centre 0.889, the three GSE116229 cord blood donors; F367).
 
-*Code:* `stage_law_sphere.py` line 387 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `REF_DIR` · files named: `type_positions_v1.json`
+*Code:* `stage_law_sphere.py` line 388 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `REF_DIR` · files named: `type_positions_v1.json`
 
 ### `stage_law_sphere.py::hold_alarm`
 
@@ -5799,7 +5800,7 @@ The Law Sphere's hold alarm (edit 212). Physics: the held record is the potentia
 
 Edit 317: the type position is looked up by the chain's main cell (the Deconvolver's main cell, label_check.chain_cell) when the positions file has it, else by IAM-A's cell; IAM-A's lineage grouping (edit 290) would otherwise send cord blood B cells to adult B's position. Edit 353 (2026-12-06, test everything): a mixture is no longer turned away. Its whole-sample held error is read against the law itself (cell-independent); the own-line and type-position references need one cell type and report NOT_RUN on a mixture with that reason.
 
-*Code:* `stage_law_sphere.py` line 390 (20 lines) · arguments: C, ref, cell, predicted_derived, blocks · calls: not called on the traced runs · constants read: `EPS_LAW`
+*Code:* `stage_law_sphere.py` line 391 (20 lines) · arguments: C, ref, cell, predicted_derived, blocks · calls: not called on the traced runs · constants read: `EPS_LAW`
 
 ### `stage_law_expect.py::read`
 
@@ -5819,31 +5820,45 @@ Constants (module level), each with its source: EPS_LAW_A8 = 0.04454, the law's 
 
 Tags: E_law and Q_cell DERIVED from M; the fall (1 - L) DERIVED in form, met blind; l* MEASURED per sample; its level is open and carries a laboratory component (the atlas laboratory reads about 1/4 raw, through its held-error term 1.128, and about 0.37 on the law's scale). Known answer: on the 24 blind atlas libraries this function reproduces the stored per-library l* to 5e-5.
 
-*Code:* `stage_law_expect.py` line 74 (11 lines) · arguments: bins, L · calls: not called on the traced runs · constants read: `E_LAW`, `L_STAR_LEAD`, `Q_CELL`
+*Code:* `stage_law_expect.py` line 75 (11 lines) · arguments: bins, L · calls: not called on the traced runs · constants read: `E_LAW`, `L_STAR_LEAD`, `Q_CELL`
+
+## 18c. IAM's Law from M: `stage_law_constants.py`
+
+Every number of IAM's Law the chain uses for the cell is computed here, from four inputs, by the law's own equations; no stage, report page or document types one. The module is generated from IAM's derivation record (the same record the book's derivation is written from) and carries its fingerprint; the chain's physics audit (CANON/physics_audit.py, run before every push) re-evaluates every equation independently, checks the inputs against the canon, and refuses any law value typed anywhere else in the chain.
+
+Inputs, each with its source: the in-cell free energy of ATP hydrolysis, 54 kJ/mol (Nelson and Cox 2017; measured in tissue at 53.5-61.7 kJ/mol), body temperature 310.15 K, and the exact SI constants N_A and k_B. From these: the coin M = 20.94 kT; the floor 1/(1 + e^M) = 8.05e-10; the work per restore w = 2M = 41.88 kT (one SAM, two ATP coins); the restore odds g/f = (w/2)/(1 - (1 - e^-w)/w) = 21.45 (the slow-write rule); the law's held error 1/(1 + g/f) = 0.04454; the held energy ln(g/f) = 3.066 kT; the share of each coin kept as hold E_hold/M = 0.1464 (its compact form ln M/M within 1 %); the cell's Koide number (1 + f/g)/3 = 0.3489 (derived given the IAM identification); the domain law's amount 2 phi; and the gauge's fixed marks (Koide 1/3 and 2/3, the pump's 1/3, the coin flip 1/2).
+
+The module also gives every value at the two ends of the measured ATP band (BAND), so the gauge's own uncertainty from the coin can be printed beside a reading.
+
+### `stage_law_constants.py::law`
+
+law(**inputs) returns every derived quantity of IAM's Law for the cell from the inputs, by the equations listed in the module (EQUATIONS), in order. Called with no arguments it uses the measured inputs; called with another coin or temperature (for example law(DG_ATP=57100.0) for a tissue whose ATP free energy was measured at 57.1 kJ/mol) it gives that cell's law, by the same equations. The module's constants (M, FLOOR, W, G_OVER_F, EPS_LAW, E_HOLD, PHI, PHI_COMPACT, Q_CELL, N_TYPICAL) are law() at the measured inputs; TAGS gives each one's standing (derived, derived given the IAM identification, measured) and SOURCES its plain meaning and book reference.
+
+*Code:* `stage_law_constants.py` line 38 (19 lines) · arguments: none · calls: not called on the traced runs · constants read: `CEILING_EPS`, `DG_ATP`, `EPS_LAW`, `E_HOLD`, `FLOOR`, `G_OVER_F`, `INPUTS`, `KOIDE_FLOOR`, `KOIDE_SUDDEN`, `K_B`, `M`, `N_A`, `N_TYPICAL`, `PHI`, `PHI_COMPACT`, `PUMP_CEILING`, `Q_CELL`, `T_CELL`, `W`
 
 ### `stage_law_sphere.py::pileup_mask`
 
 A unit read deeper than PILEUP_X (10) times the sample's median calls per unit is a depth pile-up, usually a repeat where reads from many places stack, and is left out of every pooled hold reading and the hold alarm (edit 218). A chain rule, not physics. Before this the whole-sample and per-job hold pooled only units with at least 200 held chances, which at atlas depth were mostly pile-ups (held error 0.079 on the known-answer library), so a healthy library read 1.73 times its own line. With pile-ups out the same library reads 0.04253, against IAM-A's 0.042375 over the whole genome; 5 and 20 times the median give the same to 0.0001. The whole-sample and per-job records also carry the halves (the angle between the two strands' levels over its counting floor).
 
-*Code:* `stage_law_sphere.py` line 77 (4 lines) · arguments: calls · calls: not called on the traced runs · constants read: `PILEUP_X`
+*Code:* `stage_law_sphere.py` line 78 (4 lines) · arguments: calls · calls: not called on the traced runs · constants read: `PILEUP_X`
 
 ### `stage_law_sphere.py::unused_islands`
 
 Stray writing at the islands no healthy cell type writes (edit 215). Physics: the write side of IAM's Law; a mark there is a stray from the writer (selection 1/(1 + D), D = 60, after the eraser's 18 % clean-up) plus the meter (conversion failure). The set (unused_islands_v1.json) is measured: 8,567 IAM Sequencing Atlas islands below 5 % methylated in all 58 types at >= 50 calls, 516 of them covered by no array probe. Reports the sample's pooled stray rate against the law and against the atlas's own healthy level in the sample's cell shares, z from counting only (a library floor is not yet in it). Development.
 
-*Code:* `stage_law_sphere.py` line 412 (21 lines) · arguments: C, shares, conv, q_ref · calls: not called on the traced runs · constants read: `CONV_DEFAULT`, `D_SELECT`, `ERASER_CLEAN`, `REF_DIR` · files named: `unused_islands_v1.json`
+*Code:* `stage_law_sphere.py` line 413 (21 lines) · arguments: C, shares, conv, q_ref · calls: not called on the traced runs · constants read: `CONV_DEFAULT`, `D_SELECT`, `ERASER_CLEAN`, `REF_DIR` · files named: `unused_islands_v1.json`
 
 ### `stage_law_sphere.py::count_pat_units.flush`
 
 Adds the buffered (CpG, weight) pairs into the per-unit sums and empties the buffers.
 
-*Code:* `stage_law_sphere.py` line 121 (5 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 122 (5 lines) · arguments: none · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::reading.summ`
 
 The summary of every layer over a set of units (the whole sample, or one job), pooled before the ratio is taken.
 
-*Code:* `stage_law_sphere.py` line 254 (26 lines) · arguments: m · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 255 (26 lines) · arguments: m · calls: not called on the traced runs
 
 ## 19. The reference globes and the series runner: `reference_globes.py`, `run_series.py`
 
@@ -6099,7 +6114,7 @@ run), both counted. Output `coupling_a`: A, healthy, floor, ceiling, band, state
 The report's nearest-neighbor coupling section: coupling-A's state and Normal band beside the healthy coupling of the sample's cell,
 flagged in development, with its gauge; without a reference, the coupling and the reason it has no gauge position.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 225 (11 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 227 (11 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
 
 ### `stage_coupling.py::reference`
 
@@ -6769,13 +6784,13 @@ Edit 293 (finding F328): before the globe's healthy mix is built, cells the IAM 
 
 Edit 295 (findings F331, F334): the term taken out of the sample's observed gain rate so that the Law Sphere's writes (stray marks against the law) are read at the atlas's conversion (Runtime Matrices/Lab_Correction, q_ref) rather than the sample's. Uses the sample's islands meter q_s; returns None when the laboratory correction is off. The writes then read (observed - term) / (stray + q_ref (1 - stray)). On the known-answer library with a planted 1 % non-conversion, planted over unplanted moved from x1.042 to x1.0017. One extra pass over the molecules.
 
-*Code:* `stage_law_sphere.py` line 186 (14 lines) · arguments: open_lines, umap, ref_units, C, q_s, q_ref · calls: not called on the traced runs · constants read: `MIN_OPP`
+*Code:* `stage_law_sphere.py` line 187 (14 lines) · arguments: open_lines, umap, ref_units, C, q_s, q_ref · calls: not called on the traced runs · constants read: `MIN_OPP`
 
 ### `stage_law_sphere.py::_writes_expect`
 
 Edit 295: the exact expected gain errors over opportunities on the sample's own molecules after an added conversion d, by IAM-A's molecule rule (b side; at least the minimum calls; unmarked class): summed over the number j of a molecule's T calls converted (binomial in d); a C between two T's survives with C(t-2, j)/C(t, j), a T between two T's becomes one with C(t-3, j-1)/C(t, j). At d 0 it equals the counter exactly.
 
-*Code:* `stage_law_sphere.py` line 151 (34 lines) · arguments: open_lines, umap, ok, minC, thr, ds · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 152 (34 lines) · arguments: open_lines, umap, ok, minC, thr, ds · calls: not called on the traced runs
 
 ### `stage_where_groups.py::load_sets`
 
