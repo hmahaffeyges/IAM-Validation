@@ -27,18 +27,22 @@ def load_ref(path=REF_FILE):
     return json.load(open(path, encoding="utf-8"))
 
 def score(rec, cell, ref=None):
-    """The bare-side score: this sample's writer's selection step D against its own cell type's healthy D, as a distance in ln D and in units of
-    the healthy library-to-library spread. Lower D = more stray writing at the cell's bare sites (right of healthy on the gauge: more writing).
+    """The bare-side score: this sample's writer's selection step D against its own cell type's healthy D AT THE SAMPLE'S OWN LOOSE SHARE, as a
+    distance in ln D and in units of the healthy library-to-library spread. Lower D = more stray writing at the cell's bare sites (right of healthy
+    on the gauge: more writing). D rises with the sample's own loose share (the reference's slope_lnD_per_L, MEASURED, F602), so the healthy
+    expectation is moved to the sample's L before comparing (edit 366, F608); the score without that move is printed beside it.
     Without a named type in the reference, against the atlas's central D0 with the between-type spread (stated)."""
     ref = ref or load_ref(); lnD = rec.get("lnD")
     if lnD is None or not np.isfinite(lnD): return dict(status="NOT_RUN", reason="no bare line (fewer than 3 usable bins)")
-    t = (ref["types"] or {}).get(cell or "")
-    if t: base, sd, against = t["lnD"], ref["within_type_sd_lnD"], f"{cell} (healthy, {t['libraries']} libraries)"
-    else: base, sd, against = float(np.log(ref["central_D0"])), ref["between_type_sd_lnD"], "atlas central D0 (no named cell type in the reference)"
-    d = base - float(lnD)
-    return dict(status="OK", against=against, healthy_D=round(float(np.exp(base)), 3), D=round(float(np.exp(lnD)), 3),
-                more_writing_lnD=round(d, 4), more_writing_in_healthy_sd=round(d / sd, 3), healthy_sd_lnD=sd,
-                ratio_to_healthy_strays=round(float(np.exp(d)), 4), what="positive = more stray writing at bare sites than this cell's healthy reference")
+    t = (ref["types"] or {}).get(cell or ""); b = float((ref.get("slope_lnD_per_L") or {}).get("value", 0.0)); L = rec.get("L")
+    if t: base, sd, against, Lref = t["lnD"], ref["within_type_sd_lnD"], f"{cell} (healthy, {t['libraries']} libraries)", t.get("L")
+    else: base, sd, against, Lref = float(np.log(ref["central_D0"])), ref["between_type_sd_lnD"], "atlas central D0 (no named cell type in the reference)", None
+    shift = b * (float(L) - float(Lref)) if (L is not None and Lref is not None and np.isfinite(L)) else 0.0
+    exp_ = base + shift; d = exp_ - float(lnD); d0 = base - float(lnD)
+    return dict(status="OK", against=against, healthy_D=round(float(np.exp(base)), 3), healthy_D_at_sample_L=round(float(np.exp(exp_)), 3), D=round(float(np.exp(lnD)), 3),
+                L_sample=(round(float(L), 4) if L is not None else None), L_healthy=Lref, slope_lnD_per_L=b, L_correction_lnD=round(shift, 4),
+                more_writing_lnD=round(d, 4), more_writing_in_healthy_sd=round(d / sd, 3), healthy_sd_lnD=sd, ratio_to_healthy_strays=round(float(np.exp(d)), 4),
+                more_writing_lnD_without_L=round(d0, 4), what="positive = more stray writing at bare sites than this cell's healthy reference at the sample's own loose share")
 
 def _E(e):
     return np.log((1 - e) / e)

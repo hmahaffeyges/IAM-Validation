@@ -740,7 +740,7 @@ What you see, beside the Law Sphere's readings:
 - **kappa:** how strongly the bare sites answer their neighborhood's looseness, as a share of how strongly the held sites do. Near 1 in mature blood; below 1 where the eraser works; above 1 where stray writes ride the nearby restore traffic.
 - **t (traffic power) and the eraser share:** the two parts of kappa, read from the same sample.
 - **D, the writer's selection step:** how selectively the writer leaves bare sites bare, read through the law's intercept 1/e. Healthy cells sit near 80 (types differ).
-- **The bare-side score:** the sample's D against its own cell type's healthy D, in units of the healthy spread. Positive means more stray writing on the cell's bare sites than healthy: more writing, the cell still itself. This is the reading where new writing on unwritten DNA first shows.
+- **The bare-side score:** the sample's D against its own cell type's healthy D at the sample's own loose share (a looser sample has a cleaner healthy D, so the comparison is made at the same looseness), in units of the healthy spread. Positive means more stray writing on the cell's bare sites than healthy: more writing, the cell still itself. This is the reading where new writing on unwritten DNA first shows.
 - **The drive:** coins per restore against the neighborhood's looseness, beside the law's derived slope.
 
 If the stage cannot read a sample (too few bare or firm units), it says why and every other reading runs as before.

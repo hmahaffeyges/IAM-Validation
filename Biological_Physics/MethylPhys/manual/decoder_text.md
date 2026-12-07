@@ -2288,10 +2288,10 @@ The bare side on one sample. Held side: the Law Sphere reference's firm units (l
 Inside read: the loose share of a window of units each side of every unit (the unit itself left out), from running sums of the reference loose-unit flags; used at reach 60 and reach 10.
 
 ### stage_bare_side.py::score
-The bare-side score: the sample's ln D against its own cell type's healthy ln D (the chain's main cell, else IAM-A's cell), in ln units and in units of the healthy library-to-library spread; positive means more stray writing at the cell's bare sites than its healthy reference (right of healthy on the gauge: more writing; the cell keeps its identity). With no named type in the reference it reads against the atlas's central D0 with the spread between types, and says so. D is writing, so it is used to score a cell, never to name one.
+The bare-side score: the sample's ln D against its own cell type's healthy ln D (the chain's main cell, else IAM-A's cell), moved to the sample's own loose share by the reference's measured slope (ln D rises about 0.95 per unit of loose share within a type, F602; edit 366, F608), in ln units and in units of the healthy library-to-library spread; positive means more stray writing at the cell's bare sites than its healthy reference (right of healthy on the gauge: more writing; the cell keeps its identity). The score without that move is printed beside it. With no named type in the reference it reads against the atlas's central D0 with the spread between types, and says so. D is writing, so it is used to score a cell, never to name one.
 
 ### stage_bare_side.py::load_ref
-Loads the healthy bare-side reference (per cell type: D, kappa, t, eraser share, loose share, number of libraries; the within-type and between-type spreads of ln D; the central D0), measured once on the IAM Sequencing Atlas's purified healthy libraries.
+Loads the healthy bare-side reference (per cell type: D, kappa, t, eraser share, loose share, number of libraries; the within-type and between-type spreads of ln D; the central D0; the slope of ln D on the sample's loose share, MEASURED, F602), measured once on the IAM Sequencing Atlas's purified healthy libraries.
 
 ### stage_bare_side.py::_E
 The held (or unwritten) energy of an error rate e in kT: ln((1 - e)/e), the slow-write rule's odds read as an energy (Boltzmann).

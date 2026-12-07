@@ -10868,7 +10868,7 @@
   },
   {
    "file": "stage_bare_side.py",
-   "lines": 125,
+   "lines": 129,
    "functions": [
     {
      "file": "stage_bare_side.py",
@@ -10892,14 +10892,14 @@
      "function": "score",
      "name": "score",
      "line": 29,
-     "end": 41,
+     "end": 45,
      "args": [
       "rec",
       "cell",
       "ref"
      ],
-     "lines": 13,
-     "doc": "The bare-side score: this sample's writer's selection step D against its own cell type's healthy D, as a distance in ln D and in units of the healthy library-to-library spread. Lower D = more stray writing at the cell's bare sites (right of healthy on the gauge: more writing). Without a named type in the reference, against the atlas's central D0 with the between-type spread (stated).",
+     "lines": 17,
+     "doc": "The bare-side score: this sample's writer's selection step D against its own cell type's healthy D AT THE SAMPLE'S OWN LOOSE SHARE, as a distance in ln D and in units of the healthy library-to-library spread. Lower D = more stray writing at the cell's bare sites (right of healthy on the gauge: more writing). D rises with the sample's own loose share (the reference's slope_lnD_per_L, MEASURED, F602",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -10908,8 +10908,8 @@
      "file": "stage_bare_side.py",
      "function": "_E",
      "name": "_E",
-     "line": 43,
-     "end": 44,
+     "line": 47,
+     "end": 48,
      "args": [
       "e"
      ],
@@ -10923,8 +10923,8 @@
      "file": "stage_bare_side.py",
      "function": "_wfit",
      "name": "_wfit",
-     "line": 46,
-     "end": 49,
+     "line": 50,
+     "end": 53,
      "args": [
       "x",
       "y",
@@ -10940,8 +10940,8 @@
      "file": "stage_bare_side.py",
      "function": "_coins",
      "name": "_coins",
-     "line": 51,
-     "end": 59,
+     "line": 55,
+     "end": 63,
      "args": [
       "e"
      ],
@@ -10955,8 +10955,8 @@
      "file": "stage_bare_side.py",
      "function": "read",
      "name": "read",
-     "line": 61,
-     "end": 124,
+     "line": 65,
+     "end": 128,
      "args": [
       "C",
       "ref",
@@ -10978,8 +10978,8 @@
      "file": "stage_bare_side.py",
      "function": "read.xwin",
      "name": "xwin",
-     "line": 67,
-     "end": 69,
+     "line": 71,
+     "end": 73,
      "args": [
       "u",
       "r"

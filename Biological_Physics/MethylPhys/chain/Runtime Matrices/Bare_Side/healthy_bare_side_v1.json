@@ -499,5 +499,14 @@
    "eraser_share": 0.729,
    "L": 0.1142
   }
+ },
+ "slope_lnD_per_L": {
+  "value": 0.95,
+  "interval_95": [
+   0.46,
+   1.51
+  ],
+  "tag": "MEASURED",
+  "source": "F602: pooled within-type slope of ln D on the sample's loose share, 149 pure atlas libraries of 48 types (agreed bar); not the meter (F603), not the reader (F607); its derivation is open (q:bare_D_slope_form). Used by the score since edit 366 (F608)."
  }
 }
