@@ -542,6 +542,14 @@ def _law_sphere(a, cnt, o):
             import stage_law_expect as _LE; _ls = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share")); rec["control_free"] = _LE.read(C, ref, _ls)
             if isinstance(o.get("iam_a"), dict) and rec["control_free"].get("status") == "OK": o["iam_a"]["A_control_free"] = rec["control_free"]["A_control_free"]
         except Exception as e: rec["control_free"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    if rec.get("status") == "OK":   # edit 364 (author 2026-12-07: links 2 and 3 derived, 'If it meets its bars and we agree that it fucking works ... that is derived'): IAM's Law on the bare side
+        try:
+            import stage_bare_side as _BS; _ls3 = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share"))
+            _uu3 = json.load(open(os.path.join(LS.REF_DIR, "unused_islands_v1.json"), encoding="utf-8"))["units"]
+            print("IAM's Law on the bare side: kappa, traffic power, eraser share, the drive (link 2) and the writer's selection step read through l* = 1/e", flush=True)
+            _b3 = _BS.read(C, ref, _ls3, _uu3, LS.pileup_mask); _cc3 = (o.get("label_check") or {}).get("chain_cell") or (o.get("iam_a") or {}).get("cell")
+            _b3["score"] = _BS.score(_b3, _cc3); rec["bare_side"] = _b3; o["bare_side"] = _b3   # a main reading (top-level bundle bare_side); every bin kept (author 2026-12-06: all data stays)
+        except Exception as e: rec["bare_side"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     try:   # edit 358 (development; author 2026-12-06: 'wired in so we can let them work and learn via EVERY dataset that runs through the chain',
         # 'make sure they all work REGARDLESS of the type of sample'): every Deconvolver tool on this sample's own unit counts, on every route
         import stage_deconv_tools as _DT, stage_0_intake as _S0dt

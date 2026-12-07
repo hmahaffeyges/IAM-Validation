@@ -1,0 +1,503 @@
+{
+ "_about": "Healthy bare-side reference, IAM Sequencing Atlas laboratory (pure libraries, purity >= 0.85; cord blood excluded): per cell type the median writer's selection step D read through l* = 1/e (ln D = a_b + n_b), kappa, traffic power t and eraser share e = 1 + t - kappa (stage_bare_side recipe). MEASURED on purified healthy cells (the gauge's 1), the law's form derived (links 1-3). Built 2026-12-07 for edit 364 from br/meter2/bare_lstar_atlas.csv, kappa_stage_atlas.csv, tr/traffic_judge.csv.",
+ "within_type_sd_lnD": 0.08028,
+ "between_type_sd_lnD": 0.27571,
+ "central_D0": 79.906,
+ "types": {
+  "adipocytes": {
+   "libraries": 3,
+   "lnD": 4.5079,
+   "D": 90.731,
+   "kappa": 0.6019,
+   "t": -0.3003,
+   "eraser_share": 0.0978,
+   "L": 0.1893
+  },
+  "aorta endothelium": {
+   "libraries": 2,
+   "lnD": 4.4374,
+   "D": 84.555,
+   "kappa": 0.4403,
+   "t": -0.0762,
+   "eraser_share": 0.4835,
+   "L": 0.2387
+  },
+  "b cells": {
+   "libraries": 3,
+   "lnD": 4.01725,
+   "D": 55.548,
+   "kappa": 1.0377,
+   "t": -0.0144,
+   "eraser_share": 0.0102,
+   "L": 0.0548
+  },
+  "bladder epithelium": {
+   "libraries": 3,
+   "lnD": 4.39609,
+   "D": 81.133,
+   "kappa": 0.9429,
+   "t": -0.3154,
+   "eraser_share": -0.3159,
+   "L": 0.2121
+  },
+  "breast basal epithelium": {
+   "libraries": 4,
+   "lnD": 4.40069,
+   "D": 81.507,
+   "kappa": 1.1606,
+   "t": -0.3896,
+   "eraser_share": -0.582,
+   "L": 0.0987
+  },
+  "breast luminal epithelium": {
+   "libraries": 3,
+   "lnD": 4.42802,
+   "D": 83.765,
+   "kappa": 1.143,
+   "t": -0.1398,
+   "eraser_share": -0.2889,
+   "L": 0.1107
+  },
+  "cardiomyocyte": {
+   "libraries": 4,
+   "lnD": 4.47917,
+   "D": 88.161,
+   "kappa": 0.5649,
+   "t": -0.2551,
+   "eraser_share": 0.1422,
+   "L": 0.1357
+  },
+  "cd4 t cells": {
+   "libraries": 3,
+   "lnD": 3.92335,
+   "D": 50.57,
+   "kappa": 1.0074,
+   "t": 0.128,
+   "eraser_share": 0.124,
+   "L": 0.0482
+  },
+  "cd4 t cells + cd8 t cells": {
+   "libraries": 2,
+   "lnD": 3.9084,
+   "D": 49.819,
+   "kappa": null,
+   "t": 0.0199,
+   "eraser_share": null,
+   "L": 0.0523
+  },
+  "cd8 t cells": {
+   "libraries": 2,
+   "lnD": 3.97176,
+   "D": 53.078,
+   "kappa": 1.941,
+   "t": 0.1172,
+   "eraser_share": -0.8237,
+   "L": 0.1473
+  },
+  "colon enteroendocrine": {
+   "libraries": 3,
+   "lnD": 4.73801,
+   "D": 114.207,
+   "kappa": 1.8973,
+   "t": 0.5022,
+   "eraser_share": -0.2785,
+   "L": 0.1312
+  },
+  "colon epithelium": {
+   "libraries": 5,
+   "lnD": 4.90885,
+   "D": 135.484,
+   "kappa": 1.7165,
+   "t": 0.5081,
+   "eraser_share": -0.2739,
+   "L": 0.1356
+  },
+  "colon fibroblasts": {
+   "libraries": 1,
+   "lnD": 4.54008,
+   "D": 93.698,
+   "kappa": 0.6628,
+   "t": -0.5828,
+   "eraser_share": -0.2456,
+   "L": 0.1902
+  },
+  "colon macrophages": {
+   "libraries": 1,
+   "lnD": 4.17184,
+   "D": 64.835,
+   "kappa": 1.0147,
+   "t": -0.5351,
+   "eraser_share": -0.5498,
+   "L": 0.0668
+  },
+  "cortical neurons": {
+   "libraries": 7,
+   "lnD": 4.51167,
+   "D": 91.074,
+   "kappa": 0.7984,
+   "t": -0.3573,
+   "eraser_share": -0.352,
+   "L": 0.0727
+  },
+  "effector memory cd8 t cells": {
+   "libraries": 1,
+   "lnD": 4.28093,
+   "D": 72.307,
+   "kappa": 0.1985,
+   "t": 0.0308,
+   "eraser_share": 0.8323,
+   "L": 0.4565
+  },
+  "endometrium epithelium": {
+   "libraries": 2,
+   "lnD": 4.49064,
+   "D": 89.178,
+   "kappa": 1.4101,
+   "t": 0.1284,
+   "eraser_share": -0.2817,
+   "L": 0.1905
+  },
+  "erythrocyte progenitors": {
+   "libraries": 2,
+   "lnD": 4.76241,
+   "D": 117.028,
+   "kappa": 4.6339,
+   "t": -0.0591,
+   "eraser_share": -3.693,
+   "L": 0.9228
+  },
+  "fallopien tubes epithelium": {
+   "libraries": 3,
+   "lnD": 4.39883,
+   "D": 81.356,
+   "kappa": 0.6932,
+   "t": -0.4481,
+   "eraser_share": -0.2842,
+   "L": 0.117
+  },
+  "gastric antrum epithelium": {
+   "libraries": 3,
+   "lnD": 4.65071,
+   "D": 104.659,
+   "kappa": 0.7909,
+   "t": -0.5421,
+   "eraser_share": -0.2473,
+   "L": 0.1811
+  },
+  "gastric body epithelium": {
+   "libraries": 3,
+   "lnD": 4.51567,
+   "D": 91.439,
+   "kappa": 0.6055,
+   "t": -0.5665,
+   "eraser_share": -0.1317,
+   "L": 0.2143
+  },
+  "gastric fundus epithelium": {
+   "libraries": 3,
+   "lnD": 4.54866,
+   "D": 94.506,
+   "kappa": 0.8713,
+   "t": -0.5231,
+   "eraser_share": -0.2332,
+   "L": 0.2433
+  },
+  "heart fibroblasts": {
+   "libraries": 3,
+   "lnD": 4.51078,
+   "D": 90.993,
+   "kappa": 0.3837,
+   "t": -0.1475,
+   "eraser_share": 0.4688,
+   "L": 0.5803
+  },
+  "hepatocyte": {
+   "libraries": 5,
+   "lnD": 3.98007,
+   "D": 53.521,
+   "kappa": 0.8859,
+   "t": 0.1525,
+   "eraser_share": 0.001,
+   "L": 0.2072
+  },
+  "kidney glomerular endothelium": {
+   "libraries": 3,
+   "lnD": 4.42481,
+   "D": 83.497,
+   "kappa": 0.2767,
+   "t": -0.3872,
+   "eraser_share": 0.336,
+   "L": 0.1093
+  },
+  "kidney glomerular epithelium": {
+   "libraries": 4,
+   "lnD": 4.29919,
+   "D": 73.64,
+   "kappa": 0.705,
+   "t": -0.314,
+   "eraser_share": -0.0226,
+   "L": 0.0952
+  },
+  "kidney tubular endothelium": {
+   "libraries": 3,
+   "lnD": 4.34922,
+   "D": 77.418,
+   "kappa": 0.2191,
+   "t": -0.2462,
+   "eraser_share": 0.5568,
+   "L": 0.0933
+  },
+  "kidney tubular epithelium": {
+   "libraries": 3,
+   "lnD": 4.35571,
+   "D": 77.922,
+   "kappa": 0.6437,
+   "t": -0.2653,
+   "eraser_share": 0.0967,
+   "L": 0.1025
+  },
+  "lung alveolar endothelium": {
+   "libraries": 2,
+   "lnD": 4.31709,
+   "D": 74.97,
+   "kappa": 0.4517,
+   "t": -0.2684,
+   "eraser_share": 0.2798,
+   "L": 0.2333
+  },
+  "lung alveolar epithelium": {
+   "libraries": 3,
+   "lnD": 4.44138,
+   "D": 84.892,
+   "kappa": 0.621,
+   "t": -0.4501,
+   "eraser_share": -0.1073,
+   "L": 0.1439
+  },
+  "lung alveolar macrophages": {
+   "libraries": 2,
+   "lnD": 4.05019,
+   "D": 57.408,
+   "kappa": 0.8851,
+   "t": 0.1922,
+   "eraser_share": 0.3071,
+   "L": 0.0509
+  },
+  "lung bronchus epithelium": {
+   "libraries": 3,
+   "lnD": 4.56086,
+   "D": 95.666,
+   "kappa": 0.8146,
+   "t": -0.5553,
+   "eraser_share": -0.3699,
+   "L": 0.162
+  },
+  "lung interstitial macrophages": {
+   "libraries": 3,
+   "lnD": 4.07058,
+   "D": 58.591,
+   "kappa": 1.0899,
+   "t": 0.0684,
+   "eraser_share": 0.2023,
+   "L": 0.0578
+  },
+  "memory b cells": {
+   "libraries": 1,
+   "lnD": 4.4359,
+   "D": 84.428,
+   "kappa": 0.7813,
+   "t": -0.2348,
+   "eraser_share": -0.0161,
+   "L": 0.1729
+  },
+  "monocytes": {
+   "libraries": 3,
+   "lnD": 4.11173,
+   "D": 61.052,
+   "kappa": 0.9836,
+   "t": 0.1578,
+   "eraser_share": 0.1777,
+   "L": 0.0454
+  },
+  "naive cd4 t cells": {
+   "libraries": 1,
+   "lnD": 3.69746,
+   "D": 40.345,
+   "kappa": 1.1848,
+   "t": 0.4681,
+   "eraser_share": 0.2833,
+   "L": 0.0304
+  },
+  "naive cd8 t cells": {
+   "libraries": 1,
+   "lnD": 3.64891,
+   "D": 38.433,
+   "kappa": 1.1248,
+   "t": 0.6957,
+   "eraser_share": 0.571,
+   "L": 0.0343
+  },
+  "nk cells": {
+   "libraries": 3,
+   "lnD": 4.08336,
+   "D": 59.344,
+   "kappa": 1.0183,
+   "t": 0.167,
+   "eraser_share": 0.1973,
+   "L": 0.0578
+  },
+  "oligodendrocytes": {
+   "libraries": 4,
+   "lnD": 4.26439,
+   "D": 71.122,
+   "kappa": 0.8769,
+   "t": -0.1609,
+   "eraser_share": -0.0716,
+   "L": 0.0869
+  },
+  "pancreatic acinar": {
+   "libraries": 4,
+   "lnD": 4.40346,
+   "D": 81.733,
+   "kappa": 1.1434,
+   "t": -0.208,
+   "eraser_share": -0.3021,
+   "L": 0.501
+  },
+  "pancreatic alpha": {
+   "libraries": 3,
+   "lnD": 4.15248,
+   "D": 63.592,
+   "kappa": 0.4096,
+   "t": -0.4535,
+   "eraser_share": 0.0653,
+   "L": 0.1162
+  },
+  "pancreatic beta": {
+   "libraries": 3,
+   "lnD": 4.15408,
+   "D": 63.693,
+   "kappa": 0.5386,
+   "t": -0.733,
+   "eraser_share": -0.2125,
+   "L": 0.094
+  },
+  "pancreatic delta": {
+   "libraries": 3,
+   "lnD": 4.24232,
+   "D": 69.569,
+   "kappa": 0.342,
+   "t": -0.7223,
+   "eraser_share": -0.0643,
+   "L": 0.1139
+  },
+  "pancreatic duct": {
+   "libraries": 4,
+   "lnD": 4.10853,
+   "D": 60.857,
+   "kappa": 1.117,
+   "t": -0.4944,
+   "eraser_share": -0.6207,
+   "L": 0.1027
+  },
+  "prostate epithelium": {
+   "libraries": 2,
+   "lnD": 4.43892,
+   "D": 84.683,
+   "kappa": 1.384,
+   "t": 0.0789,
+   "eraser_share": -0.3908,
+   "L": 0.082
+  },
+  "small intestine epithelium": {
+   "libraries": 4,
+   "lnD": 4.86329,
+   "D": 129.449,
+   "kappa": 1.7221,
+   "t": 0.5201,
+   "eraser_share": -0.2785,
+   "L": 0.1629
+  },
+  "striated muscle": {
+   "libraries": 2,
+   "lnD": 4.45119,
+   "D": 85.728,
+   "kappa": 0.6162,
+   "t": -0.2058,
+   "eraser_share": 0.178,
+   "L": 0.1265
+  },
+  "t central memory cd4": {
+   "libraries": 3,
+   "lnD": 4.0336,
+   "D": 56.464,
+   "kappa": 0.6278,
+   "t": 0.0425,
+   "eraser_share": 0.3899,
+   "L": 0.0833
+  },
+  "t effector cell cd8": {
+   "libraries": 2,
+   "lnD": 4.00902,
+   "D": 55.093,
+   "kappa": 1.6247,
+   "t": 0.1204,
+   "eraser_share": -0.5043,
+   "L": 0.1607
+  },
+  "t effector memory cd4": {
+   "libraries": 3,
+   "lnD": 4.19635,
+   "D": 66.443,
+   "kappa": 0.2788,
+   "t": 0.1814,
+   "eraser_share": 0.7503,
+   "L": 0.3881
+  },
+  "thyroid epithelium": {
+   "libraries": 3,
+   "lnD": 4.04632,
+   "D": 57.187,
+   "kappa": 0.5717,
+   "t": -0.0584,
+   "eraser_share": 0.3001,
+   "L": 0.0698
+  },
+  "tongue epithelium": {
+   "libraries": 4,
+   "lnD": 4.59913,
+   "D": 99.398,
+   "kappa": 1.036,
+   "t": -0.282,
+   "eraser_share": -0.2874,
+   "L": 0.1656
+  },
+  "tonsil palatine epithelium": {
+   "libraries": 3,
+   "lnD": 4.67631,
+   "D": 107.373,
+   "kappa": 0.5656,
+   "t": -0.534,
+   "eraser_share": -0.1104,
+   "L": 0.2935
+  },
+  "tonsil pharyngeal epithelium": {
+   "libraries": 1,
+   "lnD": 4.69376,
+   "D": 109.263,
+   "kappa": 0.7521,
+   "t": -0.4635,
+   "eraser_share": -0.2156,
+   "L": 0.4567
+  },
+  "vascular saphenous endothelium": {
+   "libraries": 2,
+   "lnD": 4.49591,
+   "D": 89.65,
+   "kappa": 0.2785,
+   "t": 0.0075,
+   "eraser_share": 0.729,
+   "L": 0.1142
+  }
+ }
+}

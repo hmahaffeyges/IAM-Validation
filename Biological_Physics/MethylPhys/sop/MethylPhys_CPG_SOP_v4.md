@@ -393,13 +393,14 @@ Every Python file in `chain/` and `chain/MethylPhys_Interface/`, with the first 
 | `stage_atlas_u1_planted.py` | Planted test of score_u1_v21.py (synthetic first): fake blocks with known draws, arrays drawn from the predictive distribution (must pass), the same with a normal laboratory shift (must pass), arrays shifted by 0.10 (must fail), a cell with no arrays (not assessed), a withheld array and a cell not i |
 | `stage_atlas_u2.py` | Atlas v2.1 U2a, blind sites of the four sealed tissue tests (sealed_commission_v21.json U2; bar B2 of amendment_v21b.json; chain Stage A21 u2_share / u2_verdict). Written 2026-10-16 before any U2 reading. For each tissue: its exact sealed blind sites (sites_methylated + sites_unmethylated); its pane |
 | `stage_atlas_u3.py` | Atlas v2.1 U3, blood composition (sealed bar B3, amendment_v21b.json; scorer chain Stage A21 u3_neutrophil). Written 2026-10-16 before any U3 array is read. The tool, as the sealed rule names it: "the v2.1 composition step built exactly as atlas_e was from v2, on the v2.1 means": chain dev_comp_meth |
+| `stage_bare_side.py` | IAM's Law on the cell's bare side, read on every sample. Inputs: the sample's per-unit counts from the Law Sphere's counter (C: err, opp, gerr, gopp, meth_a/b, calls_a/b, held, unm, loose by unit), the Law Sphere reference, the unused-island units, the sample's loose share L. Every law va |
 | `stage_conv_corr.py` | Laboratory correction for bisulfite non-conversion, from the sample's own reads. |
 | `stage_coupling.py` | stage_coupling.py - nearest-neighbor coupling on the A-score gauge. |
 | `stage_deconv_tools.py` | IAM-Deconvolver, development tools. Runs on every sequenced sample after the Law Sphere has coun |
 | `stage_deconv_v21.py` | Stage D21 - the deconvolution tool (IAM-Deconvolver) on IAM-Atlas v2.1. Written 2026-10-16; COMMISSIONED 2026-10-17 for the shares of neutrophils, monocytes, CD4 T and CD8 T cells on arrays (DECONV_V21_COMMISSIONING below); error bars are information. Called by chain v4 (stage_v4.stage_d21). Job: gi |
 | `stage_groupa.py` | stage_groupa.py - Group-A: has a whole group moved? (commissioned 2026-10-20, doors/COMMISSIONING_NOTE_GROUPA.md) |
 | `stage_info_sphere.py` | stage_info_sphere.py - the information sphere (DEVELOPMENT, not commissioned; DEV-SPHERE-01, moved into the chain 2026-10-22). |
-| `stage_law_constants.py` | IAM's Law for the cell: every derived constant, COMPUTED from the inputs below by the law's own equations. GENERATED from IAM's private derivation record (its law nodes; fingerprint afa7e5c14a3c51b4). Do not edit by hand: the chain's physics audit refuses a module that differs from the database, and |
+| `stage_law_constants.py` | IAM's Law for the cell: every derived constant, COMPUTED from the inputs below by the law's own equations. GENERATED from IAM's private derivation record (its law nodes; fingerprint eaaebf6f03c22f7c). Do not edit by hand: the chain's physics audit refuses a module that differs from the database, and |
 | `stage_law_expect.py` | IAM's Law with the measured neighborhood law: the expected held error of a sample's firm sites from its own map of loosely held territory, with no per-type healthy value. |
 | `stage_law_sphere.py` | IAM's Law Sphere (sequencing; development, DEV-SPHERE-01). The information sphere of the IAM Sequencing Atlas, read against IAM's Law. |
 | `stage_m_met_a.py` | Stage M - Met-A. COMMISSIONED 2026-10-09 on isolated neutrophils, EPIC v1 (doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md). |
@@ -443,6 +444,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 |---|---|---|---|---|---|---|
 | `chain/Runtime Matrices/Atlas_Law_Calibration` | 2 | 19 kB | no | no tables | `MethylPhys_Interface/run_sample.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Atlas_V21` | 4 | 3.0 MB | no | no tables | `MethylPhys_Interface/report_globe_v4.py`, `stage_metaa_atlas.py`, `stage_q2_globe.py` | `MethylPhys_Interface/report_globe_v4.py`, `stage_metaa_atlas.py` |
+| `chain/Runtime Matrices/Bare_Side` | 2 | 10 kB | no | no tables | `stage_bare_side.py` | none |
 | `chain/Runtime Matrices/CScore_Limits` | 2 | 1 kB | no | no tables | `stage_metaa_atlas.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Celltype_Marker` | 6 | 1.1 MB | no | no tables | `toolkit_foreign_detection.py` | none |
 | `chain/Runtime Matrices/Clock_Sites` | 1 | 4 kB | no | no tables | `MethylPhys_Interface/run_sample.py` | `MethylPhys_Interface/run_sample.py` |
@@ -730,6 +732,19 @@ These readings are development: they are printed so that every run teaches us, a
 
 Where it lives: the stage is `chain/stage_deconv_tools.py`; its reference is in `chain/Runtime Matrices/Deconv_Tools/` (deconv_tools_ref_v1.json with the parts deconv_tools_ref_v1_units, deconv_tools_ref_v1_P, deconv_tools_ref_v1_Q_held, deconv_tools_ref_v1_Q_unm, deconv_tools_ref_v1_Q_loose, deconv_tools_ref_v1_N, deconv_tools_ref_v1_Nc and deconv_tools_ref_v1_SIG, each checked by its SHA-256). The readings are in the bundle under `development.deconv_tools`.
 
+### IAM's Law on the bare side (every sample)
+
+Every sequenced sample is also read on the cell's bare side: the sites the cell keeps unwritten. You switch nothing on and give nothing extra; it uses the counts the chain already makes for the Law Sphere, on tissue, blood, sorted cells and plasma alike.
+
+What you see, beside the Law Sphere's readings:
+- **kappa:** how strongly the bare sites answer their neighborhood's looseness, as a share of how strongly the held sites do. Near 1 in mature blood; below 1 where the eraser works; above 1 where stray writes ride the nearby restore traffic.
+- **t (traffic power) and the eraser share:** the two parts of kappa, read from the same sample.
+- **D, the writer's selection step:** how selectively the writer leaves bare sites bare, read through the law's intercept 1/e. Healthy cells sit near 80 (types differ).
+- **The bare-side score:** the sample's D against its own cell type's healthy D, in units of the healthy spread. Positive means more stray writing on the cell's bare sites than healthy: more writing, the cell still itself. This is the reading where new writing on unwritten DNA first shows.
+- **The drive:** coins per restore against the neighborhood's looseness, beside the law's derived slope.
+
+If the stage cannot read a sample (too few bare or firm units), it says why and every other reading runs as before.
+
 
 ## 8b. Reference folders and how each was built
 
@@ -746,6 +761,12 @@ Files: `README.md`, `atlas_law_calibration_v1.json`
 no README yet
 
 Files: `sequencing_term_v1.json`, `sex_chromosome_sites_v21.json`, `sky_order_v21.npz`, `territories_seq_band_v1.json`
+
+### Bare_Side
+
+Measured once on the IAM Sequencing Atlas's purified healthy libraries (purity >= 0.85; cord blood excluded): per cell type the writer's selection step D read through l* = 1/e, kappa, the traffic power t and the eraser share, with the spread of ln D. Read by chain/stage_bare_side.py. SHA-256 of healthy_bare_side_v1.json: c045732979bf2db9b4ad8b1b952ad4d0d84ebd515f8bc4642566b35ab97f0f60
+
+Files: `README.md`, `healthy_bare_side_v1.json`
 
 ### CScore_Limits
 

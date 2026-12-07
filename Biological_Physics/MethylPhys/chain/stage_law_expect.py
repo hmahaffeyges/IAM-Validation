@@ -71,9 +71,9 @@ def read(C, ref, loose_share):
 import stage_law_constants as LC   # IAM's Law from M (generated from IAM's derivation record; CHAINAUDIT 2026-12-06)
 EPS_LAW_A8 = LC.EPS_LAW; HELD_OVER_LOST = LC.G_OVER_F
 E_LAW = float(np.log((1 - EPS_LAW_A8) / EPS_LAW_A8)); Q_CELL = (1 + 1 / HELD_OVER_LOST) / 3
-L_STAR_LEAD = float(np.exp(-1))
+L_STAR_LEAD = LC.L_STAR   # edit 364: l* = 1/e DERIVED (author 2026-12-07), from the law module (IAM-Web eq:L_STAR)
 def derived_level(bins, L):
-    """The sample's own intercept on the derived healthy-level law, and its residual from the 1/e lead (development; reported, never imposed)."""
+    """The sample's own intercept on the derived healthy-level law, and its residual from the derived l* = 1/e (each sample's own intercept reported beside it)."""
     n = Q_CELL * (1 - float(L))
     use = [b for b in bins if 0.05 <= b["x_mean"] <= 0.30 and 0 < b["held_err"] < 1]
     if n <= 0.02 or not use: return dict(status="NOT_RUN", reason="too loose a cell (n = Q_cell (1 - L) near 0) or no neighbourhood bins in 0.05-0.30")
@@ -81,5 +81,5 @@ def derived_level(bins, L):
     E0 = float((w * E0s).sum() / w.sum()); l_star = float(np.exp((E0 - E_LAW) / n))
     return dict(status="OK", label="development: each cell type's healthy level derived from IAM's Law (the held energy and the Koide number from M, the fall with the held share); the intercept read from this sample, not imposed",
                 E_law=round(E_LAW, 4), Q_cell=round(Q_CELL, 5), n=round(n, 5), E0=round(E0, 4), l_star=round(l_star, 4),
-                residual_from_lead_kT=round(E0 - (E_LAW + n * np.log(L_STAR_LEAD)), 4), lead="l* = 1/e (post hoc lead; judged blind on a seventh laboratory)",
+                residual_from_lead_kT=round(E0 - (E_LAW + n * np.log(L_STAR_LEAD)), 4), lead="l* = 1/e (derived 2026-12-07: the looseness term's stationary point)",
                 bins_used=len(use), note="on the sample's raw scale; a laboratory's term (its law reading) moves l*: the atlas laboratory reads ~1/4 raw")

@@ -12,7 +12,7 @@ LOADED = ["MethylPhys_Interface/run_sample.py", "MethylPhys_Interface/info_spher
           "MethylPhys_Interface/report_v3.py", "MethylPhys_Interface/report_v4.py", "MethylPhys_Interface/report_figs_v4.py", "MethylPhys_Interface/report_pdf_v4.py",
           "MethylPhys_Interface/report_globe_v4.py", "MethylPhys_Interface/globe_viewer.py",
           # 2026-10-22: loaded by the one command's development flags and build mode (--dev-metaa-atlas, --dev-genome-globe, --build), and the series runner
-          "stage_metaa_atlas.py", "reference_door.py", "stage_q2_globe.py", "stage_info_sphere.py", "stage_law_sphere.py", "stage_law_expect.py", "stage_law_constants.py", "stage_conv_corr.py", "stage_where.py", "stage_where_groups.py", "stage_where_shape.py", "stage_prefetch.py", "stage_where_judge.py", "MethylPhys_Interface/reference_globes.py", "MethylPhys_Interface/run_series.py", "MethylPhys_Interface/run_draw.py", "stage_seq_atlas.py", "stage_deconv_tools.py"]   # edit 358
+          "stage_metaa_atlas.py", "reference_door.py", "stage_q2_globe.py", "stage_info_sphere.py", "stage_law_sphere.py", "stage_law_expect.py", "stage_law_constants.py", "stage_bare_side.py", "stage_conv_corr.py", "stage_where.py", "stage_where_groups.py", "stage_where_shape.py", "stage_prefetch.py", "stage_where_judge.py", "MethylPhys_Interface/reference_globes.py", "MethylPhys_Interface/run_series.py", "MethylPhys_Interface/run_draw.py", "stage_seq_atlas.py", "stage_deconv_tools.py"]   # edit 358
 DATA = re.compile(r"[\w./ -]+\.(?:json|csv|parquet|txt|tsv|npz|pkl|xz|gz)\b")
 
 def traced():
