@@ -5671,7 +5671,7 @@ writer's selection D, the eraser's share and clean-up, conversion, and per-type 
 
 **The 16 layers.** Angle to the law; that angle over its floor; fidelity to the law; the power-factor reading (cos of the angle, an analogy); the angle between the law's and the atlas's expected points; angle to the healthy atlas; hold against IAM-A's
 line; hold against the law; energy held per mark (kT); share of each coin kept as hold (phi); implied coins per restore; Koide balance;
-stray marks against the law; loose share; agreement of the file's two halves over their floor (the instrument's own check); depth.
+stray marks against the law; loose share; agreement of the file's two halves over their floor (the instrument's own check); depth. Its coin and push come from the law module: M_COIN = M (kicks per ATP coin) and PUSH_LAW = W = 2M (two coins per restore); neither is typed in the stage.
 
 ### `stage_law_sphere.py::card_of`
 
@@ -5832,7 +5832,7 @@ The module also gives every value at the two ends of the measured ATP band (BAND
 
 ### `stage_law_constants.py::law`
 
-law(**inputs) returns every derived quantity of IAM's Law for the cell from the inputs, by the equations listed in the module (EQUATIONS), in order. Called with no arguments it uses the measured inputs; called with another coin or temperature (for example law(DG_ATP=57100.0) for a tissue whose ATP free energy was measured at 57.1 kJ/mol) it gives that cell's law, by the same equations. The module's constants (M, FLOOR, W, G_OVER_F, EPS_LAW, E_HOLD, PHI, PHI_COMPACT, Q_CELL, N_TYPICAL) are law() at the measured inputs; TAGS gives each one's standing (derived, derived given the IAM identification, measured) and SOURCES its plain meaning and book reference.
+law(**inputs) returns every derived quantity of IAM's Law for the cell from the inputs, by the equations listed in the module (EQUATIONS), in order. Called with no arguments it uses the measured inputs; called with another coin or temperature (for example law(DG_ATP=57100.0) for a tissue whose ATP free energy was measured at 57.1 kJ/mol) it gives that cell's law, by the same equations. The module's constants (M, FLOOR, W, G_OVER_F, EPS_LAW, E_HOLD, PHI, PHI_COMPACT, Q_CELL, N_TYPICAL) are law() at the measured inputs; TAGS gives each one's standing (derived, derived given the IAM identification, measured) and SOURCES its plain meaning and book reference. DATABASE_FINGERPRINT is the fingerprint of IAM's derivation record the module was generated from, checked by the physics audit; DG_ATP_BAND is the measured range of the in-cell free energy of ATP hydrolysis (tissue measurements, CANON dG_ATP band), from which BAND gives each constant's range.
 
 *Code:* `stage_law_constants.py` line 38 (19 lines) · arguments: none · calls: not called on the traced runs · constants read: `CEILING_EPS`, `DG_ATP`, `EPS_LAW`, `E_HOLD`, `FLOOR`, `G_OVER_F`, `INPUTS`, `KOIDE_FLOOR`, `KOIDE_SUDDEN`, `K_B`, `M`, `N_A`, `N_TYPICAL`, `PHI`, `PHI_COMPACT`, `PUMP_CEILING`, `Q_CELL`, `T_CELL`, `W`
 
