@@ -253,9 +253,11 @@ Koide number; this met its bars blind on 31 unread libraries (median ratio 0.970
 it rises with the cell's PMD fraction by about $0.1\,kT$ per e-fold. \measured{} Read raw in the atlas laboratory it sits near one quarter, and an
 earlier reading took that quarter as a constant. It is not: the atlas laboratory reads its healthy cells 1.128 times the law (Section~\ref{sec:atlas:v21story}),
 a planted intercept is recovered exactly from the libraries' own genome geometry (72 of 72 runs within 5\,\%), and a true 0.38 seen through a
-held-error gain of 1.12 reads 0.256: the quarter is that instrument's reading. On each laboratory's own law reading and at a common PMD fraction,
-four of six laboratories agree within $0.09\,kT$ ($l^*$ about 0.33--0.44) and two read about $0.12\,kT$ higher, so the intercept still carries a
-laboratory component. \openprob{} The healthy hold of each cell type is then
+held-error gain of 1.12 reads 0.256: the quarter is that instrument's reading. The intercept follows from the form itself: the domain term $n\,kT\,l\ln l$ is stationary where $\ln l+1=0$, so
+$l^*=1/e$ and $E_0=E_{\rm law}-Q_{\rm cell}(1-L)$, with nothing fitted. \derived{} It was first noticed in the atlas laboratory's reading on its law scale (0.368--0.371);
+on 24 blind libraries there the median residual from it is $+0.000\,kT$ (95~\% $-0.020$ to $+0.013$), and the unwritten side reads the field's measured
+selection step through the same point (Section~\ref{sec:iama_unwritten}). \measured{} Across laboratories the departure from it, up to about $0.13\,kT$, is each
+laboratory's own term, read like its gain. The healthy hold of each cell type is then
 \[E_{\rm hold}=E_{\rm law}-Q_{\rm cell}\,(1-L)\,\ln\!\big(l_{\rm dom}/l^*\big),\qquad E_{\rm law}=3.066\,kT,\]
 with the law's level and $Q_{\rm cell}$ from $M$, the reach (about 150--500\,kb) measured as the chromatin's own geometry, and one term per laboratory
 measured as that instrument's calibration to the law.
@@ -264,6 +266,32 @@ Used as the working standard, this lets IAM-A read every cell type against the l
 Tested on 30 libraries of 17 types never used to fit it, with the constants fixed beforehand: the spread between cell types shrinks to 0.62 of the
 single line's, the median reads 0.985, and one band, 0.87 to 1.12, holds 22 of the 24 libraries outside the cortical neurons, which were set apart
 before the test because their 5-hydroxymethyl marks read as marks; the two hepatocyte libraries read 0.83 and 0.85, the part still to explain. \measured{}
+
+\section{The unwritten side}\label{sec:iama_unwritten}
+
+A cell keeps some sites unwritten on purpose. A stray mark there is writing on a blank part of the surface, and it is removed by the same paid
+restore that keeps the held sites held, and by the eraser. The selectivity of the writer is one step: a stray at an unwritten site has odds
+$1/D$, with $D$ the writer's preference for a half-marked site, measured in the test tube at 47--80~\cite{Adam2023}. \measured{}
+
+\paragraph{Three links from the law.} (1) A held site's energy answers its domain's looseness, $E_{\rm hold}=E_{\rm law}-Q_{\rm cell}(1-L)\ln(l_{\rm dom}/l^*)$
+(Section~\ref{sec:iama_positions}). \derived{} (2) The drive follows: converting held energy into coins through the slow-write rule at $x=2M$
+($dE/dc=M\,dE/dx=0.488\,kT$ per coin) gives the coins per restore lost per e-fold of domain looseness,
+\[\frac{dc}{d\ln l}=-\frac{Q_{\rm cell}}{M\,dE/dx|_{2M}}\,(1-L)=-0.715\,(1-L),\]
+$-0.62$ at the typical cell. Measured: $-0.86$ (95~\% $-1.13$ to $-0.58$) in the atlas laboratory and $-1.26$ ($-1.37$ to $-0.41$) in a second laboratory,
+both consistent. \derived{} \measured{} (3) The unwritten side answers its domain at $\kappa$ times the held side. Its strays are removed by the paid
+restore, which answers the domain with the held odds, and by the eraser, which does not; removal rates add, and strays are written in proportion
+to the nearby losses with power $t$. So
+\[\kappa=(1-e)+t,\]
+with $e$ the eraser's share of the removal at unwritten sites and $t$ the traffic power, both read from the sample. \derived{} Across 53 cell types
+the value at $t=0$ is 0.96 (0.85--1.06), the slope 0.65 (0.39--0.87) against the 0.81--0.93 that $t$'s own measurement noise allows, and in a second
+laboratory's mature blood, where the eraser is absent, $\kappa-t=1.17$ (0.83--1.44) against 1. \measured{} Mature blood is the no-eraser end,
+$\kappa=1+t$. \interp{}
+
+\paragraph{The selection step read from each sample.} With the same intercept on both sides, each sample's unwritten line evaluated at $l^*=1/e$
+gives its own $D$: 79.9 (72.3--85.0) over 55 atlas cell types, inside the measured 47--80, and the second laboratory replicates. \derived{} \measured{}
+$D$ is a trait of each type (the spread between types is about three times the spread between libraries of one type), and it is writing, so it
+scores a cell and never names it. Each sample is read against its own type's healthy $D$: a lower $D$ is more stray writing on unwritten sites, to
+the right of healthy, with the cell still itself. This is where new writing on unwritten DNA first shows. $D$ from $M$ alone is open. \openprob{}
 
 \section{Tumors}
 
