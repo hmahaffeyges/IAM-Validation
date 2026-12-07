@@ -10824,16 +10824,16 @@
   },
   {
    "file": "stage_law_constants.py",
-   "lines": 92,
+   "lines": 95,
    "functions": [
     {
      "file": "stage_law_constants.py",
      "function": "law",
      "name": "law",
-     "line": 42,
-     "end": 64,
+     "line": 43,
+     "end": 66,
      "args": [],
-     "lines": 23,
+     "lines": 24,
      "doc": "Every derived quantity from the inputs (defaults: the values above). Call with e.g. DG_ATP=57100.0 for another coin.",
      "constants": [
       "CEILING_EPS",
@@ -10849,6 +10849,7 @@
       "KOIDE_FLOOR",
       "KOIDE_SUDDEN",
       "K_B",
+      "LND_LEVEL",
       "L_STAR",
       "M",
       "N_A",
@@ -10868,7 +10869,7 @@
   },
   {
    "file": "stage_bare_side.py",
-   "lines": 129,
+   "lines": 139,
    "functions": [
     {
      "file": "stage_bare_side.py",
@@ -10892,13 +10893,13 @@
      "function": "score",
      "name": "score",
      "line": 29,
-     "end": 45,
+     "end": 47,
      "args": [
       "rec",
       "cell",
       "ref"
      ],
-     "lines": 17,
+     "lines": 19,
      "doc": "The bare-side score: this sample's writer's selection step D against its own cell type's healthy D AT THE SAMPLE'S OWN LOOSE SHARE, as a distance in ln D and in units of the healthy library-to-library spread. Lower D = more stray writing at the cell's bare sites (right of healthy on the gauge: more writing). D rises with the sample's own loose share (the reference's slope_lnD_per_L, MEASURED, F602",
      "constants": [],
      "data_files": [],
@@ -10908,8 +10909,8 @@
      "file": "stage_bare_side.py",
      "function": "_E",
      "name": "_E",
-     "line": 47,
-     "end": 48,
+     "line": 49,
+     "end": 50,
      "args": [
       "e"
      ],
@@ -10921,10 +10922,26 @@
     },
     {
      "file": "stage_bare_side.py",
+     "function": "_counting_se_lnD",
+     "name": "_counting_se_lnD",
+     "line": 52,
+     "end": 57,
+     "args": [
+      "x",
+      "w"
+     ],
+     "lines": 6,
+     "doc": "Edit 367 (F620: the counting band is derived for every sample from its own counts): the counting standard error of ln D = a_b - n_b ln(L_STAR) from the bare line's own fit. Each bin's log-odds carries counting variance about 1/strays (Poisson, the stray count w), so the fit's covariance is (X^T W X)^-1 with W = strays, and var(ln D) = var(a) + ln(L_STAR)^2 var(b) + 2 ln(L_STAR) cov(a, b) for ln D ",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_bare_side.py",
      "function": "_wfit",
      "name": "_wfit",
-     "line": 50,
-     "end": 53,
+     "line": 59,
+     "end": 62,
      "args": [
       "x",
       "y",
@@ -10940,8 +10957,8 @@
      "file": "stage_bare_side.py",
      "function": "_coins",
      "name": "_coins",
-     "line": 55,
-     "end": 63,
+     "line": 64,
+     "end": 72,
      "args": [
       "e"
      ],
@@ -10955,8 +10972,8 @@
      "file": "stage_bare_side.py",
      "function": "read",
      "name": "read",
-     "line": 65,
-     "end": 128,
+     "line": 74,
+     "end": 138,
      "args": [
       "C",
       "ref",
@@ -10965,7 +10982,7 @@
       "pileup_mask",
       "min_calls"
      ],
-     "lines": 64,
+     "lines": 65,
      "doc": "",
      "constants": [
       "BX",
@@ -10978,8 +10995,8 @@
      "file": "stage_bare_side.py",
      "function": "read.xwin",
      "name": "xwin",
-     "line": 71,
-     "end": 73,
+     "line": 80,
+     "end": 82,
      "args": [
       "u",
       "r"
@@ -13697,5 +13714,5 @@
   }
  ],
  "n_files": 48,
- "n_functions": 704
+ "n_functions": 705
 }

@@ -400,7 +400,7 @@ Every Python file in `chain/` and `chain/MethylPhys_Interface/`, with the first 
 | `stage_deconv_v21.py` | Stage D21 - the deconvolution tool (IAM-Deconvolver) on IAM-Atlas v2.1. Written 2026-10-16; COMMISSIONED 2026-10-17 for the shares of neutrophils, monocytes, CD4 T and CD8 T cells on arrays (DECONV_V21_COMMISSIONING below); error bars are information. Called by chain v4 (stage_v4.stage_d21). Job: gi |
 | `stage_groupa.py` | stage_groupa.py - Group-A: has a whole group moved? (commissioned 2026-10-20, doors/COMMISSIONING_NOTE_GROUPA.md) |
 | `stage_info_sphere.py` | stage_info_sphere.py - the information sphere (DEVELOPMENT, not commissioned; DEV-SPHERE-01, moved into the chain 2026-10-22). |
-| `stage_law_constants.py` | IAM's Law for the cell: every derived constant, COMPUTED from the inputs below by the law's own equations. GENERATED from IAM's private derivation record (its law nodes; fingerprint eaaebf6f03c22f7c). Do not edit by hand: the chain's physics audit refuses a module that differs from the database, and |
+| `stage_law_constants.py` | IAM's Law for the cell: every derived constant, COMPUTED from the inputs below by the law's own equations. GENERATED from IAM's private derivation record (its law nodes; fingerprint 2c538abde1602f0a). Do not edit by hand: the chain's physics audit refuses a module that differs from the database, and |
 | `stage_law_expect.py` | IAM's Law with the measured neighborhood law: the expected held error of a sample's firm sites from its own map of loosely held territory, with no per-type healthy value. |
 | `stage_law_sphere.py` | IAM's Law Sphere (sequencing; development, DEV-SPHERE-01). The information sphere of the IAM Sequencing Atlas, read against IAM's Law. |
 | `stage_m_met_a.py` | Stage M - Met-A. COMMISSIONED 2026-10-09 on isolated neutrophils, EPIC v1 (doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md). |
@@ -744,6 +744,8 @@ What you see, beside the Law Sphere's readings:
 - **The drive:** coins per restore against the neighborhood's looseness, beside the law's derived slope.
 
 If the stage cannot read a sample (too few bare or firm units), it says why and every other reading runs as before.
+
+Each bare-side score is read with its counting band (`band_95_lnD`), computed from that sample's own counts; a score whose band crosses zero is not distinguished from healthy at that depth. The bare level is also printed against the law's derived ln(g/f) + 1 (`lnD_less_nb` beside `lnD_less_nb_law`).
 
 
 ## 8b. Reference folders and how each was built

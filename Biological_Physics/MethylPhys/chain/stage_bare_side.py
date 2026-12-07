@@ -42,10 +42,19 @@ def score(rec, cell, ref=None):
     return dict(status="OK", against=against, healthy_D=round(float(np.exp(base)), 3), healthy_D_at_sample_L=round(float(np.exp(exp_)), 3), D=round(float(np.exp(lnD)), 3),
                 L_sample=(round(float(L), 4) if L is not None else None), L_healthy=Lref, slope_lnD_per_L=b, L_correction_lnD=round(shift, 4),
                 more_writing_lnD=round(d, 4), more_writing_in_healthy_sd=round(d / sd, 3), healthy_sd_lnD=sd, ratio_to_healthy_strays=round(float(np.exp(d)), 4),
-                more_writing_lnD_without_L=round(d0, 4), what="positive = more stray writing at bare sites than this cell's healthy reference at the sample's own loose share")
+                more_writing_lnD_without_L=round(d0, 4), counting_se_lnD=(round(float(rec['lnD_counting_se']), 4) if rec.get('lnD_counting_se') is not None else None),
+                counting_se_in_healthy_sd=(round(float(rec['lnD_counting_se']) / sd, 3) if rec.get('lnD_counting_se') is not None else None),
+                band_95_lnD=((round(d - 2 * float(rec['lnD_counting_se']), 4), round(d + 2 * float(rec['lnD_counting_se']), 4)) if rec.get('lnD_counting_se') is not None else None), what="positive = more stray writing at bare sites than this cell's healthy reference at the sample's own loose share")
 
 def _E(e):
     return np.log((1 - e) / e)
+
+def _counting_se_lnD(x, w):
+    """Edit 367 (F620: the counting band is derived for every sample from its own counts): the counting standard error of ln D = a_b - n_b ln(L_STAR)
+    from the bare line's own fit. Each bin's log-odds carries counting variance about 1/strays (Poisson, the stray count w), so the fit's covariance is
+    (X^T W X)^-1 with W = strays, and var(ln D) = var(a) + ln(L_STAR)^2 var(b) + 2 ln(L_STAR) cov(a, b) for ln D = a + b ln(L_STAR) (b = -n_b)."""
+    X = np.vstack([np.ones_like(x), np.log(x)]).T; C = np.linalg.inv(X.T @ (X * np.asarray(w, float)[:, None])); g = np.array([1.0, np.log(LC.L_STAR)])
+    return float(np.sqrt(max(g @ C @ g, 0.0)))
 
 def _wfit(x, y, w):
     """Weighted line y = a + b ln x; returns (a, b)."""
@@ -100,7 +109,8 @@ def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20):
         n_b_k = -_wfit(bx[k], _E(br[k]), bw[k])[1] if k.sum() >= 3 else float("nan")
         a_b, sb = _wfit(bx, _E(br), bw); n_b = -sb
         out.update(n_h=n_h, n_b=n_b_k, kappa=(n_b_k / n_h if n_h > 0 else float("nan")),
-                   bare_line=dict(a=a_b, n_b=n_b), lnD=a_b - n_b * np.log(LC.L_STAR), D=float(np.exp(a_b - n_b * np.log(LC.L_STAR))))
+                   bare_line=dict(a=a_b, n_b=n_b), lnD=a_b - n_b * np.log(LC.L_STAR), D=float(np.exp(a_b - n_b * np.log(LC.L_STAR))), lnD_counting_se=_counting_se_lnD(bx, bw),
+                   lnD_less_nb=a_b - n_b * np.log(LC.L_STAR) - n_b, lnD_less_nb_law=LC.LND_LEVEL)   # edit 367: the level against the derived ln(g/f) + 1 (F601, F616)
         c = np.array([_coins(e) for e in hr]); out["drive_slope"] = _wfit(hx, c, hw)[1]
         out["drive_law"] = -LC.DRIVE_COEF * (1 - loose_share) if loose_share is not None else None
     # traffic power t (traffic_read + traffic_judge recipes, exact)
