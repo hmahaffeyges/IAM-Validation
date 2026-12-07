@@ -395,6 +395,7 @@ Every Python file in `chain/` and `chain/MethylPhys_Interface/`, with the first 
 | `stage_atlas_u3.py` | Atlas v2.1 U3, blood composition (sealed bar B3, amendment_v21b.json; scorer chain Stage A21 u3_neutrophil). Written 2026-10-16 before any U3 array is read. The tool, as the sealed rule names it: "the v2.1 composition step built exactly as atlas_e was from v2, on the v2.1 means": chain dev_comp_meth |
 | `stage_conv_corr.py` | Laboratory correction for bisulfite non-conversion, from the sample's own reads. |
 | `stage_coupling.py` | stage_coupling.py - nearest-neighbor coupling on the A-score gauge. |
+| `stage_deconv_tools.py` | IAM-Deconvolver, development tools. Runs on every sequenced sample after the Law Sphere has coun |
 | `stage_deconv_v21.py` | Stage D21 - the deconvolution tool (IAM-Deconvolver) on IAM-Atlas v2.1. Written 2026-10-16; COMMISSIONED 2026-10-17 for the shares of neutrophils, monocytes, CD4 T and CD8 T cells on arrays (DECONV_V21_COMMISSIONING below); error bars are information. Called by chain v4 (stage_v4.stage_d21). Job: gi |
 | `stage_groupa.py` | stage_groupa.py - Group-A: has a whole group moved? (commissioned 2026-10-20, doors/COMMISSIONING_NOTE_GROUPA.md) |
 | `stage_info_sphere.py` | stage_info_sphere.py - the information sphere (DEVELOPMENT, not commissioned; DEV-SPHERE-01, moved into the chain 2026-10-22). |
@@ -436,7 +437,7 @@ Every Python file in `chain/` and `chain/MethylPhys_Interface/`, with the first 
 
 ## 7c. How the references are split and loaded
 
-Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 990.2 MB; `atlas/` holds 512.8 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
+Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 1,073.5 MB; `atlas/` holds 512.8 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
 
 | Folder | Files | Size | Split into parts | Tables and how they hold cell types | Read by | Readers that read selected columns |
 |---|---|---|---|---|---|---|
@@ -446,6 +447,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Celltype_Marker` | 6 | 1.1 MB | no | no tables | `toolkit_foreign_detection.py` | none |
 | `chain/Runtime Matrices/Clock_Sites` | 1 | 4 kB | no | no tables | `MethylPhys_Interface/run_sample.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Coupling` | 1 | 3 kB | no | no tables | `stage_coupling.py` | none |
+| `chain/Runtime Matrices/Deconv_Tools` | 10 | 83.3 MB | no | no tables | `stage_deconv_tools.py` | none |
 | `chain/Runtime Matrices/Development` | 3 | 2.6 MB | no | no tables | `dev_stages.py`, `stage_t_selftare.py` | none |
 | `chain/Runtime Matrices/Directional Panel` | 2 | 28 kB | no | no tables | none found by name | none |
 | `chain/Runtime Matrices/Gauge` | 1 | 5 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py` | none |
@@ -713,6 +715,21 @@ Each atlas column the chain uses as a healthy reference has been checked against
 
 A Met-A reading against a flagged column is still printed. Read it with its flag: its healthy reference is not yet confirmed on the law. Nothing is rescaled yet.
 
+### The Deconvolver's tools on every sample (development)
+
+Every sequenced sample is also read by the Deconvolver's full set of development tools. You do not switch anything on and you give nothing extra: the tools read the per-unit counts the chain already makes for the Law Sphere, so they run on tissue, whole blood, sorted cells, plasma and any other cell-free DNA alike, on the route your `--specimen` words choose. The commissioned Deconvolver's table stays where it was; the new page sits beside it, marked development.
+
+What you see in the report, under "The Deconvolver's tools: which cells, how sure":
+- **The instrument line.** The laboratory's own level scale, read from places every cell type holds alike (level = a + b x reference). On the atlas laboratory a is near 0 and b near 1; a sample far from that was read on an instrument with its own scale, and the shares have already been corrected for it.
+- **Goodness of fit.** About 1 when the cells found explain the sample. Well above 1 means something in the sample is not in the atlas, or the sample is unusual; read the shares with that in mind.
+- **Each cell found:** its share and error, the 5-95 % interval (so a small real share near zero is not rounded away), the per-cell filter (that cell's own signal, blind to its close relatives), q after searching every cell, and the share of its lineage when the atlas cannot separate it from its relatives. **Bold** means present: at least twice its error and kept after the search.
+- **Which share is printed.** For a cell that is found, the share is refitted on the found cells only, so the cells that are absent do not shave a few percent off it; the all-cell share is printed beside it (share_all), and whether a cell is found is always decided on the all-cell fit.
+- **Plasma and other cell-free DNA:** each cell beside its range in 33 healthy plasmas and its excess z; "above healthy plasma" is printed when a cell's share sits above that range by at least twice the combined error.
+
+These readings are development: they are printed so that every run teaches us, and they are not yet commissioned. Their acceptance test is planned on a dataset they have never seen.
+
+Where it lives: the stage is `chain/stage_deconv_tools.py`; its reference is in `chain/Runtime Matrices/Deconv_Tools/` (deconv_tools_ref_v1.json with the parts deconv_tools_ref_v1_units, deconv_tools_ref_v1_P, deconv_tools_ref_v1_Q_held, deconv_tools_ref_v1_Q_unm, deconv_tools_ref_v1_Q_loose, deconv_tools_ref_v1_N, deconv_tools_ref_v1_Nc and deconv_tools_ref_v1_SIG, each checked by its SHA-256). The readings are in the bundle under `development.deconv_tools`.
+
 
 ## 8b. Reference folders and how each was built
 
@@ -755,6 +772,12 @@ Files: `epitoc2_sites.csv`
 no README yet
 
 Files: `coupling_reference_v1.json`
+
+### Deconv_Tools
+
+Built once from stored counts (the IAM Sequencing Atlas's unit counts and the megakaryocyte column) by jobs/deconv_ref_build.py; read by chain/stage_deconv_tools.py. deconv_tools_ref_v1.json holds the record and each part's SHA-256. Rebuilt, never edited. Method: the Decoder, section 7b.
+
+Files: `README.md`, `deconv_tools_ref_v1.json`, `deconv_tools_ref_v1_N.npz`, `deconv_tools_ref_v1_Nc.npz`, `deconv_tools_ref_v1_P.npz`, `deconv_tools_ref_v1_Q_held.npz`, `deconv_tools_ref_v1_Q_loose.npz`, `deconv_tools_ref_v1_Q_unm.npz`, `deconv_tools_ref_v1_SIG.npz`, `deconv_tools_ref_v1_units.npz`
 
 ### Development
 

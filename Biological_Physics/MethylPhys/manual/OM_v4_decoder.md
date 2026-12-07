@@ -83,17 +83,17 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **46 Python files** holding **684 functions** (nested ones included); 684 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **47 Python files** holding **697 functions** (nested ones included); 697 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 1,969 | 24 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 1,976 | 24 | 11 | 10 |
 | `stage_0_intake.py` | 1,310 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
 | `conductor_v3.py` | 321 | 20 | 18 | 0 |
 | `stage_m_met_a.py` | 102 | 7 | 3 | 0 |
-| `MethylPhys_Interface/report_v4.py` | 576 | 40 | 17 | 17 |
+| `MethylPhys_Interface/report_v4.py` | 602 | 41 | 17 | 17 |
 | `MethylPhys_Interface/report_v3.py` | 297 | 9 | 9 | 9 |
 | `MethylPhys_Interface/report_figs_v4.py` | 157 | 8 | 6 | 2 |
 | `dev_stages.py` | 400 | 30 | 1 | 0 |
@@ -133,6 +133,7 @@ Read from the code at build time: the one command can load **46 Python files** h
 | `MethylPhys_Interface/run_series.py` | 199 | 7 | 0 | 0 |
 | `MethylPhys_Interface/run_draw.py` | 91 | 5 | 0 | 0 |
 | `stage_seq_atlas.py` | 1,017 | 53 | 0 | 0 |
+| `stage_deconv_tools.py` | 190 | 12 | 0 | 0 |
 
 ## The one command's options
 
@@ -1530,7 +1531,7 @@ Register T1 and C3: in every sequencing reading, the held and absent sides count
 (count_pat_sites) at the islands territory (sites every healthy cell type keeps unmarked, so what is counted there is the library's own
 meter) and at the epiTOC2 mitotic-clock CpGs with 25 CpGs either side. Written as iam_a.sites; it never changes a reading.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 675 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 682 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
 
 ### `run_sample.py::_bio_root`
 
@@ -1636,9 +1637,9 @@ Deconvolver's shares, reads every sequencing-sphere unit from the sample's molec
 expected point in the sample's own cells (`stage_law_sphere.reading`, Section 18b). Written under bundle `development.law_sphere`: the 14
 layers summarised per job and for the whole sample; `--law-sphere-out` saves them per unit. Not run without a molecule file, IAM-A's loose
 share or the Deconvolver's shares (the reason is written).
-With `--out`, also writes the Law Sphere page `<report>_law_sphere.html` (edit 208). In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It also reads samples IAM-A does not read as one cell type (mixtures), in their own shares; without IAM-A's loose share it takes the sphere's own (edit 210).
+With `--out`, also writes the Law Sphere page `<report>_law_sphere.html` (edit 208). In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It also reads samples IAM-A does not read as one cell type (mixtures), in their own shares; without IAM-A's loose share it takes the sphere's own (edit 210). Edit 358: after the counts are made, the Deconvolver's development tools read them (stage_deconv_tools.read) on the sample's route (cell-free, cellular mixture or named cell, from the intake's specimen route) and write development.deconv_tools; an error there is recorded and never stops the run.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 522 (62 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_where_places.csv`, `positions.npz`
+*Code:* `MethylPhys_Interface/run_sample.py` line 522 (69 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_where_places.csv`, `positions.npz`
 
 ### `run_sample.py::_genome_globe`
 
@@ -1647,7 +1648,7 @@ autosomes (`stage_q2_globe.count_pat_regions`) and draws the sample against its 
 against that second file (`pair_globe`, named by `--prior-name`). Written under bundle `development.genome_globe`; with `--explorer-spec`,
 the Globe Explorer file. In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It draws for mixtures too, each region against the sample's own prediction from its loose share (edit 211).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 585 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 592 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
 
 ### `run_sample.py::_build`
 
@@ -1663,7 +1664,7 @@ Runs the development readings named by `--dev-*` flags (direction, trace cell, f
 B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each writes its own record under `bundle["development"]`,
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 613 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 620 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
 ### `run_sample.py::main`
 
@@ -1679,14 +1680,14 @@ For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified .
 
 The atlas calibrated to IAM's Law (edit 354, development). Read from Runtime Matrices/Atlas_Law_Calibration/atlas_law_calibration_v1.json; every reading in the bundle that names an atlas cell (Met-A, the C-Score, territories, the Deconvolver, the Law Sphere, per-cell IAM-A) carries law_calibration (on the law; held and level residuals); the bundle's reference block holds the full record of each column read and names those flagged. Method of the file: for each atlas library, its law reading R = (held error at zero loose share along IAM-A's line) / (the law's held error through the counter at the library's own coupling); the atlas laboratory's held-side term T_h = median R over libraries from donors with no organ disease and purity >= 0.85 (1.128, 95 % 1.084-1.147, bootstrap); a column's held residual = median over its libraries of R / T_h. The level side at held places: each library's methylation level at firmly held sites over the law's level point through the counter, the laboratory's term 1.046 (1.019-1.072) by the same rule, and the column residual likewise. A column is flagged when either residual is outside 0.90-1.10 or a rule written before the tables fails (purity < 0.85, donor condition, too few libraries); each flag carries its candidate causes. 58 columns, 19 flagged. Nothing is rescaled by this step; the level side at bare sites (against the law's stray level) is not yet measured.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 724 (1243 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`
+*Code:* `MethylPhys_Interface/run_sample.py` line 731 (1243 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1372 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1379 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1694,13 +1695,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1137 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1144 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1861 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1868 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -2962,6 +2963,82 @@ For the second sealed test: a pure array passes when it reads at least 0.80 of i
 
 *Code:* `stage_deconv_v21.py` line 193 (2 lines) · arguments: x, cell, R, M · calls: not called on the traced runs · constants read: `SELF_MIN`
 
+## 7b. The Deconvolver's development tools: `stage_deconv_tools.py`
+
+Edit 358, development. Every sequenced sample, on every route (tissue, whole blood, sorted cells, plasma and other cell-free DNA), is also read by the Deconvolver's full development toolset, beside the commissioned Deconvolver of section 7, which stays unchanged until the new one is accepted. It works on the per-unit counts the Law Sphere's counter has already made for the sample (methylated calls and calls in two read halves; held, unwritten and loose molecules), so it adds no pass over the molecules. Its reference (`Runtime Matrices/Deconv_Tools/deconv_tools_ref_v1*`) is built once from the IAM Sequencing Atlas's stored unit counts and the megakaryocyte column: each cell type's level and molecule-class profile per unit, its reference calls, the person-to-person spread from the atlas's deposited noise maps, the lineages the reference cannot separate, and each cell's range in 33 healthy plasmas measured by this same code. Written under bundle `development.deconv_tools` and printed in the report's page 'The Deconvolver's tools: which cells, how sure'. Development, not commissioned: its acceptance test is planned on a dataset it has never seen. Module constants: REF_DIR (Runtime Matrices/Deconv_Tools), VERSION ('deconv_tools_ref_v1'), PHI and PHI_B (the copy overdispersion, 1.5, in the fit and the zero-boundary sampler), NB (50 jackknife blocks) and DEV_LABEL (the development label every reading carries). Reference files: deconv_tools_ref_v1.json (the record: cell types, lineage groups, region factors G, which types carry a measured class profile, the healthy-plasma ranges, the build's sources and each part's SHA-256), deconv_tools_ref_v1_units (the units read and the axis units), deconv_tools_ref_v1_P (levels), deconv_tools_ref_v1_Q_held, deconv_tools_ref_v1_Q_unm and deconv_tools_ref_v1_Q_loose (the held, unwritten and loose molecule profiles), deconv_tools_ref_v1_N (reference calls), deconv_tools_ref_v1_Nc (class counts) and deconv_tools_ref_v1_SIG (person-to-person spread). Built by jobs/deconv_ref_build.py from stored counts; rebuilt, never edited.
+
+### `stage_deconv_tools.py::load_ref`
+
+Loads the development reference: the units it reads, the axis units (places every cell type holds alike, fully bare or fully written), each type's level P, molecule-class profile Q (held, unwritten, loose), reference calls N and class counts Nc, the person-to-person spread SIG and its region factor G, and the reference's record (cell types, lineage groups, healthy-plasma ranges).
+
+*Code:* `stage_deconv_tools.py` line 123 (8 lines) · arguments: ref_dir · calls: not called on the traced runs · constants read: `REF_DIR`, `VERSION`
+
+### `stage_deconv_tools.py::_class_rows`
+
+For each unit, the sample's observed held and loose molecule fractions, the fractions the cells' class profiles predict at the current shares, and their variances (counting x the copy overdispersion PHI, plus each type's own class-count error). A cell type whose class profile was built from levels only (the megakaryocytes) carries a large class error, so its class rows carry almost no weight.
+
+*Code:* `stage_deconv_tools.py` line 27 (8 lines) · arguments: y, Q, f, NR · calls: not called on the traced runs · constants read: `PHI`
+
+### `stage_deconv_tools.py::fit_all`
+
+The cell shares on the simplex from two channels together. Levels: each unit's methylation level against a + b x (the cells' levels mixed in the shares), where a and b are the laboratory's own level line (Koide's null channel), read from the axis units where every cell type agrees, so a laboratory's scale cannot pass for a change of cells. Molecule classes: each unit's held and loose molecule fractions against the cells' class profiles mixed in the same shares; a cell's map of loosely held territory is a second fingerprint beside its levels. Rows are weighted by counting x PHI, the person-to-person spread and the reference's own error; solved by non-negative least squares with the shares summing to 1, iterated with the weights. Returns the shares, their Fisher errors, a, b and the row weights.
+
+*Code:* `stage_deconv_tools.py` line 36 (24 lines) · arguments: y, P, Q, NR, SIG, G, axis, iters, wclass, NRc · calls: not called on the traced runs · constants read: `PHI`
+
+### `stage_deconv_tools.py::ilc`
+
+The per-cell filter (a constrained internal linear combination, as cosmology separates one sky component): the share of one cell from the sample's residual after the other cells' fitted contribution, with unit response to that cell and zero response to its lineage siblings and to the instrument offset, at minimum variance under the rows' weights. Returns the filtered share and its error.
+
+*Code:* `stage_deconv_tools.py` line 61 (11 lines) · arguments: k, sibs, f, P, a, b, R · calls: not called on the traced runs
+
+### `stage_deconv_tools.py::look_elsewhere`
+
+Every cell searched at once: each share's presence z (share over its error) turned into a p-value and controlled for false discoveries over all cell types (Benjamini-Hochberg); returns each cell's q and whether it is kept at q <= 0.05.
+
+*Code:* `stage_deconv_tools.py` line 73 (7 lines) · arguments: f, se, q · calls: not called on the traced runs
+
+### `stage_deconv_tools.py::gof`
+
+Goodness of fit: the reduced chi-square of the level and class rows at the fitted shares (about 1 when the cells found explain the sample), the levels' own reduced chi-square, and the share of units more than 4 standard deviations from the fit: what the cells found fail to explain.
+
+*Code:* `stage_deconv_tools.py` line 81 (6 lines) · arguments: f, a, b, P, R · calls: not called on the traced runs
+
+### `stage_deconv_tools.py::gaussian_in_f`
+
+For the zero-boundary sampler: the precision and linear term of the level likelihood in the shares, with the whole-genome shift integrated out (flat prior).
+
+*Code:* `stage_deconv_tools.py` line 88 (11 lines) · arguments: y, P, NR, SIG, G, f, s · calls: not called on the traced runs · constants read: `PHI_B`
+
+### `stage_deconv_tools.py::_trunc_normal`
+
+One draw from a normal distribution truncated to an interval, by the inverse of its distribution function (exact).
+
+*Code:* `stage_deconv_tools.py` line 100 (6 lines) · arguments: mu, sd, lo, hi, rng · calls: not called on the traced runs
+
+### `stage_deconv_tools.py::sample`
+
+The posterior of the shares near the zero boundary (the 'banana'): Gibbs sampling on the simplex by pairwise moves (an amount moved from one cell to another, drawn exactly from its truncated normal), flat prior. Near zero and along sibling directions the posterior is not an ellipse; the 5 %, median and 95 % of each cell's draws give its interval, so a small real share is not rounded to nothing.
+
+*Code:* `stage_deconv_tools.py` line 107 (15 lines) · arguments: y, P, NR, SIG, G, f0, s0, n_sweeps, burn, thin, seed, pairs_per_sweep · calls: not called on the traced runs
+
+### `stage_deconv_tools.py::jackknife`
+
+The share errors that count: the units in 50 contiguous blocks along the genome, the shares refitted with one block left out, the jackknife covariance. It carries person-to-person mismatch and its correlation along the genome, which counting errors miss; a cell is called present when its share is at least twice this error.
+
+*Code:* `stage_deconv_tools.py` line 132 (7 lines) · arguments: y, R, nb · calls: not called on the traced runs · constants read: `NB`
+
+### `stage_deconv_tools.py::sample_from_counts`
+
+The sample's per-unit counts as the Law Sphere's counter holds them, in the form the tools read: methylated calls and calls (both read halves), held, unwritten and loose molecules.
+
+*Code:* `stage_deconv_tools.py` line 140 (4 lines) · arguments: C · calls: not called on the traced runs
+
+### `stage_deconv_tools.py::read`
+
+Every tool on one sample: shares (fit_all), their jackknife errors, the lineage of each cell and its summed share and error, the zero-boundary interval (sample, 400 sweeps), the per-cell filter, look-elsewhere q, goodness of fit and the instrument line. On the cell-free route each cell is also set against its range in the 33 healthy plasmas: its excess over the healthy median and that excess over the healthy spread and its own error combined (excess z); 'above healthy plasma' when the share is above the healthy 95 % and the excess at least twice that combined error. Fewer than 1,000 read reference units: not run, with the reason. Returns the record written under development.deconv_tools. A called cell's printed share is refitted on the called cells only (share_basis 'refit on called cells'), because with shares kept non-negative the absent cells take up small noise shares and the sum to one would otherwise shave every real cell by the same few percent; the all-cell share is printed beside it as share_all, and presence, calling and the healthy-plasma comparison stay on the all-cell fit. Checked on planted known answers (register EDIT358 KNOWN ANSWER).
+
+*Code:* `stage_deconv_tools.py` line 145 (45 lines) · arguments: C, route, ref_dir, sweeps, seed · calls: not called on the traced runs · constants read: `DEV_LABEL`
+
 ## 8. IAM-Atlas v2.1's commissioning rules: `stage_atlas_commission.py`
 
 **What it is for.** The scorers IAM-Atlas v2.1 was commissioned by, and the table that says which uses of the atlas are commissioned.
@@ -4030,7 +4107,7 @@ The plain view: one gauge and one sentence per reading.
 
 Builds the whole page: the technical record from `report_v3.build`, the figures, both views, and the two PDFs.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 543 (33 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `CSS`, `E`, `_SEQ`
+*Code:* `MethylPhys_Interface/report_v4.py` line 569 (33 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `CSS`, `E`, `_SEQ`
 
 ### `report_v3.py::_gauge`
 
@@ -6116,6 +6193,12 @@ flagged in development, with its gauge; without a reference, the coupling and th
 
 *Code:* `MethylPhys_Interface/report_v4.py` line 227 (11 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
 
+### `report_v4.py::_deconv_tools_sec`
+
+Edit 358: the report's page for the Deconvolver's development tools: the route, the units read, the instrument line and the goodness of fit, and a row for every cell with a share (or found above healthy plasma): share, error, 5-95 % interval, per-cell filter, q over all cells searched, lineage share, and on the cell-free route its healthy-plasma range and excess z. Present cells in bold. Labelled development, beside the commissioned Deconvolver's table.
+
+*Code:* `MethylPhys_Interface/report_v4.py` line 543 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
+
 ### `stage_coupling.py::reference`
 
 Loads the healthy coupling reference (`Runtime Matrices/Coupling/coupling_reference_v1.json`): each cell type's healthy coupling and the
@@ -6634,19 +6717,19 @@ Edit 246: the same correction for one molecule-counted gain rate.
 
 Edit 246: the islands meter and clock counts, counted once and reused by the IAM-A step; the clock's gain rate is also given on the atlas's conversion scale (gain_err_on_atlas_scale).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 710 (12 lines) · arguments: a · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 717 (12 lines) · arguments: a · calls: not called on the traced runs
 
 ### `run_sample.py::main._short`
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1934 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1941 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354; author: the calibration must reach anything that uses the atlas). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1935 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1942 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::load_ref`
 
@@ -7016,7 +7099,7 @@ Rebuilds a counter from a stored state; finish() then gives the same result as t
 
 ## How the references are split and loaded
 
-Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 990.2 MB; `atlas/` holds 512.8 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
+Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 1,073.5 MB; `atlas/` holds 512.8 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
 
 | Folder | Files | Size | Split into parts | Tables and how they hold cell types | Read by | Readers that read selected columns |
 |---|---|---|---|---|---|---|
@@ -7026,6 +7109,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Celltype_Marker` | 6 | 1.1 MB | no | no tables | `toolkit_foreign_detection.py` | none |
 | `chain/Runtime Matrices/Clock_Sites` | 1 | 4 kB | no | no tables | `MethylPhys_Interface/run_sample.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Coupling` | 1 | 3 kB | no | no tables | `stage_coupling.py` | none |
+| `chain/Runtime Matrices/Deconv_Tools` | 10 | 83.3 MB | no | no tables | `stage_deconv_tools.py` | none |
 | `chain/Runtime Matrices/Development` | 3 | 2.6 MB | no | no tables | `dev_stages.py`, `stage_t_selftare.py` | none |
 | `chain/Runtime Matrices/Directional Panel` | 2 | 28 kB | no | no tables | none found by name | none |
 | `chain/Runtime Matrices/Gauge` | 1 | 5 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py` | none |
@@ -7108,6 +7192,14 @@ Files: `epitoc2_sites.csv`
 No README yet.
 
 Files: `coupling_reference_v1.json`
+
+### Deconv_Tools
+
+#### The Deconvolver's development reference
+
+Built once from stored counts (the IAM Sequencing Atlas's unit counts and the megakaryocyte column) by jobs/deconv_ref_build.py; read by chain/stage_deconv_tools.py. deconv_tools_ref_v1.json holds the record and each part's SHA-256. Rebuilt, never edited. Method: the Decoder, section 7b.
+
+Files: `README.md`, `deconv_tools_ref_v1.json`, `deconv_tools_ref_v1_N.npz`, `deconv_tools_ref_v1_Nc.npz`, `deconv_tools_ref_v1_P.npz`, `deconv_tools_ref_v1_Q_held.npz`, `deconv_tools_ref_v1_Q_loose.npz`, `deconv_tools_ref_v1_Q_unm.npz`, `deconv_tools_ref_v1_SIG.npz`, `deconv_tools_ref_v1_units.npz`
 
 ### Development
 

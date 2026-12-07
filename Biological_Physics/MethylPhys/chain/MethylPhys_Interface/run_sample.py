@@ -542,6 +542,13 @@ def _law_sphere(a, cnt, o):
             import stage_law_expect as _LE; _ls = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share")); rec["control_free"] = _LE.read(C, ref, _ls)
             if isinstance(o.get("iam_a"), dict) and rec["control_free"].get("status") == "OK": o["iam_a"]["A_control_free"] = rec["control_free"]["A_control_free"]
         except Exception as e: rec["control_free"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    try:   # edit 358 (development; author 2026-12-06: 'wired in so we can let them work and learn via EVERY dataset that runs through the chain',
+        # 'make sure they all work REGARDLESS of the type of sample'): every Deconvolver tool on this sample's own unit counts, on every route
+        import stage_deconv_tools as _DT, stage_0_intake as _S0dt
+        _rt = _S0dt.specimen_route(getattr(a, "specimen", "") or ""); _rt = "cell-free" if _rt == "cell-free DNA" else ("named cell" if _rt in ("named cell", "isolated neutrophils") else "cellular mixture")
+        print("Development: the Deconvolver's tools (shares with errors, lineages, the zero-boundary interval, Koide's null channel, the per-cell filter, look-elsewhere, goodness of fit)", flush=True)
+        o.setdefault("development", {})["deconv_tools"] = _DT.read(C, route=_rt)
+    except Exception as e: o.setdefault("development", {})["deconv_tools"] = dict(status="ERROR", label="development (Deconvolver tools)", reason=f"{type(e).__name__}: {e}"[:200])
     if rec.get("status") == "OK":   # edit 215: the islands no healthy cell type writes
         try: import stage_conv_corr as _CCu; rec["unused_islands"] = LS.unused_islands(C, sh, conv=_qs, q_ref=(_CCu.load_ref()["q_ref"] if _qs is not None else None))
         except Exception as e: rec["unused_islands"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])

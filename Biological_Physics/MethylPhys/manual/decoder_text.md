@@ -1309,7 +1309,7 @@ Deconvolver's shares, reads every sequencing-sphere unit from the sample's molec
 expected point in the sample's own cells (`stage_law_sphere.reading`, Section 18b). Written under bundle `development.law_sphere`: the 14
 layers summarised per job and for the whole sample; `--law-sphere-out` saves them per unit. Not run without a molecule file, IAM-A's loose
 share or the Deconvolver's shares (the reason is written).
-With `--out`, also writes the Law Sphere page `<report>_law_sphere.html` (edit 208). In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It also reads samples IAM-A does not read as one cell type (mixtures), in their own shares; without IAM-A's loose share it takes the sphere's own (edit 210).
+With `--out`, also writes the Law Sphere page `<report>_law_sphere.html` (edit 208). In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It also reads samples IAM-A does not read as one cell type (mixtures), in their own shares; without IAM-A's loose share it takes the sphere's own (edit 210). Edit 358: after the counts are made, the Deconvolver's development tools read them (stage_deconv_tools.read) on the sample's route (cell-free, cellular mixture or named cell, from the intake's specimen route) and write development.deconv_tools; an error there is recorded and never stops the run.
 
 ### run_sample.py::_genome_globe
 `--dev-genome-globe` with `--pat` or `--geo-pat` (development, not commissioned; the file must be hg19, Section 10b): counts the file's molecules into regions of `--genome-region` CpGs on the
@@ -2238,6 +2238,45 @@ laboratory shift and array noise.
 
 ### stage_deconv_v21.py::sample_check
 For the second sealed test: a pure array passes when it reads at least 0.80 of its own cell. Failing arrays are listed and not mixed.
+
+## 7b. The Deconvolver's development tools: `stage_deconv_tools.py`
+Edit 358, development. Every sequenced sample, on every route (tissue, whole blood, sorted cells, plasma and other cell-free DNA), is also read by the Deconvolver's full development toolset, beside the commissioned Deconvolver of section 7, which stays unchanged until the new one is accepted. It works on the per-unit counts the Law Sphere's counter has already made for the sample (methylated calls and calls in two read halves; held, unwritten and loose molecules), so it adds no pass over the molecules. Its reference (`Runtime Matrices/Deconv_Tools/deconv_tools_ref_v1*`) is built once from the IAM Sequencing Atlas's stored unit counts and the megakaryocyte column: each cell type's level and molecule-class profile per unit, its reference calls, the person-to-person spread from the atlas's deposited noise maps, the lineages the reference cannot separate, and each cell's range in 33 healthy plasmas measured by this same code. Written under bundle `development.deconv_tools` and printed in the report's page 'The Deconvolver's tools: which cells, how sure'. Development, not commissioned: its acceptance test is planned on a dataset it has never seen. Module constants: REF_DIR (Runtime Matrices/Deconv_Tools), VERSION ('deconv_tools_ref_v1'), PHI and PHI_B (the copy overdispersion, 1.5, in the fit and the zero-boundary sampler), NB (50 jackknife blocks) and DEV_LABEL (the development label every reading carries). Reference files: deconv_tools_ref_v1.json (the record: cell types, lineage groups, region factors G, which types carry a measured class profile, the healthy-plasma ranges, the build's sources and each part's SHA-256), deconv_tools_ref_v1_units (the units read and the axis units), deconv_tools_ref_v1_P (levels), deconv_tools_ref_v1_Q_held, deconv_tools_ref_v1_Q_unm and deconv_tools_ref_v1_Q_loose (the held, unwritten and loose molecule profiles), deconv_tools_ref_v1_N (reference calls), deconv_tools_ref_v1_Nc (class counts) and deconv_tools_ref_v1_SIG (person-to-person spread). Built by jobs/deconv_ref_build.py from stored counts; rebuilt, never edited.
+
+### stage_deconv_tools.py::load_ref
+Loads the development reference: the units it reads, the axis units (places every cell type holds alike, fully bare or fully written), each type's level P, molecule-class profile Q (held, unwritten, loose), reference calls N and class counts Nc, the person-to-person spread SIG and its region factor G, and the reference's record (cell types, lineage groups, healthy-plasma ranges).
+
+### stage_deconv_tools.py::_class_rows
+For each unit, the sample's observed held and loose molecule fractions, the fractions the cells' class profiles predict at the current shares, and their variances (counting x the copy overdispersion PHI, plus each type's own class-count error). A cell type whose class profile was built from levels only (the megakaryocytes) carries a large class error, so its class rows carry almost no weight.
+
+### stage_deconv_tools.py::fit_all
+The cell shares on the simplex from two channels together. Levels: each unit's methylation level against a + b x (the cells' levels mixed in the shares), where a and b are the laboratory's own level line (Koide's null channel), read from the axis units where every cell type agrees, so a laboratory's scale cannot pass for a change of cells. Molecule classes: each unit's held and loose molecule fractions against the cells' class profiles mixed in the same shares; a cell's map of loosely held territory is a second fingerprint beside its levels. Rows are weighted by counting x PHI, the person-to-person spread and the reference's own error; solved by non-negative least squares with the shares summing to 1, iterated with the weights. Returns the shares, their Fisher errors, a, b and the row weights.
+
+### stage_deconv_tools.py::ilc
+The per-cell filter (a constrained internal linear combination, as cosmology separates one sky component): the share of one cell from the sample's residual after the other cells' fitted contribution, with unit response to that cell and zero response to its lineage siblings and to the instrument offset, at minimum variance under the rows' weights. Returns the filtered share and its error.
+
+### stage_deconv_tools.py::look_elsewhere
+Every cell searched at once: each share's presence z (share over its error) turned into a p-value and controlled for false discoveries over all cell types (Benjamini-Hochberg); returns each cell's q and whether it is kept at q <= 0.05.
+
+### stage_deconv_tools.py::gof
+Goodness of fit: the reduced chi-square of the level and class rows at the fitted shares (about 1 when the cells found explain the sample), the levels' own reduced chi-square, and the share of units more than 4 standard deviations from the fit: what the cells found fail to explain.
+
+### stage_deconv_tools.py::gaussian_in_f
+For the zero-boundary sampler: the precision and linear term of the level likelihood in the shares, with the whole-genome shift integrated out (flat prior).
+
+### stage_deconv_tools.py::_trunc_normal
+One draw from a normal distribution truncated to an interval, by the inverse of its distribution function (exact).
+
+### stage_deconv_tools.py::sample
+The posterior of the shares near the zero boundary (the 'banana'): Gibbs sampling on the simplex by pairwise moves (an amount moved from one cell to another, drawn exactly from its truncated normal), flat prior. Near zero and along sibling directions the posterior is not an ellipse; the 5 %, median and 95 % of each cell's draws give its interval, so a small real share is not rounded to nothing.
+
+### stage_deconv_tools.py::jackknife
+The share errors that count: the units in 50 contiguous blocks along the genome, the shares refitted with one block left out, the jackknife covariance. It carries person-to-person mismatch and its correlation along the genome, which counting errors miss; a cell is called present when its share is at least twice this error.
+
+### stage_deconv_tools.py::sample_from_counts
+The sample's per-unit counts as the Law Sphere's counter holds them, in the form the tools read: methylated calls and calls (both read halves), held, unwritten and loose molecules.
+
+### stage_deconv_tools.py::read
+Every tool on one sample: shares (fit_all), their jackknife errors, the lineage of each cell and its summed share and error, the zero-boundary interval (sample, 400 sweeps), the per-cell filter, look-elsewhere q, goodness of fit and the instrument line. On the cell-free route each cell is also set against its range in the 33 healthy plasmas: its excess over the healthy median and that excess over the healthy spread and its own error combined (excess z); 'above healthy plasma' when the share is above the healthy 95 % and the excess at least twice that combined error. Fewer than 1,000 read reference units: not run, with the reason. Returns the record written under development.deconv_tools. A called cell's printed share is refitted on the called cells only (share_basis 'refit on called cells'), because with shares kept non-negative the absent cells take up small noise shares and the sum to one would otherwise shave every real cell by the same few percent; the all-cell share is printed beside it as share_all, and presence, calling and the healthy-plasma comparison stay on the all-cell fit. Checked on planted known answers (register EDIT358 KNOWN ANSWER).
 
 ## 8. IAM-Atlas v2.1's commissioning rules: `stage_atlas_commission.py`
 
@@ -4252,6 +4291,9 @@ run), both counted. Output `coupling_a`: A, healthy, floor, ceiling, band, state
 The report's nearest-neighbor coupling section: coupling-A's state and Normal band beside the healthy coupling of the sample's cell,
 flagged in development, with its gauge; without a reference, the coupling and the reason it has no gauge position.
 
+
+### report_v4.py::_deconv_tools_sec
+Edit 358: the report's page for the Deconvolver's development tools: the route, the units read, the instrument line and the goodness of fit, and a row for every cell with a share (or found above healthy plasma): share, error, 5-95 % interval, per-cell filter, q over all cells searched, lineage share, and on the cell-free route its healthy-plasma range and excess z. Present cells in bold. Labelled development, beside the commissioned Deconvolver's table.
 
 ### stage_coupling.py::reference
 Loads the healthy coupling reference (`Runtime Matrices/Coupling/coupling_reference_v1.json`): each cell type's healthy coupling and the
