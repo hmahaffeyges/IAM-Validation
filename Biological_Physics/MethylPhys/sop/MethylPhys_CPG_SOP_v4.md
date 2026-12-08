@@ -715,7 +715,7 @@ The intercept carries the laboratory's own offset: a library from another labora
 
 ### A_control_free: IAM-A on the derived law
 
-IAM-A's control-free value, A_control_free, is IAM's Law derived from M, read at the sample's own map of loosely held territory, with nothing fitted to any healthy sample. It is read against its laboratory's term, so the atlas laboratory's healthy cells sit at 1; a sample from another laboratory carries that laboratory's own term. Above 1 is more writing than the law's healthy hold, below 1 less.
+IAM-A's control-free value, A_control_free, is IAM's Law derived from M, read at the sample's own map of loosely held territory, with nothing fitted to any healthy sample. It is read against its laboratory's term, so the atlas laboratory's healthy cells sit at 1; a sample from another laboratory carries that laboratory's own term. Above 1 is more writing than the law's healthy hold, below 1 less. The law's functions sit in the law module's FUNCTIONS table (EPS_DOMAIN for the held side, LND_SHIFT for the bare side's rise with loose share), generated from IAM-Web; a researcher changes none of them.
 
 ### The atlas calibrated to IAM's Law (development)
 
