@@ -677,6 +677,12 @@ Read from `run_sample.py` when this SOP is built, so it cannot fall behind the c
 
 From the operator text kept with the instruments (sop/sop_text.json, generated).
 
+### Reproducible alignment from raw reads
+
+When the chain starts from raw sequencing reads, the alignment is reproducible to the byte: the same reads give the same molecule file on any computer, with any number of processor cores. The aligner is run with a fixed batch size, so its estimate of each read pair's spacing no longer depends on how many cores the machine has.
+
+You do not set anything. If you repeat a reading from the same raw reads, expect identical molecule files; if yours differ, check first that the raw reads are the same (the chain records a checksum of both read files before alignment) and that the same aligner version (bwa-meth 0.2.0) was used.
+
 ### Every sample type: the three routes
 
 Give the chain any sample: it reads every one, and no sample is turned away for its type. Declare the specimen with `--specimen` in your own words; the words only choose one of three routes, and the IAM-Deconvolver, not the words, says which cells the sample holds.

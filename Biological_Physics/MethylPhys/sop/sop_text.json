@@ -2,6 +2,11 @@
  "_source": "generated from IAM-Web's database (private/board/sopdb.py); do not edit by hand",
  "sections": [
   {
+   "key": "alignment",
+   "title": "Reproducible alignment from raw reads",
+   "text": "When the chain starts from raw sequencing reads, the alignment is reproducible to the byte: the same reads give the same molecule file on any computer, with any number of processor cores. The aligner is run with a fixed batch size, so its estimate of each read pair's spacing no longer depends on how many cores the machine has.\n\nYou do not set anything. If you repeat a reading from the same raw reads, expect identical molecule files; if yours differ, check first that the raw reads are the same (the chain records a checksum of both read files before alignment) and that the same aligner version (bwa-meth 0.2.0) was used."
+  },
+  {
    "key": "routes",
    "title": "Every sample type: the three routes",
    "text": "Give the chain any sample: it reads every one, and no sample is turned away for its type. Declare the specimen with `--specimen` in your own words; the words only choose one of three routes, and the IAM-Deconvolver, not the words, says which cells the sample holds.\n\n- **Cell-free DNA**: plasma, serum, cfDNA, cell-free DNA, liquid biopsy, urine or CSF cell-free DNA. The chain applies the fragment rules and reads which cells shed into the sample. (\"Plasma cells\", the antibody-making B cells, are a cell type, not plasma.)\n- **A cellular mixture**: whole blood, buffy coat, PBMC, tissue, a tumor or biopsy, bone marrow, stool, urine or its sediment, ductal fluid, saliva, sputum, lavage, swabs, cultured cells, or a specimen you do not name. The Deconvolver says what is there; every instrument reads it.\n- **One named cell type**: sorted, isolated or purified cells, or a cell named without those words (\"B cells\", \"monocytes\", \"hepatocytes\"). The chain checks your label against what the Deconvolver finds and reports any disagreement.\n\nWhole blood, buffy coat, isolated neutrophils and constructed DNA mixtures keep their commissioned readings. The report names the route taken. A sample is stopped only for a defect in its data (a damaged file, another genome build, failed conversion), and the report says which."

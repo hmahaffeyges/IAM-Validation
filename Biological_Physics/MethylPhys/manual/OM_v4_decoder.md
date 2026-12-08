@@ -3774,6 +3774,16 @@ and checksum; stops, with what GEO holds, when it cannot pick exactly one.
 
 *Code:* `stage_q0_intake.py` line 96 (33 lines) · arguments: gsm, dest, build, retries · calls: not called on the traced runs · constants read: `GEO_BUILD`
 
+## 10c. The alignment step: `erase_gh.sh` (byte-identical on any machine)
+
+Every sequencing route that starts from raw reads (the one command's GEO route, the split alignment and the Google reads) aligns through one script, `doors/data/DEV_ERASE_01/erase_gh.sh`, with bwa-meth 0.2.0 over bwa mem. Since 2026-12-07 both of its alignment calls (the genome and the lambda spike-in) pass `-K 100000000` to bwa mem: a fixed number of input bases per batch.
+
+Why: bwa mem estimates each pair's insert-size distribution batch by batch, and without `-K` a batch's size depends on the number of threads, so the same reads aligned on machines with different core counts could give slightly different alignments, and so different molecule files. With the batch size fixed, the estimate no longer depends on threads (bwa's manual documents `-K` for exactly this purpose).
+
+Checked: the plasma canary (the same raw reads, confirmed by checksum) aligned with `-K` at 4 threads and at 8 threads, on two machine types, gives a molecule file of 4,973,318 lines with the same content hash as the stored canary: identical. A researcher repeating any read from the raw reads gets the same molecules, whatever machine they use.
+
+Nothing else in the step changed: the reference index, the duplicate marking, the molecule-file conversion and every later stage are as before.
+
 ## 11. Group-A, has a whole group moved: `stage_groupa.py`
 
 **What it is for.** One person's whole-blood Met-A cannot show a 1 % change: healthy people differ by about 2 % after the tare. The

@@ -131,11 +131,11 @@ if [ "$LIB" = "rrbs" ] && [ "$RESUME" != aligned ]; then
   grep -m1 "Number of sequence pairs removed" $S/logs/${GSM}_trim.log | sed 's/^/  /'
 fi
 if [ "$RESUME" != aligned ]; then
-bwameth.py --threads $T --reference $REF $R1 $R2 2> $S/logs/${GSM}_align.log | samtools view -b -o $S/bam/$GSM.u.bam - || exit 31
+bwameth.py --threads $T --reference $REF -K 100000000 $R1 $R2 2> $S/logs/${GSM}_align.log | samtools view -b -o $S/bam/$GSM.u.bam - || exit 31
 if [ "${LAMBDA:-0}" = "1" ]; then   # 2026-11-15 (PHY-091 amendment 3): the same mates on the lambda genome alone, for the lambda meter
   mkdir -p $S/lam; /usr/bin/curl -fsSL --retry 5 -o $S/lam/lambda.fa "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_001416.1&rettype=fasta" || exit 41
   samtools faidx $S/lam/lambda.fa && bwameth.py index $S/lam/lambda.fa > $S/logs/lambda_index.log 2>&1 || exit 42
-  bwameth.py --threads $T --reference $S/lam/lambda.fa $R1 $R2 2> $S/logs/${GSM}_lambda_align.log | samtools view -b -F 4 - | samtools sort -o $S/lam/$GSM.lambda.bam - && samtools index $S/lam/$GSM.lambda.bam || exit 43
+  bwameth.py --threads $T --reference $S/lam/lambda.fa -K 100000000 $R1 $R2 2> $S/logs/${GSM}_lambda_align.log | samtools view -b -F 4 - | samtools sort -o $S/lam/$GSM.lambda.bam - && samtools index $S/lam/$GSM.lambda.bam || exit 43
   LAMARGS="--lambda-bam $S/lam/$GSM.lambda.bam --lambda-fasta $S/lam/lambda.fa"; log "lambda alignment: $(samtools view -c $S/lam/$GSM.lambda.bam) reads"
 fi
 rm -f $S/fq/${GSM}_*.fq; rm -rf $S/trim; TA=$(date +%s); log "aligned in $((TA-TF)) s"
