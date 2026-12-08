@@ -22,6 +22,11 @@
    "text": "Beside IAM-A, the report prints each cell type's healthy level as derived from IAM's Law (development, flagged). It shows:\n\n- the law's held energy ({{canon:E_hold_candidate:.3f}} kT) and the cell's Koide number ({{canon:Q_cell:.3f}}), both derived from one ATP at body temperature, the same for every sample;\n- the sample's own loosely held share, and the slope it gives;\n- the intercept read from this sample, and its distance in kT from the current lead value (1/e).\n\nThe intercept carries the laboratory's own offset: a library from another laboratory reads its own value. Nothing in IAM-A's verdict changes with these lines yet."
   },
   {
+   "key": "law_derived_beside",
+   "title": "A_control_free: IAM-A on the derived law",
+   "text": "IAM-A's control-free value, A_control_free, is IAM's Law derived from M, read at the sample's own map of loosely held territory, with nothing fitted to any healthy sample. It is read against its laboratory's term, so the atlas laboratory's healthy cells sit at 1; a sample from another laboratory carries that laboratory's own term. Above 1 is more writing than the law's healthy hold, below 1 less."
+  },
+  {
    "key": "atlas_calibration",
    "title": "The atlas calibrated to IAM's Law (development)",
    "text": "Each atlas column the chain uses as a healthy reference has been checked against IAM's Law. The report attaches that check to every Met-A cell reading and every Deconvolver call (development). It shows:\n\n- whether the column sits on the law (\"on the law\": yes or no);\n- its two residuals, held side and level side, after the atlas laboratory's own offsets (1.128 and 1.046);\n- for a flagged column, its likely causes (low purity, the donor's condition, the neurons' 5-hydroxymethyl marks), or \"open\".\n\nA Met-A reading against a flagged column is still printed. Read it with its flag: its healthy reference is not yet confirmed on the law. Nothing is rescaled yet."

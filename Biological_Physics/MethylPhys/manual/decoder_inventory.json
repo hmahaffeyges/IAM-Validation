@@ -10773,14 +10773,14 @@
   },
   {
    "file": "stage_law_expect.py",
-   "lines": 86,
+   "lines": 91,
    "functions": [
     {
      "file": "stage_law_expect.py",
      "function": "read",
      "name": "read",
-     "line": 30,
-     "end": 60,
+     "line": 18,
+     "end": 48,
      "args": [
       "C",
       "ref",
@@ -10789,11 +10789,9 @@
      "lines": 31,
      "doc": "A_control_free = the firm units' held error over the law's expectation from the sample's own loose territory.",
      "constants": [
-      "BAND",
       "BINS",
       "FIRM_LEVEL",
       "LABEL",
-      "P",
       "REACH"
      ],
      "data_files": [],
@@ -10803,8 +10801,8 @@
      "file": "stage_law_expect.py",
      "function": "derived_level",
      "name": "derived_level",
-     "line": 75,
-     "end": 85,
+     "line": 56,
+     "end": 66,
      "args": [
       "bins",
       "L"
@@ -10813,8 +10811,47 @@
      "doc": "The sample's own intercept on the derived healthy-level law, and its residual from the derived l* = 1/e (each sample's own intercept reported beside it).",
      "constants": [
       "E_LAW",
-      "L_STAR_LEAD",
+      "L_STAR",
       "Q_CELL"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_expect.py",
+     "function": "eps_law",
+     "name": "eps_law",
+     "line": 76,
+     "end": 78,
+     "args": [
+      "x",
+      "L"
+     ],
+     "lines": 3,
+     "doc": "The law's held error at domain looseness x in a cell of loose share L: IAM-Web eq:EPS_DOMAIN through the law module (nothing typed here).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_expect.py",
+     "function": "law_read",
+     "name": "law_read",
+     "line": 80,
+     "end": 90,
+     "args": [
+      "u",
+      "x",
+      "o",
+      "e",
+      "L"
+     ],
+     "lines": 11,
+     "doc": "A_law = measured held error / IAM's Law's expected held error, opportunity-weighted, at the sample's own domain looseness and loose share.",
+     "constants": [
+      "L_STAR",
+      "Q_CELL",
+      "X_RANGE"
      ],
      "data_files": [],
      "traced_calls": {}
@@ -10824,18 +10861,19 @@
   },
   {
    "file": "stage_law_constants.py",
-   "lines": 95,
+   "lines": 104,
    "functions": [
     {
      "file": "stage_law_constants.py",
      "function": "law",
      "name": "law",
-     "line": 43,
-     "end": 66,
+     "line": 45,
+     "end": 68,
      "args": [],
      "lines": 24,
      "doc": "Every derived quantity from the inputs (defaults: the values above). Call with e.g. DG_ATP=57100.0 for another coin.",
      "constants": [
+      "ATLAS_TERM_LAW",
       "CEILING_EPS",
       "DEDW_2M",
       "DE_DC",
@@ -10860,6 +10898,26 @@
       "Q_CELL",
       "T_CELL",
       "W"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "EPS_DOMAIN",
+     "name": "EPS_DOMAIN",
+     "line": 97,
+     "end": 99,
+     "args": [
+      "X",
+      "LS"
+     ],
+     "lines": 3,
+     "doc": "a firm site's held error at its domain's looseness X in a cell of loose share LS, from M alone [DERIVED (A8 answered F475/F477; the amount Q_cell (1 - L) F501/F504; l* = 1/e F532; author agreed 2026-12-07)] (record eq:EPS_DOMAIN)",
+     "constants": [
+      "E_HOLD",
+      "L_STAR",
+      "Q_CELL"
      ],
      "data_files": [],
      "traced_calls": {}
@@ -13714,5 +13772,5 @@
   }
  ],
  "n_files": 48,
- "n_functions": 705
+ "n_functions": 708
 }

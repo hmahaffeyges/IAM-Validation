@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **48 Python files** holding **705 functions** (nested ones included); 705 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **48 Python files** holding **708 functions** (nested ones included); 708 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -121,8 +121,8 @@ Read from the code at build time: the one command can load **48 Python files** h
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
 | `stage_law_sphere.py` | 434 | 26 | 0 | 0 |
-| `stage_law_expect.py` | 86 | 2 | 0 | 0 |
-| `stage_law_constants.py` | 95 | 1 | 0 | 0 |
+| `stage_law_expect.py` | 91 | 4 | 0 | 0 |
+| `stage_law_constants.py` | 104 | 2 | 0 | 0 |
 | `stage_bare_side.py` | 139 | 8 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 177 | 8 | 0 | 0 |
@@ -5952,9 +5952,9 @@ Edit 317: the type position is looked up by the chain's main cell (the Deconvolv
 
 ### `stage_law_expect.py::read`
 
-IAM-A with no per-type healthy value (edit 347, development). The healthy hold is derived from M (the slow-write rule at x = 2M); each cell type's own healthy level follows from the cell's own map of loosely held territory through two measured terms: a firm site's held error rises with its neighborhood's loose share of molecules (60 Law Sphere units on either side, the unit itself left out) as eps = e0 + b x^0.8, and e0 and b each move linearly with the ln of the whole cell's loose share L. The constants were measured once on the 156 healthy libraries of the IAM Sequencing Atlas and fixed before any never-used library was read. The function takes the Law Sphere's per-unit counts, the reference units and IAM-A's loose share, keeps firm units (level >= 0.85 at >= 20 calls, pile-ups out), bins them by neighborhood looseness (ten bins), and returns A_control_free = the firm units' held error over the opportunity-weighted expectation, with each bin's held error and expectation. Evidence: on 30 never-used libraries of 17 types it collapsed the type levels to 0.62 of the single line's spread, read a median of 0.985, and one band 0.87-1.12 held 22 of 24 (cortical neurons apart: 5hmC reads as a mark); a second laboratory's three cord-blood donors fell inside with one laboratory term; the type spread left over is consistent with library noise. It reads against the atlas laboratory's term; a sample from another laboratory carries that laboratory's own term. Printed beside A and A_derived (bundle iam_a.A_control_free, development.law_sphere.control_free), never instead of them; it runs with the Law Sphere (--dev-law-sphere). Edit 353: also returns derived_level (each type's healthy level as derived: E_law and Q_cell from M, the fall (1 - L), the sample's own intercept read and its distance from the 1/e lead), beside the measured-constant reading. The law's numbers it uses are module constants: EPS_LAW_A8 = 0.04454 (the law's held error per site before the eraser, derived from M; the name is internal), HELD_OVER_LOST = 21.45 (restores per loss at the slow-write rule), E_LAW = ln((1 - EPS_LAW_A8)/EPS_LAW_A8) = 3.066 kT (the healthy hold) and Q_CELL = (1 + 1/HELD_OVER_LOST)/3 (the cell's Koide number).
+IAM-A control-free (edit 370, 2026-12-08): a sample's firm sites' held error against IAM's Law derived from M, at the sample's own map of loosely held territory, with nothing fitted to biology. Each firm unit's expected held error is the law module's EPS_DOMAIN(x, L) = 1 / (1 + exp(E_HOLD - Q_CELL (1 - L) ln(x / L_STAR))) (IAM-Web eq:EPS_DOMAIN): E_HOLD = 3.0659 kT, the healthy hold from M (the slow-write rule at x = 2M); Q_CELL = 0.34887, the cell's Koide number from the same restore odds; L_STAR = 1/e = 0.36788, the looseness term's stationary point; x the unit's counted domain looseness (the loose share of molecules within 60 Law Sphere units on either side, the unit left out); L the sample's loose share from IAM-A's count. Firm units: Law Sphere reference units with level >= 0.85 at >= 20 calls, pile-ups out, with x in 0.05-0.30 (the range the derivation was tested on; law.A_law_all_units gives every firm unit). A_control_free = measured held error / expected, divided by the atlas laboratory's term on this reading, ATLAS_TERM_LAW = 1.109 (IAM-Web in:ATLAS_TERM_LAW: the median of its 156 healthy libraries, F653; a laboratory term, measured by role, as every laboratory's is); a sample from another laboratory carries its own term. It goes to the headline as iam_a.A_control_free; the full record (the raw value, the bins, derived_level) is in the Law Sphere's record. On the atlas every healthy type reads 0.87-1.07 against the term, within-type width 0.015 (F653); the remaining type-to-type spread is what the law does not yet carry (D's slope coefficient, the counting map). derived_level reports the sample's own intercept read through the same form and its distance from l* = 1/e. Every law value and the formula come from the law module, generated from IAM-Web; nothing is typed in the stage.
 
-*Code:* `stage_law_expect.py` line 30 (31 lines) · arguments: C, ref, loose_share · calls: not called on the traced runs · constants read: `BAND`, `BINS`, `FIRM_LEVEL`, `LABEL`, `P`, `REACH`
+*Code:* `stage_law_expect.py` line 18 (31 lines) · arguments: C, ref, loose_share · calls: not called on the traced runs · constants read: `BINS`, `FIRM_LEVEL`, `LABEL`, `REACH`
 
 ### `stage_law_expect.py::derived_level`
 
@@ -5968,7 +5968,19 @@ Constants (module level), each with its source: EPS_LAW_A8 = 0.04454, the law's 
 
 Tags: E_law and Q_cell DERIVED from M; the fall (1 - L) DERIVED in form, met blind; l* = 1/e DERIVED; each sample's own intercept MEASURED, its departure carrying a laboratory component (the atlas laboratory reads about 1/4 raw, through its held-error term 1.128, and about 0.37 on the law's scale). Known answer: on the 24 blind atlas libraries this function reproduces the stored per-library l* to 5e-5.
 
-*Code:* `stage_law_expect.py` line 75 (11 lines) · arguments: bins, L · calls: not called on the traced runs · constants read: `E_LAW`, `L_STAR_LEAD`, `Q_CELL`
+*Code:* `stage_law_expect.py` line 56 (11 lines) · arguments: bins, L · calls: not called on the traced runs · constants read: `E_LAW`, `L_STAR`, `Q_CELL`
+
+### `stage_law_expect.py::eps_law`
+
+eps_law(x, L) is the stage's call of the law module's EPS_DOMAIN: the law's held error at each firm unit's domain looseness x (clipped to 0.0001-1) in a sample of loose share L. It holds no formula of its own.
+
+*Code:* `stage_law_expect.py` line 76 (3 lines) · arguments: x, L · calls: not called on the traced runs
+
+### `stage_law_expect.py::law_read`
+
+law_read(units, x, opportunities, errors, L) sums the sample's held errors and the law's expected held errors (opportunities x eps_law(x, L)) over its firm units, and returns A_law = measured / expected on the laboratory's raw scale, for the firm units with x in 0.05-0.30 (the derivation's tested range) and for every firm unit, with the counts used. read() divides A_law by the laboratory's term (the atlas laboratory's ATLAS_TERM_LAW = 1.109, measured by role) to give A_control_free, where 1 is healthy.
+
+*Code:* `stage_law_expect.py` line 80 (11 lines) · arguments: u, x, o, e, L · calls: not called on the traced runs · constants read: `L_STAR`, `Q_CELL`, `X_RANGE`
 
 ## 18c. IAM's Law from M: `stage_law_constants.py`
 
@@ -5982,7 +5994,13 @@ The module also gives every value at the two ends of the measured ATP band (BAND
 
 law(**inputs) returns every derived quantity of IAM's Law for the cell from the inputs, by the equations listed in the module (EQUATIONS), in order. Called with no arguments it uses the measured inputs; called with another coin or temperature (for example law(DG_ATP=57100.0) for a tissue whose ATP free energy was measured at 57.1 kJ/mol) it gives that cell's law, by the same equations. The module's constants (M, FLOOR, W, G_OVER_F, EPS_LAW, E_HOLD, PHI, PHI_COMPACT, Q_CELL, N_TYPICAL) are law() at the measured inputs; TAGS gives each one's standing (derived, derived given the IAM identification, measured) and SOURCES its plain meaning and book reference. DATABASE_FINGERPRINT is the fingerprint of IAM's derivation record the module was generated from, checked by the physics audit; DG_ATP_BAND is the measured range of the in-cell free energy of ATP hydrolysis (tissue measurements, CANON dG_ATP band), from which BAND gives each constant's range.
 
-*Code:* `stage_law_constants.py` line 43 (24 lines) · arguments: none · calls: not called on the traced runs · constants read: `CEILING_EPS`, `DEDW_2M`, `DE_DC`, `DG_ATP`, `DRIVE_COEF`, `EPS_LAW`, `E_HOLD`, `FLOOR`, `G_OVER_F`, `INPUTS`, `KOIDE_FLOOR`, `KOIDE_SUDDEN`, `K_B`, `LND_LEVEL`, `L_STAR`, `M`, `N_A`, `N_TYPICAL`, `PHI`, `PHI_COMPACT`, `PUMP_CEILING`, `Q_CELL`, `T_CELL`, `W`
+*Code:* `stage_law_constants.py` line 45 (24 lines) · arguments: none · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`, `CEILING_EPS`, `DEDW_2M`, `DE_DC`, `DG_ATP`, `DRIVE_COEF`, `EPS_LAW`, `E_HOLD`, `FLOOR`, `G_OVER_F`, `INPUTS`, `KOIDE_FLOOR`, `KOIDE_SUDDEN`, `K_B`, `LND_LEVEL`, `L_STAR`, `M`, `N_A`, `N_TYPICAL`, `PHI`, `PHI_COMPACT`, `PUMP_CEILING`, `Q_CELL`, `T_CELL`, `W`
+
+### `stage_law_constants.py::EPS_DOMAIN`
+
+EPS_DOMAIN(X, LS) returns a firm site's held error per restore at its domain's looseness X (the loose share of the molecules within 60 Law Sphere units on either side) in a cell whose loose share is LS: 1 / (1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))). E_HOLD = 3.0659 kT is the healthy hold from M (the slow-write rule at x = 2M), Q_CELL = 0.34887 the cell's Koide number from the same odds, L_STAR = 1/e the looseness term's stationary point. Every term is derived from M; nothing is fitted. The function is generated from IAM-Web's equation node eq:EPS_DOMAIN by private/board/lawdb.py, so the stages call one formula and type none.
+
+*Code:* `stage_law_constants.py` line 97 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_sphere.py::pileup_mask`
 

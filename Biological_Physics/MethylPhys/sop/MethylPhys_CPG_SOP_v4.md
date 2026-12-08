@@ -400,8 +400,8 @@ Every Python file in `chain/` and `chain/MethylPhys_Interface/`, with the first 
 | `stage_deconv_v21.py` | Stage D21 - the deconvolution tool (IAM-Deconvolver) on IAM-Atlas v2.1. Written 2026-10-16; COMMISSIONED 2026-10-17 for the shares of neutrophils, monocytes, CD4 T and CD8 T cells on arrays (DECONV_V21_COMMISSIONING below); error bars are information. Called by chain v4 (stage_v4.stage_d21). Job: gi |
 | `stage_groupa.py` | stage_groupa.py - Group-A: has a whole group moved? (commissioned 2026-10-20, doors/COMMISSIONING_NOTE_GROUPA.md) |
 | `stage_info_sphere.py` | stage_info_sphere.py - the information sphere (DEVELOPMENT, not commissioned; DEV-SPHERE-01, moved into the chain 2026-10-22). |
-| `stage_law_constants.py` | IAM's Law for the cell: every derived constant, COMPUTED from the inputs below by the law's own equations. GENERATED from IAM's private derivation record (its law nodes; fingerprint 2c538abde1602f0a). Do not edit by hand: the chain's physics audit refuses a module that differs from the database, and |
-| `stage_law_expect.py` | IAM's Law with the measured neighborhood law: the expected held error of a sample's firm sites from its own map of loosely held territory, with no per-type healthy value. |
+| `stage_law_constants.py` | IAM's Law for the cell: every derived constant, COMPUTED from the inputs below by the law's own equations. GENERATED from IAM's private derivation record (its law nodes; fingerprint a2dd013a56d3b5bf). Do not edit by hand: the chain's physics audit refuses a module that differs from the database, and |
+| `stage_law_expect.py` | IAM-A control-free: a sample's firm sites' held error against IAM's Law, derived from M, at the sample's own map of loosely held territory. Nothing fitted to biology. Each firm unit's expected held error is eps_law(x) = 1 / (1 + exp(E_law - Q_cell (1 - L) ln(x / l*))): E_law (the healthy hold, the s |
 | `stage_law_sphere.py` | IAM's Law Sphere (sequencing; development, DEV-SPHERE-01). The information sphere of the IAM Sequencing Atlas, read against IAM's Law. |
 | `stage_m_met_a.py` | Stage M - Met-A. COMMISSIONED 2026-10-09 on isolated neutrophils, EPIC v1 (doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md). |
 | `stage_metaa_atlas.py` | stage_metaa_atlas.py - Met-A read against IAM-Atlas v2.1, for any atlas cell (DEVELOPMENT, DEV-METAA-ATLAS-01, written 2026-10-21). |
@@ -712,6 +712,10 @@ Beside IAM-A, the report prints each cell type's healthy level as derived from I
 - the intercept read from this sample, and its distance in kT from the current lead value (1/e).
 
 The intercept carries the laboratory's own offset: a library from another laboratory reads its own value. Nothing in IAM-A's verdict changes with these lines yet.
+
+### A_control_free: IAM-A on the derived law
+
+IAM-A's control-free value, A_control_free, is IAM's Law derived from M, read at the sample's own map of loosely held territory, with nothing fitted to any healthy sample. It is read against its laboratory's term, so the atlas laboratory's healthy cells sit at 1; a sample from another laboratory carries that laboratory's own term. Above 1 is more writing than the law's healthy hold, below 1 less.
 
 ### The atlas calibrated to IAM's Law (development)
 
