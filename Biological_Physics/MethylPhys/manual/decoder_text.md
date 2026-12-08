@@ -4852,3 +4852,15 @@ The raw tallies as plain numbers, before any reading, for the stored count file 
 
 ### stage_q2_selfref.py::Q2Counter.from_state
 Rebuilds a counter from a stored state; finish() then gives the same result as the original count (round trip checked in the edit's smoke test). Edit 337: reads version 2 and still reads version 1 files (the new tallies then start empty).
+### stage_iamrcell.py::assemble
+IAMRCell (edit 375, 2026-12-08): gathers every reading of the sample into one bundle section, `iamrcell`, in the field's words, grouped by family (sample quality; composition; maintenance methylation; de novo methylation; methylation entropy; information geometry and Koide; where; the law's fixed marks; over time; development; support). Nothing is recomputed: each reading's value is copied from the bundle path where the chain already computed it. The list of readings (field name, IAMRCell name, units, basis, the law's healthy value, bundle paths) is `Runtime Matrices/IAMRCell/readings_v1.json`, generated from IAM-Web (table mr_readings) by private/board/mrcelldb.py and never typed by hand; its SHA-256 (12 characters) is printed. A reading absent from this sample is listed with status 'not in this sample'; study-level readings and those still to build are listed with 'study level or to build'; none is dropped. Maintenance error is gathered once, as IAM-A control-free on IAM's Law derived from M (edit 370); IAM-A on the fitted line is not gathered (RULE 0). The gauge (M, floor, healthy hold, eps_law, Q_cell, l* = 1/e) is printed from the law module with the ATP band: every law value at both ends of 53.5-61.7 kJ/mol (stage_law_constants.BAND). Called by run_sample.py immediately before the bundle is written.
+
+### stage_iamrcell.py::_paths
+Reads the bundle paths named in one reading's chain key (IAM-Web, mr_readings.chain_key): dotted names, and the named top-level sections (cell shares, label check, the Locator's sections, Met-A whole and per cell, cells found, safeguards, the globe, the C-Score sky); bracketed notes in the key are ignored.
+
+### stage_iamrcell.py::_get
+Walks one dotted path through the bundle. At a list of per-cell records (the Deconvolver's cells, Met-A per cell) it gathers the value for each cell, keyed by the cell's name, at most 60 cells. Returns nothing when the path is absent, so the reading is listed as 'not in this sample'.
+
+### stage_iamrcell.py::_small
+Keeps a gathered value small enough for the IAMRCell section: numbers to six significant digits, nested sections two levels deep (deeper ones named by their size), lists of plain values to 60 entries.
+

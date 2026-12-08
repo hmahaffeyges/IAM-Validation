@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1984,
+   "lines": 1986,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -365,9 +365,9 @@
      "function": "main",
      "name": "main",
      "line": 739,
-     "end": 1981,
+     "end": 1983,
      "args": [],
-     "lines": 1243,
+     "lines": 1245,
      "doc": "",
      "constants": [
       "BIO",
@@ -11085,6 +11085,85 @@
    "first_entered": null
   },
   {
+   "file": "stage_iamrcell.py",
+   "lines": 69,
+   "functions": [
+    {
+     "file": "stage_iamrcell.py",
+     "function": "_paths",
+     "name": "_paths",
+     "line": 15,
+     "end": 18,
+     "args": [
+      "key"
+     ],
+     "lines": 4,
+     "doc": "Bundle paths named in a reading's chain_key (free text from IAM-Web): dotted names and named top-level keys; bracketed notes ignored.",
+     "constants": [
+      "TOP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamrcell.py",
+     "function": "_get",
+     "name": "_get",
+     "line": 20,
+     "end": 34,
+     "args": [
+      "o",
+      "path"
+     ],
+     "lines": 15,
+     "doc": "Walk a dotted path; at a list of per-cell records, gather {cell: value}.",
+     "constants": [
+      "MAXV"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamrcell.py",
+     "function": "_small",
+     "name": "_small",
+     "line": 36,
+     "end": 42,
+     "args": [
+      "v",
+      "depth"
+     ],
+     "lines": 7,
+     "doc": "",
+     "constants": [
+      "MAXV"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamrcell.py",
+     "function": "assemble",
+     "name": "assemble",
+     "line": 44,
+     "end": 68,
+     "args": [
+      "o",
+      "platform"
+     ],
+     "lines": 25,
+     "doc": "",
+     "constants": [
+      "READINGS",
+      "SKIP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
    "file": "stage_conv_corr.py",
    "lines": 65,
    "functions": [
@@ -13787,6 +13866,6 @@
    "first_entered": null
   }
  ],
- "n_files": 48,
- "n_functions": 709
+ "n_files": 49,
+ "n_functions": 713
 }

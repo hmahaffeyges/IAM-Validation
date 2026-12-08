@@ -1960,6 +1960,8 @@ def main():
             o["reference"] = dict(o.get("reference") or {}, law_calibration=dict(version=_LC["version"], laboratory_terms=_LC["laboratory_terms"], rule=_LC["_rule"],
                                   columns_read_in_this_sample={c: _cal[c] for c in sorted(_seen)}, flagged_in_this_sample=sorted(c for c in _seen if not _cal[c]["on_the_law"])))
         except Exception as _e: o["reference"] = dict(o.get("reference") or {}, law_calibration=dict(status="NOT_RUN", reason=f"{type(_e).__name__}: {_e}"[:200]))
+        try: import stage_iamrcell as _IR; o["iamrcell"] = _IR.assemble(o)   # edit 375: every reading in the field's words, gathered from IAM-Web's readings table
+        except Exception as _e: o["iamrcell"] = dict(status="NOT_RUN", reason=f"{type(_e).__name__}: {str(_e)[:160]}")
         bundle_path = a.bundle or (os.path.splitext(a.out)[0] + "_bundle.json")
         _json.dump(o, open(bundle_path, "w"), default=str)
         row = {"run_id": o["run_id"], "engine": "v4 (conductor_v3)", "sample_id": hid, "utc": _dt.datetime.utcnow().isoformat(timespec="seconds"),

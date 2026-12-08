@@ -36,6 +36,7 @@ The LIVE column is computed by walking imports from the commissioned entry point
 | `stage_deconv_tools.py` | yes | live |
 | `stage_deconv_v21.py` | yes | live |
 | `stage_groupa.py` | yes | live |
+| `stage_iamrcell.py` | no | UNDECLARED |
 | `stage_info_sphere.py` | yes | live |
 | `stage_law_constants.py` | yes | live |
 | `stage_law_expect.py` | yes | live |
