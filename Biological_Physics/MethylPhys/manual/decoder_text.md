@@ -2292,7 +2292,7 @@ The bare side on one sample. Held side: the Law Sphere reference's firm units (l
 Inside read: the loose share of a window of units each side of every unit (the unit itself left out), from running sums of the reference loose-unit flags; used at reach 60 and reach 10.
 
 ### stage_bare_side.py::score
-The bare-side score: the sample's ln D against its own cell type's healthy ln D (the chain's main cell, else IAM-A's cell), moved to the sample's own loose share by the reference's measured slope (ln D rises about 0.95 per unit of loose share within a type, F602; edit 366, F608), in ln units and in units of the healthy library-to-library spread; positive means more stray writing at the cell's bare sites than its healthy reference (right of healthy on the gauge: more writing; the cell keeps its identity). The score without that move is printed beside it. With no named type in the reference it reads against the atlas's central D0 with the spread between types, and says so. D is writing, so it is used to score a cell, never to name one.
+The bare-side score: the sample's ln D against its own cell type's healthy ln D (the chain's main cell, else IAM-A's cell), moved to the sample's own loose share by IAM's Law: ln D rises by LND_SHIFT(L, L_ref) = ln((1 - L_ref)/(1 - L)), one coin budget over the held share with coefficient 1 (the law module's function, generated from IAM-Web eq:LND_SHIFT; edit 373; derived, F664: the atlas's earlier 0.67 was contamination by other cells in impure libraries, F663; L_ref is the type's own healthy loose share, part of its layout), in ln units and in units of the healthy library-to-library spread; positive means more stray writing at the cell's bare sites than its healthy reference (right of healthy on the gauge: more writing; the cell keeps its identity). The score without that move is printed beside it. With no named type in the reference it reads against the atlas's central D0 with the spread between types, and says so. D is writing, so it is used to score a cell, never to name one.
 
 
 
@@ -4185,6 +4185,9 @@ The law module's table of LAW FUNCTIONS, generated from IAM-Web's formula nodes 
 
 ### stage_law_constants.py::EPS_DOMAIN
 EPS_DOMAIN(X, LS) returns a firm site's held error per restore at its domain's looseness X (the loose share of the molecules within 60 Law Sphere units on either side) in a cell whose loose share is LS: 1 / (1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))). E_HOLD = 3.0659 kT is the healthy hold from M (the slow-write rule at x = 2M), Q_CELL = 0.34887 the cell's Koide number from the same odds, L_STAR = 1/e the looseness term's stationary point. Every term is derived from M; nothing is fitted. The function is generated from IAM-Web's equation node eq:EPS_DOMAIN by private/board/lawdb.py, so the stages call one formula and type none.
+
+### stage_law_constants.py::LND_SHIFT
+LND_SHIFT(L, LREF) returns how far the writer's selection step ln D moves when a sample's loose share is L rather than its cell type's healthy loose share LREF: ln((1 - LREF)/(1 - L)). The cell spends one coin budget on the share of its surface it holds; when a share L needs no holding, the same budget buys odds larger by 1/(1 - L), coefficient 1 with nothing fitted. Examples: LND_SHIFT(0.2, 0.2) = 0; LND_SHIFT(0.36, 0.2) = 0.2231. Derived 2026-12-08 (F664: the coefficient extrapolated to pure cells is 0.93, 0.17 to 1.35, consistent with 1; the atlas's earlier 0.67 was other cells in impure libraries, F663). Used by stage_bare_side's score to move each type's healthy ln D to the sample's own loose share. Generated from IAM-Web's equation node eq:LND_SHIFT by private/board/lawdb.py.
 
 ### stage_law_sphere.py::pileup_mask
 

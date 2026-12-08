@@ -10861,7 +10861,7 @@
   },
   {
    "file": "stage_law_constants.py",
-   "lines": 104,
+   "lines": 107,
    "functions": [
     {
      "file": "stage_law_constants.py",
@@ -10921,13 +10921,29 @@
      ],
      "data_files": [],
      "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "LND_SHIFT",
+     "name": "LND_SHIFT",
+     "line": 100,
+     "end": 102,
+     "args": [
+      "L",
+      "LREF"
+     ],
+     "lines": 3,
+     "doc": "the rise of the writer's selection step ln D with the sample's own loose share L from its type's healthy loose share LREF; one coin budget over the held share, coefficient 1 from the law [DERIVED (the one-coin budget over the held share, c = 1: F606 form, F634 centred; the missing third is contamination, F663-F664 PURITYLIMIT met as written; author agreed 2026-12-08)] (record eq:LND_SHIFT)",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
     }
    ],
    "first_entered": null
   },
   {
    "file": "stage_bare_side.py",
-   "lines": 139,
+   "lines": 140,
    "functions": [
     {
      "file": "stage_bare_side.py",
@@ -10951,14 +10967,14 @@
      "function": "score",
      "name": "score",
      "line": 29,
-     "end": 47,
+     "end": 48,
      "args": [
       "rec",
       "cell",
       "ref"
      ],
-     "lines": 19,
-     "doc": "The bare-side score: this sample's writer's selection step D against its own cell type's healthy D AT THE SAMPLE'S OWN LOOSE SHARE, as a distance in ln D and in units of the healthy library-to-library spread. Lower D = more stray writing at the cell's bare sites (right of healthy on the gauge: more writing). D rises with the sample's own loose share (the reference's slope_lnD_per_L, MEASURED, F602",
+     "lines": 20,
+     "doc": "The bare-side score: this sample's writer's selection step D against its own cell type's healthy D AT THE SAMPLE'S OWN LOOSE SHARE, as a distance in ln D and in units of the healthy library-to-library spread. Lower D = more stray writing at the cell's bare sites (right of healthy on the gauge: more writing). D rises with the sample's own loose share by IAM's Law: ln D moves by LND_SHIFT(L, L_ref) ",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -10967,8 +10983,8 @@
      "file": "stage_bare_side.py",
      "function": "_E",
      "name": "_E",
-     "line": 49,
-     "end": 50,
+     "line": 50,
+     "end": 51,
      "args": [
       "e"
      ],
@@ -10982,8 +10998,8 @@
      "file": "stage_bare_side.py",
      "function": "_counting_se_lnD",
      "name": "_counting_se_lnD",
-     "line": 52,
-     "end": 57,
+     "line": 53,
+     "end": 58,
      "args": [
       "x",
       "w"
@@ -10998,8 +11014,8 @@
      "file": "stage_bare_side.py",
      "function": "_wfit",
      "name": "_wfit",
-     "line": 59,
-     "end": 62,
+     "line": 60,
+     "end": 63,
      "args": [
       "x",
       "y",
@@ -11015,8 +11031,8 @@
      "file": "stage_bare_side.py",
      "function": "_coins",
      "name": "_coins",
-     "line": 64,
-     "end": 72,
+     "line": 65,
+     "end": 73,
      "args": [
       "e"
      ],
@@ -11030,8 +11046,8 @@
      "file": "stage_bare_side.py",
      "function": "read",
      "name": "read",
-     "line": 74,
-     "end": 138,
+     "line": 75,
+     "end": 139,
      "args": [
       "C",
       "ref",
@@ -11053,8 +11069,8 @@
      "file": "stage_bare_side.py",
      "function": "read.xwin",
      "name": "xwin",
-     "line": 80,
-     "end": 82,
+     "line": 81,
+     "end": 83,
      "args": [
       "u",
       "r"
@@ -13772,5 +13788,5 @@
   }
  ],
  "n_files": 48,
- "n_functions": 708
+ "n_functions": 709
 }

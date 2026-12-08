@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **48 Python files** holding **708 functions** (nested ones included); 708 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **48 Python files** holding **709 functions** (nested ones included); 709 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -122,8 +122,8 @@ Read from the code at build time: the one command can load **48 Python files** h
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
 | `stage_law_sphere.py` | 434 | 26 | 0 | 0 |
 | `stage_law_expect.py` | 91 | 4 | 0 | 0 |
-| `stage_law_constants.py` | 104 | 2 | 0 | 0 |
-| `stage_bare_side.py` | 139 | 8 | 0 | 0 |
+| `stage_law_constants.py` | 107 | 3 | 0 | 0 |
+| `stage_bare_side.py` | 140 | 8 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 177 | 8 | 0 | 0 |
 | `stage_where_groups.py` | 123 | 11 | 0 | 0 |
@@ -3052,23 +3052,23 @@ The bare side on one sample. Held side: the Law Sphere reference's firm units (l
 
 **The bare level against the law (edit 367).** `lnD_less_nb` is the sample's ln D at l* = 1/e less its own bare amount n_b; `lnD_less_nb_law` is the derived value ln(g/f) + 1 = 4.0659 from M (the +1 is the looseness term's gradient at a fully loose domain; F601, F616). Their difference is the sample's bare level against the law, with no healthy reference. `lnD_counting_se` is its counting standard error.
 
-*Code:* `stage_bare_side.py` line 74 (65 lines) · arguments: C, ref, loose_share, uu_units, pileup_mask, min_calls · calls: not called on the traced runs · constants read: `BX`, `REACH`
+*Code:* `stage_bare_side.py` line 75 (65 lines) · arguments: C, ref, loose_share, uu_units, pileup_mask, min_calls · calls: not called on the traced runs · constants read: `BX`, `REACH`
 
 ### `stage_bare_side.py::read.xwin`
 
 Inside read: the loose share of a window of units each side of every unit (the unit itself left out), from running sums of the reference loose-unit flags; used at reach 60 and reach 10.
 
-*Code:* `stage_bare_side.py` line 80 (3 lines) · arguments: u, r · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 81 (3 lines) · arguments: u, r · calls: not called on the traced runs
 
 ### `stage_bare_side.py::score`
 
-The bare-side score: the sample's ln D against its own cell type's healthy ln D (the chain's main cell, else IAM-A's cell), moved to the sample's own loose share by the reference's measured slope (ln D rises about 0.95 per unit of loose share within a type, F602; edit 366, F608), in ln units and in units of the healthy library-to-library spread; positive means more stray writing at the cell's bare sites than its healthy reference (right of healthy on the gauge: more writing; the cell keeps its identity). The score without that move is printed beside it. With no named type in the reference it reads against the atlas's central D0 with the spread between types, and says so. D is writing, so it is used to score a cell, never to name one.
+The bare-side score: the sample's ln D against its own cell type's healthy ln D (the chain's main cell, else IAM-A's cell), moved to the sample's own loose share by IAM's Law: ln D rises by LND_SHIFT(L, L_ref) = ln((1 - L_ref)/(1 - L)), one coin budget over the held share with coefficient 1 (the law module's function, generated from IAM-Web eq:LND_SHIFT; edit 373; derived, F664: the atlas's earlier 0.67 was contamination by other cells in impure libraries, F663; L_ref is the type's own healthy loose share, part of its layout), in ln units and in units of the healthy library-to-library spread; positive means more stray writing at the cell's bare sites than its healthy reference (right of healthy on the gauge: more writing; the cell keeps its identity). The score without that move is printed beside it. With no named type in the reference it reads against the atlas's central D0 with the spread between types, and says so. D is writing, so it is used to score a cell, never to name one.
 
 
 
 **Counting band (edit 367).** Every bare-side score carries its own counting band, derived from the sample's own counts: the bare line's fit weights each bin by its stray count (Poisson), and the standard error of ln D follows from the fit's covariance. Printed as `counting_se_lnD`, in healthy spreads as `counting_se_in_healthy_sd`, and as a 95 % band on the score, `band_95_lnD`. At full sequencing depth it is small (about 0.004); at plasma depth it grows, and the band says how far the reading can be trusted. No healthy donors enter it.
 
-*Code:* `stage_bare_side.py` line 29 (19 lines) · arguments: rec, cell, ref · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 29 (20 lines) · arguments: rec, cell, ref · calls: not called on the traced runs
 
 ### `stage_bare_side.py::load_ref`
 
@@ -3080,25 +3080,25 @@ Loads the healthy bare-side reference (per cell type: D, kappa, t, eraser share,
 
 The held (or unwritten) energy of an error rate e in kT: ln((1 - e)/e), the slow-write rule's odds read as an energy (Boltzmann).
 
-*Code:* `stage_bare_side.py` line 49 (2 lines) · arguments: e · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 50 (2 lines) · arguments: e · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_wfit`
 
 Weighted straight line in ln x: returns the intercept and the slope (weights = counted errors).
 
-*Code:* `stage_bare_side.py` line 59 (4 lines) · arguments: x, y, w · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 60 (4 lines) · arguments: x, y, w · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_coins`
 
 Coins per restore a held error needs: the slow-write rule ln(g/f)(w) inverted for w at the observed energy (bisection), divided by M (one coin = one ATP's M kT).
 
-*Code:* `stage_bare_side.py` line 64 (9 lines) · arguments: e · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 65 (9 lines) · arguments: e · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_counting_se_lnD`
 
 `_counting_se_lnD(x, w)`: the counting standard error of the sample's ln D, from its own bare line. Each bin's log-odds carries counting variance of about 1/strays (Poisson), so the fit's covariance is (XᵀWX)⁻¹ with W the stray counts, and var(ln D) = var(a) + ln(l*)² var(b) + 2 ln(l*) cov(a, b). Checked on synthetic Poisson counts at two depths (formula 0.0038 against simulation 0.0039; 0.0379 against 0.0386). DERIVED (counting statistics); no healthy donors (F620).
 
-*Code:* `stage_bare_side.py` line 52 (6 lines) · arguments: x, w · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 53 (6 lines) · arguments: x, w · calls: not called on the traced runs
 
 ## 8. IAM-Atlas v2.1's commissioning rules: `stage_atlas_commission.py`
 
@@ -6003,6 +6003,12 @@ The law module's table of LAW FUNCTIONS, generated from IAM-Web's formula nodes 
 EPS_DOMAIN(X, LS) returns a firm site's held error per restore at its domain's looseness X (the loose share of the molecules within 60 Law Sphere units on either side) in a cell whose loose share is LS: 1 / (1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))). E_HOLD = 3.0659 kT is the healthy hold from M (the slow-write rule at x = 2M), Q_CELL = 0.34887 the cell's Koide number from the same odds, L_STAR = 1/e the looseness term's stationary point. Every term is derived from M; nothing is fitted. The function is generated from IAM-Web's equation node eq:EPS_DOMAIN by private/board/lawdb.py, so the stages call one formula and type none.
 
 *Code:* `stage_law_constants.py` line 97 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
+
+### `stage_law_constants.py::LND_SHIFT`
+
+LND_SHIFT(L, LREF) returns how far the writer's selection step ln D moves when a sample's loose share is L rather than its cell type's healthy loose share LREF: ln((1 - LREF)/(1 - L)). The cell spends one coin budget on the share of its surface it holds; when a share L needs no holding, the same budget buys odds larger by 1/(1 - L), coefficient 1 with nothing fitted. Examples: LND_SHIFT(0.2, 0.2) = 0; LND_SHIFT(0.36, 0.2) = 0.2231. Derived 2026-12-08 (F664: the coefficient extrapolated to pure cells is 0.93, 0.17 to 1.35, consistent with 1; the atlas's earlier 0.67 was other cells in impure libraries, F663). Used by stage_bare_side's score to move each type's healthy ln D to the sample's own loose share. Generated from IAM-Web's equation node eq:LND_SHIFT by private/board/lawdb.py.
+
+*Code:* `stage_law_constants.py` line 100 (3 lines) · arguments: L, LREF · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::pileup_mask`
 
