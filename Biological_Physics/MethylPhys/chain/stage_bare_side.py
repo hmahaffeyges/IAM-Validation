@@ -15,6 +15,7 @@ Readings (each with what it is):
   drive_slope / drive_law  within-sample coins per restore on ln l, beside link 2's derived -DRIVE_COEF (1 - L)
 Recipes are the desk-verified ones (jobs/s1l_reach.py reach 60; jobs/bare_meter.py; jobs/traffic_read.py + traffic_judge.py)."""
 import numpy as np
+import stage_law_sphere as LS
 import stage_law_constants as LC
 
 import json, os
@@ -86,7 +87,10 @@ def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20):
     # held side: firm reference units, reach-60 bins (s1l recipe)
     uT = ref["table"]["unit"].to_numpy(); u = uT[uT < n]; pile = pileup_mask(calls)
     u = u[(calls[u] >= min_calls) & (lev[u] >= 0.85) & ~pile[u] & (opp[u] > 0)]
+    def nwin(u, r):
+        lo = np.clip(u - r, 0, n); hi = np.clip(u + r + 1, 0, n); return cn[hi] - cn[lo] - nm[u]
     x = xwin(u, REACH); ok = np.isfinite(x); u, x = u[ok], x[ok]
+    x, lam_h = LS.dilution_calibrate(x, nwin(u, REACH))   # K14 (edit 379): depth dilution, held side
     hb = []
     for b0, b1 in zip(BX[:-1], BX[1:]):
         m = (x >= b0) & (x < b1); o = opp[u[m]].sum(); e = err[u[m]].sum()
@@ -96,6 +100,7 @@ def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20):
     uu = np.asarray([v for v in uu_units if v < n], int); meter = gerr[uu].sum() / max(gopp[uu].sum(), 1)
     ub = np.where((calls >= 20) & (lev <= 0.15) & (gopp >= 1))[0]; xb = xwin(ub, REACH); uus = set(uu.tolist())
     own = np.array([i not in uus for i in ub]) & np.isfinite(xb)
+    _xb, lam_b = LS.dilution_calibrate(xb[own], nwin(ub[own], REACH)); xb = xb.copy(); xb[own] = _xb   # K14 (edit 379): bare side
     bb = []
     for b0, b1 in zip(BX[:-1], BX[1:]):
         m = own & (xb >= b0) & (xb < b1); s = ub[m]
@@ -103,6 +108,7 @@ def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20):
             ge, go = gerr[s].sum(), gopp[s].sum(); r = (ge - meter * go) / go
             if r > 0 and ge >= 20: bb.append((float(np.mean(xb[m])), r, ge))
     out["bare_bins"] = [dict(x=a, stray_rate_meter_removed=b, strays=c) for a, b, c in bb]; out["meter"] = float(meter)
+    out["dilution"] = dict(lambda_held=round(lam_h, 4), lambda_bare=round(lam_b, 4), note="K14: counted looseness regression-calibrated for depth on each side (Part M)")
     if len(hb) >= 3 and len(bb) >= 3:
         hx, hr, hw = map(np.array, zip(*hb)); bx, br, bw = map(np.array, zip(*bb))
         _, sh = _wfit(hx, _E(hr), hw); n_h = -sh

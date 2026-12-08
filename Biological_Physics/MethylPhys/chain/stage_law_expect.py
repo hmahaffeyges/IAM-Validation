@@ -31,6 +31,7 @@ def read(C, ref, loose_share):
     lo = np.maximum(u - REACH, 0); hi = np.minimum(u + REACH + 1, n)
     Ls = cl[hi] - cl[lo] - loose[u]; Ns = cn[hi] - cn[lo] - nm[u]; ok = Ns > 0
     u, x = u[ok], Ls[ok] / Ns[ok]; o, e = opp[u], err[u]
+    x_counted = x; x, lam = LS.dilution_calibrate(x, Ns[ok])   # K14 (edit 379): depth dilution removed from the counted looseness
     if o.sum() <= 0: return dict(status="NOT_RUN", label=LABEL, reason="no firm units with held-error chances")
     bins, w_, pred_ = [], 0.0, 0.0
     for b0, b1 in zip(BINS[:-1], BINS[1:]):
@@ -44,7 +45,7 @@ def read(C, ref, loose_share):
     if law.get("status") != "OK" or not law.get("A_law"): return dict(status="NOT_RUN", label=LABEL, reason="no firm units in the derivation's looseness range")
     A = law["A_law"] / LC.ATLAS_TERM_LAW
     return dict(status="OK", label=LABEL, A_control_free=round(A, 4), A_raw=law["A_law"], atlas_term_law=LC.ATLAS_TERM_LAW, law=law, derived_level=der,
-                loose_share=L, reach=REACH, firm_units=int(len(u)), bins=bins,
+                loose_share=L, reach=REACH, firm_units=int(len(u)), bins=bins, dilution=dict(reliability_lambda=round(lam, 4), x_counted_mean=round(float(np.mean(x_counted)), 6), note="K14: counted looseness regression-calibrated for depth (Part M)"),
                 note="read against the atlas laboratory's term; a sample from another laboratory carries its own term")
 
 

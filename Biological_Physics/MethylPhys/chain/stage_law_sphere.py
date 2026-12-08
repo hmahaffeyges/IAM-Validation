@@ -75,6 +75,17 @@ def eps_of(card, cell=None, loose_share=None):
     return min(0.5, e * float(t.get("held_mult", 1.0)))
 MIN_OPP = 200            # a unit's hold layers are drawn at >= 200 held-error opportunities (as stage_q2_globe)
 PILEUP_X = 10            # edit 218: a unit read deeper than 10 x the sample's median calls per unit is a depth pile-up (repeats), left out of pooled hold
+def dilution_calibrate(x, N):
+    """K14, depth dilution (calibration Part M; F671, F675; the field's regression calibration, Fuller 1987): a unit's counted neighbourhood
+    looseness x = loose / N molecules in its window carries counting noise var = x (1 - x) / N, which shrinks every slope fitted on x toward zero
+    at low depth. Reliability lambda = 1 - mean(var) / var(x) over the units read; each x is replaced by its expected true value given the count,
+    mean(x) + lambda (x - mean(x)). Derived from the sample's own counts; nothing fitted. Returns (x calibrated, lambda)."""
+    x = np.asarray(x, float); N = np.asarray(N, float); ok = np.isfinite(x) & (N > 0)
+    if ok.sum() < 20: return x, 1.0
+    v = x[ok] * (1 - x[ok]) / N[ok]; vx = float(np.var(x[ok])); lam = float(np.clip(1 - v.mean() / vx, 0.05, 1.0)) if vx > 0 else 1.0
+    m = float(x[ok].mean()); return np.where(ok, m + lam * (x - m), x), lam
+
+
 def pileup_mask(calls):
     """Edit 218. True where a unit's calls exceed PILEUP_X times the median calls over the units read (a depth pile-up). A chain rule, not physics."""
     c = np.asarray(calls, float); r = c[c > 0]
