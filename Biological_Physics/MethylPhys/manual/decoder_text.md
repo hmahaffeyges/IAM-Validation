@@ -2298,6 +2298,9 @@ The bare side on one sample. Held side: the Law Sphere reference's firm units (l
 ### stage_bare_side.py::read.xwin
 Inside read: the loose share of a window of units each side of every unit (the unit itself left out), from running sums of the reference loose-unit flags; used at reach 60 and reach 10.
 
+### stage_bare_side.py::read.nwin
+nwin(u, reach): Edit 379 (2026-12-08, K14). The number of molecules N in a unit's neighbourhood window (the same window as read.xwin), the denominator of its counted looseness; dilution_calibrate uses it for each unit's counting variance x(1 - x)/N.
+
 ### stage_bare_side.py::score
 The bare-side score: the sample's ln D against its own cell type's healthy ln D (the chain's main cell, else IAM-A's cell), moved to the sample's own loose share by IAM's Law: ln D rises by LND_SHIFT(L, L_ref) = ln((1 - L_ref)/(1 - L)), one coin budget over the held share with coefficient 1 (the law module's function, generated from IAM-Web eq:LND_SHIFT; edit 373; derived, F664: the atlas's earlier 0.67 was contamination by other cells in impure libraries, F663; L_ref is the type's own healthy loose share, part of its layout), in ln units and in units of the healthy library-to-library spread; positive means more stray writing at the cell's bare sites than its healthy reference (right of healthy on the gauge: more writing; the cell keeps its identity). The score without that move is printed beside it. With no named type in the reference it reads against the atlas's central D0 with the spread between types, and says so. D is writing, so it is used to score a cell, never to name one.
 

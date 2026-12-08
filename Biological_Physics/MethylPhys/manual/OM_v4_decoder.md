@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **49 Python files** holding **716 functions** (nested ones included); 715 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **49 Python files** holding **716 functions** (nested ones included); 716 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -3070,6 +3070,12 @@ The bare side on one sample. Held side: the Law Sphere reference's firm units (l
 Inside read: the loose share of a window of units each side of every unit (the unit itself left out), from running sums of the reference loose-unit flags; used at reach 60 and reach 10.
 
 *Code:* `stage_bare_side.py` line 82 (3 lines) · arguments: u, r · calls: not called on the traced runs
+
+### `stage_bare_side.py::read.nwin`
+
+nwin(u, reach): Edit 379 (2026-12-08, K14). The number of molecules N in a unit's neighbourhood window (the same window as read.xwin), the denominator of its counted looseness; dilution_calibrate uses it for each unit's counting variance x(1 - x)/N.
+
+*Code:* `stage_bare_side.py` line 90 (2 lines) · arguments: u, r · calls: not called on the traced runs
 
 ### `stage_bare_side.py::score`
 
