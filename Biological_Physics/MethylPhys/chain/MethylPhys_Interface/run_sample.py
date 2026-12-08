@@ -525,24 +525,39 @@ def _law_sphere(a, cnt, o):
     import gzip, numpy as np, stage_law_sphere as LS, dev_stages as DV
     if not a.pat: return {"label": DV.DEV_LABEL, "status": "NOT_RUN", "reason": "needs --pat (the units are counted from molecules)"}
     sh = {r["cell"]: r["share"] for r in ((o.get("cell_shares") or {}).get("cells") or [])}
-    if not sh: return {"label": DV.DEV_LABEL, "status": "NOT_RUN", "reason": "no cell shares from the Deconvolver"}
     op = (lambda f: gzip.open(f, "rt")) if a.pat.endswith(".gz") else (lambda f: open(f))
     print("Development: IAM's Law Sphere (sequencing units, IAM-A's molecule rule, the law's expected point)", flush=True)
     ref = LS.load_ref(); umap = LS.unit_map(ref["isl_first"], ref["isl_last"], ref["block"], ref["n"])
     card = LS.card_of(json.load(open(a.law_card)) if getattr(a, "law_card", None) else None)
     if getattr(a, "law_set", None): card.update({k: v for k, v in LS.card_of(a.law_set).items() if v != LS.CARD.get(k)})
-    C = __import__("stage_prefetch").get("law_sphere", lambda: LS.count_pat_units(op(a.pat), umap)); _qs = None if getattr(a, "no_lab_correction", False) else (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None); rec, Lay = LS.reading(C, ref, sh, cnt.get("loose_share"), conv=_qs, card=card, wconv=_wc); rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
+    C = __import__("stage_prefetch").get("law_sphere", lambda: LS.count_pat_units(op(a.pat), umap)); _qs = None if getattr(a, "no_lab_correction", False) else (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None)
+    # edit 378 (2026-12-08; author: 'It makes absolutely no sense to run any dataset ... UNTIL you have the entire chain wired in and functioning'): the units are counted
+    # from the molecules alone, so the Deconvolver's tools, IAM-A control-free and the bare side run on every sequencing sample; Stage D21's withheld shares no longer stop them.
+    try:
+        import stage_deconv_tools as _DT, stage_0_intake as _S0dt
+        _rt = _S0dt.specimen_route(getattr(a, "specimen", "") or ""); _rt = "cell-free" if _rt == "cell-free DNA" else ("named cell" if _rt in ("named cell", "isolated neutrophils") else "cellular mixture")
+        print("Development: the Deconvolver's tools (shares with errors, lineages, the zero-boundary interval, Koide's null channel, the per-cell filter, look-elsewhere, goodness of fit)", flush=True)
+        o.setdefault("development", {})["deconv_tools"] = _DT.read(C, route=_rt)
+    except Exception as e: o.setdefault("development", {})["deconv_tools"] = dict(status="ERROR", label="development (Deconvolver tools)", reason=f"{type(e).__name__}: {e}"[:200])
+    _src = "Stage D21 (IAM-Deconvolver version 2)"
+    if not sh:
+        _dt = (o.get("development") or {}).get("deconv_tools") or {}
+        sh = {c["cell"]: c["share"] for c in (_dt.get("cells") or []) if c.get("present") and c.get("called_after_look_elsewhere", True)}
+        _src = ("the Deconvolver's tools (Stage D21 withheld its shares: " + str(((o.get("cell_shares") or {}).get("withheld") or "no shares"))[:120] + ")") if sh else None
+    if sh: rec, Lay = LS.reading(C, ref, sh, cnt.get("loose_share"), conv=_qs, card=card, wconv=_wc)
+    else: rec, Lay = {"status": "NOT_RUN", "reason": "the law's expected point needs cell shares; neither Stage D21 nor the Deconvolver's tools called a cell"}, None
+    rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
     if rec.get("status") == "OK":   # edit 212: the hold alarm (the level layers are blind to the hold)
         _ia = o.get("iam_a") or {}
         _tp = LS.type_positions()["types"]; _cc = (o.get("label_check") or {}).get("chain_cell"); _hc = _cc if _cc in _tp else _ia.get("cell")   # edit 317: the chain's main cell first (cord blood B)
         try: rec["hold_alarm"] = LS.hold_alarm(C, ref, _hc if _ia.get("A_derived") is not None else None, _ia.get("predicted_derived"))
         except Exception as e: rec["hold_alarm"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    if rec.get("status") == "OK":   # edit 347 (A8 answered, P2): IAM-A with no per-type healthy value, from the sample's own loose territory
+    if C is not None:   # edit 378: on the counts, whatever the shares (was: the expected-point reading OK). edit 347 (A8 answered, P2): IAM-A with no per-type healthy value, from the sample's own loose territory
         try:
             import stage_law_expect as _LE; _ls = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share")); rec["control_free"] = _LE.read(C, ref, _ls)
             if isinstance(o.get("iam_a"), dict) and rec["control_free"].get("status") == "OK": o["iam_a"]["A_control_free"] = rec["control_free"]["A_control_free"]
         except Exception as e: rec["control_free"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    if rec.get("status") == "OK":   # edit 364 (author 2026-12-07: links 2 and 3 derived, 'If it meets its bars and we agree that it fucking works ... that is derived'): IAM's Law on the bare side
+    if C is not None:   # edit 378: on the counts, whatever the shares. edit 364 (author 2026-12-07: links 2 and 3 derived, 'If it meets its bars and we agree that it fucking works ... that is derived'): IAM's Law on the bare side
         try:
             import stage_bare_side as _BS; _ls3 = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share"))
             _uu3 = json.load(open(os.path.join(LS.REF_DIR, "unused_islands_v1.json"), encoding="utf-8"))["units"]
@@ -550,13 +565,6 @@ def _law_sphere(a, cnt, o):
             _b3 = _BS.read(C, ref, _ls3, _uu3, LS.pileup_mask); _cc3 = (o.get("label_check") or {}).get("chain_cell") or (o.get("iam_a") or {}).get("cell")
             _b3["score"] = _BS.score(_b3, _cc3); rec["bare_side"] = _b3; o["bare_side"] = _b3   # a main reading (top-level bundle bare_side); every bin kept (author 2026-12-06: all data stays)
         except Exception as e: rec["bare_side"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    try:   # edit 358 (development; author 2026-12-06: 'wired in so we can let them work and learn via EVERY dataset that runs through the chain',
-        # 'make sure they all work REGARDLESS of the type of sample'): every Deconvolver tool on this sample's own unit counts, on every route
-        import stage_deconv_tools as _DT, stage_0_intake as _S0dt
-        _rt = _S0dt.specimen_route(getattr(a, "specimen", "") or ""); _rt = "cell-free" if _rt == "cell-free DNA" else ("named cell" if _rt in ("named cell", "isolated neutrophils") else "cellular mixture")
-        print("Development: the Deconvolver's tools (shares with errors, lineages, the zero-boundary interval, Koide's null channel, the per-cell filter, look-elsewhere, goodness of fit)", flush=True)
-        o.setdefault("development", {})["deconv_tools"] = _DT.read(C, route=_rt)
-    except Exception as e: o.setdefault("development", {})["deconv_tools"] = dict(status="ERROR", label="development (Deconvolver tools)", reason=f"{type(e).__name__}: {e}"[:200])
     if rec.get("status") == "OK":   # edit 215: the islands no healthy cell type writes
         try: import stage_conv_corr as _CCu; rec["unused_islands"] = LS.unused_islands(C, sh, conv=_qs, q_ref=(_CCu.load_ref()["q_ref"] if _qs is not None else None))
         except Exception as e: rec["unused_islands"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
