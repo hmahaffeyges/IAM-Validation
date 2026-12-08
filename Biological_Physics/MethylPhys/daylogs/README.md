@@ -4,6 +4,7 @@ _One per day, generated from `CANON/daylogs/` by `CANON/daylog.py`. Each is what
 
 | date | the day |
 |---|---|
+| [2026-12-07](2026-12-07.md) | The bare side derived and in the chain; D's level from M; the healthy width is one number with a person layer; reproducible alignment; the embryo on IAM's surface |
 | [2026-12-06](2026-12-06.md) | The chain's law values computed from M in one place; the Deconvolver's full tool set in the one button; the bare side's curve measured and its first candidate forms tested |
 | [2026-12-05](2026-12-05.md) | The intercept traced to the laboratory; the atlas calibrated to IAM's Law; presence found at 1 % in real plasma; per-cell plasma scores not yet readable |
 | [2026-12-04](2026-12-04.md) | A8 answered: each cell type's healthy level from its own territory through one measured law; control-free IAM-A in the chain; plasma presence forecast; first new atlas column tested in real plasma |

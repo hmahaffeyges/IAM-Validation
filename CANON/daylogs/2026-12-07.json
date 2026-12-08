@@ -1,0 +1,149 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-07",
+ "title": "The bare side derived and in the chain; D's level from M; the healthy width is one number with a person layer; reproducible alignment; the embryo on IAM's surface",
+ "set_out": "Close the bare side's three links on the agreed bar and put them in the chain; read D per sample and derive its level from M; finish ENCODE's adult B cells; wrap up the derivations that can be closed and move on",
+ "open_at_turnover": "The missing third of D's slope (prediction c(h) = 2/3 + h/3 for partly held sites); the counting map (edge-spanning molecules, positional correlation); what sets a person's term in the healthy width; the embryo at the molecule level; the first write on the suddenness axis; BREACH and D-NOATLAS",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "What ran, and how each came out",
+   "entries": [
+    {
+     "title": "The bare side's amount (F566-F570)",
+     "what": "The bare side's amount (F566-F570)",
+     "status": "development",
+     "outcome": "the bare side gives up 0.82 of the held side's amount per e-fold of domain looseness, replicates on held-out libraries, and answers fully where the eraser's share is about zero",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "Link 2, the drive answers the domain (F576, F587)",
+     "what": "Link 2, the drive answers the domain (F576, F587)",
+     "status": "development",
+     "outcome": "follows from the derived law, consistent on the atlas and on a second laboratory",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "Link 3 (F578-F590)",
+     "what": "Link 3 (F578-F590)",
+     "status": "development",
+     "outcome": "strays do not ride the nearby restore traffic (not met); a shared eraser explains the sign (supported); kappa = (1 - e) + t on paper, its slope consistent once the noise in t is counted, and kappa - t = 1 in a second laboratory's mature blood",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "D through l* = 1/e (F592-F596)",
+     "what": "D through l* = 1/e (F592-F596)",
+     "status": "development",
+     "outcome": "each sample's bare line gives the writer's selection step, 79.9 on the atlas, inside the field's measured 47-80; a second laboratory replicates; types differ beyond counting",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "D's level from M (F601, F616)",
+     "what": "D's level from M (F601, F616)",
+     "status": "development",
+     "outcome": "ln D(l*) = E_law + 1 + n_b, consistent; the +1 met out of sample (0.889, 0.760 to 1.025)",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "D's slope on the sample's loose share (F602-F608, F634-F644)",
+     "what": "D's slope on the sample's loose share (F602-F608, F634-F644)",
+     "status": "development",
+     "outcome": "measured, +0.95 per unit L within types; not the meter, not the reader; the centred form's coefficient reads 0.668 against 1 on the atlas; the missing third is not noise in L, the window, the site set, the meter or another coin",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "Koide at bare sites (F621)",
+     "what": "Koide at bare sites (F621)",
+     "status": "development",
+     "outcome": "follows from D, Q_bare = (1 + 1/D)/3",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "The counting band (F620)",
+     "what": "The counting band (F620)",
+     "status": "development",
+     "outcome": "every sample's counting spread from its own counts",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "The healthy width (F617, F649, F651)",
+     "what": "The healthy width (F617, F649, F651)",
+     "status": "development",
+     "outcome": "the coin is not the width; one common width fits every type; a person term carries part of it",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "The counting map (F626, F633, F639-F641, F645, F647, F648)",
+     "what": "The counting map (F626, F633, F639-F641, F645, F647, F648)",
+     "status": "development",
+     "outcome": "not closed; analytic maps over-predict, the molecule simulator under-predicts; readings stay reported as counted with their rule",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "The internal standard and the reference library (F618, F625, F627, F628, F631)",
+     "what": "The internal standard and the reference library (F618, F625, F627, F628, F631)",
+     "status": "development",
+     "outcome": "one reference library carries its laboratory to about 7 %; the internal standard is not yet a calibration",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "The eraser reading (F619, F622, F630, F632, F642)",
+     "what": "The eraser reading (F619, F622, F630, F632, F642)",
+     "status": "development",
+     "outcome": "negative in 16 of 46 types beyond noise; its excess follows the error coupling (a lead)",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "The pair's three states in human cells (F604, F605)",
+     "what": "The pair's three states in human cells (F604, F605)",
+     "status": "development",
+     "outcome": "at sites every cell holds, the two strands act independently",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "ENCODE adult B (F585, F591, F597, F599, F600, F612)",
+     "what": "ENCODE adult B (F585, F591, F597, F599, F600, F612)",
+     "status": "development",
+     "outcome": "the molecule file was wrong, repaired, then closed by the author as a confirmation with numbers only",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "Reproducible alignment (F629, F646)",
+     "what": "Reproducible alignment (F629, F646)",
+     "status": "development",
+     "outcome": "identical molecule files at 4 and 8 threads with the aligner's batch size fixed",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    },
+    {
+     "title": "The embryo on IAM's surface (F650)",
+     "what": "The embryo on IAM's surface (F650)",
+     "status": "development",
+     "outcome": "the field's known answers met; the written prediction met",
+     "reference": "IAM Sequencing Atlas; GSE49828",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-07.md"
+    }
+   ]
+  }
+ ]
+}
