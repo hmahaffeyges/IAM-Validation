@@ -73,6 +73,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
+### · On hold for one more step. The new atlas (74 cell types, every CpG) is built; we are wiring it and IAM's Law into the chain in one edit, then a simulation test, then blood is read again.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
 <a id="iama-commission"></a>
 ## Does our second instrument read the same DNA the same way everywhere?
 
@@ -128,6 +132,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
+### · On hold until the wiring edit. The held reading is now the maintenance error rate against IAM's Law, with no control samples; commissioning reads it on data never used, after the simulation test.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
 <a id="neurons"></a>
 ## Brain cells: does healthy order hold in cells that never divide?
 
@@ -168,6 +176,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 ### · Still on hold until the chain is finished. Never-used cortical neuron libraries are read in every healthy check.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
+### · On hold until the wiring edit. Cortical neuron libraries are in the new atlas's 74 cell types; never-used neuron libraries stay set aside for commissioning.
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
@@ -214,6 +226,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
+### · On hold. The new atlas lists, type by type, which references come from surgery on patients' organs; healthy-donor lung is still on our list of data we need.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
 <a id="blood-group"></a>
 ## Can a tube of blood tell us about a GROUP of people?
 
@@ -248,6 +264,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 ### · Still on hold behind the finished chain and the numbered release.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
+### · On hold behind the wiring edit and the simulation test.
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
@@ -291,5 +311,9 @@ Record: [DEV_ERASE_01.md](doors/DEV_ERASE_01.md)
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 ### · No change this week; the levers wait for the finished chain.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
+### · We ran the lever sweep on the derived equations: moving the ATP coin shifts the held and bare sides by equal and opposite amounts (ratio -1.03). The person-to-person spread does not follow that pattern at 13 or 31 persons.
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)

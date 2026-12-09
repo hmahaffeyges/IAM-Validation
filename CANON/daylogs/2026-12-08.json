@@ -1,0 +1,101 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-08",
+ "title": "D's slope derived and in the chain; the atlas rebuilt at one CpG per pixel for 74 cell types; the counter's bend found; the field named information thermodynamics of the methylome",
+ "set_out": "Close D's slope and the counting map on the agreed bar; build the atlas at full resolution with both noise maps and the law's classes; wire the new tools; find what sets the person part of the operating range",
+ "open_at_turnover": "The atlas package and its delivery to Zenodo, GitHub and the author's drive; the single wiring edit (the atlas and every derived equation into the chain, with its Decoder and SOP); the simulation test, then commissioning",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "entries": [
+    {
+     "title": "D's slope coefficient set by purity (F663, F664)",
+     "what": "D's slope coefficient set by purity (F663, F664)",
+     "status": "development",
+     "outcome": "c rises with purity and extrapolates to 0.93 (0.17 to 1.35) for pure cells, consistent with the law's 1; the slope is now derived and in the chain (edits 373a, 373)",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-08.md"
+    },
+    {
+     "title": "The person term is not a shared coin shift (F665, F690)",
+     "what": "The person term is not a shared coin shift (F665, F690)",
+     "status": "development",
+     "outcome": "the paired move a person's ATP would make on both sides (fingerprint -1.03, F676) is not seen at 13 or at 31 persons",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-08.md"
+    },
+    {
+     "title": "Counting map against the law (F666-F668, F672)",
+     "what": "Counting map against the law (F666-F668, F672)",
+     "status": "development",
+     "outcome": "the counting rules' shifts are not contamination; injecting the exact law through the chain's counter reproduces the real atlas's steeper slope, so l* = 1/e stands and the slope is the counter's bend (calibration K13)",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-08.md"
+    },
+    {
+     "title": "Plasma limits through the one button (F669-F671, F673, F674)",
+     "what": "Plasma limits through the one button (F669-F671, F673, F674)",
+     "status": "development",
+     "outcome": "the Deconvolver's headline shares are right on the ten-cell mixture; cells are found down the depth ladder but not yet scored per cell; the interval came from the wrong fit (edit 376)",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-08.md"
+    },
+    {
+     "title": "Depth dilution and the sample's own overdispersion (F675, F679, F680)",
+     "what": "Depth dilution and the sample's own overdispersion (F675, F679, F680)",
+     "status": "development",
+     "outcome": "slopes restored per sample from its own counts on a library thinned to 1/20; overdispersion read from the sample's two read halves met at 1.0 and 2.5",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-08.md"
+    },
+    {
+     "title": "Wiring fault found and fixed (F677)",
+     "what": "Wiring fault found and fixed (F677)",
+     "status": "diagnosis",
+     "outcome": "the Law Sphere and the new Deconvolver tools were skipped when stage D21 withheld its shares; edit 378 on the branch runs them on every sample",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-08.md"
+    },
+    {
+     "title": "The atlas at one CpG per pixel (F678, F681-F683, F686-F688, F691, F694)",
+     "what": "The atlas at one CpG per pixel (F678, F681-F683, F686-F688, F691, F694)",
+     "status": "structure",
+     "outcome": "both noise maps per CpG, the law's class for every CpG in 58 then 74 cell types, environment maps, the law fingerprint, the dictionary and noise map 2 built; LAWPRINT names the cell well above chance from the law's own readings",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-08.md"
+    },
+    {
+     "title": "Readiness audit of the instrument database (F684, F685, F689)",
+     "what": "Readiness audit of the instrument database (F684, F685, F689)",
+     "status": "audit",
+     "outcome": "every reading and atlas row checked against the branch; corrections recorded, including the bare score against the law's D",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-08.md"
+    },
+    {
+     "title": "Person-layer reads checked for construction (F692, F693, F695, F696)",
+     "what": "Person-layer reads checked for construction (F692, F693, F695, F696)",
+     "status": "development",
+     "outcome": "an eraser link and a turnover read were constructions of the estimator; the earlier 0.46 person share was mostly the estimator's floor, leaving about a sixth",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-08.md"
+    },
+    {
+     "title": "Laboratory-split map built (F697)",
+     "what": "Laboratory-split map built (F697)",
+     "status": "structure",
+     "outcome": "GSE173787 healthy controls recounted with the chain's counter against purity-cleaned atlas libraries for four blood types",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-08.md"
+    }
+   ],
+   "heading": "Ran, and how each came out"
+  }
+ ]
+}

@@ -8108,3 +8108,24 @@ _Written from the day's record (the findings ledger F566-F651, the register, the
 - The embryo at the molecule level.
 - The first write: each candidate on the suddenness axis, priced against the baryon asymmetry.
 - BREACH and D-NOATLAS, ready to start.
+
+### 2026-12-08 · Day summary
+**Set out:** close D's slope and the counting map on the agreed bar; rebuild the atlas at one CpG per pixel with both noise maps and the law's classes; wire the new tools; find what sets the person part of the operating range.
+
+**Ran, and how each came out:** D's slope coefficient against purity (F663, F664: consistent with 1 for pure cells; in the chain, edits 373a and 373). The person term against the coin's paired move (F665, F690: not seen). The counting map, injected through the chain's own counter (F672: the steeper slope is the counter's bend; l* = 1/e stands). Plasma limits through the one button (F669-F674). Depth dilution and overdispersion (F675, F679, F680). The atlas one-pass builds, environment maps, LAWPRINT, dictionary, noise map 2 and the laboratory-split map (F678, F681-F683, F691, F694, F697). Readiness audits (F684, F685, F689). Person-layer reads checked for construction (F692, F693, F695, F696).
+
+**Successes:** D's slope derived and in the chain; the atlas built at all 28,217,448 CpGs for 74 cell types with both noise maps; the law's own readings name the cell well above chance (F683).
+
+**Learned:** the laboratory gap is not a pure gain, and the steeper slope seen in some laboratories comes from the chain's counter (calibration K13); the person share of 0.46 was mostly the estimator's floor (F695).
+
+**Errors (the agent's own), and what caught each:** the Law Sphere was gated behind stage D21 (caught by the PERSONCOIN2 runs, F677); the A1 known answer compared the wrong quantity (caught by the author, F687); the borrowed-noise check was biased by its own filter (F688); a measured centre was kept in the bare score as an extra condition (caught by the author, F689); an eraser link and a turnover read were constructions (caught by the author's question, F693, F696); runs were started before the atlas was wired (caught by the author; stopped).
+
+**The author's instructions and corrections:** no runs until the new atlas is wired; build the atlas in full, then wire it all at once; no 'healthy' in any text (the normal operating range and the reference point); the field's name is information thermodynamics of the methylome, with physical metrology as its measurement layer; address against performance; save as it goes; no self-made gates.
+
+**Path changes:** derivation work closed out; the atlas and the wiring edit move to the front; arrays later.
+
+**Data:** stored atlas libraries (GSE186458) and the 18 added libraries; GSE173787 healthy controls (thinned files, recounted); stored plasma mixtures. No cord blood.
+
+**Machines:** Google, about 30 machine runs (one pass, environment, completion, dictionary, noise maps, LAWPRINT, LIMITS-CHAIN, labsplit, simulation set); GitHub runners for edits 373, 373a, 375-379.
+
+**Open at turnover:** the atlas package and its delivery; the single wiring edit with its Decoder and SOP; the simulation test; commissioning.
