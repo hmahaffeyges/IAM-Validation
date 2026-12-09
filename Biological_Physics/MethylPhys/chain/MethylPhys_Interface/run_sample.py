@@ -544,11 +544,8 @@ def _law_sphere(a, cnt, o):
         _dt = (o.get("development") or {}).get("deconv_tools") or {}
         sh = {c["cell"]: c["share"] for c in (_dt.get("cells") or []) if c.get("present") and c.get("called_after_look_elsewhere", True)}
         _src = ("the Deconvolver's tools (Stage D21 withheld its shares: " + str(((o.get("cell_shares") or {}).get("withheld") or "no shares"))[:120] + ")") if sh else None
-    if sh:   # wiring edit 2026-12-09 (### WIRE-SPHERE): the expected point from the atlas v3 per CpG; the 58-type table only as the labelled development copy
+    if sh:   # wiring edit 2026-12-09 (### WIRE-SPHERE; RULE 0): the law's expected point from the atlas v3 per CpG is THE reading; the 58-type table is gone from the output (git history keeps it)
         rec, Lay = LS.reading_v3(C, LS.expect_v3(_Ccpg, umap, sh) if _Ccpg is not None else None, conv=_qs)
-        if getattr(a, "law_sphere_old", False):
-            try: rec["development_copy_58_types"] = LS.reading(C, ref, sh, cnt.get("loose_share"), conv=_qs, card=card, wconv=_wc)[0]
-            except Exception as _e: rec["development_copy_58_types"] = dict(status="ERROR", reason=str(_e)[:200])
     else: rec, Lay = {"status": "NOT_RUN", "reason": "the law's expected point needs cell shares; neither Stage D21 nor the Deconvolver's tools called a cell"}, None
     rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
     if rec.get("status") == "OK":   # edit 212: the hold alarm (the level layers are blind to the hold)
@@ -865,7 +862,6 @@ def main():
     ap.add_argument("--no-prefetch", action="store_true", help="run each molecule pass in its own stage, one after another, instead of side by side from the start of a --pat read (edit 320; results are identical either way)")
     ap.add_argument("--no-locator", action="store_true", help="skip the Locator (where the sample changed, place by place), which runs with the Law Sphere")
     ap.add_argument("--no-lab-correction", action="store_true", help="development: read without the laboratory correction from the sample's own reads (edit 246)")
-    ap.add_argument("--law-sphere-old", action="store_true", help="also read the Law Sphere on the old 58-type table (development copy, labelled; the atlas v3 reading is the default)")
     ap.add_argument("--law-card", default=None, metavar="FILE.json", help="IAM's Law Sphere input card from a file (any keys of stage_law_sphere.CARD)")
     ap.add_argument("--globe-blocks-out", default=None, metavar="OUT.npz", help="development (edit 310): save the Globe's score per fixed block of 10 neighboring sites of the frozen layout (mean standardized site score, sites measured), so each block's own healthy spread can be measured across healthy libraries; changes no reading")
     ap.add_argument("--q2-counts-out", default=None, metavar="OUT.json.gz", help="edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint; edit 337 (state v2): also the error pass's molecules by (calls, marked) for the islands meter's inversion, and with --q2-positions coupling, loss runs, dispersion, the meter's gains and the tile pass's loose share by molecule CpG density (stored only; no reading changes)")
