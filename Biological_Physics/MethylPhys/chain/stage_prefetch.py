@@ -13,7 +13,8 @@ def _q2(pat, region):
     import stage_v4 as V4; return V4.count_sequencing(pat=pat)
 def _law_sphere(pat, region):
     import stage_law_sphere as LS; ref = LS.load_ref(); um = LS.unit_map(ref["isl_first"], ref["isl_last"], ref["block"], ref["n"])
-    return LS.count_pat_units(_open(pat), um)
+    Cc = LS.count_pat_cpg(_open(pat), ref["n"]); C = LS.to_units(Cc, um); C["_cpg"] = Cc   # wiring edit 2026-12-09: per CpG, the pixels its exact sum
+    return C
 def _globe(pat, region):
     import stage_q2_globe as S; S.REGION = region; return S.count_pat_regions(_open(pat))
 def _where_shape(pat, region):

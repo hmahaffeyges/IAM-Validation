@@ -530,7 +530,7 @@ def _law_sphere(a, cnt, o):
     ref = LS.load_ref(); umap = LS.unit_map(ref["isl_first"], ref["isl_last"], ref["block"], ref["n"])
     card = LS.card_of(json.load(open(a.law_card)) if getattr(a, "law_card", None) else None)
     if getattr(a, "law_set", None): card.update({k: v for k, v in LS.card_of(a.law_set).items() if v != LS.CARD.get(k)})
-    C = __import__("stage_prefetch").get("law_sphere", lambda: LS.count_pat_units(op(a.pat), umap)); _qs = None if getattr(a, "no_lab_correction", False) else (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None)
+    C = __import__("stage_prefetch").get("law_sphere", lambda: (lambda _c: dict(LS.to_units(_c, umap), _cpg=_c))(LS.count_pat_cpg(op(a.pat), ref["n"]))); _Ccpg = C.pop("_cpg", None); _qs = None if getattr(a, "no_lab_correction", False) else (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None)
     # edit 378 (2026-12-08; author: 'It makes absolutely no sense to run any dataset ... UNTIL you have the entire chain wired in and functioning'): the units are counted
     # from the molecules alone, so the Deconvolver's tools, IAM-A control-free and the bare side run on every sequencing sample; Stage D21's withheld shares no longer stop them.
     try:
@@ -544,7 +544,11 @@ def _law_sphere(a, cnt, o):
         _dt = (o.get("development") or {}).get("deconv_tools") or {}
         sh = {c["cell"]: c["share"] for c in (_dt.get("cells") or []) if c.get("present") and c.get("called_after_look_elsewhere", True)}
         _src = ("the Deconvolver's tools (Stage D21 withheld its shares: " + str(((o.get("cell_shares") or {}).get("withheld") or "no shares"))[:120] + ")") if sh else None
-    if sh: rec, Lay = LS.reading(C, ref, sh, cnt.get("loose_share"), conv=_qs, card=card, wconv=_wc)
+    if sh:   # wiring edit 2026-12-09 (### WIRE-SPHERE): the expected point from the atlas v3 per CpG; the 58-type table only as the labelled development copy
+        rec, Lay = LS.reading_v3(C, LS.expect_v3(_Ccpg, umap, sh) if _Ccpg is not None else None, conv=_qs)
+        if getattr(a, "law_sphere_old", False):
+            try: rec["development_copy_58_types"] = LS.reading(C, ref, sh, cnt.get("loose_share"), conv=_qs, card=card, wconv=_wc)[0]
+            except Exception as _e: rec["development_copy_58_types"] = dict(status="ERROR", reason=str(_e)[:200])
     else: rec, Lay = {"status": "NOT_RUN", "reason": "the law's expected point needs cell shares; neither Stage D21 nor the Deconvolver's tools called a cell"}, None
     rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
     if rec.get("status") == "OK":   # edit 212: the hold alarm (the level layers are blind to the hold)
@@ -602,7 +606,7 @@ def _law_sphere(a, cnt, o):
         except Exception as e: rec.pop("_units", None); rec["html_error"] = f"{type(e).__name__}: {e}"[:200]
     if getattr(a, "law_counts_out", None): LS.save_counts(a.law_counts_out, C, ref, sh, rec.get("loose_share", cnt.get("loose_share")), sample=os.path.basename(a.pat)); rec["counts_file"] = os.path.basename(a.law_counts_out)
     if getattr(a, "law_sphere_out", None) and Lay is not None:
-        np.savez_compressed(a.law_sphere_out, unit=ref["table"]["unit"].to_numpy(), **{k: np.asarray(v, "float32") for k, v in Lay.items()}); rec["layers_file"] = os.path.basename(a.law_sphere_out)
+        np.savez_compressed(a.law_sphere_out, unit=(np.asarray(U_) if U_ is not None else ref["table"]["unit"].to_numpy()), **{k: np.asarray(v, "float32") for k, v in Lay.items()}); rec["layers_file"] = os.path.basename(a.law_sphere_out)
     return rec
 
 def _genome_globe(a, cnt, sid):
@@ -861,6 +865,7 @@ def main():
     ap.add_argument("--no-prefetch", action="store_true", help="run each molecule pass in its own stage, one after another, instead of side by side from the start of a --pat read (edit 320; results are identical either way)")
     ap.add_argument("--no-locator", action="store_true", help="skip the Locator (where the sample changed, place by place), which runs with the Law Sphere")
     ap.add_argument("--no-lab-correction", action="store_true", help="development: read without the laboratory correction from the sample's own reads (edit 246)")
+    ap.add_argument("--law-sphere-old", action="store_true", help="also read the Law Sphere on the old 58-type table (development copy, labelled; the atlas v3 reading is the default)")
     ap.add_argument("--law-card", default=None, metavar="FILE.json", help="IAM's Law Sphere input card from a file (any keys of stage_law_sphere.CARD)")
     ap.add_argument("--globe-blocks-out", default=None, metavar="OUT.npz", help="development (edit 310): save the Globe's score per fixed block of 10 neighboring sites of the frozen layout (mean standardized site score, sites measured), so each block's own healthy spread can be measured across healthy libraries; changes no reading")
     ap.add_argument("--q2-counts-out", default=None, metavar="OUT.json.gz", help="edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint; edit 337 (state v2): also the error pass's molecules by (calls, marked) for the islands meter's inversion, and with --q2-positions coupling, loss runs, dispersion, the meter's gains and the tile pass's loose share by molecule CpG density (stored only; no reading changes)")

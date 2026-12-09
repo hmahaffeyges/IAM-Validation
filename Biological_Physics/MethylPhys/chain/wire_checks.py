@@ -5,6 +5,7 @@ answer by its own counting uncertainty (k = 2, as the agreed bar). Exit 0 only w
     python3 wire_checks.py            all checks
     python3 wire_checks.py W2         one check
 W1  stage_iamcell_atlas: a synthetic atlas folder is read through its manifest; a slice returns the planted rows; a one-bit change is refused.
+W3  stage_law_sphere on the atlas v3: per-CpG counts summed into pixels; expected point and held error against brute force; alarm at its floor.
 W2  stage_percell_law: two cells mixed half and half; cell X's molecules planted at the law's own held error (T eps(x, L)) and stray level
     (1/(1 + D)) at its unique runs; X's held score A and bare score B read 1 within 2 standard errors.
 """
@@ -55,7 +56,49 @@ def W2(seed=3):
     return okA and okB, dict(A=h["A_cell"], A_se=h["A_se"], B=b["B_cell"], B_se=b["B_se"], eps_law=round(h["eps_law"], 5), q_law=round(b["q_law"], 5))
 
 
-CHECKS = dict(W1=W1, W2=W2)
+def W3(seed=5):
+    """Law Sphere on the atlas v3 (### WIRE-SPHERE): a synthetic atlas of 3 cells on 6,000 CpGs (levels constant within each 50-CpG pixel), a
+    sample drawn per call at the mixture's law level. Checks: (a) per-CpG counts summed into pixels equal counting on the pixels; (b) each pixel's
+    expected level and held error equal a brute-force sum; (c) the whole-sample maintenance error rate equals sum err / sum(opp x law eps);
+    (d) the angle to the law sits at its counting floor: alarm within 2 standard errors of 1 (SE = sqrt(2 / pixels) / 2)."""
+    import pandas as pd, stage_law_sphere as LS, stage_iamcell_atlas as V
+    rng = np.random.default_rng(seed); N, B = 6000, 50; nU = N // B; cells = ["b cells", "monocytes", "neutrophils"]; sh = {"B cells": 0.2, "Monocytes": 0.3, "neutrophils": 0.5}
+    d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0")
+    json.dump({"cells": {c: {} for c in cells}}, open(f"{d}/tier0/dictionary.json", "w"))
+    cls_u = rng.choice([1, 2, 3], size=(3, nU), p=[0.6, 0.3, 0.1]); lvl_u = np.where(cls_u == 1, 1 - rng.uniform(0.03, 0.06, (3, nU)), np.where(cls_u == 2, rng.uniform(0.01, 0.04, (3, nU)), rng.uniform(0.3, 0.7, (3, nU))))
+    cls = np.repeat(cls_u, B, 1); lvl = np.repeat(lvl_u, B, 1); cpg = np.arange(1, N + 1); base = dict(cpg=cpg, pos=cpg * 9)
+    nn = np.full((3, N), 30.0); mm = np.round(nn * lvl)
+    for name, arr in (("law_level", lvl), ("cls", cls), ("m", mm), ("n", nn)):
+        os.makedirs(f"{d}/tier1/{name}"); pd.DataFrame(dict(base, **{c: arr[j] for j, c in enumerate(cells)})).to_parquet(f"{d}/tier1/{name}/{name}_chr1.parquet")
+    os.makedirs(f"{d}/tier1/sites"); pd.DataFrame(dict(base, territory=np.repeat(np.arange(nU) % 4, B).astype(np.int8))).to_parquet(f"{d}/tier1/sites/sites_chr1.parquet")
+    rows = []
+    for root, _, fs in os.walk(d):
+        for f in fs:
+            q = os.path.join(root, f); rel = os.path.relpath(q, d); rows.append(dict(file=rel, bytes=os.path.getsize(q), sha256=hashlib.sha256(open(q, "rb").read()).hexdigest()))
+    pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
+    w = np.array([0.2, 0.3, 0.5]); e_true = w @ lvl
+    lines = []
+    for _ in range(N * 40 // 8):
+        i = int(rng.integers(1, N - 8)); pat = "".join("C" if u < q else "T" for u, q in zip(rng.random(8), e_true[i - 1:i + 7])); lines.append(f"chr1\t{i}\t{pat}\t1")
+    umap = LS.unit_map(np.zeros(0, np.int64), np.zeros(0, np.int64), B, N)
+    Cc = LS.count_pat_cpg(lines, N); C = LS.to_units(Cc, umap); Cd = LS.count_pat_units(lines, umap)
+    ok_a = all(np.allclose(C[k], Cd[k]) for k in Cd)
+    X = LS.expect_v3(Cc, umap, sh, r=d); calls = Cc["calls_a"] + Cc["calls_b"]; u = umap[1:N + 1]
+    e_bf = np.bincount(u, calls[1:N + 1] * e_true, nU) / np.maximum(np.bincount(u, calls[1:N + 1], nU), 1)
+    hw = (cls == 1).T @ w; ep = np.where(hw > 0, ((cls == 1) * (1 - lvl)).T @ w / np.where(hw > 0, hw, 1), np.nan); o = Cc["opp"][1:N + 1]; okh = hw > 0
+    eps_bf = np.bincount(u[okh], (o * ep)[okh], nU) / np.bincount(u[okh], o[okh], nU)
+    m = np.isfinite(eps_bf) & np.isfinite(X["eps"])
+    ok_b = np.allclose(X["e"], e_bf, atol=1e-9) and np.allclose(X["eps"][m], eps_bf[m], atol=1e-9) and (np.isfinite(eps_bf) == np.isfinite(X["eps"])).all()
+    rec, Lay = LS.reading_v3(C, X); W = rec["whole"]
+    mh = (C["opp"] > 0) & np.isfinite(X["eps"]) & ~LS.pileup_mask(C["calls_a"] + C["calls_b"])
+    hv_bf = (C["err"][mh].sum() / C["opp"][mh].sum()) / ((C["opp"][mh] * X["eps"][mh]).sum() / C["opp"][mh].sum())
+    ok_c = abs(W["hold_vs_law"] - hv_bf) <= 1e-4
+    se = np.sqrt(2.0 / max(int(np.isfinite(Lay["alarm_law"]).sum()), 1)) / 2; ok_d = abs(W["alarm_law"] - 1) <= 2 * se
+    return ok_a and ok_b and ok_c and ok_d, dict(units_equal=ok_a, expect_equal=ok_b, hold_vs_law=W["hold_vs_law"], brute=round(float(hv_bf), 4),
+                                                   alarm_law=W["alarm_law"], alarm_se=round(float(se), 4), territories=len(rec["jobs"]), unmatched=rec["unmatched_cells"])
+
+
+CHECKS = dict(W1=W1, W2=W2, W3=W3)
 
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0

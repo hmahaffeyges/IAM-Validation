@@ -442,3 +442,107 @@ def unused_islands(C, shares, conv=None, q_ref=None):
             rr = r if k == "law" else r_at; z = (rr - e) / np.sqrt(e * (1 - e) / n); rec[k] = dict(expected=round(e, 6), ratio=round(rr / e, 4), z_counting=round(float(z), 2))
         out[name] = rec
     return out
+
+
+# ===== Wiring edit 2026-12-09 (register ### WIRE-SPHERE plan): the sample counted PER CpG; the law's expected point from the IAMCell atlas v3
+# (law_level, cls, m, n, sites) in the sample's own shares, per CpG; every pixel (island or block of 50) an exact sum of its CpGs. =====
+def count_pat_cpg(lines, n_cpg):
+    """IAM-A's molecule rule (count_pat_units) on the identity map: one unit per CpG index (1-based). Arrays of length n_cpg + 2."""
+    ident = np.arange(n_cpg + 2, dtype=np.int64); return count_pat_units(lines, ident)
+
+def to_units(Ccpg, umap):
+    """Per-CpG counts summed into the sphere's pixels: identical to counting on the pixels directly (a sum is a sum)."""
+    n = len(umap) - 2; nU = int(umap.max()) + 1; u = umap[1:n + 1]
+    return {k: np.bincount(u, weights=np.asarray(v, np.float64)[1:n + 1], minlength=nU) for k, v in Ccpg.items()}
+
+def _norm(c):
+    import re as _re; return _re.sub(r"[^a-z0-9]+", " ", str(c).lower()).strip()
+
+def match_cells(shares, cells):
+    """The sample's shares (Deconvolver names) on the atlas's columns, by name with case and punctuation ignored. Returns ({column: share}, unmatched)."""
+    by = {_norm(c): c for c in cells}; out, miss = {}, []
+    for c, v in (shares or {}).items():
+        k = by.get(_norm(c))
+        if k is None: miss.append(c)
+        elif v and v > 0: out[k] = out.get(k, 0.0) + float(v)
+    t = sum(out.values()); return ({c: v / t for c, v in out.items()} if t > 0 else {}), miss
+
+def expect_v3(Ccpg, umap, shares, r=None):
+    """The law's expected point per pixel from the atlas v3, in the sample's own shares s_c:
+       e_i = sum_c s_c law_level_c,i (a CpG where a share cell has no law level is left out); a_i = sum_c s_c m_c,i / n_c,i (the atlas's measured point);
+       eps_i = sum_c s_c [cls_c,i = held] (1 - law_level_c,i) / sum_c s_c [cls_c,i = held] (the law's held error where the mixture holds).
+       Pixel values are sums over the pixel's CpGs weighted by the sample's own calls (e, a) and held-error opportunities (eps); the pixel's job is
+       the territory most of its CpGs carry."""
+    import stage_iamcell_atlas as V3
+    r = V3.root(r)
+    if r is None: return None
+    cells = V3.cells(r); s, miss = match_cells(shares, cells)
+    if not s: return dict(status="NOT_RUN", reason="no share cell is a column of the atlas v3", unmatched=miss)
+    cols = sorted(s); w = np.array([s[c] for c in cols])
+    nU = int(umap.max()) + 1; Z = lambda: np.zeros(nU)
+    Wc, Ec, Ac, Wo, Ho, Wn = Z(), Z(), Z(), Z(), Z(), Z(); TK = 32; Tc = np.zeros(nU * TK)
+    calls_all = np.asarray(Ccpg["calls_a"], float) + np.asarray(Ccpg["calls_b"], float); opp_all = np.asarray(Ccpg["opp"], float)
+    chroms = sorted({f.split("/")[-1][len("law_level_"):-len(".parquet")] for f in V3.manifest(r) if f.startswith("tier1/law_level/")})
+    for ch in chroms:
+        L = V3.layer("law_level", ch, cols, r=r); K = V3.layer("cls", ch, cols, r=r); Mm = V3.layer("m", ch, cols, r=r); Nn = V3.layer("n", ch, cols, r=r)
+        S = V3.layer("sites", ch, ["territory"], r=r)
+        i = L["cpg"].to_numpy(np.int64); ok_i = (i >= 1) & (i < len(umap) - 1)
+        lv = L[cols].to_numpy(np.float64); cl = K[cols].to_numpy(np.int64); mm = Mm[cols].to_numpy(np.float64); nn = Nn[cols].to_numpy(np.float64)
+        e = lv @ w; okE = np.isfinite(lv).all(1) & ok_i
+        with np.errstate(invalid="ignore", divide="ignore"): lvm = np.where(nn > 0, mm / nn, np.nan)
+        a = lvm @ w; okA = np.isfinite(lvm).all(1) & ok_i
+        hw = (cl == 1) @ w
+        with np.errstate(invalid="ignore", divide="ignore"): ep = np.where(hw > 0, (((cl == 1) * (1 - np.nan_to_num(lv, nan=1.0))) @ w) / hw, np.nan)
+        okH = (hw > 0) & np.isfinite(ep) & ok_i
+        u = umap[np.clip(i, 0, len(umap) - 1)]; c = calls_all[np.clip(i, 0, len(calls_all) - 1)]; o = opp_all[np.clip(i, 0, len(opp_all) - 1)]
+        Wc += np.bincount(u[okE], c[okE], nU); Ec += np.bincount(u[okE], (c * e)[okE], nU)
+        Wn += np.bincount(u[okA], c[okA], nU); Ac += np.bincount(u[okA], (c * a)[okA], nU)
+        Wo += np.bincount(u[okH], o[okH], nU); Ho += np.bincount(u[okH], (o * ep)[okH], nU)
+        t = np.clip(S["territory"].to_numpy(np.int64), 0, TK - 1); Tc += np.bincount((u * TK + t)[ok_i], minlength=nU * TK)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        X = dict(e=np.where(Wc > 0, Ec / Wc, np.nan), a=np.where(Wn > 0, Ac / Wn, np.nan), eps=np.where(Wo > 0, Ho / Wo, np.nan),
+                 eps_opp=Wo, territory=Tc.reshape(nU, TK).argmax(1), n_cpg_units=Tc.reshape(nU, TK).sum(1))
+    X.update(status="OK", shares_used={c: round(v, 4) for c, v in s.items()}, unmatched=miss, chromosomes=chroms)
+    return X
+
+def reading_v3(C, X, conv=None):
+    """One sample on IAM's Law Sphere against the law's expected point from the atlas v3 (expect_v3). C: the sample's counts on the pixels (to_units).
+    Layers per pixel: the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance
+    error rate (held error over the law's held error at that pixel, W1); kicks, phi and coins per restore from the observed hold; the halves."""
+    import stage_info_sphere as IS
+    if X is None: return {"status": "NOT_AVAILABLE", "reason": "atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)"}, None
+    if X.get("status") != "OK": return {k: v for k, v in X.items() if not isinstance(v, np.ndarray)}, None
+    nU = len(X["e"]); e = X["e"]; a = X["a"]; ex = X["eps"]
+    ma, ca, mb, cb = (np.asarray(C[k], float)[:nU] for k in ("meth_a", "calls_a", "meth_b", "calls_b")); calls = ca + cb
+    b = np.where(calls > 0, (ma + mb) / np.maximum(calls, 1), np.nan); okL = (calls >= MIN_CALLS) & np.isfinite(e)
+    th = np.where(okL, _theta(b, np.nan_to_num(e, nan=0.5)), np.nan); fl = np.sqrt(np.where(okL, IS.counting_floor(calls, np.nan_to_num(e, nan=0.5)), np.nan))
+    err, opp = (np.asarray(C[k], float)[:nU] for k in ("err", "opp")); okH = (opp >= MIN_OPP) & np.isfinite(ex) & (ex > 0)
+    h = np.where(okH, err / np.maximum(opp, 1), np.nan); odds = np.where(okH & (h > 0), (1 - h) / np.maximum(h, 1e-12), np.nan); kicks = np.log(odds)
+    ba = np.where(ca > 0, ma / np.maximum(ca, 1), np.nan); bb = np.where(cb > 0, mb / np.maximum(cb, 1), np.nan)
+    okHv = (ca >= MIN_CALLS) & (cb >= MIN_CALLS) & np.isfinite(e); hfl = np.sqrt(np.where(okHv, IS.counting_floor(ca, np.nan_to_num(e, nan=0.5)) + IS.counting_floor(cb, np.nan_to_num(e, nan=0.5)), np.nan))
+    Lay = dict(angle_law=th, alarm_law=th / fl, fidelity_law=np.cos(th) ** 2, power_factor=np.cos(th), angle_atlas=np.where(okL & np.isfinite(a), _theta(b, np.nan_to_num(a, nan=0.5)), np.nan),
+               angle_law_atlas=_theta(np.nan_to_num(e, nan=0.5), np.nan_to_num(a, nan=0.5)), hold_vs_law=h / ex, kicks_held=kicks, phi=kicks / LC.M,
+               coins_per_restore=push_for_odds(odds) / LC.M, halves=np.where(okHv, _theta(ba, bb) / hfl, np.nan), depth=calls)
+    pile = pileup_mask(calls)
+    def summ(m):
+        r = dict(units=int(m.sum()))
+        t2, f2 = th[m & okL], fl[m & okL]
+        if len(t2):
+            r.update(angle_law_rms=round(float(np.sqrt(np.nanmean(t2 ** 2))), 5), floor_rms=round(float(np.sqrt(np.nanmean(f2 ** 2))), 5),
+                     alarm_law=round(float(np.sqrt(np.nanmean(t2 ** 2)) / np.sqrt(np.nanmean(f2 ** 2))), 3), fidelity_law=round(float(np.cos(np.sqrt(np.nanmean(t2 ** 2))) ** 2), 5))
+            r["power_factor"] = round(float(np.cos(r["angle_law_rms"])), 5)
+        mh = m & ~pile & (opp > 0) & np.isfinite(ex)
+        if mh.any():
+            hp = float(err[mh].sum() / max(opp[mh].sum(), 1)); hl = float((opp[mh] * ex[mh]).sum() / max(opp[mh].sum(), 1)); od = (1 - hp) / max(hp, 1e-12)
+            r.update(held_err=round(hp, 6), law_held_err=round(hl, 6), hold_vs_law=round(hp / hl, 4), hold_vs_law_se=round(float(np.sqrt(max(hp * (1 - hp), 1e-12) / max(opp[mh].sum(), 1))) / hl, 4),
+                     kicks_held=round(float(np.log(od)), 4), phi=round(float(np.log(od)) / LC.M, 5), coins_per_restore=round(float(push_for_odds(od)) / LC.M, 4), held_opp=int(opp[mh].sum()))
+        mv = m & okHv & ~pile
+        if mv.any(): r.update(halves=round(float(np.sqrt(np.nanmean(_theta(ba[mv], bb[mv]) ** 2)) / np.sqrt(np.nanmean(hfl[mv] ** 2))), 3), halves_units=int(mv.sum()))
+        r.update(pileup_units=int((m & pile).sum())); return r
+    terr = np.asarray(X["territory"]); live = X["n_cpg_units"] > 0
+    jobs = {f"territory_{int(t)}": summ(live & (terr == t)) for t in sorted(set(terr[live].tolist()))}
+    rec = dict(stage="IAM's Law Sphere on the IAMCell atlas v3 (per CpG, summed into pixels)", status="OK", atlas="Atlas_IAMCell v3 (10.5281/zenodo.25001829)",
+               shares_used=X["shares_used"], unmatched_cells=X["unmatched"], chromosomes=len(X["chromosomes"]), whole=summ(live), jobs=jobs,
+               layers=[dict(key=k, name=nm_, unit=un, about=ab) for k, nm_, un, ab in LAYERS if k in Lay],
+               law=dict(M=round(LC.M, 5), eps_law=round(LC.EPS_LAW, 6), E_hold=round(LC.E_HOLD, 4), floor=1.0 / (1.0 + math.exp(min(LC.M, 700.0)))))
+    rec["_units"] = np.arange(nU).tolist(); return rec, Lay
