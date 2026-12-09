@@ -10906,7 +10906,7 @@
   },
   {
    "file": "stage_law_expect.py",
-   "lines": 92,
+   "lines": 91,
    "functions": [
     {
      "file": "stage_law_expect.py",
@@ -10944,7 +10944,6 @@
      "doc": "The sample's own intercept on the derived healthy-level law, and its residual from the derived l* = 1/e (each sample's own intercept reported beside it).",
      "constants": [
       "E_LAW",
-      "L_STAR",
       "Q_CELL"
      ],
      "data_files": [],
@@ -10954,8 +10953,8 @@
      "file": "stage_law_expect.py",
      "function": "eps_law",
      "name": "eps_law",
-     "line": 77,
-     "end": 79,
+     "line": 76,
+     "end": 78,
      "args": [
       "x",
       "L"
@@ -10970,8 +10969,8 @@
      "file": "stage_law_expect.py",
      "function": "law_read",
      "name": "law_read",
-     "line": 81,
-     "end": 91,
+     "line": 80,
+     "end": 90,
      "args": [
       "u",
       "x",
@@ -10983,7 +10982,6 @@
      "doc": "A_law = measured held error / IAM's Law's expected held error, opportunity-weighted, at the sample's own domain looseness and loose share.",
      "constants": [
       "L_STAR",
-      "Q_CELL",
       "X_RANGE"
      ],
      "data_files": [],
@@ -10994,7 +10992,7 @@
   },
   {
    "file": "stage_law_constants.py",
-   "lines": 124,
+   "lines": 160,
    "functions": [
     {
      "file": "stage_law_constants.py",
@@ -11039,10 +11037,62 @@
     },
     {
      "file": "stage_law_constants.py",
-     "function": "EPS_DOMAIN",
-     "name": "EPS_DOMAIN",
+     "function": "A_CONTROL_FREE",
+     "name": "A_CONTROL_FREE",
      "line": 102,
      "end": 104,
+     "args": [
+      "RATE",
+      "EPS"
+     ],
+     "lines": 3,
+     "doc": "a held error read against the law's held error, on the atlas laboratory's term [DERIVED reading with a MEASURED BY ROLE calibration (F653)] (record eq:A_CONTROL_FREE)",
+     "constants": [
+      "ATLAS_TERM_LAW"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "COINS_OF_PUSH",
+     "name": "COINS_OF_PUSH",
+     "line": 105,
+     "end": 107,
+     "args": [
+      "X"
+     ],
+     "lines": 3,
+     "doc": "a push of X kicks in coins (one ATP = M kicks) [DERIVED (definition of M)] (record eq:COINS_OF_PUSH)",
+     "constants": [
+      "M"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "DRIVE_SLOPE",
+     "name": "DRIVE_SLOPE",
+     "line": 108,
+     "end": 110,
+     "args": [
+      "L"
+     ],
+     "lines": 3,
+     "doc": "coins per restore against ln(looseness), the law's slope (link 2) [DERIVED (link 2, F576, F587)] (record eq:DRIVE_SLOPE)",
+     "constants": [
+      "DRIVE_COEF"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "EPS_DOMAIN",
+     "name": "EPS_DOMAIN",
+     "line": 111,
+     "end": 113,
      "args": [
       "X",
       "LS"
@@ -11059,10 +11109,79 @@
     },
     {
      "file": "stage_law_constants.py",
+     "function": "E_DOMAIN",
+     "name": "E_DOMAIN",
+     "line": 114,
+     "end": 116,
+     "args": [
+      "X",
+      "LS"
+     ],
+     "lines": 3,
+     "doc": "the law's held energy (kT) at a firm site whose domain looseness is X, in a cell of loose share LS (EPS_DOMAIN = 1/(1 + e^E_DOMAIN)) [DERIVED (A8 F475/F477; F501/F504; l* = 1/e F532)] (record eq:E_DOMAIN)",
+     "constants": [
+      "E_HOLD",
+      "L_STAR",
+      "Q_CELL"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "E_OF_EPS",
+     "name": "E_OF_EPS",
+     "line": 117,
+     "end": 119,
+     "args": [
+      "EPS"
+     ],
+     "lines": 3,
+     "doc": "the energy held per mark, in kT, for a held error EPS (Boltzmann's two-state odds) [DERIVED (Boltzmann's odds; the same form as E_HOLD at EPS_LAW)] (record eq:E_OF_EPS)",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "KAPPA_OF",
+     "name": "KAPPA_OF",
+     "line": 120,
+     "end": 122,
+     "args": [
+      "E",
+      "T"
+     ],
+     "lines": 3,
+     "doc": "the bare side's response from the eraser share E and the traffic power T (link 3, eq:kappa_form) [DERIVED (link 3; F588-F590)] (record eq:KAPPA_OF)",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "LND_AT_LSTAR",
+     "name": "LND_AT_LSTAR",
+     "line": 123,
+     "end": 125,
+     "args": [
+      "A",
+      "NB"
+     ],
+     "lines": 3,
+     "doc": "the sample's bare line read at l* = 1/e (intercept A, amount NB) [DERIVED (l* = 1/e, F532)] (record eq:LND_AT_LSTAR)",
+     "constants": [
+      "L_STAR"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
      "function": "LND_DOMAIN",
      "name": "LND_DOMAIN",
-     "line": 105,
-     "end": 107,
+     "line": 126,
+     "end": 128,
      "args": [
       "X",
       "L",
@@ -11082,8 +11201,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_LAW",
      "name": "LND_LAW",
-     "line": 108,
-     "end": 110,
+     "line": 129,
+     "end": 131,
      "args": [
       "NB",
       "L",
@@ -11101,8 +11220,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_SHIFT",
      "name": "LND_SHIFT",
-     "line": 111,
-     "end": 113,
+     "line": 132,
+     "end": 134,
      "args": [
       "L",
       "LREF"
@@ -11115,10 +11234,29 @@
     },
     {
      "file": "stage_law_constants.py",
+     "function": "LSTAR_OF_E0",
+     "name": "LSTAR_OF_E0",
+     "line": 135,
+     "end": 137,
+     "args": [
+      "E0",
+      "LS"
+     ],
+     "lines": 3,
+     "doc": "the looseness at which a sample's own held-energy line E0 - n ln x meets E_HOLD (its own l*, read beside the derived 1/e) [DERIVED inverse of E_DOMAIN (a check beside l* = 1/e)] (record eq:LSTAR_OF_E0)",
+     "constants": [
+      "E_HOLD",
+      "Q_CELL"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
      "function": "NB_BARE",
      "name": "NB_BARE",
-     "line": 114,
-     "end": 116,
+     "line": 138,
+     "end": 140,
      "args": [
       "KAPPA",
       "L"
@@ -11133,10 +11271,76 @@
     },
     {
      "file": "stage_law_constants.py",
+     "function": "N_HELD",
+     "name": "N_HELD",
+     "line": 141,
+     "end": 143,
+     "args": [
+      "L"
+     ],
+     "lines": 3,
+     "doc": "the held side's amount at loose share L (link 1d) [DERIVED (F501, F504)] (record eq:N_HELD)",
+     "constants": [
+      "Q_CELL"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "ODDS_OF_PUSH",
+     "name": "ODDS_OF_PUSH",
+     "line": 144,
+     "end": 146,
+     "args": [
+      "X"
+     ],
+     "lines": 3,
+     "doc": "the slow-write rule, restore-to-loss odds of a constant paid push of X kicks (the same rule as G_OVER_F at X = W) [DERIVED (slow-write rule; A4's driven passage; book p6_08)] (record eq:ODDS_OF_PUSH)",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "PHI_OF_ODDS",
+     "name": "PHI_OF_ODDS",
+     "line": 147,
+     "end": 149,
+     "args": [
+      "ODDS"
+     ],
+     "lines": 3,
+     "doc": "the share of each coin held, from observed held-to-lost odds [DERIVED (phi = E/M; PHI at the law's odds)] (record eq:PHI_OF_ODDS)",
+     "constants": [
+      "M"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "Q_BARE",
+     "name": "Q_BARE",
+     "line": 150,
+     "end": 152,
+     "args": [
+      "NB"
+     ],
+     "lines": 3,
+     "doc": "Koide's number of the unwritten record at l* = 1/e (kept = unwritten, lost = a stray write, lost/kept = 1/D); with n_b at the sample's own value [DERIVED given the held side's identification (F621)] (record eq:Q_BARE)",
+     "constants": [
+      "LND_LEVEL"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
      "function": "STRAY_DOMAIN",
      "name": "STRAY_DOMAIN",
-     "line": 117,
-     "end": 119,
+     "line": 153,
+     "end": 155,
      "args": [
       "X",
       "L",
@@ -11542,7 +11746,7 @@
   },
   {
    "file": "stage_percell_law.py",
-   "lines": 137,
+   "lines": 138,
    "functions": [
     {
      "file": "stage_percell_law.py",
@@ -11605,12 +11809,12 @@
      "function": "gather",
      "name": "gather",
      "line": 61,
-     "end": 83,
+     "end": 84,
      "args": [
       "lines",
       "ref"
      ],
-     "lines": 23,
+     "lines": 24,
      "doc": "molecules overlapping each unique run: per run, a list of (reference column indices, calls 1 = methylated, weight).",
      "constants": [],
      "data_files": [],
@@ -11620,8 +11824,8 @@
      "file": "stage_percell_law.py",
      "function": "em_cell",
      "name": "em_cell",
-     "line": 85,
-     "end": 104,
+     "line": 86,
+     "end": 105,
      "args": [
       "mols",
       "pX_of",
@@ -11639,8 +11843,8 @@
      "file": "stage_percell_law.py",
      "function": "read",
      "name": "read",
-     "line": 106,
-     "end": 136,
+     "line": 107,
+     "end": 137,
      "args": [
       "lines",
       "shares",
@@ -14388,5 +14592,5 @@
   }
  ],
  "n_files": 51,
- "n_functions": 741
+ "n_functions": 753
 }

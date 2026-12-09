@@ -23,6 +23,20 @@ for name, expr in L.EQUATIONS:
     else:
         v = eval(compile(T, name, "eval"), {"__builtins__": {}}, dict(env, exp=math.exp, log=math.log)); env[name] = v
         if abs(v - getattr(L, name)) > 1e-12 * max(1.0, abs(v)): bad.append(f"1. {name}: module {getattr(L, name)!r} but its formula gives {v!r}")
+# 1b. every law FUNCTION re-evaluated from its expression on a grid, against the module's generated function (single-source design 2026-12-09)
+import itertools, subprocess
+GRID = (0.02, 0.16, 0.3678794411714423, 0.6, 0.95, 1.5, 3.0)
+for name, params, expr in getattr(L, "FUNCTIONS", []):
+    T = ast.parse(expr, mode="eval"); env1 = dict(env)
+    for combo in itertools.product(GRID, repeat=len(params)):
+        loc = dict(env1, **dict(zip(params, combo)), exp=math.exp, log=math.log)
+        try: want = eval(compile(T, name, "eval"), {"__builtins__": {}}, loc)
+        except (ValueError, ZeroDivisionError, OverflowError): continue
+        got = float(getattr(L, name)(*combo))
+        if abs(got - want) > 1e-10 * max(1.0, abs(want)): bad.append(f"1b. {name}{combo}: module {got!r} but its expression gives {want!r}"); break
+# 1c. no law formula typed by hand in the chain (CANON/law_formula_check.py)
+_r = subprocess.run([sys.executable, os.path.join(ROOT, "CANON", "law_formula_check.py"), CH], capture_output=True, text=True)
+if _r.returncode: bad += ["1c. " + x for x in _r.stdout.strip().splitlines()]
 # 2. inputs against the canon
 K = json.load(open(os.path.join(ROOT, "CANON", "iam_canon.json"), encoding="utf-8"))["constants"]
 if abs(L.DG_ATP - K["dG_ATP"]["value"]) > 1e-9: bad.append(f"2. DG_ATP {L.DG_ATP} but CANON dG_ATP {K['dG_ATP']['value']}")

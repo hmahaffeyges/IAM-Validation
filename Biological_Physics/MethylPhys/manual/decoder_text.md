@@ -4254,22 +4254,94 @@ law(**inputs) returns every derived quantity of IAM's Law for the cell from the 
 The law module's table of LAW FUNCTIONS, generated from IAM-Web's formula nodes by lawdb (never typed by hand): each row is a name, its parameters (a sample's own quantities) and the law's expression in the module's derived constants. EPS_DOMAIN(X, LS) = 1/(1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))), the held error the law expects at a firm unit of domain looseness X in a sample of loose share LS (eq:EPS_DOMAIN; used by stage_law_expect, edit 370). LND_SHIFT(L, LREF) = ln((1 - LREF)/(1 - L)), the rise of the writer's selection step ln D with the sample's own loose share, coefficient 1 from one coin budget over the held share (eq:LND_SHIFT; derived, F664; used by stage_bare_side's score, edit 373). Each function is also exposed as a module-level callable of the same name; physics_audit re-evaluates every row against IAM-Web.
 
 ### stage_law_constants.py::EPS_DOMAIN
-EPS_DOMAIN(X, LS) returns a firm site's held error per restore at its domain's looseness X (the loose share of the molecules within 60 Law Sphere units on either side) in a cell whose loose share is LS: 1 / (1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))). E_HOLD = 3.0659 kT is the healthy hold from M (the slow-write rule at x = 2M), Q_CELL = 0.34887 the cell's Koide number from the same odds, L_STAR = 1/e the looseness term's stationary point. Every term is derived from M; nothing is fitted. The function is generated from IAM-Web's equation node eq:EPS_DOMAIN by private/board/lawdb.py, so the stages call one formula and type none.
+Generated from IAM-Web eq:EPS_DOMAIN (never edited here). EPS_DOMAIN(X, LS) = 1 / (1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))): a firm site's held error at its domain's looseness X in a cell of loose share LS, from M alone
+
+`EPS_DOMAIN(X, LS) = 1 / (1 + exp(E_HOLD - Q_CELL * (1 - LS) * log(X / L_STAR)))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
 ### stage_law_constants.py::LND_SHIFT
-LND_SHIFT(L, LREF) returns how far the writer's selection step ln D moves when a sample's loose share is L rather than its cell type's healthy loose share LREF: ln((1 - LREF)/(1 - L)). The cell spends one coin budget on the share of its surface it holds; when a share L needs no holding, the same budget buys odds larger by 1/(1 - L), coefficient 1 with nothing fitted. Examples: LND_SHIFT(0.2, 0.2) = 0; LND_SHIFT(0.36, 0.2) = 0.2231. Derived 2026-12-08 (F664: the coefficient extrapolated to pure cells is 0.93, 0.17 to 1.35, consistent with 1; the atlas's earlier 0.67 was other cells in impure libraries, F663). Used by stage_bare_side's score to move each type's healthy ln D to the sample's own loose share. Generated from IAM-Web's equation node eq:LND_SHIFT by private/board/lawdb.py.
+Generated from IAM-Web eq:LND_SHIFT (never edited here). LND_SHIFT(L, LREF) = ln((1 - LREF) / (1 - L)): the rise of the writer's selection step ln D with the sample's own loose share L from its type's healthy loose share LREF; one coin budget over the held share, coefficient 1 from the law
+
+`LND_SHIFT(L, LREF) = log((1 - LREF) / (1 - L))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
 ### stage_law_constants.py::NB_BARE
-Generated from IAM-Web eq:NB_BARE: the bare side's amount n_b = kappa Q_cell (1 - L), kappa times the held side's (link 3).
+Generated from IAM-Web eq:NB_BARE (never edited here). NB_BARE(KAPPA, L) = KAPPA Q_CELL (1 - L): the bare side's amount, kappa times the held side's (link 3)
+
+`NB_BARE(KAPPA, L) = KAPPA * Q_CELL * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
 ### stage_law_constants.py::LND_DOMAIN
-Generated from IAM-Web eq:LND_DOMAIN: the law's writer's selection step at a bare site, ln D = LND_LEVEL + n_b (1 - ln(x / l*)), for domain looseness x, loose share L and response kappa.
+Generated from IAM-Web eq:LND_DOMAIN (never edited here). LND_DOMAIN(X, L, KAPPA) = LND_LEVEL + NB_BARE (1 - ln(X / L_STAR)): the law's writer's selection step ln D at a bare site whose domain looseness is X, in a cell of loose share L and response kappa
+
+`LND_DOMAIN(X, L, KAPPA) = LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - log(X / L_STAR))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
 ### stage_law_constants.py::STRAY_DOMAIN
-Generated from IAM-Web eq:STRAY_DOMAIN: the law's reference level at a bare site, 1/(1 + D) with ln D from LND_DOMAIN.
+Generated from IAM-Web eq:STRAY_DOMAIN (never edited here). STRAY_DOMAIN(X, L, KAPPA) = 1 / (1 + exp(LND_DOMAIN)): the law's reference level at a bare site (the stray level)
+
+`STRAY_DOMAIN(X, L, KAPPA) = 1 / (1 + exp(LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - log(X / L_STAR))))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
 ### stage_law_constants.py::LND_LAW
-Generated from IAM-Web eq:LND_LAW: the law's ln D for one sample read through l* = 1/e, LND_LEVEL + n_b + ln((1 - L_ref)/(1 - L)), from the sample's own bare amount, its loose share and the cell's layout loose share.
+Generated from IAM-Web eq:LND_LAW (never edited here). LND_LAW(NB, L, LREF) = LND_LEVEL + NB + ln((1 - LREF)/(1 - L)): the law's ln D for one sample read through l* = 1/e, from its own bare amount NB, its loose share L and the cell's layout loose share LREF
+
+`LND_LAW(NB, L, LREF) = LND_LEVEL + NB + log((1 - LREF) / (1 - L))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::A_CONTROL_FREE
+Generated from IAM-Web eq:A_CONTROL_FREE (never edited here). A_CONTROL_FREE(RATE, EPS) = RATE/(ATLAS_TERM_LAW EPS): a held error read against the law's held error, on the atlas laboratory's term
+
+`A_CONTROL_FREE(RATE, EPS) = RATE / (ATLAS_TERM_LAW * EPS)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::COINS_OF_PUSH
+Generated from IAM-Web eq:COINS_OF_PUSH (never edited here). COINS_OF_PUSH(X) = X/M: a push of X kicks in coins (one ATP = M kicks)
+
+`COINS_OF_PUSH(X) = X / M` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::DRIVE_SLOPE
+Generated from IAM-Web eq:DRIVE_SLOPE (never edited here). DRIVE_SLOPE(L) = -DRIVE_COEF (1 - L): coins per restore against ln(looseness), the law's slope (link 2)
+
+`DRIVE_SLOPE(L) = -DRIVE_COEF * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::E_DOMAIN
+Generated from IAM-Web eq:E_DOMAIN (never edited here). E_DOMAIN(X, LS) = E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR): the law's held energy (kT) at a firm site whose domain looseness is X, in a cell of loose share LS (EPS_DOMAIN = 1/(1 + e^E_DOMAIN))
+
+`E_DOMAIN(X, LS) = E_HOLD - Q_CELL * (1 - LS) * log(X / L_STAR)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::E_OF_EPS
+Generated from IAM-Web eq:E_OF_EPS (never edited here). E_OF_EPS(EPS) = ln((1 - EPS)/EPS): the energy held per mark, in kT, for a held error EPS (Boltzmann's two-state odds)
+
+`E_OF_EPS(EPS) = log((1 - EPS) / EPS)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::KAPPA_OF
+Generated from IAM-Web eq:KAPPA_OF (never edited here). KAPPA_OF(E, T) = (1 - E) + T: the bare side's response from the eraser share E and the traffic power T (link 3, eq:kappa_form)
+
+`KAPPA_OF(E, T) = (1 - E) + T` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::LND_AT_LSTAR
+Generated from IAM-Web eq:LND_AT_LSTAR (never edited here). LND_AT_LSTAR(A, NB) = A - NB ln(l*): the sample's bare line read at l* = 1/e (intercept A, amount NB)
+
+`LND_AT_LSTAR(A, NB) = A - NB * log(L_STAR)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::LSTAR_OF_E0
+Generated from IAM-Web eq:LSTAR_OF_E0 (never edited here). LSTAR_OF_E0(E0, LS) = exp((E0 - E_HOLD)/(Q_CELL (1 - LS))): the looseness at which a sample's own held-energy line E0 - n ln x meets E_HOLD (its own l*, read beside the derived 1/e)
+
+`LSTAR_OF_E0(E0, LS) = exp((E0 - E_HOLD) / (Q_CELL * (1 - LS)))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::N_HELD
+Generated from IAM-Web eq:N_HELD (never edited here). N_HELD(L) = Q_CELL (1 - L): the held side's amount at loose share L (link 1d)
+
+`N_HELD(L) = Q_CELL * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::ODDS_OF_PUSH
+Generated from IAM-Web eq:ODDS_OF_PUSH (never edited here). ODDS_OF_PUSH(X) = (X/2)/(1 - (1 - e^-X)/X): the slow-write rule, restore-to-loss odds of a constant paid push of X kicks (the same rule as G_OVER_F at X = W)
+
+`ODDS_OF_PUSH(X) = (X / 2) / (1 - (1 - exp(-X)) / X)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::PHI_OF_ODDS
+Generated from IAM-Web eq:PHI_OF_ODDS (never edited here). PHI_OF_ODDS(ODDS) = ln(ODDS)/M: the share of each coin held, from observed held-to-lost odds
+
+`PHI_OF_ODDS(ODDS) = log(ODDS) / M` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+### stage_law_constants.py::Q_BARE
+Generated from IAM-Web eq:Q_BARE (never edited here). Q_BARE = (1 + exp(-LND_LEVEL - n_b))/3: Koide's number of the unwritten record at l* = 1/e (kept = unwritten, lost = a stray write, lost/kept = 1/D); with n_b at the sample's own value
+
+`Q_BARE(NB) = (1 + exp(-LND_LEVEL - NB)) / 3` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
 ### stage_law_sphere.py::pileup_mask
 

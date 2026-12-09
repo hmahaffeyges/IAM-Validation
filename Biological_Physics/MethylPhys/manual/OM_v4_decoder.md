@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **51 Python files** holding **741 functions** (nested ones included); 741 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **51 Python files** holding **753 functions** (nested ones included); 753 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -121,12 +121,12 @@ Read from the code at build time: the one command can load **51 Python files** h
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
 | `stage_law_sphere.py` | 549 | 34 | 0 | 0 |
-| `stage_law_expect.py` | 92 | 4 | 0 | 0 |
-| `stage_law_constants.py` | 124 | 7 | 0 | 0 |
+| `stage_law_expect.py` | 91 | 4 | 0 | 0 |
+| `stage_law_constants.py` | 160 | 19 | 0 | 0 |
 | `stage_bare_side.py` | 155 | 9 | 0 | 0 |
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 87 | 8 | 0 | 0 |
-| `stage_percell_law.py` | 137 | 6 | 0 | 0 |
+| `stage_percell_law.py` | 138 | 6 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 177 | 8 | 0 | 0 |
 | `stage_where_groups.py` | 123 | 11 | 0 | 0 |
@@ -6049,19 +6049,19 @@ Constants (module level), each with its source: EPS_LAW_A8 = 0.04454, the law's 
 
 Tags: E_law and Q_cell DERIVED from M; the fall (1 - L) DERIVED in form, met blind; l* = 1/e DERIVED; each sample's own intercept MEASURED, its departure carrying a laboratory component (the atlas laboratory reads about 1/4 raw, through its held-error term 1.128, and about 0.37 on the law's scale). Known answer: on the 24 blind atlas libraries this function reproduces the stored per-library l* to 5e-5.
 
-*Code:* `stage_law_expect.py` line 57 (11 lines) · arguments: bins, L · calls: not called on the traced runs · constants read: `E_LAW`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_expect.py` line 57 (11 lines) · arguments: bins, L · calls: not called on the traced runs · constants read: `E_LAW`, `Q_CELL`
 
 ### `stage_law_expect.py::eps_law`
 
 eps_law(x, L) is the stage's call of the law module's EPS_DOMAIN: the law's held error at each firm unit's domain looseness x (clipped to 0.0001-1) in a sample of loose share L. It holds no formula of its own.
 
-*Code:* `stage_law_expect.py` line 77 (3 lines) · arguments: x, L · calls: not called on the traced runs
+*Code:* `stage_law_expect.py` line 76 (3 lines) · arguments: x, L · calls: not called on the traced runs
 
 ### `stage_law_expect.py::law_read`
 
 law_read(units, x, opportunities, errors, L) sums the sample's held errors and the law's expected held errors (opportunities x eps_law(x, L)) over its firm units, and returns A_law = measured / expected on the laboratory's raw scale, for the firm units with x in 0.05-0.30 (the derivation's tested range) and for every firm unit, with the counts used. read() divides A_law by the laboratory's term (the atlas laboratory's ATLAS_TERM_LAW = 1.109, measured by role) to give A_control_free, where 1 is healthy.
 
-*Code:* `stage_law_expect.py` line 81 (11 lines) · arguments: u, x, o, e, L · calls: not called on the traced runs · constants read: `L_STAR`, `Q_CELL`, `X_RANGE`
+*Code:* `stage_law_expect.py` line 80 (11 lines) · arguments: u, x, o, e, L · calls: not called on the traced runs · constants read: `L_STAR`, `X_RANGE`
 
 ## 18c. IAM's Law from M: `stage_law_constants.py`
 
@@ -6081,39 +6081,147 @@ The law module's table of LAW FUNCTIONS, generated from IAM-Web's formula nodes 
 
 ### `stage_law_constants.py::EPS_DOMAIN`
 
-EPS_DOMAIN(X, LS) returns a firm site's held error per restore at its domain's looseness X (the loose share of the molecules within 60 Law Sphere units on either side) in a cell whose loose share is LS: 1 / (1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))). E_HOLD = 3.0659 kT is the healthy hold from M (the slow-write rule at x = 2M), Q_CELL = 0.34887 the cell's Koide number from the same odds, L_STAR = 1/e the looseness term's stationary point. Every term is derived from M; nothing is fitted. The function is generated from IAM-Web's equation node eq:EPS_DOMAIN by private/board/lawdb.py, so the stages call one formula and type none.
+Generated from IAM-Web eq:EPS_DOMAIN (never edited here). EPS_DOMAIN(X, LS) = 1 / (1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))): a firm site's held error at its domain's looseness X in a cell of loose share LS, from M alone
 
-*Code:* `stage_law_constants.py` line 102 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
+`EPS_DOMAIN(X, LS) = 1 / (1 + exp(E_HOLD - Q_CELL * (1 - LS) * log(X / L_STAR)))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 111 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::LND_SHIFT`
 
-LND_SHIFT(L, LREF) returns how far the writer's selection step ln D moves when a sample's loose share is L rather than its cell type's healthy loose share LREF: ln((1 - LREF)/(1 - L)). The cell spends one coin budget on the share of its surface it holds; when a share L needs no holding, the same budget buys odds larger by 1/(1 - L), coefficient 1 with nothing fitted. Examples: LND_SHIFT(0.2, 0.2) = 0; LND_SHIFT(0.36, 0.2) = 0.2231. Derived 2026-12-08 (F664: the coefficient extrapolated to pure cells is 0.93, 0.17 to 1.35, consistent with 1; the atlas's earlier 0.67 was other cells in impure libraries, F663). Used by stage_bare_side's score to move each type's healthy ln D to the sample's own loose share. Generated from IAM-Web's equation node eq:LND_SHIFT by private/board/lawdb.py.
+Generated from IAM-Web eq:LND_SHIFT (never edited here). LND_SHIFT(L, LREF) = ln((1 - LREF) / (1 - L)): the rise of the writer's selection step ln D with the sample's own loose share L from its type's healthy loose share LREF; one coin budget over the held share, coefficient 1 from the law
 
-*Code:* `stage_law_constants.py` line 111 (3 lines) · arguments: L, LREF · calls: not called on the traced runs
+`LND_SHIFT(L, LREF) = log((1 - LREF) / (1 - L))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 132 (3 lines) · arguments: L, LREF · calls: not called on the traced runs
 
 ### `stage_law_constants.py::NB_BARE`
 
-Generated from IAM-Web eq:NB_BARE: the bare side's amount n_b = kappa Q_cell (1 - L), kappa times the held side's (link 3).
+Generated from IAM-Web eq:NB_BARE (never edited here). NB_BARE(KAPPA, L) = KAPPA Q_CELL (1 - L): the bare side's amount, kappa times the held side's (link 3)
 
-*Code:* `stage_law_constants.py` line 114 (3 lines) · arguments: KAPPA, L · calls: not called on the traced runs · constants read: `Q_CELL`
+`NB_BARE(KAPPA, L) = KAPPA * Q_CELL * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 138 (3 lines) · arguments: KAPPA, L · calls: not called on the traced runs · constants read: `Q_CELL`
 
 ### `stage_law_constants.py::LND_DOMAIN`
 
-Generated from IAM-Web eq:LND_DOMAIN: the law's writer's selection step at a bare site, ln D = LND_LEVEL + n_b (1 - ln(x / l*)), for domain looseness x, loose share L and response kappa.
+Generated from IAM-Web eq:LND_DOMAIN (never edited here). LND_DOMAIN(X, L, KAPPA) = LND_LEVEL + NB_BARE (1 - ln(X / L_STAR)): the law's writer's selection step ln D at a bare site whose domain looseness is X, in a cell of loose share L and response kappa
 
-*Code:* `stage_law_constants.py` line 105 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
+`LND_DOMAIN(X, L, KAPPA) = LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - log(X / L_STAR))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 126 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::STRAY_DOMAIN`
 
-Generated from IAM-Web eq:STRAY_DOMAIN: the law's reference level at a bare site, 1/(1 + D) with ln D from LND_DOMAIN.
+Generated from IAM-Web eq:STRAY_DOMAIN (never edited here). STRAY_DOMAIN(X, L, KAPPA) = 1 / (1 + exp(LND_DOMAIN)): the law's reference level at a bare site (the stray level)
 
-*Code:* `stage_law_constants.py` line 117 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
+`STRAY_DOMAIN(X, L, KAPPA) = 1 / (1 + exp(LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - log(X / L_STAR))))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 153 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::LND_LAW`
 
-Generated from IAM-Web eq:LND_LAW: the law's ln D for one sample read through l* = 1/e, LND_LEVEL + n_b + ln((1 - L_ref)/(1 - L)), from the sample's own bare amount, its loose share and the cell's layout loose share.
+Generated from IAM-Web eq:LND_LAW (never edited here). LND_LAW(NB, L, LREF) = LND_LEVEL + NB + ln((1 - LREF)/(1 - L)): the law's ln D for one sample read through l* = 1/e, from its own bare amount NB, its loose share L and the cell's layout loose share LREF
 
-*Code:* `stage_law_constants.py` line 108 (3 lines) · arguments: NB, L, LREF · calls: not called on the traced runs · constants read: `LND_LEVEL`
+`LND_LAW(NB, L, LREF) = LND_LEVEL + NB + log((1 - LREF) / (1 - L))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 129 (3 lines) · arguments: NB, L, LREF · calls: not called on the traced runs · constants read: `LND_LEVEL`
+
+### `stage_law_constants.py::A_CONTROL_FREE`
+
+Generated from IAM-Web eq:A_CONTROL_FREE (never edited here). A_CONTROL_FREE(RATE, EPS) = RATE/(ATLAS_TERM_LAW EPS): a held error read against the law's held error, on the atlas laboratory's term
+
+`A_CONTROL_FREE(RATE, EPS) = RATE / (ATLAS_TERM_LAW * EPS)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 102 (3 lines) · arguments: RATE, EPS · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`
+
+### `stage_law_constants.py::COINS_OF_PUSH`
+
+Generated from IAM-Web eq:COINS_OF_PUSH (never edited here). COINS_OF_PUSH(X) = X/M: a push of X kicks in coins (one ATP = M kicks)
+
+`COINS_OF_PUSH(X) = X / M` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 105 (3 lines) · arguments: X · calls: not called on the traced runs · constants read: `M`
+
+### `stage_law_constants.py::DRIVE_SLOPE`
+
+Generated from IAM-Web eq:DRIVE_SLOPE (never edited here). DRIVE_SLOPE(L) = -DRIVE_COEF (1 - L): coins per restore against ln(looseness), the law's slope (link 2)
+
+`DRIVE_SLOPE(L) = -DRIVE_COEF * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 108 (3 lines) · arguments: L · calls: not called on the traced runs · constants read: `DRIVE_COEF`
+
+### `stage_law_constants.py::E_DOMAIN`
+
+Generated from IAM-Web eq:E_DOMAIN (never edited here). E_DOMAIN(X, LS) = E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR): the law's held energy (kT) at a firm site whose domain looseness is X, in a cell of loose share LS (EPS_DOMAIN = 1/(1 + e^E_DOMAIN))
+
+`E_DOMAIN(X, LS) = E_HOLD - Q_CELL * (1 - LS) * log(X / L_STAR)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 114 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
+
+### `stage_law_constants.py::E_OF_EPS`
+
+Generated from IAM-Web eq:E_OF_EPS (never edited here). E_OF_EPS(EPS) = ln((1 - EPS)/EPS): the energy held per mark, in kT, for a held error EPS (Boltzmann's two-state odds)
+
+`E_OF_EPS(EPS) = log((1 - EPS) / EPS)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 117 (3 lines) · arguments: EPS · calls: not called on the traced runs
+
+### `stage_law_constants.py::KAPPA_OF`
+
+Generated from IAM-Web eq:KAPPA_OF (never edited here). KAPPA_OF(E, T) = (1 - E) + T: the bare side's response from the eraser share E and the traffic power T (link 3, eq:kappa_form)
+
+`KAPPA_OF(E, T) = (1 - E) + T` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 120 (3 lines) · arguments: E, T · calls: not called on the traced runs
+
+### `stage_law_constants.py::LND_AT_LSTAR`
+
+Generated from IAM-Web eq:LND_AT_LSTAR (never edited here). LND_AT_LSTAR(A, NB) = A - NB ln(l*): the sample's bare line read at l* = 1/e (intercept A, amount NB)
+
+`LND_AT_LSTAR(A, NB) = A - NB * log(L_STAR)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 123 (3 lines) · arguments: A, NB · calls: not called on the traced runs · constants read: `L_STAR`
+
+### `stage_law_constants.py::LSTAR_OF_E0`
+
+Generated from IAM-Web eq:LSTAR_OF_E0 (never edited here). LSTAR_OF_E0(E0, LS) = exp((E0 - E_HOLD)/(Q_CELL (1 - LS))): the looseness at which a sample's own held-energy line E0 - n ln x meets E_HOLD (its own l*, read beside the derived 1/e)
+
+`LSTAR_OF_E0(E0, LS) = exp((E0 - E_HOLD) / (Q_CELL * (1 - LS)))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 135 (3 lines) · arguments: E0, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `Q_CELL`
+
+### `stage_law_constants.py::N_HELD`
+
+Generated from IAM-Web eq:N_HELD (never edited here). N_HELD(L) = Q_CELL (1 - L): the held side's amount at loose share L (link 1d)
+
+`N_HELD(L) = Q_CELL * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 141 (3 lines) · arguments: L · calls: not called on the traced runs · constants read: `Q_CELL`
+
+### `stage_law_constants.py::ODDS_OF_PUSH`
+
+Generated from IAM-Web eq:ODDS_OF_PUSH (never edited here). ODDS_OF_PUSH(X) = (X/2)/(1 - (1 - e^-X)/X): the slow-write rule, restore-to-loss odds of a constant paid push of X kicks (the same rule as G_OVER_F at X = W)
+
+`ODDS_OF_PUSH(X) = (X / 2) / (1 - (1 - exp(-X)) / X)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 144 (3 lines) · arguments: X · calls: not called on the traced runs
+
+### `stage_law_constants.py::PHI_OF_ODDS`
+
+Generated from IAM-Web eq:PHI_OF_ODDS (never edited here). PHI_OF_ODDS(ODDS) = ln(ODDS)/M: the share of each coin held, from observed held-to-lost odds
+
+`PHI_OF_ODDS(ODDS) = log(ODDS) / M` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 147 (3 lines) · arguments: ODDS · calls: not called on the traced runs · constants read: `M`
+
+### `stage_law_constants.py::Q_BARE`
+
+Generated from IAM-Web eq:Q_BARE (never edited here). Q_BARE = (1 + exp(-LND_LEVEL - n_b))/3: Koide's number of the unwritten record at l* = 1/e (kept = unwritten, lost = a stray write, lost/kept = 1/D); with n_b at the sample's own value
+
+`Q_BARE(NB) = (1 + exp(-LND_LEVEL - NB)) / 3` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 150 (3 lines) · arguments: NB · calls: not called on the traced runs · constants read: `LND_LEVEL`
 
 ### `stage_law_sphere.py::pileup_mask`
 
@@ -7390,19 +7498,19 @@ law_levels(ref, params): per cell per run CpG the level the law gives: held 1 - 
 
 gather(lines, ref): reads the sample's molecule lines once; for each unique run, the molecules that overlap it (their calls at the run's CpGs and their counts); and the score-first tallies at the all-bare CpGs (written calls; molecules with at least 3 calls there, and those fully written).
 
-*Code:* `stage_percell_law.py` line 61 (23 lines) · arguments: lines, ref · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 61 (24 lines) · arguments: lines, ref · calls: not called on the traced runs
 
 ### `stage_percell_law.py::em_cell`
 
 em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Bern(y; p_X) + (1 - pi) sum_o w_o prod Bern(y; p_o,i), fitted by EM for the cell's local share pi and its own rate (held error eps or stray rate q); standard error sqrt(r(1 - r)/n_eff) from the effective calls. Synthetic check (3 cells, known shares): planted 1 and 3 on the bare side read 1.14 +- 0.21 and 3.44 +- 0.36; planted 1 and 2 on the held side 1.00 +- 0.09 and 2.06 +- 0.13; shares recovered.
 
-*Code:* `stage_percell_law.py` line 85 (20 lines) · arguments: mols, pX_of, Pothers, w_o, held · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 86 (20 lines) · arguments: mols, pX_of, Pothers, w_o, held · calls: not called on the traced runs
 
 ### `stage_percell_law.py::read`
 
 read(lines, shares, ref, meter): per called cell, held A_cell = eps_cell / (T mean eps_law) and bare B_cell = (q_cell - meter) / mean stray_law over its run CpGs, each with its standard error, local share and molecules; NOT_ASSESSABLE under 30 molecules at the cell's runs (counting). 1 is the law's reference point; right of 1 is more writing, the cell still itself. Plus score_first (written calls and fully written molecules per million at the all-bare CpGs).
 
-*Code:* `stage_percell_law.py` line 106 (31 lines) · arguments: lines, shares, ref, meter, classed_L · calls: not called on the traced runs · constants read: `MIN_MOLECULES`
+*Code:* `stage_percell_law.py` line 107 (31 lines) · arguments: lines, shares, ref, meter, classed_L · calls: not called on the traced runs · constants read: `MIN_MOLECULES`
 
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 

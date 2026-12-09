@@ -125,8 +125,8 @@ def read(lines, shares, ref=None, meter=0.0, classed_L=None):
             fit = em_cell(mols, None, P[others], w_o, held)
             cols = np.concatenate([m[0] for m in mols]); wts = np.concatenate([np.full(len(m[0]), m[2]) for m in mols])
             if held:
-                ref_eps = float(np.average(EPS[j, cols], weights=wts)); score = fit["rate"] / (LC.ATLAS_TERM_LAW * ref_eps)
-                row[tag] = dict(status="OK", A_cell=round(score, 4), A_se=round(fit["se"] / (LC.ATLAS_TERM_LAW * ref_eps), 4), eps_cell=fit["rate"], eps_law=ref_eps, **{k: v for k, v in fit.items() if k != "rate"})
+                ref_eps = float(np.average(EPS[j, cols], weights=wts)); score = LC.A_CONTROL_FREE(fit["rate"], ref_eps)
+                row[tag] = dict(status="OK", A_cell=round(score, 4), A_se=round(LC.A_CONTROL_FREE(fit["se"], ref_eps), 4), eps_cell=fit["rate"], eps_law=ref_eps, **{k: v for k, v in fit.items() if k != "rate"})
             else:
                 ref_q = float(np.average(STR[j, cols], weights=wts)); score = (fit["rate"] - meter) / ref_q
                 row[tag] = dict(status="OK", B_cell=round(score, 4), B_se=round(fit["se"] / ref_q, 4), q_cell=fit["rate"], q_law=ref_q, meter=meter, **{k: v for k, v in fit.items() if k != "rate"})

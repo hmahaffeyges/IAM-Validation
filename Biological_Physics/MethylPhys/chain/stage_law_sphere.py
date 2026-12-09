@@ -55,7 +55,7 @@ def card_of(over=None):
     return c
 def odds_of_push(x):
     """Held over lost for a write of x kicks: (x/2)/(1 - (1 - e^-x)/x), the slow-write rule (identical to A4's driven passage)."""
-    x = float(x); return (x / 2) / (1 - (1 - np.exp(-x)) / x)
+    return float(LC.ODDS_OF_PUSH(float(x)))   # the law module's function (IAM-Web eq:ODDS_OF_PUSH)
 def loss_of_eps(eps):
     """The per-call loss q whose isolated losses q(1 - q)^2 equal the counter's held error eps (IAM-A's counter and the book's eps count a
     loss only with both neighbours marked). Assumes losses are independent along the molecule; clustering (coupling) would change it."""
@@ -215,7 +215,7 @@ def _theta(b, e):
     return np.arccos(np.clip(np.sqrt(np.clip(b, 0, 1) * np.clip(e, 0, 1)) + np.sqrt(np.clip(1 - b, 0, 1) * np.clip(1 - e, 0, 1)), -1, 1))
 
 _XG = np.logspace(-3, 5, 4000)
-_OG = (_XG / 2) / (1 - (1 - np.exp(-_XG)) / _XG)
+_OG = np.asarray(LC.ODDS_OF_PUSH(_XG), float)   # the law module's slow-write rule (IAM-Web eq:ODDS_OF_PUSH), inverted below
 def push_for_odds(odds):
     """Invert the slow-write rule held/lost = (x/2)/(1 - (1 - e^-x)/x) (identity with A4's driven passage) for the push x, in kicks."""
     o = np.asarray(odds, float); return np.where(np.isfinite(o) & (o > _OG[0]), np.interp(np.log(np.clip(o, _OG[0], _OG[-1])), np.log(_OG), _XG), np.nan)
@@ -521,8 +521,8 @@ def reading_v3(C, X, conv=None):
     ba = np.where(ca > 0, ma / np.maximum(ca, 1), np.nan); bb = np.where(cb > 0, mb / np.maximum(cb, 1), np.nan)
     okHv = (ca >= MIN_CALLS) & (cb >= MIN_CALLS) & np.isfinite(e); hfl = np.sqrt(np.where(okHv, IS.counting_floor(ca, np.nan_to_num(e, nan=0.5)) + IS.counting_floor(cb, np.nan_to_num(e, nan=0.5)), np.nan))
     Lay = dict(angle_law=th, alarm_law=th / fl, fidelity_law=np.cos(th) ** 2, power_factor=np.cos(th), angle_atlas=np.where(okL & np.isfinite(a), _theta(b, np.nan_to_num(a, nan=0.5)), np.nan),
-               angle_law_atlas=_theta(np.nan_to_num(e, nan=0.5), np.nan_to_num(a, nan=0.5)), hold_vs_law=h / ex, kicks_held=kicks, phi=kicks / LC.M,
-               coins_per_restore=push_for_odds(odds) / LC.M, halves=np.where(okHv, _theta(ba, bb) / hfl, np.nan), depth=calls)
+               angle_law_atlas=_theta(np.nan_to_num(e, nan=0.5), np.nan_to_num(a, nan=0.5)), hold_vs_law=h / ex, kicks_held=kicks, phi=LC.COINS_OF_PUSH(kicks),
+               coins_per_restore=LC.COINS_OF_PUSH(push_for_odds(odds)), halves=np.where(okHv, _theta(ba, bb) / hfl, np.nan), depth=calls)
     pile = pileup_mask(calls)
     def summ(m):
         r = dict(units=int(m.sum()))
@@ -535,7 +535,7 @@ def reading_v3(C, X, conv=None):
         if mh.any():
             hp = float(err[mh].sum() / max(opp[mh].sum(), 1)); hl = float((opp[mh] * ex[mh]).sum() / max(opp[mh].sum(), 1)); od = (1 - hp) / max(hp, 1e-12)
             r.update(held_err=round(hp, 6), law_held_err=round(hl, 6), hold_vs_law=round(hp / hl, 4), hold_vs_law_se=round(float(np.sqrt(max(hp * (1 - hp), 1e-12) / max(opp[mh].sum(), 1))) / hl, 4),
-                     kicks_held=round(float(np.log(od)), 4), phi=round(float(np.log(od)) / LC.M, 5), coins_per_restore=round(float(push_for_odds(od)) / LC.M, 4), held_opp=int(opp[mh].sum()))
+                     kicks_held=round(float(np.log(od)), 4), phi=round(float(LC.PHI_OF_ODDS(od)), 5), coins_per_restore=round(float(LC.COINS_OF_PUSH(push_for_odds(od))), 4), held_opp=int(opp[mh].sum()))
         mv = m & okHv & ~pile
         if mv.any(): r.update(halves=round(float(np.sqrt(np.nanmean(_theta(ba[mv], bb[mv]) ** 2)) / np.sqrt(np.nanmean(hfl[mv] ** 2))), 3), halves_units=int(mv.sum()))
         r.update(pileup_units=int((m & pile).sum())); return r
@@ -544,5 +544,5 @@ def reading_v3(C, X, conv=None):
     rec = dict(stage="IAM's Law Sphere on the IAMCell atlas v3 (per CpG, summed into pixels)", status="OK", atlas="Atlas_IAMCell v3 (10.5281/zenodo.25001829)",
                shares_used=X["shares_used"], unmatched_cells=X["unmatched"], chromosomes=len(X["chromosomes"]), whole=summ(live), jobs=jobs,
                layers=[dict(key=k, name=nm_, unit=un, about=ab) for k, nm_, un, ab in LAYERS if k in Lay],
-               law=dict(M=round(LC.M, 5), eps_law=round(LC.EPS_LAW, 6), E_hold=round(LC.E_HOLD, 4), floor=1.0 / (1.0 + math.exp(min(LC.M, 700.0)))))
+               law=dict(M=round(LC.M, 5), eps_law=round(LC.EPS_LAW, 6), E_hold=round(LC.E_HOLD, 4), floor=LC.FLOOR))
     rec["_units"] = np.arange(nU).tolist(); return rec, Lay

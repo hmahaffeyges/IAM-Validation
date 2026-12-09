@@ -43,7 +43,7 @@ def read(C, ref, loose_share):
     der = derived_level(bins, L)
     law = law_read(u, x, o, e, L)
     if law.get("status") != "OK" or not law.get("A_law"): return dict(status="NOT_RUN", label=LABEL, reason="no firm units in the derivation's looseness range")
-    A = law["A_law"] / LC.ATLAS_TERM_LAW
+    A = LC.A_CONTROL_FREE(law["A_law"], 1.0)   # the law module's function (IAM-Web eq:A_CONTROL_FREE); A_law already divides by the law's held error
     return dict(status="OK", label=LABEL, A_control_free=round(A, 4), A_raw=law["A_law"], atlas_term_law=LC.ATLAS_TERM_LAW, law=law, derived_level=der,
                 loose_share=L, reach=REACH, firm_units=int(len(u)), bins=bins, dilution=dict(reliability_lambda=round(lam, 4), x_counted_mean=round(float(np.mean(x_counted)), 6), note="K14: counted looseness regression-calibrated for depth (Part M)"),
                 note="read against the atlas laboratory's term; a sample from another laboratory carries its own term")
@@ -56,19 +56,18 @@ E_LAW = LC.E_HOLD; Q_CELL = LC.Q_CELL   # from the law module (IAM-Web eq:E_HOLD
 L_STAR = LC.L_STAR   # edit 364: l* = 1/e DERIVED (author 2026-12-07), from the law module (IAM-Web eq:L_STAR)
 def derived_level(bins, L):
     """The sample's own intercept on the derived healthy-level law, and its residual from the derived l* = 1/e (each sample's own intercept reported beside it)."""
-    n = Q_CELL * (1 - float(L))
+    n = float(LC.N_HELD(float(L)))   # the law module's function (IAM-Web eq:N_HELD)
     use = [b for b in bins if 0.05 <= b["x_mean"] <= 0.30 and 0 < b["held_err"] < 1]
     if n <= 0.02 or not use: return dict(status="NOT_RUN", reason="too loose a cell (n = Q_cell (1 - L) near 0) or no neighbourhood bins in 0.05-0.30")
-    w = np.array([b["opp"] for b in use]); E0s = np.array([np.log((1 - b["held_err"]) / b["held_err"]) + n * np.log(b["x_mean"]) for b in use])
-    E0 = float((w * E0s).sum() / w.sum()); l_star = float(np.exp((E0 - E_LAW) / n))
+    w = np.array([b["opp"] for b in use]); E0s = np.array([LC.E_OF_EPS(b["held_err"]) + n * np.log(b["x_mean"]) for b in use])
+    E0 = float((w * E0s).sum() / w.sum()); l_star = float(LC.LSTAR_OF_E0(E0, float(L)))   # IAM-Web eq:LSTAR_OF_E0
     return dict(status="OK", label="each cell type's healthy level from IAM's Law (the held energy and the Koide number from M, the fall with the held share); the intercept read from this sample, not imposed",
                 E_law=round(E_LAW, 4), Q_cell=round(Q_CELL, 5), n=round(n, 5), E0=round(E0, 4), l_star=round(l_star, 4),
-                residual_from_l_star_kT=round(E0 - (E_LAW + n * np.log(L_STAR)), 4), l_star_basis="l* = 1/e, the looseness term's stationary point (derived 2026-12-07)",
+                residual_from_l_star_kT=round(E0 - float(LC.E_DOMAIN(1.0, float(L))), 4), l_star_basis="l* = 1/e, the looseness term's stationary point (derived 2026-12-07)",
                 bins_used=len(use), note="on the sample's raw scale; a laboratory's term (its law reading) moves l*: the atlas laboratory reads ~1/4 raw")
 
 
-# ---- edit 370 (2026-12-08; register ### ALAW plan): the control-free reading on the DERIVED law, beside the November measured curve above
-# (which stays computed and printed: all data stays). Each firm unit's expected held error from IAM's Law alone:
+# ---- edit 370 (2026-12-08; register ### ALAW plan): the control-free reading on the DERIVED law (the only reading). Each firm unit's expected held error from IAM's Law alone:
 #   eps_law(x) = 1 / (1 + exp(E_law - Q_cell (1 - L) ln(x / l*))),
 # E_law, Q_cell and l* = 1/e from M (law module), x the unit's counted domain looseness (reach 60), L the sample's loose share. Nothing fitted.
 # Primary: firm units with x in the derivation's tested range 0.05-0.30; all firm units reported beside it. Read on the laboratory's raw scale:
@@ -82,7 +81,7 @@ def law_read(u, x, o, e, L):
     """A_law = measured held error / IAM's Law's expected held error, opportunity-weighted, at the sample's own domain looseness and loose share."""
     if len(u) == 0 or o.sum() <= 0: return dict(status="NOT_RUN", reason="no firm units")
     pe = eps_law(x, L); out = dict(status="OK", label="raw laboratory scale",
-                                    n=round(Q_CELL * (1 - float(L)), 5), l_star=round(float(L_STAR), 5), x_range=list(X_RANGE))
+                                    n=round(LC.N_HELD(float(L)), 5), l_star=round(float(L_STAR), 5), x_range=list(X_RANGE))
     for nm, m in (("A_law", (x >= X_RANGE[0]) & (x <= X_RANGE[1])), ("A_law_all_units", np.ones(len(x), bool))):
         ob = float(o[m].sum())
         if ob <= 0: out[nm] = None; continue

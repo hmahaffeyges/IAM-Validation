@@ -58,7 +58,7 @@ def score(rec, cell, ref=None):
 
 
 def _E(e):
-    return np.log((1 - e) / e)
+    return LC.E_OF_EPS(e)   # the law module's function (IAM-Web eq:E_OF_EPS)
 
 def _counting_se_lnD(x, w):
     """Edit 367 (F620: the counting band is derived for every sample from its own counts): the counting standard error of ln D = a_b - n_b ln(L_STAR)
@@ -75,12 +75,12 @@ def _wfit(x, y, w):
 def _coins(e):
     """Coins per restore that the slow-write rule needs for held error e: x with ln(g/f)(x) = ln((1-e)/e), divided by M."""
     target = _E(e); lo, hi = 1e-3, 500.0
-    f = lambda w: np.log((w / 2) / (1 - (1 - np.exp(-w)) / w)) - target
+    f = lambda w: np.log(LC.ODDS_OF_PUSH(w)) - target   # the law module's slow-write rule (IAM-Web eq:ODDS_OF_PUSH)
     for _ in range(80):
         mid = 0.5 * (lo + hi)
         if f(mid) > 0: hi = mid
         else: lo = mid
-    return 0.5 * (lo + hi) / LC.M
+    return float(LC.COINS_OF_PUSH(0.5 * (lo + hi)))
 
 def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20):
     A = lambda k: np.asarray(C[k], float)
@@ -125,10 +125,10 @@ def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20):
         n_b_k = -_wfit(bx[k], _E(br[k]), bw[k])[1] if k.sum() >= 3 else float("nan")
         a_b, sb = _wfit(bx, _E(br), bw); n_b = -sb
         out.update(n_h=n_h, n_b=n_b_k, kappa=(n_b_k / n_h if n_h > 0 else float("nan")),
-                   bare_line=dict(a=a_b, n_b=n_b), lnD=a_b - n_b * np.log(LC.L_STAR), D=float(np.exp(a_b - n_b * np.log(LC.L_STAR))), lnD_counting_se=_counting_se_lnD(bx, bw),
-                   lnD_less_nb=a_b - n_b * np.log(LC.L_STAR) - n_b, lnD_less_nb_law=LC.LND_LEVEL)   # edit 367: the level against the derived ln(g/f) + 1 (F601, F616)
+                   bare_line=dict(a=a_b, n_b=n_b), lnD=LC.LND_AT_LSTAR(a_b, n_b), D=float(np.exp(LC.LND_AT_LSTAR(a_b, n_b))), lnD_counting_se=_counting_se_lnD(bx, bw),
+                   lnD_less_nb=LC.LND_AT_LSTAR(a_b, n_b) - n_b, lnD_less_nb_law=LC.LND_LEVEL)   # edit 367: the level against the derived ln(g/f) + 1 (F601, F616)
         c = np.array([_coins(e) for e in hr]); out["drive_slope"] = _wfit(hx, c, hw)[1]
-        out["drive_law"] = -LC.DRIVE_COEF * (1 - loose_share) if loose_share is not None else None
+        out["drive_law"] = LC.DRIVE_SLOPE(loose_share) if loose_share is not None else None
     # traffic power t (traffic_read + traffic_judge recipes, exact)
     fe = np.where((calls >= 20) & (lev >= 0.85) & (opp > 0), err, 0.0); fo = np.where((calls >= 20) & (lev >= 0.85) & (opp > 0), opp, 0.0)
     ce = np.concatenate([[0], np.cumsum(fe)]); co = np.concatenate([[0], np.cumsum(fo)])
