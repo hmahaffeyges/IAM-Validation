@@ -98,7 +98,17 @@ def W3(seed=5):
                                                    alarm_law=W["alarm_law"], alarm_se=round(float(se), 4), territories=len(rec["jobs"]), unmatched=rec["unmatched_cells"])
 
 
-CHECKS = dict(W1=W1, W2=W2, W3=W3)
+def W4():
+    """Bare-side score on the law (### WIRE-BARE): a planted rec at the law's own D reads 0; lowered by 0.2 in ln D reads +0.2."""
+    import stage_bare_side as BS, stage_law_constants as LC
+    nb, L, Lr = 0.29, 0.20, 0.16; law = LC.LND_LEVEL + nb + LC.LND_SHIFT(L, Lr)
+    r0 = BS.score(dict(lnD=law, bare_line=dict(n_b=nb), L=L, lnD_counting_se=0.02), None, ref=(Lr, "planted"))
+    r1 = BS.score(dict(lnD=law - 0.2, bare_line=dict(n_b=nb), L=L, lnD_counting_se=0.02), None, ref=(Lr, "planted"))
+    ok = abs(r0["more_writing_lnD"]) < 1e-9 and abs(r1["more_writing_lnD"] - 0.2) < 1e-4
+    return ok, dict(score_at_law=r0["more_writing_lnD"], score_lowered=r1["more_writing_lnD"], operating_range=r0["operating_range_lnD"])
+
+
+CHECKS = dict(W1=W1, W2=W2, W3=W3, W4=W4)
 
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0

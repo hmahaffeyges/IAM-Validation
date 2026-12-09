@@ -2323,17 +2323,10 @@ The bare side on one sample. Held side: the Law Sphere reference's firm units (l
 Inside read: the loose share of a window of units each side of every unit (the unit itself left out), from running sums of the reference loose-unit flags; used at reach 60 and reach 10.
 
 ### stage_bare_side.py::score
-The bare-side score: the sample's ln D against its own cell type's healthy ln D (the chain's main cell, else IAM-A's cell), moved to the sample's own loose share by IAM's Law: ln D rises by LND_SHIFT(L, L_ref) = ln((1 - L_ref)/(1 - L)), one coin budget over the held share with coefficient 1 (the law module's function, generated from IAM-Web eq:LND_SHIFT; edit 373; derived, F664: the atlas's earlier 0.67 was contamination by other cells in impure libraries, F663; L_ref is the type's own healthy loose share, part of its layout), in ln units and in units of the healthy library-to-library spread; positive means more stray writing at the cell's bare sites than its healthy reference (right of healthy on the gauge: more writing; the cell keeps its identity). The score without that move is printed beside it. With no named type in the reference it reads against the atlas's central D0 with the spread between types, and says so. D is writing, so it is used to score a cell, never to name one.
-
-
-
-**Counting band (edit 367).** Every bare-side score carries its own counting band, derived from the sample's own counts: the bare line's fit weights each bin by its stray count (Poisson), and the standard error of ln D follows from the fit's covariance. Printed as `counting_se_lnD`, in healthy spreads as `counting_se_in_healthy_sd`, and as a 95 % band on the score, `band_95_lnD`. At full sequencing depth it is small (about 0.004); at plasma depth it grows, and the band says how far the reading can be trusted. No healthy donors enter it.
+The bare-side score on IAM's Law (wiring edit 2026-12-09): the sample's ln D against the law's ln D at this sample (law module LND_LAW: LND_LEVEL + the sample's own n_b + the shift from the cell's layout loose share to the sample's). Positive = more stray writing at bare sites than the law gives (right of 1). Its operating range is the sample's counting se (derived) and the person-to-person width of ln D measured once (law module SD_PERSON_LND_BARE = 0.080); beyond twice the range is an exceedance to monitor and re-check, never a diagnosis. No control samples and no per-type measured D enter.
 
 ### stage_bare_side.py::read.nwin
 nwin(u, reach): Edit 379 (2026-12-08, K14). The number of molecules N in a unit's neighbourhood window (the same window as read.xwin), the denominator of its counted looseness; dilution_calibrate uses it for each unit's counting variance x(1 - x)/N.
-
-### stage_bare_side.py::load_ref
-Loads the healthy bare-side reference (per cell type: D, kappa, t, eraser share, loose share, number of libraries; the within-type and between-type spreads of ln D; the central D0; the slope of ln D on the sample's loose share, MEASURED, F602), measured once on the IAM Sequencing Atlas's purified healthy libraries.
 
 ### stage_bare_side.py::_E
 The held (or unwritten) energy of an error rate e in kT: ln((1 - e)/e), the slow-write rule's odds read as an energy (Boltzmann).
@@ -2346,6 +2339,9 @@ Coins per restore a held error needs: the slow-write rule ln(g/f)(w) inverted fo
 
 ### stage_bare_side.py::_counting_se_lnD
 `_counting_se_lnD(x, w)`: the counting standard error of the sample's ln D, from its own bare line. Each bin's log-odds carries counting variance of about 1/strays (Poisson), so the fit's covariance is (XᵀWX)⁻¹ with W the stray counts, and var(ln D) = var(a) + ln(l*)² var(b) + 2 ln(l*) cov(a, b). Checked on synthetic Poisson counts at two depths (formula 0.0038 against simulation 0.0039; 0.0379 against 0.0386). DERIVED (counting statistics); no healthy donors (F620).
+
+### stage_bare_side.py::layout_L
+The named cell's layout loose share L_ref from the atlas v3 dictionary (tier0/dictionary.json, checked), matched by name; none when no cell is named or the atlas is absent (the score then applies no shift and says so).
 
 ## 8. IAM-Atlas v2.1's commissioning rules: `stage_atlas_commission.py`
 
@@ -4263,6 +4259,18 @@ EPS_DOMAIN(X, LS) returns a firm site's held error per restore at its domain's l
 ### stage_law_constants.py::LND_SHIFT
 LND_SHIFT(L, LREF) returns how far the writer's selection step ln D moves when a sample's loose share is L rather than its cell type's healthy loose share LREF: ln((1 - LREF)/(1 - L)). The cell spends one coin budget on the share of its surface it holds; when a share L needs no holding, the same budget buys odds larger by 1/(1 - L), coefficient 1 with nothing fitted. Examples: LND_SHIFT(0.2, 0.2) = 0; LND_SHIFT(0.36, 0.2) = 0.2231. Derived 2026-12-08 (F664: the coefficient extrapolated to pure cells is 0.93, 0.17 to 1.35, consistent with 1; the atlas's earlier 0.67 was other cells in impure libraries, F663). Used by stage_bare_side's score to move each type's healthy ln D to the sample's own loose share. Generated from IAM-Web's equation node eq:LND_SHIFT by private/board/lawdb.py.
 
+### stage_law_constants.py::NB_BARE
+Generated from IAM-Web eq:NB_BARE: the bare side's amount n_b = kappa Q_cell (1 - L), kappa times the held side's (link 3).
+
+### stage_law_constants.py::LND_DOMAIN
+Generated from IAM-Web eq:LND_DOMAIN: the law's writer's selection step at a bare site, ln D = LND_LEVEL + n_b (1 - ln(x / l*)), for domain looseness x, loose share L and response kappa.
+
+### stage_law_constants.py::STRAY_DOMAIN
+Generated from IAM-Web eq:STRAY_DOMAIN: the law's reference level at a bare site, 1/(1 + D) with ln D from LND_DOMAIN.
+
+### stage_law_constants.py::LND_LAW
+Generated from IAM-Web eq:LND_LAW: the law's ln D for one sample read through l* = 1/e, LND_LEVEL + n_b + ln((1 - L_ref)/(1 - L)), from the sample's own bare amount, its loose share and the cell's layout loose share.
+
 ### stage_law_sphere.py::pileup_mask
 
 A unit read deeper than PILEUP_X (10) times the sample's median calls per unit is a depth pile-up, usually a repeat where reads from many places stack, and is left out of every pooled hold reading and the hold alarm (edit 218). A chain rule, not physics. Before this the whole-sample and per-job hold pooled only units with at least 200 held chances, which at atlas depth were mostly pile-ups (held error 0.079 on the known-answer library), so a healthy library read 1.73 times its own line. With pile-ups out the same library reads 0.04253, against IAM-A's 0.042375 over the whole genome; 5 and 20 times the median give the same to 0.0001. The whole-sample and per-job records also carry the halves (the angle between the two strands' levels over its counting floor).
@@ -4815,6 +4823,27 @@ Edit 295 (findings F331, F334): the term taken out of the sample's observed gain
 
 ### stage_law_sphere.py::_writes_expect
 Edit 295: the exact expected gain errors over opportunities on the sample's own molecules after an added conversion d, by IAM-A's molecule rule (b side; at least the minimum calls; unmarked class): summed over the number j of a molecule's T calls converted (binomial in d); a C between two T's survives with C(t-2, j)/C(t, j), a T between two T's becomes one with C(t-3, j-1)/C(t, j). At d 0 it equals the counter exactly.
+
+### stage_law_sphere.py::count_pat_cpg
+Counts a sample's molecules by IAM-A's own rule (count_pat_units) with one unit per CpG index (1-based), so every later pixel is an exact sum of its CpGs. Arrays of length n_cpg + 2 (28.2 million CpGs on hg19): run on a machine with a few GB of memory, never a laptop.
+
+### stage_law_sphere.py::to_units
+Sums the per-CpG counts into the Law Sphere's pixels (islands, then blocks of 50 CpGs). Identical to counting on the pixels directly, so every stage that reads pixel counts (the held side, the bare side, the Deconvolver's tools) is unchanged.
+
+### stage_law_sphere.py::_norm
+Normalises a cell name for matching (lower case, punctuation to spaces), so 'B cells', 'b_cells' and 'b cells' are one cell.
+
+### stage_law_sphere.py::match_cells
+Puts the sample's cell shares (the Deconvolver's names) onto the atlas v3's columns; shares are renormalised over the matched cells and the unmatched names are returned and printed.
+
+### stage_law_sphere.py::expect_v3
+The law's expected point for one sample from the IAMCell atlas v3, in the sample's own shares s_c, at every CpG: the expected level e_i = sum_c s_c law_level_c,i (the law's level per CpG, long form 1d.A2); the atlas's measured point a_i = sum_c s_c m_c,i/n_c,i; and the law's held error where the mixture holds, eps_i = sum_c s_c [held] (1 - law_level_c,i) / sum_c s_c [held]. Each pixel's value is the sum over its CpGs weighted by the sample's own calls (levels) or held-error opportunities (held error). The pixel's job is the territory most of its CpGs carry (atlas sites layer). Reads one chromosome at a time, every file checked against the manifest. Returns None when the atlas is not available.
+
+### stage_law_sphere.py::reading_v3
+One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (the pixel's held error over the law's held error there; 1 = the reference point); kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.
+
+### stage_law_sphere.py::reading_v3.summ
+The summary over a set of pixels used by reading_v3: pooled angle and alarm, pooled held error against the law's held error at those pixels (the maintenance error rate with its counting se), kicks, phi, coins per restore and the halves; pile-up pixels left out of the pooled hold.
 
 ### stage_where_groups.py::load_sets
 Edit 296: one family's region sets from the Locator's folder Runtime Matrices/Where (WDIR), file where_sets_v1.npz (SETS_FILE): for each set its side and its groups of Law Sphere units.

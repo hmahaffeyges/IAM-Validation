@@ -12,7 +12,7 @@ THE MODEL, per present cell X, over the molecules that overlap X's unique runs (
 THE SCORES (1 = the law's reference point; right of 1 = more writing):
   held  A_X = eps_X / (T mean_i eps(x_X,i, L_X)),  eps(x, L) = EPS_DOMAIN (derived from M), T = ATLAS_TERM_LAW (laboratory, by role)
   bare  B_X = (q_X - meter) / mean_i 1/(1 + D_X,i),  ln D_X,i = LND_LEVEL + n_b - n_b ln(x_X,i / l*),  n_b = kappa_X Q_CELL (1 - L_X)
-  L_X, kappa_X: the cell's own from Bare_Side (measured by role); cells without them: L from the classed share, kappa the law module's KAPPA_POOLED, flagged.
+  L_X, kappa_X: the cell's own from the atlas v3 dictionary (measured by role); cells without them: L from the classed share, kappa the law module's KAPPA_POOLED, flagged.
 SCORE FIRST (B18): at CpGs every classed cell keeps bare, the sample's written calls and fully written molecules per million, read before
 any cell is identified (the plasma zero, F536).
 Development reading on the information-sphere branch; no sample is read with it before the known-answer pass and the author's sign-off."""
@@ -21,7 +21,6 @@ import stage_law_constants as LC
 import stage_iamcell_atlas as V3   # wiring edit 2026-12-09: the reference is the atlas v3's tier0/percell_ref_v3.npz
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BARE_REF = os.path.join(HERE, "Runtime Matrices", "Bare_Side", "healthy_bare_side_v1.json")
 KAPPA_POOLED = LC.KAPPA_POOLED   # wiring edit 2026-12-09: from the law module (a measured input there), no longer typed here
 MIN_MOLECULES = 30            # molecules at a cell's runs below which its score is NOT ASSESSABLE (counting, not physics)
 EM_ITER, EM_TOL = 300, 1e-9
@@ -34,12 +33,17 @@ def load_ref(path=None):
     z = np.load(path, allow_pickle=False)
     return {k: z[k] for k in z.files}
 
-def cell_params(cells, classed_L=None):
-    B = json.load(open(BARE_REF))["types"]; out = {}
+def cell_params(cells, classed_L=None, r=None):
+    """Each cell's layout loose share L and kappa from the atlas v3 dictionary (tier0/dictionary.json, measured by role; wiring edit 2026-12-09).
+    A cell the dictionary gives no kappa takes the law module's KAPPA_POOLED; one with no L takes its classed share; both flagged."""
+    D = {}
+    if V3.root(r) is not None: D = json.load(open(V3.tier0("dictionary.json", r=r)))["cells"]
+    out = {}
     for c in cells:
-        b = B.get(str(c))
-        if b: out[str(c)] = dict(L=float(b["L"]), kappa=float(b["kappa"]), source="Bare_Side")
-        else: out[str(c)] = dict(L=float((classed_L or {}).get(str(c), 0.16)), kappa=KAPPA_POOLED, source="borrowed (not in Bare_Side): L classed share, kappa pooled F598")
+        d = D.get(str(c)) or {}; L = d.get("L"); k = d.get("kappa")
+        out[str(c)] = dict(L=float(L) if L is not None else float((classed_L or {}).get(str(c), 0.16)), kappa=float(k) if k is not None else KAPPA_POOLED,
+                           source="atlas v3 dictionary" if (L is not None and k is not None) else "atlas v3 dictionary with "
+                           + ", ".join(x for x, v in (("L from the classed share", L), ("kappa pooled (law module)", k)) if v is None))
     return out
 
 def law_levels(ref, params):
@@ -48,8 +52,8 @@ def law_levels(ref, params):
     lvl = np.where(ref["lvl"] == 65535, np.nan, ref["lvl"].astype(np.float64) / 65534.0)
     T = LC.ATLAS_TERM_LAW; P = np.empty(cls.shape); EPS = np.empty(cls.shape); STR = np.empty(cls.shape)
     for j, c in enumerate(cells):
-        L, k = params[c]["L"], params[c]["kappa"]; nb = k * LC.Q_CELL * (1 - L)
-        eps = np.asarray(LC.EPS_DOMAIN(x[j], L), dtype=np.float64); lnD = LC.LND_LEVEL + nb - nb * np.log(x[j] / LC.L_STAR); stray = 1 / (1 + np.exp(lnD))
+        L, k = params[c]["L"], params[c]["kappa"]
+        eps = np.asarray(LC.EPS_DOMAIN(x[j], L), dtype=np.float64); stray = np.asarray(LC.STRAY_DOMAIN(x[j], L, k), dtype=np.float64)   # law-module functions (IAM-Web eq:EPS_DOMAIN, eq:STRAY_DOMAIN)
         EPS[j] = eps; STR[j] = stray
         P[j] = np.where(cls[j] == 1, 1 - T * eps, np.where(cls[j] == 2, stray, np.where(np.isfinite(lvl[j]), lvl[j], 0.5)))
     return np.clip(P, 1e-6, 1 - 1e-6), EPS, STR

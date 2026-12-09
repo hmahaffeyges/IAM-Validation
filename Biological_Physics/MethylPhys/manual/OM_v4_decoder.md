@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **51 Python files** holding **730 functions** (nested ones included); 730 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **51 Python files** holding **741 functions** (nested ones included); 741 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 1,994 | 24 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 1,995 | 24 | 11 | 10 |
 | `stage_0_intake.py` | 1,310 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -120,18 +120,18 @@ Read from the code at build time: the one command can load **51 Python files** h
 | `reference_door.py` | 85 | 5 | 0 | 0 |
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
-| `stage_law_sphere.py` | 445 | 27 | 0 | 0 |
+| `stage_law_sphere.py` | 549 | 34 | 0 | 0 |
 | `stage_law_expect.py` | 92 | 4 | 0 | 0 |
-| `stage_law_constants.py` | 107 | 3 | 0 | 0 |
-| `stage_bare_side.py` | 146 | 9 | 0 | 0 |
+| `stage_law_constants.py` | 124 | 7 | 0 | 0 |
+| `stage_bare_side.py` | 155 | 9 | 0 | 0 |
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 87 | 8 | 0 | 0 |
-| `stage_percell_law.py` | 127 | 6 | 0 | 0 |
+| `stage_percell_law.py` | 137 | 6 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 177 | 8 | 0 | 0 |
 | `stage_where_groups.py` | 123 | 11 | 0 | 0 |
 | `stage_where_shape.py` | 94 | 6 | 0 | 0 |
-| `stage_prefetch.py` | 55 | 10 | 0 | 0 |
+| `stage_prefetch.py` | 56 | 10 | 0 | 0 |
 | `stage_where_judge.py` | 32 | 4 | 0 | 0 |
 | `MethylPhys_Interface/reference_globes.py` | 279 | 15 | 0 | 0 |
 | `MethylPhys_Interface/run_series.py` | 199 | 7 | 0 | 0 |
@@ -1536,7 +1536,7 @@ Register T1 and C3: in every sequencing reading, the held and absent sides count
 (count_pat_sites) at the islands territory (sites every healthy cell type keeps unmarked, so what is counted there is the library's own
 meter) and at the epiTOC2 mitotic-clock CpGs with 25 CpGs either side. Written as iam_a.sites; it never changes a reading.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 698 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 699 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
 
 ### `run_sample.py::_bio_root`
 
@@ -1644,7 +1644,7 @@ layers summarised per job and for the whole sample; `--law-sphere-out` saves the
 share or the Deconvolver's shares (the reason is written).
 With `--out`, also writes the Law Sphere page `<report>_law_sphere.html` (edit 208). In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It also reads samples IAM-A does not read as one cell type (mixtures), in their own shares; without IAM-A's loose share it takes the sphere's own (edit 210). Edit 358: after the counts are made, the Deconvolver's development tools read them (stage_deconv_tools.read) on the sample's route (cell-free, cellular mixture or named cell, from the intake's specimen route) and write development.deconv_tools; an error there is recorded and never stops the run. Edit 364: after IAM-A's control-free reading, IAM's Law on the bare side (stage_bare_side.read, section 7c) reads the same counts and its score (stage_bare_side.score) against the chain's main cell; written under bundle bare_side and in this record; an error there is recorded and never stops the run. Edit 378 (2026-12-08): the units are counted from the molecules on every sequencing sample, and the Deconvolver's tools run first on those counts. The law's expected point uses Stage D21's cell shares; when D21 withholds them (its coverage rule: at least half of its 5,799 marker sites measured), it uses the tools' called cells (present and called after look-elsewhere), and records which one spoke in shares_source. IAM-A control-free and the bare side read the counts whatever the shares. Only the readings that need cell shares (the expected point, the hold alarm, the unused islands, the Locator) are skipped when neither Deconvolver calls a cell, with the reason printed.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 522 (85 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_where_places.csv`, `positions.npz`, `unused_islands_v1.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 522 (86 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_where_places.csv`, `positions.npz`, `unused_islands_v1.json`
 
 ### `run_sample.py::_genome_globe`
 
@@ -1653,7 +1653,7 @@ autosomes (`stage_q2_globe.count_pat_regions`) and draws the sample against its 
 against that second file (`pair_globe`, named by `--prior-name`). Written under bundle `development.genome_globe`; with `--explorer-spec`,
 the Globe Explorer file. In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It draws for mixtures too, each region against the sample's own prediction from its loose share (edit 211).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 608 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 609 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
 
 ### `run_sample.py::_build`
 
@@ -1669,7 +1669,7 @@ Runs the development readings named by `--dev-*` flags (direction, trace cell, f
 B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each writes its own record under `bundle["development"]`,
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 636 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 637 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
 ### `run_sample.py::main`
 
@@ -1685,14 +1685,14 @@ For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified .
 
 The atlas calibrated to IAM's Law (edit 354, development). Read from Runtime Matrices/Atlas_Law_Calibration/atlas_law_calibration_v1.json; every reading in the bundle that names an atlas cell (Met-A, the C-Score, territories, the Deconvolver, the Law Sphere, per-cell IAM-A) carries law_calibration (on the law; held and level residuals); the bundle's reference block holds the full record of each column read and names those flagged. Method of the file: for each atlas library, its law reading R = (held error at zero loose share along IAM-A's line) / (the law's held error through the counter at the library's own coupling); the atlas laboratory's held-side term T_h = median R over libraries from donors with no organ disease and purity >= 0.85 (1.128, 95 % 1.084-1.147, bootstrap); a column's held residual = median over its libraries of R / T_h. The level side at held places: each library's methylation level at firmly held sites over the law's level point through the counter, the laboratory's term 1.046 (1.019-1.072) by the same rule, and the column residual likewise. A column is flagged when either residual is outside 0.90-1.10 or a rule written before the tables fails (purity < 0.85, donor condition, too few libraries); each flag carries its candidate causes. 58 columns, 19 flagged. Nothing is rescaled by this step; the level side at bare sites (against the law's stray level) is not yet measured.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 747 (1245 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`
+*Code:* `MethylPhys_Interface/run_sample.py` line 748 (1245 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`, `a wgbstools .pat / .pat.gz`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1395 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1396 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1700,13 +1700,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1160 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1161 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1884 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1885 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -3089,59 +3089,55 @@ The bare side on one sample. Held side: the Law Sphere reference's firm units (l
 
  Edit 379 (2026-12-08): counted looseness on the held and the bare side is depth-calibrated (dilution_calibrate, K14) before the lines are fitted; out['dilution'] gives lambda_held and lambda_bare.
 
-*Code:* `stage_bare_side.py` line 76 (70 lines) · arguments: C, ref, loose_share, uu_units, pileup_mask, min_calls · calls: not called on the traced runs · constants read: `BX`, `REACH`
+*Code:* `stage_bare_side.py` line 85 (70 lines) · arguments: C, ref, loose_share, uu_units, pileup_mask, min_calls · calls: not called on the traced runs · constants read: `BX`, `REACH`
 
 ### `stage_bare_side.py::read.xwin`
 
 Inside read: the loose share of a window of units each side of every unit (the unit itself left out), from running sums of the reference loose-unit flags; used at reach 60 and reach 10.
 
-*Code:* `stage_bare_side.py` line 82 (3 lines) · arguments: u, r · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 91 (3 lines) · arguments: u, r · calls: not called on the traced runs
 
 ### `stage_bare_side.py::score`
 
-The bare-side score: the sample's ln D against its own cell type's healthy ln D (the chain's main cell, else IAM-A's cell), moved to the sample's own loose share by IAM's Law: ln D rises by LND_SHIFT(L, L_ref) = ln((1 - L_ref)/(1 - L)), one coin budget over the held share with coefficient 1 (the law module's function, generated from IAM-Web eq:LND_SHIFT; edit 373; derived, F664: the atlas's earlier 0.67 was contamination by other cells in impure libraries, F663; L_ref is the type's own healthy loose share, part of its layout), in ln units and in units of the healthy library-to-library spread; positive means more stray writing at the cell's bare sites than its healthy reference (right of healthy on the gauge: more writing; the cell keeps its identity). The score without that move is printed beside it. With no named type in the reference it reads against the atlas's central D0 with the spread between types, and says so. D is writing, so it is used to score a cell, never to name one.
+The bare-side score on IAM's Law (wiring edit 2026-12-09): the sample's ln D against the law's ln D at this sample (law module LND_LAW: LND_LEVEL + the sample's own n_b + the shift from the cell's layout loose share to the sample's). Positive = more stray writing at bare sites than the law gives (right of 1). Its operating range is the sample's counting se (derived) and the person-to-person width of ln D measured once (law module SD_PERSON_LND_BARE = 0.080); beyond twice the range is an exceedance to monitor and re-check, never a diagnosis. No control samples and no per-type measured D enter.
 
-
-
-**Counting band (edit 367).** Every bare-side score carries its own counting band, derived from the sample's own counts: the bare line's fit weights each bin by its stray count (Poisson), and the standard error of ln D follows from the fit's covariance. Printed as `counting_se_lnD`, in healthy spreads as `counting_se_in_healthy_sd`, and as a 95 % band on the score, `band_95_lnD`. At full sequencing depth it is small (about 0.004); at plasma depth it grows, and the band says how far the reading can be trusted. No healthy donors enter it.
-
-*Code:* `stage_bare_side.py` line 30 (20 lines) · arguments: rec, cell, ref · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 35 (23 lines) · arguments: rec, cell, ref · calls: not called on the traced runs
 
 ### `stage_bare_side.py::read.nwin`
 
 nwin(u, reach): Edit 379 (2026-12-08, K14). The number of molecules N in a unit's neighbourhood window (the same window as read.xwin), the denominator of its counted looseness; dilution_calibrate uses it for each unit's counting variance x(1 - x)/N.
 
-*Code:* `stage_bare_side.py` line 90 (2 lines) · arguments: u, r · calls: not called on the traced runs
-
-### `stage_bare_side.py::load_ref`
-
-Loads the healthy bare-side reference (per cell type: D, kappa, t, eraser share, loose share, number of libraries; the within-type and between-type spreads of ln D; the central D0; the slope of ln D on the sample's loose share, MEASURED, F602), measured once on the IAM Sequencing Atlas's purified healthy libraries.
-
-*Code:* `stage_bare_side.py` line 26 (3 lines) · arguments: path · calls: not called on the traced runs · constants read: `REF_FILE`
+*Code:* `stage_bare_side.py` line 99 (2 lines) · arguments: u, r · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_E`
 
 The held (or unwritten) energy of an error rate e in kT: ln((1 - e)/e), the slow-write rule's odds read as an energy (Boltzmann).
 
-*Code:* `stage_bare_side.py` line 51 (2 lines) · arguments: e · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 60 (2 lines) · arguments: e · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_wfit`
 
 Weighted straight line in ln x: returns the intercept and the slope (weights = counted errors).
 
-*Code:* `stage_bare_side.py` line 61 (4 lines) · arguments: x, y, w · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 70 (4 lines) · arguments: x, y, w · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_coins`
 
 Coins per restore a held error needs: the slow-write rule ln(g/f)(w) inverted for w at the observed energy (bisection), divided by M (one coin = one ATP's M kT).
 
-*Code:* `stage_bare_side.py` line 66 (9 lines) · arguments: e · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 75 (9 lines) · arguments: e · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_counting_se_lnD`
 
 `_counting_se_lnD(x, w)`: the counting standard error of the sample's ln D, from its own bare line. Each bin's log-odds carries counting variance of about 1/strays (Poisson), so the fit's covariance is (XᵀWX)⁻¹ with W the stray counts, and var(ln D) = var(a) + ln(l*)² var(b) + 2 ln(l*) cov(a, b). Checked on synthetic Poisson counts at two depths (formula 0.0038 against simulation 0.0039; 0.0379 against 0.0386). DERIVED (counting statistics); no healthy donors (F620).
 
-*Code:* `stage_bare_side.py` line 54 (6 lines) · arguments: x, w · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 63 (6 lines) · arguments: x, w · calls: not called on the traced runs
+
+### `stage_bare_side.py::layout_L`
+
+The named cell's layout loose share L_ref from the atlas v3 dictionary (tier0/dictionary.json, checked), matched by name; none when no cell is named or the atlas is absent (the score then applies no shift and says so).
+
+*Code:* `stage_bare_side.py` line 24 (10 lines) · arguments: cell, r · calls: not called on the traced runs · files named: `tier0/dictionary.json`
 
 ## 8. IAM-Atlas v2.1's commissioning rules: `stage_atlas_commission.py`
 
@@ -6081,19 +6077,43 @@ law(**inputs) returns every derived quantity of IAM's Law for the cell from the 
 
 The law module's table of LAW FUNCTIONS, generated from IAM-Web's formula nodes by lawdb (never typed by hand): each row is a name, its parameters (a sample's own quantities) and the law's expression in the module's derived constants. EPS_DOMAIN(X, LS) = 1/(1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))), the held error the law expects at a firm unit of domain looseness X in a sample of loose share LS (eq:EPS_DOMAIN; used by stage_law_expect, edit 370). LND_SHIFT(L, LREF) = ln((1 - LREF)/(1 - L)), the rise of the writer's selection step ln D with the sample's own loose share, coefficient 1 from one coin budget over the held share (eq:LND_SHIFT; derived, F664; used by stage_bare_side's score, edit 373). Each function is also exposed as a module-level callable of the same name; physics_audit re-evaluates every row against IAM-Web.
 
-*Code:* `stage_law_constants.py` line 45 (24 lines) · arguments: none · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`, `CEILING_EPS`, `DEDW_2M`, `DE_DC`, `DG_ATP`, `DRIVE_COEF`, `EPS_LAW`, `E_HOLD`, `FLOOR`, `G_OVER_F`, `INPUTS`, `KOIDE_FLOOR`, `KOIDE_SUDDEN`, `K_B`, `LND_LEVEL`, `L_STAR`, `M`, `N_A`, `N_TYPICAL`, `PHI`, `PHI_COMPACT`, `PUMP_CEILING`, `Q_CELL`, `T_CELL`, `W`
+*Code:* `stage_law_constants.py` line 50 (24 lines) · arguments: none · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`, `CEILING_EPS`, `DEDW_2M`, `DE_DC`, `DG_ATP`, `DRIVE_COEF`, `EPS_LAW`, `E_HOLD`, `FLOOR`, `G_OVER_F`, `INPUTS`, `KAPPA_POOLED`, `KOIDE_FLOOR`, `KOIDE_SUDDEN`, `K_B`, `LND_LEVEL`, `L_STAR`, `M`, `N_A`, `N_TYPICAL`, `PHI`, `PHI_COMPACT`, `PUMP_CEILING`, `Q_CELL`, `SD_PERSON_LND_BARE`, `T_CELL`, `W`
 
 ### `stage_law_constants.py::EPS_DOMAIN`
 
 EPS_DOMAIN(X, LS) returns a firm site's held error per restore at its domain's looseness X (the loose share of the molecules within 60 Law Sphere units on either side) in a cell whose loose share is LS: 1 / (1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))). E_HOLD = 3.0659 kT is the healthy hold from M (the slow-write rule at x = 2M), Q_CELL = 0.34887 the cell's Koide number from the same odds, L_STAR = 1/e the looseness term's stationary point. Every term is derived from M; nothing is fitted. The function is generated from IAM-Web's equation node eq:EPS_DOMAIN by private/board/lawdb.py, so the stages call one formula and type none.
 
-*Code:* `stage_law_constants.py` line 97 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 102 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::LND_SHIFT`
 
 LND_SHIFT(L, LREF) returns how far the writer's selection step ln D moves when a sample's loose share is L rather than its cell type's healthy loose share LREF: ln((1 - LREF)/(1 - L)). The cell spends one coin budget on the share of its surface it holds; when a share L needs no holding, the same budget buys odds larger by 1/(1 - L), coefficient 1 with nothing fitted. Examples: LND_SHIFT(0.2, 0.2) = 0; LND_SHIFT(0.36, 0.2) = 0.2231. Derived 2026-12-08 (F664: the coefficient extrapolated to pure cells is 0.93, 0.17 to 1.35, consistent with 1; the atlas's earlier 0.67 was other cells in impure libraries, F663). Used by stage_bare_side's score to move each type's healthy ln D to the sample's own loose share. Generated from IAM-Web's equation node eq:LND_SHIFT by private/board/lawdb.py.
 
-*Code:* `stage_law_constants.py` line 100 (3 lines) · arguments: L, LREF · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 111 (3 lines) · arguments: L, LREF · calls: not called on the traced runs
+
+### `stage_law_constants.py::NB_BARE`
+
+Generated from IAM-Web eq:NB_BARE: the bare side's amount n_b = kappa Q_cell (1 - L), kappa times the held side's (link 3).
+
+*Code:* `stage_law_constants.py` line 114 (3 lines) · arguments: KAPPA, L · calls: not called on the traced runs · constants read: `Q_CELL`
+
+### `stage_law_constants.py::LND_DOMAIN`
+
+Generated from IAM-Web eq:LND_DOMAIN: the law's writer's selection step at a bare site, ln D = LND_LEVEL + n_b (1 - ln(x / l*)), for domain looseness x, loose share L and response kappa.
+
+*Code:* `stage_law_constants.py` line 105 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
+
+### `stage_law_constants.py::STRAY_DOMAIN`
+
+Generated from IAM-Web eq:STRAY_DOMAIN: the law's reference level at a bare site, 1/(1 + D) with ln D from LND_DOMAIN.
+
+*Code:* `stage_law_constants.py` line 117 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
+
+### `stage_law_constants.py::LND_LAW`
+
+Generated from IAM-Web eq:LND_LAW: the law's ln D for one sample read through l* = 1/e, LND_LEVEL + n_b + ln((1 - L_ref)/(1 - L)), from the sample's own bare amount, its loose share and the cell's layout loose share.
+
+*Code:* `stage_law_constants.py` line 108 (3 lines) · arguments: NB, L, LREF · calls: not called on the traced runs · constants read: `LND_LEVEL`
 
 ### `stage_law_sphere.py::pileup_mask`
 
@@ -6899,19 +6919,19 @@ Edit 246: the same correction for one molecule-counted gain rate.
 
 Edit 246: the islands meter and clock counts, counted once and reused by the IAM-A step; the clock's gain rate is also given on the atlas's conversion scale (gain_err_on_atlas_scale).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 733 (12 lines) · arguments: a · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 734 (12 lines) · arguments: a · calls: not called on the traced runs
 
 ### `run_sample.py::main._short`
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1957 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1958 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354; author: the calibration must reach anything that uses the atlas). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1958 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1959 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::load_ref`
 
@@ -7057,6 +7077,48 @@ Edit 295: the exact expected gain errors over opportunities on the sample's own 
 
 *Code:* `stage_law_sphere.py` line 163 (34 lines) · arguments: open_lines, umap, ok, minC, thr, ds · calls: not called on the traced runs
 
+### `stage_law_sphere.py::count_pat_cpg`
+
+Counts a sample's molecules by IAM-A's own rule (count_pat_units) with one unit per CpG index (1-based), so every later pixel is an exact sum of its CpGs. Arrays of length n_cpg + 2 (28.2 million CpGs on hg19): run on a machine with a few GB of memory, never a laptop.
+
+*Code:* `stage_law_sphere.py` line 449 (3 lines) · arguments: lines, n_cpg · calls: not called on the traced runs
+
+### `stage_law_sphere.py::to_units`
+
+Sums the per-CpG counts into the Law Sphere's pixels (islands, then blocks of 50 CpGs). Identical to counting on the pixels directly, so every stage that reads pixel counts (the held side, the bare side, the Deconvolver's tools) is unchanged.
+
+*Code:* `stage_law_sphere.py` line 453 (4 lines) · arguments: Ccpg, umap · calls: not called on the traced runs
+
+### `stage_law_sphere.py::_norm`
+
+Normalises a cell name for matching (lower case, punctuation to spaces), so 'B cells', 'b_cells' and 'b cells' are one cell.
+
+*Code:* `stage_law_sphere.py` line 458 (2 lines) · arguments: c · calls: not called on the traced runs
+
+### `stage_law_sphere.py::match_cells`
+
+Puts the sample's cell shares (the Deconvolver's names) onto the atlas v3's columns; shares are renormalised over the matched cells and the unmatched names are returned and printed.
+
+*Code:* `stage_law_sphere.py` line 461 (8 lines) · arguments: shares, cells · calls: not called on the traced runs
+
+### `stage_law_sphere.py::expect_v3`
+
+The law's expected point for one sample from the IAMCell atlas v3, in the sample's own shares s_c, at every CpG: the expected level e_i = sum_c s_c law_level_c,i (the law's level per CpG, long form 1d.A2); the atlas's measured point a_i = sum_c s_c m_c,i/n_c,i; and the law's held error where the mixture holds, eps_i = sum_c s_c [held] (1 - law_level_c,i) / sum_c s_c [held]. Each pixel's value is the sum over its CpGs weighted by the sample's own calls (levels) or held-error opportunities (held error). The pixel's job is the territory most of its CpGs carry (atlas sites layer). Reads one chromosome at a time, every file checked against the manifest. Returns None when the atlas is not available.
+
+*Code:* `stage_law_sphere.py` line 470 (37 lines) · arguments: Ccpg, umap, shares, r · calls: not called on the traced runs
+
+### `stage_law_sphere.py::reading_v3`
+
+One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (the pixel's held error over the law's held error there; 1 = the reference point); kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.
+
+*Code:* `stage_law_sphere.py` line 508 (41 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
+
+### `stage_law_sphere.py::reading_v3.summ`
+
+The summary over a set of pixels used by reading_v3: pooled angle and alarm, pooled held error against the law's held error at those pixels (the maintenance error rate with its counting se), kicks, phi, coins per restore and the halves; pile-up pixels left out of the pooled hold.
+
+*Code:* `stage_law_sphere.py` line 527 (15 lines) · arguments: m · calls: not called on the traced runs
+
 ### `stage_where_groups.py::load_sets`
 
 Edit 296: one family's region sets from the Locator's folder Runtime Matrices/Where (WDIR), file where_sets_v1.npz (SETS_FILE): for each set its side and its groups of Law Sphere units.
@@ -7199,49 +7261,49 @@ Edit 320: Stage Q2's count, exactly as the one button calls it (stage_v4.count_s
 
 Edit 320: the Law Sphere's unit counts, exactly as the one button calls them (stage_law_sphere.count_pat_units on the unit map from load_ref).
 
-*Code:* `stage_prefetch.py` line 14 (3 lines) · arguments: pat, region · calls: not called on the traced runs
+*Code:* `stage_prefetch.py` line 14 (4 lines) · arguments: pat, region · calls: not called on the traced runs
 
 ### `stage_prefetch.py::_globe`
 
 Edit 320: the Globe's region counts (stage_q2_globe.count_pat_regions) at the read's region size.
 
-*Code:* `stage_prefetch.py` line 17 (2 lines) · arguments: pat, region · calls: not called on the traced runs
+*Code:* `stage_prefetch.py` line 18 (2 lines) · arguments: pat, region · calls: not called on the traced runs
 
 ### `stage_prefetch.py::_where_shape`
 
 Edit 320: the where-shape unit counts (stage_where_shape.count_units on the one-unit windows).
 
-*Code:* `stage_prefetch.py` line 19 (2 lines) · arguments: pat, region · calls: not called on the traced runs
+*Code:* `stage_prefetch.py` line 20 (2 lines) · arguments: pat, region · calls: not called on the traced runs
 
 ### `stage_prefetch.py::_site_counts`
 
 Edit 320: the islands and clock site counts, the one button's own _site_counts.
 
-*Code:* `stage_prefetch.py` line 21 (2 lines) · arguments: pat, region · calls: not called on the traced runs
+*Code:* `stage_prefetch.py` line 22 (2 lines) · arguments: pat, region · calls: not called on the traced runs
 
 ### `stage_prefetch.py::free_gb`
 
 Edit 320: memory available on the machine (/proc/meminfo MemAvailable), in GB; None where it cannot be read.
 
-*Code:* `stage_prefetch.py` line 25 (6 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `stage_prefetch.py` line 26 (6 lines) · arguments: none · calls: not called on the traced runs
 
 ### `stage_prefetch.py::start`
 
 Edit 320 (F382): starts the five molecule passes side by side in separate processes when at least MIN_FREE_GB (10 GB) of memory is free; returns the state recorded as pipeline_prefetch.
 
-*Code:* `stage_prefetch.py` line 32 (11 lines) · arguments: pat, region, names · calls: not called on the traced runs · constants read: `MIN_FREE_GB`, `PASSES`, `_P`, `_POOL`, `_STATE`
+*Code:* `stage_prefetch.py` line 33 (11 lines) · arguments: pat, region, names · calls: not called on the traced runs · constants read: `MIN_FREE_GB`, `PASSES`, `_P`, `_POOL`, `_STATE`
 
 ### `stage_prefetch.py::get`
 
 Edit 320: a pass's result from its side-by-side worker if started, otherwise the stage's own call; a failed worker falls back to the stage's own call (recorded).
 
-*Code:* `stage_prefetch.py` line 44 (6 lines) · arguments: name, fallback · calls: not called on the traced runs · constants read: `_P`, `_STATE`
+*Code:* `stage_prefetch.py` line 45 (6 lines) · arguments: name, fallback · calls: not called on the traced runs · constants read: `_P`, `_STATE`
 
 ### `stage_prefetch.py::state`
 
 Edit 320: the recorded state (passes started, used, fallen back); closes the worker pool once every started pass is taken.
 
-*Code:* `stage_prefetch.py` line 51 (4 lines) · arguments: none · calls: not called on the traced runs · constants read: `_P`, `_POOL`, `_STATE`
+*Code:* `stage_prefetch.py` line 52 (4 lines) · arguments: none · calls: not called on the traced runs · constants read: `_P`, `_POOL`, `_STATE`
 
 ### `stage_q2_selfref.py::load_positions`
 
@@ -7310,37 +7372,37 @@ EACH CELL IN A MIXTURE, SCORED ON IAM'S LAW (IAMCell readings B16 held, B17 bare
 
 load_ref(path): the per-cell reference (Runtime Matrices/PerCell_Law/percell_ref_v3.npz, built by jobs/percell_ref_build.py from the new atlas): cells; each unique run's cell, kind (1 held, 2 bare) and CpG range; per CpG in the runs every cell's law class, atlas level, calls and domain looseness x (x250 / 250); the all-bare CpGs (score first).
 
-*Code:* `stage_percell_law.py` line 29 (3 lines) · arguments: path · calls: not called on the traced runs · constants read: `REF_DIR` · files named: `percell_ref_v3.npz`
+*Code:* `stage_percell_law.py` line 28 (7 lines) · arguments: path · calls: not called on the traced runs · files named: `percell_ref_v3.npz`, `s tier0/percell_ref_v3.npz`
 
 ### `stage_percell_law.py::cell_params`
 
 cell_params(cells): each cell's loose share L and kappa from Runtime Matrices/Bare_Side (measured by role); a cell absent there gets L from its classed loose share and kappa 0.806 (F598 pooled), and is flagged in the output.
 
-*Code:* `stage_percell_law.py` line 33 (7 lines) · arguments: cells, classed_L · calls: not called on the traced runs · constants read: `BARE_REF`, `KAPPA_POOLED`
+*Code:* `stage_percell_law.py` line 36 (12 lines) · arguments: cells, classed_L, r · calls: not called on the traced runs · constants read: `KAPPA_POOLED` · files named: `dictionary.json`, `tier0/dictionary.json`
 
 ### `stage_percell_law.py::law_levels`
 
 law_levels(ref, params): per cell per run CpG the level the law gives: held 1 - T EPS_DOMAIN(x, L), T = ATLAS_TERM_LAW (laboratory, by role); bare 1/(1 + D), ln D = LND_LEVEL + n_b - n_b ln(x / l*), n_b = kappa Q_CELL (1 - L); loose or unclassed the atlas level (layout). Returns the levels and each cell's own law held error and stray level (the score's denominators). Every constant from stage_law_constants (derived from M).
 
-*Code:* `stage_percell_law.py` line 41 (11 lines) · arguments: ref, params · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 49 (11 lines) · arguments: ref, params · calls: not called on the traced runs
 
 ### `stage_percell_law.py::gather`
 
 gather(lines, ref): reads the sample's molecule lines once; for each unique run, the molecules that overlap it (their calls at the run's CpGs and their counts); and the score-first tallies at the all-bare CpGs (written calls; molecules with at least 3 calls there, and those fully written).
 
-*Code:* `stage_percell_law.py` line 53 (23 lines) · arguments: lines, ref · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 61 (23 lines) · arguments: lines, ref · calls: not called on the traced runs
 
 ### `stage_percell_law.py::em_cell`
 
 em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Bern(y; p_X) + (1 - pi) sum_o w_o prod Bern(y; p_o,i), fitted by EM for the cell's local share pi and its own rate (held error eps or stray rate q); standard error sqrt(r(1 - r)/n_eff) from the effective calls. Synthetic check (3 cells, known shares): planted 1 and 3 on the bare side read 1.14 +- 0.21 and 3.44 +- 0.36; planted 1 and 2 on the held side 1.00 +- 0.09 and 2.06 +- 0.13; shares recovered.
 
-*Code:* `stage_percell_law.py` line 77 (20 lines) · arguments: mols, pX_of, Pothers, w_o, held · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 85 (20 lines) · arguments: mols, pX_of, Pothers, w_o, held · calls: not called on the traced runs
 
 ### `stage_percell_law.py::read`
 
 read(lines, shares, ref, meter): per called cell, held A_cell = eps_cell / (T mean eps_law) and bare B_cell = (q_cell - meter) / mean stray_law over its run CpGs, each with its standard error, local share and molecules; NOT_ASSESSABLE under 30 molecules at the cell's runs (counting). 1 is the law's reference point; right of 1 is more writing, the cell still itself. Plus score_first (written calls and fully written molecules per million at the all-bare CpGs).
 
-*Code:* `stage_percell_law.py` line 98 (29 lines) · arguments: lines, shares, ref, meter, classed_L · calls: not called on the traced runs · constants read: `MIN_MOLECULES`
+*Code:* `stage_percell_law.py` line 106 (31 lines) · arguments: lines, shares, ref, meter, classed_L · calls: not called on the traced runs · constants read: `MIN_MOLECULES`
 
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 
@@ -7420,7 +7482,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 |---|---|---|---|---|---|---|
 | `chain/Runtime Matrices/Atlas_Law_Calibration` | 2 | 19 kB | no | no tables | `MethylPhys_Interface/run_sample.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Atlas_V21` | 4 | 3.0 MB | no | no tables | `MethylPhys_Interface/report_globe_v4.py`, `stage_metaa_atlas.py`, `stage_q2_globe.py` | `MethylPhys_Interface/report_globe_v4.py`, `stage_metaa_atlas.py` |
-| `chain/Runtime Matrices/Bare_Side` | 2 | 10 kB | no | no tables | `stage_bare_side.py`, `stage_percell_law.py` | none |
+| `chain/Runtime Matrices/Bare_Side` | 2 | 10 kB | no | no tables | none found by name | none |
 | `chain/Runtime Matrices/CScore_Limits` | 2 | 1 kB | no | no tables | `stage_metaa_atlas.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Celltype_Marker` | 6 | 1.1 MB | no | no tables | `toolkit_foreign_detection.py` | none |
 | `chain/Runtime Matrices/Clock_Sites` | 1 | 4 kB | no | no tables | `MethylPhys_Interface/run_sample.py` | `MethylPhys_Interface/run_sample.py` |

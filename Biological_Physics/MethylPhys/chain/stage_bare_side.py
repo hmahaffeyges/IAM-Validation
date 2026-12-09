@@ -21,32 +21,41 @@ import stage_law_constants as LC
 import json, os
 BX = (0, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 1.0001)
 REACH = 60
-REF_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Bare_Side", "healthy_bare_side_v1.json")
-
-def load_ref(path=REF_FILE):
-    """The healthy bare-side reference: per cell type, measured on the IAM Sequencing Atlas's purified healthy libraries (the gauge's 1)."""
-    return json.load(open(path, encoding="utf-8"))
+def layout_L(cell, r=None):
+    """The named cell's layout loose share L_ref from the atlas v3 dictionary (measured by role); None when no cell is named or the atlas is absent."""
+    try:
+        import stage_iamcell_atlas as V3, stage_law_sphere as LS
+        r = V3.root(r)
+        if r is None or not cell: return None, None
+        D = json.load(open(V3.checked(r, "tier0/dictionary.json")))["cells"]; by = {LS._norm(c): c for c in D}
+        c = by.get(LS._norm(cell)); return ((float(D[c]["L"]), c) if c and D[c].get("L") is not None else (None, None))
+    except Exception:
+        return None, None
 
 def score(rec, cell, ref=None):
-    """The bare-side score: this sample's writer's selection step D against its own cell type's healthy D AT THE SAMPLE'S OWN LOOSE SHARE, as a
-    distance in ln D and in units of the healthy library-to-library spread. Lower D = more stray writing at the cell's bare sites (right of healthy
-    on the gauge: more writing). D rises with the sample's own loose share by IAM's Law: ln D moves by LND_SHIFT(L, L_ref) = ln((1 - L_ref)/(1 - L)),
-    one coin budget over the held share with coefficient 1 (edit 373; F664, author agreed 2026-12-08; law module function from IAM-Web eq:LND_SHIFT),
-    so the healthy expectation is moved to the sample's L before comparing; the score without that move is printed beside it.
-    Without a named type in the reference, against the atlas's central D0 with the between-type spread (stated)."""
-    ref = ref or load_ref(); lnD = rec.get("lnD")
+    """The bare-side score on IAM's Law (wiring edit 2026-12-09, ### WIRE-BARE; RULE 0): the sample's writer's selection step D against the LAW'S D
+    at this sample, ln D_law = LND_LEVEL + n_b + LND_SHIFT(L, L_ref): LND_LEVEL = E_law + 1 from M (F601, F616), n_b the sample's own bare amount,
+    L its loose share and L_ref the named cell's layout loose share from the atlas v3 (no shift when no cell is named, stated). Positive = more stray
+    writing at bare sites than the law gives (right of 1: more writing). Range: the sample's counting se (derived) and the person-to-person width
+    of ln D measured once (law module SD_PERSON_LND_BARE). No control samples and no measured per-type D enter."""
+    lnD = rec.get("lnD")
     if lnD is None or not np.isfinite(lnD): return dict(status="NOT_RUN", reason="no bare line (fewer than 3 usable bins)")
-    t = (ref["types"] or {}).get(cell or ""); L = rec.get("L")
-    if t: base, sd, against, Lref = t["lnD"], ref["within_type_sd_lnD"], f"{cell} (healthy, {t['libraries']} libraries)", t.get("L")
-    else: base, sd, against, Lref = float(np.log(ref["central_D0"])), ref["between_type_sd_lnD"], "atlas central D0 (no named cell type in the reference)", None
-    shift = float(LC.LND_SHIFT(float(L), float(Lref))) if (L is not None and Lref is not None and np.isfinite(L)) else 0.0
-    exp_ = base + shift; d = exp_ - float(lnD); d0 = base - float(lnD)
-    return dict(status="OK", against=against, healthy_D=round(float(np.exp(base)), 3), healthy_D_at_sample_L=round(float(np.exp(exp_)), 3), D=round(float(np.exp(lnD)), 3),
-                L_sample=(round(float(L), 4) if L is not None else None), L_healthy=Lref, L_shift_law="ln((1 - L_healthy)/(1 - L_sample)), coefficient 1 (derived)", L_correction_lnD=round(shift, 4),
-                more_writing_lnD=round(d, 4), more_writing_in_healthy_sd=round(d / sd, 3), healthy_sd_lnD=sd, ratio_to_healthy_strays=round(float(np.exp(d)), 4),
-                more_writing_lnD_without_L=round(d0, 4), counting_se_lnD=(round(float(rec['lnD_counting_se']), 4) if rec.get('lnD_counting_se') is not None else None),
-                counting_se_in_healthy_sd=(round(float(rec['lnD_counting_se']) / sd, 3) if rec.get('lnD_counting_se') is not None else None),
-                band_95_lnD=((round(d - 2 * float(rec['lnD_counting_se']), 4), round(d + 2 * float(rec['lnD_counting_se']), 4)) if rec.get('lnD_counting_se') is not None else None), what="positive = more stray writing at bare sites than this cell's healthy reference at the sample's own loose share")
+    n_b = (rec.get("bare_line") or {}).get("n_b")
+    if n_b is None or not np.isfinite(n_b): return dict(status="NOT_RUN", reason="no bare amount n_b from the sample's bare line")
+    L = rec.get("L"); Lref, cname = (ref if isinstance(ref, tuple) else layout_L(cell))
+    Lx = float(L) if (L is not None and np.isfinite(L)) else None; Lr = float(Lref) if (Lref is not None and Lx is not None) else Lx
+    law = float(LC.LND_LAW(float(n_b), Lx if Lx is not None else 0.0, Lr if Lr is not None else 0.0))   # the law module's function (IAM-Web eq:LND_LAW)
+    shift = float(LC.LND_SHIFT(Lx, Lr)) if Lx is not None else 0.0; d = law - float(lnD); sd = float(LC.SD_PERSON_LND_BARE)
+    se = rec.get("lnD_counting_se"); se = float(se) if se is not None and np.isfinite(se) else None
+    tot = float(np.sqrt(sd ** 2 + (se or 0.0) ** 2))
+    return dict(status="OK", against="IAM's Law at this sample (no control samples)", D=round(float(np.exp(lnD)), 3), D_law=round(float(np.exp(law)), 3),
+                lnD_law=round(law, 4), lnD_law_terms=dict(LND_LEVEL=round(float(LC.LND_LEVEL), 4), n_b=round(float(n_b), 4), L_shift=round(shift, 4)),
+                L_sample=(round(float(L), 4) if L is not None else None), L_layout=Lref, layout_cell=cname,
+                L_shift_law="ln((1 - L_layout)/(1 - L_sample)), coefficient 1 (derived)" if Lref is not None else "not applied: no named cell with a layout in the atlas v3",
+                more_writing_lnD=round(d, 4), ratio_to_law_strays=round(float(np.exp(d)), 4), counting_se_lnD=(round(se, 4) if se is not None else None),
+                person_width_lnD=sd, operating_range_lnD=round(tot, 4), in_operating_range_units=round(d / tot, 3),
+                exceedance=bool(abs(d) > 2 * tot), what="positive = more stray writing at bare sites than IAM's Law gives at this sample; beyond 2 x the operating range = an exceedance to monitor and re-check, never a diagnosis")
+
 
 def _E(e):
     return np.log((1 - e) / e)
