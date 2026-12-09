@@ -44697,7 +44697,7 @@ def _jt_stats(path):
     """Statistics of the joint run read from the committed readings (book ch:iama, sec:iama_positions)."""
     import json, math, numpy as np
     from scipy.optimize import curve_fit
-    J = json.load(open(path)); C = J["columns"]; R = [dict(zip(C, r)) for r in J["libraries"]]; rule = J["rules"]
+    J = load_json(path); C = J["columns"]; R = [dict(zip(C, r)) for r in J["libraries"]]; rule = J["rules"]   # edit 382: through the book's loader (works from docs/book and in the browser)
     B = [r for r in R if r["in_band_build"]]; L = [r for r in R if not r["in_band_build"]]
     by = {}
     for r in B: by.setdefault(r["cell"], []).append(r)
@@ -44732,6 +44732,7 @@ def _jt_stats(path):
                 ud=100 * u, hw=100 * 2 * uw(3), lo_hit=int(hit), lo_tot=int(tot), rec_in=int(rec_in), rec_n=len(L),
                 g=float(p[2]), gse=float(math.sqrt(cv[2, 2])), th=math.log(2) / float(p[2]))
 _JT94 = 'Biological_Physics/MethylPhys/doors/data/DEV_CHAIN_Q2_01/joint_train/JOINT_TRAIN_READINGS.json'
+DATA_FILES[_JT94] = 'the joint run of 56 atlas cell types on the derived line (edit 094a; book sec:iama_positions)'
 _JT94S = {}
 def _jt94():
     if not _JT94S: _JT94S.update(_jt_stats(_JT94))
