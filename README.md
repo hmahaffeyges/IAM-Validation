@@ -118,12 +118,12 @@ against it, 140 of 140.
 | experiment | status | newest update |
 |---|---|---|
 | Building a bigger map of healthy cells: IAM-Atlas v2.1 | Result is in | Commissioned. [record](Biological_Physics/MethylPhys/doors/COMMISSIONING_NOTE_ATLAS_V21.md) |
-| A healthy middle for every cell in a regular blood draw | On hold | Paused. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| Does our second instrument read the same DNA the same way everywhere? | On hold | Still on hold. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| Brain cells: does healthy order hold in cells that never divide? | On hold | Still on hold until the chain is finished. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| Lung cancer: waiting for a better map of the lung | On hold | Still on hold. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| Can a tube of blood tell us about a GROUP of people? | On hold | Still on hold behind the finished chain and the numbered release. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| Testing the physics itself: the levers | On hold | No change this week; the levers wait for the finished chain. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
+| A healthy middle for every cell in a regular blood draw | On hold | On hold for one more step. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
+| Does our second instrument read the same DNA the same way everywhere? | On hold | On hold until the wiring edit. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
+| Brain cells: does healthy order hold in cells that never divide? | On hold | On hold until the wiring edit. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
+| Lung cancer: waiting for a better map of the lung | On hold | On hold. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
+| Can a tube of blood tell us about a GROUP of people? | On hold | On hold behind the wiring edit and the simulation test. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
+| Testing the physics itself: the levers | On hold | We ran the lever sweep on the derived equations: moving the ATP coin shifts the held and bare sides by equal and opposite amounts (ratio -1.03). [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 
 <!-- NOW_RUNNING:END -->
 

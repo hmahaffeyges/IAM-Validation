@@ -87,6 +87,11 @@
      "date": "2026-12-01",
      "text": "Paused. Our order is now: finish the sequencing chain, then plasma and arrays, then read the earlier validation tests again, then freeze a numbered release. Blood is read again on that release.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-09",
+     "text": "On hold for one more step. The new atlas (74 cell types, every CpG) is built; we are wiring it and IAM's Law into the chain in one edit, then a simulation test, then blood is read again.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ]
   },
@@ -155,6 +160,11 @@
      "date": "2026-12-01",
      "text": "Still on hold. On sequencing, most of this instrument's healthy ranges now pass on libraries held out of its own reference; commissioning follows the chain's sign-off and the numbered release.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-09",
+     "text": "On hold until the wiring edit. The held reading is now the maintenance error rate against IAM's Law, with no control samples; commissioning reads it on data never used, after the simulation test.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ]
   },
@@ -210,6 +220,11 @@
     {
      "date": "2026-12-01",
      "text": "Still on hold until the chain is finished. Never-used cortical neuron libraries are read in every healthy check.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-09",
+     "text": "On hold until the wiring edit. Cortical neuron libraries are in the new atlas's 74 cell types; never-used neuron libraries stay set aside for commissioning.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ]
@@ -267,6 +282,11 @@
      "date": "2026-12-01",
      "text": "Still on hold. Most of the atlas's solid-tissue references come from surgery on patients' organs; the report now states this type by type, and healthy-donor lung is on our list of data we need.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-09",
+     "text": "On hold. The new atlas lists, type by type, which references come from surgery on patients' organs; healthy-donor lung is still on our list of data we need.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ]
   },
@@ -315,6 +335,11 @@
     {
      "date": "2026-12-01",
      "text": "Still on hold behind the finished chain and the numbered release.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-09",
+     "text": "On hold behind the wiring edit and the simulation test.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ],
@@ -372,12 +397,17 @@
      "date": "2026-12-01",
      "text": "No change this week; the levers wait for the finished chain.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-09",
+     "text": "We ran the lever sweep on the derived equations: moving the ATP coin shifts the held and bare sides by equal and opposite amounts (ratio -1.03). The person-to-person spread does not follow that pattern at 13 or 31 persons.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ],
    "why": "A lever is a handle that moves one term in the law. If the law is real, turning a handle moves the reading by the amount the equation says - and if it does not, the law is wrong. Every lever carries, in writing and before any data is opened, the reading that would break it."
   }
  ],
- "as_of": "2026-11-24",
+ "as_of": "2026-12-09",
  "off_board": [
   {
    "id": "temperature_law",
