@@ -13648,7 +13648,7 @@
   },
   {
    "file": "stage_deconv_tools.py",
-   "lines": 217,
+   "lines": 223,
    "functions": [
     {
      "file": "stage_deconv_tools.py",
@@ -13868,13 +13868,13 @@
      "function": "measure_phi",
      "name": "measure_phi",
      "line": 141,
-     "end": 155,
+     "end": 161,
      "args": [
       "C",
       "units",
       "min_calls"
      ],
-     "lines": 15,
+     "lines": 21,
      "doc": "P6 (NOISEKIT, 2026-12-08): the sample's own overdispersion from its two read halves, replacing the fixed PHI. Per unit with >= min_calls calls in each half: (p_a - p_b)^2 against its binomial expectation p(1-p)(1/n_a + 1/n_b) at the pooled level; phi = their summed ratio. It is the same unit-level overdispersion the share fit's variance needs (copies, within-unit heterogeneity, the meter's extra n",
      "constants": [
       "PHI"
@@ -13886,8 +13886,8 @@
      "file": "stage_deconv_tools.py",
      "function": "sample_from_counts",
      "name": "sample_from_counts",
-     "line": 157,
-     "end": 160,
+     "line": 163,
+     "end": 166,
      "args": [
       "C"
      ],
@@ -13901,8 +13901,8 @@
      "file": "stage_deconv_tools.py",
      "function": "read",
      "name": "read",
-     "line": 162,
-     "end": 216,
+     "line": 168,
+     "end": 222,
      "args": [
       "C",
       "route",

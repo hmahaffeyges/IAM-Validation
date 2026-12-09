@@ -2260,6 +2260,8 @@ Every cell searched at once: each share's presence z (share over its error) turn
 ### stage_deconv_tools.py::measure_phi
 measure_phi(C): Edit 379 (2026-12-08; calibration K24 beside map 2; F679). The sample's own copy overdispersion phi from its two read halves at every unit: phi = sum (p_a - p_b)^2 / sum p(1-p)(1/n_a + 1/n_b), with the pooled level's own counting bias removed exactly (E[p(1-p) read] = p(1-p)(1 - phi/N), solved for phi). Replaces the fixed PHI = 1.5, which was never measured; known answer KA6 met at phi 1.0 and 2.5, +0.7 % at 1.5. Every share fit, jackknife, sampler and filter uses it; the bundle records it as overdispersion.
 
+ Edit 380a (2026-12-09; full-inventory spider): no typed value remains. When fewer than 200 units have 10 calls in each read half, phi is measured at 5, then 3, then 2 calls per half; only if that still fails is the counting floor phi = 1 (binomial, exact) used, and the record says measured = False with the reason. The old fixed 1.5 is gone. The bundle's phi record carries measured, min_calls and units.
+
 ### stage_deconv_tools.py::gof
 Goodness of fit: the reduced chi-square of the level and class rows at the fitted shares (about 1 when the cells found explain the sample), the levels' own reduced chi-square, and the share of units more than 4 standard deviations from the fit: what the cells found fail to explain.
 
@@ -4183,6 +4185,8 @@ Inverts the slow-write rule held/lost = (x/2)/(1 - (1 - e^-x)/x) for the push x 
 ### stage_law_sphere.py::reading
 One sample on the Law Sphere: the law's expected point in the sample's own shares, the 14 layers per unit, and per job and
 whole-sample summaries, each against its counting floor.
+
+ The Law Sphere's law inputs (CARD). Edit 380a (2026-12-09; full-inventory spider): the temperature T_K and the ATP free energy dG_ATP are read from the law module (stage_law_constants.T_CELL, DG_ATP) instead of typed; the values are unchanged (310.15 K, 54,000 J/mol), so every reading is identical, and a change to the law module now reaches the Law Sphere. --law-set and --law-card still override them for the simulator's what-if runs, and the bundle records the card used.
 
 ### stage_law_sphere.py::type_positions
 

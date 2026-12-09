@@ -19,8 +19,8 @@ from scipy.optimize import nnls
 from scipy.stats import norm
 from scipy.special import ndtr, ndtri
 HERE = os.path.dirname(os.path.abspath(__file__)); REF_DIR = os.path.join(HERE, "Runtime Matrices", "Deconv_Tools"); VERSION = "deconv_tools_ref_v1"
-PHI = 1.5     # copy overdispersion, as the development fitter (to be measured on real plasma halves)
-PHI_B = 1.5   # the same, in the zero-boundary sampler
+PHI = 1.0     # edit 380a: the counting floor (binomial, exact). Used ONLY when the sample's own phi cannot be measured (measure_phi), and then flagged
+PHI_B = PHI   # the same, in the zero-boundary sampler
 NB = 50; DEV_LABEL = "development (Deconvolver tools, edit 358; not commissioned)"
 
 
@@ -144,15 +144,21 @@ def measure_phi(C, units=None, min_calls=10):
     It is the same unit-level overdispersion the share fit's variance needs (copies, within-unit heterogeneity, the meter's extra noise).
     The split is the counter's own random halves, so the person and the cell mix cancel (CMB half-mission noise map). Never below 1."""
     g = lambda k: np.asarray(C[k], np.float64) if units is None else np.asarray(C[k], np.float64)[units]
-    ma, ca, mb, cb = g("meth_a"), g("calls_a"), g("meth_b"), g("calls_b"); ok = (ca >= min_calls) & (cb >= min_calls)
-    if ok.sum() < 200: return dict(phi=None, units=int(ok.sum()), note=f"fewer than 200 units with {min_calls} calls in each half: the fixed {PHI} used")
+    ma, ca, mb, cb = g("meth_a"), g("calls_a"), g("meth_b"), g("calls_b")
+    for mc in sorted({min_calls, 5, 3, 2}, reverse=True):   # edit 380a: thin samples are measured at fewer calls per half before giving up
+        if mc > min_calls: continue
+        ok = (ca >= mc) & (cb >= mc)
+        if ok.sum() >= 200: break
+    if ok.sum() < 200: return dict(phi=None, measured=False, units=int(ok.sum()), min_calls=2,
+                                   note=f"not measurable: fewer than 200 units with 2 calls in each read half; the counting floor {PHI} used, so share intervals carry no copy noise")
+    min_calls = mc
     pa, pb = ma[ok] / ca[ok], mb[ok] / cb[ok]; p = (ma[ok] + mb[ok]) / (ca[ok] + cb[ok]); ev = p * (1 - p) * (1 / ca[ok] + 1 / cb[ok])
     keep = ev > 0; d2 = float(((pa - pb) ** 2)[keep].sum()); Nt = (ca[ok] + cb[ok])[keep]; ratio = d2 / ev[keep].sum()
     for _ in range(20):   # the pooled level comes from the same calls: E[p(1-p) read] = p(1-p) (1 - phi/N), exact counting statistics, solved for phi
         new = d2 / float((ev[keep] / np.clip(1 - ratio / Nt, 0.05, None)).sum())
         if abs(new - ratio) < 1e-7: ratio = new; break
         ratio = new
-    return dict(phi=max(ratio, 1.0), phi_raw=round(ratio, 4), units=int(keep.sum()), note="measured from the sample's two read halves")
+    return dict(phi=max(ratio, 1.0), phi_raw=round(ratio, 4), measured=True, units=int(keep.sum()), min_calls=int(min_calls), note="measured from the sample's two read halves")
 
 def sample_from_counts(C):
     """The sample's per-unit counts as the Law Sphere's counter holds them (meth/calls in two read halves, held/unwritten/loose molecules)."""

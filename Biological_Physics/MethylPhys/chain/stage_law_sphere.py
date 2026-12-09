@@ -26,8 +26,8 @@ ERASER_CLEAN = 0.18      # share of strays the eraser cleans (TET2 + TET3)
 CONV_DEFAULT = 0.0044    # conversion failure when the sample's own is not given (A17)
 R_GAS = 8.314462618     # J/(mol K)
 CARD = dict(   # edit 207: every law input, defaults from the cell simulator's law card (minicell.law_card); --law-set KEY=VALUE or --law-card FILE
-    T_K=310.15,          # temperature (K); with dG_ATP gives M = dG_ATP / (R T)
-    dG_ATP=54000.0,      # the coin's size, J/mol (measured; minicell dG_ATP)
+    T_K=LC.T_CELL,       # temperature (K), from the law module (edit 380a: no typed law value); with dG_ATP gives M = dG_ATP / (R T)
+    dG_ATP=LC.DG_ATP,    # the coin's size, J/mol, from the law module (edit 380a; measured input, its band LC.DG_ATP_BAND)
     coins=2.0,           # ATP coins per restore (derived, A2; minicell SAM_cost)
     push=None,           # suddenness x in kicks; when set it replaces coins x M
     held="iama",         # 'iama': held error from IAM-A's own line for this sample; 'law': from the push (driven passage / slow-write rule)

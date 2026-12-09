@@ -135,7 +135,7 @@ Read from the code at build time: the one command can load **49 Python files** h
 | `MethylPhys_Interface/run_series.py` | 199 | 7 | 0 | 0 |
 | `MethylPhys_Interface/run_draw.py` | 91 | 5 | 0 | 0 |
 | `stage_seq_atlas.py` | 1,017 | 53 | 0 | 0 |
-| `stage_deconv_tools.py` | 217 | 13 | 0 | 0 |
+| `stage_deconv_tools.py` | 223 | 13 | 0 | 0 |
 
 ## The one command's options
 
@@ -3003,7 +3003,9 @@ Every cell searched at once: each share's presence z (share over its error) turn
 
 measure_phi(C): Edit 379 (2026-12-08; calibration K24 beside map 2; F679). The sample's own copy overdispersion phi from its two read halves at every unit: phi = sum (p_a - p_b)^2 / sum p(1-p)(1/n_a + 1/n_b), with the pooled level's own counting bias removed exactly (E[p(1-p) read] = p(1-p)(1 - phi/N), solved for phi). Replaces the fixed PHI = 1.5, which was never measured; known answer KA6 met at phi 1.0 and 2.5, +0.7 % at 1.5. Every share fit, jackknife, sampler and filter uses it; the bundle records it as overdispersion.
 
-*Code:* `stage_deconv_tools.py` line 141 (15 lines) · arguments: C, units, min_calls · calls: not called on the traced runs · constants read: `PHI`
+ Edit 380a (2026-12-09; full-inventory spider): no typed value remains. When fewer than 200 units have 10 calls in each read half, phi is measured at 5, then 3, then 2 calls per half; only if that still fails is the counting floor phi = 1 (binomial, exact) used, and the record says measured = False with the reason. The old fixed 1.5 is gone. The bundle's phi record carries measured, min_calls and units.
+
+*Code:* `stage_deconv_tools.py` line 141 (21 lines) · arguments: C, units, min_calls · calls: not called on the traced runs · constants read: `PHI`
 
 ### `stage_deconv_tools.py::gof`
 
@@ -3039,7 +3041,7 @@ The share errors that count: the units in 50 contiguous blocks along the genome,
 
 The sample's per-unit counts as the Law Sphere's counter holds them, in the form the tools read: methylated calls and calls (both read halves), held, unwritten and loose molecules.
 
-*Code:* `stage_deconv_tools.py` line 157 (4 lines) · arguments: C · calls: not called on the traced runs
+*Code:* `stage_deconv_tools.py` line 163 (4 lines) · arguments: C · calls: not called on the traced runs
 
 ### `stage_deconv_tools.py::read`
 
@@ -3047,7 +3049,7 @@ Every tool on one sample: shares (fit_all), their jackknife errors, the lineage 
 
  Edit 379 (2026-12-08): the interval fix (edit 376, calibration K20, F673): the jackknife and the posterior sampler now run on the refit over the CALLED cells only, not the all-cell fit, so a share's interval is the called model's; and every fit uses the sample's own phi (measure_phi).
 
-*Code:* `stage_deconv_tools.py` line 162 (55 lines) · arguments: C, route, ref_dir, sweeps, seed · calls: not called on the traced runs · constants read: `DEV_LABEL`, `PHI`
+*Code:* `stage_deconv_tools.py` line 168 (55 lines) · arguments: C, route, ref_dir, sweeps, seed · calls: not called on the traced runs · constants read: `DEV_LABEL`, `PHI`
 
 ## 7c. IAM's Law on the bare side: `stage_bare_side.py`
 
@@ -5988,6 +5990,8 @@ Inverts the slow-write rule held/lost = (x/2)/(1 - (1 - e^-x)/x) for the push x 
 One sample on the Law Sphere: the law's expected point in the sample's own shares, the 14 layers per unit, and per job and
 whole-sample summaries, each against its counting floor.
 
+ The Law Sphere's law inputs (CARD). Edit 380a (2026-12-09; full-inventory spider): the temperature T_K and the ATP free energy dG_ATP are read from the law module (stage_law_constants.T_CELL, DG_ATP) instead of typed; the values are unchanged (310.15 K, 54,000 J/mol), so every reading is identical, and a change to the law module now reaches the Law Sphere. --law-set and --law-card still override them for the simulator's what-if runs, and the bundle records the card used.
+
 *Code:* `stage_law_sphere.py` line 223 (79 lines) · arguments: C, ref, shares, loose_share, conv, card, wconv · calls: not called on the traced runs · constants read: `CARD`, `CONV_DEFAULT`, `LAYERS`, `MIN_CALLS`, `MIN_OPP`, `R_GAS`
 
 ### `stage_law_sphere.py::type_positions`
@@ -7283,7 +7287,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 |---|---|---|---|---|---|---|
 | `chain/Runtime Matrices/Atlas_Law_Calibration` | 2 | 19 kB | no | no tables | `MethylPhys_Interface/run_sample.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Atlas_V21` | 4 | 3.0 MB | no | no tables | `MethylPhys_Interface/report_globe_v4.py`, `stage_metaa_atlas.py`, `stage_q2_globe.py` | `MethylPhys_Interface/report_globe_v4.py`, `stage_metaa_atlas.py` |
-| `chain/Runtime Matrices/Bare_Side` | 2 | 10 kB | no | no tables | `stage_bare_side.py` | none |
+| `chain/Runtime Matrices/Bare_Side` | 2 | 10 kB | no | no tables | `stage_bare_side.py`, `stage_percell_law.py` | none |
 | `chain/Runtime Matrices/CScore_Limits` | 2 | 1 kB | no | no tables | `stage_metaa_atlas.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Celltype_Marker` | 6 | 1.1 MB | no | no tables | `toolkit_foreign_detection.py` | none |
 | `chain/Runtime Matrices/Clock_Sites` | 1 | 4 kB | no | no tables | `MethylPhys_Interface/run_sample.py` | `MethylPhys_Interface/run_sample.py` |
