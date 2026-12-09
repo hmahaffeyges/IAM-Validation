@@ -10,6 +10,10 @@
  "clone_note": "Downloads only the biology folder (about 850 MB); the chain's release check and every reproduction run from it.",
  "zenodo": [
   {
+   "what": "Atlas_IAMCell v3: the human methylation atlas at one CpG per pixel, on IAM's Law (28,217,448 CpGs, 74 cell types, 13 layers; CC BY 4.0)",
+   "doi": "10.5281/zenodo.25001829"
+  },
+  {
    "what": "IAM-Atlas v2.1: 79 purified healthy human cell types (fitted atlas)",
    "doi": "10.5281/zenodo.23441999"
   },

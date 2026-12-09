@@ -244,6 +244,30 @@
     "Tonsil-Pharyngeal-Epithelial.tar",
     "other.tar"
    ]
+  },
+  "25001829": {
+   "what": "Atlas_IAMCell v3: 28,217,448 CpGs, 74 cell types, 13 layers, packed by layer (per-file copy: the IAMCell repository release)",
+   "doi": "10.5281/zenodo.25001829",
+   "files": [
+    "Atlas_IAMCell_v3_tier0.tar",
+    "Atlas_IAMCell_v3_tier1_brill10.tar",
+    "Atlas_IAMCell_v3_tier1_c1.tar",
+    "Atlas_IAMCell_v3_tier1_c2.tar",
+    "Atlas_IAMCell_v3_tier1_cls.tar",
+    "Atlas_IAMCell_v3_tier1_d1.tar",
+    "Atlas_IAMCell_v3_tier1_d2.tar",
+    "Atlas_IAMCell_v3_tier1_identifiers.tar",
+    "Atlas_IAMCell_v3_tier1_law_level.tar",
+    "Atlas_IAMCell_v3_tier1_m.tar",
+    "Atlas_IAMCell_v3_tier1_n.tar",
+    "Atlas_IAMCell_v3_tier1_sigma2.tar",
+    "Atlas_IAMCell_v3_tier1_sites.tar",
+    "Atlas_IAMCell_v3_tier1_x250.tar",
+    "README.md",
+    "SHA256SUMS.txt",
+    "manifest.csv",
+    "x250"
+   ]
   }
  },
  "inside": {
