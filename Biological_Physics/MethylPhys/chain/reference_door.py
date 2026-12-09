@@ -55,7 +55,11 @@ def check():
         if os.path.getsize(p) != v["bytes"] or _sha(p) != v["sha256"]: refused.append("IAM Sequencing Atlas/" + f)
     extra = [f for f in _seq_files() if f not in S]
     if extra: refused += ["not in the reference manifest: Seq_Atlas/" + f for f in extra]
-    _done["r"] = dict(ok=not refused, atlases=["IAM-Atlas v2.1", "IAM Sequencing Atlas"], files_checked=n, refused=refused)
+    try:   # wiring edit 2026-12-09: the IAMCell atlas v3 (IAMCELL_ATLAS), sizes here, sha256 as each file is read (stage_iamcell_atlas.checked)
+        import stage_iamcell_atlas as _V3; v3 = _V3.door()
+    except Exception as e: v3 = dict(ok=False, atlas="Atlas_IAMCell v3", state="refused: " + str(e)[:200])
+    if v3.get("ok") is False: refused += ["Atlas_IAMCell v3/" + f for f in (v3.get("wrong_size") or [v3.get("state", "")])]
+    _done["r"] = dict(ok=not refused, atlases=["IAM-Atlas v2.1", "IAM Sequencing Atlas"] + (["Atlas_IAMCell v3"] if v3.get("ok") else []), files_checked=n, refused=refused, atlas_v3=v3)
     return _done["r"]
 
 def record(o):
@@ -72,7 +76,7 @@ def record(o):
         w = (((o or {}).get(k) or {}).get("whole_genome") or {}) if isinstance((o or {}).get(k), dict) else {}
         if "calibrated" in str(w.get("limit_rule", "")): cal.append(dict(reading=k + " whole genome", term=w["limit_rule"], on="spent healthy 450K bloods (DEV_CSCORE_LIMIT_01); being replaced by a term from the atlases"))
     r = check()
-    return dict(healthy_reference=r["atlases"], checked=r["ok"], files_checked=r["files_checked"], refused=r["refused"], tares=tares, calibrated_terms=cal,
+    return dict(healthy_reference=r["atlases"], checked=r["ok"], files_checked=r["files_checked"], refused=r["refused"], atlas_v3=r.get("atlas_v3"), tares=tares, calibrated_terms=cal,
                 rule="the atlases are the only healthy reference (Decoder: 'The atlases are the only healthy reference, in every instrument')")
 
 if __name__ == "__main__":

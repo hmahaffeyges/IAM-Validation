@@ -9608,7 +9608,7 @@
   },
   {
    "file": "reference_door.py",
-   "lines": 81,
+   "lines": 85,
    "functions": [
     {
      "file": "reference_door.py",
@@ -9661,9 +9661,9 @@
      "function": "check",
      "name": "check",
      "line": 38,
-     "end": 59,
+     "end": 63,
      "args": [],
-     "lines": 22,
+     "lines": 26,
      "doc": "Each atlas file against its published checksum; cached for the process. Returns dict(ok, atlases, files, refused).",
      "constants": [
       "MANIFEST",
@@ -9680,8 +9680,8 @@
      "file": "reference_door.py",
      "function": "record",
      "name": "record",
-     "line": 61,
-     "end": 76,
+     "line": 65,
+     "end": 80,
      "args": [
       "o"
      ],
@@ -11188,6 +11188,269 @@
      "constants": [
       "READINGS",
       "SKIP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_iamcell_atlas.py",
+   "lines": 87,
+   "functions": [
+    {
+     "file": "stage_iamcell_atlas.py",
+     "function": "root",
+     "name": "root",
+     "line": 21,
+     "end": 24,
+     "args": [
+      "path"
+     ],
+     "lines": 4,
+     "doc": "The atlas folder: the argument, else IAMCELL_ATLAS; None when neither names a folder holding manifest.csv.",
+     "constants": [],
+     "data_files": [
+      "None when neither names a folder holding manifest.csv",
+      "manifest.csv"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamcell_atlas.py",
+     "function": "manifest",
+     "name": "manifest",
+     "line": 27,
+     "end": 34,
+     "args": [
+      "r"
+     ],
+     "lines": 8,
+     "doc": "manifest.csv as {relative path: dict(bytes, sha256, rows, cpg_first, cpg_last)}.",
+     "constants": [],
+     "data_files": [
+      "manifest.csv"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamcell_atlas.py",
+     "function": "_sha",
+     "name": "_sha",
+     "line": 37,
+     "end": 41,
+     "args": [
+      "p"
+     ],
+     "lines": 5,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamcell_atlas.py",
+     "function": "checked",
+     "name": "checked",
+     "line": 44,
+     "end": 52,
+     "args": [
+      "r",
+      "rel",
+      "M"
+     ],
+     "lines": 9,
+     "doc": "The full path of one atlas file after its check (size always, sha256 once per process). Raises ValueError when refused.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamcell_atlas.py",
+     "function": "door",
+     "name": "door",
+     "line": 55,
+     "end": 65,
+     "args": [
+      "r"
+     ],
+     "lines": 11,
+     "doc": "The reference door's v3 block: every manifest file present with the right size (sha256 is checked as each file is read).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamcell_atlas.py",
+     "function": "cells",
+     "name": "cells",
+     "line": 68,
+     "end": 70,
+     "args": [
+      "r"
+     ],
+     "lines": 3,
+     "doc": "The atlas's cell names (the column names of every tier-1 layer), from tier0/dictionary.json.",
+     "constants": [],
+     "data_files": [
+      "from tier0/dictionary.json",
+      "tier0/dictionary.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamcell_atlas.py",
+     "function": "layer",
+     "name": "layer",
+     "line": 73,
+     "end": 81,
+     "args": [
+      "name",
+      "chrom",
+      "cols",
+      "r",
+      "cpg_range"
+     ],
+     "lines": 9,
+     "doc": "One layer on one chromosome as a pandas DataFrame (cpg, pos and the cell columns asked for), optionally a CpG index range.",
+     "constants": [],
+     "data_files": [
+      "import pyarrow.parquet"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamcell_atlas.py",
+     "function": "tier0",
+     "name": "tier0",
+     "line": 84,
+     "end": 86,
+     "args": [
+      "rel",
+      "r"
+     ],
+     "lines": 3,
+     "doc": "The checked path of a tier-0 file (e.g. 'percell_ref_v3.npz').",
+     "constants": [],
+     "data_files": [
+      "percell_ref_v3.npz"
+     ],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_percell_law.py",
+   "lines": 127,
+   "functions": [
+    {
+     "file": "stage_percell_law.py",
+     "function": "load_ref",
+     "name": "load_ref",
+     "line": 29,
+     "end": 31,
+     "args": [
+      "path"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [
+      "REF_DIR"
+     ],
+     "data_files": [
+      "percell_ref_v3.npz"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "cell_params",
+     "name": "cell_params",
+     "line": 33,
+     "end": 39,
+     "args": [
+      "cells",
+      "classed_L"
+     ],
+     "lines": 7,
+     "doc": "",
+     "constants": [
+      "BARE_REF",
+      "KAPPA_POOLED"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "law_levels",
+     "name": "law_levels",
+     "line": 41,
+     "end": 51,
+     "args": [
+      "ref",
+      "params"
+     ],
+     "lines": 11,
+     "doc": "per cell per reference CpG: the level the law (or the layout) gives; and the held error / stray level for the cell itself.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "gather",
+     "name": "gather",
+     "line": 53,
+     "end": 75,
+     "args": [
+      "lines",
+      "ref"
+     ],
+     "lines": 23,
+     "doc": "molecules overlapping each unique run: per run, a list of (reference column indices, calls 1 = methylated, weight).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "em_cell",
+     "name": "em_cell",
+     "line": 77,
+     "end": 96,
+     "args": [
+      "mols",
+      "pX_of",
+      "Pothers",
+      "w_o",
+      "held"
+     ],
+     "lines": 20,
+     "doc": "EM over one cell's molecules: mols list of (cols, y, w); Pothers[o, col]; returns pi, rate, se.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "read",
+     "name": "read",
+     "line": 98,
+     "end": 126,
+     "args": [
+      "lines",
+      "shares",
+      "ref",
+      "meter",
+      "classed_L"
+     ],
+     "lines": 29,
+     "doc": "lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); meter: the sample's own false-mark rate.",
+     "constants": [
+      "MIN_MOLECULES"
      ],
      "data_files": [],
      "traced_calls": {}
@@ -13923,6 +14186,6 @@
    "first_entered": null
   }
  ],
- "n_files": 49,
- "n_functions": 716
+ "n_files": 51,
+ "n_functions": 730
 }

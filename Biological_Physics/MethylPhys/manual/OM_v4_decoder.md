@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **49 Python files** holding **716 functions** (nested ones included); 716 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **51 Python files** holding **730 functions** (nested ones included); 730 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -117,7 +117,7 @@ Read from the code at build time: the one command can load **49 Python files** h
 | `MethylPhys_Interface/report_globe_v4.py` | 507 | 26 | 0 | 0 |
 | `MethylPhys_Interface/globe_viewer.py` | 145 | 7 | 0 | 0 |
 | `stage_metaa_atlas.py` | 1,502 | 77 | 0 | 0 |
-| `reference_door.py` | 81 | 5 | 0 | 0 |
+| `reference_door.py` | 85 | 5 | 0 | 0 |
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
 | `stage_law_sphere.py` | 445 | 27 | 0 | 0 |
@@ -125,6 +125,8 @@ Read from the code at build time: the one command can load **49 Python files** h
 | `stage_law_constants.py` | 107 | 3 | 0 | 0 |
 | `stage_bare_side.py` | 146 | 9 | 0 | 0 |
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
+| `stage_iamcell_atlas.py` | 87 | 8 | 0 | 0 |
+| `stage_percell_law.py` | 127 | 6 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 177 | 8 | 0 | 0 |
 | `stage_where_groups.py` | 123 | 11 | 0 | 0 |
@@ -1337,8 +1339,9 @@ Writes reference_manifest.json: each IAM Sequencing Atlas file the chain reads, 
 ### `reference_door.py::check`
 
 Lock 1 of the anti-drift locks. Before any reading, each IAM-Atlas v2.1 file is checked against compact_manifest.json and each IAM Sequencing Atlas file against reference_manifest.json; a file that differs, or a file in Seq_Atlas the manifest does not list, stops the run (REFERENCE_REFUSED, exit 7). A reading made against an altered reference is not a reading against the atlas.
+ Wiring edit (2026-12-09): the check also reads the IAMCell atlas v3 through stage_iamcell_atlas.door when IAMCELL_ATLAS names it; a v3 file of the wrong size refuses the run, a missing v3 folder is recorded as 'not available' and refuses nothing (the stages that need v3 say so in their own sections). The result carries atlas_v3, and record() copies it into the bundle.
 
-*Code:* `reference_door.py` line 38 (22 lines) · arguments: none · calls: not called on the traced runs · constants read: `MANIFEST`, `SEQ`, `V21` · files named: `compact_manifest.json`, `reference_manifest.json`
+*Code:* `reference_door.py` line 38 (26 lines) · arguments: none · calls: not called on the traced runs · constants read: `MANIFEST`, `SEQ`, `V21` · files named: `compact_manifest.json`, `reference_manifest.json`
 
 ### `reference_door.py::record`
 
@@ -1448,7 +1451,7 @@ Source: `stage_metaa_atlas.METAA_TARE_TEXT`, generated from the cell instruments
 
 **Adding a cell to the Sequencing Atlas.** A new column is built from its own healthy sorted inputs with the one command's atlas builds, and added without recounting any other cell; the other cells' identity sites and per-input rows are checked unchanged. Each input is then read through the one button against the atlas rebuilt without it. The cord blood B cell column (three open CD19+ cord blood donors of GSE116229, the leukemia study's own healthy comparison) was added this way; it is read at IAM-Atlas v2.1's naive B cell identity sites, as the granulocyte column is read at the neutrophils', because cord blood B cells are mostly naive.
 
-*Code:* `reference_door.py` line 61 (16 lines) · arguments: o · calls: not called on the traced runs
+*Code:* `reference_door.py` line 65 (16 lines) · arguments: o · calls: not called on the traced runs
 
 ## Sex and the X chromosome, in every instrument
 
@@ -3055,6 +3058,27 @@ Every tool on one sample: shares (fit_all), their jackknife errors, the lineage 
 
 Edit 364, a main reading (derived; the author agreed 2026-12-07). Every sequenced sample is read on the cell's BARE side, the sites the cell keeps unwritten, with the same per-unit counts the Law Sphere's counter already makes, so it adds no pass over the molecules. The chain of the bare side, each link with its tag: (1) the domain law on the held side, E_hold(l) = E_law - n_h ln(l / l*), n_h = Q_cell (1 - L), with the intercept l* = 1/e (DERIVED: the stationary point of the looseness term; IAM-Web eq:L_STAR); (2) the drive per restore at the firm sites falls with the domain's looseness as d(coins per restore)/d ln l = -DRIVE_COEF (1 - L), DRIVE_COEF = Q_cell / (M dE/dx at x = 2M) (DERIVED from the domain law and the slow-write rule; law module DEDW_2M, DE_DC, DRIVE_COEF); (3) the bare side answers the same domain with kappa = n_b / n_h = (1 - e) + t, where removal rates add, the paid restore answers the domain with the held odds and the eraser (share e) does not, and stray writes follow nearby held losses with power t (DERIVED form; e and t MEASURED per sample). Read backwards, a sample's kappa and t give its eraser share e = 1 + t - kappa. The bare level is one selection step of the writer, odds D, READ through l* = 1/e from the sample's own bare line: ln D = a_b - n_b ln(l*) (DERIVED given l* = 1/e). Credit: the writer's measured preference for half-marked sites (DNMT1; Yokochi 2002, Adam 2023) is the same D the field measures outside the cell (47-80); IAM reads it inside each sample. Healthy reference (`Runtime Matrices/Bare_Side/healthy_bare_side_v1.json`): each cell type's D, kappa, t and eraser share measured on the IAM Sequencing Atlas's purified healthy libraries (the gauge's 1), with the library-to-library spread of ln D. Written under bundle `bare_side` (a main reading) and inside the Law Sphere's record, printed beside the Law Sphere's readings; an error here is recorded and never stops the run.
 
+## 7d. The Deconvolver's tools: which function computes each one
+
+Book chapter "The Deconvolver"; SOP section "The Deconvolver"; IAMCell database, Deconvolver rows. Each tool, its function, and its status. Per-function details are in the entries `stage_deconv_tools.py::*` and `stage_percell_law.py::*` (Decoder, by function name).
+
+Identify (`stage_deconv_tools.py`):
+- Cell shares: `fit_all` (non-negative least squares on levels and the two molecule tallies) with `jackknife` (50 genome blocks). In the chain.
+- Presence call with false-discovery control (look-elsewhere): `look_elsewhere`. In the chain.
+- Interval for small shares (posterior on the simplex): `sample`, `sample_from_counts`, `gaussian_in_f`, `_trunc_normal`. In the chain; likelihood corrected in the wiring edit (instrument line and class channels).
+- One cell's filter (constrained internal linear combination): `ilc`. In the chain; atlas covariance added in the wiring edit.
+- Fit check (reduced chi-square, out-of-span residual): `gof`. In the chain.
+- The law's channel (held and bare molecule tallies): `_class_rows`, inside `fit_all`. Measured channels today; law levels in the wiring edit.
+- The sample's own copy overdispersion from its two read halves: `measure_phi` (edit 379). In the chain.
+- Reference loading: `load_ref`; whole stage: `read`.
+- Lineages, top share, mixture check, label check: `read` and `run_sample.py` (mixture_check, label_check).
+- Plasma background template, catch-all column, sibling pairs, fragment naming, stacking: with the wiring edit (atlas v3 products).
+
+Score each cell (`stage_percell_law.py`, information-sphere branch, enters with the wiring edit):
+- Each cell at its unique runs (A_cell, B_cell): `em_cell` (the mixture likelihood, one cell at a time), `gather` (molecules at the cell's runs), `cell_params` (its L, kappa, domain looseness), `law_levels` (every other cell's law level there), `load_ref` (the per-cell reference), `read` (whole stage, with score first).
+- Planted synthetic answers met before wiring: bare x1 -> 1.14 +- 0.21, x3 -> 3.44 +- 0.36; held x1 -> 1.00 +- 0.09, x2 -> 2.06 +- 0.13.
+- Strays versus blocks, fingerprint check, score first (left side): to build in this file.
+
 ### `stage_bare_side.py::read`
 
 The bare side on one sample. Held side: the Law Sphere reference's firm units (level >= 0.85 at >= 20 calls, pile-ups out, opportunities > 0), binned by their neighbourhood's loose share (60 units each side, the unit left out; ten bins); n_h is the held energy's fall per e-fold of looseness, fitted on bins with at least 20 held errors, weighted by errors. Bare side: the sample's own bare units (level <= 0.15 at >= 20 calls, at least one stray opportunity), the islands bare in every healthy type left out (they are the meter: their isolated-stray rate is removed from every bin), the same bins; n_b fitted over the held side's looseness range on bins with at least 20 strays; kappa = n_b / n_h. The bare line over all its bins gives a_b and the writer's selection step D through l* = 1/e. The traffic power t: bare units grouped by looseness at reach 60 and reach 10 and by the nearby firm units' held loss rate (thirds), the meter removed, the log stray rate fitted on the groups with the log nearby loss rate (t is its coefficient). Also: coins per restore in each held bin (the slow-write rule inverted, divided by M) and its slope on ln l beside link 2's derived value -DRIVE_COEF (1 - L). Known answer (edit 364, eight atlas libraries): t and D reproduce the record exactly, n_h to 0.0003; kappa by this written recipe keeps every kappa result (pooled 0.806, the second laboratory's kappa - t = 1.17 against 1, the slope and the zero point consistent).
@@ -3073,12 +3097,6 @@ Inside read: the loose share of a window of units each side of every unit (the u
 
 *Code:* `stage_bare_side.py` line 82 (3 lines) · arguments: u, r · calls: not called on the traced runs
 
-### `stage_bare_side.py::read.nwin`
-
-nwin(u, reach): Edit 379 (2026-12-08, K14). The number of molecules N in a unit's neighbourhood window (the same window as read.xwin), the denominator of its counted looseness; dilution_calibrate uses it for each unit's counting variance x(1 - x)/N.
-
-*Code:* `stage_bare_side.py` line 90 (2 lines) · arguments: u, r · calls: not called on the traced runs
-
 ### `stage_bare_side.py::score`
 
 The bare-side score: the sample's ln D against its own cell type's healthy ln D (the chain's main cell, else IAM-A's cell), moved to the sample's own loose share by IAM's Law: ln D rises by LND_SHIFT(L, L_ref) = ln((1 - L_ref)/(1 - L)), one coin budget over the held share with coefficient 1 (the law module's function, generated from IAM-Web eq:LND_SHIFT; edit 373; derived, F664: the atlas's earlier 0.67 was contamination by other cells in impure libraries, F663; L_ref is the type's own healthy loose share, part of its layout), in ln units and in units of the healthy library-to-library spread; positive means more stray writing at the cell's bare sites than its healthy reference (right of healthy on the gauge: more writing; the cell keeps its identity). The score without that move is printed beside it. With no named type in the reference it reads against the atlas's central D0 with the spread between types, and says so. D is writing, so it is used to score a cell, never to name one.
@@ -3088,6 +3106,12 @@ The bare-side score: the sample's ln D against its own cell type's healthy ln D 
 **Counting band (edit 367).** Every bare-side score carries its own counting band, derived from the sample's own counts: the bare line's fit weights each bin by its stray count (Poisson), and the standard error of ln D follows from the fit's covariance. Printed as `counting_se_lnD`, in healthy spreads as `counting_se_in_healthy_sd`, and as a 95 % band on the score, `band_95_lnD`. At full sequencing depth it is small (about 0.004); at plasma depth it grows, and the band says how far the reading can be trusted. No healthy donors enter it.
 
 *Code:* `stage_bare_side.py` line 30 (20 lines) · arguments: rec, cell, ref · calls: not called on the traced runs
+
+### `stage_bare_side.py::read.nwin`
+
+nwin(u, reach): Edit 379 (2026-12-08, K14). The number of molecules N in a unit's neighbourhood window (the same window as read.xwin), the denominator of its counted looseness; dilution_calibrate uses it for each unit's counting variance x(1 - x)/N.
+
+*Code:* `stage_bare_side.py` line 90 (2 lines) · arguments: u, r · calls: not called on the traced runs
 
 ### `stage_bare_side.py::load_ref`
 
@@ -3805,7 +3829,7 @@ Nothing else in the step changed: the reference index, the duplicate marking, th
 
 ## 10d. The instrument's own errors and their calibrations (meters, counter, laboratory, Deconvolver, arrays)
 
-Every instrument has errors of its own, separate from what it measures. IAMRCell measures each one, corrects it where a correction is known, and reports what it did, so a reading is the cell's and not the meter's. The corrections are of four kinds: meters measured inside every sample (the chemistry and the sequencer), the counter's own transfer (how molecules become numbers), the laboratory's calibration term, and the Deconvolver's own calibrations. None of them changes IAM's Law; each one changes how faithfully the instrument reads it. The rows below are generated from IAM-Web (table mr_calibrations, private/board/iamrcell_calibrations.py) and are Part M of the IAMRCell instrument database; each names the chain file that performs the correction, the constant or reference file it uses, and its status (IN CHAIN, UNDER TEST, TO BUILD, OPEN). A correction marked UNDER TEST or TO BUILD is not applied by the chain yet; the reading it affects is reported as counted, with the rule named.
+Every instrument has errors of its own, separate from what it measures. IAMCell measures each one, corrects it where a correction is known, and reports what it did, so a reading is the cell's and not the meter's. The corrections are of four kinds: meters measured inside every sample (the chemistry and the sequencer), the counter's own transfer (how molecules become numbers), the laboratory's calibration term, and the Deconvolver's own calibrations. None of them changes IAM's Law; each one changes how faithfully the instrument reads it. The rows below are generated from IAM-Web (table mr_calibrations, private/board/iamrcell_calibrations.py) and are Part M of the IAMCell instrument database; each names the chain file that performs the correction, the constant or reference file it uses, and its status (IN CHAIN, UNDER TEST, TO BUILD, OPEN). A correction marked UNDER TEST or TO BUILD is not applied by the chain yet; the reading it affects is reported as counted, with the rule named.
 
 Two corrections need particular care when reading low-depth samples. The counter's bend (K13): the chain's counting rules (held at >= 80 % methylated; looseness over 60 units either side) turn a planted slope of -1 into about -1.8 (F672); it is the meter's transfer, calculated by the molecule simulator per library, never fitted to biology. Depth dilution (K14): fewer molecules make each unit's counted looseness noisier and every slope fitted on it shrinks by the reliability lambda = 1 - mean(x_u (1 - x_u)/N_u) / var(x); the corrected slope is the fitted one divided by lambda (F671).
 
@@ -7257,7 +7281,7 @@ Rebuilds a counter from a stored state; finish() then gives the same result as t
 
 ### `stage_iamrcell.py::assemble`
 
-IAMRCell (edit 375, 2026-12-08): gathers every reading of the sample into one bundle section, `iamrcell`, in the field's words, grouped by family (sample quality; composition; maintenance methylation; de novo methylation; methylation entropy; information geometry and Koide; where; the law's fixed marks; over time; development; support). Nothing is recomputed: each reading's value is copied from the bundle path where the chain already computed it. The list of readings (field name, IAMRCell name, units, basis, the law's healthy value, bundle paths) is `Runtime Matrices/IAMRCell/readings_v1.json`, generated from IAM-Web (table mr_readings) by private/board/mrcelldb.py and never typed by hand; its SHA-256 (12 characters) is printed. A reading absent from this sample is listed with status 'not in this sample'; study-level readings and those still to build are listed with 'study level or to build'; none is dropped. Maintenance error is gathered once, as IAM-A control-free on IAM's Law derived from M (edit 370); IAM-A on the fitted line is not gathered (RULE 0). The gauge (M, floor, healthy hold, eps_law, Q_cell, l* = 1/e) is printed from the law module with the ATP band: every law value at both ends of 53.5-61.7 kJ/mol (stage_law_constants.BAND). Called by run_sample.py immediately before the bundle is written.
+IAMCell (edit 375, 2026-12-08): gathers every reading of the sample into one bundle section, `iamrcell`, in the field's words, grouped by family (sample quality; composition; maintenance methylation; de novo methylation; methylation entropy; information geometry and Koide; where; the law's fixed marks; over time; development; support). Nothing is recomputed: each reading's value is copied from the bundle path where the chain already computed it. The list of readings (field name, IAMCell name, units, basis, the law's healthy value, bundle paths) is `Runtime Matrices/IAMCell/readings_v1.json`, generated from IAM-Web (table mr_readings) by private/board/mrcelldb.py and never typed by hand; its SHA-256 (12 characters) is printed. A reading absent from this sample is listed with status 'not in this sample'; study-level readings and those still to build are listed with 'study level or to build'; none is dropped. Maintenance error is gathered once, as IAM-A control-free on IAM's Law derived from M (edit 370); IAM-A on the fitted line is not gathered (RULE 0). The gauge (M, floor, healthy hold, eps_law, Q_cell, l* = 1/e) is printed from the law module with the ATP band: every law value at both ends of 53.5-61.7 kJ/mol (stage_law_constants.BAND). Called by run_sample.py immediately before the bundle is written.
 
 *Code:* `stage_iamrcell.py` line 44 (25 lines) · arguments: o, platform · calls: not called on the traced runs · constants read: `READINGS`, `SKIP`
 
@@ -7275,9 +7299,118 @@ Walks one dotted path through the bundle. At a list of per-cell records (the Dec
 
 ### `stage_iamrcell.py::_small`
 
-Keeps a gathered value small enough for the IAMRCell section: numbers to six significant digits, nested sections two levels deep (deeper ones named by their size), lists of plain values to 60 entries.
+Keeps a gathered value small enough for the IAMCell section: numbers to six significant digits, nested sections two levels deep (deeper ones named by their size), lists of plain values to 60 entries.
+
+### stage_percell_law.py
+EACH CELL IN A MIXTURE, SCORED ON IAM'S LAW (IAMCell readings B16 held, B17 bare, B18 score first; register ### PERCELL-LAW plan; long form 1d.A5; framework 15). Identify first (the Deconvolver's called cells and shares), then score each called cell at its own UNIQUE RUNS from the new atlas (only that cell bare, or only that cell holds), with every other present cell's level taken FROM THE LAW where its class is held or bare, and from the atlas layout where loose. The score does not come out of unmixing (F656) and each molecule is weighed CpG by CpG (F662). Development reading on the information-sphere branch.
 
 *Code:* `stage_iamrcell.py` line 36 (7 lines) · arguments: v, depth · calls: not called on the traced runs · constants read: `MAXV`
+
+### `stage_percell_law.py::load_ref`
+
+load_ref(path): the per-cell reference (Runtime Matrices/PerCell_Law/percell_ref_v3.npz, built by jobs/percell_ref_build.py from the new atlas): cells; each unique run's cell, kind (1 held, 2 bare) and CpG range; per CpG in the runs every cell's law class, atlas level, calls and domain looseness x (x250 / 250); the all-bare CpGs (score first).
+
+*Code:* `stage_percell_law.py` line 29 (3 lines) · arguments: path · calls: not called on the traced runs · constants read: `REF_DIR` · files named: `percell_ref_v3.npz`
+
+### `stage_percell_law.py::cell_params`
+
+cell_params(cells): each cell's loose share L and kappa from Runtime Matrices/Bare_Side (measured by role); a cell absent there gets L from its classed loose share and kappa 0.806 (F598 pooled), and is flagged in the output.
+
+*Code:* `stage_percell_law.py` line 33 (7 lines) · arguments: cells, classed_L · calls: not called on the traced runs · constants read: `BARE_REF`, `KAPPA_POOLED`
+
+### `stage_percell_law.py::law_levels`
+
+law_levels(ref, params): per cell per run CpG the level the law gives: held 1 - T EPS_DOMAIN(x, L), T = ATLAS_TERM_LAW (laboratory, by role); bare 1/(1 + D), ln D = LND_LEVEL + n_b - n_b ln(x / l*), n_b = kappa Q_CELL (1 - L); loose or unclassed the atlas level (layout). Returns the levels and each cell's own law held error and stray level (the score's denominators). Every constant from stage_law_constants (derived from M).
+
+*Code:* `stage_percell_law.py` line 41 (11 lines) · arguments: ref, params · calls: not called on the traced runs
+
+### `stage_percell_law.py::gather`
+
+gather(lines, ref): reads the sample's molecule lines once; for each unique run, the molecules that overlap it (their calls at the run's CpGs and their counts); and the score-first tallies at the all-bare CpGs (written calls; molecules with at least 3 calls there, and those fully written).
+
+*Code:* `stage_percell_law.py` line 53 (23 lines) · arguments: lines, ref · calls: not called on the traced runs
+
+### `stage_percell_law.py::em_cell`
+
+em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Bern(y; p_X) + (1 - pi) sum_o w_o prod Bern(y; p_o,i), fitted by EM for the cell's local share pi and its own rate (held error eps or stray rate q); standard error sqrt(r(1 - r)/n_eff) from the effective calls. Synthetic check (3 cells, known shares): planted 1 and 3 on the bare side read 1.14 +- 0.21 and 3.44 +- 0.36; planted 1 and 2 on the held side 1.00 +- 0.09 and 2.06 +- 0.13; shares recovered.
+
+*Code:* `stage_percell_law.py` line 77 (20 lines) · arguments: mols, pX_of, Pothers, w_o, held · calls: not called on the traced runs
+
+### `stage_percell_law.py::read`
+
+read(lines, shares, ref, meter): per called cell, held A_cell = eps_cell / (T mean eps_law) and bare B_cell = (q_cell - meter) / mean stray_law over its run CpGs, each with its standard error, local share and molecules; NOT_ASSESSABLE under 30 molecules at the cell's runs (counting). 1 is the law's reference point; right of 1 is more writing, the cell still itself. Plus score_first (written calls and fully written molecules per million at the all-bare CpGs).
+
+*Code:* `stage_percell_law.py` line 98 (29 lines) · arguments: lines, shares, ref, meter, classed_L · calls: not called on the traced runs · constants read: `MIN_MOLECULES`
+
+## 21b. The IAMCell atlas (v3): how to rebuild every product
+
+Book chapter "The IAMCell atlas"; SOP section "The IAMCell atlas (v3)"; IAMCell database, atlas part (one row per product: equation, basis, bucket path, builder, status). Every builder below lives in `atlas/tools/` (from the wiring edit; until then in the Google bucket at `code/atlas_v3_2026-12-08/` with SHA256SUMS). Each one writes blocks of 1,000,000 CpGs (29 blocks; the last holds 217,448), stores each block as soon as it is written, and skips blocks already stored, so a reclaimed machine resumes where it stopped. Each was checked on planted synthetic data first; the check is part of its job.
+
+Inputs (public, nothing else): the atlas laboratory's per-library files (Loyfer et al., Nature 2023; GEO GSE186458), hg19 `.beta` (uint8 methylated and covered per CpG; megakaryocytes `.lbeta`, uint16), the CpG index `CpG.bed.gz` (chromosome, position, index 1..28,217,448), the UCSC CpG island table `cpgIslandExt.txt.gz`, and the chain's sites key `atlas/v2.1/sites_sequencing_key.parquet` (array visibility). The library list with cell, donor half, purity and use flag is `onepass_libs_v3.csv` (177 libraries, 170 used; purity rule 0.85).
+
+1. `atlas_onepass.py LIBS BETA_DIR CPG_BED ISLANDS OUT B0 B1 EPS PB` (EPS = the law's held error 0.04454, PB = the law's bare level 1/(1 + e^LND_LEVEL)). Per cell and CpG: m, n; donor-half difference d1 and its counting c1; person variance sigma2 within +-500 bp in one segment; the law's state by likelihood (3-nat margin, 10 calls); identifiers. Also per-library counts on the Law Sphere's units (development count tables). Out: `flat_bNNN.npz`, `ident_bNNN.parquet`, `sum_bNNN.json`, `units_part_*.npz`.
+2. `atlas_domains.py FLAT_DIR CPG_BED ISLANDS SITES_KEY OUT 125000 100000 0.8`. Domain looseness x per CpG per cell (stored as 250 x), loose domains (x > 1/e over >= 100 kb), bare and held runs (>= 3 CpGs; valleys >= 5 kb; unique at 80 %), territory, array visibility. Out: `env_bNNN.npz`, `runs.parquet`, `loose_domains.parquet`, `env_summary.json`.
+3. `atlas_complete.py`. Imports the chain's law module (`stage_law_constants.py`: E_HOLD, Q_CELL, L_STAR, LND_LEVEL, ATLAS_TERM_LAW) and the bare-side reference (each type's L and kappa). Writes the law's level per CpG, borrowed person variance for cells without halves, covariance of person differences at lags 1-100, brilliance at 10x and 30x, fragment windows (+-83 bp), mask bits (1 X, 2 Y, 4 M, 8 allelic, 16 all-bare, 32 array), catch-all held and bare columns, enriched identifiers. Out: `complete_bNNN.npz`, `ident_bNNN.parquet`, `complete_summary_*.json`.
+4. `percell_ref_build.py FLAT_DIR ENV_DIR runs.parquet CPG_BED OUT.npz`. Each cell's unique runs with every cell's state, law level and domain looseness at those CpGs; the all-bare and all-held sets. Out: `percell_ref_v3.npz`.
+5. `atlas_dictionary.py`. Relatives from the data, birth marks at U0/U1/U2, run context and distances, the law's readings per cell (from step 6). Out: `dictionary_v1.json`, `dictionary_v1.csv`, `dict_runs.parquet`.
+6. `lawprint_read.py`. Each library's Law Sphere readings through the chain's own stage functions. Out: `lawprint/lines/<library>.jsonl`.
+7. `noisemap2.py LIBS BETA_DIR OUT 0 29`. Each library's calls split at random into two halves (hypergeometric), pooled per cell: d2 and its exact counting expectation c2. Checked against the deposited read-halves maps (Zenodo 10.5281/zenodo.24051846). Out: `nm2_bNNN.npz`, `nm2_sum_bNNN.json`.
+8. `simset.py RECIPES FLAT_DIR COMPLETE_DIR CPG_BED OUT SAMPLE` (`--check` first). Synthetic plasma `.pat` files with known shares and planted writing, for the known-answer pass. Out: `<sample>.pat.gz`, `.truth.json`, `.sha256`.
+9. `atlas_package.py`. Repacks into tier 0 (into `chain/Runtime Matrices/Seq_Atlas_v3`) and tier 1 (Parquet per layer per chromosome, 250,000-CpG row groups); writes the manifest. Then `python3 chain/reference_door.py build` records every tier-0 file's size and SHA-256.
+
+To check a rebuild: each step's summary JSON carries its counts per cell; the per-cell reference must hold 65,475 unique runs over 256,218 CpGs; the all-held and all-bare sets hold 2,247,053 and 1,337,777 CpGs; the dictionary gives 64 cells unique runs, 4 at U1, 1 at U2 and 5 none. A rebuild from the same inputs gives the same files except noise map 2, whose random split is seeded (seed 20261209) and so is also identical.
+
+## 21c. The IAMCell atlas v3, read by the chain: `stage_iamcell_atlas.py`
+
+The atlas v3 (Atlas_IAMCell_v3, 28,217,448 CpGs, 74 cell types, 13 layers; published as a Zenodo record and copied to a researcher's own disk) is too large for the repository, so the chain reads it from one folder named by the environment variable IAMCELL_ATLAS: the unpacked atlas with its README.md, manifest.csv, tier0/ and tier1/. Nothing is fetched behind the operator's back. Every file is checked against the manifest before a reading uses it (size always; sha256 the first time a run opens it), and the reference door prints the result in the bundle's reference block. When the folder is absent the stages that need v3 say so; no reading falls back silently to an older atlas. How each layer was built is section 21b.
+
+### `stage_iamcell_atlas.py::root`
+
+Returns the atlas folder: the path given, else IAMCELL_ATLAS; nothing when neither holds a manifest.csv (the atlas is then 'not available', and the bundle says so).
+
+*Code:* `stage_iamcell_atlas.py` line 21 (4 lines) · arguments: path · calls: not called on the traced runs · files named: `None when neither names a folder holding manifest.csv`, `manifest.csv`
+
+### `stage_iamcell_atlas.py::manifest`
+
+Reads manifest.csv (written by the package step, Decoder 21b): for every file its bytes, sha256, rows and first and last CpG index.
+
+*Code:* `stage_iamcell_atlas.py` line 27 (8 lines) · arguments: r · calls: not called on the traced runs · files named: `manifest.csv`
+
+### `stage_iamcell_atlas.py::_sha`
+
+The sha256 of one file, read in 4 MB pieces.
+
+*Code:* `stage_iamcell_atlas.py` line 37 (5 lines) · arguments: p · calls: not called on the traced runs
+
+### `stage_iamcell_atlas.py::checked`
+
+The full path of one atlas file after its check: present, listed in the manifest, the right size, and (once per run) the right sha256. A file that fails raises an error naming the file and the reason, and nothing is read from it. Planted check (wiring edit): a one-bit change in a law-level file is refused.
+
+*Code:* `stage_iamcell_atlas.py` line 44 (9 lines) · arguments: r, rel, M · calls: not called on the traced runs
+
+### `stage_iamcell_atlas.py::door`
+
+The reference door's block for v3: the folder, the number of files, how many are missing (a partial copy, e.g. tier 0 only, is allowed and named) and any with the wrong size (refused). Called by reference_door.check, so every one-button run records which atlas it read.
+
+*Code:* `stage_iamcell_atlas.py` line 55 (11 lines) · arguments: r · calls: not called on the traced runs
+
+### `stage_iamcell_atlas.py::cells`
+
+The atlas's 74 cell names, which are the column names of every tier-1 layer, from tier0/dictionary.json.
+
+*Code:* `stage_iamcell_atlas.py` line 68 (3 lines) · arguments: r · calls: not called on the traced runs · files named: `from tier0/dictionary.json`, `tier0/dictionary.json`
+
+### `stage_iamcell_atlas.py::layer`
+
+One layer on one chromosome as a table (cpg, pos and the cells asked for). With a CpG index range, only the row groups holding it are read (row groups of 250,000 CpGs), so a stage that needs a region never loads a whole chromosome.
+
+*Code:* `stage_iamcell_atlas.py` line 73 (9 lines) · arguments: name, chrom, cols, r, cpg_range · calls: not called on the traced runs · files named: `import pyarrow.parquet`
+
+### `stage_iamcell_atlas.py::tier0`
+
+The checked path of one tier-0 file (the dictionary, the per-cell reference percell_ref_v3.npz, runs, loose domains, the Law Sphere's unit tables, the laboratory-split map).
+
+*Code:* `stage_iamcell_atlas.py` line 84 (3 lines) · arguments: rel, r · calls: not called on the traced runs · files named: `percell_ref_v3.npz`
 
 ## How the references are split and loaded
 
