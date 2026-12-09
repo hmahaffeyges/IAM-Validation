@@ -68,7 +68,8 @@ def gather(lines, ref):
         i0, pat, w = int(p[1]), p[2], int(p[3]); pos = np.array([i0 + q for q, ch in enumerate(pat) if ch != "."], np.int64)
         if not len(pos): continue
         y = np.array([1 if ch == "C" else 0 for ch in pat if ch != "."], np.int8)
-        a = np.searchsorted(allbare, pos); inb = (a < len(allbare)) & (allbare[np.minimum(a, len(allbare) - 1)] == pos)
+        if len(allbare): a = np.searchsorted(allbare, pos); inb = (a < len(allbare)) & (allbare[np.minimum(a, len(allbare) - 1)] == pos)
+        else: inb = np.zeros(len(pos), bool)   # wiring check W2 (2026-12-09): a reference with no all-bare sites no longer fails
         if inb.any():
             ab["calls"] += int(inb.sum()) * w; ab["meth"] += int(y[inb].sum()) * w
             if inb.sum() >= 3: ab["mols"] += w; ab["full"] += w * int(y[inb].all())
