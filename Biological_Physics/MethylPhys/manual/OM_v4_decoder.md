@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **51 Python files** holding **760 functions** (nested ones included); 760 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **51 Python files** holding **761 functions** (nested ones included); 761 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -125,7 +125,7 @@ Read from the code at build time: the one command can load **51 Python files** h
 | `stage_law_constants.py` | 169 | 21 | 0 | 0 |
 | `stage_bare_side.py` | 155 | 9 | 0 | 0 |
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
-| `stage_iamcell_atlas.py` | 87 | 8 | 0 | 0 |
+| `stage_iamcell_atlas.py` | 96 | 9 | 0 | 0 |
 | `stage_percell_law.py` | 138 | 6 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 177 | 8 | 0 | 0 |
@@ -7598,31 +7598,37 @@ The sha256 of one file, read in 4 MB pieces.
 
 The full path of one atlas file after its check: present, listed in the manifest, the right size, and (once per run) the right sha256. A file that fails raises an error naming the file and the reason, and nothing is read from it. Planted check (wiring edit): a one-bit change in a law-level file is refused.
 
-*Code:* `stage_iamcell_atlas.py` line 44 (9 lines) · arguments: r, rel, M · calls: not called on the traced runs
+*Code:* `stage_iamcell_atlas.py` line 53 (9 lines) · arguments: r, rel, M · calls: not called on the traced runs
 
 ### `stage_iamcell_atlas.py::door`
 
 The reference door's block for v3: the folder, the number of files, how many are missing (a partial copy, e.g. tier 0 only, is allowed and named) and any with the wrong size (refused). Called by reference_door.check, so every one-button run records which atlas it read.
 
-*Code:* `stage_iamcell_atlas.py` line 55 (11 lines) · arguments: r · calls: not called on the traced runs
+*Code:* `stage_iamcell_atlas.py` line 64 (11 lines) · arguments: r · calls: not called on the traced runs
 
 ### `stage_iamcell_atlas.py::cells`
 
 The atlas's 74 cell names, which are the column names of every tier-1 layer, from tier0/dictionary.json.
 
-*Code:* `stage_iamcell_atlas.py` line 68 (3 lines) · arguments: r · calls: not called on the traced runs · files named: `from tier0/dictionary.json`, `tier0/dictionary.json`
+*Code:* `stage_iamcell_atlas.py` line 77 (3 lines) · arguments: r · calls: not called on the traced runs · files named: `from tier0/dictionary.json`, `tier0/dictionary.json`
 
 ### `stage_iamcell_atlas.py::layer`
 
 One layer on one chromosome as a table (cpg, pos and the cells asked for). With a CpG index range, only the row groups holding it are read (row groups of 250,000 CpGs), so a stage that needs a region never loads a whole chromosome.
 
-*Code:* `stage_iamcell_atlas.py` line 73 (9 lines) · arguments: name, chrom, cols, r, cpg_range · calls: not called on the traced runs · files named: `import pyarrow.parquet`
+*Code:* `stage_iamcell_atlas.py` line 82 (9 lines) · arguments: name, chrom, cols, r, cpg_range · calls: not called on the traced runs · files named: `import pyarrow.parquet`
 
 ### `stage_iamcell_atlas.py::tier0`
 
 The checked path of one tier-0 file (the dictionary, the per-cell reference percell_ref_v3.npz, runs, loose domains, the Law Sphere's unit tables, the laboratory-split map).
 
-*Code:* `stage_iamcell_atlas.py` line 84 (3 lines) · arguments: rel, r · calls: not called on the traced runs · files named: `percell_ref_v3.npz`
+*Code:* `stage_iamcell_atlas.py` line 93 (3 lines) · arguments: rel, r · calls: not called on the traced runs · files named: `percell_ref_v3.npz`
+
+### `stage_iamcell_atlas.py::_where`
+
+Where an atlas file is on disk: FOLDER/<relative path>, or for a tier-1 layer FOLDER/<layer>/<file>, because the published layer archives unpack without the tier1 folder. The file found is checked against the manifest the same way in either place (wire_checks W1 reads both).
+
+*Code:* `stage_iamcell_atlas.py` line 44 (7 lines) · arguments: r, rel · calls: not called on the traced runs
 
 ### `run_sample.py::main._cnt_v3`
 

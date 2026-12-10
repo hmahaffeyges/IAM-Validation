@@ -11666,7 +11666,7 @@
   },
   {
    "file": "stage_iamcell_atlas.py",
-   "lines": 87,
+   "lines": 96,
    "functions": [
     {
      "file": "stage_iamcell_atlas.py",
@@ -11720,10 +11720,26 @@
     },
     {
      "file": "stage_iamcell_atlas.py",
+     "function": "_where",
+     "name": "_where",
+     "line": 44,
+     "end": 50,
+     "args": [
+      "r",
+      "rel"
+     ],
+     "lines": 7,
+     "doc": "The file on disk: r/rel, or, for a tier-1 layer, r/<layer>/... (the published layer archives unpack without the tier1 folder).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamcell_atlas.py",
      "function": "checked",
      "name": "checked",
-     "line": 44,
-     "end": 52,
+     "line": 53,
+     "end": 61,
      "args": [
       "r",
       "rel",
@@ -11739,8 +11755,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "door",
      "name": "door",
-     "line": 55,
-     "end": 65,
+     "line": 64,
+     "end": 74,
      "args": [
       "r"
      ],
@@ -11754,8 +11770,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "cells",
      "name": "cells",
-     "line": 68,
-     "end": 70,
+     "line": 77,
+     "end": 79,
      "args": [
       "r"
      ],
@@ -11772,8 +11788,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "layer",
      "name": "layer",
-     "line": 73,
-     "end": 81,
+     "line": 82,
+     "end": 90,
      "args": [
       "name",
       "chrom",
@@ -11793,8 +11809,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "tier0",
      "name": "tier0",
-     "line": 84,
-     "end": 86,
+     "line": 93,
+     "end": 95,
      "args": [
       "rel",
       "r"
@@ -14711,5 +14727,5 @@
   }
  ],
  "n_files": 51,
- "n_functions": 760
+ "n_functions": 761
 }

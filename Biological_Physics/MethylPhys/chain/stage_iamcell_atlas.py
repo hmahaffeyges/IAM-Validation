@@ -41,9 +41,18 @@ def _sha(p):
     return h.hexdigest()
 
 
+def _where(r, rel):
+    """The file on disk: r/rel, or, for a tier-1 layer, r/<layer>/... (the published layer archives unpack without the tier1 folder)."""
+    p = os.path.join(r, rel)
+    if not os.path.exists(p) and rel.startswith("tier1/"):
+        q = os.path.join(r, rel[len("tier1/"):])
+        if os.path.exists(q): return q
+    return p
+
+
 def checked(r, rel, M=None):
     """The full path of one atlas file after its check (size always, sha256 once per process). Raises ValueError when refused."""
-    M = M or manifest(r); v = M.get(rel); p = os.path.join(r, rel)
+    M = M or manifest(r); v = M.get(rel); p = _where(r, rel)
     if v is None: raise ValueError(f"atlas v3: {rel} is not in the manifest")
     if not os.path.exists(p): raise ValueError(f"atlas v3: {rel} is missing from {r}")
     if os.path.getsize(p) != v["bytes"]: raise ValueError(f"atlas v3: {rel} has the wrong size")
@@ -58,7 +67,7 @@ def door(r=None):
     if r is None: return dict(ok=None, atlas="Atlas_IAMCell v3", state="not available (IAMCELL_ATLAS not set to an unpacked atlas)")
     M = manifest(r); missing, wrong = [], []
     for rel, v in M.items():
-        p = os.path.join(r, rel)
+        p = _where(r, rel)
         if not os.path.exists(p): missing.append(rel)
         elif os.path.getsize(p) != v["bytes"]: wrong.append(rel)
     return dict(ok=not wrong, atlas="Atlas_IAMCell v3", folder=r, files=len(M), missing=len(missing), wrong_size=wrong[:20],

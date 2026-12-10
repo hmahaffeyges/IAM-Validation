@@ -26,6 +26,9 @@ def W1():
     pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
     t = V.layer("law_level", "chr1", ["monocytes"], r=d, cpg_range=(101, 200))
     ok1 = len(t) == 100 and int(t.cpg.min()) == 101 and int(t.cpg.max()) == 200 and V.door(d)["state"] == "checked"
+    # the published layer archives unpack without the tier1 folder: the same layer at the root must read and check the same
+    import shutil; d2 = tempfile.mkdtemp(); shutil.copytree(f"{d}/tier0", f"{d2}/tier0"); shutil.copytree(f"{d}/tier1/law_level", f"{d2}/law_level"); shutil.copy(f"{d}/manifest.csv", d2)
+    t2 = V.layer("law_level", "chr1", ["monocytes"], r=d2, cpg_range=(101, 200)); ok1 = ok1 and t2.equals(t) and V.door(d2)["ok"] is True
     f = f"{d}/tier1/law_level/law_level_chr1.parquet"; b = bytearray(open(f, "rb").read()); b[100] ^= 1; open(f, "wb").write(bytes(b)); V._sha_ok.clear()
     try: V.layer("law_level", "chr1", r=d); ok2 = False
     except ValueError: ok2 = True
