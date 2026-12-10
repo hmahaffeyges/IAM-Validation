@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2035,
+   "lines": 2036,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -302,13 +302,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 547,
-     "end": 638,
+     "end": 639,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 92,
+     "lines": 93,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -322,8 +322,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 640,
-     "end": 665,
+     "line": 641,
+     "end": 666,
      "args": [
       "a",
       "cnt",
@@ -339,8 +339,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 668,
-     "end": 726,
+     "line": 669,
+     "end": 727,
      "args": [
       "a",
       "o",
@@ -360,8 +360,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 730,
-     "end": 763,
+     "line": 731,
+     "end": 764,
      "args": [
       "pat"
      ],
@@ -381,8 +381,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 765,
-     "end": 776,
+     "line": 766,
+     "end": 777,
      "args": [
       "a"
      ],
@@ -396,8 +396,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 779,
-     "end": 2032,
+     "line": 780,
+     "end": 2033,
      "args": [],
      "lines": 1254,
      "doc": "",
@@ -431,8 +431,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1192,
-     "end": 1196,
+     "line": 1193,
+     "end": 1197,
      "args": [
       "r"
      ],
@@ -448,8 +448,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1427,
-     "end": 1434,
+     "line": 1428,
+     "end": 1435,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -461,8 +461,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1532,
-     "end": 1534,
+     "line": 1533,
+     "end": 1535,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -474,8 +474,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1930,
-     "end": 1931,
+     "line": 1931,
+     "end": 1932,
      "args": [
       "b",
       "it",
@@ -491,8 +491,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 1998,
-     "end": 1998,
+     "line": 1999,
+     "end": 1999,
      "args": [
       "v"
      ],
@@ -506,8 +506,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 1999,
-     "end": 2007,
+     "line": 2000,
+     "end": 2008,
      "args": [
       "x",
       "depth"
@@ -11931,7 +11931,7 @@
   },
   {
    "file": "stage_percell_law.py",
-   "lines": 143,
+   "lines": 147,
    "functions": [
     {
      "file": "stage_percell_law.py",
@@ -12029,16 +12029,17 @@
      "function": "read",
      "name": "read",
      "line": 110,
-     "end": 142,
+     "end": 146,
      "args": [
       "lines",
       "shares",
       "ref",
       "meter",
-      "classed_L"
+      "classed_L",
+      "detected"
      ],
-     "lines": 33,
-     "doc": "lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); meter: the sample's own false-mark rate.",
+     "lines": 37,
+     "doc": "lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); meter: the sample's own false-mark rate; detected: the cells the Deconvolver detects (interval excludes 0); only these are scored, the others stay in the background (None = all).",
      "constants": [
       "MIN_MOLECULES"
      ],

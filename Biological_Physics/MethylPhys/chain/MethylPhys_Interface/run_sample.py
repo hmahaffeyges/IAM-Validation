@@ -594,7 +594,8 @@ def _law_sphere(a, cnt, o):
         try:
             import stage_percell_law as _PL
             print("Each cell on IAM's Law: maintenance error rate and de novo rate at each cell's unique runs (atlas v3)", flush=True)
-            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, meter=float(_qs or 0.0))
+            _det = [x["cell"] for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("interval_95") or [0])[0] > 0] or None
+            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, meter=float(_qs or 0.0), detected=_det)
             o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
         except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # work_list 1f (2026-12-09): the unused-islands reading (measured on the old sequencing atlas) is removed from the Law Sphere record; it returns

@@ -5112,6 +5112,7 @@ em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Ber
 ### stage_percell_law.py::read
 read(lines, shares, ref, meter): per called cell, held A_cell = eps_cell / (T mean eps_law) and bare B_cell = (q_cell - meter) / mean stray_law over its run CpGs, each with its standard error, local share and molecules; NOT_ASSESSABLE under 30 molecules at the cell's runs (counting). 1 is the law's reference point; right of 1 is more writing, the cell still itself. Plus score_first (written calls and fully written molecules per million at the all-bare CpGs).
  Called by the one button (work_list 2a): after IAM's Law Sphere, with the Deconvolver's shares and the sample's own false-mark rate from the islands meter as the meter. Cell names are matched without regard to case (both come from the atlas v3 dictionary); shares the reference does not carry are listed as unmatched_cells. Written to the bundle as each_cell.
+ Detection (2026-12-10): only cells the Deconvolver detects (share interval excludes 0) are scored; every present cell still enters the others' background; undetected cells are listed in not_detected.
 
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 

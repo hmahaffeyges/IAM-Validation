@@ -107,8 +107,9 @@ def em_cell(mols, pX_of, Pothers, w_o, held):
     eff = (W * r * N).sum(); se = float(np.sqrt(th * (1 - th) / eff)) if eff > 0 else None
     return dict(pi=pi, rate=th, se=se, molecules=int(W.sum()), calls=int((W * N).sum()), effective_calls=float(eff))
 
-def read(lines, shares, ref=None, meter=0.0, classed_L=None):
-    """lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); meter: the sample's own false-mark rate."""
+def read(lines, shares, ref=None, meter=0.0, classed_L=None, detected=None):
+    """lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); meter: the sample's own false-mark rate;
+    detected: the cells the Deconvolver detects (interval excludes 0); only these are scored, the others stay in the background (None = all)."""
     ref = ref or load_ref()
     if ref is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)")
     cells = [str(c) for c in ref["cells"]]; params = cell_params(cells, classed_L)
@@ -116,7 +117,10 @@ def read(lines, shares, ref=None, meter=0.0, classed_L=None):
     _low = {str(k).strip().lower(): float(v) for k, v in shares.items()}; shares = {c: _low.get(c.strip().lower(), 0.0) for c in cells}
     unmatched = sorted(k for k, v in _low.items() if v > 0 and k not in {c.strip().lower() for c in cells})
     present = [c for c in cells if shares.get(c, 0) > 0]; res = {}
+    _det = None if detected is None else {str(x).strip().lower() for x in detected}
+    not_detected = sorted(c for c in present if _det is not None and c.strip().lower() not in _det)
     for c in present:
+        if c in not_detected: continue
         j = cells.index(c); others = [cells.index(o) for o in present if o != c]
         w_o = np.array([shares[cells[o]] for o in others], np.float64)
         if not len(others): others = [j]; w_o = np.array([1.0])
@@ -138,5 +142,5 @@ def read(lines, shares, ref=None, meter=0.0, classed_L=None):
         res[c] = row
     sf = dict(written_calls_per_million=round(1e6 * ab["meth"] / ab["calls"], 2) if ab["calls"] else None, calls=ab["calls"],
               fully_written_molecules_per_million=round(1e6 * ab["full"] / ab["mols"], 2) if ab["mols"] else None, molecules=ab["mols"])
-    return dict(status="OK", label="each cell on IAM's Law at its unique runs (atlas v3)", score_first=sf, cells=res, unmatched_cells=unmatched,
+    return dict(status="OK", label="each cell on IAM's Law at its unique runs (atlas v3)", score_first=sf, cells=res, unmatched_cells=unmatched, not_detected=not_detected, scored_only="cells the Deconvolver detects (share interval excludes 0)",
                 reference=dict(unique_runs=int(len(ref["run_lo"])), cpgs=int(len(ref["cpg"])), all_bare=int(len(ref["allbare"]))))
