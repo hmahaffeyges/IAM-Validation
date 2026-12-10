@@ -56,6 +56,31 @@ def _bio_root(start=None):
 HERE=os.path.dirname(os.path.abspath(__file__)); ENG=os.path.dirname(HERE); BIO=_bio_root()
 for d in (ENG, HERE): sys.path.insert(0,d)
 
+def _maintenance_block(o):
+    """Wiring 2026-12-09 (### WIRE-MAINT): the maintenance block o['iam_a'] carries ONE maintenance reading, the control-free maintenance error rate
+    on IAM's Law (stage_law_expect.read, stored by the Law Sphere at development.law_sphere.control_free), with its counting standard error and the
+    operating range (law module OPERATING_HALFWIDTH, SD_PERSON_LN_HELD). The old fitted self-reference line's A, band, state, prediction and the
+    derived-line fields are dropped; the raw counts stay. Built once, after every stage that writes the block and before the report reads it."""
+    import stage_law_expect as _LE
+    if not isinstance(o.get("iam_a"), dict): return
+    cf = ((o.get("development") or {}).get("law_sphere") or {}).get("control_free") or {}
+    o["iam_a"] = _LE.maintenance_block(o["iam_a"], cf)
+
+
+def _summary_line(o, sid, seq):
+    """Wiring 2026-12-09 (### WIRE-MAINT): the run's one summary line. Sequencing: the main cell, the maintenance error rate with its standard error
+    and state, the Locator's places. Arrays: the array stage's numbers by what they read, then the maintenance error rate when a sequencing block exists."""
+    import stage_law_expect as _LE
+    q_ = o.get("iam_a") or {}
+    if seq:
+        _cs = sorted(((r["cell"], r["share"]) for r in ((o.get("cell_shares") or {}).get("cells") or [])), key=lambda x: -x[1])[:1]; _wh = o.get("where") or {}
+        return (f"\n{sid}: main cell {(_cs[0][0] + ' ' + format(_cs[0][1], '.3f')) if _cs else 'none found'} | {_LE.summary(q_)}"
+                + (f" | the Locator: {_wh['loss']['called']} loss and {_wh['gain']['called']} gain places" if _wh.get('status') == 'OK' else ""))
+    m = o.get("met_a") or {}; t = o.get("tare") or {}
+    return (f"\n{sid}: entropy ratio at the neutrophil identity sites (array) {m.get('A')} | clustering ratio {(o.get('met_a_cscore') or {}).get('C')} | "
+            f"same-run tare {t.get('A_rel')}" + (f" | {_LE.summary(q_)}" if q_ else ""))
+
+
 def _assign_run_id(ledger_path):
     """RUN-YYYYMMDD-NN, sequential within the day, read from the ledger this run is about to append to.
 
@@ -544,8 +569,10 @@ def _law_sphere(a, cnt, o):
         _dt = (o.get("development") or {}).get("deconv_tools") or {}
         sh = {c["cell"]: c["share"] for c in (_dt.get("cells") or []) if c.get("present") and c.get("called_after_look_elsewhere", True)}
         _src = ("the Deconvolver's tools (Stage D21 withheld its shares: " + str(((o.get("cell_shares") or {}).get("withheld") or "no shares"))[:120] + ")") if sh else None
+    _X3 = None   # Locator wiring 2026-12-10: the law's expected point per pixel, built once and read by the Law Sphere and the Locator
     if sh:   # wiring edit 2026-12-09 (### WIRE-SPHERE; RULE 0): the law's expected point from the atlas v3 per CpG is THE reading; the 58-type table is gone from the output (git history keeps it)
-        rec, Lay = LS.reading_v3(C, LS.expect_v3(_Ccpg, umap, sh) if _Ccpg is not None else None, conv=_qs)
+        _X3 = LS.expect_v3(_Ccpg, umap, sh) if _Ccpg is not None else None
+        rec, Lay = LS.reading_v3(C, _X3, conv=_qs)
     else: rec, Lay = {"status": "NOT_RUN", "reason": "the law's expected point needs cell shares; neither Stage D21 nor the Deconvolver's tools called a cell"}, None
     rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
     # work_list 1f (2026-12-09): the old hold alarm (bare eps_law with no layout, the fitted self-reference line, measured type positions) is removed;
@@ -573,10 +600,13 @@ def _law_sphere(a, cnt, o):
     # work_list 1f (2026-12-09): the unused-islands reading (measured on the old sequencing atlas) is removed from the Law Sphere record; it returns
     # rebuilt on Atlas_IAMCell_v3 (islands bare in every cell type, from tier1 cls) as an amenity (work_list chunk 6).
     if rec.get("status") == "OK" and not getattr(a, "no_locator", False):   # edit 259: the Locator, from the same counts
+        try:   # Locator wiring 2026-12-10: the sample's own copy overdispersion from its two read halves, shared by the Locator's readers
+            import stage_deconv_tools as _DTL; _phiL = _DTL.measure_phi(C)
+        except Exception as e: _phiL = dict(phi=None, measured=False, note=f"not measured ({type(e).__name__}: {e})"[:200])
         try:
             import stage_where as _SW; _wcsv = (os.path.splitext(os.path.abspath(a.out))[0] + "_where_places.csv") if getattr(a, "out", None) else None
-            print("The Locator: where the sample changed (loss and gain per Law Sphere unit, measured healthy null, 5 % false discovery rate)", flush=True)
-            o["where"] = _SW.run(C, sh, places_csv=_wcsv)
+            print("The Locator: where the sample departs from IAM's Law, pixel by pixel (loss at held pixels, gain at unmethylated pixels; counting with the sample's own overdispersion and the person-to-person width; 5 % false discovery rate)", flush=True)
+            o["where"] = _SW.run(C, _X3, phi=_phiL, places_csv=_wcsv)
             if getattr(a, "pat", None) and any(((o["where"].get(k) or {}).get("called") or 0) for k in ("loss", "gain")):   # edit 277 (F304): the variant guard
                 _SW.variant_check(a.pat, o["where"], ref["isl_first"], ref["isl_last"], ref["block"])
                 if _wcsv and os.path.exists(_wcsv):
@@ -585,17 +615,15 @@ def _law_sphere(a, cnt, o):
                 print("The Locator: " + "; ".join(f"{k} {(o['where'].get(k) or {}).get('called_changes')} changes and {(o['where'].get(k) or {}).get('probable_variants')} probable genetic variants" for k in ("loss", "gain")), flush=True)
         except Exception as e: o["where"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
         try:   # edit 296: where it changed, by each instrument's own regions (copy timing, clock sites, islands)
-            import stage_where_groups as _WG; print("The Locator by region: copy-timing domains, clock sites and islands against their measured healthy null", flush=True)
-            o["where_regions"] = _WG.read_all(C, sh)
+            import stage_where_groups as _WG; print("The Locator by region: copy-timing domains, clock sites and islands against the law's expected point", flush=True)
+            o["where_regions"] = _WG.read_all(C, _X3, phi=_phiL)
         except Exception as e: o["where_regions"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-        try:   # edit 300: where coupling and run lengths changed, by window (one more pass over the molecules)
-            if getattr(a, "pat", None):
-                import stage_where_shape as _WSH; print("The Locator by window: coupling and run lengths against each window's own healthy spread", flush=True)
-                o["where_shape"] = _WSH.read_all(op(a.pat), sh, A=__import__("stage_prefetch").get("where_shape", lambda: None))   # edit 320
-        except Exception as e: o["where_shape"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-        try:   # edit 319: each where reader judged against healthy chance calls for the sample's main cell (F379)
+        # Locator wiring 2026-12-10: coupling and run lengths by window are not read until the law gives their expected point and person width
+        # (decision needed); the reading on the atlas libraries' window ratios and spreads is retired (stage_where_shape.py kept, not called)
+        o["where_shape"] = dict(status="NOT_RUN", reason="awaiting the law's expected point and person-to-person width for coupling and run lengths by window")
+        try:   # Locator wiring 2026-12-10: each where reader labelled by its own Benjamini-Hochberg control (no allowance file)
             import stage_where_judge as _WJ; o["where_judged"] = _WJ.judge(o, (o.get("label_check") or {}).get("chain_cell"))
-            print("Where it changed, against healthy chance calls: " + (", ".join(o["where_judged"]["changed"]) or "within healthy chance calls on every reader"), flush=True)
+            print("Where it changed (each reader at its 5 % false discovery rate): " + (", ".join(o["where_judged"]["changed"]) or "no reader called a place"), flush=True)
         except Exception as e: o["where_judged"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     elif getattr(a, "no_locator", False): o["where"] = dict(status="NOT_RUN", reason="switched off (--no-locator)")
     U_ = rec.pop("_units", None)
@@ -1545,7 +1573,7 @@ def main():
         if _bv3 is not None:   # WIRE-DECONV: the same laboratory correction on the v3 levels (unclipped for the fit, as edit 276)
             if (o.get("lab_correction") or {}).get("applied"): _bv3_fit, _ = _CCv.apply_levels(_bv3, a._site_counts, _CCv.load_ref(), clip=False)
             else: _bv3_fit = _bv3
-        o["cell_shares"] = V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_dsr, counts=(a._seqc if (a._seqv and getattr(a, "dev_seq_noise_weight", False) and a._seqc is not None) else None))
+        o["cell_shares"] = V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_dsr, counts=(_nv3 if _bv3 is not None else (a._seqc if (a._seqv and getattr(a, "dev_seq_noise_weight", False) and a._seqc is not None) else None)))
         if a._seqv and _dsr is not None and not getattr(a, "dev_v21_presence", False):   # edit 280: the IAM Sequencing Atlas only
             o["cell_shares_v21"] = dict(status="NOT_RUN", reason="sequenced samples are read against the IAM Sequencing Atlas only; IAM-Atlas v2.1 is the array atlas (on sequenced blood it misreads monocytes and NK as tissue macrophages, presence test its levels are not a healthy ruler for sequencing, F301); development option --dev-v21-presence")
         if a._seqv and _dsr is not None and getattr(a, "dev_v21_presence", False):   # edit 267: which cells are present, also read against IAM-Atlas v2.1 (79 types), development
@@ -1820,7 +1848,7 @@ def main():
         elif (qi.get("refusal_code") and _mixed and _only_q07) or (qi.get("refusal_code") == "MIXED_SAMPLE" and (a.pat or a.bam) and not qi.get("file_checks_failed")):   # 2026-10-23 (read and flag): a mixed specimen has no single cell's healthy shape, so
             # IAM-A is read on its cell-independent part, the self-reference line (the held error against the one predicted from the sample's own
             # loose share), with the shape check not applied, and flagged; every other intake rule still stops the file
-            print("Stage Q2: a mixed specimen: IAM-A read on the self-reference line, flagged (no healthy shape reference for a mix)", flush=True)
+            print("Stage Q2: a mixed specimen: molecules counted; the maintenance error rate is read on IAM's Law at the sample's own loose share, as a whole-sample summary line", flush=True)
             _cnt = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)) if a.pat and not a.bam else V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
             _B = _Q2.band(1); _r = _Q2.reading(_cnt) if _cnt.get("held_opp") and _cnt.get("loose_share") is not None else None
             o["iam_a"] = {"stage": "Q2", "reading": "IAM-A", "cell": "mixed specimen (" + str(a.specimen) + ")", "input": src, "A": None,
@@ -1834,7 +1862,7 @@ def main():
                 o["iam_a"]["counting"] = V4.counting_error(_cnt, _A, _B)
                 _ds = _Q2.density_standardized(_cnt)   # edit 341 (development): IAM-A at the standard CpG-density mix, only with --q2-positions
                 if _ds: o["iam_a"]["density_standardized"] = {k: (round(float(x), 6) if isinstance(x, float) else x) for k, x in _ds.items()}
-            else: o["iam_a"]["refusal"] = "no qualifying molecules or tiles in this file: IAM-A not read"
+            else: o["iam_a"]["refusal"] = "no qualifying molecules or tiles in this file: the maintenance error rate is not read"
             if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites, in every reading
             if a.dev_genome_globe and a.pat:   # edit 211: the whole-genome globe on mixtures too
                 o.setdefault("development", {})["genome_globe"] = _genome_globe(a, _cnt, sid)
@@ -1846,11 +1874,11 @@ def main():
                 try: o.setdefault("development", {})["law_sphere"] = _law_sphere(a, _cnt, o)
                 except Exception as _e: o.setdefault("development", {})["law_sphere"] = {"status": "NOT_RUN", "reason": f"{type(_e).__name__}: {_e}"[:240]}
         elif qi.get("refusal_code"):
-            o["iam_a"] = {"stage": "Q2", "reading": "IAM-A", "cell": a.seq_cell, "A": None, "refusal_code": qi["refusal_code"], "refusal": (f"IAM-A not read: {qi['refusal']}" if qi.get('refusal_code') in ('NO_CHAIN_CELL', 'MIXED_SAMPLE') else f"Stage Q0 stopped the file: {qi['refusal']}"), "input": src}
+            o["iam_a"] = {"stage": "Q2", "reading": "maintenance error rate", "cell": a.seq_cell, "A": None, "refusal_code": qi["refusal_code"], "refusal": (f"maintenance error rate not read: {qi['refusal']}" if qi.get('refusal_code') in ('NO_CHAIN_CELL', 'MIXED_SAMPLE') else f"Stage Q0 stopped the file: {qi['refusal']}"), "input": src}
             if qi.get("refusal_code") == "MIXED_SAMPLE" and (a.pat or a.bam):   # edit 239: IAM-A refused as a mixture; every other molecule reading still runs
                 _cnt = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)) if a.pat and not a.bam else V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
                 o["iam_a"]["count"] = {k: _cnt.get(k) for k in ("loose_share", "held_err", "held_opp", "tiles", "tile_p10", "gain_err", "gain_opp", "mol_n", "loss_runs", "loss_run_ratio", "loss_run_excess_2", "loss_run_excess_3")}
-                o["iam_a"]["count_note"] = "molecules counted for the other instruments (edit 239); IAM-A's number is not read for a refused mixture"
+                o["iam_a"]["count_note"] = "molecules counted for the other instruments (edit 239); for a mixture the maintenance error rate is a whole-sample summary line (each cell's own score on the law is the answer)"
                 if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites
                 if a.dev_genome_globe and a.pat: o.setdefault("development", {})["genome_globe"] = _genome_globe(a, _cnt, sid)
         else:
@@ -1881,8 +1909,8 @@ def main():
             T = _pd.read_csv(a.site_table); pipe = a.seq_pipeline; src = {"site_table": os.path.abspath(a.site_table)}
         qi = o.get("iam_a_intake") or {}
         if qi.get("refusal_code"):
-            o["iam_a"] = {"stage": "Q", "reading": "IAM-A", "cell": a.seq_cell, "A": None, "refusal_code": qi["refusal_code"],
-                          "refusal": (f"IAM-A not read: {qi['refusal']}" if qi.get('refusal_code') in ('NO_CHAIN_CELL', 'MIXED_SAMPLE') else f"Stage Q0 stopped the file: {qi['refusal']}"), "input": src}
+            o["iam_a"] = {"stage": "Q", "reading": "maintenance error rate", "cell": a.seq_cell, "A": None, "refusal_code": qi["refusal_code"],
+                          "refusal": (f"maintenance error rate not read: {qi['refusal']}" if qi.get('refusal_code') in ('NO_CHAIN_CELL', 'MIXED_SAMPLE') else f"Stage Q0 stopped the file: {qi['refusal']}"), "input": src}
         else:
             o["iam_a"] = Q.read(T, cell=a.seq_cell, pipeline=pipe, allow_partial=False); o["iam_a"]["input"] = src
             if getattr(a, "iama_ref_table", None):
@@ -1937,18 +1965,13 @@ def main():
     _rtyped = typed
     if _id_collides(typed):   # 2026-10-24: the redaction below replaces every whole-word match of the id; an id that is a cell name would erase that name
         _rtyped = None; o.setdefault("safeguards", []).append("the sample id equals a cell name the chain uses; it is hashed in the id field only, and the text is not searched for it")
+    _maintenance_block(o)   # wiring 2026-12-09 (### WIRE-MAINT): ONE maintenance reading in the block, before the report reads it
     r = R3.build(o, a.out, typed)    # the printed report keeps the operator's typed id (author decision B, 2026-10-04)
     _gf = o.pop("geo_fetch", None)   # 2026-10-22: a public GEO accession is the file's source address, not a person's id; kept as fetched so it can be re-fetched and checked
     o = _redact(o, _rtyped, hid); o["sample_id"] = hid; o["sample_id_hashed"] = True   # bundle and ledger carry the hash only
     if _gf: o["geo_fetch"] = _gf
     m = o.get("met_a") or {}; t = o.get("tare") or {}; q_ = o.get("iam_a") or {}
-    if getattr(a, "pat", None) or getattr(a, "counts", None) or o.get("sequencing_values"):   # edit 261: the sequencing summary line
-        _cs = sorted(((r["cell"], r["share"]) for r in ((o.get("cell_shares") or {}).get("cells") or [])), key=lambda x: -x[1])[:1]; _mw = o.get("met_a_whole") or {}; _wh = o.get("where") or {}
-        print(f"\n{sid}: main cell {(_cs[0][0] + ' ' + format(_cs[0][1], '.3f')) if _cs else 'none found'} | whole-sample Met-A {_mw.get('A')} | "
-              f"IAM-A {q_.get('A')} ({q_.get('state', q_.get('refusal'))})" + (f" | the Locator: {_wh['loss']['called']} loss and {_wh['gain']['called']} gain places" if _wh.get('status') == 'OK' else ""))
-    else:
-        print(f"\n{sid}: Met-A (neutrophils) {m.get('A')} ({m.get('state', m.get('reason', o.get('refusal')))}) | C {(o.get('met_a_cscore') or {}).get('C')} | "
-              f"tare {t.get('A_rel')}" + (f" | IAM-A {q_.get('A')} ({q_.get('state', q_.get('refusal'))})" if q_ else ""))
+    print(_summary_line(o, sid, bool(getattr(a, "pat", None) or getattr(a, "counts", None) or o.get("sequencing_values"))))   # wiring 2026-12-09 (### WIRE-MAINT): the summary line prints the maintenance error rate
     if a._full_chain: o["full_chain"] = a._full_chain
     if getattr(a, "_copies", None): o.setdefault("development", {})["copies"] = a._copies
     if getattr(a, "_seqc", None) is not None and getattr(a, "betas", None):   # 2026-10-29 (plan 35.30): the library floor of every sequenced sample, flagged
@@ -2001,7 +2024,7 @@ def main():
                "C": (o.get("met_a_cscore") or {}).get("C"), "A_rel": t.get("A_rel"), "tare": t.get("state", t.get("reason")),
                "n_refs": t.get("n_refs"), "tare_method": t.get("method"), "noise_index": m.get("noise_index"),
                "detection_limit_pct_loss": t.get("detection_limit_pct_loss"),
-               "iam_a": q_.get("A"), "iam_a_pipeline": q_.get("pipeline"), "covariates": cov}
+               "maintenance_error_rate": q_.get("maintenance_error_rate"), "maintenance_error_rate_se": q_.get("maintenance_error_rate_se"), "maintenance_state": q_.get("state"), "maintenance_pipeline": q_.get("pipeline"), "covariates": cov}
         row = _redact(row, typed, hid)
         with open(led, "a", encoding="utf-8") as fh: fh.write(_json.dumps(row, default=str) + "\n")
         print(f"report: {r['out']} | bundle: {bundle_path} | evidence ledger: {led} (one row appended)")

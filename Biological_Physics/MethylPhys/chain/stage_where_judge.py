@@ -1,31 +1,27 @@
-"""Where it changed, judged against healthy chance calls (edit 319, 2026-12-01; finding F379; cells seq.05-09.where and the Locator's).
-Every 'where' reader calls some places in healthy libraries by chance. This stage reads each reader's called count already in the bundle
-(o['where'], o['where_regions'], o['where_shape']) and labels it against the healthy allowance of the sample's main cell type
-(Runtime Matrices/Where/where_rules_v1.json, measured on 34 independent healthy libraries): 'changed places found' when the count exceeds
-the allowance, else 'within healthy chance calls'. The places themselves are unchanged and still listed either way."""
-import os, json
-HERE = os.path.dirname(os.path.abspath(__file__)); RULES = os.path.join(HERE, "Runtime Matrices", "Where", "where_rules_v1.json")
-def load_rules():
-    return json.load(open(RULES, encoding="utf-8"))
-def allowance(R, key, cell):
-    t = (R["types"].get(key) or {}).get((cell or "").lower())
-    if t is not None: return float(t), "the larger of the type maximum (>= 3 independent healthy libraries) and the pooled 95th percentile"
-    return float(R["pooled"][key]), "pooled 95th percentile (type has fewer than 3)"
-def judge(o, cell, R=None):
-    R = R or load_rules(); out = []
-    def add(key, called):
-        if key not in R["pooled"] or called is None: return
-        a, basis = allowance(R, key, cell)
-        out.append(dict(reader=key, called=int(called), allowance=a, basis=basis, label="changed places found" if called > a else "within healthy chance calls"))
+"""Where it changed, read off the Locator's own false discovery control (wiring edit 2026-12-10; replaces the allowances measured on atlas
+libraries, where_rules_v1.json). Every 'where' reader now calls places against IAM's Law with Benjamini and Hochberg at its false discovery rate
+q, so the called count carries its own bound: among the places called, at most q x called are expected to be false. This stage reads each reader's
+called count already in the bundle (o['where'], o['where_regions'], o['where_shape']) and labels it: 'changed places found' when the reader called
+at least one place, else 'no place departs from the law beyond the null'. The places themselves are unchanged and still listed either way."""
+
+
+def judge(o, cell=None, R=None):
+    """cell and R are kept for the chain's call; nothing is read from a rules file."""
+    out = []
+    def add(key, rec):
+        if not isinstance(rec, dict) or rec.get("status", "OK") != "OK" or rec.get("called") is None: return
+        c = int(rec["called"]); q = float(rec.get("fdr") or o.get("where", {}).get("fdr") or 0.05)
+        out.append(dict(reader=key, called=c, fdr=q, false_places_expected_at_most=round(q * c, 2), beyond_operating_limit=rec.get("called_beyond_operating_limit"),
+                        label="changed places found" if c > 0 else "no place departs from the law beyond the null"))
     w = o.get("where") or {}
-    if w.get("status") == "OK": add("locator|places|all_places", sum(int((w.get(k) or {}).get("called") or 0) for k in ("loss", "gain")))
+    if w.get("status") == "OK":
+        add("locator|places|all_places", dict(called=sum(int((w.get(k) or {}).get("called") or 0) for k in ("loss", "gain")), fdr=w.get("fdr"),
+                                              called_beyond_operating_limit=sum(int((w.get(k) or {}).get("called_beyond_operating_limit") or 0) for k in ("loss", "gain"))))
     g = o.get("where_regions") or {}
     for fam, sets in (g.get("families") or {}).items():
-        for st, v in (sets or {}).items():
-            if isinstance(v, dict): add(f"regions|{fam}|{st}", v.get("called"))
+        for st, v in (sets or {}).items(): add(f"regions|{fam}|{st}", v)
     s = o.get("where_shape") or {}
     for win, x in (s.get("windows") or {}).items():
-        for kind in ("coupling", "run_lengths"):
-            v = (x or {}).get(kind)
-            if isinstance(v, dict) and v.get("status") == "OK": add(f"where_shape|windows/{win}|{kind}", v.get("called"))
-    return dict(status="OK", cell=cell, rules="where_rules_v1.json", readers=out, changed=[r["reader"] for r in out if r["label"] == "changed places found"])
+        for kind in ("coupling", "run_lengths"): add(f"where_shape|windows/{win}|{kind}", (x or {}).get(kind))
+    return dict(status="OK", cell=cell, rule="Benjamini-Hochberg false discovery control of each reader (no allowance file)", readers=out,
+                changed=[r["reader"] for r in out if r["label"] == "changed places found"])

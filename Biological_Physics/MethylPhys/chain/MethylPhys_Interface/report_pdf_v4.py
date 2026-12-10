@@ -88,7 +88,7 @@ def build_pdfs(o, F, out, sid, when):
         if _nt: blk.append(P(html.escape(_nt), "small"))
         blk += _explain(R, _i)
         st += [KeepTogether(blk)] if len(_rw) < 12 else blk
-    for k, t_ in (("met_a", "Met-A on its gauge"), ("iam_a", "IAM-A on its gauge"), ("cscore", "C-Score on its bar")):
+    for k, t_ in (("met_a", "Met-A on its gauge"), ("iam_a", "Maintenance error rate on its gauge"), ("cscore", "C-Score on its bar")):
         i = _img(F.get(k))
         if i: st += [KeepTogether([P(t_, "h2"), i])]
     c = o.get("changes_sky") or {}
@@ -107,7 +107,7 @@ def build_pdfs(o, F, out, sid, when):
         top = sorted(sh["cells"], key=lambda r: -r["share"])[:4]
         st += [P("Which cells are in the sample", "h2"), P(", ".join(f"{R.cellname(r['cell'])} {100 * r['share']:.0f} %" for r in top) + ", read against the 79-cell IAM-Atlas v2.1.")]
     for key, name, say in (("met_a", "Met-A", "How far the neutrophils' tagging level sits from healthy."),
-                           ("iam_a", "IAM-A", "Whether each mark is still held, read against this sample's own reference: no other person is needed."),
+                           ("iam_a", "Maintenance error rate", "Whether each methylated CpG is still held, read against IAM's Law at this sample's own layout: no control samples are needed."),
                            ("cscore", "C-Score", "Whether the changes are scattered, as in healthy cells, or clustered along the genome.")):
         i = _img(F.get(key))
         if i: st += [KeepTogether([P(name, "h2"), i, P(say)])]

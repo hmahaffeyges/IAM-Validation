@@ -1308,12 +1308,12 @@ unless both designs were mapped, reads Met-A against CELL in IAM-Atlas v2.1 (`st
 `development.metaa_atlas`; the reading, gauge and tare are untouched.
 
 ### run_sample.py::_law_sphere
-`--dev-law-sphere` with `--pat` or `--geo-pat` (development, on in the full chain; edit 205): after IAM-A's count and the
-Deconvolver's shares, reads every sequencing-sphere unit from the sample's molecules by IAM-A's own rule and sets it against the law's
-expected point in the sample's own cells (`stage_law_sphere.reading`, Section 18b). Written under bundle `development.law_sphere`: the 14
-layers summarised per job and for the whole sample; `--law-sphere-out` saves them per unit. Not run without a molecule file, IAM-A's loose
-share or the Deconvolver's shares (the reason is written).
-With `--out`, also writes the Law Sphere page `<report>_law_sphere.html` (edit 208). In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It also reads samples IAM-A does not read as one cell type (mixtures), in their own shares; without IAM-A's loose share it takes the sphere's own (edit 210). Edit 358: after the counts are made, the Deconvolver's development tools read them (stage_deconv_tools.read) on the sample's route (cell-free, cellular mixture or named cell, from the intake's specimen route) and write development.deconv_tools; an error there is recorded and never stops the run. Edit 364: after IAM-A's control-free reading, IAM's Law on the bare side (stage_bare_side.read, section 7c) reads the same counts and its score (stage_bare_side.score) against the chain's main cell; written under bundle bare_side and in this record; an error there is recorded and never stops the run. Edit 378 (2026-12-08): the units are counted from the molecules on every sequencing sample, and the Deconvolver's tools run first on those counts. The law's expected point uses Stage D21's cell shares; when D21 withholds them (its coverage rule: at least half of its 5,799 marker sites measured), it uses the tools' called cells (present and called after look-elsewhere), and records which one spoke in shares_source. IAM-A control-free and the bare side read the counts whatever the shares. Only the readings that need cell shares (the expected point, the hold alarm, the unused islands, the Locator) are skipped when neither Deconvolver calls a cell, with the reason printed.
+Three changes:
+- The law's expected point per pixel (expect_v3) is built once, kept as _X3 and passed to both the Law Sphere reading and the Locator. The Law Sphere's own reading is unchanged.
+- Before the Locator, the sample's copy overdispersion is measured from its two read halves (measure_phi). The Locator and the region reader both use it.
+- The window reader for coupling and run lengths (stage_where_shape) is no longer called. The bundle records it as not run, awaiting the law's expected point and person-to-person width for those quantities. The file stays in the chain. Its counting pass in stage_prefetch still runs and is not read.
+
+The printed lines no longer say "healthy".
 
 ### run_sample.py::_genome_globe
 `--dev-genome-globe` with `--pat` or `--geo-pat` (development, not commissioned; the file must be hg19, Section 10b): counts the file's molecules into regions of `--genome-region` CpGs on the
@@ -1332,17 +1332,12 @@ B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each w
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
 
 ### run_sample.py::main
-The orchestration described above, from parsing the command to writing the ledger row. Decides which stages run, stops the run with
-exit code 2 or 3 at the stops listed, carries the same-run references (columns A and C) into the conductor, adds the v4 stages, and
-hands everything to the report.
-
-For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified ..." naming an atlas cell), the whole-sample readings (Met-A whole sample, the territories, the C-Score) are read against that cell's own atlas column instead of the blood panel's mixed shares; the bundle records it as `whole_sample_reference`.
-
-**The default chain (2026-11-08, author: nothing built sits switched off).** Without `--commissioned-only`, every built development reading runs on every sample, each flagged, including on arrays the wide line, and on sequencing input the IAM Sequencing Atlas as ruler, the donors' levels, the counted island expectation, the copy correction and the megakaryocyte column. Off: the two library floors (failed their own tests), the measured middle (held), `--dev-curve-cal` and `--dev-one-scale` (until their synthetics). The table of options above says which are on.
-
-**One scale (2026-11-09).** The self-tare map rescales only the 6,963 probes in its own table and leaves the rest at Stage 1's values; the per-cell readings read those values while the array's line is measured on sites almost all outside that table, so 3 to 7 % of each cell's identity sites were corrected twice. `--dev-one-scale` reads them on Stage 1's values with the same line, the old path's per-cell Met-A beside it. The curve calibration (`--dev-curve-cal`) first took the same short design table; it now takes the ruler's full one (`stage_metaa_atlas._ruler`). The default chain (no `--commissioned-only`) reads with every atlas cell (`--cell-panel` left unset becomes 'atlas'); on arrays the six-cell commissioned reading is written beside it as `cell_shares_blood6`. Isolated / sorted neutrophils get the atlas readings (cells found, Met-A per cell, whole-sample Met-A, C-Score per cell, territories) like every other specimen, beside the first commissioning's neutrophil path, which still runs and is flagged as being re-commissioned. run_sample.py, mixtures (edit 353): a sample the Deconvolver finds to be a mixture (MIXED_SAMPLE) is read on IAM-A's cell-independent self-reference line and on the Law Sphere (with the control-free and derived healthy-level readings), flagged, with the mixture record beside it; before, IAM-A counted its molecules and read nothing and the Law Sphere was skipped. Per-cell scores in a mixture remain the open part. Development layers on sequencing (direction, brightness, the B-cell reading) take the Deconvolver's own shares mapped to eight blood groups, with the blood share recorded; NILC-e and atlas_e stay on the array route with a stated reason.
-
-The atlas calibrated to IAM's Law (edit 354, development). Read from Runtime Matrices/Atlas_Law_Calibration/atlas_law_calibration_v1.json; every reading in the bundle that names an atlas cell (Met-A, the C-Score, territories, the Deconvolver, the Law Sphere, per-cell IAM-A) carries law_calibration (on the law; held and level residuals); the bundle's reference block holds the full record of each column read and names those flagged. Method of the file: for each atlas library, its law reading R = (held error at zero loose share along IAM-A's line) / (the law's held error through the counter at the library's own coupling); the atlas laboratory's held-side term T_h = median R over libraries from donors with no organ disease and purity >= 0.85 (1.128, 95 % 1.084-1.147, bootstrap); a column's held residual = median over its libraries of R / T_h. The level side at held places: each library's methylation level at firmly held sites over the law's level point through the counter, the laboratory's term 1.046 (1.019-1.072) by the same rule, and the column residual likewise. A column is flagged when either residual is outside 0.90-1.10 or a rule written before the tables fails (purity < 0.85, donor condition, too few libraries); each flag carries its candidate causes. 58 columns, 19 flagged. Nothing is rescaled by this step; the level side at bare sites (against the law's stray level) is not yet measured.
+Changed in five places:
+1. Calls `_maintenance_block(o)` just before the report is built.
+2. Prints `_summary_line(...)` in place of the two old summary prints. The removed prints showed the old A with "(Normal)" and the whole-sample entropy reading under its retired name.
+3. The mixed-specimen console message, and the refusal texts of the refused-mixture and Stage Q paths, name the maintenance error rate.
+4. The block's `reading` field reads "maintenance error rate".
+5. The evidence-ledger row carries `maintenance_error_rate`, `maintenance_error_rate_se`, `maintenance_state` and `maintenance_pipeline` in place of the old A and its pipeline.
 
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
@@ -2106,12 +2101,7 @@ of them instead of the six blood cells. Development: the Deconvolver is commissi
 panel is flagged.
 
 ### stage_v4.py::stage_d21
-Stage D21: loads the panel's reference and markers once, counts the markers measured, withholds below half, otherwise runs the
-Deconvolver and labels each cell's share commissioned or development.
-
-Each share whose best fit lies outside its own 95 % range is marked `resolved: false` ("not resolved from its close relatives in the atlas").
-On the six-cell panel this does not happen; on the full panel close relatives (neutrophils, eosinophils and basophils; monocytes, macrophages
-and microglia; T-cell subsets) can trade a share between them, so the resampled range and the single best fit disagree (development). `counts` (development): passed to the Deconvolver when `--dev-seq-noise-weight` is given on a sequenced sample; the record then says `noise_weighting`.
+Changed on the sequencing path only (when a v3 reference is passed). The array path, the commissioned v2.1 Deconvolver, is unchanged. With a v3 reference the shares now come from deconvolve_v3 instead of the v2.1 solver (non-negative least squares with weights refit from its own shares and a 200-refit bootstrap). The record names the tool as version 3, states that each interval is share ± 2 standard uncertainties, gives each cell's standard uncertainty, the interval's construction and its coverage factor, and drops the resampled median, which no longer exists on this path. When calls are given it states that the weights are fixed at equal shares and the interval uses each marker's calls.
 
 ### stage_v4.py::count_sequencing
 Counts a `.pat` file (gzipped or plain) on the hg19 tiles, or an aligned BAM against its reference FASTA, with Stage Q2's one counter.
@@ -2326,7 +2316,14 @@ The bare side on one sample. Held side: the Law Sphere reference's firm units (l
 Inside read: the loose share of a window of units each side of every unit (the unit itself left out), from running sums of the reference loose-unit flags; used at reach 60 and reach 10.
 
 ### stage_bare_side.py::score
-The bare-side score on IAM's Law (wiring edit 2026-12-09): the sample's ln D against the law's ln D at this sample (law module LND_LAW: LND_LEVEL + the sample's own n_b + the shift from the cell's layout loose share to the sample's). Positive = more stray writing at bare sites than the law gives (right of 1). Its operating range is the sample's counting se (derived) and the person-to-person width of ln D measured once (law module SD_PERSON_LND_BARE = 0.080); beyond twice the range is an exceedance to monitor and re-check, never a diagnosis. No control samples and no per-type measured D enter.
+Changed. The law's ln D at this sample is now `LND_LAW(NB_BARE(kappa, L), L, L_ref)`. The law's bare amount comes from the cell's OWN kappa in the atlas v3 dictionary (or `KAPPA_POOLED`, flagged), the sample's loose share L and the cell's layout L_ref. Before this edit the law's bare amount was the sample's own measured n_b. That read part of the law from the sample, so a sample could not depart from it on that term. The sample's measured n_b and kappa are still reported beside the law's, never used as the law.
+- **Bare score:** D_law / D, the sample's stray writing at unmethylated CpGs over the law's. 1 = the law; right of 1 = more writing.
+- **Standard error:** bare score × the counting standard error of ln D, from the sample's own bare line.
+- **Operating range:** half-width from `OPERATING_HALFWIDTH(counting se, SD_PERSON_LND_BARE)`, with the same three states as the maintenance block.
+- **Per bin:** each bare bin's measured ln-odds against `LND_DOMAIN` at its own looseness plus `LND_SHIFT`.
+- **Kept fields:** `more_writing_lnD`, `ratio_to_law_strays`, `counting_se_lnD`, `person_width_lnD`, `exceedance`.
+- **Replaced fields:** `operating_range_lnD` and `in_operating_range_units` give way to `operating_halfwidth_lnD` and `operating_range`. No chain file read the two old fields.
+- **Not read:** when the sample has no loose share, the score is not read (before this edit it silently used 0).
 
 ### stage_bare_side.py::read.nwin
 nwin(u, reach): Edit 379 (2026-12-08, K14). The number of molecules N in a unit's neighbourhood window (the same window as read.xwin), the denominator of its counted looseness; dilution_calibrate uses it for each unit's counting variance x(1 - x)/N.
@@ -2344,7 +2341,10 @@ Coins per restore a held error needs: the slow-write rule ln(g/f)(w) inverted fo
 `_counting_se_lnD(x, w)`: the counting standard error of the sample's ln D, from its own bare line. Each bin's log-odds carries counting variance of about 1/strays (Poisson), so the fit's covariance is (XᵀWX)⁻¹ with W the stray counts, and var(ln D) = var(a) + ln(l*)² var(b) + 2 ln(l*) cov(a, b). Checked on synthetic Poisson counts at two depths (formula 0.0038 against simulation 0.0039; 0.0379 against 0.0386). DERIVED (counting statistics); no healthy donors (F620).
 
 ### stage_bare_side.py::layout_L
-The named cell's layout loose share L_ref from the atlas v3 dictionary (tier0/dictionary.json, checked), matched by name; none when no cell is named or the atlas is absent (the score then applies no shift and says so).
+Changed. Now a thin wrapper over `layout()` that returns (L_ref, name), kept for older callers.
+
+### stage_bare_side.py::layout
+Added. Opens the atlas v3 dictionary (`tier0/dictionary.json`) through `stage_iamcell_atlas` with its manifest check and returns the named cell's layout loose share L_ref and its own bare-side response kappa. A cell with no kappa in the dictionary takes the law module's `KAPPA_POOLED` and is flagged. With no cell named, a cell absent from the dictionary, or no atlas v3, there is no L_ref and the cell takes `KAPPA_POOLED`; both outcomes are flagged and the reason is stated.
 
 ## 8. IAM-Atlas v2.1's commissioning rules: `stage_atlas_commission.py`
 
@@ -3066,8 +3066,7 @@ The colored status label: commissioned, refused or withheld, not run, or develop
 The at-a-glance table as HTML.
 
 ### report_v4.py::glance_rows
-The at-a-glance rows, from the bundle: the Deconvolver's top three shares, Met-A (tared when it can be), the C-Score, and IAM-A, each
-with its state and status. The PDFs use the same rows.
+Changed. The maintenance row is now "Maintenance error rate": value ± standard error, state, and "development: read on IAM's Law, no control samples", or why it was not read. The clustering row on held errors no longer carries the retired name.
 
 ### report_v4.py::_shares
 The cell-shares section: each share with its 95 % interval and status, or the reason they were withheld.
@@ -3079,12 +3078,15 @@ The Met-A section: its gauge (tared reading; an untared whole-blood reading has 
 The C-Score section: its bar, its sky and the overlay.
 
 ### report_v4.py::_iama
-The IAM-A section: its gauge, or the refusal.
+Changed. The section prints:
+- the maintenance error rate with its standard error and state;
+- the operating range around the reference point 1;
+- the measured held error against IAM's Law's held error at the sample's own layout;
+- the laboratory's calibration term, the number of held errors counted, and the scope.
+It no longer prints the old band, the prediction from the fitted line, or the old counting interval.
 
 ### report_v4.py::_iama_derived
-IAM-A on the derived line, printed beside A in the IAM-A section and marked in commissioning: A_derived, its state on band v2, and the
-held error against the derived prediction; where it is not given, the reason (a BAM count, or clustering outside the derived line's table).
-A and its state are unchanged.
+Changed. The derived-line reading is no longer carried, so the function returns an empty string. It is kept as a name for older callers.
 
 ### report_v4.py::_layout
 The section 'How the losses are laid out along the molecules': run lengths (loss_run_ratio, with runs of two seen and expected), the line tile
@@ -3092,23 +3094,25 @@ by tile (held error in firm and loose tiles), the spread over molecules (loss_di
 Information only: no state uses them. Met-A's held-site score is not printed until its null test on healthy libraries is read.
 
 ### report_v4.py::_figs
-Draws this sample's gauge and C-Score pictures beside the report.
+Changed. The maintenance gauge is drawn from the block: the reading, the lower and upper fixed points on its own scale, and the operating range. It is written to `<report>_gauge_maintenance.png`, with the ends labelled "lower fixed point" and "upper fixed point" and the middle labelled "reference point (IAM's Law)". It no longer recomputes a standard error from the Law Sphere's bins.
 
 ### report_v4.py::_physics
 The physics section as HTML.
 
 ### report_v4.py::physics_rows
-Each reading set in the physics it rests on, with this run's numbers. IAM-A: ε measured, ε predicted at the sample's own L, saturation
-0.5/ε_pred, and the floor 1/(1 + e^M) as a fraction of ε_pred. Met-A: the mean entropy over the identity sites against its expectation,
-what healthy 1 is on this run (the median of the same-run references, or the committed healthy reference), and on isolated neutrophils
-the reading in bits per site. The C-Score: the clustering ratio and its band. The 0.330263 bits per site it prints is typed in this
-function rather than read from `metA_floors_v1_3.json` (a fix on the Decoder's list).
+Changed. The maintenance row explains the reading on IAM's Law:
+- the measured held error against the law's held error at the sample's own layout, and the laboratory term;
+- the reading with its standard error and state;
+- the bits and the holding energy (through `E_OF_EPS`);
+- the gauge's lower fixed point, reference point and upper fixed point;
+- the operating range.
+It replaces the row built on the fitted self-reference line, which also typed the holding-energy formula by hand.
 
 ### report_v4.py::_skypair
 The overlay of the sample on its healthy reference, with how sure the healthy reference is at those sites.
 
 ### report_v4.py::_plain
-The plain view: one gauge and one sentence per reading.
+Changed. The plain view names the gauge "Maintenance error rate" and says it is read against IAM's Law at the sample's own layout, with no control samples.
 
 ### report_v4.py::build
 Builds the whole page: the technical record from `report_v3.build`, the figures, both views, and the two PDFs.
@@ -3123,7 +3127,7 @@ The entropy of a rate in bits, for the formula self-test.
 Loads a chain file, or nothing if it is missing.
 
 ### report_v3.py::red_flags
-The red flags, from the bundle only.
+Changed. The stop flag raised when the maintenance block carries a refusal is now named MAINTENANCE_NOT_READ. No other chain file reads the flag's name.
 
 ### report_v3.py::safeguards
 The safeguards listed above.
@@ -3138,9 +3142,11 @@ The development stages and whether each ran on this sample.
 A plain HTML table.
 
 ### report_v3.py::build
-The technical record: intake, Stage 1, the mix, Met-A, the tare, the noise gate, the C-Score, IAM-A, the red flags, the safeguards,
-troubleshooting and the toolkit table, the run-it-yourself command, and a copy of the bundle inside the page. Returns the page's path,
-size and any refusals; the bundle file itself is written by `run_sample.py`.
+Changed. The technical record's stage 7 paragraph prints:
+- the maintenance error rate, its standard error, state and operating range;
+- the measured held error against the law's held error, on the laboratory term;
+- the held errors counted and the pipeline.
+The old gauge call on the retired A is removed. The clustering paragraph is named by what it clusters.
 
 ### report_figs_v4.py::sci
 A number in scientific notation for a figure.
@@ -3149,7 +3155,11 @@ A number in scientific notation for a figure.
 Draws one gauge bar: the gradient from the floor through healthy to the ceiling, the band, the needle and the ticks.
 
 ### report_figs_v4.py::gauge_png
-The floor-to-ceiling gauge for Met-A or IAM-A, with the magnified strip when healthy sits near the floor.
+Changed. Three new optional arguments:
+- `ref_text`: the label at 1;
+- `band_text`: the label of the band around 1;
+- `needle_ha`: "auto" anchors a long needle label left near the left end and right near the right end.
+Their defaults reproduce the old drawing exactly, so the other gauges are unchanged. The maintenance gauge passes its own words.
 
 ### report_figs_v4.py::cscore_png
 The C-Score bar, scattered to clustered; the scale stretches to hold the reading.
@@ -3187,7 +3197,7 @@ The PDF's heading block, with the research-use line and how to read the commissi
 A PDF table.
 
 ### report_pdf_v4.py::build_pdfs
-The researcher and plain PDFs, from the same rows and pictures as the page.
+Changed. The researcher PDF's gauge heading and the plain PDF's entry name the maintenance error rate and say it is read against IAM's Law with no control samples.
 
 ### report_pdf_v4.py::build_pdfs.doc
 Writes one PDF.
@@ -3621,7 +3631,10 @@ flagged on arrays and sequencing (INSTRUMENTS.md, In development).
 Each atlas cell type's family (stage_info_sphere.FAMILIES), for the report's unexpected-cell note.
 
 ### report_v4.py::detail_tables
-The one source of the report's instrument sections, drawn by the HTML report and the researcher PDF alike: for each instrument (atlas and ruler, unexpected cells, Met-A whole sample, Met-A for each cell, commissioned Met-A, territories, the four C-Scores, IAM-A, Group-A, the globe, the information sphere) a title, what it reads, a table, and a note that says the state or why it did not fire. Every instrument always appears.
+Changed. Three updates:
+- The maintenance table has the columns value, standard error, operating range and state.
+- The cells-found table's maintenance column reads `maintenance_error_rate`.
+- The fourth clustering row is named by what it clusters (held errors).
 
 ### report_v4.py::_f
 Prints a number to a fixed number of decimals, or the value as text.
@@ -3824,8 +3837,7 @@ Each row of cells_found carries met_a_status: 'commissioned (record)' only when 
 Each cells_found row's `c_status`: 'commissioned (COMMISSION-MONO450-01 ...)' when the row is the top cell found in a sorted sample, its C-Score limit is scaled by the cell's factor measured on the atlas's own donors, and (cell, platform) is in CSCORE_ATLAS_COMMISSIONED's scope (sorted monocytes on Infinium 450K); otherwise 'development'. Met-A's `met_a_status` names the record of its own scope (METAA_ATLAS_COMMISSIONED's records: monocytes on 450K by COMMISSION-MONO450-01). The report's per-cell table shows both.
 
 ### stage_metaa_atlas.py::cells_found
-
-The sample's result, cell by cell (the author: we score individual cells found by the IAM-Deconvolver, not bundles of cells). One row per cell the Deconvolver found (exactly the cells the chain did not mark not found; no threshold chosen), with each instrument's reading of that cell against its own atlas reference in the sample's own shares: Met-A, the C-Score with its limit, and IAM-A when IAM-A read that cell. The whole-sample reading stays a side line. Each row states its own fraction, the cell's share: the share synthetic measured that a cell's reading in a mix moves with a change in the cell and a change around it in proportion to the DNA each holds at its identity sites, so of a change in that row, about that share would be the cell's own. Above 90 % the row reads the cell itself.
+Changed. When the maintenance block names the same cell as a row, the row carries `maintenance_error_rate`, `maintenance_error_rate_se` and `maintenance_state` in place of the old A and its state.
 
 ### stage_metaa_atlas.py::read_whole
 Met-A for the whole sample over every atlas site: the atlas mixed in the sample's own shares is the expectation, each site counts by how firmly that mix holds it (|0.5 - e|), and the reading is weighted disorder over weighted expected disorder. Reported overall and split by place (identity sites of the cells found, islands, domains, the rest), with the shift a 1 % loss would make. The per-cell readings say which cell; this one says whether the sample has departed. Development, flagged, on by default.
@@ -4243,7 +4255,21 @@ Tags: E_law and Q_cell DERIVED from M; the fall (1 - L) DERIVED in form, met bli
 eps_law(x, L) is the stage's call of the law module's EPS_DOMAIN: the law's held error at each firm unit's domain looseness x (clipped to 0.0001-1) in a sample of loose share L. It holds no formula of its own.
 
 ### stage_law_expect.py::law_read
-law_read(units, x, opportunities, errors, L) sums the sample's held errors and the law's expected held errors (opportunities x eps_law(x, L)) over its firm units, and returns A_law = measured / expected on the laboratory's raw scale, for the firm units with x in 0.05-0.30 (the derivation's tested range) and for every firm unit, with the counts used. read() divides A_law by the laboratory's term (the atlas laboratory's ATLAS_TERM_LAW = 1.109, measured by role) to give A_control_free, where 1 is reference.
+Changed. Besides the ratio of the measured held error to IAM's Law's held error, it now records the two counts behind the ratio for each range it reads: `A_law_errors` (held errors counted at the firm units whose domain looseness lies in the law's tested range, 0.05 to 0.30) and `A_law_chances` (their held-error chances), with the same two fields for all firm units. Nothing in the reading itself changes. The error count is what the counting standard error needs: the law's expectation is fixed, so the reading's relative error is that of the count.
+
+### stage_law_expect.py::_words
+Added. Replaces the retired instrument name in a text another stage wrote (a refusal, a count note, a mixture note) with the reading's field name, "the maintenance error rate". It changes words only, never a number.
+
+### stage_law_expect.py::maintenance_block
+Added. Rebuilds the bundle's maintenance block around one reading, the control-free maintenance error rate: the held error at the sample's firm methylated CpGs divided by IAM's Law's held error at the sample's own domain looseness and loose share, on the atlas laboratory's calibration term. It reads the value `read()` already computed (stored by the Law Sphere at `development.law_sphere.control_free`) and adds four things:
+- the counting standard error: se(ln rate) = 1/sqrt(held errors counted), and the rate's standard error = rate × that;
+- the operating half-width in ln around the reference point 1, from the law module's `OPERATING_HALFWIDTH(se, SD_PERSON_LN_HELD)` (k = 2), and the operating range exp(−half-width) to exp(+half-width);
+- the state: "inside the operating range", "exceedance above" (more held errors than the law gives) or "exceedance below";
+- the gauge's two ends on the same scale, the lower fixed point (`FLOOR`) and the upper fixed point (`CEILING_EPS`), each read through `A_CONTROL_FREE` at the law's expected held error.
+It keeps the block's identity and raw counts (stage, cell, chemistry, input, count, count note, held error, loose share, sites, mixture record, per-cell note, refusal code, intake, pipeline, the separate clustering record, laboratory calibration) and drops every other key, listing the dropped names in `dropped`. The fields dropped are the old fitted line's A, band, state and prediction, the derived-line fields and their band and state, the old A's counting error, the density-standardized and shape-check readings, and commissioning text. A file Stage Q0 stopped (any refusal code but MIXED_SAMPLE) is not read. A mixture or mixed specimen is read on the whole sample and marked as a summary line, because each cell's own score on the law is the answer. When the Law Sphere did not run, or its record predates the error count, the block says so and gives no number.
+
+### stage_law_expect.py::summary
+Added. The maintenance part of the run summary line: "maintenance error rate R ± SE (state; operating range lo to hi)", or "maintenance error rate not read (reason)", or "not run (no sequencing input)".
 
 ## 18c. IAM's Law from M: `stage_law_constants.py`
 Every number of IAM's Law the chain uses for the cell is computed here, from four inputs, by the law's own equations; no stage, report page or document types one. The module is generated from IAM's derivation record (the same record the book's derivation is written from) and carries its fingerprint; the chain's physics audit (CANON/physics_audit.py, run before every push) re-evaluates every equation independently, checks the inputs against the canon, and refuses any law value typed anywhere else in the chain.
@@ -4472,9 +4498,7 @@ Runs the one command on one half, on the full atlas panel, and returns its bundl
 A bundle's sources: each cell type's share with its 95 % interval, and its Met-A for each cell where read.
 
 ### run_draw.py::main
-Reads both halves and writes `draw.json` and `draw_summary.txt`: each half's sources and Met-A, IAM-A with its counting range, and the
-plasma's sources the person's own buffy coat does not explain: every non-blood source, and every blood source whose plasma share is above
-its buffy-coat share by more than its 95 % interval.
+Changed. A draw's summary prints each half's maintenance error rate with its standard error, state and operating range, or the reason it was not read.
 
 ### stage_metaa_atlas.py::_clustering
 The commissioned C-Score's statistic, unchanged: the departures in genome order, the variance of the means of blocks of 10 neighboring sites (times the square root of 10) over the variance of the sites. Departures independent from site to site give 1; departures that run along the genome give more. Only the layout counts, not the size. *Derived* (the variance of a mean of independent values).
@@ -4833,26 +4857,27 @@ The short calibration record attached to a reading that names an atlas cell (edi
 ### run_sample.py::main._walk
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354; author: the calibration must reach anything that uses the atlas). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-### stage_where.py::load_ref
-Edit 259: reads Runtime Matrices/Where once: the healthy relative rates from where_rates_v1_part1-3.npz (split by groups of 19 cell types; every part holds all 237,850 units, checked to agree) and the measured null where_null_v1.json.
-
-### stage_where.py::pval
-Edit 259: the upper-tail p of an observed count at one unit: negative binomial with mean E and variance phi x E, phi the variance inflation measured on the healthy leave-one-out null in the same bin of expected count (Poisson where phi <= 1).
-
 ### stage_where.py::bh
-Edit 259: Benjamini and Hochberg (1995) at the false discovery rate FDR (5 %), per sample and per side: which units pass, each unit's q-value and the p cut.
+Benjamini and Hochberg (1995) at the 5 % false discovery rate. This function is unchanged.
 
 ### stage_where.py::detection_limit
-Edit 259: the Locator's detection limit for this sample: at the median expected count of the tested units, the smallest count whose p passes the cut, and that count over the expected count (printed per side).
+At the median calls and median expected share of the tested pixels, finds the smallest departing count whose p passes the sample's cut. It reports that count as a multiple of the expected count. Because this is a median pixel, a departure exactly at the limit is named about half the time.
 
 ### stage_where.py::read
-Edit 259: reads both sides of every Law Sphere unit from the Law Sphere's own counts (loss: held errors err of opp; gain: stray marks gerr of gopp). Expected count E = opp x s x r: s the sample's own rate on that side, r the unit's healthy relative rate mixed from the cell types at the Deconvolver's shares (types without a healthy reference, such as megakaryocytes, drop out and the rest are renormalized). Edit 266: the sample's own rate s is taken over the reference's units only, as the reference and its measured null were built.
+The Locator's reading. It takes the pixel counts C (stage_law_sphere.to_units), the law's expected point X (stage_law_sphere.expect_v3) and phi. For each side it gives:
+- the pixels tested and the places called (Benjamini-Hochberg 5 %);
+- how many called places are also beyond the operating limit;
+- the p cut and the detection limit;
+- the whole side's observed over expected, as a summary line;
+- each place's pixel id (kept under the key "unit"), calls, observed, expected, reading, operating half-width, exceedance, z, p and q.
+
+When the atlas v3 is not available, the reading says so and nothing else runs.
 
 ### stage_where.py::name
-Edit 259: names each called place from the positions reference v2 (where_units_v2.parquet): chromosome, hg19 start and end, kind (island or 50-CpG block), CpG and array-probe counts, island, nearest gene, relation and distance to its start, promoter and gene-body genes, CpG context; reads only the rows of the called units. The columns printed are NAME_COLS.
+Names each called place from the gene library (where_units_v2.parquet; layout only). The library's unit ids are the pixel ids. The logic is unchanged, except that a missing library file now gives a printed note instead of an error.
 
 ### stage_where.py::run
-Edit 259: the Locator in the one button, after the Law Sphere: read, name, write the full place list beside the report (<report>_where_places.csv) and keep the first TOP_IN_BUNDLE (300) places per side in the bundle block 'where', with each side's units tested, places called, p cut and detection limit, and the reference files read. Switched off with --no-locator.
+The Locator in the one button. It reads and names the places, writes the full place list beside the report and keeps the top 300 per side in the bundle. The bundle's reference record now names the law's expected point, the null and the atlas. The old record named rates, a null file, 57 types and 156 libraries.
 
 ### stage_q0_intake.py::sex_reading
 Edit 265: the sample's sex read from its own molecules: chrX and chrY molecules per CpG, each over the autosomes' (Stage Q0's per-chromosome counts). Male when chrY is at least 0.08 and chrX at most 0.75 of the autosomes; female when chrY is at most 0.04 and chrX at least 0.80; otherwise unclear. The rule (SEX_RULE) was measured on 54 GSE186458 libraries with GEO's sex (female chrX 0.87-1.13, chrY 0.014-0.021; male chrX 0.44-0.56, chrY 0.17-0.37). A declared sex that disagrees is flagged SEX_MISMATCH and printed; the reading continues, because loss of chrY occurs in blood cancers and in older men's blood. The bundle block sex_reading also records the declared sex and age.
@@ -4882,7 +4907,25 @@ IAM-A's sample-shape check no longer stops the reading: a sample outside its typ
 Edit 276 (finding F302): puts a healthy expectation built from the atlas onto the sample's own bisulfite conversion, e' = q_s + (e - q_atlas)(1 - q_s)/(1 - q_atlas), the exact inverse of the laboratory correction's level map (stage_conv_corr.apply_levels). The Met-A family reads entropy, which a corrected level below 0 does not have, so these readings keep the sample's own uncorrected levels and move the expectation instead; every expectation the module builds from the atlas columns mixed in the sample's shares passes through it (Met-A in the mix, whole-sample Met-A, departures, C-Scores, territories, healthy predictions). LAB holds q_sample and q_atlas when the one button applied the correction to this sample (set in run_sample.py after the islands meter); when LAB is None the expectation is unchanged. The level fits (the Deconvolver's readings) take the corrected levels unclipped (apply_levels(..., clip=False)); other readings keep the clipped corrected levels.
 
 ### stage_where.py::variant_check
-Edit 277 (finding F304): the Locator's variant guard. For each named place, one pass over the sample's own molecule file (named places' CpGs only) counts the changed calls CpG by CpG: T calls on held molecules for the loss side, C calls on unmarked molecules for the gain side, with the same molecule rule as the counter. A genetic variant at a CpG (for example C>T) changes that one CpG on every molecule that carries it (about half the molecules for one copy, all for two), while a change of methylation spreads over the place. A place whose top one or two CpGs carry at least VARIANT_TOP (60 %) of its changed calls, each changed on at least VARIANT_T_MIN (35 %) of the molecules covering it, is marked 'probable genetic variant at a CpG' with the CpGs, and counted apart (called_changes, probable_variants). Found on the healthy known-answer library: an island in ABCA2 with 147 of its 160 errors at one CpG, changed on 97 % of held molecules.
+Not changed. It still marks a probable genetic variant at a CpG from the sample's own molecules at each named place.
+
+### stage_where.py::_phi_of
+Takes the sample's copy overdispersion either as the record from the Deconvolver tools' measure_phi (the sample's two read halves) or as a number. It returns the value to use and a small record that the bundle prints. When the overdispersion could not be measured, it uses 1 (counting alone) and says so.
+
+### stage_where.py::_bb_sf
+Gives the probability of at least x departing calls out of n at an expected share s, with variance phi times the binomial variance (beta-binomial). With phi at 1, or a pixel with fewer than 2 calls, it is the plain binomial.
+
+### stage_where.py::_shift
+Moves an expected share by t person-to-person widths. On the loss side the move is in ln of a held pixel's unmethylated share; on the gain side it is in ln D, the log odds of an unmethylated pixel. The widths come in as values from the law module (SD_PERSON_LN_HELD, SD_PERSON_LND_BARE).
+
+### stage_where.py::null_p
+Computes the upper-tail p of a pixel's departing calls. It mixes the counting tail (_bb_sf) over the person-to-person width with 9 Gauss-Hermite nodes. A normal approximation screens first. Pixels with z below 0.5 keep the normal tail, because a p of 0.3 or more can never reach a Benjamini-Hochberg cut. Every other pixel is computed exactly. On 592,067 pixels the reading takes about 1 s.
+
+### stage_where.py::reading_ln
+Gives a place's reading in ln: its departure from the law's point toward the full surface. On the loss side the reading is ln(observed unmethylated share / expected). On the gain side it is ln D expected minus ln D observed. The function also returns the reading's counting standard error at the law's point, including phi. A place's operating half-width is the law module's OPERATING_HALFWIDTH of this error and the person width (k = 2). A reading beyond that half-width is an exceedance.
+
+### stage_where.py::pixel_sides
+Returns, for each pixel, the calls, the methylated calls, the law's expected level e and the two sides. A pixel is tested when its expected point is finite, it has at least the Law Sphere's MIN_CALLS calls, and it is not a depth pile-up (the Law Sphere's pileup_mask). The coin flip divides the sides; it is the law's upper fixed point, CEILING_EPS. A held pixel has e above the coin flip and a held error defined; it counts unmethylated calls against the share 1 - e. An unmethylated pixel has e below the coin flip; it counts methylated calls against the share e.
 
 ### Atlas route on sequenced samples (edit 280)
 Sequenced samples are read against the IAM Sequencing Atlas only: which cells are present, their shares, every level reading and every healthy range. IAM-Atlas v2.1 is the array atlas, built on array sites and the array scale. Two tests decided this. The presence test (six in-silico mixtures of real healthy molecules through the one button, finding F307): the Sequencing Atlas read granulocytes 0.59-0.64 of a planted 0.60, T cells 0.22-0.25 of 0.25, monocytes 0.05-0.11 of 0.08, NK 0.05-0.07 of 0.07, with no false presence, also at plasma depth; v2.1 on the same samples read monocytes and NK at 0 and lung macrophages at 0.26-0.36 in every blood mixture. The agreement test (51 reads of 17 never-used healthy libraries, F301): a sequenced sample's level on v2.1's scale differs from the Sequencing Atlas by an amount that depends on the cell type (about 2-3 % for cardiomyocytes, up to 23 % for cortical neurons), so no single conversion makes v2.1 a healthy ruler for sequencing. The v2.1 side reading and the v2.1 level fallback remain as the development option --dev-v21-presence for later tests. Cells only v2.1 holds (marrow progenitors, eosinophils, basophils, some T and NK subsets) have no open sequenced data of their own; the report says so under 'What we could not test, and why'.
@@ -4895,6 +4938,12 @@ The Deconvolver's sequencing reference from Atlas_IAMCell_v3 (WIRE-DECONV, 2026-
 
 ### stage_seq_atlas.py::levels_at
 The sample's methylation level at each marker CpG from the chain's own per-CpG counter (stage_law_sphere.count_pat_cpg, both read halves): methylated calls over calls, only where there is at least one call. Returns the levels and the calls, keyed by CpG number. The Deconvolver and the Law Sphere read the same counts, counted once (stage_prefetch.share).
+
+### stage_seq_atlas.py::deconvolve_v3
+New. Reads the cell shares of one sequenced sample on the Atlas_IAMCell_v3 Deconvolver reference (74 cell types, 6,646 marker CpGs). Inputs: the sample's methylation level at each marker CpG, the reference (each cell type's level and its person spread at each marker), and, when the chain has them, the number of calls at each marker. The model is that the sample's level at a marker equals the share-weighted sum of the cell types' levels, plus two noises: counting noise, with variance p(1 - p)/calls where p is the model's level at that marker, and the person's own cells, with variance equal to the sum over cell types of share squared times person spread squared. Each marker's weight is set from that model at equal shares, before the sample's levels are used, so the shares are a linear function of the levels and carry no bias from the weighting. The shares are solved by weighted least squares with one condition, that they sum to one. They are not clipped at zero: a clip gives every absent cell type a small positive share and takes it from the cell types that are present, which is the low reading W5 found. An absent cell type therefore reads near zero on either side, with an interval that contains zero. The standard uncertainty u of each share comes from the sandwich covariance: each marker's variance from the model at the fitted shares when calls are given, and from the marker's own residual (scaled by N/(N - K)) when they are not. The reported interval is share ± 2u (coverage factor 2, the agreed bar). raw_sum is the sum of the shares before the sum-to-one condition; a value away from 1 says the sample holds cells the reference does not have. Constant: DECONV_K = 2, the coverage factor.
+
+### stage_seq_atlas.py::deconvolve_v3.var
+The variance of each share from the sandwich form: the fit's design weighted by the counting variance at each marker (calls at the sample's own depth with the measured overdispersion) and the person variance of the reference, propagated through the sum-to-one least squares. Its square root, times 2, is the share's interval (k = 2).
 
 ### stage_metaa_atlas.py::expected_H_spread
 Edit 286 (development, run_sample.py's spread option; findings F313-F319): the expected disorder at each site of a sequenced sample when its level is drawn around the healthy level with the atlas's person-to-person spread (variance v) and then read as k of n reads, k ~ BetaBinomial; the exact binomial where v is 0. With SPREAD on it replaces the copy correction for whole-sample Met-A, the territories and Met-A in the mix: the copy correction read uneven floor sites as copies where there were none, and a conversion error moved it; the spread is measured by the atlas itself.
@@ -4941,37 +4990,16 @@ One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, t
 The summary over a set of pixels used by reading_v3: pooled angle and alarm, pooled held error against the law's held error at those pixels (the maintenance error rate with its counting se), kicks, phi, coins per restore and the halves; pile-up pixels left out of the pooled hold.
 
 ### stage_where_groups.py::load_sets
-Edit 296: one family's region sets from the Locator's folder Runtime Matrices/Where (WDIR), file where_sets_v1.npz (SETS_FILE): for each set its side and its groups of Law Sphere units.
-
-### stage_where_groups.py::expected_per_unit
-Edit 296: the Locator's own per-unit observed and expected count on one side (held errors on the loss side, stray marks on the gain side): the healthy relative rate in the sample's Deconvolver mix times the sample's own rate, over the reference's units.
+Not changed in logic. It reads the region-set layout (copy-timing domains, clock sites, islands, island runs) and gained an optional path argument. The unit ids are pixel ids.
 
 ### stage_where_groups.py::group_counts
-Edit 296: observed and expected summed over each group's units, with the number of its units the reference reads.
-
-### stage_where_groups.py::pval_g
-Edit 296: the upper-tail p of a group's observed count: negative binomial with mean the expected count and variance phi times it, phi measured on the healthy null in bins of expected count (EBG); Poisson when phi is at most 1.
-
-### stage_where_groups.py::detection_limit_g
-Edit 296: the detection limit printed per region set: at the median group's expected count, the smallest observed count, as a multiple of expected, called at the sample's own false-discovery cut.
+For each group, sums over its pixels tested on the set's side: the departing calls, the calls, and the expected departing calls (calls times the law's share).
 
 ### stage_where_groups.py::read
-Edit 296: the called groups of each region set (Benjamini-Hochberg 5 % per sample, set and side), with observed, expected, times expected and z; at most TOP_GROUPS kept in the bundle.
+Reads every region set the same way as single pixels. A group's p uses its summed calls and its calls-weighted expected share. The person-to-person shift enters as one shift for the whole group, because a person's shift moves every pixel together. Each group is called by Benjamini-Hochberg 5 % within its set and side, and carries its reading, operating half-width and exceedance.
 
 ### stage_where_groups.py::read_all
-Edit 296: every region set on one sample, from the measured null (NULL_FILE, where_groups_null_v2.json): copy-timing domains for each of FAMILIES (the default timing thirds and the blood, endothelial and epithelial lines, as the copy-timing instrument counts them); clock sites and islands once. Bundle block 'where_regions'.
-
-### stage_where_groups.py::pval_own
-Edit 297 (findings F338, F344): the upper-tail p of a group's observed count against its expected count, negative binomial with variance phi x E where phi is that group's own healthy spread (the variance of its 156 leave-one-out healthy z, floored at 1); Poisson where phi is 1.
-
-### stage_where_groups.py::_split_null
-Edit 297: reads one region set's null in either form: the earlier list of bins, or {bins, group_phi}.
-
-### stage_where_groups.py::_pvals
-Edit 297: each group's p from its own measured spread where at least 50 healthy libraries gave it one; otherwise from its expected-count bin, a bin with too few healthy groups taking the nearest measured bin's spread (never plain counting noise).
-
-### stage_where_groups.py::_limit
-Edit 297: the detection limit at the median tested group: its expected count, the median own spread, and the smallest count over expected that passes the false-discovery cut.
+Runs every family's copy-timing sets and the default family's clock sites and islands on the sample's pixels. It uses the expected point X and phi; the measured leave-one-out null file is no longer read.
 
 ### stage_where_shape.py::unit_windows
 Edit 300 (F345): each Law Sphere unit's window: units in order of their first CpG, cut every win_units along one chromosome.
@@ -4991,17 +5019,11 @@ Edit 300: loads where_shape_ref_v1 (the .npz, or its two parts joined), decoding
 ### stage_where_shape.py::read_all
 Edit 300: coupling and run lengths by window (2,000 and 10,000 Law Sphere units) on one sample: bundle block where_shape.
 
-### stage_where_judge.py::load_rules
-Edit 319 (F379, F381): reads Runtime Matrices/Where/where_rules_v1.json, each where reader's healthy allowance (pooled 95th percentile, and per type where 34 independent healthy libraries give at least 3 of that type).
-
-### stage_where_judge.py::allowance
-Edit 319: the healthy allowance for one reader and cell type: the larger of the type's healthy maximum and the pooled 95th percentile where the type has at least 3 independent healthy libraries, else the pooled 95th percentile.
-
 ### stage_where_judge.py::judge.add
 Edit 319: inside judge, adds one reader's result (its key in where_rules_v1.json and its called count) with its allowance, the allowance's basis and its label; readers with no rule or no count are skipped.
 
 ### stage_where_judge.py::judge
-Edit 319: labels each where reader's called count already in the bundle (the Locator's places, every region set, the coupling and run-length windows) 'changed places found' when it exceeds the allowance for the sample's main cell, else 'within healthy chance calls'; bundle where_judged. Calibration (each healthy library left out): 28 of 34 healthy libraries flag no reader, mean 0.71 flags across 17 reader sets (F381).
+Labels each reader by its own false discovery control, with no allowance file. A reader with at least one called place reads "changed places found". A reader with none reads "no place departs from the law beyond the null". Each label carries the bound q times the number called on the false places expected among them.
 
 ### stage_prefetch.py::_open
 Edit 320: opens a .pat file as text (gzip when it ends .gz).
@@ -5139,4 +5161,10 @@ Where an atlas file is on disk: FOLDER/<relative path>, or for a tier-1 layer FO
 
 ### run_sample.py::main._cnt_v3
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
+
+### run_sample.py::_maintenance_block
+Added. Called once in `main()`, after every stage that writes the maintenance block and the Law Sphere have run and before the report is built. It replaces `o['iam_a']` with `stage_law_expect.maintenance_block(o['iam_a'], control-free record)`. The bundle key `iam_a` keeps its name because the IAMRCell gatherer's paths (`iam_a.count.*`, `iam_a.sites.*`, `iam_a.loose_share`) point to it. The key is never printed.
+
+### run_sample.py::_summary_line
+Added. Builds the run's one summary line. For sequencing it gives the main cell, the maintenance error rate with its standard error and state, and the Locator's places. For arrays it names the array stage's numbers by what they read (entropy ratio at the neutrophil identity sites, clustering ratio, same-run tare) without that stage's state word, then the maintenance error rate when a sequencing block exists. No retired instrument name or "healthy" appears in either branch.
 

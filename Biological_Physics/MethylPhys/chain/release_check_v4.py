@@ -85,7 +85,7 @@ def V2(tmp):
     gate_ok = c0 == 3 and "GENOME_COVERAGE_REFUSED" in l0 and "WHY: genome coverage" in l0
     out = os.path.join(tmp, "V2.html"); code, log = R3.run([PY, RS, "--pat", pat, "--seq-cell", "cd8 t cells", "--specimen", "sorted cd8 t cells", "--dev-allow-partial-genome", "--id", "CONSTRUCTED_PAT", "--out", out, "--ledger", os.path.join(tmp, "ledger.jsonl")])
     q = (R3._bundle(out) or {}).get("iam_a") or {}
-    ok = not mism and n_read == G["read"] and code == 0 and q.get("stage") == "Q2" and q.get("A") is None and bool(q.get("refusal")) and gate_ok
+    ok = not mism and n_read == G["read"] and code == 0 and q.get("stage") == "Q2" and q.get("maintenance_error_rate") is None and bool(q.get("refusal")) and gate_ok
     rec("V2", ok, f"{n_read} of {G['read']} grand-test readings reproduced exactly, {len(mism)} differ {mism[:3]}; constructed .pat: stage {q.get('stage')}, "
         f"refused: {str(q.get('refusal'))[:90]}; coverage gate stops it with its explanation: {gate_ok}" + ("" if code == 0 else " | exit %d %s" % (code, log[-200:])))
 
@@ -160,7 +160,7 @@ def V7(tmp):
                         "--id", "PLANTED_BAM", "--out", out, "--ledger", os.path.join(tmp, "ledger.jsonl")])
     q = (R3._bundle(out) or {}).get("iam_a") or {}; n = (q.get("count") or {}).get("held_opp")
     rec("V7", code == 0 and os.path.exists(out) and bool(n), f"exit {code}; report written: {os.path.exists(out)}; held-error opportunities counted: {n}; "
-        f"A {q.get('A')} ({q.get('state') or q.get('refusal', '')})"[:300])
+        f"maintenance error rate {q.get('maintenance_error_rate')} ({q.get('state') or q.get('refusal', '')})"[:300])
 
 def V8(tmp):
     """Buffy coat (2026-10-18): accepted at intake, read on the whole-blood path, labeled as its own specimen. Met-A and the C-Score carry no

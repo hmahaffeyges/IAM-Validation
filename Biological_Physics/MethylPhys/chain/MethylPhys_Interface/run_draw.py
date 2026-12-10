@@ -78,9 +78,9 @@ def main():
         top = sorted(R["sources"].items(), key=lambda kv: -kv[1]["share"])
         L.append(f"{h.replace('_', ' ')}: {sum(1 for _, v in top if v['share'] >= 0.001)} sources above 0.001; " + ", ".join(
             f"{c} {v['share']:.3f}" + (f" (Met-A {v['met_a']:.3f})" if v.get("met_a") is not None else "") for c, v in top[:8]))
-        q = R.get("iam_a") or {}
-        L.append(f"   IAM-A: {q.get('A')} {q.get('state', '')}" + (f", counting range {q['counting']['A_95']}" if (q.get('counting') or {}).get('A_95') else "")
-                 + (f" ({str(q.get('refusal'))[:120]})" if q.get("A") is None and q else ""))
+        q = R.get("iam_a") or {}   # wiring 2026-12-09 (### WIRE-MAINT): the one maintenance reading
+        L.append(f"   maintenance error rate: {q.get('maintenance_error_rate')}" + (f" ± {q.get('maintenance_error_rate_se')} ({q.get('state')}; operating range {q.get('operating_range')})" if q.get("maintenance_error_rate") is not None else "")
+                 + (f" ({str(q.get('refusal'))[:120]})" if q.get("maintenance_error_rate") is None and q else ""))
     if "plasma_not_explained_by_own_blood_cells" in rec:
         U = rec["plasma_not_explained_by_own_blood_cells"]
         L.append("plasma sources the person's own blood cells do not explain: " + (", ".join(f"{c} {v['plasma_share']:.3f}" for c, v in list(U.items())[:10]) or "none"))

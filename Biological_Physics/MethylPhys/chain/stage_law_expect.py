@@ -87,4 +87,82 @@ def law_read(u, x, o, e, L):
         if ob <= 0: out[nm] = None; continue
         meas = float(e[m].sum() / ob); exp_ = float((o[m] * pe[m]).sum() / ob)
         out[nm] = round(meas / exp_, 4); out[nm + "_measured"] = round(meas, 6); out[nm + "_expected"] = round(exp_, 6); out[nm + "_units"] = int(m.sum())
+        out[nm + "_errors"] = float(e[m].sum()); out[nm + "_chances"] = ob   # wiring 2026-12-09 (### WIRE-MAINT): the counts behind the counting standard error
     return out
+
+
+# ---- the maintenance block (wiring 2026-12-09, ### WIRE-MAINT): ONE maintenance reading in the bundle's maintenance block, the control-free
+# maintenance error rate read above, with its counting standard error and the operating range; the old fitted line's fields are dropped.
+import math as _math
+READING = "maintenance error rate"
+STATES = ("inside the operating range", "exceedance above", "exceedance below")
+KEEP = ("stage", "cell", "chemistry", "input", "count", "count_note", "held_err", "loose_share", "sites", "mixture", "per_cell", "refusal_code",
+        "refusal", "intake", "pipeline", "cscore", "law_calibration")
+RETIRED_WORDS = (("IAM-A's number", "the maintenance error rate"), ("IAM-A", "the maintenance error rate"))
+
+
+def _words(s):
+    """A text written by an earlier stage, with the retired instrument name replaced by the reading's field name."""
+    s = str(s)
+    for a, b in RETIRED_WORDS: s = s.replace(a, b)
+    return s
+
+
+def maintenance_block(q, cf):
+    """The maintenance block rebuilt around ONE reading: the control-free maintenance error rate (A_control_free of read() above: the firm units'
+    held error over IAM's Law's held error at the sample's own domain looseness and loose share, on the atlas laboratory's term), with
+      - its counting standard error: the law's expectation is fixed, so the reading's relative error is that of the held-error count,
+        se(ln rate) = 1 / sqrt(held errors counted in the law's looseness range) (Poisson counting on the sample's own counts);
+      - the operating half-width in ln around the reference point 1: the law module's OPERATING_HALFWIDTH(se, SD_PERSON_LN_HELD) (k = 2);
+      - state: 'inside the operating range', 'exceedance above' (more held errors than the law gives) or 'exceedance below';
+      - the gauge's ends on the same scale: the lower fixed point FLOOR and the upper fixed point CEILING_EPS read through A_CONTROL_FREE at
+        the law's expected held error.
+    Kept: the raw counts and the block's identity (KEEP). Dropped: every other key (the old fitted line's A, band, state, prediction, derived
+    line with its band and state, the counting error of the old A, the density-standardized and shape-check readings, commissioning text);
+    their names are listed in 'dropped'. A file Stage Q0 stopped (any refusal code but MIXED_SAMPLE) is not read. A mixture or a mixed
+    specimen is read on the whole sample and marked as a summary line."""
+    q = dict(q or {}); cf = cf or {}
+    out = dict(stage=q.get("stage"), reading=READING, label=LABEL)
+    out.update({k: q[k] for k in KEEP if k in q and k != "stage"})
+    for k in ("refusal", "count_note", "per_cell"):
+        if out.get(k) is not None: out[k] = _words(out[k])
+    out["dropped"] = sorted(k for k in q if k not in KEEP)
+    out.update(maintenance_error_rate=None, maintenance_error_rate_se=None, state=None)
+    code = q.get("refusal_code")
+    if code and code != "MIXED_SAMPLE":
+        out["refusal"] = out.get("refusal") or f"maintenance error rate not read: Stage Q0 stopped the file ({code})"
+        return out
+    law = cf.get("law") or {}
+    if cf.get("status") != "OK" or not law.get("A_law_errors") or cf.get("A_control_free") is None:
+        why = cf.get("reason") or ("the Law Sphere's control-free reading was not run on this sample" if not cf else
+                                   "the control-free record carries no held-error count (written before the count was kept): re-run the Law Sphere" if cf.get("status") == "OK" and "A_law_errors" not in law else
+                                   "no held errors counted in the law's looseness range")
+        out["refusal"] = out.get("refusal") or f"maintenance error rate not read: {_words(why)}"
+        return out
+    A = float(cf["A_control_free"]); n_err = float(law["A_law_errors"]); se_ln = 1.0 / _math.sqrt(n_err)
+    hw = float(LC.OPERATING_HALFWIDTH(se_ln, LC.SD_PERSON_LN_HELD)); lnA = _math.log(A); ep = float(law["A_law_expected"])
+    state = STATES[0] if abs(lnA) <= hw else (STATES[1] if lnA > 0 else STATES[2])
+    mixed = code == "MIXED_SAMPLE" or str(q.get("cell") or "").startswith(("mixed specimen", "mixture"))
+    out.pop("refusal", None)
+    out.update(maintenance_error_rate=round(A, 4), maintenance_error_rate_se=round(A * se_ln, 4), state=state, se_ln=round(se_ln, 5),
+               person_width_ln=float(LC.SD_PERSON_LN_HELD), operating_halfwidth_ln=round(hw, 5),
+               operating_range=[round(_math.exp(-hw), 4), round(_math.exp(hw), 4)],
+               measured_held_error=law.get("A_law_measured"), law_expected_held_error=law.get("A_law_expected"),
+               held_errors_counted=int(round(n_err)), held_chances_counted=law.get("A_law_chances"), firm_units=law.get("A_law_units"),
+               laboratory_term=float(LC.ATLAS_TERM_LAW), floor=float(LC.A_CONTROL_FREE(LC.FLOOR, ep)), ceiling=float(LC.A_CONTROL_FREE(LC.CEILING_EPS, ep)),
+               scope=("the whole sample: a summary line (a mixture); each cell's own score on the law is the answer" if mixed else "the named cell"),
+               source="development.law_sphere.control_free (stage_law_expect.read)",
+               what="1 = IAM's Law at this sample's own layout; right of 1 = more held errors than the law gives; a reading beyond the operating range is an exceedance to monitor and re-check")
+    return out
+
+
+def summary(q):
+    """The run summary's maintenance part: the reading, its standard error and its state; or why it was not read."""
+    if not q: return "maintenance error rate not run (no sequencing input)"
+    if q.get("maintenance_error_rate") is None:
+        why = str(q.get("refusal") or "")
+        for p in ("the maintenance error rate not read: ", "maintenance error rate not read: "):
+            if why.startswith(p): why = why[len(p):]
+        return "maintenance error rate not read" + (f" ({why[:140]})" if why else "")
+    lo, hi = q["operating_range"]
+    return f"maintenance error rate {q['maintenance_error_rate']:.4f} ± {q['maintenance_error_rate_se']:.4f} ({q['state']}; operating range {lo:.3f} to {hi:.3f})"

@@ -40,9 +40,9 @@ def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None):
             R = D21.reference(panel); _REF[tuple(panel)] = (R, D21.markers(R))
         R, M = _REF[tuple(panel)]
     b = pd.Series(beta, dtype="float64"); b.index = b.index.astype(str)
-    have = int(b.reindex(M).notna().sum()); rec = {"stage": "D21", "reading": "cell shares", "tool": "IAM-Deconvolver (version 2)",
+    have = int(b.reindex(M).notna().sum()); rec = {"stage": "D21", "reading": "cell shares", "tool": ("IAM-Deconvolver (version 2)" if seqref is None else "IAM-Deconvolver (version 3: fixed-weight least squares, shares sum to one)"),
         "reference": ref, "panel": panel, "markers": len(M), "markers_measured": have,
-        "commissioning": (D21.DECONV_V21_COMMISSIONING if seqref is None else {"status": "DEVELOPMENT", "use": "cell shares of a sequenced sample against the IAM Sequencing Atlas", "note": "not commissioned by our standards; the IAM-Deconvolver's commissioning (2026-10-17) covers blood-cell shares on arrays only"}), "error_bars": "information, not calibrated"}
+        "commissioning": (D21.DECONV_V21_COMMISSIONING if seqref is None else {"status": "DEVELOPMENT", "use": "cell shares of a sequenced sample against the IAM Sequencing Atlas", "note": "not commissioned by our standards; the IAM-Deconvolver's commissioning (2026-10-17) covers blood-cell shares on arrays only"}), "error_bars": ("information, not calibrated" if seqref is None else "share +/- 2 standard uncertainties (counting noise and the reference's person spread); coverage proved on planted mixtures (wire_checks W5U); development")}
     if sequencing and SEQ_READ_MARKERS <= have < MIN_MARKER_SHARE * len(M):   # 2026-10-23: shallow sequencing (plasma), read and flagged
         rec["coverage_flag"] = (f"read on {have} of {len(M)} marker sites ({have / len(M):.0%}; below the half an array needs): shallow sequencing, "
                                 "each site from a few molecules; shares read and flagged")
@@ -52,14 +52,19 @@ def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None):
                                "stage_v4.MIN_MARKER_SHARE (operational, not measured)", "too few of the sites that tell the six blood cells apart were measured to solve the shares",
                                "check Stage 1 detection (probes at background are removed); a complete EPIC v1 array measures nearly all of them", provisional=True)
         return rec
-    d = D21.deconvolve(b, R, M, counts=counts); com = set(D21.DECONV_V21_COMMISSIONING["cells"]) if list(panel) == list(D21.BLOOD6) else set()   # commissioned on the six-cell panel only
-    if counts is not None: rec["noise_weighting"] = "each site weighted by its read count's counting noise, from the model (development, --dev-seq-noise-weight)"
+    if seqref is not None: import stage_seq_atlas as SQ3   # WIRE-DECONV 2026-12-10: the v3 reference has its own solver
+    d = (D21.deconvolve(b, R, M, counts=counts) if seqref is None else SQ3.deconvolve_v3(b, R, M, counts=counts)); com = set(D21.DECONV_V21_COMMISSIONING["cells"]) if list(panel) == list(D21.BLOOD6) else set()   # commissioned on the six-cell panel only
+    if counts is not None and seqref is not None: rec["noise_weighting"] = "site weights fixed at equal shares (counting noise from the calls plus person spread); interval from each site's calls"
+    elif counts is not None: rec["noise_weighting"] = "each site weighted by its read count's counting noise, from the model (development, --dev-seq-noise-weight)"
     rec["cells"] = [{"cell": c, "share": round(d["shares"][c], 4), "interval_95": [round(x, 4) for x in d["interval_95"][c]],
                      "resampled_median": round((d.get("resampled_median") or {}).get(c, float("nan")), 4),
                      "status": "commissioned" if c in com else "development"} for c in panel]
     for x in rec["cells"]:   # 2026-10-22: on a wide panel close relatives can trade a share, and the best fit can then fall outside its own 95 % range
         lo, hi = x["interval_95"]
         if not (lo <= x["share"] <= hi): x["resolved"] = False; x["note"] = "share outside its own 95 % range: not resolved from its close relatives in the atlas (development)"
+    if seqref is not None:   # WIRE-DECONV 2026-12-10: the v3 interval is closed form, share +/- k u (no resampling)
+        for x in rec["cells"]: x.pop("resampled_median", None); x["standard_uncertainty"] = round(d["u"][x["cell"]], 4)
+        rec.update(interval=d["interval"], coverage_factor=d["k"])
     rec.update(sites_used=d["sites_used"], raw_sum=round(d["raw_sum"], 4))
     return rec
 

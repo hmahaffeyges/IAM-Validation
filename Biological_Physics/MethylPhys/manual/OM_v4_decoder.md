@@ -83,21 +83,21 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **51 Python files** holding **761 functions** (nested ones included); 761 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **51 Python files** holding **764 functions** (nested ones included); 764 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,012 | 25 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,035 | 27 | 11 | 10 |
 | `stage_0_intake.py` | 1,310 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
 | `conductor_v3.py` | 321 | 20 | 18 | 0 |
 | `stage_m_met_a.py` | 102 | 7 | 3 | 0 |
-| `MethylPhys_Interface/report_v4.py` | 607 | 41 | 17 | 17 |
-| `MethylPhys_Interface/report_v3.py` | 297 | 9 | 9 | 9 |
-| `MethylPhys_Interface/report_figs_v4.py` | 157 | 8 | 6 | 2 |
+| `MethylPhys_Interface/report_v4.py` | 594 | 41 | 17 | 17 |
+| `MethylPhys_Interface/report_v3.py` | 298 | 9 | 9 | 9 |
+| `MethylPhys_Interface/report_figs_v4.py` | 159 | 8 | 6 | 2 |
 | `dev_stages.py` | 400 | 30 | 1 | 0 |
-| `stage_v4.py` | 199 | 11 | 4 | 2 |
+| `stage_v4.py` | 204 | 11 | 4 | 2 |
 | `stage_deconv_v21.py` | 221 | 7 | 4 | 0 |
 | `stage_q2_selfref.py` | 722 | 58 | 0 | 11 |
 | `stage_atlas_commission.py` | 62 | 8 | 1 | 0 |
@@ -121,22 +121,22 @@ Read from the code at build time: the one command can load **51 Python files** h
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
 | `stage_law_sphere.py` | 556 | 34 | 0 | 0 |
-| `stage_law_expect.py` | 91 | 4 | 0 | 0 |
+| `stage_law_expect.py` | 169 | 7 | 0 | 0 |
 | `stage_law_constants.py` | 169 | 21 | 0 | 0 |
-| `stage_bare_side.py` | 155 | 9 | 0 | 0 |
+| `stage_bare_side.py` | 195 | 10 | 0 | 0 |
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 96 | 9 | 0 | 0 |
 | `stage_percell_law.py` | 143 | 6 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
-| `stage_where.py` | 177 | 8 | 0 | 0 |
-| `stage_where_groups.py` | 123 | 11 | 0 | 0 |
+| `stage_where.py` | 227 | 12 | 0 | 0 |
+| `stage_where_groups.py` | 77 | 4 | 0 | 0 |
 | `stage_where_shape.py` | 94 | 6 | 0 | 0 |
 | `stage_prefetch.py` | 64 | 11 | 0 | 0 |
-| `stage_where_judge.py` | 32 | 4 | 0 | 0 |
+| `stage_where_judge.py` | 28 | 2 | 0 | 0 |
 | `MethylPhys_Interface/reference_globes.py` | 279 | 15 | 0 | 0 |
 | `MethylPhys_Interface/run_series.py` | 199 | 7 | 0 | 0 |
 | `MethylPhys_Interface/run_draw.py` | 91 | 5 | 0 | 0 |
-| `stage_seq_atlas.py` | 1,033 | 55 | 0 | 0 |
+| `stage_seq_atlas.py` | 1,065 | 57 | 0 | 0 |
 | `stage_deconv_tools.py` | 223 | 13 | 0 | 0 |
 
 ## The one command's options
@@ -1542,7 +1542,7 @@ Register T1 and C3: in every sequencing reading, the held and absent sides count
 (count_pat_sites) at the islands territory (sites every healthy cell type keeps unmarked, so what is counted there is the library's own
 meter) and at the epiTOC2 mitotic-clock CpGs with 25 CpGs either side. Written as iam_a.sites; it never changes a reading.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 702 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 730 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
 
 ### `run_sample.py::_bio_root`
 
@@ -1558,21 +1558,21 @@ Gives the run its identifier, `RUN-YYYYMMDD-NN`: the UTC date and the next numbe
 about to append to. A run makes no claim and passes no bar; it is one execution on one specimen, and the identifier lets a reading be
 found again.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 59 (19 lines) · arguments: ledger_path · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 84 (19 lines) · arguments: ledger_path · calls: array run 1, bam run 1
 
 ### `run_sample.py::_covariates`
 
 Collects the phenotype and covariates for the run: a JSON object from `--covariates`, then each `--covariate KEY=VALUE` on top. They
 are kept in the bundle and the custody record and are never printed in the report's prose. No stage reads them.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 80 (16 lines) · arguments: a · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 105 (16 lines) · arguments: a · calls: array run 1, bam run 1
 
 ### `run_sample.py::_sha12`
 
 The first 12 hexadecimal characters of a file's SHA-256, used to fingerprint each frozen input in `_versions`. Returns nothing if the
 file cannot be read.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 98 (10 lines) · arguments: path · calls: array run 18, bam run 18
+*Code:* `MethylPhys_Interface/run_sample.py` line 123 (10 lines) · arguments: path · calls: array run 18, bam run 18
 
 ### `run_sample.py::_versions`
 
@@ -1580,7 +1580,7 @@ Records everything that can change a reading: the UTC time, the Python and methy
 the working copy had uncommitted changes, and a short hash and size of each frozen matrix and stage file. Two runs months apart can
 be pooled only if these match.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 110 (55 lines) · arguments: chain_dir · calls: array run 1, bam run 1 · files named: `Runtime Matrices/IAM_A_Positions/hg19_cpg_chrom_ranges.json`, `Runtime Matrices/IAM_A_Positions/iama_positions_v2.json`, `Runtime Matrices/Intake/intake_thresholds_v1.json`, `Runtime Matrices/Met_A_Floors/blood_composition_EPIC_v1.json`, `Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `Runtime Matrices/Met_A_Floors/metA_floors_v1_3_loo.csv`, `Runtime Matrices/Met_A_Floors/neutrophil_reference_v1_2.json`, `Runtime Matrices/Met_A_Floors/noise_gate_EPIC_v1.json`, `Runtime Matrices/Met_A_Floors/noise_sites_EPIC_v1.json`, `compact_manifest.json`, `in compact_manifest.json`, `transfer_v21_final.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 135 (55 lines) · arguments: chain_dir · calls: array run 1, bam run 1 · files named: `Runtime Matrices/IAM_A_Positions/hg19_cpg_chrom_ranges.json`, `Runtime Matrices/IAM_A_Positions/iama_positions_v2.json`, `Runtime Matrices/Intake/intake_thresholds_v1.json`, `Runtime Matrices/Met_A_Floors/blood_composition_EPIC_v1.json`, `Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `Runtime Matrices/Met_A_Floors/metA_floors_v1_3_loo.csv`, `Runtime Matrices/Met_A_Floors/neutrophil_reference_v1_2.json`, `Runtime Matrices/Met_A_Floors/noise_gate_EPIC_v1.json`, `Runtime Matrices/Met_A_Floors/noise_sites_EPIC_v1.json`, `compact_manifest.json`, `in compact_manifest.json`, `transfer_v21_final.json`
 
 ### `run_sample.py::_why`
 
@@ -1590,27 +1590,27 @@ a missing manifest (exit code 3), a corrupt IDAT, Stage 1's platform refusal and
 rows under "Why the chain stopped or flagged this sample". Release check V11 fails if any exit with code 2 or 3 has no explanation in its
 own block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 167 (8 lines) · arguments: rec, check, outcome, measured, limit, source, means, todo, provisional · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 192 (8 lines) · arguments: rec, check, outcome, measured, limit, source, means, todo, provisional · calls: not called on the traced runs
 
 ### `run_sample.py::_hash_id`
 
 Replaces a typed identifier with the first 32 characters of its SHA-256. An identifier that already looks like a hash (16 or more
 hexadecimal characters) is kept. The engine never stores a cleartext identifier.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 177 (5 lines) · arguments: x · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 202 (5 lines) · arguments: x · calls: array run 1, bam run 1
 
 ### `run_sample.py::_id_collides`
 
 True when the typed sample id is the name of an IAM-Atlas v2.1 cell type or of a provisional column. Then the id is hashed in its own field only and the bundle's text is not searched for it, so a cell's name is never erased (found when the id 'megakaryocytes' erased the cell's name in provisional reference test 1).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 184 (12 lines) · arguments: sid · calls: not called on the traced runs · files named: `import pyarrow.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 209 (12 lines) · arguments: sid · calls: not called on the traced runs · files named: `import pyarrow.parquet`
 
 ### `run_sample.py::_redact`
 
 Walks the whole bundle (every string, dictionary key and list) and replaces each whole-token occurrence of the typed identifier with
 its hash, so neither the bundle nor the ledger carries the typed name. The printed report keeps the typed name for the operator.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 197 (11 lines) · arguments: obj, typed, hid · calls: array run 4, bam run 4
+*Code:* `MethylPhys_Interface/run_sample.py` line 222 (11 lines) · arguments: obj, typed, hid · calls: array run 4, bam run 4
 
 ### `run_sample.py::_redact.f`
 
@@ -1630,7 +1630,7 @@ false marks of the same library is the unmarked side's write error (register A17
 before that every bwa-meth read was skipped on the BAM route, found while designing PHY-091). Synthetic test, through the one command on a
 synthetic bwa-meth BAM with planted conversion failure: `doors/data/DEV_ERASE_01/conv_01/conv_synthetic.py` (GitHub); for `tc_err`, planted T->C with a low-quality share to be excluded: `doors/data/DEV_ERASE_01/conv_01/tc_synthetic.py` (GitHub). With `--dev-count-sites islands` (2026-11-15, register T1) the same count is also made at the islands territory (stage_metaa_atlas.territory_sets: the sites every healthy cell type in IAM-Atlas v2.1 keeps below 0.2), both sides, so the stray-mark rate there can be set against the writer's one-step error plus the laboratory's meter; any other value names a cell's Met-A identity sites. Since 2026-11-16 the option takes a comma list (for example `islands,epitoc2`): each set is counted from the same file, the first set still fills `count_sites`, and every set is kept under `count_sites_all`, so the mitotic clock and its islands meter come from one reading (synthetic: `doors/data/DEV_ERASE_01/conv_01/multi_sites_synthetic.py`, GitHub: the islands count of a two-set run must equal the islands-only run exactly). With `--dev-count-sites epitoc2` (2026-11-15, register C3) the count is made at the 163 CpGs of the epiTOC2 mitotic clock (Teschendorff 2020, Genome Medicine; Runtime Matrices/Clock_Sites/epitoc2_sites.csv) and 25 CpGs either side in genome order, so the writer's stray-mark rate there can be set against the clock's per-round gain (about 5e-5): their ratio is the share of stray marks kept each round of writing and erasing.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 202 (5 lines) · arguments: v · calls: array run 865, bam run 359
+*Code:* `MethylPhys_Interface/run_sample.py` line 227 (5 lines) · arguments: v · calls: array run 865, bam run 359
 
 ### `run_sample.py::_metaa_atlas`
 
@@ -1639,18 +1639,18 @@ unless both designs were mapped, reads Met-A against CELL in IAM-Atlas v2.1 (`st
 3 healthy samples of the same cell run the same way, never this one), tares it (`stage_metaa_atlas.tare`). Written under bundle
 `development.metaa_atlas`; the reading, gauge and tare are untouched.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 210 (36 lines) · arguments: a, b · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 235 (36 lines) · arguments: a, b · calls: not called on the traced runs
 
 ### `run_sample.py::_law_sphere`
 
-`--dev-law-sphere` with `--pat` or `--geo-pat` (development, on in the full chain; edit 205): after IAM-A's count and the
-Deconvolver's shares, reads every sequencing-sphere unit from the sample's molecules by IAM-A's own rule and sets it against the law's
-expected point in the sample's own cells (`stage_law_sphere.reading`, Section 18b). Written under bundle `development.law_sphere`: the 14
-layers summarised per job and for the whole sample; `--law-sphere-out` saves them per unit. Not run without a molecule file, IAM-A's loose
-share or the Deconvolver's shares (the reason is written).
-With `--out`, also writes the Law Sphere page `<report>_law_sphere.html` (edit 208). In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It also reads samples IAM-A does not read as one cell type (mixtures), in their own shares; without IAM-A's loose share it takes the sphere's own (edit 210). Edit 358: after the counts are made, the Deconvolver's development tools read them (stage_deconv_tools.read) on the sample's route (cell-free, cellular mixture or named cell, from the intake's specimen route) and write development.deconv_tools; an error there is recorded and never stops the run. Edit 364: after IAM-A's control-free reading, IAM's Law on the bare side (stage_bare_side.read, section 7c) reads the same counts and its score (stage_bare_side.score) against the chain's main cell; written under bundle bare_side and in this record; an error there is recorded and never stops the run. Edit 378 (2026-12-08): the units are counted from the molecules on every sequencing sample, and the Deconvolver's tools run first on those counts. The law's expected point uses Stage D21's cell shares; when D21 withholds them (its coverage rule: at least half of its 5,799 marker sites measured), it uses the tools' called cells (present and called after look-elsewhere), and records which one spoke in shares_source. IAM-A control-free and the bare side read the counts whatever the shares. Only the readings that need cell shares (the expected point, the hold alarm, the unused islands, the Locator) are skipped when neither Deconvolver calls a cell, with the reason printed.
+Three changes:
+- The law's expected point per pixel (expect_v3) is built once, kept as _X3 and passed to both the Law Sphere reading and the Locator. The Law Sphere's own reading is unchanged.
+- Before the Locator, the sample's copy overdispersion is measured from its two read halves (measure_phi). The Locator and the region reader both use it.
+- The window reader for coupling and run lengths (stage_where_shape) is no longer called. The bundle records it as not run, awaiting the law's expected point and person-to-person width for those quantities. The file stays in the chain. Its counting pass in stage_prefetch still runs and is not read.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 522 (89 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_where_places.csv`, `positions.npz`, `unused_islands_v1.json`
+The printed lines no longer say "healthy".
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 547 (92 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_where_places.csv`, `positions.npz`, `unused_islands_v1.json`
 
 ### `run_sample.py::_genome_globe`
 
@@ -1659,7 +1659,7 @@ autosomes (`stage_q2_globe.count_pat_regions`) and draws the sample against its 
 against that second file (`pair_globe`, named by `--prior-name`). Written under bundle `development.genome_globe`; with `--explorer-spec`,
 the Globe Explorer file. In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It draws for mixtures too, each region against the sample's own prediction from its loose share (edit 211).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 612 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 640 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
 
 ### `run_sample.py::_build`
 
@@ -1667,7 +1667,7 @@ the Globe Explorer file. In the full chain it runs on every sequenced sample, in
 matrix of levels (sites x cell types), with its report (variance kept, sky covered and masked, distance agreement, edge ratio, and each named
 site group's concentration against random groups) to `--bundle` and the layout to `--build-out`.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 254 (266 lines) · arguments: a · calls: not called on the traced runs · constants read: `_ISV_ABOUT` · files named: `--build seq-metaa-counts needs --build-samples INPUTS.csv`, `--build seq-metaa-donors needs --build-samples INPUTS.csv`, `--build seq-metaa-inner needs --build-input TRIMMED_DONOR_COUNTS.parquet`, `--build seq-terr-halves needs --build-samples INPUTS.csv`, `--build seq-wg-layers needs --build-input TEXTURES.npz`, `--build seq-wg-sphere needs --build-input TEXTURES.npz`, `--build-samples B and --bundle OUT.json`, `--build-samples NOISE_MAPS.npz`, `MORE.npz`, `_layout.npz`, `_summary.txt`, `and --bundle OUT.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 279 (266 lines) · arguments: a · calls: not called on the traced runs · constants read: `_ISV_ABOUT` · files named: `--build seq-metaa-counts needs --build-samples INPUTS.csv`, `--build seq-metaa-donors needs --build-samples INPUTS.csv`, `--build seq-metaa-inner needs --build-input TRIMMED_DONOR_COUNTS.parquet`, `--build seq-terr-halves needs --build-samples INPUTS.csv`, `--build seq-wg-layers needs --build-input TEXTURES.npz`, `--build seq-wg-sphere needs --build-input TEXTURES.npz`, `--build-samples B and --bundle OUT.json`, `--build-samples NOISE_MAPS.npz`, `MORE.npz`, `_layout.npz`, `_summary.txt`, `and --bundle OUT.json`
 
 ### `run_sample.py::_dev_run`
 
@@ -1675,30 +1675,25 @@ Runs the development readings named by `--dev-*` flags (direction, trace cell, f
 B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each writes its own record under `bundle["development"]`,
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 640 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 668 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
 ### `run_sample.py::main`
 
-The orchestration described above, from parsing the command to writing the ledger row. Decides which stages run, stops the run with
-exit code 2 or 3 at the stops listed, carries the same-run references (columns A and C) into the conductor, adds the v4 stages, and
-hands everything to the report.
+Changed in five places:
+1. Calls `_maintenance_block(o)` just before the report is built.
+2. Prints `_summary_line(...)` in place of the two old summary prints. The removed prints showed the old A with "(Normal)" and the whole-sample entropy reading under its retired name.
+3. The mixed-specimen console message, and the refusal texts of the refused-mixture and Stage Q paths, name the maintenance error rate.
+4. The block's `reading` field reads "maintenance error rate".
+5. The evidence-ledger row carries `maintenance_error_rate`, `maintenance_error_rate_se`, `maintenance_state` and `maintenance_pipeline` in place of the old A and its pipeline.
 
-For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified ..." naming an atlas cell), the whole-sample readings (Met-A whole sample, the territories, the C-Score) are read against that cell's own atlas column instead of the blood panel's mixed shares; the bundle records it as `whole_sample_reference`.
-
-**The default chain (2026-11-08, author: nothing built sits switched off).** Without `--commissioned-only`, every built development reading runs on every sample, each flagged, including on arrays the wide line, and on sequencing input the IAM Sequencing Atlas as ruler, the donors' levels, the counted island expectation, the copy correction and the megakaryocyte column. Off: the two library floors (failed their own tests), the measured middle (held), `--dev-curve-cal` and `--dev-one-scale` (until their synthetics). The table of options above says which are on.
-
-**One scale (2026-11-09).** The self-tare map rescales only the 6,963 probes in its own table and leaves the rest at Stage 1's values; the per-cell readings read those values while the array's line is measured on sites almost all outside that table, so 3 to 7 % of each cell's identity sites were corrected twice. `--dev-one-scale` reads them on Stage 1's values with the same line, the old path's per-cell Met-A beside it. The curve calibration (`--dev-curve-cal`) first took the same short design table; it now takes the ruler's full one (`stage_metaa_atlas._ruler`). The default chain (no `--commissioned-only`) reads with every atlas cell (`--cell-panel` left unset becomes 'atlas'); on arrays the six-cell commissioned reading is written beside it as `cell_shares_blood6`. Isolated / sorted neutrophils get the atlas readings (cells found, Met-A per cell, whole-sample Met-A, C-Score per cell, territories) like every other specimen, beside the first commissioning's neutrophil path, which still runs and is flagged as being re-commissioned. run_sample.py, mixtures (edit 353): a sample the Deconvolver finds to be a mixture (MIXED_SAMPLE) is read on IAM-A's cell-independent self-reference line and on the Law Sphere (with the control-free and derived healthy-level readings), flagged, with the mixture record beside it; before, IAM-A counted its molecules and read nothing and the Law Sphere was skipped. Per-cell scores in a mixture remain the open part. Development layers on sequencing (direction, brightness, the B-cell reading) take the Deconvolver's own shares mapped to eight blood groups, with the blood share recorded; NILC-e and atlas_e stay on the array route with a stated reason.
-
-The atlas calibrated to IAM's Law (edit 354, development). Read from Runtime Matrices/Atlas_Law_Calibration/atlas_law_calibration_v1.json; every reading in the bundle that names an atlas cell (Met-A, the C-Score, territories, the Deconvolver, the Law Sphere, per-cell IAM-A) carries law_calibration (on the law; held and level residuals); the bundle's reference block holds the full record of each column read and names those flagged. Method of the file: for each atlas library, its law reading R = (held error at zero loose share along IAM-A's line) / (the law's held error through the counter at the library's own coupling); the atlas laboratory's held-side term T_h = median R over libraries from donors with no organ disease and purity >= 0.85 (1.128, 95 % 1.084-1.147, bootstrap); a column's held residual = median over its libraries of R / T_h. The level side at held places: each library's methylation level at firmly held sites over the law's level point through the counter, the laboratory's term 1.046 (1.019-1.072) by the same rule, and the column residual likewise. A column is flagged when either residual is outside 0.90-1.10 or a rule written before the tables fails (purity < 0.85, donor condition, too few libraries); each flag carries its candidate causes. 58 columns, 19 flagged. Nothing is rescaled by this step; the level side at bare sites (against the law's stray level) is not yet measured.
-
-*Code:* `MethylPhys_Interface/run_sample.py` line 751 (1259 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 779 (1254 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1399 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1427 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1706,13 +1701,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1164 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1192 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1902 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1930 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -2786,20 +2781,15 @@ panel is flagged.
 
 ### `stage_v4.py::stage_d21`
 
-Stage D21: loads the panel's reference and markers once, counts the markers measured, withholds below half, otherwise runs the
-Deconvolver and labels each cell's share commissioned or development.
+Changed on the sequencing path only (when a v3 reference is passed). The array path, the commissioned v2.1 Deconvolver, is unchanged. With a v3 reference the shares now come from deconvolve_v3 instead of the v2.1 solver (non-negative least squares with weights refit from its own shares and a 200-refit bootstrap). The record names the tool as version 3, states that each interval is share ± 2 standard uncertainties, gives each cell's standard uncertainty, the interval's construction and its coverage factor, and drops the resampled median, which no longer exists on this path. When calls are given it states that the weights are fixed at equal shares and the interval uses each marker's calls.
 
-Each share whose best fit lies outside its own 95 % range is marked `resolved: false` ("not resolved from its close relatives in the atlas").
-On the six-cell panel this does not happen; on the full panel close relatives (neutrophils, eosinophils and basophils; monocytes, macrophages
-and microglia; T-cell subsets) can trade a share between them, so the resampled range and the single best fit disagree (development). `counts` (development): passed to the Deconvolver when `--dev-seq-noise-weight` is given on a sequenced sample; the record then says `noise_weighting`.
-
-*Code:* `stage_v4.py` line 34 (31 lines) · arguments: beta, panel, sequencing, seqref, counts · calls: array run 1 · constants read: `MIN_MARKER_SHARE`, `SEQ_READ_MARKERS`, `_REF`
+*Code:* `stage_v4.py` line 34 (36 lines) · arguments: beta, panel, sequencing, seqref, counts · calls: array run 1 · constants read: `MIN_MARKER_SHARE`, `SEQ_READ_MARKERS`, `_REF`
 
 ### `stage_v4.py::count_sequencing`
 
 Counts a `.pat` file (gzipped or plain) on the hg19 tiles, or an aligned BAM against its reference FASTA, with Stage Q2's one counter.
 
-*Code:* `stage_v4.py` line 81 (10 lines) · arguments: pat, bam, ref_fasta, workers, assembly · calls: bam run 1
+*Code:* `stage_v4.py` line 86 (10 lines) · arguments: pat, bam, ref_fasta, workers, assembly · calls: bam run 1
 
 ### `stage_v4.py::counting_error`
 
@@ -2810,7 +2800,7 @@ changes A or its state, so a shallow sample, plasma included, is read and says i
 instrument tell us...not our assumptions"). For example, at a held error of 0.02: ten million chances use 3 % of the band's width, one million
 9 %, a hundred thousand 30 %, ten thousand 94 % (`stage_v4.counting_error` on those counts).
 
-*Code:* `stage_v4.py` line 92 (12 lines) · arguments: rec, A, B · calls: not called on the traced runs
+*Code:* `stage_v4.py` line 97 (12 lines) · arguments: rec, A, B · calls: not called on the traced runs
 
 ### `stage_v4.py::stage_q2`
 
@@ -2826,7 +2816,7 @@ observed runs / expected runs: 1 for independent point losses, below 1 when loss
 `meter`), all from `stage_q2_selfref.count_pat`. This function's count list passes them on to the bundle with every reading. Development, recorded only, never used in A (register CP1; book
 Part VI, 'Run-length spectrum of losses').
 
-*Code:* `stage_v4.py` line 105 (32 lines) · arguments: rec, cell, chemistry, source · calls: bam run 1 · constants read: `CD8_TYPES` · files named: `Runtime Matrices/IAM_A_SelfRef/shape_reference_v1.json`
+*Code:* `stage_v4.py` line 110 (32 lines) · arguments: rec, cell, chemistry, source · calls: bam run 1 · constants read: `CD8_TYPES` · files named: `Runtime Matrices/IAM_A_SelfRef/shape_reference_v1.json`
 
 ### `stage_q2_selfref.py::_runs_expected`
 
@@ -2855,26 +2845,26 @@ firm tiles read the line at loose share 0 and loose tiles at loose share 1. Deve
 
 Takes every other bit of an integer: the step of the HEALPix algorithm that splits a NESTED pixel index into its x and y coordinates.
 
-*Code:* `stage_v4.py` line 144 (3 lines) · arguments: v · calls: array run 6
+*Code:* `stage_v4.py` line 149 (3 lines) · arguments: v · calls: array run 6
 
 ### `stage_v4.py::nest_pix2ang`
 
 HEALPix NESTED pixel centers to colatitude and longitude.
 
-*Code:* `stage_v4.py` line 147 (10 lines) · arguments: nside, ipix · calls: array run 3 · constants read: `JPLL`, `JRLL`
+*Code:* `stage_v4.py` line 152 (10 lines) · arguments: nside, ipix · calls: array run 3 · constants read: `JPLL`, `JRLL`
 
 ### `stage_v4.py::cscore_sky`
 
 Draws the C-Score's departures on the sphere in a Mollweide view and returns a summary (NSIDE, sites, pixels drawn, the share of
 departures beyond 3). Without a departure map it draws nothing and says why.
 
-*Code:* `stage_v4.py` line 158 (38 lines) · arguments: z, out_png, title, vlim, readings · calls: array run 1
+*Code:* `stage_v4.py` line 163 (38 lines) · arguments: z, out_png, title, vlim, readings · calls: array run 1
 
 ### `stage_v4.py::png_data_uri`
 
 Embeds a figure in the HTML report as a data URI.
 
-*Code:* `stage_v4.py` line 197 (2 lines) · arguments: path · calls: not called on the traced runs
+*Code:* `stage_v4.py` line 202 (2 lines) · arguments: path · calls: not called on the traced runs
 
 ## 7. The IAM-Deconvolver: `stage_deconv_v21.py`
 
@@ -3095,55 +3085,68 @@ The bare side on one sample. Held side: the Law Sphere reference's firm units (l
 
  Edit 379 (2026-12-08): counted looseness on the held and the bare side is depth-calibrated (dilution_calibrate, K14) before the lines are fitted; out['dilution'] gives lambda_held and lambda_bare.
 
-*Code:* `stage_bare_side.py` line 85 (70 lines) · arguments: C, ref, loose_share, uu_units, pileup_mask, min_calls · calls: not called on the traced runs · constants read: `BX`, `REACH`
+*Code:* `stage_bare_side.py` line 125 (70 lines) · arguments: C, ref, loose_share, uu_units, pileup_mask, min_calls · calls: not called on the traced runs · constants read: `BX`, `REACH`
 
 ### `stage_bare_side.py::read.xwin`
 
 Inside read: the loose share of a window of units each side of every unit (the unit itself left out), from running sums of the reference loose-unit flags; used at reach 60 and reach 10.
 
-*Code:* `stage_bare_side.py` line 91 (3 lines) · arguments: u, r · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 131 (3 lines) · arguments: u, r · calls: not called on the traced runs
 
 ### `stage_bare_side.py::score`
 
-The bare-side score on IAM's Law (wiring edit 2026-12-09): the sample's ln D against the law's ln D at this sample (law module LND_LAW: LND_LEVEL + the sample's own n_b + the shift from the cell's layout loose share to the sample's). Positive = more stray writing at bare sites than the law gives (right of 1). Its operating range is the sample's counting se (derived) and the person-to-person width of ln D measured once (law module SD_PERSON_LND_BARE = 0.080); beyond twice the range is an exceedance to monitor and re-check, never a diagnosis. No control samples and no per-type measured D enter.
+Changed. The law's ln D at this sample is now `LND_LAW(NB_BARE(kappa, L), L, L_ref)`. The law's bare amount comes from the cell's OWN kappa in the atlas v3 dictionary (or `KAPPA_POOLED`, flagged), the sample's loose share L and the cell's layout L_ref. Before this edit the law's bare amount was the sample's own measured n_b. That read part of the law from the sample, so a sample could not depart from it on that term. The sample's measured n_b and kappa are still reported beside the law's, never used as the law.
+- **Bare score:** D_law / D, the sample's stray writing at unmethylated CpGs over the law's. 1 = the law; right of 1 = more writing.
+- **Standard error:** bare score × the counting standard error of ln D, from the sample's own bare line.
+- **Operating range:** half-width from `OPERATING_HALFWIDTH(counting se, SD_PERSON_LND_BARE)`, with the same three states as the maintenance block.
+- **Per bin:** each bare bin's measured ln-odds against `LND_DOMAIN` at its own looseness plus `LND_SHIFT`.
+- **Kept fields:** `more_writing_lnD`, `ratio_to_law_strays`, `counting_se_lnD`, `person_width_lnD`, `exceedance`.
+- **Replaced fields:** `operating_range_lnD` and `in_operating_range_units` give way to `operating_halfwidth_lnD` and `operating_range`. No chain file read the two old fields.
+- **Not read:** when the sample has no loose share, the score is not read (before this edit it silently used 0).
 
-*Code:* `stage_bare_side.py` line 35 (23 lines) · arguments: rec, cell, ref · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 52 (46 lines) · arguments: rec, cell, ref, r · calls: not called on the traced runs
 
 ### `stage_bare_side.py::read.nwin`
 
 nwin(u, reach): Edit 379 (2026-12-08, K14). The number of molecules N in a unit's neighbourhood window (the same window as read.xwin), the denominator of its counted looseness; dilution_calibrate uses it for each unit's counting variance x(1 - x)/N.
 
-*Code:* `stage_bare_side.py` line 99 (2 lines) · arguments: u, r · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 139 (2 lines) · arguments: u, r · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_E`
 
 The held (or unwritten) energy of an error rate e in kT: ln((1 - e)/e), the slow-write rule's odds read as an energy (Boltzmann).
 
-*Code:* `stage_bare_side.py` line 60 (2 lines) · arguments: e · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 100 (2 lines) · arguments: e · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_wfit`
 
 Weighted straight line in ln x: returns the intercept and the slope (weights = counted errors).
 
-*Code:* `stage_bare_side.py` line 70 (4 lines) · arguments: x, y, w · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 110 (4 lines) · arguments: x, y, w · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_coins`
 
 Coins per restore a held error needs: the slow-write rule ln(g/f)(w) inverted for w at the observed energy (bisection), divided by M (one coin = one ATP's M kT).
 
-*Code:* `stage_bare_side.py` line 75 (9 lines) · arguments: e · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 115 (9 lines) · arguments: e · calls: not called on the traced runs
 
 ### `stage_bare_side.py::_counting_se_lnD`
 
 `_counting_se_lnD(x, w)`: the counting standard error of the sample's ln D, from its own bare line. Each bin's log-odds carries counting variance of about 1/strays (Poisson), so the fit's covariance is (XᵀWX)⁻¹ with W the stray counts, and var(ln D) = var(a) + ln(l*)² var(b) + 2 ln(l*) cov(a, b). Checked on synthetic Poisson counts at two depths (formula 0.0038 against simulation 0.0039; 0.0379 against 0.0386). DERIVED (counting statistics); no healthy donors (F620).
 
-*Code:* `stage_bare_side.py` line 63 (6 lines) · arguments: x, w · calls: not called on the traced runs
+*Code:* `stage_bare_side.py` line 103 (6 lines) · arguments: x, w · calls: not called on the traced runs
 
 ### `stage_bare_side.py::layout_L`
 
-The named cell's layout loose share L_ref from the atlas v3 dictionary (tier0/dictionary.json, checked), matched by name; none when no cell is named or the atlas is absent (the score then applies no shift and says so).
+Changed. Now a thin wrapper over `layout()` that returns (L_ref, name), kept for older callers.
 
-*Code:* `stage_bare_side.py` line 24 (10 lines) · arguments: cell, r · calls: not called on the traced runs · files named: `tier0/dictionary.json`
+*Code:* `stage_bare_side.py` line 47 (4 lines) · arguments: cell, r · calls: not called on the traced runs
+
+### `stage_bare_side.py::layout`
+
+Added. Opens the atlas v3 dictionary (`tier0/dictionary.json`) through `stage_iamcell_atlas` with its manifest check and returns the named cell's layout loose share L_ref and its own bare-side response kappa. A cell with no kappa in the dictionary takes the law module's `KAPPA_POOLED` and is flagged. With no cell named, a cell absent from the dictionary, or no atlas v3, there is no L_ref and the cell takes `KAPPA_POOLED`; both outcomes are flagged and the reason is stated.
+
+*Code:* `stage_bare_side.py` line 24 (22 lines) · arguments: cell, r · calls: not called on the traced runs · files named: `tier0/dictionary.json`
 
 ## 8. IAM-Atlas v2.1's commissioning rules: `stage_atlas_commission.py`
 
@@ -4108,13 +4111,13 @@ The report's IAM's Law Sphere section (edit 206): every Law Sphere output for th
 (law) value, its unit and its basis (derived, calculated, measured, conjecture), and the whole-genome globe's numbers; 'not run' with
 the reason when the sample has no molecule file.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 522 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`, `LS_BASIS`
+*Code:* `MethylPhys_Interface/report_v4.py` line 509 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`, `LS_BASIS`
 
 ### `report_v4.py::_tl`
 
 The words the report prints for what an atlas-referenced reading is referenced to: on sequencing, 'atlas ruler; laboratory part from this sample's own reads'; on arrays, the legacy 'untared'.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 354 (2 lines) · arguments: o · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 340 (2 lines) · arguments: o · calls: not called on the traced runs
 
 ### `report_v4.py::_uri`
 
@@ -4172,8 +4175,7 @@ The at-a-glance table as HTML.
 
 ### `report_v4.py::glance_rows`
 
-The at-a-glance rows, from the bundle: the Deconvolver's top three shares, Met-A (tared when it can be), the C-Score, and IAM-A, each
-with its state and status. The PDFs use the same rows.
+Changed. The maintenance row is now "Maintenance error rate": value ± standard error, state, and "development: read on IAM's Law, no control samples", or why it was not read. The clustering row on held errors no longer carries the retired name.
 
 *Code:* `MethylPhys_Interface/report_v4.py` line 65 (70 lines) · arguments: o · calls: array run 2, bam run 2
 
@@ -4197,17 +4199,20 @@ The C-Score section: its bar, its sky and the overlay.
 
 ### `report_v4.py::_iama`
 
-The IAM-A section: its gauge, or the refusal.
+Changed. The section prints:
+- the maintenance error rate with its standard error and state;
+- the operating range around the reference point 1;
+- the measured held error against IAM's Law's held error at the sample's own layout;
+- the laboratory's calibration term, the number of held errors counted, and the scope.
+It no longer prints the old band, the prediction from the fitted line, or the old counting interval.
 
 *Code:* `MethylPhys_Interface/report_v4.py` line 169 (14 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`
 
 ### `report_v4.py::_iama_derived`
 
-IAM-A on the derived line, printed beside A in the IAM-A section and marked in commissioning: A_derived, its state on band v2, and the
-held error against the derived prediction; where it is not given, the reason (a BAM count, or clustering outside the derived line's table).
-A and its state are unchanged.
+Changed. The derived-line reading is no longer carried, so the function returns an empty string. It is kept as a name for older callers.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 185 (13 lines) · arguments: q · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 185 (3 lines) · arguments: q · calls: not called on the traced runs
 
 ### `report_v4.py::_layout`
 
@@ -4215,47 +4220,49 @@ The section 'How the losses are laid out along the molecules': run lengths (loss
 by tile (held error in firm and loose tiles), the spread over molecules (loss_dispersion), and the islands meter and clock sites (iam_a.sites).
 Information only: no state uses them. Met-A's held-site score is not printed until its null test on healthy libraries is read.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 200 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 190 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
 
 ### `report_v4.py::_figs`
 
-Draws this sample's gauge and C-Score pictures beside the report.
+Changed. The maintenance gauge is drawn from the block: the reading, the lower and upper fixed points on its own scale, and the operating range. It is written to `<report>_gauge_maintenance.png`, with the ends labelled "lower fixed point" and "upper fixed point" and the middle labelled "reference point (IAM's Law)". It no longer recomputes a standard error from the Law Sphere's bins.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 239 (27 lines) · arguments: o, base · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/report_v4.py` line 229 (23 lines) · arguments: o, base · calls: array run 1, bam run 1
 
 ### `report_v4.py::_physics`
 
 The physics section as HTML.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 271 (6 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`, `PHYS_INTRO`
+*Code:* `MethylPhys_Interface/report_v4.py` line 257 (6 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `E`, `PHYS_INTRO`
 
 ### `report_v4.py::physics_rows`
 
-Each reading set in the physics it rests on, with this run's numbers. IAM-A: ε measured, ε predicted at the sample's own L, saturation
-0.5/ε_pred, and the floor 1/(1 + e^M) as a fraction of ε_pred. Met-A: the mean entropy over the identity sites against its expectation,
-what healthy 1 is on this run (the median of the same-run references, or the committed healthy reference), and on isolated neutrophils
-the reading in bits per site. The C-Score: the clustering ratio and its band. The 0.330263 bits per site it prints is typed in this
-function rather than read from `metA_floors_v1_3.json` (a fix on the Decoder's list).
+Changed. The maintenance row explains the reading on IAM's Law:
+- the measured held error against the law's held error at the sample's own layout, and the laboratory term;
+- the reading with its standard error and state;
+- the bits and the holding energy (through `E_OF_EPS`);
+- the gauge's lower fixed point, reference point and upper fixed point;
+- the operating range.
+It replaces the row built on the fitted self-reference line, which also typed the holding-energy formula by hand.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 278 (32 lines) · arguments: o · calls: array run 2, bam run 2 · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 264 (32 lines) · arguments: o · calls: array run 2, bam run 2 · constants read: `E`
 
 ### `report_v4.py::_skypair`
 
 The overlay of the sample on its healthy reference, with how sure the healthy reference is at those sites.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 315 (8 lines) · arguments: o · calls: array run 1 · constants read: `SKY_CAP`
+*Code:* `MethylPhys_Interface/report_v4.py` line 301 (8 lines) · arguments: o · calls: array run 1 · constants read: `SKY_CAP`
 
 ### `report_v4.py::_plain`
 
-The plain view: one gauge and one sentence per reading.
+Changed. The plain view names the gauge "Maintenance error rate" and says it is read against IAM's Law at the sample's own layout, with no control samples.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 324 (19 lines) · arguments: o, F · calls: array run 1, bam run 1 · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 310 (19 lines) · arguments: o, F · calls: array run 1, bam run 1 · constants read: `E`
 
 ### `report_v4.py::build`
 
 Builds the whole page: the technical record from `report_v3.build`, the figures, both views, and the two PDFs.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 574 (33 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `CSS`, `E`, `_SEQ`
+*Code:* `MethylPhys_Interface/report_v4.py` line 561 (33 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `CSS`, `E`, `_SEQ`
 
 ### `report_v3.py::_gauge`
 
@@ -4277,7 +4284,7 @@ Loads a chain file, or nothing if it is missing.
 
 ### `report_v3.py::red_flags`
 
-The red flags, from the bundle only.
+Changed. The stop flag raised when the maintenance block carries a refusal is now named MAINTENANCE_NOT_READ. No other chain file reads the flag's name.
 
 *Code:* `MethylPhys_Interface/report_v3.py` line 101 (26 lines) · arguments: o · calls: array run 1, bam run 1
 
@@ -4307,11 +4314,13 @@ A plain HTML table.
 
 ### `report_v3.py::build`
 
-The technical record: intake, Stage 1, the mix, Met-A, the tare, the noise gate, the C-Score, IAM-A, the red flags, the safeguards,
-troubleshooting and the toolkit table, the run-it-yourself command, and a copy of the bundle inside the page. Returns the page's path,
-size and any refusals; the bundle file itself is written by `run_sample.py`.
+Changed. The technical record's stage 7 paragraph prints:
+- the maintenance error rate, its standard error, state and operating range;
+- the measured held error against the law's held error, on the laboratory term;
+- the held errors counted and the pipeline.
+The old gauge call on the retired A is removed. The clustering paragraph is named by what it clusters.
 
-*Code:* `MethylPhys_Interface/report_v3.py` line 214 (83 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `FLAG_ORDER`, `STAGES_2B` · files named: `cell_gauge_marks_v1.json`
+*Code:* `MethylPhys_Interface/report_v3.py` line 214 (84 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `FLAG_ORDER`, `STAGES_2B` · files named: `cell_gauge_marks_v1.json`
 
 ### `report_figs_v4.py::sci`
 
@@ -4327,22 +4336,26 @@ Draws one gauge bar: the gradient from the floor through healthy to the ceiling,
 
 ### `report_figs_v4.py::gauge_png`
 
-The floor-to-ceiling gauge for Met-A or IAM-A, with the magnified strip when healthy sits near the floor.
+Changed. Three new optional arguments:
+- `ref_text`: the label at 1;
+- `band_text`: the label of the band around 1;
+- `needle_ha`: "auto" anchors a long needle label left near the left end and right near the right end.
+Their defaults reproduce the old drawing exactly, so the other gauges are unchanged. The maintenance gauge passes its own words.
 
-*Code:* `MethylPhys_Interface/report_figs_v4.py` line 29 (20 lines) · arguments: out, name, A, floor, ceiling, band, subject, state, unit, ends · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/report_figs_v4.py` line 29 (22 lines) · arguments: out, name, A, floor, ceiling, band, subject, state, unit, ends, ref_text, band_text, needle_ha · calls: array run 1, bam run 1
 
 ### `report_figs_v4.py::cscore_png`
 
 The C-Score bar, scattered to clustered; the scale stretches to hold the reading.
 
-*Code:* `MethylPhys_Interface/report_figs_v4.py` line 50 (10 lines) · arguments: out, C, band_hi, band_lo, subject, state · calls: array run 1
+*Code:* `MethylPhys_Interface/report_figs_v4.py` line 52 (10 lines) · arguments: out, C, band_hi, band_lo, subject, state · calls: array run 1
 
 ### `report_figs_v4.py::atlas_sky_png`
 
 The healthy reference of the sample's cell from IAM-Atlas v2.1, at the same sites, in the same order and on the same pixels as the
 sample's C-Score sky, so the two line up site for site.
 
-*Code:* `MethylPhys_Interface/report_figs_v4.py` line 61 (40 lines) · arguments: out, ids, cell, atlas_dir, nest_pix2ang, title · calls: array run 1 · files named: `Planck_Parchment_RGB.txt`, `import pyarrow.parquet`, `sites.parquet`
+*Code:* `MethylPhys_Interface/report_figs_v4.py` line 63 (40 lines) · arguments: out, ids, cell, atlas_dir, nest_pix2ang, title · calls: array run 1 · files named: `Planck_Parchment_RGB.txt`, `import pyarrow.parquet`, `sites.parquet`
 
 ### `report_figs_v4.py::changes_sky_png`
 
@@ -4351,19 +4364,19 @@ by the globe's rule (blocks of 10 neighboring sites in genome order, each block'
 flat picture and the globe count the same change (healthy example blood: 0 of 597 blocks; the planted clustered loss: 44). Each pixel keeps
 the block value of largest size, so a changed block is never averaged away.
 
-*Code:* `MethylPhys_Interface/report_figs_v4.py` line 102 (55 lines) · arguments: out, z, cell, atlas_dir, nest_pix2ang, readings, thr, title · calls: array run 1 · files named: `import pyarrow.parquet`, `sites.parquet`
+*Code:* `MethylPhys_Interface/report_figs_v4.py` line 104 (55 lines) · arguments: out, z, cell, atlas_dir, nest_pix2ang, readings, thr, title · calls: array run 1 · files named: `import pyarrow.parquet`, `sites.parquet`
 
 ### `report_figs_v4.py::changes_sky_png.pext`
 
 The block value of largest size in each pixel, its sign kept, so a changed block is never averaged away by an unchanged neighbor.
 
-*Code:* `MethylPhys_Interface/report_figs_v4.py` line 128 (5 lines) · arguments: x · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_figs_v4.py` line 130 (5 lines) · arguments: x · calls: not called on the traced runs
 
 ### `report_figs_v4.py::changes_sky_png.pmean`
 
 The mean of the values falling in each pixel.
 
-*Code:* `MethylPhys_Interface/report_figs_v4.py` line 126 (2 lines) · arguments: x · calls: array run 2
+*Code:* `MethylPhys_Interface/report_figs_v4.py` line 128 (2 lines) · arguments: x · calls: array run 2
 
 ### `report_pdf_v4.py::_cap`
 
@@ -4397,7 +4410,7 @@ A PDF table.
 
 ### `report_pdf_v4.py::build_pdfs`
 
-The researcher and plain PDFs, from the same rows and pictures as the page.
+Changed. The researcher PDF's gauge heading and the plain PDF's entry name the maintenance error rate and say it is read against IAM's Law with no control samples.
 
 *Code:* `MethylPhys_Interface/report_pdf_v4.py` line 61 (62 lines) · arguments: o, F, out, sid, when · calls: array run 1, bam run 1
 
@@ -5084,79 +5097,82 @@ flagged on arrays and sequencing (INSTRUMENTS.md, In development).
 
 Each atlas cell type's family (stage_info_sphere.FAMILIES), for the report's unexpected-cell note.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 349 (5 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 335 (5 lines) · arguments: none · calls: not called on the traced runs
 
 ### `report_v4.py::detail_tables`
 
-The one source of the report's instrument sections, drawn by the HTML report and the researcher PDF alike: for each instrument (atlas and ruler, unexpected cells, Met-A whole sample, Met-A for each cell, commissioned Met-A, territories, the four C-Scores, IAM-A, Group-A, the globe, the information sphere) a title, what it reads, a table, and a note that says the state or why it did not fire. Every instrument always appears.
+Changed. Three updates:
+- The maintenance table has the columns value, standard error, operating range and state.
+- The cells-found table's maintenance column reads `maintenance_error_rate`.
+- The fourth clustering row is named by what it clusters (held errors).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 359 (94 lines) · arguments: o · calls: not called on the traced runs · constants read: `BLOOD_FAMILIES`, `DEV`
+*Code:* `MethylPhys_Interface/report_v4.py` line 345 (95 lines) · arguments: o · calls: not called on the traced runs · constants read: `BLOOD_FAMILIES`, `DEV`
 
 ### `report_v4.py::_f`
 
 Prints a number to a fixed number of decimals, or the value as text.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 356 (1 lines) · arguments: v, d · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 342 (1 lines) · arguments: v, d · calls: not called on the traced runs
 
 ### `report_v4.py::report_text`
 
 Loads the report's explanations from Runtime Matrices/Report/report_text.json, which CANON/report_text.py generates from CANON/catalogue.json (the one source); read once per run.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 458 (4 lines) · arguments: none · calls: not called on the traced runs · constants read: `REPORT_TEXT`, `_RT` · files named: `generated from CANON/catalogue.json`
+*Code:* `MethylPhys_Interface/report_v4.py` line 445 (4 lines) · arguments: none · calls: not called on the traced runs · constants read: `REPORT_TEXT`, `_RT` · files named: `generated from CANON/catalogue.json`
 
 ### `report_v4.py::explain`
 
 The explanation of one report section as (label, text) pairs, in a fixed order: what it measures, where it comes from, what it is compared to, the physics, why it matters, the link to the sky where there is one, and its status.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 478 (11 lines) · arguments: sec · calls: not called on the traced runs · constants read: `EXPLAIN_LABELS`, `_SEQ`
+*Code:* `MethylPhys_Interface/report_v4.py` line 465 (11 lines) · arguments: sec · calls: not called on the traced runs · constants read: `EXPLAIN_LABELS`, `_SEQ`
 
 ### `report_v4.py::_is_seq`
 
 True when the sample was read from sequenced molecules (IAM-A counted reads, or sequencing values). Sets which explanation the report prints (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 463 (3 lines) · arguments: o · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 450 (3 lines) · arguments: o · calls: not called on the traced runs
 
 ### `report_v4.py::_ikey`
 
 Sorts the sequencing instruments in chain order (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 467 (2 lines) · arguments: k · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 454 (2 lines) · arguments: k · calls: not called on the traced runs
 
 ### `report_v4.py::_seq_block`
 
 One sequencing instrument's explanation: the field's terms, how it is measured, IAM's Law (the steps it rests on, with their status), where the method comes from, and the credit for every method it borrows. Text from report_text.json's sequencing part, generated from the cell instruments database (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 469 (5 lines) · arguments: ins · calls: not called on the traced runs · constants read: `SEQ_LABELS`
+*Code:* `MethylPhys_Interface/report_v4.py` line 456 (5 lines) · arguments: ins · calls: not called on the traced runs · constants read: `SEQ_LABELS`
 
 ### `report_v4.py::explain_seq`
 
 The sequencing instruments printed under one report section (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 474 (4 lines) · arguments: sec · calls: not called on the traced runs · files named: `from report_text.json`
+*Code:* `MethylPhys_Interface/report_v4.py` line 461 (4 lines) · arguments: sec · calls: not called on the traced runs · files named: `from report_text.json`
 
 ### `report_v4.py::instruments_seq`
 
 Every sequencing instrument with its explanation, in chain order: the report's appendix 'How each instrument works' (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 489 (4 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 476 (4 lines) · arguments: none · calls: not called on the traced runs
 
 ### `report_v4.py::_instruments_seq_html`
 
 The appendix in the HTML report, printed only for a sequencing sample (edit 235).
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 493 (6 lines) · arguments: none · calls: not called on the traced runs · constants read: `E`, `_SEQ`
+*Code:* `MethylPhys_Interface/report_v4.py` line 480 (6 lines) · arguments: none · calls: not called on the traced runs · constants read: `E`, `_SEQ`
 
 ### `report_v4.py::_explain_html`
 
 Draws one section's explanation as a shaded block under its table in the HTML report.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 499 (3 lines) · arguments: sec · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 486 (3 lines) · arguments: sec · calls: not called on the traced runs · constants read: `E`
 
 ### `report_v4.py::_intro_html`
 
 Draws the report's 'How to read this report' section (the law, the ratio to healthy, the person's own reference, the methods' origin in sky mapping, and what each status means) from the same source.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 502 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 489 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `E`
 
 ### `report_pdf_v4.py::_explain`
 
@@ -5168,13 +5184,13 @@ Draws one section's explanation in the researcher PDF, from the same source as t
 
 Adds one row to the distance-to-the-ceiling table for a reading that carries its ceiling record: the reading, its saturation, its distance to the ceiling, its turnover share, and whether its methylated sites have passed 0.5.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 408 (2 lines) · arguments: name, A, c · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/report_v4.py` line 394 (2 lines) · arguments: name, A, c · calls: not called on the traced runs
 
 ### `report_v4.py::_sections_v5`
 
 All the new sections in their order, after the cell shares.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 506 (8 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 493 (8 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
 
 ### `stage_t_selftare.py::ruler_map`
 
@@ -5392,7 +5408,7 @@ Each cells_found row's `c_status`: 'commissioned (COMMISSION-MONO450-01 ...)' wh
 
 ### `stage_metaa_atlas.py::cells_found`
 
-The sample's result, cell by cell (the author: we score individual cells found by the IAM-Deconvolver, not bundles of cells). One row per cell the Deconvolver found (exactly the cells the chain did not mark not found; no threshold chosen), with each instrument's reading of that cell against its own atlas reference in the sample's own shares: Met-A, the C-Score with its limit, and IAM-A when IAM-A read that cell. The whole-sample reading stays a side line. Each row states its own fraction, the cell's share: the share synthetic measured that a cell's reading in a mix moves with a change in the cell and a change around it in proportion to the DNA each holds at its identity sites, so of a change in that row, about that share would be the cell's own. Above 90 % the row reads the cell itself.
+Changed. When the maintenance block names the same cell as a row, the row carries `maintenance_error_rate`, `maintenance_error_rate_se` and `maintenance_state` in place of the old A and its state.
 
 *Code:* `stage_metaa_atlas.py` line 1377 (27 lines) · arguments: o · calls: not called on the traced runs
 
@@ -5790,7 +5806,7 @@ The mean jump of the mean-level map across HEALPix base-face edges over the jump
 
 With --build info-globe: the concentration R of a set of sites on the information sphere (the length of their mean direction, 0 spread evenly, 1 all in one place), reported for each family and each direction in the build record; at least 20 sites, else none.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 431 (1 lines) · arguments: m · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 456 (1 lines) · arguments: m · calls: not called on the traced runs
 
 ### `stage_info_sphere.py::save_layout`
 
@@ -6066,9 +6082,32 @@ eps_law(x, L) is the stage's call of the law module's EPS_DOMAIN: the law's held
 
 ### `stage_law_expect.py::law_read`
 
-law_read(units, x, opportunities, errors, L) sums the sample's held errors and the law's expected held errors (opportunities x eps_law(x, L)) over its firm units, and returns A_law = measured / expected on the laboratory's raw scale, for the firm units with x in 0.05-0.30 (the derivation's tested range) and for every firm unit, with the counts used. read() divides A_law by the laboratory's term (the atlas laboratory's ATLAS_TERM_LAW = 1.109, measured by role) to give A_control_free, where 1 is reference.
+Changed. Besides the ratio of the measured held error to IAM's Law's held error, it now records the two counts behind the ratio for each range it reads: `A_law_errors` (held errors counted at the firm units whose domain looseness lies in the law's tested range, 0.05 to 0.30) and `A_law_chances` (their held-error chances), with the same two fields for all firm units. Nothing in the reading itself changes. The error count is what the counting standard error needs: the law's expectation is fixed, so the reading's relative error is that of the count.
 
-*Code:* `stage_law_expect.py` line 80 (11 lines) · arguments: u, x, o, e, L · calls: not called on the traced runs · constants read: `L_STAR`, `X_RANGE`
+*Code:* `stage_law_expect.py` line 80 (12 lines) · arguments: u, x, o, e, L · calls: not called on the traced runs · constants read: `L_STAR`, `X_RANGE`
+
+### `stage_law_expect.py::_words`
+
+Added. Replaces the retired instrument name in a text another stage wrote (a refusal, a count note, a mixture note) with the reading's field name, "the maintenance error rate". It changes words only, never a number.
+
+*Code:* `stage_law_expect.py` line 104 (5 lines) · arguments: s · calls: not called on the traced runs · constants read: `RETIRED_WORDS`
+
+### `stage_law_expect.py::maintenance_block`
+
+Added. Rebuilds the bundle's maintenance block around one reading, the control-free maintenance error rate: the held error at the sample's firm methylated CpGs divided by IAM's Law's held error at the sample's own domain looseness and loose share, on the atlas laboratory's calibration term. It reads the value `read()` already computed (stored by the Law Sphere at `development.law_sphere.control_free`) and adds four things:
+- the counting standard error: se(ln rate) = 1/sqrt(held errors counted), and the rate's standard error = rate × that;
+- the operating half-width in ln around the reference point 1, from the law module's `OPERATING_HALFWIDTH(se, SD_PERSON_LN_HELD)` (k = 2), and the operating range exp(−half-width) to exp(+half-width);
+- the state: "inside the operating range", "exceedance above" (more held errors than the law gives) or "exceedance below";
+- the gauge's two ends on the same scale, the lower fixed point (`FLOOR`) and the upper fixed point (`CEILING_EPS`), each read through `A_CONTROL_FREE` at the law's expected held error.
+It keeps the block's identity and raw counts (stage, cell, chemistry, input, count, count note, held error, loose share, sites, mixture record, per-cell note, refusal code, intake, pipeline, the separate clustering record, laboratory calibration) and drops every other key, listing the dropped names in `dropped`. The fields dropped are the old fitted line's A, band, state and prediction, the derived-line fields and their band and state, the old A's counting error, the density-standardized and shape-check readings, and commissioning text. A file Stage Q0 stopped (any refusal code but MIXED_SAMPLE) is not read. A mixture or mixed specimen is read on the whole sample and marked as a summary line, because each cell's own score on the law is the answer. When the Law Sphere did not run, or its record predates the error count, the block says so and gives no number.
+
+*Code:* `stage_law_expect.py` line 111 (46 lines) · arguments: q, cf · calls: not called on the traced runs · constants read: `KEEP`, `LABEL`, `READING`, `STATES`
+
+### `stage_law_expect.py::summary`
+
+Added. The maintenance part of the run summary line: "maintenance error rate R ± SE (state; operating range lo to hi)", or "maintenance error rate not read (reason)", or "not run (no sequencing input)".
+
+*Code:* `stage_law_expect.py` line 159 (10 lines) · arguments: q · calls: not called on the traced runs
 
 ## 18c. IAM's Law from M: `stage_law_constants.py`
 
@@ -6439,9 +6478,7 @@ A bundle's sources: each cell type's share with its 95 % interval, and its Met-A
 
 ### `run_draw.py::main`
 
-Reads both halves and writes `draw.json` and `draw_summary.txt`: each half's sources and Met-A, IAM-A with its counting range, and the
-plasma's sources the person's own buffy coat does not explain: every non-blood source, and every blood source whose plasma share is above
-its buffy-coat share by more than its 95 % interval.
+Changed. A draw's summary prints each half's maintenance error rate with its standard error, state and operating range, or the reason it was not read.
 
 *Code:* `MethylPhys_Interface/run_draw.py` line 48 (41 lines) · arguments: none · calls: not called on the traced runs · files named: `draw.json`, `draw_summary.txt`
 
@@ -6497,7 +6534,7 @@ The atlas reference with provisional columns added, as a copy; IAM-Atlas v2.1 it
 
 A second deconvolution with provisional columns beside IAM-Atlas v2.1, recorded as cell_shares_provisional and flagged; the atlas's own shares are unchanged (development, plan 40.18). If it fails (for example on a constructed file with almost no methylation profile), run_sample.py records it under cell_shares_provisional with its reason and the run goes on (2026-11-15, PHY-093 synthetic); it is a development reading and never stops a count.
 
-*Code:* `stage_v4.py` line 66 (13 lines) · arguments: beta, panel, cells, sequencing · calls: not called on the traced runs · constants read: `_REF`
+*Code:* `stage_v4.py` line 71 (13 lines) · arguments: beta, panel, cells, sequencing · calls: not called on the traced runs · constants read: `_REF`
 
 ### `stage_provisional.py::column_v2`
 
@@ -6525,13 +6562,13 @@ run), both counted. Output `coupling_a`: A, healthy, floor, ceiling, band, state
 The report's nearest-neighbor coupling section: coupling-A's state and Normal band beside the healthy coupling of the sample's cell,
 flagged in development, with its gauge; without a reference, the coupling and the reason it has no gauge position.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 227 (11 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 217 (11 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
 
 ### `report_v4.py::_deconv_tools_sec`
 
 Edit 358: the report's page for the Deconvolver's development tools: the route, the units read, the instrument line and the goodness of fit, and a row for every cell with a share (or found above healthy plasma): share, error, 5-95 % interval, per-cell filter, q over all cells searched, lineage share, and on the cell-free route its healthy-plasma range and excess z. Present cells in bold. Labelled development, beside the commissioned Deconvolver's table.
 
-*Code:* `MethylPhys_Interface/report_v4.py` line 548 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
+*Code:* `MethylPhys_Interface/report_v4.py` line 535 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
 
 ### `stage_coupling.py::reference`
 
@@ -6583,7 +6620,7 @@ Where IAM's Law enters a sequenced reading:
 
 Development, run by `run_sample.py --build ref-compare --build-cell CELL[,SEQ_CELL] --bundle OUT.json`. At one cell's Met-A identity sites, the array atlas's healthy level (IAM-Atlas v2.1) against the IAM Sequencing Atlas's pooled healthy donors (interior calls, sites with at least 10 reads): mean per-site disorder in bits, overall and by side. It shows how much of an array reference's height is the array's own response and how much the cells hold (2026-11-12).
 
-*Code:* `stage_seq_atlas.py` line 995 (18 lines) · arguments: cell, seq_cell, min_reads · calls: not called on the traced runs
+*Code:* `stage_seq_atlas.py` line 1027 (18 lines) · arguments: cell, seq_cell, min_reads · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::domain_disorder`
 
@@ -6595,13 +6632,13 @@ Each cell's mean pooled level, its disorder and the donor spread at the domains 
 
 One cell's rows of the inner reference, by site.
 
-*Code:* `stage_seq_atlas.py` line 804 (6 lines) · arguments: cell, path · calls: not called on the traced runs · constants read: `METAA_INNER`
+*Code:* `stage_seq_atlas.py` line 836 (6 lines) · arguments: cell, path · calls: not called on the traced runs · constants read: `METAA_INNER`
 
 ### `stage_seq_atlas.py::metaa_inner_reference`
 
 The IAM Sequencing Atlas's level at every Met-A identity site without the atlas's own molecule-end calls: its donors' calls after a one-call trim at each molecule end, and the end calls themselves (published minus trimmed). Built by run_sample.py --build seq-metaa-inner. Counts only. Development.
 
-*Code:* `stage_seq_atlas.py` line 788 (15 lines) · arguments: trimmed_counts, out, published · calls: not called on the traced runs · constants read: `METAA_DONORS_DIR` · files named: `metaa_donor_counts_v1.parquet`
+*Code:* `stage_seq_atlas.py` line 820 (15 lines) · arguments: trimmed_counts, out, published · calls: not called on the traced runs · constants read: `METAA_DONORS_DIR` · files named: `metaa_donor_counts_v1.parquet`
 
 ### `stage_seq_atlas.py::merge_pieces`
 
@@ -6613,43 +6650,43 @@ Piece folders joined block by block into one folder, so each builder sees every 
 
 The mean library floor of the atlas inputs in one sealed half.
 
-*Code:* `stage_seq_atlas.py` line 406 (8 lines) · arguments: half · calls: not called on the traced runs · constants read: `FLOORS_FILE`, `INPUT_FLOORS`
+*Code:* `stage_seq_atlas.py` line 438 (8 lines) · arguments: half · calls: not called on the traced runs · constants read: `FLOORS_FILE`, `INPUT_FLOORS`
 
 ### `stage_seq_atlas.py::floors_of`
 
 The recorded library floor of each named atlas input.
 
-*Code:* `stage_seq_atlas.py` line 399 (6 lines) · arguments: gsms · calls: not called on the traced runs · constants read: `FLOORS_FILE`, `INPUT_FLOORS` · files named: `input_floors_v1.parquet`
+*Code:* `stage_seq_atlas.py` line 431 (6 lines) · arguments: gsms · calls: not called on the traced runs · constants read: `FLOORS_FILE`, `INPUT_FLOORS` · files named: `input_floors_v1.parquet`
 
 ### `stage_seq_atlas.py::input_floors`
 
 Every atlas input's library floor from its own .beta at the floor sites (`--build seq-input-floors`).
 
-*Code:* `stage_seq_atlas.py` line 381 (17 lines) · arguments: samples_csv, out · calls: not called on the traced runs · constants read: `FLOOR_SITES`
+*Code:* `stage_seq_atlas.py` line 413 (17 lines) · arguments: samples_csv, out · calls: not called on the traced runs · constants read: `FLOOR_SITES`
 
 ### `stage_seq_atlas.py::minkowski`
 
 The three Minkowski functionals of a sphere map at each threshold: the share above, the boundary length, and the patches above minus below.
 
-*Code:* `stage_seq_atlas.py` line 614 (18 lines) · arguments: ring, nu · calls: not called on the traced runs · constants read: `MINK_NU`
+*Code:* `stage_seq_atlas.py` line 646 (18 lines) · arguments: ring, nu · calls: not called on the traced runs · constants read: `MINK_NU`
 
 ### `stage_seq_atlas.py::minkowski.comps`
 
 The number of connected patches among the selected pixels (8 neighbors).
 
-*Code:* `stage_seq_atlas.py` line 627 (3 lines) · arguments: sel · calls: not called on the traced runs
+*Code:* `stage_seq_atlas.py` line 659 (3 lines) · arguments: sel · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::sky_minkowski`
 
 A site-ordered map on the sphere, its Minkowski functionals, and those of shuffles of its own pixels.
 
-*Code:* `stage_seq_atlas.py` line 633 (24 lines) · arguments: v, order, masked, n_perm, rng · calls: not called on the traced runs
+*Code:* `stage_seq_atlas.py` line 665 (24 lines) · arguments: v, order, masked, n_perm, rng · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::noise_minkowski`
 
 Every cell's two noise maps read by sky_minkowski (`--build seq-noise-minkowski`).
 
-*Code:* `stage_seq_atlas.py` line 658 (12 lines) · arguments: cols, man, n_perm · calls: not called on the traced runs · constants read: `NOISE_DIR` · files named: `import pyarrow.parquet`, `sites.parquet`
+*Code:* `stage_seq_atlas.py` line 690 (12 lines) · arguments: cols, man, n_perm · calls: not called on the traced runs · constants read: `NOISE_DIR` · files named: `import pyarrow.parquet`, `sites.parquet`
 
 ### `stage_seq_atlas.py::read_block`
 
@@ -6724,21 +6761,21 @@ beta-binomial mean of the entropy, Jeffreys' half counts; a reference level of 0
 
 Each cell's methylated and total reads at its Met-A identity sites in each sealed donor half, summed over the healthy inputs' .beta files.
 
-*Code:* `stage_seq_atlas.py` line 487 (20 lines) · arguments: samples_csv, out, ref · calls: not called on the traced runs · constants read: `HG19_CPGS`, `METAA_REF` · files named: `seq_atlas_inputs.csv`
+*Code:* `stage_seq_atlas.py` line 519 (20 lines) · arguments: samples_csv, out, ref · calls: not called on the traced runs · constants read: `HG19_CPGS`, `METAA_REF` · files named: `seq_atlas_inputs.csv`
 
 ### `stage_seq_atlas.py::noise_at_identity`
 
 At each cell's Met-A identity sites, by side: noise map 1 (donor halves) and noise map 2 (read halves) as mean squares, and map 1 against the
 counting its two halves' own reads predict (`run_sample.py --build seq-noise-identity`).
 
-*Code:* `stage_seq_atlas.py` line 853 (22 lines) · arguments: path · calls: not called on the traced runs · constants read: `BLANK`, `METAA_COUNTS_DIR`, `METAA_REF` · files named: `metaa_half_counts_v1.parquet`
+*Code:* `stage_seq_atlas.py` line 885 (22 lines) · arguments: path · calls: not called on the traced runs · constants read: `BLANK`, `METAA_COUNTS_DIR`, `METAA_REF` · files named: `metaa_half_counts_v1.parquet`
 
 ### `stage_seq_atlas.py::beta_vs_pat`
 
 One healthy input's published .beta counts against counts taken from its own molecule file at its cell's Met-A identity sites, and the
 share of molecules covering two or more of those sites (`run_sample.py --build seq-beta-vs-pat`).
 
-*Code:* `stage_seq_atlas.py` line 823 (29 lines) · arguments: beta_src, pat_path, cell, ref · calls: not called on the traced runs · constants read: `HG19_CPGS`, `METAA_REF`
+*Code:* `stage_seq_atlas.py` line 855 (29 lines) · arguments: beta_src, pat_path, cell, ref · calls: not called on the traced runs · constants read: `HG19_CPGS`, `METAA_REF`
 
 ### `stage_seq_atlas.py::table_to_lbeta`
 
@@ -6797,49 +6834,49 @@ Edit 310: build also keeps the score of every fixed block of 10 neighboring site
 
 Each cell's sequencing level against IAM-Atlas v2.1's at the sites both measure (`--build seq-bridge`).
 
-*Code:* `stage_seq_atlas.py` line 683 (19 lines) · arguments: cols · calls: not called on the traced runs · constants read: `BLANK`, `SPHERE_DIR` · files named: `import pyarrow.parquet`
+*Code:* `stage_seq_atlas.py` line 715 (19 lines) · arguments: cols · calls: not called on the traced runs · constants read: `BLANK`, `SPHERE_DIR` · files named: `import pyarrow.parquet`
 
 ### `stage_seq_atlas.py::genome_spectrum`
 
 The correlation of a map's values at two sites by the genome distance between them, in distance bands.
 
-*Code:* `stage_seq_atlas.py` line 706 (13 lines) · arguments: v, chrom, pos, bins, offsets · calls: not called on the traced runs · constants read: `GD_BINS`, `GD_OFFSETS`
+*Code:* `stage_seq_atlas.py` line 738 (13 lines) · arguments: v, chrom, pos, bins, offsets · calls: not called on the traced runs · constants read: `GD_BINS`, `GD_OFFSETS`
 
 ### `stage_seq_atlas.py::noise_spectrum`
 
 Every cell's two noise maps read by genome_spectrum (`--build seq-noise-spectrum`).
 
-*Code:* `stage_seq_atlas.py` line 720 (11 lines) · arguments: cols · calls: not called on the traced runs · files named: `import pyarrow.parquet`, `sites.parquet`, `sites_sequencing_key.parquet`
+*Code:* `stage_seq_atlas.py` line 752 (11 lines) · arguments: cols · calls: not called on the traced runs · files named: `import pyarrow.parquet`, `sites.parquet`, `sites_sequencing_key.parquet`
 
 ### `stage_seq_atlas.py::sky_mask_sites`
 
 The sites the sky statistics leave out: the sex chromosomes and the probes that cannot be placed uniquely in the genome.
 
-*Code:* `stage_seq_atlas.py` line 589 (7 lines) · arguments: ids · calls: not called on the traced runs · constants read: `POOR_MAP` · files named: `pyarrow.parquet`, `sites_sequencing_key.parquet`
+*Code:* `stage_seq_atlas.py` line 621 (7 lines) · arguments: ids · calls: not called on the traced runs · constants read: `POOR_MAP` · files named: `pyarrow.parquet`, `sites_sequencing_key.parquet`
 
 ### `stage_seq_atlas.py::sky_null`
 
 A map in site order on the sky sphere at NSIDE 128, its band powers against its own shuffled null; the bands above it.
 
-*Code:* `stage_seq_atlas.py` line 597 (14 lines) · arguments: v, order, masked, n_perm, rng · calls: not called on the traced runs
+*Code:* `stage_seq_atlas.py` line 629 (14 lines) · arguments: v, order, masked, n_perm, rng · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::noise_null`
 
 Every cell's two noise maps read by sky_null (`--build seq-noise-null`).
 
-*Code:* `stage_seq_atlas.py` line 671 (11 lines) · arguments: cols, man · calls: not called on the traced runs · constants read: `NOISE_DIR` · files named: `import pyarrow.parquet`, `sites.parquet`
+*Code:* `stage_seq_atlas.py` line 703 (11 lines) · arguments: cols, man · calls: not called on the traced runs · constants read: `NOISE_DIR` · files named: `import pyarrow.parquet`, `sites.parquet`
 
 ### `stage_seq_atlas.py::noise_maps`
 
 The atlas's two noise maps at v2.1's sites per cell (donor halves; read halves) and a summary row per cell.
 
-*Code:* `stage_seq_atlas.py` line 553 (17 lines) · arguments: cols · calls: not called on the traced runs · constants read: `BLANK`, `NOISE_DIR` · files named: `import pyarrow.parquet`
+*Code:* `stage_seq_atlas.py` line 585 (17 lines) · arguments: cols · calls: not called on the traced runs · constants read: `BLANK`, `NOISE_DIR` · files named: `import pyarrow.parquet`
 
 ### `stage_seq_atlas.py::noise_check`
 
 The noise columns against the committed Met-A reference at the identity sites: the share of values identical.
 
-*Code:* `stage_seq_atlas.py` line 571 (15 lines) · arguments: cols, ref · calls: not called on the traced runs · constants read: `BLANK`, `METAA_REF`, `NOISE_DIR` · files named: `pyarrow.parquet`, `sites.parquet`
+*Code:* `stage_seq_atlas.py` line 603 (15 lines) · arguments: cols, ref · calls: not called on the traced runs · constants read: `BLANK`, `METAA_REF`, `NOISE_DIR` · files named: `pyarrow.parquet`, `sites.parquet`
 
 ### `reference_globes.py::noise_sphere`
 
@@ -6858,25 +6895,25 @@ One noise map as a sky texture on a diverging scale, grey where blank.
 Each cell's pooled level at a site and the 95 % range of the cell's average: donor spread over the square root of the donors times the t
 quantile, or counting only for one donor.
 
-*Code:* `stage_seq_atlas.py` line 510 (19 lines) · arguments: meth, reads, donor_sd, k · calls: not called on the traced runs
+*Code:* `stage_seq_atlas.py` line 542 (19 lines) · arguments: meth, reads, donor_sd, k · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::sphere_columns`
 
 The sky sphere's input from the IAM Sequencing Atlas, in IAM-Atlas v2.1's layout (`--build seq-sphere-cols`).
 
-*Code:* `stage_seq_atlas.py` line 530 (20 lines) · arguments: out, cols, inputs · calls: not called on the traced runs · constants read: `ARRAY_COLS`, `BLANK` · files named: `pyarrow.parquet`, `seq_atlas_inputs.csv`, `sites.parquet`, `sphere_cols.json`
+*Code:* `stage_seq_atlas.py` line 562 (20 lines) · arguments: out, cols, inputs · calls: not called on the traced runs · constants read: `ARRAY_COLS`, `BLANK` · files named: `pyarrow.parquet`, `seq_atlas_inputs.csv`, `sites.parquet`, `sphere_cols.json`
 
 ### `stage_seq_atlas.py::terr_half_counts`
 
 Each cell's reads at every island site in each sealed donor half (`--build seq-terr-halves`).
 
-*Code:* `stage_seq_atlas.py` line 735 (14 lines) · arguments: samples_csv, out · calls: not called on the traced runs · constants read: `HG19_CPGS` · files named: `pyarrow.parquet`, `seq_atlas_inputs.csv`, `sites_sequencing_key.parquet`
+*Code:* `stage_seq_atlas.py` line 767 (14 lines) · arguments: samples_csv, out · calls: not called on the traced runs · constants read: `HG19_CPGS` · files named: `pyarrow.parquet`, `seq_atlas_inputs.csv`, `sites_sequencing_key.parquet`
 
 ### `stage_seq_atlas.py::terr_counts_of`
 
 The given cells' reads at the island sites, from one donor half or both.
 
-*Code:* `stage_seq_atlas.py` line 750 (17 lines) · arguments: cells, half, probes, own_cell · calls: not called on the traced runs · constants read: `TERR_DIR`, `TERR_FILE` · files named: `terr_half_counts_v1.parquet`
+*Code:* `stage_seq_atlas.py` line 782 (17 lines) · arguments: cells, half, probes, own_cell · calls: not called on the traced runs · constants read: `TERR_DIR`, `TERR_FILE` · files named: `terr_half_counts_v1.parquet`
 
 ### `stage_metaa_atlas.py::expected_H_donors`
 
@@ -6889,13 +6926,13 @@ One healthy person's expected disorder at k of n reads, from healthy donors' own
 
 Each healthy input's own methylated and total reads at its cell's Met-A identity sites, one row per input and site (`--build seq-metaa-donors`).
 
-*Code:* `stage_seq_atlas.py` line 771 (14 lines) · arguments: samples_csv, out, ref · calls: not called on the traced runs · constants read: `HG19_CPGS`, `METAA_REF`
+*Code:* `stage_seq_atlas.py` line 803 (14 lines) · arguments: samples_csv, out, ref · calls: not called on the traced runs · constants read: `HG19_CPGS`, `METAA_REF`
 
 ### `stage_seq_atlas.py::metaa_donors_of`
 
 One cell's per-donor counts at its identity sites (sites by donors), the donor half's donors only when a half is given.
 
-*Code:* `stage_seq_atlas.py` line 811 (11 lines) · arguments: cell, half, exclude · calls: not called on the traced runs · constants read: `DONORS_FILE`, `METAA_DONORS_DIR` · files named: `metaa_donor_counts_v1.parquet`
+*Code:* `stage_seq_atlas.py` line 843 (11 lines) · arguments: cell, half, exclude · calls: not called on the traced runs · constants read: `DONORS_FILE`, `METAA_DONORS_DIR` · files named: `metaa_donor_counts_v1.parquet`
 
 ### `stage_seq_atlas.py::array_columns`
 
@@ -6924,7 +6961,7 @@ Each cell's IAM Sequencing Atlas values at its Met-A identity sites (`run_sample
 arrays, chosen by its site rule on IAM-Atlas v2.1, so Met-A stays one instrument, with every stored column from the built pieces, as one
 long table (cell, probe, cpg, columns). Small enough to sit in the chain (`Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`).
 
-*Code:* `stage_seq_atlas.py` line 322 (27 lines) · arguments: piece_dirs, out · calls: not called on the traced runs · constants read: `METAA_COLS` · files named: `pyarrow.parquet`, `sites_sequencing_key.parquet`
+*Code:* `stage_seq_atlas.py` line 354 (27 lines) · arguments: piece_dirs, out · calls: not called on the traced runs · constants read: `METAA_COLS` · files named: `pyarrow.parquet`, `sites_sequencing_key.parquet`
 
 ### `stage_seq_atlas.py::floor_sites`
 
@@ -6932,39 +6969,39 @@ The library floor's sites (`run_sample.py --build seq-floor`): among IAM-Atlas v
 Atlas has at least 20 reads and reads at or below 0.05 or at or above 0.95. There a healthy cell carries no information, so an opposite call
 is the library's own (unconverted DNA, sequencing error, damage).
 
-*Code:* `stage_seq_atlas.py` line 353 (24 lines) · arguments: piece_dirs, out, rule · calls: not called on the traced runs · constants read: `BLANK`, `FLOOR_RULE` · files named: `pyarrow.parquet`, `sites_sequencing_key.parquet`
+*Code:* `stage_seq_atlas.py` line 385 (24 lines) · arguments: piece_dirs, out, rule · calls: not called on the traced runs · constants read: `BLANK`, `FLOOR_RULE` · files named: `pyarrow.parquet`, `sites_sequencing_key.parquet`
 
 ### `stage_seq_atlas.py::library_floor`
 
 A sequenced sample's library floor: at those sites, the share of opposite calls on each side and pooled, from the sample's own calls;
 recorded on every sequenced sample as `development.library_floor`, flagged.
 
-*Code:* `stage_seq_atlas.py` line 415 (12 lines) · arguments: beta, calls, path · calls: not called on the traced runs · constants read: `FLOOR_SITES`
+*Code:* `stage_seq_atlas.py` line 447 (12 lines) · arguments: beta, calls, path · calls: not called on the traced runs · constants read: `FLOOR_SITES`
 
 ### `stage_seq_atlas.py::identity_side_table`
 
 The sites `floor_by_position` reads when `run_sample.py --build seq-floor-position` is given `--build-cell CELL`: that cell's Met-A identity sites in the IAM Sequencing Atlas's Met-A reference, each with the side the cell holds it on (level at most 0.2 unmarked, at least 0.8 marked, between left out). So the read-end split is made where Met-A reads, not only at the floor. CELL is the cell the IAM-Deconvolver found in that library, never its label. Counts only.
 
-*Code:* `stage_seq_atlas.py` line 428 (10 lines) · arguments: cell, out, lo, hi · calls: not called on the traced runs · constants read: `FLOOR_SITES` · files named: `metaa_seq_reference_v1.parquet`
+*Code:* `stage_seq_atlas.py` line 460 (10 lines) · arguments: cell, out, lo, hi · calls: not called on the traced runs · constants read: `FLOOR_SITES` · files named: `metaa_seq_reference_v1.parquet`
 
 ### `stage_seq_atlas.py::floor_by_position`
 
 The library floor counted from the molecules themselves, split by where each call sits on its molecule: at the floor sites (every healthy cell agrees completely), the share of opposite calls by the call's distance in CpGs from the nearer end of its molecule, and apart, beside a gap between the two reads of a pair. Biology does not depend on where a CpG sits on a molecule; library chemistry at the read ends does (the M-bias of end repair, as geneticists call it). It is the detector-split null test of the CMB missions on sequencing: split the data by a property the sky cannot depend on, and whatever differs is the instrument. Run alone by `run_sample.py --build seq-floor-position --build-input PAT`. The counts are also given per side (`by_side`: a false C at an unmarked site and a false T at a marked one, which are different errors), so a library's own error profile can be built into its expected value. With `--geo-pat GSM` the route fetches the sample's molecule file from GEO itself.
 
-*Code:* `stage_seq_atlas.py` line 439 (45 lines) · arguments: pat, path, max_d · calls: not called on the traced runs · constants read: `FLOOR_SITES`
+*Code:* `stage_seq_atlas.py` line 471 (45 lines) · arguments: pat, path, max_d · calls: not called on the traced runs · constants read: `FLOOR_SITES`
 
 ### `stage_seq_atlas.py::floor_by_position.mh`
 
 The site-matched ratio inside `floor_by_position`: over the floor sites holding both end calls and inner calls, the end calls' opposite rate against the inner calls' at the same sites (a Mantel-Haenszel ratio, each site weighted by its calls), so the mix of sites cancels. Counts only.
 
-*Code:* `stage_seq_atlas.py` line 473 (5 lines) · arguments: items · calls: not called on the traced runs
+*Code:* `stage_seq_atlas.py` line 505 (5 lines) · arguments: items · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::metaa_reference_of`
 
 One cell's rows of that reference, indexed by probe, levels 0 to 1 (blank as missing); nothing when the file or the cell is absent, and the
 reading then says it was read against IAM-Atlas v2.1.
 
-*Code:* `stage_seq_atlas.py` line 876 (16 lines) · arguments: cell, path · calls: not called on the traced runs · constants read: `BLANK`, `METAA_COUNTS_DIR`, `METAA_REF` · files named: `metaa_half_counts_v1.parquet`
+*Code:* `stage_seq_atlas.py` line 908 (16 lines) · arguments: cell, path · calls: not called on the traced runs · constants read: `BLANK`, `METAA_COUNTS_DIR`, `METAA_REF` · files named: `metaa_half_counts_v1.parquet`
 
 ### `stage_seq_atlas.py::held_reference`
 
@@ -6973,14 +7010,14 @@ sample's held-error counts by tile (`--dev-count-only --dev-count-tiles`; a tile
 ratios: donors, lone errors and their chances in all, in each sealed donor half, and in each half of every donor's molecules. A tile's held
 error is its lone errors over its chances. It is the healthy held error a plasma's own mix is built from: each cell's, weighted by its share.
 
-*Code:* `stage_seq_atlas.py` line 893 (25 lines) · arguments: samples, out · calls: not called on the traced runs
+*Code:* `stage_seq_atlas.py` line 925 (25 lines) · arguments: samples, out · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::compare_pair`
 
 How far two samples sit from each other (`run_sample.py --build seq-pair`): at the CpGs where both have at least 5 reads, the mean level
 difference, and the summed squared differences over the squared difference counting predicts (about 1 for the same cell read twice).
 
-*Code:* `stage_seq_atlas.py` line 919 (16 lines) · arguments: a_path, b_path, min_reads · calls: not called on the traced runs · constants read: `HG19_CPGS`
+*Code:* `stage_seq_atlas.py` line 951 (16 lines) · arguments: a_path, b_path, min_reads · calls: not called on the traced runs · constants read: `HG19_CPGS`
 
 ### `stage_seq_atlas.py::compare`
 
@@ -6991,13 +7028,13 @@ CpGs) so a 16 GB machine holds it. Also a depth-weighted score per cell: each Cp
 (the sample's and the column's binomial scatter and the column's donors' spread squared), averaged, about 1 for a healthy cell of that column;
 ranked as `weighted_ranked`, so a column pooled from sparse reads is not pushed away by its own counting scatter.
 
-*Code:* `stage_seq_atlas.py` line 936 (53 lines) · arguments: lbeta, piece_dirs, min_reads · calls: not called on the traced runs · constants read: `BLANK`, `HG19_CPGS` · files named: `pyarrow.parquet`
+*Code:* `stage_seq_atlas.py` line 968 (53 lines) · arguments: lbeta, piece_dirs, min_reads · calls: not called on the traced runs · constants read: `BLANK`, `HG19_CPGS` · files named: `pyarrow.parquet`
 
 ### `stage_seq_atlas.py::geo_url`
 
 The hg19 .beta file of a published sequencing sample on GEO (used when the inputs list gives no file).
 
-*Code:* `stage_seq_atlas.py` line 990 (3 lines) · arguments: gsm, title · calls: not called on the traced runs
+*Code:* `stage_seq_atlas.py` line 1022 (3 lines) · arguments: gsm, title · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::_u16`
 
@@ -7051,61 +7088,56 @@ Edit 246: the same correction for one molecule-counted gain rate.
 
 Edit 246: the islands meter and clock counts, counted once and reused by the IAM-A step; the clock's gain rate is also given on the atlas's conversion scale (gain_err_on_atlas_scale).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 737 (12 lines) · arguments: a · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 765 (12 lines) · arguments: a · calls: not called on the traced runs
 
 ### `run_sample.py::main._short`
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1975 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1998 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354; author: the calibration must reach anything that uses the atlas). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1976 (9 lines) · arguments: x, depth · calls: not called on the traced runs
-
-### `stage_where.py::load_ref`
-
-Edit 259: reads Runtime Matrices/Where once: the healthy relative rates from where_rates_v1_part1-3.npz (split by groups of 19 cell types; every part holds all 237,850 units, checked to agree) and the measured null where_null_v1.json.
-
-*Code:* `stage_where.py` line 32 (9 lines) · arguments: none · calls: not called on the traced runs · constants read: `NULL`, `RATES`, `RATE_PARTS`, `REF_DIR`, `_REF`
-
-### `stage_where.py::pval`
-
-Edit 259: the upper-tail p of an observed count at one unit: negative binomial with mean E and variance phi x E, phi the variance inflation measured on the healthy leave-one-out null in the same bin of expected count (Poisson where phi <= 1).
-
-*Code:* `stage_where.py` line 43 (12 lines) · arguments: obs, E, bins · calls: not called on the traced runs · constants read: `EB`
+*Code:* `MethylPhys_Interface/run_sample.py` line 1999 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
-Edit 259: Benjamini and Hochberg (1995) at the false discovery rate FDR (5 %), per sample and per side: which units pass, each unit's q-value and the p cut.
+Benjamini and Hochberg (1995) at the 5 % false discovery rate. This function is unchanged.
 
-*Code:* `stage_where.py` line 57 (7 lines) · arguments: p, q · calls: not called on the traced runs · constants read: `FDR`
+*Code:* `stage_where.py` line 83 (7 lines) · arguments: p, q · calls: not called on the traced runs · constants read: `FDR`
 
 ### `stage_where.py::detection_limit`
 
-Edit 259: the Locator's detection limit for this sample: at the median expected count of the tested units, the smallest count whose p passes the cut, and that count over the expected count (printed per side).
+At the median calls and median expected share of the tested pixels, finds the smallest departing count whose p passes the sample's cut. It reports that count as a multiple of the expected count. Because this is a median pixel, a departure exactly at the limit is named about half the time.
 
-*Code:* `stage_where.py` line 66 (8 lines) · arguments: E, bins, cut · calls: not called on the traced runs
+*Code:* `stage_where.py` line 113 (8 lines) · arguments: n, s, phi, width, side, cut · calls: not called on the traced runs
 
 ### `stage_where.py::read`
 
-Edit 259: reads both sides of every Law Sphere unit from the Law Sphere's own counts (loss: held errors err of opp; gain: stray marks gerr of gopp). Expected count E = opp x s x r: s the sample's own rate on that side, r the unit's healthy relative rate mixed from the cell types at the Deconvolver's shares (types without a healthy reference, such as megakaryocytes, drop out and the rest are renormalized). Edit 266: the sample's own rate s is taken over the reference's units only, as the reference and its measured null were built.
+The Locator's reading. It takes the pixel counts C (stage_law_sphere.to_units), the law's expected point X (stage_law_sphere.expect_v3) and phi. For each side it gives:
+- the pixels tested and the places called (Benjamini-Hochberg 5 %);
+- how many called places are also beyond the operating limit;
+- the p cut and the detection limit;
+- the whole side's observed over expected, as a summary line;
+- each place's pixel id (kept under the key "unit"), calls, observed, expected, reading, operating half-width, exceedance, z, p and q.
 
-*Code:* `stage_where.py` line 76 (21 lines) · arguments: C, shares · calls: not called on the traced runs · constants read: `FDR`
+When the atlas v3 is not available, the reading says so and nothing else runs.
+
+*Code:* `stage_where.py` line 123 (21 lines) · arguments: C, X, phi · calls: not called on the traced runs · constants read: `FDR`, `K_COVER`, `SIDES`
 
 ### `stage_where.py::name`
 
-Edit 259: names each called place from the positions reference v2 (where_units_v2.parquet): chromosome, hg19 start and end, kind (island or 50-CpG block), CpG and array-probe counts, island, nearest gene, relation and distance to its start, promoter and gene-body genes, CpG context; reads only the rows of the called units. The columns printed are NAME_COLS.
+Names each called place from the gene library (where_units_v2.parquet; layout only). The library's unit ids are the pixel ids. The logic is unchanged, except that a missing library file now gives a printed note instead of an error.
 
-*Code:* `stage_where.py` line 99 (14 lines) · arguments: out · calls: not called on the traced runs · constants read: `NAME_COLS`, `POSITIONS`, `REF_DIR` · files named: `pyarrow.parquet`
+*Code:* `stage_where.py` line 146 (16 lines) · arguments: out · calls: not called on the traced runs · constants read: `NAME_COLS`, `POSITIONS`, `REF_DIR` · files named: `import pyarrow.parquet`
 
 ### `stage_where.py::run`
 
-Edit 259: the Locator in the one button, after the Law Sphere: read, name, write the full place list beside the report (<report>_where_places.csv) and keep the first TOP_IN_BUNDLE (300) places per side in the bundle block 'where', with each side's units tested, places called, p cut and detection limit, and the reference files read. Switched off with --no-locator.
+The Locator in the one button. It reads and names the places, writes the full place list beside the report and keeps the top 300 per side in the bundle. The bundle's reference record now names the law's expected point, the null and the atlas. The old record named rates, a null file, 57 types and 156 libraries.
 
-*Code:* `stage_where.py` line 115 (14 lines) · arguments: C, shares, places_csv · calls: not called on the traced runs · constants read: `NULL`, `POSITIONS`, `RATES`, `TOP_IN_BUNDLE`
+*Code:* `stage_where.py` line 164 (15 lines) · arguments: C, X, phi, places_csv · calls: not called on the traced runs · constants read: `POSITIONS`, `TOP_IN_BUNDLE`
 
 ### `stage_q0_intake.py::sex_reading`
 
@@ -7154,18 +7186,54 @@ Edit 276 (finding F302): puts a healthy expectation built from the atlas onto th
 
 ### `stage_where.py::variant_check`
 
-Edit 277 (finding F304): the Locator's variant guard. For each named place, one pass over the sample's own molecule file (named places' CpGs only) counts the changed calls CpG by CpG: T calls on held molecules for the loss side, C calls on unmarked molecules for the gain side, with the same molecule rule as the counter. A genetic variant at a CpG (for example C>T) changes that one CpG on every molecule that carries it (about half the molecules for one copy, all for two), while a change of methylation spreads over the place. A place whose top one or two CpGs carry at least VARIANT_TOP (60 %) of its changed calls, each changed on at least VARIANT_T_MIN (35 %) of the molecules covering it, is marked 'probable genetic variant at a CpG' with the CpGs, and counted apart (called_changes, probable_variants). Found on the healthy known-answer library: an island in ABCA2 with 147 of its 160 errors at one CpG, changed on 97 % of held molecules.
+Not changed. It still marks a probable genetic variant at a CpG from the sample's own molecules at each named place.
+
+*Code:* `stage_where.py` line 184 (43 lines) · arguments: pat_path, out, isl_first, isl_last, block, min_calls, min_meth · calls: not called on the traced runs · constants read: `VARIANT_TOP`, `VARIANT_T_MIN`
+
+### `stage_where.py::_phi_of`
+
+Takes the sample's copy overdispersion either as the record from the Deconvolver tools' measure_phi (the sample's two read halves) or as a number. It returns the value to use and a small record that the bundle prints. When the overdispersion could not be measured, it uses 1 (counting alone) and says so.
+
+*Code:* `stage_where.py` line 42 (5 lines) · arguments: phi · calls: not called on the traced runs
+
+### `stage_where.py::_bb_sf`
+
+Gives the probability of at least x departing calls out of n at an expected share s, with variance phi times the binomial variance (beta-binomial). With phi at 1, or a pixel with fewer than 2 calls, it is the plain binomial.
+
+*Code:* `stage_where.py` line 49 (11 lines) · arguments: x, n, s, phi · calls: not called on the traced runs
+
+### `stage_where.py::_shift`
+
+Moves an expected share by t person-to-person widths. On the loss side the move is in ln of a held pixel's unmethylated share; on the gain side it is in ln D, the log odds of an unmethylated pixel. The widths come in as values from the law module (SD_PERSON_LN_HELD, SD_PERSON_LND_BARE).
+
+*Code:* `stage_where.py` line 62 (4 lines) · arguments: s, width, t, side · calls: not called on the traced runs
+
+### `stage_where.py::null_p`
+
+Computes the upper-tail p of a pixel's departing calls. It mixes the counting tail (_bb_sf) over the person-to-person width with 9 Gauss-Hermite nodes. A normal approximation screens first. Pixels with z below 0.5 keep the normal tail, because a p of 0.3 or more can never reach a Benjamini-Hochberg cut. Every other pixel is computed exactly. On 592,067 pixels the reading takes about 1 s.
+
+*Code:* `stage_where.py` line 68 (13 lines) · arguments: x, n, s, phi, width, side · calls: not called on the traced runs · constants read: `GH_NODES`, `SCREEN_Z`
+
+### `stage_where.py::reading_ln`
+
+Gives a place's reading in ln: its departure from the law's point toward the full surface. On the loss side the reading is ln(observed unmethylated share / expected). On the gain side it is ln D expected minus ln D observed. The function also returns the reading's counting standard error at the law's point, including phi. A place's operating half-width is the law module's OPERATING_HALFWIDTH of this error and the person width (k = 2). A reading beyond that half-width is an exceedance.
+
+*Code:* `stage_where.py` line 92 (7 lines) · arguments: x, n, s, phi, side · calls: not called on the traced runs
+
+### `stage_where.py::pixel_sides`
+
+Returns, for each pixel, the calls, the methylated calls, the law's expected level e and the two sides. A pixel is tested when its expected point is finite, it has at least the Law Sphere's MIN_CALLS calls, and it is not a depth pile-up (the Law Sphere's pileup_mask). The coin flip divides the sides; it is the law's upper fixed point, CEILING_EPS. A held pixel has e above the coin flip and a held error defined; it counts unmethylated calls against the share 1 - e. An unmethylated pixel has e below the coin flip; it counts methylated calls against the share e.
 
 ### Atlas route on sequenced samples (edit 280)
 Sequenced samples are read against the IAM Sequencing Atlas only: which cells are present, their shares, every level reading and every healthy range. IAM-Atlas v2.1 is the array atlas, built on array sites and the array scale. Two tests decided this. The presence test (six in-silico mixtures of real healthy molecules through the one button, finding F307): the Sequencing Atlas read granulocytes 0.59-0.64 of a planted 0.60, T cells 0.22-0.25 of 0.25, monocytes 0.05-0.11 of 0.08, NK 0.05-0.07 of 0.07, with no false presence, also at plasma depth; v2.1 on the same samples read monocytes and NK at 0 and lung macrophages at 0.26-0.36 in every blood mixture. The agreement test (51 reads of 17 never-used healthy libraries, F301): a sequenced sample's level on v2.1's scale differs from the Sequencing Atlas by an amount that depends on the cell type (about 2-3 % for cardiomyocytes, up to 23 % for cortical neurons), so no single conversion makes v2.1 a healthy ruler for sequencing. The v2.1 side reading and the v2.1 level fallback remain as the development option --dev-v21-presence for later tests. Cells only v2.1 holds (marrow progenitors, eosinophils, basophils, some T and NK subsets) have no open sequenced data of their own; the report says so under 'What we could not test, and why'.
 
-*Code:* `stage_where.py` line 134 (43 lines) · arguments: pat_path, out, isl_first, isl_last, block, min_calls, min_meth · calls: not called on the traced runs · constants read: `VARIANT_TOP`, `VARIANT_T_MIN`
+*Code:* `stage_where.py` line 101 (10 lines) · arguments: C, X · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::swap_dir`
 
 Edit 285 (development, run_sample.py's rebuilt-atlas option (dev_seq_atlas_dir)): reads a rebuilt IAM Sequencing Atlas in place of the committed one, for each reference the rebuilt folder holds under the same name and place as under Runtime Matrices/Seq_Atlas (the names in SWAPPABLE: in-mix sites, Deconvolver reference, Met-A reference, held-error reference, floor sites, input floors, the per-input count tables, sphere and noise columns, the inner reference; and law_sphere/). Function defaults bound to the old path at import are repointed too. Used for a new cell's held-out test (the cord blood B column: each donor read against the atlas rebuilt without it). The bundle lists what was read from the rebuilt folder, not door-checked.
 
-*Code:* `stage_seq_atlas.py` line 1018 (15 lines) · arguments: d · calls: not called on the traced runs · constants read: `SWAPPABLE`
+*Code:* `stage_seq_atlas.py` line 1050 (15 lines) · arguments: d · calls: not called on the traced runs · constants read: `SWAPPABLE`
 
 ### `stage_seq_atlas.py::deconv_reference_v3`
 
@@ -7178,6 +7246,18 @@ The Deconvolver's sequencing reference from Atlas_IAMCell_v3 (WIRE-DECONV, 2026-
 The sample's methylation level at each marker CpG from the chain's own per-CpG counter (stage_law_sphere.count_pat_cpg, both read halves): methylated calls over calls, only where there is at least one call. Returns the levels and the calls, keyed by CpG number. The Deconvolver and the Law Sphere read the same counts, counted once (stage_prefetch.share).
 
 *Code:* `stage_seq_atlas.py` line 311 (8 lines) · arguments: markers, Ccpg, min_calls · calls: not called on the traced runs
+
+### `stage_seq_atlas.py::deconvolve_v3`
+
+New. Reads the cell shares of one sequenced sample on the Atlas_IAMCell_v3 Deconvolver reference (74 cell types, 6,646 marker CpGs). Inputs: the sample's methylation level at each marker CpG, the reference (each cell type's level and its person spread at each marker), and, when the chain has them, the number of calls at each marker. The model is that the sample's level at a marker equals the share-weighted sum of the cell types' levels, plus two noises: counting noise, with variance p(1 - p)/calls where p is the model's level at that marker, and the person's own cells, with variance equal to the sum over cell types of share squared times person spread squared. Each marker's weight is set from that model at equal shares, before the sample's levels are used, so the shares are a linear function of the levels and carry no bias from the weighting. The shares are solved by weighted least squares with one condition, that they sum to one. They are not clipped at zero: a clip gives every absent cell type a small positive share and takes it from the cell types that are present, which is the low reading W5 found. An absent cell type therefore reads near zero on either side, with an interval that contains zero. The standard uncertainty u of each share comes from the sandwich covariance: each marker's variance from the model at the fitted shares when calls are given, and from the marker's own residual (scaled by N/(N - K)) when they are not. The reported interval is share ± 2u (coverage factor 2, the agreed bar). raw_sum is the sum of the shares before the sum-to-one condition; a value away from 1 says the sample holds cells the reference does not have. Constant: DECONV_K = 2, the coverage factor.
+
+*Code:* `stage_seq_atlas.py` line 322 (29 lines) · arguments: beta, R, M, counts, k · calls: not called on the traced runs · constants read: `DECONV_K`
+
+### `stage_seq_atlas.py::deconvolve_v3.var`
+
+The variance of each share from the sandwich form: the fit's design weighted by the counting variance at each marker (calls at the sample's own depth with the measured overdispersion) and the person variance of the reference, propagated through the sum-to-one least squares. Its square root, times 2, is the share's interval (k = 2).
+
+*Code:* `stage_seq_atlas.py` line 339 (2 lines) · arguments: f · calls: not called on the traced runs
 
 ### `stage_metaa_atlas.py::expected_H_spread`
 
@@ -7267,69 +7347,27 @@ The summary over a set of pixels used by reading_v3: pooled angle and alarm, poo
 
 ### `stage_where_groups.py::load_sets`
 
-Edit 296: one family's region sets from the Locator's folder Runtime Matrices/Where (WDIR), file where_sets_v1.npz (SETS_FILE): for each set its side and its groups of Law Sphere units.
+Not changed in logic. It reads the region-set layout (copy-timing domains, clock sites, islands, island runs) and gained an optional path argument. The unit ids are pixel ids.
 
 *Code:* `stage_where_groups.py` line 26 (7 lines) · arguments: family, path · calls: not called on the traced runs · constants read: `SETS_FILE`
 
-### `stage_where_groups.py::expected_per_unit`
-
-Edit 296: the Locator's own per-unit observed and expected count on one side (held errors on the loss side, stray marks on the gain side): the healthy relative rate in the sample's Deconvolver mix times the sample's own rate, over the reference's units.
-
-*Code:* `stage_where_groups.py` line 34 (9 lines) · arguments: C, shares, side · calls: not called on the traced runs
-
 ### `stage_where_groups.py::group_counts`
 
-Edit 296: observed and expected summed over each group's units, with the number of its units the reference reads.
+For each group, sums over its pixels tested on the set's side: the departing calls, the calls, and the expected departing calls (calls times the law's share).
 
-*Code:* `stage_where_groups.py` line 44 (7 lines) · arguments: u, obs, E, groups · calls: not called on the traced runs
-
-### `stage_where_groups.py::pval_g`
-
-Edit 296: the upper-tail p of a group's observed count: negative binomial with mean the expected count and variance phi times it, phi measured on the healthy null in bins of expected count (EBG); Poisson when phi is at most 1.
-
-*Code:* `stage_where_groups.py` line 52 (12 lines) · arguments: obs, E, bins · calls: not called on the traced runs · constants read: `EBG`
-
-### `stage_where_groups.py::detection_limit_g`
-
-Edit 296: the detection limit printed per region set: at the median group's expected count, the smallest observed count, as a multiple of expected, called at the sample's own false-discovery cut.
-
-*Code:* `stage_where_groups.py` line 65 (6 lines) · arguments: E, bins, cut · calls: not called on the traced runs
+*Code:* `stage_where_groups.py` line 35 (7 lines) · arguments: P, side, groups · calls: not called on the traced runs
 
 ### `stage_where_groups.py::read`
 
-Edit 296: the called groups of each region set (Benjamini-Hochberg 5 % per sample, set and side), with observed, expected, times expected and z; at most TOP_GROUPS kept in the bundle.
+Reads every region set the same way as single pixels. A group's p uses its summed calls and its calls-weighted expected share. The person-to-person shift enters as one shift for the whole group, because a person's shift moves every pixel together. Each group is called by Benjamini-Hochberg 5 % within its set and side, and carries its reading, operating half-width and exceedance.
 
-*Code:* `stage_where_groups.py` line 100 (14 lines) · arguments: C, shares, sets, null · calls: not called on the traced runs · constants read: `TOP_GROUPS`
+*Code:* `stage_where_groups.py` line 44 (17 lines) · arguments: C, X3, sets, phi, P · calls: not called on the traced runs · constants read: `TOP_GROUPS`
 
 ### `stage_where_groups.py::read_all`
 
-Edit 296: every region set on one sample, from the measured null (NULL_FILE, where_groups_null_v2.json): copy-timing domains for each of FAMILIES (the default timing thirds and the blood, endothelial and epithelial lines, as the copy-timing instrument counts them); clock sites and islands once. Bundle block 'where_regions'.
+Runs every family's copy-timing sets and the default family's clock sites and islands on the sample's pixels. It uses the expected point X and phi; the measured leave-one-out null file is no longer read.
 
-*Code:* `stage_where_groups.py` line 115 (8 lines) · arguments: C, shares · calls: not called on the traced runs · constants read: `FAMILIES`, `NULL_FILE` · files named: `where_groups_null_v5.json`
-
-### `stage_where_groups.py::pval_own`
-
-Edit 297 (findings F338, F344): the upper-tail p of a group's observed count against its expected count, negative binomial with variance phi x E where phi is that group's own healthy spread (the variance of its 156 leave-one-out healthy z, floored at 1); Poisson where phi is 1.
-
-*Code:* `stage_where_groups.py` line 72 (6 lines) · arguments: obs, E, phi · calls: not called on the traced runs
-
-### `stage_where_groups.py::_split_null`
-
-Edit 297: reads one region set's null in either form: the earlier list of bins, or {bins, group_phi}.
-
-*Code:* `stage_where_groups.py` line 79 (3 lines) · arguments: nl · calls: not called on the traced runs
-
-### `stage_where_groups.py::_pvals`
-
-Edit 297: each group's p from its own measured spread where at least 50 healthy libraries gave it one; otherwise from its expected-count bin, a bin with too few healthy groups taking the nearest measured bin's spread (never plain counting noise).
-
-*Code:* `stage_where_groups.py` line 83 (8 lines) · arguments: O, X, m, nl · calls: not called on the traced runs
-
-### `stage_where_groups.py::_limit`
-
-Edit 297: the detection limit at the median tested group: its expected count, the median own spread, and the smallest count over expected that passes the false-discovery cut.
-
-*Code:* `stage_where_groups.py` line 92 (7 lines) · arguments: X, m, nl, gp, cut · calls: not called on the traced runs
+*Code:* `stage_where_groups.py` line 63 (14 lines) · arguments: C, X3, phi, sets_path · calls: not called on the traced runs · constants read: `FAMILIES`
 
 ### `stage_where_shape.py::unit_windows`
 
@@ -7367,29 +7405,17 @@ Edit 300: coupling and run lengths by window (2,000 and 10,000 Law Sphere units)
 
 *Code:* `stage_where_shape.py` line 80 (14 lines) · arguments: lines, shares, A · calls: not called on the traced runs · constants read: `FDR`, `READ`, `WINDOWS` · files named: `where_shape_ref_v1.npz`
 
-### `stage_where_judge.py::load_rules`
-
-Edit 319 (F379, F381): reads Runtime Matrices/Where/where_rules_v1.json, each where reader's healthy allowance (pooled 95th percentile, and per type where 34 independent healthy libraries give at least 3 of that type).
-
-*Code:* `stage_where_judge.py` line 8 (2 lines) · arguments: none · calls: not called on the traced runs · constants read: `RULES`
-
-### `stage_where_judge.py::allowance`
-
-Edit 319: the healthy allowance for one reader and cell type: the larger of the type's healthy maximum and the pooled 95th percentile where the type has at least 3 independent healthy libraries, else the pooled 95th percentile.
-
-*Code:* `stage_where_judge.py` line 10 (4 lines) · arguments: R, key, cell · calls: not called on the traced runs
-
 ### `stage_where_judge.py::judge.add`
 
 Edit 319: inside judge, adds one reader's result (its key in where_rules_v1.json and its called count) with its allowance, the allowance's basis and its label; readers with no rule or no count are skipped.
 
-*Code:* `stage_where_judge.py` line 16 (4 lines) · arguments: key, called · calls: not called on the traced runs
+*Code:* `stage_where_judge.py` line 11 (5 lines) · arguments: key, rec · calls: not called on the traced runs
 
 ### `stage_where_judge.py::judge`
 
-Edit 319: labels each where reader's called count already in the bundle (the Locator's places, every region set, the coupling and run-length windows) 'changed places found' when it exceeds the allowance for the sample's main cell, else 'within healthy chance calls'; bundle where_judged. Calibration (each healthy library left out): 28 of 34 healthy libraries flag no reader, mean 0.71 flags across 17 reader sets (F381).
+Labels each reader by its own false discovery control, with no allowance file. A reader with at least one called place reads "changed places found". A reader with none reads "no place departs from the law beyond the null". Each label carries the bound q times the number called on the false places expected among them.
 
-*Code:* `stage_where_judge.py` line 14 (18 lines) · arguments: o, cell, R · calls: not called on the traced runs · files named: `where_rules_v1.json`
+*Code:* `stage_where_judge.py` line 8 (20 lines) · arguments: o, cell, R · calls: not called on the traced runs
 
 ### `stage_prefetch.py::_open`
 
@@ -7638,7 +7664,19 @@ Where an atlas file is on disk: FOLDER/<relative path>, or for a tier-1 layer FO
 
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1504 (3 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1532 (3 lines) · arguments: none · calls: not called on the traced runs
+
+### `run_sample.py::_maintenance_block`
+
+Added. Called once in `main()`, after every stage that writes the maintenance block and the Law Sphere have run and before the report is built. It replaces `o['iam_a']` with `stage_law_expect.maintenance_block(o['iam_a'], control-free record)`. The bundle key `iam_a` keeps its name because the IAMRCell gatherer's paths (`iam_a.count.*`, `iam_a.sites.*`, `iam_a.loose_share`) point to it. The key is never printed.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 59 (9 lines) · arguments: o · calls: not called on the traced runs
+
+### `run_sample.py::_summary_line`
+
+Added. Builds the run's one summary line. For sequencing it gives the main cell, the maintenance error rate with its standard error and state, and the Locator's places. For arrays it names the array stage's numbers by what they read (entropy ratio at the neutrophil identity sites, clustering ratio, same-run tare) without that stage's state word, then the maintenance error rate when a sequencing block exists. No retired instrument name or "healthy" appears in either branch.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 70 (12 lines) · arguments: o, sid, seq · calls: not called on the traced runs
 
 ## How the references are split and loaded
 
@@ -7673,7 +7711,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Seq_Atlas` | 66 | 689.4 MB | `donor_sd_part*.parquet` (6 parts, split by cell types), `meth_part*.parquet` (3 parts, split by cell types), `mu_hi_part*.parquet` (3 parts, split by cell types), `mu_lo_part*.parquet` (3 parts, split by cell types), `mu_part*.parquet` (6 parts, split by cell types), `mu_se_part*.parquet` (3 parts, split by cell types), `reads_part*.parquet` (3 parts, split by cell types), `seq_sphere_ref_part*.parquet` (4 parts, split by rows) | `deconv_reference_mk_dev.parquet`: 5,799 rows, 117 columns, one column per cell type and field (58 cell types); `deconv_reference_v1.parquet`: 5,699 rows, 115 columns, one column per cell type and field (57 cell types); `donor_sd_part*.parquet`: 813,951 rows, 19 columns, one column per cell type, the cell types split across the parts (57 cell types); `floor_sites_v1.parquet`: 46,947 rows, 3 columns, columns not named by cell type and field; and 16 more tables | `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `stage_law_sphere.py`, `stage_seq_atlas.py`, `stage_where_shape.py` | `MethylPhys_Interface/run_sample.py`, `stage_seq_atlas.py` |
 | `chain/Runtime Matrices/Stage_T` | 2 | 26.3 MB | no | no tables | `dev_stages.py`, `release_check_v3.py`, `stage_metaa_atlas.py`, `stage_t_selftare.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Variant_Mask` | 3 | 3.1 MB | no | no tables | `stage_q2_selfref.py` | none |
-| `chain/Runtime Matrices/Where` | 30 | 244.6 MB | no | `where_regions_v1.parquet`: 28,218 rows, 9 columns, columns not named by cell type and field; `where_regions_v2.parquet`: 28,218 rows, 20 columns, columns not named by cell type and field; `where_units_v1.parquet`: 592,067 rows, 10 columns, columns not named by cell type and field; `where_units_v2.parquet`: 592,067 rows, 21 columns, columns not named by cell type and field | `stage_where.py`, `stage_where_groups.py`, `stage_where_judge.py`, `stage_where_shape.py` | `stage_where.py` |
+| `chain/Runtime Matrices/Where` | 30 | 244.6 MB | no | `where_regions_v1.parquet`: 28,218 rows, 9 columns, columns not named by cell type and field; `where_regions_v2.parquet`: 28,218 rows, 20 columns, columns not named by cell type and field; `where_units_v1.parquet`: 592,067 rows, 10 columns, columns not named by cell type and field; `where_units_v2.parquet`: 592,067 rows, 21 columns, columns not named by cell type and field | `stage_where.py`, `stage_where_groups.py`, `stage_where_shape.py` | `stage_where.py` |
 | `atlas/v2.1` | 25 | 437.6 MB | `donor_sd_part*.parquet` (3 parts, split by cell types), `mu_hi_part*.parquet` (3 parts, split by cell types), `mu_lo_part*.parquet` (3 parts, split by cell types), `mu_part*.parquet` (3 parts, split by cell types) | `donor_sd_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); `mu_hi_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); `mu_lo_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); `mu_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); and 3 more tables | `MethylPhys_Interface/reference_globes.py`, `MethylPhys_Interface/report_globe_v4.py`, `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `release_check_v4.py`, `stage_0_intake.py` and 5 more | `MethylPhys_Interface/report_globe_v4.py`, `MethylPhys_Interface/run_sample.py`, `stage_metaa_atlas.py`, `stage_seq_values.py` |
 
 ## Reference folders and how each was built

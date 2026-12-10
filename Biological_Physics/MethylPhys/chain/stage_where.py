@@ -1,56 +1,82 @@
-"""The Locator (instrument 22): where the sample changed, place by place, and the name of each place.
+"""The Locator (instrument 22): where the sample departs from IAM's Law, pixel by pixel, and the name of each place.
+Wiring edit 2026-12-10 (the Locator on Atlas_IAMCell_v3; replaces the 57-type relative-rate reference, its leave-one-out null and the 50-CpG
+unit tables as the source of the expectation).
 
-Every Law Sphere unit (a CpG island, or a block of 50 CpGs between islands) is read on two sides from the counts the Law Sphere already makes
-from the sample's molecules:
-  loss  held errors: marks missing at sites a held molecule keeps marked (err out of opp, IAM-A's molecule rule);
-  gain  stray marks: marks present at sites a molecule keeps unmarked (gerr out of gopp).
-Expected count at a unit: E = opp x s x r, where s is the sample's own overall rate on that side (so depth and the sample's general level divide
-out) and r is the unit's healthy relative rate, the atlas cell types weighted by the sample's Deconvolver shares (types without a healthy
-reference, such as megakaryocytes, drop out and the rest are renormalized). The healthy reference holds r for 57 cell types over 237,850 units,
-built from 156 healthy atlas libraries (each read self-referenced, so its own rate divides out).
-The null is MEASURED, not assumed: each healthy library was read against the reference built without it (leave one out); in bins of E the
-spread of (obs - E) / sqrt(E) gives a variance inflation phi, and a unit's p-value is the upper tail of a negative binomial with mean E and
-variance phi x E (Poisson where phi <= 1). Places are called by Benjamini and Hochberg at a 5 % false discovery rate, per sample and per side.
-Each called place is named from the positions reference v2 (chromosome, hg19 coordinates, CpG island, gene relation, CpG context, array probes).
-Detection limit per sample and side: at the median expected count of the units tested, the smallest count that would pass the cut, as a
-multiple of the expected count. It falls with depth.
-Built and tested before entering the chain: no false places in planted or unplanted reads of the known-answer library (165,285 loss and 46,973
-gain units); 9 of 10 planted gain islands named; loss blocks named from about 4 to 6 times their healthy loss at that depth.
+Places: the pixels of IAM's Law Sphere (each UCSC hg19 CpG island one pixel; outside islands, each block of 50 consecutive CpGs one pixel), the same
+pixels the Law Sphere reads on the atlas v3: the sample's per-CpG counts summed into pixels (stage_law_sphere.to_units).
+Expected point: the law's expected per-call level e at each pixel in the sample's own cell shares (stage_law_sphere.expect_v3: each share cell's
+atlas v3 law level, held CpGs at 1 - q with q(1 - q)^2 = T eps, weighted by the sample's own calls at each CpG). No control samples enter.
+Sides, from the expected point (the coin flip, the law's upper fixed point CEILING_EPS, divides them):
+  loss  held pixels (expected point above the coin flip, with a held error defined): more unmethylated calls than the law's point expects
+  gain  unmethylated pixels (expected point below the coin flip): more methylated calls than the law's point expects
+Both are departures toward the full surface (every identity site at a coin flip): more writing, right of the reference point.
+Null at each pixel: counting at the pixel's own calls, binomial with the sample's own copy overdispersion phi (stage_deconv_tools.measure_phi, the
+sample's two read halves; beta-binomial with variance phi x binomial), mixed over the person-to-person width from the law module
+(SD_PERSON_LN_HELD on ln of a held pixel's unmethylated share; SD_PERSON_LND_BARE on ln D of an unmethylated pixel; Gauss-Hermite, GH_NODES nodes).
+Places are called by Benjamini and Hochberg at a 5 % false discovery rate, per sample and per side. Each place also carries its reading in ln (its
+departure from the law's point), the operating half-width at k = 2 (the law module's OPERATING_HALFWIDTH of the counting standard error and the
+person width) and whether the reading is an exceedance (beyond that operating limit).
+Each called place is named from the positions reference v2 (the gene library; layout only: chromosome, hg19 coordinates, CpG island, gene
+relation, CpG context, array probes), whose unit ids are the pixel ids.
+Detection limit per side: at the median calls and median expected share of the pixels tested, the smallest count of departing calls whose p passes
+the sample's cut, as a multiple of the expected count. It falls with depth.
 """
-import os, json, numpy as np
+import os, numpy as np
+import stage_law_constants as LC   # IAM's Law: every law number and law function by name
 
 REF_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Where")
-RATES = "where_rates_v2_part{}.npz"; RATE_PARTS = 8; NULL = "where_null_v2.json"; POSITIONS = "where_units_v2.parquet"
-EB = np.array([0, 0.5, 1, 2, 4, 8, 16, 32, 64, 1e12])
+POSITIONS = "where_units_v2.parquet"   # the gene library (layout): one row per pixel id
 FDR = 0.05
 TOP_IN_BUNDLE = 300
+GH_NODES = 9       # Gauss-Hermite nodes for the person-to-person mixture
+K_COVER = 2        # coverage factor of the operating range (k = 2, the factor inside the law module's OPERATING_HALFWIDTH)
+SCREEN_Z = 0.5     # pixels below this normal-approximation z keep the normal tail (p >= 0.3, never near a Benjamini-Hochberg cut); the rest are exact
 NAME_COLS = ["unit", "chr", "start", "end", "kind", "cpgs", "array_probes", "island", "nearest_gene_refseq", "relation_refseq", "tss_distance_refseq",
              "promoter_genes_refseq", "body_genes_refseq", "cpg_context"]
-_REF = {}
+SIDES = dict(loss=dict(width="SD_PERSON_LN_HELD", counted="unmethylated calls at held pixels",
+                       meaning="held pixels with more unmethylated calls than the law's expected point: held marks lost, toward the full surface"),
+             gain=dict(width="SD_PERSON_LND_BARE", counted="methylated calls at unmethylated pixels",
+                       meaning="unmethylated pixels with more methylated calls than the law's expected point: stray marks written, toward the full surface"))
 
 
-def load_ref():
-    """The healthy relative rates, the measured null and the positions table (read once)."""
-    if not _REF:
-        # the rates are split by groups of cell types (19 per part) so each file stays under the repository's upload limit; every part holds every unit
-        P = [np.load(os.path.join(REF_DIR, RATES.format(k)), allow_pickle=False) for k in range(1, RATE_PARTS + 1)]
-        assert all(np.array_equal(p["unit"], P[0]["unit"]) for p in P), "rate parts disagree on their units"
-        _REF.update(unit=P[0]["unit"], types=[str(t) for p in P for t in p["types"]], loss=np.concatenate([p["loss"] for p in P]), gain=np.concatenate([p["gain"] for p in P]),
-                    null=json.load(open(os.path.join(REF_DIR, NULL), encoding="utf-8")))
-    return _REF
+def _phi_of(phi):
+    """The sample's copy overdispersion: a number, or measure_phi's record; 1 (counting alone) when not measured."""
+    if isinstance(phi, dict): v = phi.get("phi"); return (float(v), dict(phi=round(float(v), 4), measured=True, note=phi.get("note"))) if v else (1.0, dict(phi=1.0, measured=False, note=phi.get("note") or "not measured; counting alone"))
+    if phi is None or not np.isfinite(phi): return 1.0, dict(phi=1.0, measured=False, note="not measured; counting alone")
+    return max(float(phi), 1.0), dict(phi=round(max(float(phi), 1.0), 4), measured=True, note="given")
 
 
-def pval(obs, E, bins):
-    """Upper-tail p of an observed count: negative binomial with mean E and variance phi x E, phi measured on the healthy leave-one-out null of
-    the same expected-count bin (phi <= 1: Poisson). P(X >= obs)."""
-    from scipy.stats import nbinom, poisson
-    p = np.ones(len(obs)); b = np.digitize(E, EB) - 1
-    for k, B in enumerate(bins):
-        m = b == k
-        if not m.any(): continue
-        phi = B.get("phi") or 1.0
-        if phi <= 1.0001: p[m] = poisson.sf(obs[m] - 1, E[m])
-        else: r = E[m] / (phi - 1); p[m] = nbinom.sf(obs[m] - 1, r, r / (r + E[m]))
+def _bb_sf(x, n, s, phi):
+    """P(X >= x), X beta-binomial on n calls at share s with variance phi x n s (1 - s) (binomial where phi <= 1 or n < 2)."""
+    from scipy.stats import betabinom, binom
+    x, n, s = (np.asarray(v, float) for v in (x, n, s)); s = np.clip(s, 1e-12, 1 - 1e-12)
+    out = binom.sf(x - 1, n, s)
+    if phi <= 1.0: return out
+    bb = n >= 2
+    if bb.any():
+        rho = np.clip((phi - 1.0) / (n[bb] - 1.0), 1e-12, 1 - 1e-9); c = 1.0 / rho - 1.0
+        out[bb] = betabinom.sf(x[bb] - 1, n[bb], s[bb] * c, (1 - s[bb]) * c)
+    return out
+
+
+def _shift(s, width, t, side):
+    """The expected share moved by t person-to-person widths: loss, in ln of the unmethylated share; gain, in ln D (the log odds)."""
+    from scipy.special import expit, logit
+    return np.clip(s * np.exp(width * t), 0, 1) if side == "loss" else expit(logit(s) + width * t)
+
+
+def null_p(x, n, s, phi, width, side):
+    """Upper-tail p of x departing calls out of n at expected share s: counting (beta-binomial, the sample's phi) mixed over the person-to-person
+    width (normal in ln for the loss side, in ln D for the gain side). Exact where the normal screen gives z >= SCREEN_Z."""
+    from numpy.polynomial.hermite_e import hermegauss
+    from scipy.stats import norm
+    x, n, s = (np.asarray(v, float) for v in (x, n, s)); t, wt = hermegauss(GH_NODES); wt = wt / wt.sum()
+    ds = s * width if side == "loss" else s * (1 - s) * width                       # first-order move of the share per width (screen only)
+    z = (x - n * s) / np.sqrt(np.maximum(phi * n * s * (1 - s) + (n * ds) ** 2, 1e-12)); p = norm.sf(z); ex = z >= SCREEN_Z
+    if ex.any():
+        pe = np.zeros(int(ex.sum()))
+        for tj, wj in zip(t, wt): pe += wj * _bb_sf(x[ex], n[ex], _shift(s[ex], width, tj, side), phi)
+        p[ex] = pe
     return np.clip(p, 1e-300, 1)
 
 
@@ -63,45 +89,68 @@ def bh(p, q=FDR):
     return keep, np.minimum(qv, 1), cut
 
 
-def detection_limit(E, bins, cut):
-    """At the median expected count of the tested units: the smallest count whose p passes the cut, and that count over the expected count."""
-    em = float(np.median(E)) if len(E) else 0.0
-    if em <= 0: return dict(median_expected=em, count_needed=None, times_expected=None)
-    hi = int(max(10, em * 200)); xs = np.arange(0, hi + 1, dtype=float)
-    ok = np.nonzero(pval(xs, np.full(len(xs), em), bins) <= cut)[0]
-    if not len(ok): return dict(median_expected=round(em, 3), count_needed=None, times_expected=None)
-    return dict(median_expected=round(em, 3), count_needed=int(xs[ok[0]]), times_expected=round(float(xs[ok[0]] / em), 2))
+def reading_ln(x, n, s, phi, side):
+    """A place's reading in ln (its departure from the law's point toward the full surface) and the reading's counting standard error at the law's
+    point: loss, ln(observed unmethylated share / expected); gain, ln D expected - ln D observed (D the unmethylated-to-methylated odds)."""
+    from scipy.special import logit
+    x, n, s = (np.asarray(v, float) for v in (x, n, s)); f = np.clip(x / np.maximum(n, 1), 0.5 / np.maximum(n, 1), 1 - 0.5 / np.maximum(n, 1))
+    if side == "loss": return np.log(f / s), np.sqrt(phi * (1 - s) / (n * s))
+    return logit(f) - logit(s), np.sqrt(phi / (n * s * (1 - s)))
 
 
-def read(C, shares):
-    """C: the Law Sphere's counts by unit index (err, opp, gerr, gopp); shares: {cell type: share} from the Deconvolver.
-    Returns, per side, the units tested, the places called (unit, observed, expected, z, q, p), the p cut and the detection limit."""
-    R = load_ref(); u = R["unit"]; n = len(C["err"])
-    w = np.array([float(shares.get(t, 0.0)) for t in R["types"]]); used = w.sum()
-    if used <= 0: return dict(status="NOT_RUN", reason="no Deconvolver share falls on a cell type with a healthy reference")
-    w = w / used
-    inr = u < n; out = dict(status="OK", fdr=FDR, share_with_reference=round(float(used / max(sum(shares.values()), 1e-12)), 4))
-    for nm, e, o in (("loss", "err", "opp"), ("gain", "gerr", "gopp")):
-        obs = np.zeros(len(u)); opp = np.zeros(len(u)); obs[inr] = np.asarray(C[e])[u[inr]]; opp[inr] = np.asarray(C[o])[u[inr]]
-        Rt = R[nm].astype(np.float64); W = np.where(np.isfinite(Rt), w[:, None], 0.0); r = np.nansum(np.nan_to_num(Rt) * W, 0) / np.maximum(W.sum(0), 1e-12)
-        # the sample's own rate over the reference's units only, as the reference and its measured null were built (edit 266; edit 259 took it
-        # over every unit the Law Sphere counts, about 592,000, which lowered the gain side's rate and the expected counts)
-        ref_u = inr & (W.sum(0) > 0); s = float(obs[ref_u].sum() / max(opp[ref_u].sum(), 1)); E = opp * s * r; m = ref_u & (E > 0)
-        bins = R["null"]["bins"][nm]; p = np.ones(len(u)); p[m] = pval(obs[m], E[m], bins)
-        keep, qv, cut = bh(p[m]); idx = np.where(m)[0]; P = idx[keep]
-        z = (obs[P] - E[P]) / np.sqrt(E[P]); order = np.argsort(-z); qm = dict(zip(idx, qv))
-        out[nm] = dict(tested=int(m.sum()), called=int(len(P)), p_cut=float(cut), sample_rate=s, detection_limit=detection_limit(E[m], bins, cut),
-                       places=[dict(unit=int(u[i]), observed=int(obs[i]), expected=round(float(E[i]), 3), times_expected=round(float(obs[i] / E[i]), 2),
-                                    z=round(float(zz), 2), q=float(qm[i]), p=float(p[i])) for i, zz in zip(P[order], z[order])])
+def pixel_sides(C, X):
+    """Per pixel: calls n, methylated calls k, the law's expected level e, and the two sides' masks (tested pixels: a finite expected point, at least
+    the Law Sphere's MIN_CALLS calls, not a depth pile-up; held: e above the coin flip with a held error defined; unmethylated: e below it)."""
+    import stage_law_sphere as LS
+    e = np.asarray(X["e"], float); nU = len(e)
+    ma, ca, mb, cb = (np.asarray(C[k], float)[:nU] for k in ("meth_a", "calls_a", "meth_b", "calls_b")); n = ca + cb; k = ma + mb
+    base = np.isfinite(e) & (e > 0) & (e < 1) & (n >= LS.MIN_CALLS) & ~LS.pileup_mask(n)
+    above = np.greater(e, LC.CEILING_EPS); below = np.less(e, LC.CEILING_EPS)   # the side of the coin flip each expected point sits on
+    held = base & above & np.isfinite(np.asarray(X["eps"], float)); bare = base & below
+    return dict(n=n, k=k, e=e, loss=dict(mask=held, x=n - k, s=1 - e, width=LC.SD_PERSON_LN_HELD), gain=dict(mask=bare, x=k, s=e, width=LC.SD_PERSON_LND_BARE))
+
+
+def detection_limit(n, s, phi, width, side, cut):
+    """At the median calls and median expected share of the tested pixels: the smallest departing count whose p passes the cut, and that count over
+    the expected count."""
+    if not len(n): return dict(median_calls=None, median_expected=None, count_needed=None, times_expected=None)
+    nm, sm = float(np.median(n)), float(np.median(s)); em = nm * sm
+    xs = np.arange(int(np.floor(em)), int(nm) + 1, dtype=float); pk = null_p(xs, np.full(len(xs), nm), np.full(len(xs), sm), phi, width, side); ok = np.nonzero(pk <= cut)[0]
+    if not len(ok): return dict(median_calls=round(nm, 1), median_expected=round(em, 3), count_needed=None, times_expected=None)
+    return dict(median_calls=round(nm, 1), median_expected=round(em, 3), count_needed=int(xs[ok[0]]), times_expected=round(float(xs[ok[0]] / max(em, 1e-12)), 2))
+
+
+def read(C, X, phi=None):
+    """C: the sample's counts on the Law Sphere's pixels (stage_law_sphere.to_units); X: the law's expected point per pixel (stage_law_sphere.expect_v3);
+    phi: the sample's copy overdispersion (measure_phi's record or a number). Returns, per side, the pixels tested, the places called (pixel, calls,
+    observed, expected, reading, operating half-width, exceedance, z, p, q), the p cut and the detection limit."""
+    if X is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)")
+    if X.get("status") != "OK": return dict(status="NOT_RUN", reason=X.get("reason") or "the law's expected point was not built")
+    ph, phrec = _phi_of(phi); P = pixel_sides(C, X)
+    out = dict(status="OK", fdr=FDR, overdispersion=phrec, shares_used=X.get("shares_used"), unmatched_cells=X.get("unmatched"), pixels=int(len(P["e"])))
+    for nm in ("loss", "gain"):
+        S = P[nm]; idx = np.where(S["mask"])[0]; x, n, s = S["x"][idx], P["n"][idx], S["s"][idx]
+        p = null_p(x, n, s, ph, S["width"], nm); keep, qv, cut = bh(p) if len(p) else (np.zeros(0, bool), np.zeros(0), 0.0)
+        rd, se = reading_ln(x, n, s, ph, nm); hw = LC.OPERATING_HALFWIDTH(se, S["width"]); z = K_COVER * rd / hw
+        sel = np.where(keep)[0]; sel = sel[np.argsort(-z[sel])]; E = n * s
+        out[nm] = dict(tested=int(len(idx)), called=int(len(sel)), called_beyond_operating_limit=int((rd[sel] > hw[sel]).sum()), p_cut=float(cut),
+                       counted=SIDES[nm]["counted"], meaning=SIDES[nm]["meaning"], person_width=dict(name=SIDES[nm]["width"], value=S["width"]),
+                       observed_over_expected=round(float(x.sum() / max(E.sum(), 1e-12)), 4) if len(idx) else None,
+                       detection_limit=detection_limit(n, s, ph, S["width"], nm, cut),
+                       places=[dict(unit=int(idx[j]), calls=int(n[j]), observed=int(x[j]), expected=round(float(E[j]), 3), times_expected=round(float(x[j] / max(E[j], 1e-12)), 2),
+                                    reading_ln=round(float(rd[j]), 4), operating_halfwidth_ln=round(float(hw[j]), 4), exceedance=bool(rd[j] > hw[j]),
+                                    z=round(float(z[j]), 2), q=float(qv[j]), p=float(p[j])) for j in sel])
     return out
 
 
 def name(out):
-    """Adds each called place's name from the positions reference v2 (reads only the rows of the called units)."""
-    import pandas as pd, pyarrow.parquet as pq, pyarrow.compute as pc, pyarrow as pa
+    """Adds each called place's name from the positions reference v2 (the gene library; reads only the rows of the called pixels)."""
     units = sorted({pl["unit"] for nm in ("loss", "gain") for pl in (out.get(nm) or {}).get("places", [])})
     if not units: return out
-    T = pq.read_table(os.path.join(REF_DIR, POSITIONS), columns=NAME_COLS, filters=[("unit", "in", units)]).to_pandas().set_index("unit")
+    path = os.path.join(REF_DIR, POSITIONS)
+    if not os.path.exists(path): out["names"] = f"not available: {POSITIONS} is not in Runtime Matrices/Where"; return out
+    import pyarrow.parquet as pq
+    T = pq.read_table(path, columns=NAME_COLS, filters=[("unit", "in", units)]).to_pandas().set_index("unit")
     for nm in ("loss", "gain"):
         S = out.get(nm) or {}; blind = 0
         for pl in S.get("places", []):
@@ -112,9 +161,9 @@ def name(out):
     return out
 
 
-def run(C, shares, places_csv=None):
+def run(C, X, phi=None, places_csv=None):
     """The Locator in the one button: read, name, write the full place list beside the report (places_csv), keep the top places in the bundle."""
-    out = read(C, shares)
+    out = read(C, X, phi)
     if out.get("status") != "OK": return out
     out = name(out)
     if places_csv:
@@ -123,8 +172,9 @@ def run(C, shares, places_csv=None):
         pd.DataFrame(rows).to_csv(places_csv, index=False); out["places_file"] = os.path.basename(places_csv)
     for nm in ("loss", "gain"):
         if len(out[nm]["places"]) > TOP_IN_BUNDLE: out[nm]["places"] = out[nm]["places"][:TOP_IN_BUNDLE]; out[nm]["places_in_bundle"] = TOP_IN_BUNDLE
-    out["reference"] = dict(rates=RATES, null=NULL, positions=POSITIONS, types=len(load_ref()["types"]), units=int(len(load_ref()["unit"])),
-                            libraries=load_ref()["null"].get("libraries"))
+    out["reference"] = dict(expected="the law's expected point per pixel on Atlas_IAMCell v3 in the sample's own cell shares (stage_law_sphere.expect_v3)",
+                            null="counting at each pixel's own calls with the sample's own overdispersion, mixed over the law module's person-to-person width",
+                            positions=POSITIONS, atlas="Atlas_IAMCell v3 (10.5281/zenodo.25001829)")
     return out
 
 # ---- edit 277 (finding F304): a genetic variant at a CpG reads, through bisulfite, as a lost mark on every molecule that carries it ----

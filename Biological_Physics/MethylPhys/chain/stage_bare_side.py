@@ -21,40 +21,80 @@ import stage_law_constants as LC
 import json, os
 BX = (0, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 1.0001)
 REACH = 60
-def layout_L(cell, r=None):
-    """The named cell's layout loose share L_ref from the atlas v3 dictionary (measured by role); None when no cell is named or the atlas is absent."""
+def layout(cell, r=None):
+    """The named cell's layout from the atlas v3 dictionary (tier0/dictionary.json, opened through stage_iamcell_atlas with its manifest check;
+    measured by role): its layout loose share L_ref and its own bare-side response kappa (wiring 2026-12-09, ### WIRE-MAINT). A cell the dictionary
+    gives no kappa takes the law module's KAPPA_POOLED and is flagged (kappa_pooled True); no cell named, a cell not in the dictionary, or no
+    atlas v3: no L_ref (no shift, stated) and KAPPA_POOLED, flagged. Nothing is fitted here."""
+    out = dict(L=None, kappa=float(LC.KAPPA_POOLED), cell=None, kappa_pooled=True,
+               kappa_source="the law module's KAPPA_POOLED (no kappa of this cell's own in the atlas v3 dictionary)", L_source="none")
     try:
-        import stage_iamcell_atlas as V3, stage_law_sphere as LS
-        r = V3.root(r)
-        if r is None or not cell: return None, None
-        D = json.load(open(V3.checked(r, "tier0/dictionary.json")))["cells"]; by = {LS._norm(c): c for c in D}
-        c = by.get(LS._norm(cell)); return ((float(D[c]["L"]), c) if c and D[c].get("L") is not None else (None, None))
-    except Exception:
-        return None, None
+        import stage_iamcell_atlas as V3
+        rr = V3.root(r)
+        if rr is None: out["L_source"] = "atlas v3 not available (IAMCELL_ATLAS not set)"; return out
+        if not cell: out["L_source"] = "no cell named"; return out
+        D = json.load(open(V3.checked(rr, "tier0/dictionary.json")))["cells"]; by = {LS._norm(c): c for c in D}
+        c = by.get(LS._norm(cell))
+        if c is None: out["L_source"] = f"{cell} is not in the atlas v3 dictionary"; return out
+        d = D[c] or {}; out["cell"] = c
+        if d.get("L") is not None: out.update(L=float(d["L"]), L_source="atlas v3 dictionary")
+        else: out["L_source"] = "the atlas v3 dictionary gives this cell no L"
+        if d.get("kappa") is not None: out.update(kappa=float(d["kappa"]), kappa_pooled=False, kappa_source="atlas v3 dictionary (the cell's own)")
+    except Exception as e:
+        out["L_source"] = f"atlas v3 dictionary not read: {type(e).__name__}: {e}"[:200]
+    return out
 
-def score(rec, cell, ref=None):
-    """The bare-side score on IAM's Law (wiring edit 2026-12-09, ### WIRE-BARE; RULE 0): the sample's writer's selection step D against the LAW'S D
-    at this sample, ln D_law = LND_LEVEL + n_b + LND_SHIFT(L, L_ref): LND_LEVEL = E_law + 1 from M (F601, F616), n_b the sample's own bare amount,
-    L its loose share and L_ref the named cell's layout loose share from the atlas v3 (no shift when no cell is named, stated). Positive = more stray
-    writing at bare sites than the law gives (right of 1: more writing). Range: the sample's counting se (derived) and the person-to-person width
-    of ln D measured once (law module SD_PERSON_LND_BARE). No control samples and no measured per-type D enter."""
+def layout_L(cell, r=None):
+    """The named cell's layout loose share L_ref and its dictionary name, (None, None) when absent (kept for older callers; see layout())."""
+    y = layout(cell, r)
+    return (y["L"], y["cell"]) if y["L"] is not None else (None, None)
+
+def score(rec, cell, ref=None, r=None):
+    """The bare-side score on IAM's Law (wiring edit 2026-12-09, ### WIRE-BARE; ### WIRE-MAINT: the cell's own kappa). The sample's writer's selection
+    step D (its own bare line read through l* = 1/e) against the LAW'S D at this sample:
+        ln D_law = LND_LAW(NB_BARE(kappa, L), L, L_ref)   (LND_LEVEL = E_law + 1 from M, plus the law's bare amount, plus the layout shift),
+    with kappa the named cell's OWN response from the atlas v3 dictionary (KAPPA_POOLED only where the cell has none, flagged), L the sample's
+    loose share, L_ref the cell's layout loose share (no shift when the cell has no layout, stated). The score is D_law / D: the sample's stray
+    writing at unmethylated CpGs over the law's (1 = the law; right of 1 = more writing). Its standard error is the counting error of the
+    sample's own bare line; the operating half-width is OPERATING_HALFWIDTH(counting se, SD_PERSON_LND_BARE) (k = 2). Beside it, each bare bin
+    against LND_DOMAIN at its own looseness (plus the same layout shift). The sample's own measured n_b and kappa are reported beside the law's,
+    never used as the law. No control samples and no measured per-type D enter.
+    ref: optional layout override, a dict shaped as layout()'s, or a tuple (L_ref, name) / (L_ref, kappa, name); r: the atlas folder (else IAMCELL_ATLAS)."""
     lnD = rec.get("lnD")
     if lnD is None or not np.isfinite(lnD): return dict(status="NOT_RUN", reason="no bare line (fewer than 3 usable bins)")
-    n_b = (rec.get("bare_line") or {}).get("n_b")
-    if n_b is None or not np.isfinite(n_b): return dict(status="NOT_RUN", reason="no bare amount n_b from the sample's bare line")
-    L = rec.get("L"); Lref, cname = (ref if isinstance(ref, tuple) else layout_L(cell))
-    Lx = float(L) if (L is not None and np.isfinite(L)) else None; Lr = float(Lref) if (Lref is not None and Lx is not None) else Lx
-    law = float(LC.LND_LAW(float(n_b), Lx if Lx is not None else 0.0, Lr if Lr is not None else 0.0))   # the law module's function (IAM-Web eq:LND_LAW)
-    shift = float(LC.LND_SHIFT(Lx, Lr)) if Lx is not None else 0.0; d = law - float(lnD); sd = float(LC.SD_PERSON_LND_BARE)
+    L = rec.get("L")
+    if L is None or not np.isfinite(L) or not (0 < float(L) < 1): return dict(status="NOT_RUN", reason="the law's D needs the sample's loose share L (PMD fraction)")
+    if isinstance(ref, dict): lay = ref
+    elif isinstance(ref, tuple):
+        lay = dict(L=ref[0], kappa=(float(ref[1]) if len(ref) > 2 else float(LC.KAPPA_POOLED)), cell=ref[-1], kappa_pooled=len(ref) <= 2,
+                   kappa_source=("given" if len(ref) > 2 else "the law module's KAPPA_POOLED"), L_source="given")
+    else: lay = layout(cell, r)
+    Lx = float(L); Lr = float(lay["L"]) if lay.get("L") is not None else Lx; k = float(lay["kappa"])
+    nb_law = float(LC.NB_BARE(k, Lx)); law = float(LC.LND_LAW(nb_law, Lx, Lr)); shift = float(LC.LND_SHIFT(Lx, Lr))   # the law module's functions (IAM-Web eq:NB_BARE, eq:LND_LAW, eq:LND_SHIFT)
+    d = law - float(lnD); sd = float(LC.SD_PERSON_LND_BARE)
     se = rec.get("lnD_counting_se"); se = float(se) if se is not None and np.isfinite(se) else None
-    tot = float(np.sqrt(sd ** 2 + (se or 0.0) ** 2))
-    return dict(status="OK", against="IAM's Law at this sample (no control samples)", D=round(float(np.exp(lnD)), 3), D_law=round(float(np.exp(law)), 3),
-                lnD_law=round(law, 4), lnD_law_terms=dict(LND_LEVEL=round(float(LC.LND_LEVEL), 4), n_b=round(float(n_b), 4), L_shift=round(shift, 4)),
-                L_sample=(round(float(L), 4) if L is not None else None), L_layout=Lref, layout_cell=cname,
-                L_shift_law="ln((1 - L_layout)/(1 - L_sample)), coefficient 1 (derived)" if Lref is not None else "not applied: no named cell with a layout in the atlas v3",
-                more_writing_lnD=round(d, 4), ratio_to_law_strays=round(float(np.exp(d)), 4), counting_se_lnD=(round(se, 4) if se is not None else None),
-                person_width_lnD=sd, operating_range_lnD=round(tot, 4), in_operating_range_units=round(d / tot, 3),
-                exceedance=bool(abs(d) > 2 * tot), what="positive = more stray writing at bare sites than IAM's Law gives at this sample; beyond 2 x the operating range = an exceedance to monitor and re-check, never a diagnosis")
+    hw = float(LC.OPERATING_HALFWIDTH(se or 0.0, sd)); sc = float(np.exp(d))   # IAM-Web eq:OPERATING_HALFWIDTH
+    state = "inside the operating range" if abs(d) <= hw else ("exceedance above" if d > 0 else "exceedance below")
+    bins = []
+    for b in rec.get("bare_bins") or []:
+        rr_ = b.get("stray_rate_meter_removed")
+        if rr_ is not None and 0 < rr_ < 1:
+            lm = float(_E(rr_)); ll = float(LC.LND_DOMAIN(float(b["x"]), Lx, k)) + shift   # IAM-Web eq:LND_DOMAIN at the bin's own looseness
+            bins.append(dict(x=round(float(b["x"]), 5), lnD_measured=round(lm, 4), lnD_law=round(ll, 4), ratio_to_law_strays=round(float(np.exp(ll - lm)), 4), strays=b.get("strays")))
+    flags = (["kappa pooled: this cell has no kappa of its own in the atlas v3 dictionary"] if lay.get("kappa_pooled") else []) + \
+            ([] if lay.get("L") is not None else ["no layout shift: " + str(lay.get("L_source"))])
+    return dict(status="OK", against="IAM's Law at this sample (no control samples)", reading="de novo methylation rate at unmethylated CpGs on IAM's Law (D_law / D)",
+                bare_score=round(sc, 4), bare_score_se=(round(sc * se, 4) if se is not None else None), state=state,
+                operating_halfwidth_lnD=round(hw, 4), operating_range=[round(float(np.exp(-hw)), 4), round(float(np.exp(hw)), 4)],
+                D=round(float(np.exp(lnD)), 3), D_law=round(float(np.exp(law)), 3), lnD=round(float(lnD), 4), lnD_law=round(law, 4),
+                lnD_law_terms=dict(LND_LEVEL=round(float(LC.LND_LEVEL), 4), n_b_law=round(nb_law, 4), L_shift=round(shift, 4)),
+                kappa=round(k, 4), kappa_pooled=bool(lay.get("kappa_pooled")), kappa_source=lay.get("kappa_source"),
+                n_b_sample=(rec.get("bare_line") or {}).get("n_b"), kappa_sample=rec.get("kappa"),
+                L_sample=round(Lx, 4), L_layout=lay.get("L"), L_source=lay.get("L_source"), layout_cell=lay.get("cell"),
+                L_shift_law="ln((1 - L_layout)/(1 - L_sample)), coefficient 1 (derived)" if lay.get("L") is not None else "not applied: no layout for this cell in the atlas v3",
+                more_writing_lnD=round(d, 4), ratio_to_law_strays=round(sc, 4), counting_se_lnD=(round(se, 4) if se is not None else None),
+                person_width_lnD=sd, exceedance=bool(abs(d) > hw), bins_vs_law=bins, flags=flags,
+                what="the sample's stray writing at unmethylated CpGs over IAM's Law's at this sample (1 = the law); right of 1 = more writing; beyond the operating range = an exceedance to monitor and re-check")
 
 
 def _E(e):

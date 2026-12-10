@@ -317,6 +317,38 @@ def levels_at(markers, Ccpg, min_calls=1):
     n = np.asarray(Ccpg["calls_a"], np.float64)[idx] + np.asarray(Ccpg["calls_b"], np.float64)[idx]
     return {str(k): float(mm / nn) for k, mm, nn in zip(idx, m, n) if nn >= min_calls}, {str(k): float(nn) for k, nn in zip(idx, n) if nn >= min_calls}
 
+DECONV_K = 2   # WIRE-DECONV (2026-12-10): coverage factor of the reported interval (GUM, k = 2, the agreed bar)
+
+def deconvolve_v3(beta, R, M, counts=None, k=DECONV_K):
+    """WIRE-DECONV (2026-12-10): cell shares of a sequenced sample on Atlas_IAMCell_v3 (R, M from deconv_reference_v3).
+    y = the sample's level at each marker CpG, A = the reference levels (sites x cells), S = the reference's person spread, n = calls.
+    Model: y = A f + counting noise (variance p(1 - p)/n, p = A f) + the person's own cells (variance sum_k f_k^2 S_k^2).
+    Weights are FIXED before the data are seen, from that model at equal shares (f0 = 1/K), so the estimate is linear in y and unbiased
+    (weights refit from the fitted shares biased every planted share low). Least squares, unconstrained in sign (a clip at zero
+    gives absent cells a positive share taken from the present ones), with the one linear condition sum f = 1. Interval: share +/- k u,
+    u from the sandwich covariance; each site's variance from the model at the fitted shares when calls are given, from the residuals
+    (with the N/(N - K) correction) when they are not. raw_sum = the sum of the shares before the condition (a cell missing from the
+    reference shows as raw_sum away from 1)."""
+    y = pd.Series(beta, dtype="float64"); y.index = y.index.astype(str); y = y.reindex(M); m = y.notna().to_numpy()
+    nn = None
+    if counts is not None:
+        c = pd.Series(counts, dtype="float64"); c.index = c.index.astype(str); nn = c.reindex(M).to_numpy(); m = m & np.isfinite(nn) & (nn >= 1)
+    sites = np.asarray(M)[m]; yy = y.to_numpy()[m]
+    A = R["mu"].loc[sites].to_numpy(dtype=np.float64).clip(0.0, 1.0); S = R["sd"].loc[sites].to_numpy(dtype=np.float64); K = A.shape[1]
+    n = nn[m] if nn is not None else np.ones(len(yy))
+    def var(f):
+        p = np.clip(A @ f, 0.0, 1.0); return p * (1.0 - p) / n + (S ** 2 * (f ** 2)[None, :]).sum(1)
+    f0 = np.full(K, 1.0 / K); v0 = var(f0); ok = np.isfinite(v0) & (v0 > 0) & (A.sum(1) > 0)
+    A, S, n, yy, v0 = A[ok], S[ok], n[ok], yy[ok], v0[ok]; N = len(yy)
+    W = 1.0 / v0; C = np.linalg.pinv(A.T @ (A * W[:, None])); H = C @ (A.T * W); fu = H @ yy
+    c1 = C.sum(1); f = fu + c1 * (1.0 - fu.sum()) / c1.sum(); P = np.eye(K) - np.outer(c1, np.ones(K)) / c1.sum()
+    if nn is not None: vh = var(f); how = "counting noise from each site's calls plus the reference's person spread, at the fitted shares"
+    else: r = yy - A @ f; vh = r ** 2 * N / max(N - K, 1); how = "each site's residual (no calls given)"
+    Cv = P @ ((H * vh[None, :]) @ H.T) @ P.T; u = np.sqrt(np.clip(np.diag(Cv), 0.0, None)); cells = list(R["cells"])
+    return dict(shares={c: float(v) for c, v in zip(cells, f)}, u={c: float(v) for c, v in zip(cells, u)},
+                interval_95={c: [float(a - k * b), float(a + k * b)] for c, a, b in zip(cells, f, u)}, raw_sum=float(fu.sum()),
+                sites_used=int(N), k=k, interval=f"share +/- {k} u; u from the sandwich covariance; site variance: {how}")
+
 DECONV_DROP = ()   # 2026-11-03 (run_sample.py --dev-deconv-drop; development, diagnosis only): cells held out of the Deconvolver's sequencing reference
 
 def metaa_reference(piece_dirs, out):

@@ -26,7 +26,7 @@ def _bar(ax, lo_v, hi_v, band, A, fl, cl, y0=0.0, h=1.0, grad=True, ticks=None, 
         if lo_v <= v <= hi_v: ax.plot([x(v)] * 2, [y0 - 0.1 * h, y0], color=SUB, lw=0.7); ax.text(x(v), y0 - 0.16 * h, lab, ha="center", va="top", fontsize=6.8, color=SUB)
     return x
 
-def gauge_png(out, name, A, floor, ceiling, band, subject, state="", unit="A", ends=None):   # ends: (floor text, ceiling text); default Met-A/IAM-A
+def gauge_png(out, name, A, floor, ceiling, band, subject, state="", unit="A", ends=None, ref_text="1  healthy reference", band_text="Normal band around 1, the healthy reference", needle_ha="center"):   # ends: (floor text, ceiling text); default Met-A/IAM-A
     """A floor-to-ceiling gauge for Met-A or IAM-A; A None draws no needle (a withheld state draws no gauge at all in the HTML)."""
     zoom = (band[1] - floor) / (ceiling - floor) < 0.25
     fig = plt.figure(figsize=(7.2, 2.25 if zoom else 1.55), facecolor="white")
@@ -35,15 +35,17 @@ def gauge_png(out, name, A, floor, ceiling, band, subject, state="", unit="A", e
     ax.text(0, -0.45, (ends or ("0  floor\nbelow it a cell can no longer hold its identity", ""))[0], ha="left", va="top", fontsize=6.8, color=SUB)   # author 2026-10-18: 0, not 1e-7
     ax.text(1, -0.45, (ends[1].format(ceiling=ceiling) if ends else f"{ceiling:.2f}  saturation\nthe most this scale can register"), ha="right", va="top", fontsize=6.8, color=SUB)
     if (1 - floor) / (ceiling - floor) > 0.22:   # near the floor (IAM-A) the label goes on the magnified strip instead, so the two never collide
-        ax.text((1 - floor) / (ceiling - floor), -0.45, "1  healthy reference", ha="center", va="top", fontsize=6.8, color="#1f6b43")
-    if A is not None: ax.text(min(max((A - floor) / (ceiling - floor), 0.06), 0.94), 1.3, f"{name} {A:.3f}", ha="center", va="bottom", fontsize=9.5, fontweight="bold", color=INK)
+        ax.text((1 - floor) / (ceiling - floor), -0.45, ref_text, ha="center", va="top", fontsize=6.8, color="#1f6b43")
+    if A is not None:   # needle_ha "auto" (wiring 2026-12-09): a long label anchors left near the left end and right near the right end; default unchanged
+        _p = (A - floor) / (ceiling - floor); _ha = "center" if needle_ha != "auto" else ("left" if _p < 0.3 else "right" if _p > 0.7 else "center")
+        ax.text(min(max(_p, 0.06 if _ha == "center" else 0.0), 0.94 if _ha == "center" else 1.0), 1.3, f"{name} {A:.3f}", ha=_ha, va="bottom", fontsize=9.5, fontweight="bold", color=INK)
     fig.text(0.04, 0.95, f"{name}  ·  {subject}" + (f"  ·  {state}" if state else ""), fontsize=8, color=INK, va="top")
     if zoom:
         hi_z = min(np.ceil(max(band[1] * 2.0, (A or 0) * 1.25, 2.0) * 2) / 2, ceiling)
         az = fig.add_axes([0.04, 0.10, 0.92, 0.13]); az.set_xlim(-0.01, 1.01); az.set_ylim(-0.9, 1.6); az.axis("off")
         xz = _bar(az, floor, hi_z, band, A, floor, hi_z, ticks=[(v, f"{v:g}") for v in np.arange(0.5, hi_z + 1e-9, 0.5)])
         az.text(0, -0.25, "floor", ha="left", va="top", fontsize=6.8, color=SUB)
-        az.text((xz(band[0]) + xz(band[1])) / 2, 1.15, "Normal band around 1, the healthy reference", ha="center", va="bottom", fontsize=6.8, color=NORM)
+        az.text((xz(band[0]) + xz(band[1])) / 2, 1.15, band_text, ha="center", va="bottom", fontsize=6.8, color=NORM)
         fig.text(0.04, 0.27, f"magnified: from the floor to {hi_z:g}, the same numbers and the same needle", fontsize=6.8, color=SUB, style="italic")
     fig.savefig(out, dpi=170, facecolor="white"); plt.close(fig); return out
 

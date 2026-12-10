@@ -105,7 +105,7 @@ def red_flags(o):
     F = []
     add = lambda lv, code, txt: F.append({"level": lv, "code": code, "text": txt})
     if o.get("refusal"): add("STOP", o.get("refusal_code") or "PLATFORM_REFUSED", o["refusal"])
-    if q.get("refusal"): add("STOP", "IAM_A_REFUSED", q["refusal"])
+    if q.get("refusal"): add("STOP", "MAINTENANCE_NOT_READ", q["refusal"])
     if m.get("reason"): add("WITHHELD", "A_WITHHELD", m["reason"])
     if str(m.get("state", "")).startswith("withheld"): add("WITHHELD", "NOISE_GATE", m["state"])
     if m.get("A") is not None and t.get("A_rel") is None and m.get("specimen") == "whole blood":
@@ -243,10 +243,11 @@ def build(o, out, sid):
          f"<h2 id='sec-noise-gate'>Stage 9 noise gate</h2><p>noise index N {m.get('noise_index')} ({m.get('noise_sites_measured')} of {m.get('noise_sites_total')} noise sites) | N_max {m.get('noise_gate_N_max')} | gate: {e(str(m.get('noise_gate')))}</p>",
          f"<h2 id='sec-cscore'>Stage 6 Met-A C-score</h2><p>C = <b>{c.get('C')}</b> (healthy = 1; healthy held-out range {c.get('healthy_range')}); tared C_rel <b>{c.get('C_rel')}</b> against {c.get('C_n_refs')} same-run references; call: <b>{e(str(c.get('C_call', 'not tared')))}</b>; {e(str(c.get('status', c.get('reason',''))))}</p>"
          + (f"<p class='commissioned'>COMMISSIONED {e(str((c.get('commissioning') or {}).get('date')))} on {e(', '.join((c.get('commissioning') or {}).get('specimens', [])))}: {e(str((c.get('commissioning') or {}).get('reading_rule')))}; detection limit {e(str((c.get('commissioning') or {}).get('detection_limit')))}</p>" if c.get('commissioning') else "<p>DEVELOPMENT - not commissioned for this specimen</p>"),
-         (f"<h2 id='sec-iam-a'>Stage 7 IAM-A - {e(str(q.get('cell')))}</h2>{_gauge(q.get('A'), instrument='IAM-A', label=('IAM-A ' + str(q.get('A'))) if q.get('A') is not None else '')}"
-          f"<p>IAM-A = <b>{q.get('A')}</b> ({e(str(q.get('state', q.get('refusal',''))))}); pipeline {e(str(q.get('pipeline')))}; copy error eps {q.get('eps')}; position P {q.get('P')}; "
-          f"eps0 {q.get('eps0')}; halves {e(str(q.get('halves')))}; opportunities {q.get('opportunities')}; E = {q.get('E_kT')} kT</p>"
-          + (f"<p id='sec-iam-a-cscore'>IAM-A C-score (DEVELOPMENT - not commissioned): C = <b>{(q.get('cscore') or {}).get('C')}</b> over {(q.get('cscore') or {}).get('n_blocks')} blocks of "
+         (f"<h2 id='sec-iam-a'>Stage 7 maintenance error rate - {e(str(q.get('cell')))}</h2>"
+          f"<p>maintenance error rate = <b>{q.get('maintenance_error_rate')}</b> &plusmn; {q.get('maintenance_error_rate_se')} ({e(str(q.get('state') or q.get('refusal', '')))}); "
+          f"operating range {q.get('operating_range')}; held error {q.get('measured_held_error')} against IAM's Law {q.get('law_expected_held_error')} on the laboratory's term "
+          f"{q.get('laboratory_term')}; held errors counted {q.get('held_errors_counted')}; pipeline {e(str(q.get('pipeline')))}</p>"
+          + (f"<p id='sec-iam-a-cscore'>C-score of the held errors (DEVELOPMENT - not commissioned): C = <b>{(q.get('cscore') or {}).get('C')}</b> over {(q.get('cscore') or {}).get('n_blocks')} blocks of "
              f"{(q.get('cscore') or {}).get('block_sites')} sites (independent copy errors give 1 within {(q.get('cscore') or {}).get('se_null')}; derived, not from other readings); "
              f"halves A {((q.get('cscore') or {}).get('halves') or {}).get('A', {}).get('C')}, B {((q.get('cscore') or {}).get('halves') or {}).get('B', {}).get('C')}; band not set</p>" if q.get("cscore") else "") if q else ""),
          (f"<h2 id='sec-difference-map'>Stage 12b difference map (two draws of one person)</h2><p>{e(str(o['difference_map'].get('status')))}: "

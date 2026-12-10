@@ -8,6 +8,10 @@ W1  stage_iamcell_atlas: a synthetic atlas folder is read through its manifest; 
 W3  stage_law_sphere on the atlas v3: per-CpG counts summed into pixels; expected point and held error against brute force; alarm at its floor.
 W2  stage_percell_law: two cells mixed half and half; cell X's molecules planted at the law's own held error (T eps(x, L)) and stray level
     (1/(1 + D)) at its unique runs; X's held score A and bare score B read 1 within 2 standard errors.
+W4  stage_bare_side.score: planted at the law's own D (n_b from the cell's own kappa) reads 1; a layout without kappa takes KAPPA_POOLED, flagged.
+W6  the maintenance block and the bare side on IAM's Law: a synthetic sample planted on the law reads maintenance 1 and bare score 1 within
+    2 standard errors (cell's own kappa from a synthetic atlas v3 dictionary); 1.3 x the law's held error reads 1.3, exceedance above; the
+    block carries no retired key; the run summary line carries no retired word.
 """
 import os, sys, json, hashlib, tempfile
 import numpy as np
@@ -110,13 +114,18 @@ def W3(seed=5):
 
 
 def W4():
-    """Bare-side score on the law (### WIRE-BARE): a planted rec at the law's own D reads 0; lowered by 0.2 in ln D reads +0.2."""
+    """Bare-side score on the law (### WIRE-BARE; ### WIRE-MAINT): a planted rec at the law's own D (n_b from the cell's own kappa) reads 0 in ln and
+    1 as the score; lowered by 0.2 in ln D it reads +0.2; a layout given without a kappa takes KAPPA_POOLED and is flagged."""
     import stage_bare_side as BS, stage_law_constants as LC
-    nb, L, Lr = 0.29, 0.20, 0.16; law = LC.LND_LEVEL + nb + LC.LND_SHIFT(L, Lr)
-    r0 = BS.score(dict(lnD=law, bare_line=dict(n_b=nb), L=L, lnD_counting_se=0.02), None, ref=(Lr, "planted"))
-    r1 = BS.score(dict(lnD=law - 0.2, bare_line=dict(n_b=nb), L=L, lnD_counting_se=0.02), None, ref=(Lr, "planted"))
-    ok = abs(r0["more_writing_lnD"]) < 1e-9 and abs(r1["more_writing_lnD"] - 0.2) < 1e-4
-    return ok, dict(score_at_law=r0["more_writing_lnD"], score_lowered=r1["more_writing_lnD"], operating_range=r0["operating_range_lnD"])
+    k, L, Lr = 0.60, 0.20, 0.16; law = LC.LND_LAW(LC.NB_BARE(k, L), L, Lr)
+    lay = dict(L=Lr, kappa=k, cell="planted", kappa_pooled=False, kappa_source="planted", L_source="planted")
+    r0 = BS.score(dict(lnD=law, L=L, lnD_counting_se=0.02), None, ref=lay)
+    r1 = BS.score(dict(lnD=law - 0.2, L=L, lnD_counting_se=0.02), None, ref=lay)
+    r2 = BS.score(dict(lnD=law, L=L, lnD_counting_se=0.02), None, ref=(Lr, "planted"))
+    ok = (abs(r0["more_writing_lnD"]) < 1e-9 and abs(r0["bare_score"] - 1) < 1e-9 and abs(r1["more_writing_lnD"] - 0.2) < 1e-4
+          and r2["kappa_pooled"] and r2["kappa"] == round(float(LC.KAPPA_POOLED), 4))
+    return ok, dict(score_at_law=r0["more_writing_lnD"], bare_score_at_law=r0["bare_score"], score_lowered=r1["more_writing_lnD"],
+                    operating_halfwidth_lnD=r0["operating_halfwidth_lnD"], pooled_flagged=r2["kappa_pooled"])
 
 
 def W5(seed=11, n_mix=40, depth=10):
@@ -127,12 +136,12 @@ def W5(seed=11, n_mix=40, depth=10):
     ref = SQ.deconv_reference_v3()
     if ref is None: return False, dict(reason="Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing")
     R, M = ref; mu = R["mu"].clip(0.0, 1.0); cells = list(R["cells"]); rng = np.random.default_rng(seed)
-    def read(level):
-        n = rng.poisson(depth, len(level)); keep = n > 0
-        return pd.Series(rng.binomial(n[keep], level[keep]) / n[keep], index=np.asarray(M)[keep])
+    def read(level):   # WIRE-DECONV 2026-12-10: the calls go with the levels, as levels_at gives them to the chain
+        level = np.clip(level, 0.0, 1.0); n = rng.poisson(depth, len(level)); keep = n > 0; ix = np.asarray(M)[keep]
+        return pd.Series(rng.binomial(n[keep], level[keep]) / n[keep], index=ix), pd.Series(n[keep].astype(float), index=ix)
     pure = {}
     for c in cells:
-        r = V4.stage_d21(read(mu[c].to_numpy()), sequencing=True, seqref=ref)
+        y, nn = read(mu[c].to_numpy()); r = V4.stage_d21(y, sequencing=True, seqref=ref, counts=nn)
         sh = {x["cell"]: x["share"] for x in r.get("cells") or []}; pure[c] = round(sh.get(c, 0.0), 3)
     ok_a = sum(v >= 0.9 for v in pure.values()) / len(pure)
     hit = tot = z_hit = z_tot = 0; worst = []
@@ -140,7 +149,7 @@ def W5(seed=11, n_mix=40, depth=10):
         k = int(rng.integers(2, 7)); pick = list(rng.choice(cells, k, replace=False))
         w = rng.dirichlet(np.ones(k)); w = np.clip(w, 0.01, 0.6); w = w / w.sum()
         lvl = sum(wi * mu[c].to_numpy() for wi, c in zip(w, pick))
-        r = V4.stage_d21(read(lvl), sequencing=True, seqref=ref)
+        y, nn = read(lvl); r = V4.stage_d21(y, sequencing=True, seqref=ref, counts=nn)
         got = {x["cell"]: x for x in r.get("cells") or []}
         for wi, c in zip(w, pick):
             lo, hi = got[c]["interval_95"]; tot += 1; inside = lo - 1e-9 <= wi <= hi + 1e-9; hit += inside
@@ -162,7 +171,193 @@ def W2(seeds=10):
     return ok, dict(seeds=seeds, A_mean=round(float(A.mean()), 4), A_sem=round(float(sa), 4), B_mean=round(float(B.mean()), 4), B_sem=round(float(sb), 4))
 
 
-CHECKS = dict(W1=W1, W2=W2, W3=W3, W4=W4, W5=W5)
+def W5U(seeds=20, n_mix=40, depth=10):
+    """WIRE-DECONV (2026-12-10): the Deconvolver on Atlas_IAMCell_v3, unbiased shares and intervals at their stated rate, over `seeds` seeds.
+    Each mixture: 2 to 6 cell types at shares from a Dirichlet, clipped 0.01-0.6 and renormalised; levels A f at the markers; each person's
+    own cells drawn from the reference's person spread (normal, sd sqrt(sum f_k^2 S_k^2) per site); calls Poisson(depth); methylated calls
+    binomial. Two arms: the chain's path (calls given) and the path without calls (interval from the residuals).
+    Known answers: mean(planted - read) = 0; the share of planted cells inside share +/- 2 u = P(|z| <= 2); the same for 3 absent cells per
+    mixture (true share 0). Judged by the check's own standard errors, k = 2 (bias: its standard error of the mean; coverage: the binomial
+    standard error sqrt(p(1 - p)/N))."""
+    import math, pandas as pd, stage_seq_atlas as SQ, stage_v4 as V4
+    ref = SQ.deconv_reference_v3()
+    if ref is None: return False, dict(reason="Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing")
+    R, M = ref; MU = R["mu"].to_numpy(dtype=np.float64).clip(0.0, 1.0); SD = R["sd"].to_numpy(dtype=np.float64); cells = list(R["cells"])
+    p_in = math.erf(2.0 / math.sqrt(2.0)); out = {}; ok = True
+    for arm in ("calls", "no_calls"):
+        b, cov, zc = [], [], []
+        for s in range(seeds):
+            rng = np.random.default_rng(1000 + s)
+            for _ in range(n_mix):
+                k = int(rng.integers(2, 7)); pick = rng.choice(len(cells), k, replace=False)
+                w = rng.dirichlet(np.ones(k)); w = np.clip(w, 0.01, 0.6); w = w / w.sum()
+                lvl = np.clip(MU[:, pick] @ w, 0.0, 1.0); n = rng.poisson(depth, len(lvl)); keep = n > 0; ix = np.asarray(M)[keep]
+                y = rng.binomial(n[keep], lvl[keep]) / n[keep] + rng.normal(0.0, 1.0, int(keep.sum())) * np.sqrt((SD[keep][:, pick] ** 2 * w ** 2).sum(1))
+                r = V4.stage_d21(pd.Series(y, index=ix), sequencing=True, seqref=ref,
+                                 counts=(pd.Series(n[keep].astype(float), index=ix) if arm == "calls" else None))
+                got = {x["cell"]: x for x in r.get("cells") or []}
+                for wi, j in zip(w, pick):
+                    g = got[cells[j]]; b.append(wi - g["share"]); lo, hi = g["interval_95"]; cov.append(lo <= wi <= hi)
+                for j in rng.choice(np.setdiff1d(np.arange(len(cells)), pick), 3, replace=False):
+                    lo, hi = got[cells[j]]["interval_95"]; zc.append(lo <= 0.0 <= hi)
+        b = np.array(b); N = len(b); se_b = float(b.std(ddof=1) / math.sqrt(N)); c = float(np.mean(cov)); z = float(np.mean(zc))
+        se_c = math.sqrt(p_in * (1 - p_in) / N); se_z = math.sqrt(p_in * (1 - p_in) / len(zc))
+        pas = abs(b.mean()) <= 2 * se_b and abs(c - p_in) <= 2 * se_c and abs(z - p_in) <= 2 * se_z; ok = ok and pas
+        out[arm] = dict(planted=N, bias_planted_minus_read=round(float(b.mean()), 5), bias_se=round(se_b, 5), coverage=round(c, 4),
+                        coverage_expected=round(p_in, 4), coverage_se=round(se_c, 4), absent=len(zc), absent_coverage=round(z, 4),
+                        absent_coverage_se=round(se_z, 4), passed=bool(pas))
+    out.update(seeds=seeds, mixtures_per_seed=n_mix, depth=depth, markers=len(M), cells=len(cells))
+    return ok, out
+
+
+def W6(seed=17):
+    """The maintenance block and the bare side on IAM's Law (### WIRE-MAINT). A synthetic sample of 12,000 Law Sphere units in five blocks of fixed
+    domain looseness x (0.06 to 0.24); units within 61 of a block edge carry no chances, so every read unit's counted x is its block's x exactly.
+    Loose share L = 0.20. Planted ON the law: firm units' held errors drawn at the law's held error as the atlas laboratory reads it (EPS_LAB of
+    EPS_DOMAIN(x, L)); bare units' strays drawn at the law's stray level STRAY_DOMAIN(x, L, kappa) with the planted cell's own kappa 0.60 from a
+    synthetic atlas v3 dictionary (L_ref = L: no layout shift). Known answers, each judged against its own counting standard error (k = 2):
+    (a) the maintenance error rate reads 1, state 'inside the operating range'; (b) the bare score D_law / D reads 1 with the cell's own kappa
+    (not pooled); (c) a cell with no kappa in the dictionary takes KAPPA_POOLED, flagged; (d) a second sample planted at 1.3 x the law's held
+    error reads 1.3, state 'exceedance above'; (e) the block keeps the raw counts and carries none of the retired keys; a Stage Q0 stop is not
+    read; (f) the run summary line (sequencing and array branches, read and not read) carries no retired word."""
+    import re, pandas as pd, stage_law_constants as LC, stage_law_expect as LE, stage_bare_side as BS, stage_law_sphere as LS
+    sys.path.insert(0, os.path.join(HERE, "MethylPhys_Interface")); import run_sample as RS
+    rng = np.random.default_rng(seed); F = (0.06, 0.09, 0.12, 0.17, 0.24); U, EDGE, NM = 2400, 61, 1000
+    f = np.repeat(F, U); pos = np.tile(np.arange(U), len(F)); n = len(f); inner = (pos >= EDGE) & (pos < U - EDGE)
+    firm = inner & (pos % 2 == 0); bare = inner & (pos % 2 == 1); meter = pos < 20; uu = np.where(meter)[0].tolist()
+    Lsam, kap = 0.20, 0.60
+    loose = np.round(f * NM); held = NM - loose; unm = np.zeros(n); ca = np.full(n, 30.0); cb = np.full(n, 30.0)
+    ma = np.where(firm, 29.0, np.where(bare | meter, 1.0, 15.0)); mb = np.where(firm, 29.0, np.where(bare | meter, 0.0, 15.0))
+    opp = np.where(firm, 4000.0, 0.0); gopp = np.where(bare, 6000.0, np.where(meter, 2000.0, 0.0))
+    p_held = np.asarray(LC.EPS_LAB(LC.EPS_DOMAIN(f, Lsam)), float)        # the law's held error, as the atlas laboratory's counter reads it
+    p_stray = np.asarray(LC.STRAY_DOMAIN(f, Lsam, kap), float)            # the law's stray level at the planted cell's own kappa (L_ref = L)
+    def counts(scale):
+        return dict(held=held, unm=unm, loose=loose, opp=opp, gopp=gopp, meth_a=ma, meth_b=mb, calls_a=ca, calls_b=cb,
+                    err=rng.binomial(opp.astype(np.int64), np.clip(scale * p_held, 0, 1)).astype(float),
+                    gerr=np.where(bare, rng.binomial(gopp.astype(np.int64), p_stray), 0).astype(float))
+    ref = dict(table=pd.DataFrame(dict(unit=np.where(firm)[0])))
+    C = counts(1.0); cf = LE.read(C, ref, Lsam); rec = BS.read(C, ref, Lsam, uu, LS.pileup_mask)
+    d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0")
+    json.dump({"cells": {"planted cell": {"L": Lsam, "kappa": kap}, "other cell": {"L": 0.30}}}, open(f"{d}/tier0/dictionary.json", "w"))
+    p = f"{d}/tier0/dictionary.json"; pd.DataFrame([dict(file="tier0/dictionary.json", bytes=os.path.getsize(p), sha256=hashlib.sha256(open(p, "rb").read()).hexdigest())]).to_csv(f"{d}/manifest.csv", index=False)
+    sc = BS.score(rec, "planted cell", r=d); sp = BS.score(rec, "other cell", r=d)
+    ok_b = sc.get("status") == "OK" and abs(sc["bare_score"] - 1) <= 2 * sc["bare_score_se"] and not sc["kappa_pooled"] and sc["kappa"] == kap
+    ok_c = sp.get("status") == "OK" and sp["kappa_pooled"] and sp["kappa"] == round(float(LC.KAPPA_POOLED), 4) and bool(sp["flags"])
+    old = dict(stage="Q2", reading="IAM-A", cell="planted cell", A=0.91, band=dict(lo=0.78, hi=1.06), state="Normal", predicted=0.045, derived_line="derived_line_v1",
+               band_derived=dict(lo=0.87, hi=1.18), state_derived="Normal", A_derived=1.0, predicted_derived=0.04, counting=dict(A_95=[0.90, 0.92]),
+               development="DEVELOPMENT - commissioned on healthy blood CD8 T cells", reference="the sample's own loose share (self-reference line v1)",
+               held_err=float(C["err"].sum() / opp.sum()), loose_share=Lsam, sites=dict(islands={}), A_control_free=cf.get("A_control_free"),
+               count=dict(loose_share=Lsam, held_err=float(C["err"].sum() / opp.sum()), held_opp=float(opp.sum())))
+    o = dict(iam_a=dict(old), development=dict(law_sphere=dict(control_free=cf)), cell_shares=dict(cells=[dict(cell="planted cell", share=1.0)]))
+    RS._maintenance_block(o); q = o["iam_a"]
+    ok_a = q.get("maintenance_error_rate") is not None and abs(q["maintenance_error_rate"] - 1) <= 2 * q["maintenance_error_rate_se"] and q["state"] == "inside the operating range"
+    C2 = counts(1.3); o2 = dict(iam_a=dict(old), development=dict(law_sphere=dict(control_free=LE.read(C2, ref, Lsam)))); RS._maintenance_block(o2); q2 = o2["iam_a"]
+    ok_d = q2.get("maintenance_error_rate") is not None and abs(q2["maintenance_error_rate"] - 1.3) <= 2 * q2["maintenance_error_rate_se"] and q2["state"] == "exceedance above"
+    gone = ("A", "band", "predicted", "derived_line", "band_derived", "state_derived", "A_derived", "predicted_derived", "counting", "development", "reference", "A_control_free")
+    o3 = dict(iam_a=dict(stage="Q2", reading="IAM-A", cell="planted cell", A=None, refusal_code="Q01_FILE", refusal="Stage Q0 stopped the file: IAM-A cannot read a truncated file"),
+              development=dict(law_sphere=dict(control_free=cf)))
+    RS._maintenance_block(o3); q3 = o3["iam_a"]
+    ok_e = (not any(k in q for k in gone) and q["count"] == old["count"] and q["reading"] == "maintenance error rate" and q["sites"] == old["sites"]
+            and q3["maintenance_error_rate"] is None and "IAM-A" not in str(q3.get("refusal")))
+    lines = [RS._summary_line(o, "PLANTED", True), RS._summary_line(o3, "PLANTED_STOPPED", True), RS._summary_line(dict(iam_a={}), "NO_SEQ", True),
+             RS._summary_line(dict(o, met_a=dict(A=0.98, state="Normal"), tare=dict(A_rel=1.01), met_a_cscore=dict(C=1.0)), "PLANTED_ARRAY", False)]
+    retired = re.compile(r"IAM-A|Met-A|C-Score|healthy|Normal", re.I); ok_f = not any(retired.search(s) for s in lines)
+    ok = ok_a and ok_b and ok_c and ok_d and ok_e and ok_f
+    return ok, dict(maintenance=q.get("maintenance_error_rate"), maintenance_se=q.get("maintenance_error_rate_se"), state=q.get("state"),
+                    operating_range=q.get("operating_range"), held_errors=q.get("held_errors_counted"),
+                    maintenance_at_1p3=q2.get("maintenance_error_rate"), maintenance_at_1p3_se=q2.get("maintenance_error_rate_se"), state_at_1p3=q2.get("state"),
+                    bare_score=sc.get("bare_score"), bare_score_se=sc.get("bare_score_se"), D=sc.get("D"), D_law=sc.get("D_law"), kappa=sc.get("kappa"),
+                    kappa_sample=round(float(rec.get("kappa", float("nan"))), 4), bare_bins=len(rec.get("bare_bins") or []),
+                    pooled_kappa=sp.get("kappa"), pooled_flagged=sp.get("kappa_pooled"), checks=dict(a=ok_a, b=ok_b, c=ok_c, d=ok_d, e=ok_e, f=ok_f),
+                    summary_line=lines[0].strip())
+
+
+CHECKS = dict(W1=W1, W2=W2, W3=W3, W4=W4, W5=W5, W5U=W5U, W6=W6)
+
+def W_LOCATOR(seed=17, n_plant=100, phi_true=1.6, half_depth=4, excess_over_limit=1.5, copies=20):
+    """The Locator on the law (Locator wiring 2026-12-10). A synthetic atlas v3 of 3 cells on 240,000 CpGs (4,800 pixels of 50 CpGs): per pixel and
+    cell a class, held (p 0.6) or unmethylated, with the law module's levels at a domain looseness x drawn per pixel and cell (held 1 - EPS_DOMAIN(x, L),
+    unmethylated STRAY_DOMAIN(x, L, KAPPA_POOLED), L = 0.2). The sample: shares 0.2 / 0.3 / 0.5; per CpG and read half Poisson(half_depth) calls; per
+    pixel and half the methylated calls beta-binomial at the law's per-call level (held CpGs at 1 - q, q(1 - q)^2 = T eps, solved here by bisection),
+    with copy overdispersion phi_true, after ONE person-to-person shift per side drawn from the law module's widths (SD_PERSON_LN_HELD in ln of a
+    held pixel's unmethylated share, SD_PERSON_LND_BARE in ln D).
+    (a) `copies` unplanted copies (each its own person and counts): the share of side-copies with any place called <= q + 2 SE (the false discovery
+    rate's own promise when nothing is planted: at most q of copies carry a false place; SE binomial over 2 x copies); and, per side, the mean share
+    of tested pixels with p <= 0.05 <= 0.05 + 2 SE (SE over copies): the null is not too narrow in its body.
+    (b) the planted copy: n_plant held pixels with the unmethylated share and n_plant unmethylated pixels with the methylated share raised to
+    F x the law's expected share, F = 1 + excess_over_limit x (T - 1), T the stage's own detection limit (times expected) on the unplanted copy, at
+    the sample's own depth; named on the planted side >= 80 % (fraction - 0.8 >= -2 SE); false places among those called <= q + 2 SE."""
+    import pandas as pd, stage_law_sphere as LS, stage_law_constants as LC, stage_where as SW, stage_deconv_tools as DT
+    from scipy.special import expit, logit
+    rng = np.random.default_rng(seed); N, B = 240000, 50; nU = N // B; cells = ["b cells", "monocytes", "neutrophils"]
+    sh = {"B cells": 0.2, "Monocytes": 0.3, "neutrophils": 0.5}; w = np.array([0.2, 0.3, 0.5]); Lsh = 0.2
+    d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0"); json.dump({"cells": {c: {} for c in cells}}, open(f"{d}/tier0/dictionary.json", "w"))
+    cls_u = np.where(rng.random((3, nU)) < 0.6, 1, 2); x_u = np.exp(rng.uniform(np.log(0.1), np.log(1.0), (3, nU)))
+    lvl_u = np.where(cls_u == 1, 1 - LC.EPS_DOMAIN(x_u, Lsh), LC.STRAY_DOMAIN(x_u, Lsh, LC.KAPPA_POOLED))
+    cls = np.repeat(cls_u, B, 1); lvl = np.repeat(lvl_u, B, 1); cpg = np.arange(1, N + 1); base = dict(cpg=cpg, pos=cpg * 9)
+    nn = np.full((3, N), 30.0); mm = np.round(nn * lvl)
+    for nm_, arr in (("law_level", lvl), ("cls", cls), ("m", mm), ("n", nn)):
+        os.makedirs(f"{d}/tier1/{nm_}"); pd.DataFrame(dict(base, **{c: arr[j] for j, c in enumerate(cells)})).to_parquet(f"{d}/tier1/{nm_}/{nm_}_chr1.parquet")
+    os.makedirs(f"{d}/tier1/sites"); pd.DataFrame(dict(base, territory=np.repeat(np.arange(nU) % 4, B).astype(np.int8))).to_parquet(f"{d}/tier1/sites/sites_chr1.parquet")
+    rows = []
+    for root, _, fs in os.walk(d):
+        for f in fs:
+            q_ = os.path.join(root, f); rows.append(dict(file=os.path.relpath(q_, d), bytes=os.path.getsize(q_), sha256=hashlib.sha256(open(q_, "rb").read()).hexdigest()))
+    pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
+    def _q_bisect(eps):   # the per-call loss q with q(1 - q)^2 = eps, solved independently of the chain
+        lo = np.zeros_like(eps); hi = np.full_like(eps, 1 / 3)
+        for _ in range(60):
+            mid = (lo + hi) / 2; f_ = mid * (1 - mid) ** 2 - eps; lo = np.where(f_ < 0, mid, lo); hi = np.where(f_ < 0, hi, mid)
+        return (lo + hi) / 2
+    lvq_u = np.where(cls_u == 1, 1 - _q_bisect(LC.EPS_LAB(1 - lvl_u)), lvl_u); e_law = w @ lvq_u   # the law's expected per-call level per pixel
+    held_side = e_law > LC.CEILING_EPS
+    def person():   # one person: one shift per side from the law module's widths
+        d_h, d_b = rng.normal(0, LC.SD_PERSON_LN_HELD), rng.normal(0, LC.SD_PERSON_LND_BARE)
+        return np.where(held_side, 1 - np.clip((1 - e_law) * np.exp(d_h), 0, 1), expit(logit(e_law) + d_b)), (d_h, d_b)
+    umap = LS.unit_map(np.zeros(0, np.int64), np.zeros(0, np.int64), B, N); u = umap[1:N + 1]
+    ca = np.zeros(N + 2); cb = np.zeros(N + 2); ca[1:N + 1] = rng.poisson(half_depth, N); cb[1:N + 1] = rng.poisson(half_depth, N)
+    def draw(level):   # per pixel and half: beta-binomial methylated calls at `level`, spread over the pixel's CpGs by their calls
+        out = {}
+        for key, cc in (("a", ca), ("b", cb)):
+            n_pix = np.bincount(u, cc[1:N + 1], nU).astype(int); rho = (phi_true - 1) / np.maximum(n_pix - 1, 1); c_ = 1 / rho - 1
+            lv_ = np.clip(level, 1e-6, 1 - 1e-6); k_pix = rng.binomial(n_pix, rng.beta(lv_ * c_, (1 - lv_) * c_)); m_ = np.zeros(N + 2)
+            for j in range(nU):
+                sl = slice(j * B + 1, (j + 1) * B + 1); m_[sl] = rng.multivariate_hypergeometric(cc[sl].astype(np.int64), int(k_pix[j]))
+            out[key] = m_
+        return dict(meth_a=out["a"], calls_a=ca.copy(), meth_b=out["b"], calls_b=cb.copy(), opp=ca + cb)
+    e_person, (d_h, d_b) = person(); Cc0 = draw(e_person); X = LS.expect_v3(Cc0, umap, sh, r=d)
+    fe = np.isfinite(X["e"]); ok_e = bool(fe.sum() >= 0.99 * nU and np.allclose(X["e"][fe], e_law[fe], atol=1e-9))   # the stage's expected point is the law's
+    C0 = LS.to_units(Cc0, umap); r0 = SW.run(C0, X, phi=DT.measure_phi(C0)); q = SW.FDR
+    any_call, p05 = [], {"loss": [], "gain": []}
+    for k_ in range(copies):
+        Ck = C0 if k_ == 0 else LS.to_units(draw(person()[0]), umap); phk = DT.measure_phi(Ck); rk = r0 if k_ == 0 else SW.run(Ck, X, phi=phk); Pk = SW.pixel_sides(Ck, X)
+        for side in ("loss", "gain"):
+            any_call.append(rk[side]["called"] > 0); S_ = Pk[side]; m_ = S_["mask"]
+            pk = SW.null_p(S_["x"][m_], Pk["n"][m_], S_["s"][m_], phk["phi"] or 1.0, S_["width"], side); p05[side].append(float((pk <= 0.05).mean()))
+    fa = float(np.mean(any_call)); allow_a = q + 2 * np.sqrt(q * (1 - q) / len(any_call)); ok_a = fa <= allow_a
+    body = {s_: dict(mean=round(float(np.mean(v)), 4), allowance=round(float(0.05 + 2 * np.std(v, ddof=1) / np.sqrt(len(v))), 4)) for s_, v in p05.items()}
+    ok_a = ok_a and all(b_["mean"] <= b_["allowance"] for b_ in body.values())
+    P0 = SW.pixel_sides(C0, X); level = e_person.copy(); planted = {}
+    for side in ("loss", "gain"):
+        T = r0[side]["detection_limit"]["times_expected"]; F = 1 + excess_over_limit * (T - 1); pick = rng.choice(np.where(P0[side]["mask"])[0], n_plant, replace=False)
+        level[pick] = (1 - F * (1 - e_law[pick])) if side == "loss" else F * e_law[pick]; planted[side] = dict(F=round(float(F), 3), T=T, pixels=set(int(i) for i in pick))
+    C1 = LS.to_units(draw(level), umap); PH1 = DT.measure_phi(C1); r1 = SW.run(C1, X, phi=PH1)
+    named = {s: sum(int(p["unit"]) in planted[s]["pixels"] for p in r1[s]["places"]) for s in planted}
+    called = r1["loss"]["called"] + r1["gain"]["called"]; Np = 2 * n_plant; frac = (named["loss"] + named["gain"]) / Np; se_f = np.sqrt(max(frac * (1 - frac), 1 / Np) / Np)
+    ok_b = frac - 0.8 >= -2 * se_f
+    false1 = called - named["loss"] - named["gain"]; fdp = false1 / max(called, 1); se_q = np.sqrt(q * (1 - q) / max(called, 1)); ok_c = fdp <= q + 2 * se_q
+    info = dict(pixels=nU, expected_point_equals_law=ok_e, phi_planted=phi_true, phi_measured=round(float(PH1["phi"] or 0), 3),
+                person_shift=dict(ln_held=round(float(d_h), 4), ln_D=round(float(d_b), 4)),
+                unplanted=dict(copies=copies, tested_per_copy=r0["loss"]["tested"] + r0["gain"]["tested"], side_copies_with_a_call=f"{int(np.sum(any_call))}/{len(any_call)}",
+                               share=round(fa, 4), allowance=round(float(allow_a), 4), share_p_le_0_05=body, first_copy_called=r0["loss"]["called"] + r0["gain"]["called"]),
+                planted=dict(per_side=n_plant, factor={s: planted[s]["F"] for s in planted}, detection_limit_times_expected={s: planted[s]["T"] for s in planted},
+                             median_calls=r0["loss"]["detection_limit"]["median_calls"], named=named, named_fraction=round(frac, 4), named_se=round(float(se_f), 4),
+                             called=called, false_places=false1, false_fraction=round(fdp, 4), false_allowance=round(float(q + 2 * se_q), 4)),
+                names=r1.get("names", "named"))
+    return ok_e and ok_a and ok_b and ok_c, info
+
+
+CHECKS["W_LOCATOR"] = W_LOCATOR
 
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0

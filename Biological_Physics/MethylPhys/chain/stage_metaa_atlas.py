@@ -1393,7 +1393,7 @@ def cells_found(o):
                  own_fraction=m.get("share"),
                  reads=("the cell itself (it is nearly all the sample)" if (m.get("share") or 0) >= 0.9 else
                         f"the sample at this cell's identity sites: of a change here, about {100 * (m.get('share') or 0):.0f} % would be this cell's own"))
-        if q.get("A") is not None and q.get("cell") == m["cell"]: r.update(iam_a=q.get("A"), iam_a_state=q.get("state"))
+        if q.get("maintenance_error_rate") is not None and q.get("cell") == m["cell"]: r.update(maintenance_error_rate=q.get("maintenance_error_rate"), maintenance_error_rate_se=q.get("maintenance_error_rate_se"), maintenance_state=q.get("state"))
         _ws = width_state(m["cell"], r.get("met_a"), r.get("share")) if not (o.get("sequencing_values") or o.get("sequencing_ruler")) else {}   # arrays: the widths are measured on arrays
         if _ws: r.update(met_a_state=_ws.pop("state"), met_a_gauge=_ws)
         r["met_a_status"] = metaa_status(o, r, not rows)   # 2026-11-09: commissioned only inside METAA_ATLAS_COMMISSIONED's scope

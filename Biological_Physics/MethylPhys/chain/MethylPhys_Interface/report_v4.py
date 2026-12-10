@@ -121,16 +121,16 @@ def glance_rows(o):
     each = [x for x in ce.get("cells", []) if x.get("C") is not None]
     rows.append(("C-Score, each cell", "Are each cell's departures clustered", ", ".join(f"{cellname(x['cell'])} {x['C']:.3f}" for x in sorted(each, key=lambda x: -(x.get("share") or 0))[:6]), "", "development, not commissioned" if each else "not read"))
     qc = (q or {}).get("cscore") or {}
-    rows.append(("C-Score, IAM-A", "Are the held-error departures clustered, region by region", f"C {qc['C']}" if qc.get("C") is not None else "", "", "development" if qc.get("C") is not None else "not run (needs sequencing input)"))
+    rows.append(("C-Score, held errors", "Are the held-error departures clustered, region by region", f"C {qc['C']}" if qc.get("C") is not None else "", "", "development" if qc.get("C") is not None else "not run (needs sequencing input)"))
     g = o.get("globe") or {}
     rows.append(("Globe", "Where on the genome the sample changed", f"{g.get('blocks_changed')} of {g.get('blocks'):,} blocks changed" if g.get("drawn") else "", "", "development, not commissioned" if g.get("drawn") else "not drawn: " + str(g.get("reason") or "")[:120]))
     ga = o.get("group_a") or {}
     rows.append(("Group-A", "Does this person's group differ from its healthy group", str(ga.get("reading") or ""), "", str(ga.get("status") or "a group reading: shown in the series summary when this sample is read as one member of a series")))
-    if q.get("A") is not None:
-        st = "commissioned" if q.get("commissioning") else untested(str(q.get("cell")), "IAM-A")
-        rows.append(("IAM-A", "Is each mark still held, against the sample's own reference", f"A {q['A']}", str(q.get("state", "")), st))
-    elif q: rows.append(("IAM-A", "Is each mark still held, against the sample's own reference", "", "", "not read: " + str(q.get("refusal", ""))))
-    else: rows.append(("IAM-A", "Is each mark still held, against the sample's own reference", "", "", "not run (no sequencing input)"))
+    _mq = "Is each methylated CpG still held, against IAM's Law at the sample's own layout"   # wiring 2026-12-09 (### WIRE-MAINT): one maintenance reading
+    if q.get("maintenance_error_rate") is not None:
+        rows.append(("Maintenance error rate", _mq, f"{q['maintenance_error_rate']:.4f} ± {q['maintenance_error_rate_se']:.4f}", str(q.get("state") or ""), "development: read on IAM's Law, no control samples"))
+    elif q: rows.append(("Maintenance error rate", _mq, "", "", "not read: " + str(q.get("refusal", ""))))
+    else: rows.append(("Maintenance error rate", _mq, "", "", "not run (no sequencing input)"))
     return rows
 
 def _shares(o):
@@ -167,34 +167,24 @@ def _cscore(o):
             "Healthy reads near 1; above 1.152 is a clustered departure.</p>" + img)
 
 def _iama(o):
+    """The maintenance error rate (wiring 2026-12-09, ### WIRE-MAINT): the sample's held error at its firm methylated CpGs over IAM's Law's held error
+    at the sample's own domain looseness and loose share (control-free; only the laboratory's calibration term is measured), with its counting
+    standard error and the operating range (counting plus the person-to-person width, k = 2)."""
     q = o.get("iam_a") or {}
-    if not q or q.get("stage") != "Q2": return ""
-    h = "<h2 id='v4-iam-a'>IAM-A: the sample against its own reference</h2>"
-    if q.get("A") is None: return h + f"<p>{chip('not read')} {E(str(q.get('refusal', '')))}</p>"
-    st = "commissioned" if q.get("commissioning") else untested(str(q.get("cell")), "IAM-A")
-    _f = (o.get("_figs") or {}).get("iam_a")
-    return (h + (f"<img alt='IAM-A gauge' src='{_uri(_f)}'>" if _f else "")
-            + f"<p>{chip(st)} <b>{E(str(q.get('state')))}</b> (Normal {q['band']['lo']:.3f} to {q['band']['hi']:.3f}). Held error {q.get('held_err')} against "
-            f"{q.get('predicted')} predicted by this sample's own loose share ({q.get('loose_share')}). No outside reference is used: the sample is read against itself.</p>"
-            + (f"<p>Counting: {(q.get('counting') or {}).get('opportunities', 0):,} held-error chances counted; from counting alone A lies within "
-               f"{q['counting']['A_95'][0]:.3f} to {q['counting']['A_95'][1]:.3f} (95 %), {100 * q['counting']['share_of_band_width']:.0f} % of the Normal band's width.</p>"
-               if (q.get("counting") or {}).get("A_95") else "")
-            + _iama_derived(q))
+    if not q or q.get("stage") not in ("Q2", "Q"): return ""
+    h = "<h2 id='v4-iam-a'>Maintenance error rate: methylated CpGs against IAM's Law</h2>"
+    if q.get("maintenance_error_rate") is None: return h + f"<p>{chip('not read')} {E(str(q.get('refusal', '')))}</p>"
+    _f = (o.get("_figs") or {}).get("iam_a"); lo, hi = q["operating_range"]
+    return (h + (f"<img alt='maintenance error rate gauge' src='{_uri(_f)}'>" if _f else "")
+            + f"<p>{chip('development')} <b>{q['maintenance_error_rate']:.4f} &plusmn; {q['maintenance_error_rate_se']:.4f}</b>, {E(str(q.get('state')))} "
+            f"(operating range {lo:.3f} to {hi:.3f} around the reference point 1). Held error {q.get('measured_held_error')} at the firm methylated CpGs against "
+            f"{q.get('law_expected_held_error')} from IAM's Law at this sample's own domain looseness and loose share ({q.get('loose_share')}), on the laboratory's "
+            f"calibration term {q.get('laboratory_term')}; {q.get('held_errors_counted')} held errors counted. {E(str(q.get('scope') or ''))}. No control samples are used.</p>")
 
 
 def _iama_derived(q):
-    """IAM-A on the derived line, beside A (overhaul E2a): the held error over the line whose intercept comes from M alone, read through this counter
-    at the sample's own clustering, with the measured slope; its state on band v2, which is in commissioning. Or the reason it is not given."""
-    if q.get("A") is None: return ""
-    if q.get("A_derived") is None:
-        why = ("an aligned BAM count does not carry the clustering the derived line is read at" if "bam" in str(q.get("input", "")).lower()
-               else "this sample's clustering lies outside the range of the derived line's table")
-        return f"<p>{chip('in commissioning')} On the derived line: not given ({E(why)}).</p>"
-    bd = q.get("band_derived") or {}
-    return (f"<p>{chip('in commissioning')} On the derived line: <b>{q['A_derived']:.3f}</b>, "
-            + (f"{E(str(q.get('state_derived')))} (band v2, {bd['lo']:.3f} to {bd['hi']:.3f}). " if q.get("state_derived") and bd.get("lo") is not None else "")
-            + f"Held error {q.get('held_err')} against {q.get('predicted_derived')} predicted by the line whose intercept comes from M alone, read at this "
-              "sample's own clustering, with the measured slope. A above stays the reading; this one is shown beside it while its band is in commissioning.</p>")
+    """Retired (wiring 2026-12-09, ### WIRE-MAINT): the derived-line reading is no longer carried in the block; kept as a name for older callers."""
+    return ""
 
 
 def _layout(o):
@@ -248,15 +238,11 @@ def _figs(o, base):
         cv = c.get("C_rel") if c.get("C_rel") is not None else None
         F["cscore"] = RF.cscore_png(base + "_gauge_cscore.png", cv, 1.152, 0.877, f"{o.get('specimen', '')}",
                                     str(c.get("C_call") or ("not tared: no reading on the band" if cv is None else "")))
-    _cf = (((o.get("development") or {}).get("law_sphere") or {}).get("control_free") or {})   # wiring 2026-12-09: the derived maintenance error rate on the law's scale
-    if _cf.get("status") == "OK" and (_cf.get("law") or {}).get("A_law_expected"):
-        import math as _m
-        ep = float(_cf["law"]["A_law_expected"]); A = float(_cf["A_control_free"])
-        opp = sum(float(b_.get("opp") or 0) for b_ in (_cf.get("bins") or [])); meas = float(_cf["law"].get("A_law_measured") or ep)
-        se = 1.0 / _m.sqrt(opp * meas) if opp > 0 and meas > 0 else 0.0   # metering uncertainty of ln(rate) from the sample's own opportunities (long form 1e.15)
-        hw = LC.OPERATING_HALFWIDTH(se, LC.SD_PERSON_LN_HELD)
-        F["iam_a"] = RF.gauge_png(base + "_gauge_iam_a.png", "maintenance error rate", A, LC.A_CONTROL_FREE(LC.FLOOR, ep), LC.A_CONTROL_FREE(LC.CEILING_EPS, ep),
-                                  (_m.exp(-hw), _m.exp(hw)), "the sample against IAM's Law at its own layout", "")
+    if q.get("maintenance_error_rate") is not None and q.get("operating_range") and q.get("floor") is not None:   # wiring 2026-12-09 (### WIRE-MAINT): the one maintenance reading, from its block
+        F["iam_a"] = RF.gauge_png(base + "_gauge_maintenance.png", "maintenance error rate", float(q["maintenance_error_rate"]), float(q["floor"]), float(q["ceiling"]),
+                                  (float(q["operating_range"][0]), float(q["operating_range"][1])), "the sample against IAM's Law at its own layout", str(q.get("state") or ""),
+                                  ends=("0  lower fixed point\nbelow it a cell can no longer hold its identity", "{ceiling:.2f}  upper fixed point\nevery identity site at a coin flip"),
+                                  ref_text="1  reference point (IAM's Law)", band_text="operating range around 1, the reference point from IAM's Law", needle_ha="auto")
     k = o.get("coupling_a") or {}
     if k.get("A") is not None and k.get("ceiling") and (k.get("band") or {}).get("lo") is not None:
         F["coupling"] = RF.gauge_png(base + "_gauge_coupling.png", "coupling-A", float(k["A"]), 0.0, float(k["ceiling"]), (k["band"]["lo"], k["band"]["hi"]),
@@ -278,15 +264,15 @@ def _physics(o):
 def physics_rows(o):
     """Each reading in the physics it rests on. Every number from this run's record or a committed reference file."""
     G = _marks(); M = LC.M; rows = []; m, t, c, q = o.get("met_a") or {}, o.get("tare") or {}, o.get("met_a_cscore") or {}, o.get("iam_a") or {}
-    if q.get("A") is not None and q.get("predicted") and q.get("held_err") is not None:   # the own-reference reading only (the retired position form has no prediction)
-        e, ep, L = float(q["held_err"]), float(q["predicted"]), float(q.get("loose_share") or 0); emin = LC.FLOOR
-        rows.append(("IAM-A", f"Held error &epsilon; = {e:.4f}: of the qualifying molecules, the share of sites left unwritten between written neighbors. "
-                     f"This sample's loose share L = {L:.3f} predicts &epsilon;<sub>pred</sub>(L) = {ep:.4f} from the self-reference line; "
-                     f"<b>A = &epsilon;/&epsilon;<sub>pred</sub> = {float(q['A']):.3f}</b>.",
-                     f"In bits: H(&epsilon;) = {_H(e):.3f} bits per site. Holding energy E/kT = ln((1&minus;&epsilon;)/&epsilon;) = {math.log((1 - e) / e):.2f}. "
-                     f"<b>Gauge: 0 &middot; healthy 1 &middot; saturation {0.5 / ep:.2f}.</b> Healthy 1 is this sample's own predicted held error, {ep:.4f}. "
-                     f"Saturation: half the sites unwritten, nothing held (H = 1 bit per site). The floor sits at A = {_sci(emin / ep)}, effectively 0: "
-                     f"the least error one ATP per site (M = {M:.2f}) can buy against thermal noise."))
+    if q.get("maintenance_error_rate") is not None and q.get("measured_held_error") and q.get("law_expected_held_error"):   # wiring 2026-12-09 (### WIRE-MAINT): one maintenance reading on IAM's Law
+        e, ep, L = float(q["measured_held_error"]), float(q["law_expected_held_error"]), float(q.get("loose_share") or 0)
+        rows.append(("Maintenance error rate", f"Held error &epsilon; = {e:.4f} at the firm methylated CpGs (isolated losses on held molecules). "
+                     f"IAM's Law at this sample's own domain looseness and loose share L = {L:.3f} gives &epsilon;<sub>law</sub> = {ep:.4f}; on the laboratory's term T = {q.get('laboratory_term')}, "
+                     f"<b>maintenance error rate = &epsilon;/(T &epsilon;<sub>law</sub>) = {float(q['maintenance_error_rate']):.3f} &plusmn; {float(q['maintenance_error_rate_se']):.3f}</b>, {E(str(q.get('state')))}.",
+                     f"In bits: H(&epsilon;) = {_H(e):.3f} bits per site. Holding energy E/kT = ln((1&minus;&epsilon;)/&epsilon;) = {float(LC.E_OF_EPS(e)):.2f}. "
+                     f"<b>Gauge: lower fixed point {_sci(float(q['floor']))} &middot; reference point 1 &middot; upper fixed point {float(q['ceiling']):.2f}.</b> The reference point is IAM's Law from M = {M:.2f}, never control samples; "
+                     f"the operating range {q['operating_range'][0]:.3f} to {q['operating_range'][1]:.3f} is the sample's own counting plus the person-to-person width (k = 2). "
+                     "The upper fixed point: every identity site at a coin flip (the full surface)."))
     if m.get("A") is not None and str(m.get("state", "")).startswith("withheld"):
         rows.append(("Met-A", "No reading: the noise gate withheld the state on this array (" + E(str(m["state"]).split(":", 1)[-1].split("(")[0].strip()) + ").",
                      "A reading is given only when enough of the array's noise sites are measured to show the array is clean enough to read."))
@@ -330,12 +316,12 @@ def _plain(o, F):
         P.append("<h3>Which cells are in the sample</h3><p class='say'>" + E(", ".join(f"{cellname(r['cell'])} {100 * r['share']:.0f} %" for r in top))
                  + ", read against the 79-cell IAM-Atlas v2.1.</p>")
     for key, name, say in (("met_a", "Met-A", "How far the neutrophils' tagging level sits from healthy."),
-                           ("iam_a", "IAM-A", "Whether each mark is still held, read against this sample's own reference: no other person is needed."),
+                           ("iam_a", "Maintenance error rate", "Whether each methylated CpG is still held, read against IAM's Law at this sample's own layout: no control samples are needed."),
                            ("cscore", "C-Score", "Whether the changes are scattered, as in healthy cells, or clustered along the genome.")):
         if key in F: P.append(f"<h3>{name}</h3><img alt='{name} gauge' src='{_uri(F[key])}'><p class='say'>{E(say)}</p>")
         elif key == "met_a" and str(m.get("state", "")).startswith("withheld"):
             P.append("<h3>Met-A</h3><p class='say'>No reading on this sample: the array's own noise check could not confirm it was clean enough to read, so Met-A held back rather than guess.</p>")
-        elif key == "iam_a" and q: P.append(f"<h3>IAM-A</h3><p class='say'>Not read: {E(str(q.get('refusal', '')).split('.')[0])}.</p>")
+        elif key == "iam_a" and q: P.append(f"<h3>Maintenance error rate</h3><p class='say'>Not read: {E(str(q.get('refusal', '')).split('.')[0])}.</p>")
     k = o.get("cscore_sky") or {}
     if k.get("drawn"): P.append(f"<h3>The sample on the sphere</h3><img alt='sky' src='{_uri(k['png'])}'><p class='say'>Each dot of color is one place in the genome. "
                                 "Speckle is what healthy looks like; patches mean the changes are bunched together.</p>")
@@ -364,11 +350,11 @@ def detail_tables(o):
     cf = o.get("cells_found") or {}; cfr = cf.get("cells") or []   # 2026-11-07 (author): the result is each cell found, first
     T.append(("v4-cells-found", "Each cell found, read against its own healthy profile in the atlas",
               "The IAM-Deconvolver says which cells are in this sample; each one found is read by every instrument that can read it, against that cell's own healthy profile in the atlas, in this sample's own cell mix. This is the result. The whole-sample reading further down is a side line.",
-              ["Cell", "Share", "Met-A", "Met-A state (Normal from the atlas's donors)", "Met-A status", "C-Score (limit)", "C-Score status", "IAM-A", "Note"],
+              ["Cell", "Share", "Met-A", "Met-A state (Normal from the atlas's donors)", "Met-A status", "C-Score (limit)", "C-Score status", "Maintenance error rate", "Note"],
               [[cellname(x["cell"]), f"{100*(x.get('share') or 0):.1f} %", _f(x.get("met_a")) or "-",
                 ((str(x.get("met_a_state")) + (f" ({_f((x.get('met_a_gauge') or {}).get('normal', [None, None])[0], 3)} to {_f((x.get('met_a_gauge') or {}).get('normal', [None, None])[1], 3)}; {(x.get('met_a_gauge') or {}).get('donors')} donors)" if (x.get('met_a_gauge') or {}).get('normal') else "")
                   + (" " + (x.get("met_a_gauge") or {}).get("middle_note", "") if (x.get("met_a_gauge") or {}).get("middle_note") else "")) if x.get("met_a_state") else "-"), ("commissioned" if str(x.get("met_a_status", "")).startswith("commissioned") else "development"), (f"{_f(x.get('c_score'), 3)} ({_f(x.get('c_limit'), 3)})" if x.get("c_score") is not None else "-"), ("commissioned" if str(x.get("c_status", "")).startswith("commissioned") else "development"),
-                _f(x.get("iam_a")) or "-", str(x.get("met_a_note") or x.get("reads") or "")[:110]] for x in cfr],
+                _f(x.get("maintenance_error_rate")) or "-", str(x.get("met_a_note") or x.get("reads") or "")[:110]] for x in cfr],
               (DEV + ". Measured: a cell's reading inside a mixed sample moves with a change in that cell and a change in the cells around it in proportion to the DNA each holds at its sites; each row says how much of a change would be the cell's own.") if cfr else "Not assembled: " + str(cf.get("reason") or "no cells found") + "."))
     T.append(("v4-atlas", "IAM-Atlas v2.1 and the ruler",
               "Every atlas reading compares this sample with IAM-Atlas v2.1: 79 healthy cell types, 813,951 sites, built once from healthy donors. The ruler puts the array on the atlas's scale first, one straight line per probe design through sites every healthy cell type holds unmarked and marked (islands and their shores are never anchors). The shift is shown, never hidden.",
@@ -424,14 +410,15 @@ def detail_tables(o):
     each = [x for x in ce.get("cells", []) if x.get("C") is not None]
     cr.append(["3. C-Score, each cell", ("; ".join(f"{cellname(x['cell'])} {x['C']:.3f}" for x in sorted(each, key=lambda x: -(x.get("share") or 0))[:8])) or "-", f"{len(each)} cells read" if each else "not read", DEV])
     qc = q.get("cscore") or {}
-    cr.append(["4. IAM-A C-Score, region by region (sequencing)", _f(qc.get("C")), "" if qc.get("C") is not None else ("needs single molecules: sequencing input" if not q else "not built yet"), DEV])
+    cr.append(["4. C-Score of the held errors, region by region (sequencing)", _f(qc.get("C")), "" if qc.get("C") is not None else ("needs single molecules: sequencing input" if not q else "not built yet"), DEV])
     T.append(("v4-cscores", "The four C-Scores: are the departures clustered along the genome?",
               "Each asks the same question of a different map: scattered departures read near 1; departures that run along the genome read higher.", ["C-Score", "Value", "Note", "Status"], cr, ""))
-    T.append(("v4-iama", "IAM-A: is each mark still held, against the sample's own reference",
-              "Single molecules only: the share of marks left unwritten between written neighbors, against what this sample's own loose share predicts. No other person is needed.",
-              ["Reading", "Value", "State"], ([["A", _f(q.get("A")), str(q.get("state") or "")]]
-                                             + ([["A on the derived line (in commissioning)", _f(q.get("A_derived")), str(q.get("state_derived") or "")]] if q.get("A_derived") is not None else [])) if q.get("A") is not None else [],
-              ("commissioned on healthy CD8 T cells" if q.get("commissioning") else DEV) + "." if q.get("A") is not None else ("Not read: " + str(q.get("refusal")) + "." if q else "Not run: this sample has no sequencing input (arrays carry no single molecules).")))
+    T.append(("v4-iama", "Maintenance error rate: is each methylated CpG still held, against IAM's Law",   # wiring 2026-12-09 (### WIRE-MAINT)
+              "Single molecules only: the held error at the firm methylated CpGs over IAM's Law's held error at this sample's own domain looseness and loose share, on the laboratory's calibration term. No control samples are used.",
+              ["Reading", "Value", "Standard error", "Operating range", "State"],
+              ([["maintenance error rate", _f(q.get("maintenance_error_rate")), _f(q.get("maintenance_error_rate_se")), "{:.3f} to {:.3f}".format(*q["operating_range"]), str(q.get("state") or "")]]
+               if q.get("maintenance_error_rate") is not None else []),
+              (DEV + ".") if q.get("maintenance_error_rate") is not None else ("Not read: " + str(q.get("refusal")) + "." if q else "Not run: this sample has no sequencing input (arrays carry no single molecules).")))
     ga = o.get("group_a") or {}
     T.append(("v4-groupa", "Group-A: this person's group against its healthy group",
               "Group-A reads a group, not one person: it compares a group's readings with a healthy group's, window by window, after every member is read by this same command. Commissioned on EPIC v1 whole blood.",
