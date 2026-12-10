@@ -1,142 +1,352 @@
-"""IAM-Deconvolver, development tools (edit 358, development; author 2026-12-06: 'get them wired in so we can let them work and learn via EVERY
-dataset that runs through the chain'; 'make sure they all work REGARDLESS of the type of sample'). Runs on every sequenced sample after the Law Sphere
-has counted its units (tissue, whole blood, sorted cells, plasma and other cell-free DNA): the cells present and how sure, from the sample's own
-per-unit counts against the Deconvolver's development reference (Runtime Matrices/Deconv_Tools, deconv_tools_ref_v1, built from the IAM Sequencing
-Atlas's stored unit counts and the megakaryocyte column). The commissioned Deconvolver runs beside it unchanged until this one is accepted.
-Tools (each documented in the Decoder):
-  fit_all         shares from levels with Koide's affine instrument (a + b x level, pinned by axis units every cell holds alike) and from the
-                  molecule classes (held, unwritten, loose molecules per unit), on the simplex
-  jackknife       block jackknife over units: share errors that carry person-to-person mismatch and its correlation along the genome
-  lineages        cells the reference cannot separate (its Fisher weak directions), reported together with their summed share and error
-  sample          the posterior near the zero boundary (the banana): median and 5-95 % interval of a small share
-  ilc             per-cell filter: unit response to one cell, zero to its lineage siblings and the instrument offset
-  look_elsewhere  false-discovery control over every cell searched
-  gof             goodness of fit: what the cells found fail to explain
-  read            all of the above for one sample, with each cell's healthy-plasma range beside it on the cell-free route
+"""IAM-Deconvolver, development tools on Atlas_IAMCell_v3 (identification family wiring 2026-12-10; first written as edit 358, author
+2026-12-06: 'get them wired in so we can let them work and learn via EVERY dataset that runs through the chain'). Runs on every sequenced
+sample after the chain has counted it per CpG (tissue, whole blood, sorted cells, plasma and other cell-free DNA): which cells are present
+and how sure, from the sample's own counts at the Deconvolver's v3 marker CpGs (Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet,
+74 cell types including the megakaryocyte column; the same reference Stage D21 reads). Identify by the address; the cells found are then
+scored on IAM's Law by the Law Sphere and each-cell stages. Tools (each documented in the Decoder):
+  fit_v3          shares (fixed weights, unbiased, sum f = 1) together with the platform calibration line (a + b x level)
+  jackknife_v3    block jackknife over contiguous marker blocks: share errors carrying person mismatch and genomic correlation
+  lineages_v3     cells the reference cannot separate at this sample's counts (weak Fisher directions), with summed share and error
+  sample_simplex  the posterior near the zero boundary (the banana): median and 5-95 % interval of a small share
+  ilc_v3          matched filter per cell (constrained ILC; Remazeilles et al. 2011): unit response to one cell, zero to its siblings and
+                  the offset, weighted by the cell's brilliance (atlas brill10)
+  stack_z         stacked per-cell signal over every marker, brilliance-weighted
+  look_elsewhere  false-discovery control (Benjamini-Hochberg) over every cell searched
+  gof_v3          goodness of fit, split into what the atlas cells could explain and what none explains
+  catch_all       the unknown cell: one more column, its level at each marker IAM's Law's level of the majority state, in the sample's
+                  own loose share
+  law_reference   physics-based reference channels: held and bare levels from IAM's Law at each cell's own looseness and loose share
+  read_origin     read-level cell of origin, and molecules unlike any atlas cell (closer to the full surface)
+  read            all of the above for one sample
 Development, not commissioned: every reading is labelled development in the bundle and the report."""
 import os, json, time, numpy as np
 from scipy.optimize import nnls
 from scipy.stats import norm
 from scipy.special import ndtr, ndtri
-HERE = os.path.dirname(os.path.abspath(__file__)); REF_DIR = os.path.join(HERE, "Runtime Matrices", "Deconv_Tools"); VERSION = "deconv_tools_ref_v1"
+HERE = os.path.dirname(os.path.abspath(__file__)); REF_DIR = os.path.join(HERE, "Runtime Matrices", "IAMCell_v3"); VERSION = "deconv_reference_v3"
 PHI = 1.0     # edit 380a: the counting floor (binomial, exact). Used ONLY when the sample's own phi cannot be measured (measure_phi), and then flagged
 PHI_B = PHI   # the same, in the zero-boundary sampler
-NB = 50; DEV_LABEL = "development (Deconvolver tools, edit 358; not commissioned)"
+NB = 50; DEV_LABEL = "development (the Deconvolver's tools on Atlas_IAMCell_v3; not commissioned)"
 
 
-def _class_rows(y, Q, f, NR, phi=None):
-    """Observed held and loose fractions per unit and their expected values and variances; NR here is each type's own class-count map (Nc)."""
-    M = y["h"] + y["z"] + y["l"]; ok = M > 0
-    obs = np.where(ok[:, None], np.stack([y["h"], y["l"]], 1) / np.maximum(M, 1)[:, None], 0.0)   # held and loose fractions (unmethylated = the rest)
-    Qx = Q[:, :, [0, 2]]                                                                              # U x C x 2
-    qm = np.clip(np.einsum("ucj,c->uj", Qx, f), 0.005, 0.995)
-    V = (PHI if phi is None else phi) * qm * (1 - qm) / np.maximum(M, 1)[:, None] + np.einsum("ucj,c->uj", Qx * (1 - Qx) / np.maximum(NR, 1)[:, :, None], f ** 2) + 1e-6
-    return ok, obs, Qx, V
+# ===== IDENT-V3 (identification family wiring, 2026-12-10): the Deconvolver's development tools on Atlas_IAMCell_v3 =====
+# The reference is the Deconvolver's v3 reference (Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet: 74 cell types, 6,646 marker
+# CpGs, each cell's level mu and person spread sd per marker), the same one Stage D21 reads. The sample enters as the chain's own per-CpG
+# counts (stage_law_sphere.count_pat_cpg), indexed at the marker CpGs only. Memory: every array is markers x cells (6,646 x 74, about 4 MB);
+# the whole-genome counter is never copied (fancy indexing at the markers first, the cast after), and no cells x cells x markers array is
+# ever formed (the per-cell filter and the stack loop over cells on markers x (lineage + 2) matrices).
+import bisect, resource, sys
+import stage_law_constants as LC
+K_COVER = 2          # GUM coverage factor of every interval and detection call (the agreed bar, k = 2)
+BH_Q = 0.05          # look-elsewhere: false-discovery rate over every cell searched (the chain's Locator uses the same rate)
+LINEAGE_RHO = -0.5   # reporting convention: two cells share a lineage when the reference makes their share errors correlate at or below this
+READ_MIN_CPG = 3     # a molecule judged against the full surface (coin flip) needs at least this many marker CpGs
+READ_GUARD = 1e-4    # numerical guard only: a molecule's likelihood under a cell is never exactly 0
+NB_V3 = 50           # contiguous blocks of marker CpGs (genomic order) in the block jackknife
+_LAYOUT = {}         # the atlas layout at the marker CpGs (cls, x, brilliance), read once per process
 
-def fit_all(y, P, Q, NR, SIG, G, axis, iters=15, wclass=1.0, NRc=None, phi=None):
-    ph = PHI if phi is None else phi
-    """Shares from levels (affine instrument) and molecule classes together. Returns f, Fisher se, a, b, and the row weights (for ilc and gof)."""
-    U, C = P.shape; okl = y["n"] > 0; lev = np.where(okl, y["m"] / np.maximum(y["n"], 1), 0.0)
-    Rv = P * (1 - P) / np.maximum(NR, 1.0); f = np.full(C, 1.0 / C); a, b = 0.0, 1.0
-    for it in range(iters):
-        pm = np.clip(a + b * (P @ f), 0.005, 0.995)
-        Vl = ph * pm * (1 - pm) / np.maximum(y["n"], 1) + b * b * ((SIG * G[None, :] + Rv) @ (f ** 2)) + 1e-6
-        okc, obs, Qx, Vc = _class_rows(y, Q, f, NR if NRc is None else NRc, phi=ph)
-        wl = np.where(okl, 1 / np.sqrt(Vl), 0.0); wc = np.where(okc[:, None], np.sqrt(wclass) / np.sqrt(Vc), 0.0)
-        A = np.vstack([(b * P) * wl[:, None], Qx[:, :, 0] * wc[:, [0]], Qx[:, :, 1] * wc[:, [1]], 300 * np.ones((1, C))])
-        rhs = np.concatenate([(lev - a) * wl, obs[:, 0] * wc[:, 0], obs[:, 1] * wc[:, 1], [300.0]])
-        fn, _ = nnls(A, rhs); fn = fn / max(fn.sum(), 1e-12)
-        # the instrument from the axis units (every cell agrees there): lev = a + b * (P f)
-        x = (P[axis] @ fn); yy = lev[axis]; ww = okl[axis] / Vl[axis]
-        if ww.sum() > 0 and np.ptp(x) > 0.2:
-            Xa = np.column_stack([np.ones_like(x), x]); Wd = Xa * ww[:, None]; ab = np.linalg.lstsq(Wd.T @ Xa, Wd.T @ yy, rcond=None)[0]; a, b = float(ab[0]), float(max(ab[1], 0.2))
-        if np.abs(fn - f).max() < 1e-6: f = fn; break
-        f = fn
-    Wl = np.where(okl, 1 / Vl, 0.0); Wc = np.where(okc[:, None], wclass / Vc, 0.0)
-    H = (b * P * Wl[:, None]).T @ (b * P) + sum((Qx[:, :, j] * Wc[:, [j]]).T @ Qx[:, :, j] for j in range(2))
-    J = np.vstack([np.eye(C - 1), -np.ones((1, C - 1))]); Hr = J.T @ H @ J
-    try: Vf = J @ np.linalg.inv(Hr) @ J.T
-    except np.linalg.LinAlgError: Vf = J @ np.linalg.pinv(Hr) @ J.T
-    return f, np.sqrt(np.clip(np.diag(Vf), 0, None)), a, b, dict(lev=lev, Wl=Wl, obs=obs, Qx=Qx, Wc=Wc)
 
-def ilc(k, sibs, f, P, a, b, R):
-    """Constrained ILC for cell k: residual after every cell except k and its siblings; GLS on [b*p_k, b*p_sibs, 1] (levels) and [q_k, q_sibs] (classes).
-    Unit response to k, zero to the siblings and the offset. Returns share and its se."""
-    keep = [k] + [j for j in sibs if j != k]; rest = [j for j in range(P.shape[1]) if j not in keep]
-    rl = R["lev"] - a - b * (P[:, rest] @ f[rest]); X1 = np.column_stack([b * P[:, keep], np.ones(len(P))])
-    rows = [(X1, rl, R["Wl"])]
-    for j in range(2):
-        rc = R["obs"][:, j] - R["Qx"][:, rest, j] @ f[rest]; Xc = np.column_stack([R["Qx"][:, keep, j], np.zeros(len(P))]); rows.append((Xc, rc, R["Wc"][:, j]))
-    H = sum((X * w[:, None]).T @ X for X, _, w in rows); g = sum((X * w[:, None]).T @ r for X, r, w in rows)
-    Ci = np.linalg.pinv(H); est = Ci @ g
-    return float(est[0]), float(np.sqrt(max(Ci[0, 0], 0)))
+def load_v3(path=None):
+    """The Deconvolver's v3 reference in genomic order: cells, marker CpG numbers (1-based, the counter's index), levels A and person spread S
+    (markers x cells). None when the reference file is absent."""
+    import stage_seq_atlas as SQ
+    ref = SQ.deconv_reference_v3() if path is None else SQ.deconv_reference_of(path)
+    if ref is None: return None
+    R, M = ref; idx = np.array([int(k) for k in M], np.int64); o = np.argsort(idx, kind="stable")
+    return dict(cells=[str(c) for c in R["cells"]], cpg=idx[o], A=R["mu"].to_numpy(np.float64)[o].clip(0.0, 1.0),
+                S=R["sd"].to_numpy(np.float64)[o], version="deconv_reference_v3")
 
-def look_elsewhere(f, se, q=0.05):
-    """Benjamini-Hochberg over all cells: z = share / se (one-sided), q-values; called = q-value <= q."""
+
+def counts_at(Ccpg, cpg):
+    """The sample's two read halves at the marker CpGs only (index first, cast after: the genome-wide arrays are never copied)."""
+    out = {}
+    for k in ("meth_a", "calls_a", "meth_b", "calls_b"):
+        v = np.asarray(Ccpg[k]); ok = cpg < len(v)
+        x = np.zeros(len(cpg)); x[ok] = v[cpg[ok]].astype(np.float64); out[k] = x
+    return out
+
+
+def _var(p, n, f, S, phi):
+    """Each marker's variance at mixture level p: counting with the sample's own overdispersion, plus the person's own cells (sum f^2 S^2).
+    The level in the counting term is kept half a call from 0 and 1 (n calls cannot place a level closer), so an unconstrained fit that
+    lands just outside [0, 1] never gives a marker an infinite weight."""
+    h = 0.5 / (np.maximum(n, 1.0) + 1.0); p = np.clip(p, h, 1.0 - h)
+    return phi * p * (1.0 - p) / np.maximum(n, 1.0) + (S ** 2) @ (f ** 2) + 1e-12
+
+
+def _gls_op(A, w):
+    """The fixed-weight least-squares operator with the one linear condition sum f = 1: f = Lz + c (unconstrained in sign)."""
+    G = A.T @ (A * w[:, None]); C = np.linalg.pinv(G); Hm = C @ (A.T * w[None, :]); c1 = C.sum(1); s1 = c1.sum()
+    P = np.eye(len(c1)) - np.outer(c1, np.ones(len(c1))) / s1
+    return P @ Hm, c1 / s1, Hm
+
+
+def fit_v3(y, n, A, S, phi, w=None, iters=60, cov=True):
+    """Shares and the platform calibration line together: level_read = a + b (A f). Weights fixed before the data are read (the model at equal
+    shares), so the shares are linear in the levels and unbiased; a and b by weighted least squares on every marker (no marker is identity-blind
+    on this reference), alternated with the shares to convergence. Returns f, a, b, the share covariance (sandwich, the model's variance at the
+    fitted point) and the pieces the other tools need."""
+    K = A.shape[1]
+    if w is None: f0 = np.full(K, 1.0 / K); w = 1.0 / _var(A @ f0, n, f0, S, phi)
+    L, c0, Hm = _gls_op(A, w); a, b = 0.0, 1.0
+    for _ in range(iters):
+        f = L @ ((y - a) / b) + c0; x = A @ f; X = np.column_stack([np.ones_like(x), x])
+        ab = np.linalg.solve(X.T @ (X * w[:, None]), X.T @ (w * y)); done = abs(ab[0] - a) < 1e-10 and abs(ab[1] - b) < 1e-10
+        a, b = float(ab[0]), float(ab[1])
+        if done: break
+    z = (y - a) / b; f = L @ z + c0; x = A @ f; p = a + b * x; v = _var(p, n, f, S, phi)
+    if not cov: return dict(f=f, a=a, b=b, w=w, v=v, L=L, c0=c0, z=z, p=p)
+    # the covariance of (f, a, b) together (implicit-function delta method on the two estimating equations, shares and line), so the
+    # platform line's own uncertainty is carried into every share: D = -J^-1 dG/dy, cov = D diag(v) D^T
+    K = A.shape[1]; one = np.ones(len(y)); r = y - p; Wa = A.T * w[None, :]
+    J = np.zeros((K + 2, K + 2)); J[:K, :K] = np.eye(K); J[:K, K] = L @ one / b; J[:K, K + 1] = (f - c0) / b
+    J[K, :K] = -b * (Wa @ one); J[K + 1, :K] = Wa @ r - b * (Wa @ x); J[K, K] = -(w.sum()); J[K, K + 1] = J[K + 1, K] = -(w @ x); J[K + 1, K + 1] = -(w @ (x * x))
+    Gy = np.vstack([-L / b, w[None, :], (w * x)[None, :]]); D = -np.linalg.solve(J, Gy); full = (D * v[None, :]) @ D.T
+    return dict(f=f, a=a, b=b, w=w, v=v, L=L, c0=c0, cov=full[:K, :K], cov_ab=full[K:, K:], z=z, p=p, raw_sum=float((Hm @ z).sum()))
+
+
+def jackknife_v3(y, n, A, S, phi, w, nb=NB_V3):
+    """Block jackknife over contiguous blocks of marker CpGs (genomic order): share covariance and the platform line's errors, carrying the
+    person-to-person mismatch and its correlation along the genome."""
+    N = len(y); e = np.linspace(0, N, nb + 1).astype(int); F, AB = [], []
+    for k in range(nb):
+        keep = np.ones(N, bool); keep[e[k]:e[k + 1]] = False
+        r = fit_v3(y[keep], n[keep], A[keep], S[keep], phi, w=w[keep], cov=False); F.append(r["f"]); AB.append((r["a"], r["b"]))
+    F, AB = np.array(F), np.array(AB); c = (nb - 1) / nb; d = F - F.mean(0)
+    return c * d.T @ d, np.sqrt(c * ((AB - AB.mean(0)) ** 2).sum(0))
+
+
+def share_u(fit, Cj, ab_jk):
+    """Each share's standard uncertainty: the larger of its two evaluations of the same component, the block jackknife (Type A: carries the
+    person mismatch and genomic correlation) and the joint model (Type B: counting, person spread and the platform line's own error)."""
+    sj = np.sqrt(np.clip(np.diag(Cj), 0, None)); sm = np.sqrt(np.clip(np.diag(fit["cov"]), 0, None)); smab = np.sqrt(np.clip(np.diag(fit["cov_ab"]), 0, None))
+    return np.maximum(sj, sm), sj, sm, np.maximum(ab_jk, smab)
+
+
+def lineages_v3(cov, cells):
+    """Cells the reference cannot separate at this sample's own counts: linked when their share errors correlate at or below LINEAGE_RHO
+    (the reference's weak Fisher directions); the connected groups are the lineages."""
+    sd = np.sqrt(np.clip(np.diag(cov), 1e-30, None)); R = cov / np.outer(sd, sd); K = len(cells); par = list(range(K))
+    def find(i):
+        while par[i] != i: par[i] = par[par[i]]; i = par[i]
+        return i
+    for i, j in zip(*np.nonzero(np.triu(R <= LINEAGE_RHO, 1))): par[find(i)] = find(j)
+    grp = [find(i) for i in range(K)]; return grp, R
+
+
+def look_elsewhere(f, se, q=BH_Q):
+    """Benjamini-Hochberg over every cell searched: z = share / se (one-sided), q-values; called = q-value <= q."""
     z = np.where(se > 0, f / np.maximum(se, 1e-12), 0.0); p = norm.sf(z); n = len(p); o = np.argsort(p)
     qv = np.empty(n); prev = 1.0
     for r in range(n - 1, -1, -1):
         i = o[r]; prev = min(prev, p[i] * n / (r + 1)); qv[i] = prev
     return qv, qv <= q
 
-def gof(f, a, b, P, R):
-    rl = (R["lev"] - a - b * (P @ f)) * np.sqrt(R["Wl"]); nl = int((R["Wl"] > 0).sum())
-    rc = np.concatenate([(R["obs"][:, j] - R["Qx"][:, :, j] @ f) * np.sqrt(R["Wc"][:, j]) for j in range(2)]); nc = int((R["Wc"] > 0).sum())
-    dof = max(nl + nc - P.shape[1] - 2, 1)
-    return dict(chi2_red=round(float((rl ** 2).sum() + (rc ** 2).sum()) / dof, 4), out4_share=round(float(((np.abs(rl) > 4).sum() + (np.abs(rc) > 4).sum()) / max(nl + nc, 1)), 6),
-                chi2_red_levels=round(float((rl ** 2).sum()) / max(nl - P.shape[1] - 2, 1), 4))
-
-def gaussian_in_f(y, P, NR, SIG, G, f, s, phi=None):
-    """Precision Hf and linear term b of the log-likelihood in f, the shift s marginalized (flat prior)."""
-    ok = y["n"] > 0; lev = np.where(ok, y["m"] / np.maximum(y["n"], 1), 0.0)
-    Rv = P * (1 - P) / np.maximum(NR, 1.0); pm = np.clip(P @ f + s, 0.01, 0.99)
-    V = (PHI_B if phi is None else phi) * pm * (1 - pm) / np.maximum(y["n"], 1) + (SIG * G[None, :] + Rv) @ (f ** 2) + 1e-6
-    w = np.where(ok, 1.0 / V, 0.0); C = P.shape[1]
-    X = np.column_stack([P, np.ones(len(P))]); H = (X * w[:, None]).T @ X; c = (X * w[:, None]).T @ lev
-    hss = max(H[C, C], 1e-12)
-    Hf = H[:C, :C] - np.outer(H[:C, C], H[C, :C]) / hss          # Schur complement: s integrated out
-    b = c[:C] - H[:C, C] * c[C] / hss
-    return Hf, b
 
 def _trunc_normal(mu, sd, lo, hi, rng):
     if hi - lo < 1e-15: return lo
     a, z = ndtr((lo - mu) / sd), ndtr((hi - mu) / sd)
-    if z - a < 1e-12:                                            # all mass beyond one end: take the nearer bound
-        return lo if abs(lo - mu) < abs(hi - mu) else hi
+    if z - a < 1e-12: return lo if abs(lo - mu) < abs(hi - mu) else hi
     u = rng.uniform(a, z); return float(np.clip(mu + sd * ndtri(u), lo, hi))
 
-def sample(y, P, NR, SIG, G, f0, s0, n_sweeps=1500, burn=300, thin=5, seed=0, pairs_per_sweep=None, phi=None):
-    rng = np.random.default_rng(seed); C = P.shape[1]
-    Hf, b = gaussian_in_f(y, P, NR, SIG, G, f0, s0, phi=phi)
-    f = np.clip(np.asarray(f0, float), 0, None); f = f / f.sum(); g = b - Hf @ f   # g = gradient of log L at f
-    K = pairs_per_sweep or 4 * C; out = []
+
+def sample_simplex(Hf, bf, f0, n_sweeps=400, burn=100, thin=3, seed=0):
+    """The posterior of the shares on the simplex (flat prior, the zero boundary kept): pairwise moves that keep sum f = 1, each an exact draw
+    from the Gaussian likelihood (precision Hf, linear term bf) truncated to the simplex. Returns the kept draws (the banana near zero)."""
+    rng = np.random.default_rng(seed); C = len(f0); f = np.clip(np.asarray(f0, float), 0, None); f = f / f.sum(); g = bf - Hf @ f; out = []
+    dH = np.diag(Hf).copy()
     for sw in range(n_sweeps):
-        for _ in range(K):
-            i, j = rng.choice(C, 2, replace=False)
-            a = Hf[i, i] + Hf[j, j] - 2 * Hf[i, j]
+        I = rng.integers(0, C, 4 * C); J = (I + rng.integers(1, C, 4 * C)) % C
+        for i, j in zip(I, J):
+            a = dH[i] + dH[j] - 2 * Hf[i, j]
             if a <= 1e-12: continue
-            mu = (g[i] - g[j]) / a; t = _trunc_normal(mu, 1 / np.sqrt(a), -f[i], f[j], rng)
+            t = _trunc_normal((g[i] - g[j]) / a, 1 / np.sqrt(a), -f[i], f[j], rng)
             if t == 0: continue
             f[i] += t; f[j] -= t; g -= t * (Hf[:, i] - Hf[:, j])
         if sw >= burn and (sw - burn) % thin == 0: out.append(f.copy())
     return np.array(out)
 
-def load_ref(ref_dir=None):
-    """The development reference: units, levels P, class maps, reference calls, class counts, person spread, and its record (types, lineages)."""
-    d = ref_dir or REF_DIR; meta = json.load(open(os.path.join(d, VERSION + ".json"), encoding="utf-8")); z = lambda k: np.load(os.path.join(d, f"{VERSION}_{k}.npz"))
-    u = z("units"); q = {k: z(k)[k] for k in ("Q_held", "Q_unm", "Q_loose")}   # three parts, each under the edit route's file size
-    R = dict(meta=meta, units=u["units"].astype(np.int64), axis=u["axis"].astype(bool), P=z("P")["P"].astype(np.float64),
-             Q=np.stack([q["Q_held"], q["Q_unm"], q["Q_loose"]], 2).astype(np.float64), N=z("N")["N"].astype(np.float64),
-             Nc=np.maximum(z("Nc")["Nc"].astype(np.float64), 1.0), SIG=z("SIG")["SIG"].astype(np.float64), G=np.array(meta["G"], float), types=meta["types"])
-    return R
 
-def jackknife(y, R, nb=NB, phi=None):
-    """Block jackknife: the units in nb contiguous blocks, the shares refitted with one block left out; returns the share covariance."""
-    U = len(R["P"]); edges = np.linspace(0, U, nb + 1).astype(int); fs = []
-    for k in range(nb):
-        sl = np.ones(U, bool); sl[edges[k]:edges[k + 1]] = False
-        fs.append(fit_all({x: v[sl] for x, v in y.items()}, R["P"][sl], R["Q"][sl], R["N"][sl], R["SIG"][sl], R["G"], R["axis"][sl], NRc=R["Nc"][sl], phi=phi)[0])
-    fs = np.array(fs); return (nb - 1) / nb * ((fs - fs.mean(0)).T @ (fs - fs.mean(0)))
+def ilc_v3(k, sib, z, A, f, v, b, wk, L):
+    """Matched filter for cell k (constrained ILC; Remazeilles et al. 2011): unit response to k, zero response to its lineage siblings and to the
+    platform offset; every other cell is taken out at its fitted share. Weights = inverse variance x the cell's brilliance at each marker. The
+    filter is linear in the levels (the other cells' shares are, through L), so its error is propagated exactly: g = h - (h A_rest) L_rest,
+    var = sum g^2 v / b^2 (any fixed weights keep it unbiased). Returns (share, se)."""
+    keep = [k] + [j for j in sib if j != k]; m = np.ones(A.shape[1], bool); m[keep] = False
+    r = z - A[:, m] @ f[m]; X = np.column_stack([A[:, keep], np.ones(len(z))]); vz = v / b ** 2; Om = wk / vz
+    Ci = np.linalg.pinv(X.T @ (X * Om[:, None])); h = Om * (X @ Ci[:, 0]); est = float(h @ r)
+    g = h - (h @ A[:, m]) @ L[m]
+    return est, float(np.sqrt(max((g ** 2 * vz).sum(), 0.0)))
+
+
+def stack_z(k, y, n, A, S, phi, w, v, wk=None):
+    """Stacked signal of cell k over every marker CpG (stacking, as in stacked cosmological maps): z = sum c (y - p_others) / sqrt(sum c^2 var).
+    p_others = the sample refitted WITHOUT k (shares and platform line), so the others take whatever they can of k's signal and what is left is
+    k's alone. The stacking weights never depend on the sample's levels (a data-dependent weight correlates with the residual it multiplies):
+    d = k's reference level minus the mean of the other cells' reference levels; c = k's brilliance signed by d, or d x the fixed weight
+    when no brilliance is given."""
+    o = np.ones(A.shape[1], bool); o[k] = False; r = fit_v3(y, n, A[:, o], S[:, o], phi, w=w, cov=False)
+    po = r["p"]; d = A[:, k] - A[:, o].mean(1)
+    c = (np.sign(d) * wk) if wk is not None else d * w
+    den = float(np.sqrt((c ** 2 * v).sum())); return float((c * (y - po)).sum() / den) if den > 0 else None
+
+
+def gof_v3(y, p, v, A, fit):
+    """Goodness of fit: chi-square of the standardized residual per degree of freedom, split into the part some re-weighting of the atlas cells
+    could explain (its projection on the cells' span and the offset) and the part no atlas cell explains (orthogonal: a cell missing from the
+    atlas, or the person's own departure)."""
+    r = (y - p) / np.sqrt(v); N, K = A.shape; X = np.column_stack([A * fit["b"], np.ones(N)]) / np.sqrt(v)[:, None]
+    beta = np.linalg.lstsq(X, r, rcond=None)[0]; rs = X @ beta; chi = float((r ** 2).sum()); cs = float((rs ** 2).sum()); dof = max(N - K - 1, 1)
+    return dict(chi2_red=round(chi / dof, 4), chi2_span=round(cs, 3), chi2_orthogonal=round(chi - cs, 3), dof=int(dof),
+                out4_share=round(float((np.abs(r) > 4).mean()), 6), name="goodness of fit (reduced chi-square, residual null test)")
+
+
+def unknown_states(x, L, kappa):
+    """The catch-all cell's three law states at each marker (IAM's Law, nothing fitted): held, 1 - q with q(1 - q)^2 = T eps(x, L) (the
+    laboratory's term on held molecules); bare, the stray level 1/(1 + D(x, L, kappa)); loose, the coin flip (the full surface)."""
+    import stage_law_sphere as LS
+    held = 1.0 - LS.loss_of_eps(LC.EPS_LAB(LC.EPS_DOMAIN(x, L))); bare = np.asarray(LC.STRAY_DOMAIN(x, L, kappa), float)
+    return np.column_stack([held, bare, np.full(len(x), LC.CEILING_EPS)])
+
+
+def unknown_column(A, U, cls=None):
+    """The unknown cell's level at each marker: the law's level of the state most atlas cells are in there (the class most cells carry in the
+    atlas layout; without the layout, held where most cells' levels lie above the coin flip and bare where most lie below). The markers are
+    the 74 cells' identity marks, so a cell the atlas lacks carries none of them: at every marker it sits in the majority state, at the level
+    IAM's Law gives that state at the marker's looseness in the sample's own loose share. Returns the column and the state counts."""
+    if cls is not None and np.isfinite(cls).any():
+        c = np.nan_to_num(cls, nan=0).astype(int); cnt = np.stack([(c == 1).sum(1), (c == 2).sum(1), (c == 3).sum(1)], 1); st = cnt.argmax(1)
+        st = np.where(cnt.max(1) > 0, st, np.where(np.median(A, 1) > U[:, 2], 0, 1))
+    else: st = np.where((A > U[:, [2]]).sum(1) * 2 > A.shape[1], 0, 1)
+    col = U[np.arange(len(st)), st]
+    return col, dict(held=int((st == 0).sum()), bare=int((st == 1).sum()), loose=int((st == 2).sum()))
+
+
+def catch_all(y, n, A, S, phi, ucol, w0=None):
+    """The unknown cell (reference-free catch-all column): one more column beside the 74, its level from IAM's Law (unknown_column), solved with
+    the shares and the platform line in the same unbiased fixed-weight fit (sum of all shares 1). Its person spread is taken as the atlas cells'
+    median at each marker. Interval share +/- k u from the joint model; detected when the interval excludes 0."""
+    Au = np.column_stack([A, ucol]); Su = np.column_stack([S, np.median(S, 1)]); r = fit_v3(y, n, Au, Su, phi, w=w0)
+    K = A.shape[1]; fu = float(r["f"][K]); u = float(np.sqrt(max(r["cov"][K, K], 0.0)))
+    return dict(share=round(fu, 5), u=round(u, 5), interval=[round(fu - K_COVER * u, 5), round(fu + K_COVER * u, 5)], detected=bool(fu - K_COVER * u > 0),
+                cells_shares_with_unknown={"sum_of_atlas_shares": round(float(r["f"][:K].sum()), 5)},
+                interval_rule=f"share +/- {K_COVER} u, u from the joint model of shares and platform line (fixed weights, unbiased)")
+
+
+def _norm_name(c):
+    import re; return re.sub(r"[^a-z0-9]+", " ", str(c).lower()).strip()
+
+
+def marker_layout(R, r=None):
+    """The atlas v3 layout at the marker CpGs, read from IAMCELL_ATLAS (every file checked against its manifest): each cell's class (cls: 0
+    unclassed, 1 held, 2 bare, 3 loose), domain looseness x (x250 / 250) and brilliance at 10 calls (brill10), plus each cell's L and kappa from
+    tier0/dictionary.json (measured by role). Only the row groups that hold a marker are read, one layer and one chromosome at a time, and only
+    the marker rows are kept. None when the atlas is absent."""
+    import stage_iamcell_atlas as V3, pyarrow as pa, pyarrow.parquet as pq
+    root = V3.root(r)
+    if root is None: return None
+    key = (root, int(len(R["cpg"])), int(R["cpg"][-1]))
+    if key in _LAYOUT: return _LAYOUT[key]
+    acells = V3.cells(root); by = {_norm_name(c): c for c in acells}; cols = [by.get(_norm_name(c)) for c in R["cells"]]
+    mk = R["cpg"]; mkl = mk.tolist(); N, K = len(mk), len(cols); out = {}
+    for name in ("cls", "x250", "brill10"):
+        X = np.full((N, K), np.nan)
+        for rel in sorted(f for f in V3.manifest(root) if f.startswith(f"tier1/{name}/")):
+            pf = pq.ParquetFile(V3.checked(root, rel)); ci = pf.schema_arrow.get_field_index("cpg"); have = [c for c in cols if c and c in pf.schema_arrow.names]
+            for g in range(pf.num_row_groups):
+                st = pf.metadata.row_group(g).column(ci).statistics
+                if st is not None and st.has_min_max:
+                    a0, b0 = bisect.bisect_left(mkl, int(st.min)), bisect.bisect_right(mkl, int(st.max))
+                    if a0 >= b0: continue
+                T = pf.read_row_group(g, columns=["cpg"] + have); cp = T.column("cpg").to_numpy().astype(np.int64)
+                j = np.searchsorted(mk, cp); j = np.clip(j, 0, N - 1); hit = mk[j] == cp
+                if not hit.any(): del T; continue
+                rows = np.nonzero(hit)[0]; S = T.take(pa.array(rows)); tgt = j[rows]
+                for kk, c in enumerate(cols):
+                    if c in have: X[tgt, kk] = S.column(c).to_numpy(zero_copy_only=False).astype(np.float64)
+                del T, S
+        out[name] = X
+    D = json.load(open(V3.tier0("dictionary.json", r=root)))["cells"]
+    Lg = np.array([float((D.get(c) or {}).get("L")) if (c and (D.get(c) or {}).get("L") is not None) else np.nan for c in cols])
+    kg = np.array([float((D.get(c) or {}).get("kappa")) if (c and (D.get(c) or {}).get("kappa") is not None) else np.nan for c in cols])
+    lay = dict(cls=out["cls"], x=np.clip(out["x250"] / 250.0, 1e-3, 1.0), brill=out["brill10"], L=Lg, kappa=kg,
+               source="Atlas_IAMCell_v3 tier1 cls, x250, brill10 at the marker CpGs; tier0/dictionary.json", unmatched=[c for c, a in zip(R["cells"], cols) if a is None])
+    _LAYOUT[key] = lay; return lay
+
+
+def law_reference(A, lay):
+    """Physics-based reference channels: each cell's level at a marker from IAM's Law where its class is held (1 - q, q(1 - q)^2 = T eps(x, L))
+    or bare (1/(1 + D(x, L, kappa))); its measured atlas level where loose or unclassed (layout, measured by role). A cell without its own L
+    keeps its measured levels; one without its own kappa takes KAPPA_POOLED (law module) on the bare side, flagged."""
+    import stage_law_sphere as LS
+    AL = A.copy(); used = np.zeros(A.shape, bool); pooled = []
+    for g in range(A.shape[1]):
+        L = lay["L"][g]
+        if not np.isfinite(L): continue
+        kap = lay["kappa"][g]
+        if not np.isfinite(kap): kap = LC.KAPPA_POOLED; pooled.append(g)
+        x = np.nan_to_num(lay["x"][:, g], nan=1.0); c = lay["cls"][:, g]
+        h = c == 1; br = c == 2
+        if h.any(): AL[h, g] = 1.0 - LS.loss_of_eps(LC.EPS_LAB(LC.EPS_DOMAIN(x[h], L)))
+        if br.any(): AL[br, g] = np.asarray(LC.STRAY_DOMAIN(x[br], L, kap), float)
+        used[:, g] = h | br
+    return AL, used, pooled
+
+
+def _brill_weights(lay, k, N):
+    """Cell k's brilliance at each marker as a weight (mean 1 over markers with a value; 0 where the atlas gives none). None without the layout."""
+    if lay is None or lay.get("brill") is None: return None
+    w = np.nan_to_num(lay["brill"][:, k], nan=0.0); w = np.where(w > 0, w, 0.0); m = w[w > 0].mean() if (w > 0).any() else 0.0
+    return w / m if m > 0 else None
+
+
+def read_origin(lines, R, fit, max_iter=200):
+    """Read-level cell of origin (fragment-level deconvolution; credit: the read-level methods of the field). Every molecule that covers marker
+    CpGs is scored under each cell's level read through the sample's own platform line (a + b mu); identical molecules are pooled. The
+    molecules' shares by EM (the cells' shares as the starting point); each molecule's posterior gives the cell it most likely came from and
+    the split between lineage siblings on one fragment. Molecules with at least READ_MIN_CPG marker CpGs that every atlas cell explains worse
+    than the full surface (every CpG a coin flip) are counted as unlike any atlas cell."""
+    mk = R["cpg"]; mkl = mk.tolist(); N, K = R["A"].shape; lo = max(fit["a"], READ_GUARD)
+    P = np.clip(fit["a"] + fit["b"] * R["A"], lo, 1 - lo); lP, l1P = np.log(P), np.log(1 - P)
+    agg = {}; nlines = 0
+    for line in lines:
+        p = line.rstrip("\n").split("\t")
+        if len(p) < 4: continue
+        nlines += 1; i0 = int(p[1]); pat = p[2]; j = bisect.bisect_left(mkl, i0)
+        if j >= N or mkl[j] > i0 + len(pat) - 1: continue
+        cols, ys = [], []
+        while j < N and mkl[j] <= i0 + len(pat) - 1:
+            ch = pat[mkl[j] - i0]
+            if ch in "CT": cols.append(j); ys.append(ch == "C")
+            j += 1
+        if cols: kk = (tuple(cols), tuple(ys)); agg[kk] = agg.get(kk, 0) + int(p[3])
+    if not agg: return dict(status="NOT_RUN", reason="no molecule covers a marker CpG", lines=nlines)
+    keys = list(agg); w = np.array([agg[k] for k in keys], float); LL = np.empty((len(keys), K)); ncpg = np.empty(len(keys), int)
+    for u, (cols, ys) in enumerate(keys):
+        c = np.array(cols); yy = np.array(ys, bool); LL[u] = lP[c[yy]].sum(0) + l1P[c[~yy]].sum(0); ncpg[u] = len(c)
+    pi = np.clip(fit["f"], 0, None) + 1.0 / (K * max(w.sum(), 1.0)); pi = pi / pi.sum(); mx = LL.max(1, keepdims=True); E = np.exp(LL - mx)
+    for _ in range(max_iter):
+        post = E * pi; post /= post.sum(1, keepdims=True); pin = (w[:, None] * post).sum(0) / w.sum()
+        if np.abs(pin - pi).max() < 1e-9: pi = pin; break
+        pi = pin
+    post = E * pi; post /= post.sum(1, keepdims=True)
+    Sc = E / (E @ pi)[:, None]; I = (Sc * w[:, None]).T @ Sc; Jm = np.vstack([np.eye(K - 1), -np.ones((1, K - 1))])   # observed information of the shares
+    cov = Jm @ np.linalg.pinv(Jm.T @ I @ Jm) @ Jm.T; rse = np.sqrt(np.clip(np.diag(cov), 0, None))
+    conf = (post.max(1) >= 0.95) & (ncpg >= READ_MIN_CPG); best = post.argmax(1)
+    half = np.full(len(keys), LC.CEILING_EPS)   # the full surface: every CpG a coin flip
+    coin = ncpg * np.log(half)                   # a molecule's log-likelihood there
+    odd = (ncpg >= READ_MIN_CPG) & (LL.max(1) < coin); nm = float(w.sum()); n3 = float(w[ncpg >= READ_MIN_CPG].sum())
+    cells = {R["cells"][g]: dict(read_share=round(float(pi[g]), 5), read_share_se=round(float(rse[g]), 5), molecules=round(float((w * post[:, g]).sum()), 1),
+                                 confident_molecules=int(w[conf & (best == g)].sum())) for g in range(K)}
+    return dict(status="OK", lines=nlines, molecules_at_markers=int(nm), molecules_3plus=int(n3), cells=cells,
+                unlike_any_atlas_cell=dict(molecules=int(w[odd].sum()), per_million_3plus=round(1e6 * float(w[odd].sum()) / n3, 1) if n3 > 0 else None,
+                                           nearest_cell=({R["cells"][g]: int(w[odd & (LL.argmax(1) == g)].sum()) for g in range(K) if (odd & (LL.argmax(1) == g)).any()})),
+                rule=f"confident: posterior >= 0.95 with at least {READ_MIN_CPG} marker CpGs; unlike any atlas cell: every cell's likelihood below the coin flip's")
+
+
+def _peak_rss_mb():
+    r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss; return round(r / (1024 * 1024) if sys.platform == "darwin" else r / 1024, 1)
+
 
 def measure_phi(C, units=None, min_calls=10):
     """P6 (NOISEKIT, 2026-12-08): the sample's own overdispersion from its two read halves, replacing the fixed PHI. Per unit with >= min_calls
@@ -160,63 +370,93 @@ def measure_phi(C, units=None, min_calls=10):
         ratio = new
     return dict(phi=max(ratio, 1.0), phi_raw=round(ratio, 4), measured=True, units=int(keep.sum()), min_calls=int(min_calls), note="measured from the sample's two read halves")
 
-def sample_from_counts(C):
-    """The sample's per-unit counts as the Law Sphere's counter holds them (meth/calls in two read halves, held/unwritten/loose molecules)."""
-    g = lambda k: np.asarray(C[k], np.float64)
-    return {"m": g("meth_a") + g("meth_b"), "n": g("calls_a") + g("calls_b"), "h": g("held"), "z": g("unm"), "l": g("loose")}
-
-def read(C, route="cellular mixture", ref_dir=None, sweeps=400, seed=0):
-    """Every tool on one sample. C: the Law Sphere counter's per-unit counts (dict of arrays over all units). route: the intake's route
-    ('cell-free', 'cellular mixture' or 'named cell'); on the cell-free route each cell is also placed against its healthy-plasma range."""
-    t0 = time.time(); R = load_ref(ref_dir); T = R["types"]; grp = R["meta"]["lineage_group"]; nC = len(T)
-    Y = sample_from_counts(C); y = {k: v[R["units"]] for k, v in Y.items()}
-    PH = measure_phi(C, R["units"]); ph = PH["phi"] if PH["phi"] is not None else PHI
-    if (y["n"] > 0).sum() < 1000: return dict(status="NOT_RUN", label=DEV_LABEL, reason=f"{int((y['n'] > 0).sum())} reference units with calls (fewer than 1,000)")
-    f, se_f, a, b, W = fit_all(y, R["P"], R["Q"], R["N"], R["SIG"], R["G"], R["axis"], NRc=R["Nc"], phi=ph)
-    Cv = jackknife(y, R, phi=ph); se = np.sqrt(np.clip(np.diag(Cv), 0, None))
-    qv, called = look_elsewhere(f, se); fit_q = gof(f, a, b, R["P"], W)
-    S = sample(y, R["P"], R["N"], R["SIG"], R["G"], f, a, n_sweeps=sweeps, burn=sweeps // 4, thin=3, seed=seed, phi=ph)
-    # 2026-12-06 (EDIT358 KNOWN ANSWER, first run not met): non-negative shares put noise mass on the absent cells, and the sum-to-one scaling
-    # then shaves the same fraction (~2 %) off every real cell. The headline share of a CALLED cell is therefore refitted on the called cells
-    # only (presence and calling stay decided on the all-cell fit, so the zero control is unchanged); the all-cell share is kept as share_all.
-    sup = [k for k in range(nC) if called[k] and f[k] > 0 and f[k] >= 2 * se[k]]; f_on = np.zeros(nC); se_on = np.zeros(nC)
-    Son = None; se_jk_on = np.zeros(nC)
+def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=None, ref=None, layout=None, sweeps=400, seed=0):
+    """Every Deconvolver tool on one sequenced sample, on Atlas_IAMCell_v3. Ccpg: the chain's per-CpG counts (stage_law_sphere.count_pat_cpg:
+    meth/calls in two read halves); route: the intake's route (recorded); C_units: the sample's pixel counts, used only to measure its copy
+    overdispersion when the marker CpGs alone are too thin; loose_share: the sample's own loose share (the unknown cell's layout); lines: the
+    sample's molecule lines (read-level origin; None skips it); ref / layout: a reference and atlas layout given directly (planted checks);
+    by default the chain's v3 reference and the atlas at IAMCELL_ATLAS."""
+    t0 = time.time(); R = ref or load_v3()
+    if R is None: return dict(status="NOT_AVAILABLE", label=DEV_LABEL, reason="Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing")
+    if Ccpg is None: return dict(status="NOT_RUN", label=DEV_LABEL, reason="needs the sample's per-CpG counts (a sequencing molecule file)")
+    T = R["cells"]; nC = len(T); c = counts_at(Ccpg, R["cpg"]); m = c["meth_a"] + c["meth_b"]; n = c["calls_a"] + c["calls_b"]; ok = n > 0
+    if ok.sum() < nC + 3: return dict(status="NOT_RUN", label=DEV_LABEL, reason=f"{int(ok.sum())} marker CpGs with calls; the fit needs more than the {nC} cells and the platform line's two numbers")
+    PH = measure_phi(c); basis = "the marker CpGs' two read halves"
+    if PH["phi"] is None and C_units is not None: PH = measure_phi(C_units); basis = "the sample's pixels' two read halves (the marker CpGs alone too thin)"
+    PH["basis"] = basis if PH["phi"] is not None else "not measured: the counting floor used"; ph = PH["phi"] if PH["phi"] is not None else PHI
+    A, S = R["A"][ok], R["S"][ok]; y = m[ok] / n[ok]; nn = n[ok]; cpg = R["cpg"][ok]
+    lay = layout if layout is not None else marker_layout(R)
+    layk = None if lay is None else {k: (v[ok] if isinstance(v, np.ndarray) and v.ndim == 2 else v) for k, v in lay.items()}
+    fit = fit_v3(y, nn, A, S, ph); f, a, b, v = fit["f"], fit["a"], fit["b"], fit["v"]
+    Cj, ab_jk = jackknife_v3(y, nn, A, S, ph, fit["w"]); se, se_j, se_m, ab_se = share_u(fit, Cj, ab_jk)
+    qv, called = look_elsewhere(f, se); grp, _ = lineages_v3(fit["cov"], T)
+    Wv = 1.0 / v; Hf = b * b * (A.T @ (A * Wv[:, None])); bf = b * (A.T @ (Wv * (y - a)))
+    Sm = sample_simplex(Hf, bf, np.clip(f, 1e-6, None), n_sweeps=sweeps, burn=sweeps // 4, thin=3, seed=seed)
+    # the simplex puts noise mass on every absent cell and takes it from the present ones, so a CALLED cell's interval comes from the sampler
+    # on the called cells alone (presence stays decided on the all-cell fit); a cell not called keeps the all-cell interval near zero
+    sup = [k for k in range(nC) if called[k] and f[k] - K_COVER * se[k] > 0]; Son = None
     if len(sup) >= 2:
-        fs_, ses_, a_on, _, _ = fit_all(y, R["P"][:, sup], R["Q"][:, sup], R["N"][:, sup], R["SIG"][:, sup], R["G"][sup], R["axis"], NRc=R["Nc"][:, sup], phi=ph)
-        f_on[sup] = fs_; se_on[sup] = ses_
-        # 2026-12-08 (edit 376, DECONV-INTERVAL, F673): the interval and se of a called cell come from the SAME fit as its headline share:
-        # the block jackknife and the sampler are run on the called-cell refit (before, both ran on the all-cell fit, centred on share_all)
-        Ron = dict(R, P=R["P"][:, sup], Q=R["Q"][:, sup], N=R["N"][:, sup], SIG=R["SIG"][:, sup], G=R["G"][sup], Nc=R["Nc"][:, sup])
-        se_jk_on[sup] = np.sqrt(np.clip(np.diag(jackknife(y, Ron, phi=ph)), 0, None))
-        Son = sample(y, Ron["P"], Ron["N"], Ron["SIG"], Ron["G"], fs_, a_on, n_sweeps=sweeps, burn=sweeps // 4, thin=3, seed=seed, phi=ph)
-    H = (R["meta"].get("healthy_plasma") or {}).get("ranges") or {}
+        fo = fit_v3(y, nn, A[:, sup], S[:, sup], ph); vo = 1.0 / fo["v"]; As = A[:, sup]
+        Son = sample_simplex(fo["b"] ** 2 * (As.T @ (As * vo[:, None])), fo["b"] * (As.T @ (vo * (y - fo["a"]))), np.clip(fo["f"], 1e-6, None),
+                             n_sweeps=sweeps, burn=sweeps // 4, thin=3, seed=seed)
+    gof = gof_v3(y, fit["p"], v, A, fit)
     cells = []
     for k, t in enumerate(T):
-        sib = [j for j in range(nC) if grp[j] == grp[k]]; e_ilc, s_ilc = ilc(k, sib, f, R["P"], a, b, W)
-        lin_sh = float(f[sib].sum()); lin_se = float(np.sqrt(max(Cv[np.ix_(sib, sib)].sum(), 0)))
-        refit = k in sup and len(sup) >= 2
-        Sk = Son[:, sup.index(k)] if (refit and Son is not None) else S[:, k]
-        row = dict(cell=t, share=round(float(f_on[k] if refit else f[k]), 5), share_all=round(float(f[k]), 5), share_basis="refit on called cells" if refit else "all-cell fit",
-                   se=round(float(se_jk_on[k] if refit else se[k]), 5), se_all=round(float(se[k]), 5), se_refit=round(float(se_on[k]), 5), se_fisher=round(float(se_f[k]), 5), present=bool(f[k] > 0 and f[k] >= 2 * se[k]),
-                   q=round(float(qv[k]), 5), called_after_look_elsewhere=bool(called[k]),
-                   interval_05=round(float(np.quantile(Sk, 0.05)), 5), interval_med=round(float(np.median(Sk)), 5), interval_95=round(float(np.quantile(Sk, 0.95)), 5),
-                   interval_basis="sampler on the called-cell refit" if (refit and Son is not None) else "sampler on the all-cell fit",
-                   interval_all_05=round(float(np.quantile(S[:, k], 0.05)), 5), interval_all_95=round(float(np.quantile(S[:, k], 0.95)), 5),
-                   filter_share=round(e_ilc, 5), filter_se=round(s_ilc, 5), lineage=[T[j] for j in sib], lineage_share=round(lin_sh, 5), lineage_se=round(lin_se, 5),
-                   class_profile_measured=bool(R["meta"]["has_classes"][k]))
-        h = H.get(t)
-        if h and route == "cell-free":
-            sd = max(h["share_sd"], 1e-6); fsd = max(h["ilc_sd"], 1e-6)
-            row.update(healthy_plasma_share=[round(h["share_q05"], 5), round(h["share_med"], 5), round(h["share_q95"], 5)], excess=round(float(f[k]) - h["share_med"], 5),
-                       excess_z=round((float(f[k]) - h["share_med"]) / float(np.hypot(sd, se[k])), 2), filter_excess_z=round((e_ilc - h["ilc_med"]) / float(np.hypot(fsd, s_ilc)), 2),
-                       above_healthy_plasma=bool(f[k] > h["share_q95"] and (f[k] - h["share_med"]) >= 2 * float(np.hypot(sd, se[k]))))
-        cells.append(row)
-    cells.sort(key=lambda r: -r["share"])
-    lin = {}
+        sib = [j for j in range(nC) if grp[j] == grp[k]]; wk = _brill_weights(layk, k, len(y))
+        e_f, s_f = ilc_v3(k, sib, fit["z"], A, f, v, b, wk if wk is not None else np.ones(len(y)), fit["L"])
+        lsh = float(f[sib].sum()); lse = float(np.sqrt(max(Cj[np.ix_(sib, sib)].sum(), 0.0)))
+        sz = stack_z(k, y, nn, A, S, ph, fit["w"], v, wk); Sk = Son[:, sup.index(k)] if (Son is not None and k in sup) else Sm[:, k]
+        cells.append(dict(cell=t, share=round(float(f[k]), 5), se=round(float(se[k]), 5), se_jackknife=round(float(se_j[k]), 5), se_model=round(float(se_m[k]), 5),
+                          interval_k2=[round(float(f[k] - K_COVER * se[k]), 5), round(float(f[k] + K_COVER * se[k]), 5)],
+                          present=bool(f[k] - K_COVER * se[k] > 0), q=round(float(qv[k]), 5), called_after_look_elsewhere=bool(called[k]),
+                          interval_05=round(float(np.quantile(Sk, 0.05)), 5), interval_med=round(float(np.median(Sk)), 5),
+                          interval_95=round(float(np.quantile(Sk, 0.95)), 5), interval_basis="sampler on the called cells" if Son is not None and k in sup else "sampler on all cells",
+                          filter_share=round(e_f, 5), filter_se=round(s_f, 5), filter_weight="inverse variance x brilliance" if wk is not None else "inverse variance (no brilliance: atlas layout not available)",
+                          stack_z=None if sz is None else round(sz, 3), stack_weight="brilliance, signed against the other cells' mean level" if wk is not None else "reference contrast x fixed weight (no brilliance)",
+                          lineage=[T[j] for j in sib], lineage_share=round(lsh, 5), lineage_se=round(lse, 5)))
+    cells.sort(key=lambda r: -r["share"]); lin = {}
     for k in range(nC):
         g = grp[k]
-        if g not in lin: sib = [j for j in range(nC) if grp[j] == g]; lin[g] = dict(members=[T[j] for j in sib], share=round(float(f[sib].sum()), 5), se=round(float(np.sqrt(max(Cv[np.ix_(sib, sib)].sum(), 0))), 5))
-    return dict(status="OK", label=DEV_LABEL, reference=R["meta"]["version"], route=route, units_read=int((y["n"] > 0).sum()), units=int(len(y["n"])),
-                overdispersion=PH, instrument=dict(a=round(a, 5), b=round(b, 5), note="Koide's null channel: the laboratory's level line read from the axis units"),
-                goodness_of_fit=fit_q, cells=cells, lineages=sorted(lin.values(), key=lambda r: -r["share"]),
-                present=[r["cell"] for r in cells if r["present"] and r["called_after_look_elsewhere"]], secs=round(time.time() - t0, 1))
+        if g not in lin:
+            sib = [j for j in range(nC) if grp[j] == g]
+            lin[g] = dict(members=[T[j] for j in sib], share=round(float(f[sib].sum()), 5), se=round(float(np.sqrt(max(Cj[np.ix_(sib, sib)].sum(), 0.0))), 5))
+    out = dict(status="OK", label=DEV_LABEL, reference=f"Atlas_IAMCell_v3 ({R['version']}, {nC} cell types, {len(R['cpg'])} marker CpGs)", route=route,
+               markers_read=int(ok.sum()), markers=int(len(R["cpg"])), overdispersion=PH,
+               instrument=dict(a=round(a, 5), b=round(b, 5), a_se=round(float(ab_se[0]), 5), b_se=round(float(ab_se[1]), 5),
+                               name="platform calibration line (offset and gain; a null channel, as in CMB null tests)",
+                               note="level read = a + b x reference level, fitted with the shares over every marker CpG (no marker on this reference is identity-blind)"),
+               raw_sum=round(fit["raw_sum"], 5), goodness_of_fit=gof, cells=cells, lineages=sorted(lin.values(), key=lambda r: -r["share"]),
+               lineage_rule=f"cells whose share errors correlate at or below {LINEAGE_RHO} on this sample's counts (the reference's weak directions)",
+               present=[r["cell"] for r in cells if r["present"] and r["called_after_look_elsewhere"]],
+               detection_rule=f"present: share - {K_COVER} u > 0 (u the larger of the block jackknife and the joint model) and kept by Benjamini-Hochberg at q <= {BH_Q} over all {nC} cells",
+               layout=("Atlas_IAMCell_v3 at IAMCELL_ATLAS" if layout is None else "given") if lay is not None else "NOT AVAILABLE (IAMCELL_ATLAS not set): no brilliance weights, no law channel")
+    if loose_share is not None or (lay is not None and np.isfinite(lay["L"]).any()):
+        Lu = float(loose_share) if loose_share is not None else float(np.nanmedian(lay["L"]))
+        xu = np.nanmedian(layk["x"], axis=1) if layk is not None else np.full(len(y), LC.L_STAR)
+        xu = np.where(np.isfinite(xu), xu, LC.L_STAR)
+        try:
+            ucol, states = unknown_column(A, unknown_states(xu, Lu, LC.KAPPA_POOLED), None if layk is None else layk["cls"])
+            out["unknown_cell"] = dict(catch_all(y, nn, A, S, ph, ucol), majority_states=states, loose_share_used=round(Lu, 4),
+                loose_share_source="the sample's own" if loose_share is not None else "median of the atlas cells' L (the sample's own not given)",
+                looseness=("median over the atlas cells at each marker" if layk is not None else "l* = 1/e at every marker (atlas layout not available)"),
+                state_source=("the atlas layout's majority class" if layk is not None else "the reference levels against the coin flip (atlas layout not available)"),
+                kappa="KAPPA_POOLED (law module; the unknown cell has no dictionary value)", name="unknown cell type (reference-free catch-all column)")
+        except Exception as e: out["unknown_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    else: out["unknown_cell"] = dict(status="NOT_RUN", reason="needs the sample's loose share or the atlas dictionary's L")
+    if layk is not None and np.isfinite(layk["L"]).any():
+        try:
+            AL, used, pooled = law_reference(A, layk); fl = fit_v3(y, nn, AL, S, ph)
+            out["law_channel"] = dict(status="OK", name="methylation-level deconvolution with physics-based reference channels",
+                                      shares={T[g]: round(float(fl["f"][g]), 5) for g in np.argsort(-fl["f"])[:12]},
+                                      share_se_model={T[g]: round(float(np.sqrt(max(fl["cov"][g, g], 0))), 5) for g in np.argsort(-fl["f"])[:12]},
+                                      chi2_red_law=gof_v3(y, fl["p"], fl["v"], AL, fl)["chi2_red"], chi2_red_measured=gof["chi2_red"],
+                                      instrument=dict(a=round(fl["a"], 5), b=round(fl["b"], 5)), law_levels_used=int(used.sum()),
+                                      cells_on_the_law=int((used.any(0)).sum()), kappa_pooled_cells=[T[g] for g in pooled],
+                                      rule="held: 1 - q with q(1 - q)^2 = T eps(x, L); bare: 1/(1 + D(x, L, kappa)); loose or unclassed: the measured atlas level (layout, by role)")
+        except Exception as e: out["law_channel"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    else: out["law_channel"] = dict(status="NOT_AVAILABLE", reason="needs the atlas v3 layout at the markers (cls, x250) and the dictionary's L (IAMCELL_ATLAS)")
+    if lines is not None:
+        try: out["read_origin"] = read_origin(lines, R, fit)
+        except Exception as e: out["read_origin"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    else: out["read_origin"] = dict(status="NOT_RUN", reason="no molecule lines given")
+    out.update(peak_memory_mb=_peak_rss_mb(), secs=round(time.time() - t0, 1)); return out

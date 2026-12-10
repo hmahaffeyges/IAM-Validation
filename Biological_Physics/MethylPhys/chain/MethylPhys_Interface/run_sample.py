@@ -558,12 +558,18 @@ def _law_sphere(a, cnt, o):
     C = __import__("stage_prefetch").get("law_sphere", lambda: (lambda _c: dict(LS.to_units(_c, umap), _cpg=_c))(LS.count_pat_cpg(op(a.pat), ref["n"]))); _Ccpg = C.pop("_cpg", None); _qs = None if getattr(a, "no_lab_correction", False) else (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None)
     # edit 378 (2026-12-08; author: 'It makes absolutely no sense to run any dataset ... UNTIL you have the entire chain wired in and functioning'): the units are counted
     # from the molecules alone, so the Deconvolver's tools, IAM-A control-free and the bare side run on every sequencing sample; Stage D21's withheld shares no longer stop them.
+    # ===== IDENT-TOOLS (identification family wiring 2026-12-10): the Deconvolver's development tools on Atlas_IAMCell_v3 =====
+    # read at the Deconvolver's v3 marker CpGs from the chain's own per-CpG counts (_Ccpg, the same counts Stage D21 and the Law Sphere read);
+    # the unknown cell takes the sample's own loose share; read-level origin streams the molecule file once (memory: markers x cells only)
     try:
         import stage_deconv_tools as _DT, stage_0_intake as _S0dt
         _rt = _S0dt.specimen_route(getattr(a, "specimen", "") or ""); _rt = "cell-free" if _rt == "cell-free DNA" else ("named cell" if _rt in ("named cell", "isolated neutrophils") else "cellular mixture")
-        print("Development: the Deconvolver's tools (shares with errors, lineages, the zero-boundary interval, Koide's null channel, the per-cell filter, look-elsewhere, goodness of fit)", flush=True)
-        o.setdefault("development", {})["deconv_tools"] = _DT.read(C, route=_rt)
-    except Exception as e: o.setdefault("development", {})["deconv_tools"] = dict(status="ERROR", label="development (Deconvolver tools)", reason=f"{type(e).__name__}: {e}"[:200])
+        _lsdt = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share"))
+        print("Development: the Deconvolver's tools on Atlas_IAMCell_v3 (shares with block-jackknife errors, platform calibration line, lineages, small-share interval, "
+              "matched filter per cell, look-elsewhere, goodness of fit, unknown cell, law channel, stacked per-cell signal, read-level origin)", flush=True)
+        with op(a.pat) as _fhdt: o.setdefault("development", {})["deconv_tools"] = _DT.read(_Ccpg, route=_rt, C_units=C, loose_share=_lsdt, lines=_fhdt)
+    except Exception as e: o.setdefault("development", {})["deconv_tools"] = dict(status="ERROR", label="development (the Deconvolver's tools on Atlas_IAMCell_v3)", reason=f"{type(e).__name__}: {e}"[:200])
+    # ===== end IDENT-TOOLS =====
     _src = "Stage D21 (IAM-Deconvolver version 2)"
     if not sh:
         _dt = (o.get("development") or {}).get("deconv_tools") or {}
@@ -585,7 +591,7 @@ def _law_sphere(a, cnt, o):
     if C is not None:   # edit 378: on the counts, whatever the shares. edit 364 (author 2026-12-07: links 2 and 3 derived, 'If it meets its bars and we agree that it fucking works ... that is derived'): IAM's Law on the bare side
         try:
             import stage_bare_side as _BS; _ls3 = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share"))
-            _uu3 = json.load(open(os.path.join(LS.REF_DIR, "unused_islands_v1.json"), encoding="utf-8"))["units"]
+            _uu3 = __import__("stage_entropy_law").meter_units(ref["isl_first"], ref["isl_last"])   # HELD-BARE-ENTROPY wiring 2026-12-10: the meter islands from the atlas v3 classes (was the older sequencing atlas's unused_islands_v1.json)
             print("IAM's Law on the bare side: kappa, traffic power, eraser share, the drive (link 2) and the writer's selection step read through l* = 1/e", flush=True)
             _b3 = _BS.read(C, ref, _ls3, _uu3, LS.pileup_mask); _cc3 = (o.get("label_check") or {}).get("chain_cell") or (o.get("iam_a") or {}).get("cell")
             _b3["score"] = _BS.score(_b3, _cc3); rec["bare_side"] = _b3; o["bare_side"] = _b3   # a main reading (top-level bundle bare_side); every bin kept (author 2026-12-06: all data stays)
@@ -598,8 +604,39 @@ def _law_sphere(a, cnt, o):
             with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, meter=float(_qs or 0.0), detected=_det)
             o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
         except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    # work_list 1f (2026-12-09): the unused-islands reading (measured on the old sequencing atlas) is removed from the Law Sphere record; it returns
-    # rebuilt on Atlas_IAMCell_v3 (islands bare in every cell type, from tier1 cls) as an amenity (work_list chunk 6).
+    # >>> FINGERPRINTS (wiring 2026-12-10): the law fingerprint of each found cell against its atlas type's (cell-type consistency check) >>>
+    if isinstance(o.get("each_cell"), dict) and o["each_cell"].get("status") == "OK":
+        try:
+            import stage_lawprint as _LPR
+            print("The law fingerprint of each found cell: its held and bare law numbers against its atlas cell type's (operating range, k = 2), and the types the law's numbers name", flush=True)
+            _LPR.attach(o["each_cell"])
+        except Exception as e: o["each_cell"]["law_fingerprint_reference"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    # <<< FINGERPRINTS <<<
+    # ==== HELD-BARE-ENTROPY wiring (2026-12-10; begin): methylation entropy and stray writing at never-marked islands on the atlas v3, the whole-sample
+    # maintenance error rate in a mixture, the restore balance of the unmethylated record, the retention energy map. The readings these replace leave the bundle.
+    try:
+        import stage_entropy_law as _SE; _gone = _SE.retire_old(o)
+    except Exception as e: _SE, _gone = None, [f"not retired: {type(e).__name__}: {e}"[:200]]
+    if _SE is not None:
+        try:
+            _nm = _SE.never_marked_islands(ref["isl_first"], ref["isl_last"])
+            if sh and _Ccpg is not None:
+                print("Methylation entropy on IAM's Law (atlas v3, per CpG): identity CpGs, compartments, each cell, headroom; stray writing at never-marked islands", flush=True)
+                _me = _SE.read(_Ccpg, umap, len(ref["isl_first"]), sh, meter=_qs, nm=_nm); o["never_marked_islands"] = _me.pop("_never_marked", None)
+            else: _me = dict(status="NOT_RUN", reason="the law's expected entropy needs cell shares and the per-CpG counts")
+            _me["retired_from_bundle"] = _gone; o["methylation_entropy"] = _me
+        except Exception as e: o["methylation_entropy"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200], retired_from_bundle=_gone)
+        try: o["maintenance_in_mixture"] = _SE.mixture_maintenance(rec.get("whole") if rec.get("status") == "OK" else None, o.get("each_cell"))
+        except Exception as e: o["maintenance_in_mixture"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+        try:
+            _bsd = o.get("bare_side") if isinstance(o.get("bare_side"), dict) else None
+            if _bsd is not None and isinstance(_bsd.get("score"), dict): _bsd["score"]["restore_balance"] = _SE.restore_balance(_bsd["score"])
+        except Exception as e: pass
+        try:
+            _rp = (os.path.splitext(os.path.abspath(a.out))[0] + "_retention_energy.csv.gz") if getattr(a, "out", None) else None
+            rec["retention_energy"] = _SE.retention_map(C, _X3, path=_rp) if C is not None else dict(status="NOT_RUN", reason="no per-pixel counts")
+        except Exception as e: rec["retention_energy"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    # ==== HELD-BARE-ENTROPY wiring (end) ====
     if rec.get("status") == "OK" and not getattr(a, "no_locator", False):   # edit 259: the Locator, from the same counts
         try:   # Locator wiring 2026-12-10: the sample's own copy overdispersion from its two read halves, shared by the Locator's readers
             import stage_deconv_tools as _DTL; _phiL = _DTL.measure_phi(C)
@@ -630,6 +667,36 @@ def _law_sphere(a, cnt, o):
             print("Where it changed (each reader at its 5 % false discovery rate): " + (", ".join(o["where_judged"]["changed"]) or "no reader called a place"), flush=True)
         except Exception as e: o["where_judged"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     elif getattr(a, "no_locator", False): o["where"] = dict(status="NOT_RUN", reason="switched off (--no-locator)")
+    # ===== ATLAS-LAYERS (wiring edit 2026-12-10, family: the atlas layers; register ### WIRE-ATLAS-LAYERS): one stage call, stage_atlas_layers.read =====
+    # the maintenance error rate at the constitutively methylated background, each cell's identifiers stacked with brilliance weights, person covariance
+    # and noise source, the sample's calls on the set-aside mask bits, and the laboratory-split map with the Locator's places; bundle key atlas_layers
+    if _Ccpg is not None:
+        try:
+            import stage_atlas_layers as _AL
+            print("The atlas layers: maintenance error rate at the constitutively methylated background, identifiers stacked with brilliance weights, person covariance, noise source, set-aside sites, laboratory-split map", flush=True)
+            o["atlas_layers"] = _AL.read(_Ccpg, shares=sh, where=o.get("where"), block=ref.get("block"), n_units=len(C["opp"]))
+        except Exception as e: o["atlas_layers"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    else: o["atlas_layers"] = dict(status="NOT_RUN", reason="needs the sample's per-CpG counts (--pat)")
+    # ===== end ATLAS-LAYERS =====
+    # ===== BEGIN SPHERE-GLOBE WIRING (2026-12-10): the Globe on Atlas_IAMCell v3 pixels (stage_globe_v3); identify by the address =====
+    if C is not None:
+        try:
+            import stage_globe_v3 as _GL
+            print("The Globe: each pixel at its genome address against IAM's Law (changed pixels both ways, clustering, dispersion, spectrum, tilt, shape, entropy, territories)", flush=True)
+            _phG = locals().get("_phiL")
+            if _phG is None:
+                try: import stage_deconv_tools as _DTG; _phG = _DTG.measure_phi(C)
+                except Exception as _e: _phG = dict(phi=None, measured=False, note=f"not measured ({type(_e).__name__}: {_e})"[:200])
+            _prG = None
+            if getattr(a, "prior_pat", None) and _X3 is not None:   # two samples of one person (difference imaging), on the same pixels
+                with (gzip.open(a.prior_pat, "rt") if a.prior_pat.endswith(".gz") else open(a.prior_pat)) as _fhG: _CbG = LS.to_units(LS.count_pat_cpg(_fhG, ref["n"]), umap)
+                _prG = (_CbG, __import__("stage_deconv_tools").measure_phi(_CbG))
+            _moG = getattr(a, "globe_blocks_out", None) or ((os.path.splitext(os.path.abspath(a.out))[0] + "_globe_v3.npz") if getattr(a, "out", None) else None)
+            o["globe"] = _GL.read(C, _X3, umap, rec=rec, phi=_phG, prior=_prG, map_out=_moG) if _X3 is not None else dict(stage=_GL.STAGE, status="NOT_RUN", drawn=False, reason=str(rec.get("reason") or "the law's expected point was not built"))
+        except Exception as _e: o["globe"] = dict(stage="The Globe on Atlas_IAMCell v3", status="ERROR", drawn=False, reason=f"{type(_e).__name__}: {_e}"[:200])
+        _gone = _GL.retire_old(o, o["globe"]) if "_GL" in locals() else []   # nothing old: the readings this Globe replaces leave the output
+        print(f"The Globe: {o['globe'].get('status')}; {len(_gone)} replaced readings on older atlases left the output", flush=True)
+    # ===== END SPHERE-GLOBE WIRING =====
     U_ = rec.pop("_units", None)
     if getattr(a, "out", None) and Lay is not None and U_ is not None:   # edit 208: the Law Sphere page beside the report
         try:
@@ -738,13 +805,23 @@ def _site_counts(pat):
     import gzip as _gz, pyarrow.parquet as _pqs, pandas as _pdc, stage_q2_selfref as _Q2s, stage_metaa_atlas as _SAi
     here = os.path.dirname(os.path.abspath(__file__))
     K = _pqs.read_table(os.path.join(here, "..", "..", "atlas", "v2.1", "sites_sequencing_key.parquet")).to_pandas()
-    sets = {"islands": (list(_SAi.territory_sets()["islands"]), "the islands territory (stage_metaa_atlas.territory_sets, IAM-Atlas v2.1): each library's own meter (register T1)"),
+    # ==== HELD-BARE-ENTROPY wiring (2026-12-10; begin): the islands meter (library false-call floor) on the islands unmethylated in every atlas v3
+    # cell type (stage_entropy_law.never_marked_islands, the atlas's classes, CpG indices directly); was the older array-keyed islands territory.
+    try:
+        import numpy as _npm, stage_law_sphere as _LSm, stage_entropy_law as _SEm
+        _Zm = _npm.load(os.path.join(_LSm.REF_DIR, "units.npz")); _nmm = _SEm.never_marked_islands(_Zm["isl_first"], _Zm["isl_last"])
+        _isl = (_nmm["cpg"].tolist(), "CpG islands unmethylated in every atlas v3 cell type (stage_entropy_law.never_marked_islands): each library's own meter (register T1)") \
+            if _nmm.get("status") == "OK" else ([], "not counted: " + str(_nmm.get("reason")))
+    except Exception as _em: _isl = ([], f"not counted: {type(_em).__name__}: {str(_em)[:120]}")
+    sets = {"islands": _isl,
             "epitoc2": (_pdc.read_csv(os.path.join(here, "..", "Runtime Matrices", "Clock_Sites", "epitoc2_sites.csv"), comment="#").probe.tolist(),
                         "the epiTOC2 mitotic-clock CpGs with 25 CpGs either side (Runtime Matrices/Clock_Sites/epitoc2_sites.csv; register C3)")}
     out = {}
     for name, (probes, what) in sets.items():
         try:
-            idx = K[K.probe.isin(set(probes))].loyfer_cpg_index.dropna().astype(int).tolist()
+            if name == "islands" and not probes: raise ValueError(what)
+            idx = list(probes) if name == "islands" else K[K.probe.isin(set(probes))].loyfer_cpg_index.dropna().astype(int).tolist()
+    # ==== HELD-BARE-ENTROPY wiring (end) ====
             if name == "epitoc2": idx = sorted({i + d for i in idx for d in range(-25, 26) if i + d >= 1})
             with (_gz.open if str(pat).endswith(".gz") else open)(pat, "rt") as fh: c = _Q2s.count_pat_sites(fh, idx)
             out[name] = dict(sites=what, n_probes=len(probes), n_with_cpg_index=len(idx), **c)
@@ -847,6 +924,9 @@ def main():
     ap.add_argument("--workers", type=int, default=4, help="processes for counting --bam")
     ap.add_argument("--lambda-bam", default=None, help="PHY-091 amendment 3 (development): the same reads aligned to the lambda spike-in genome alone; with --lambda-fasta, the meter read on lambda")
     ap.add_argument("--lambda-fasta", default=None, help="the lambda genome FASTA (NC_001416.1) for --lambda-bam")
+    # ===== BEGIN FRAGMENT FAMILY ARGUMENT (wiring 2026-12-10; stage_fragments) =====
+    ap.add_argument("--fragment-bam", default=None, help="the fragment family: an aligned paired-end BAM of the same library as --pat, read only for fragment ends and lengths (size profile, nucleosome footprint, positioning sharpness, and their check against the Deconvolver's shares); with --bam that same file is read")
+    # ===== END FRAGMENT FAMILY ARGUMENT =====
     ap.add_argument("--seq-chemistry", default="whole-genome bisulfite", help="chemistry of the sequencing input (IAM-A is commissioned on whole-genome bisulfite)")
     ap.add_argument("--dev-iama-position", action="store_true", help="development: read --pat with the retired position reading (Stage Q) instead of the commissioned self-reference (Stage Q2)")
     ap.add_argument("--geo-pat", default=None, metavar="GSM", help="fetch this GEO sample's .pat file and read it as --pat; the chain takes the file on the build it "
@@ -1946,6 +2026,9 @@ def main():
             o["difference_map"] = {"stage": "12b", "status": "OK", "same_person": why.replace("patient", "person identifier"), "prior_run_id": pb.get("run_id"), **summ,
                                    "note": "per-address beta difference on the addresses both draws measured; no expectation, no sigma; the difference drawn as a sky is not built"}
     _dev_run(a, o, beta, intake)
+    # ===== BEGIN SPHERE-GLOBE WIRING (2026-12-10): where the v3 Globe was read, the residual sky on the older atlas leaves the output =====
+    if str((o.get("globe") or {}).get("stage", "")).startswith("The Globe on Atlas_IAMCell v3"): (o.get("development") or {}).pop("sky", None)
+    # ===== END SPHERE-GLOBE WIRING =====
     if a.save_betas and beta is not None:   # operator option: the calibrated vector this reading was made from, for re-reading without re-calibrating
         _bs = _pd.Series(beta, dtype="float32").rename("beta"); _bs.index.name = "cpg_id"
         os.makedirs(os.path.dirname(os.path.abspath(a.save_betas)), exist_ok=True)
@@ -1963,6 +2046,14 @@ def main():
     if intake is not None: intake.setdefault("covariates", {}).update(cov)
     if stage1_meta: o["stage1"] = {k: stage1_meta.get(k) for k in ("detection", "n_cpgs", "pipeline")}
     led = a.ledger or os.path.join(os.path.dirname(os.path.abspath(a.out)) or ".", "evidence_ledger.jsonl")
+    # ===== BEGIN FRAGMENT FAMILY (wiring 2026-12-10; stage_fragments.channel; instrument database AT15 AT17 AT28 B12 B14 B22 B23 B24 B25 B28 C15 K15 K21) =====
+    if getattr(a, "pat", None) or getattr(a, "bam", None):   # every sequencing run with molecules or fragments; written to the bundle at fragment_channel
+        try:
+            import stage_fragments as _SF
+            print("The fragment family: fragment ends and lengths (an aligned paired-end BAM) and each molecule's readings on IAM's Law (.pat)", flush=True)
+            o["fragment_channel"] = _SF.channel(a, o, locals().get("_cnt"))
+        except Exception as _e_sf: o["fragment_channel"] = dict(stage="fragments", status="ERROR", reason=f"{type(_e_sf).__name__}: {_e_sf}"[:300])
+    # ===== END FRAGMENT FAMILY =====
     o["run_id"] = _assign_run_id(led)
     o["versions"] = _versions(ENG)   # every frozen input and chain module, with a short hash, so runs months apart are poolable
     typed = sid; hid = _hash_id(sid)

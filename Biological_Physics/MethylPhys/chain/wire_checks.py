@@ -426,6 +426,194 @@ def W_WINDOW(seed=23, n_windows=60, pix_per_window=20, n_plant=10, mols_per_wind
 
 CHECKS["W_WINDOW"] = W_WINDOW
 
+# ===== BEGIN FRAGMENT FAMILY CHECKS (wiring 2026-12-10; wire_checks_fragments.py) =====
+from wire_checks_fragments import W_FRAG_WINDOWS, W_FRAG_BAM, W_FRAG_PAT, W_FRAG_DENSITY
+CHECKS["W_FRAG_WINDOWS"] = W_FRAG_WINDOWS
+CHECKS["W_FRAG_BAM"] = W_FRAG_BAM
+CHECKS["W_FRAG_PAT"] = W_FRAG_PAT
+CHECKS["W_FRAG_DENSITY"] = W_FRAG_DENSITY
+# ===== END FRAGMENT FAMILY CHECKS =====
+
+def W_LAWPRINT(seed=23):
+    """Fingerprints family (wiring 2026-12-10; readings: law fingerprint per library, cell-type consistency check). A synthetic atlas v3
+    folder (manifest-checked tier0: dictionary.json, libraries.csv, lawprint_libraries.csv) and a two-cell mixture read by stage_percell_law.
+    Cell X is planted OFF the law's reference point (held score A_true, stray level B_true x the law's) and its type's libraries carry the
+    same point, so the known answers are: (a) at A = 1 the held numbers return the law module's E_HOLD, PHI and L_STAR exactly; (b) X is
+    inside its type's operating range on both axes, its own type is the nearest named by the law, a far type is not inside, and a library
+    with use = 0 is not used; (c) the same cell planted with 3 x its type's stray writing is an exceedance right of its type's point
+    (more writing) on the bare axis and stays inside on the held axis."""
+    import pandas as pd, stage_percell_law as S, stage_law_constants as LC, stage_lawprint as LP, stage_iamcell_atlas as V
+    rng = np.random.default_rng(seed); A_true, B_true = 1.2, 0.75
+    lay = dict(X=dict(L=0.2, kappa=0.7), Y=dict(L=0.15, kappa=0.9))
+    h1 = LP._held_numbers(1.0, lay["X"]["L"])
+    ok_a = abs(h1["E_hold_read_kT"] - LC.E_HOLD) < 1e-9 and abs(h1["phi_read"] - LC.PHI) < 1e-9 and abs(h1["l_star_read"] - LC.L_STAR) < 1e-9
+    R, K, NM = 400, 5, 24; n = 4 * R * K; cpg = np.arange(1, n + 1, dtype=np.int64)
+    cls = np.zeros((2, n), np.int8); x = np.full((2, n), 0.30); lvl = np.full((2, n), 65535, np.uint16); lo, hi, rc, rk = [], [], [], []
+    for r in range(2 * R):
+        a = r * K; kind = 1 if r < R else 2
+        cls[0, a:a + K] = kind; cls[1, a:a + K] = 3 - kind; lo.append(cpg[a]); hi.append(cpg[a + K - 1]); rc.append(0); rk.append(kind)
+    ref = dict(cells=np.array(["X", "Y"]), cls=cls, x250=(x * 250).astype(np.uint16), lvl=lvl, cpg=cpg, run_lo=np.array(lo), run_hi=np.array(hi),
+               run_cell=np.array(rc), run_kind=np.array(rk), allbare=np.array([], np.int64))
+    d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0"); old = os.environ.get("IAMCELL_ATLAS")
+    json.dump({"cells": lay, "ATLAS_TERM_LAW": LC.ATLAS_TERM_LAW}, open(f"{d}/tier0/dictionary.json", "w"))
+    try:
+        os.environ["IAMCELL_ATLAS"] = d
+        def manifest():
+            rows = [dict(file=rel, bytes=os.path.getsize(f"{d}/{rel}"), sha256=hashlib.sha256(open(f"{d}/{rel}", "rb").read()).hexdigest())
+                    for rel in ("tier0/dictionary.json", "tier0/libraries.csv", "tier0/lawprint_libraries.csv") if os.path.exists(f"{d}/{rel}")]
+            pd.DataFrame(rows, columns=["file", "bytes", "sha256"]).to_csv(f"{d}/manifest.csv", index=False); V._sha_ok.clear()
+        manifest()
+        params = S.cell_params(["X", "Y"]); P, EPS, STR = S.law_levels(ref, params)
+        def plant(b_mult):
+            Q = P.copy(); held = cls[0] == 1; bare = cls[0] == 2
+            Q[0, held] = 1 - A_true * (1 - P[0, held]); Q[0, bare] = b_mult * P[0, bare]
+            lines = []
+            for r in range(2 * R):
+                a = r * K
+                for _ in range(NM):
+                    j = int(rng.random() < 0.5); p = Q[j, a:a + K]
+                    lines.append(f"chr1\t{int(cpg[a])}\t" + "".join("C" if u < q else "T" for u, q in zip(rng.random(K), p)) + "\t1")
+            return S.read(lines, {"X": 0.5, "Y": 0.5}, ref=ref)
+        q0 = float(STR[0, cls[0] == 2].mean()); L, k = lay["X"]["L"], lay["X"]["kappa"]
+        lnD_X = float(LC.LND_DOMAIN(LC.L_STAR, L, k)) + float(LC.E_OF_EPS(B_true * q0)) - float(LC.E_OF_EPS(q0))
+        lib = [dict(gsm="G1", cell="X", A_control_free=A_true, lnD=lnD_X + 0.01, lnD_counting_se=0.01, L=L, kappa=k),
+               dict(gsm="G2", cell="X", A_control_free=A_true, lnD=lnD_X - 0.01, lnD_counting_se=0.01, L=L, kappa=k),
+               dict(gsm="G3", cell="X", A_control_free=5.0, lnD=lnD_X - 3.0, lnD_counting_se=0.01, L=L, kappa=k),      # use = 0: must not enter
+               dict(gsm="G4", cell="Z", A_control_free=A_true * 1.5, lnD=lnD_X - 0.6, lnD_counting_se=0.01, L=0.3, kappa=0.8),
+               dict(gsm="G5", cell="Y", A_control_free=0.9, lnD=lnD_X + 0.5, lnD_counting_se=0.01, L=0.15, kappa=0.9)]
+        pd.DataFrame(lib).to_csv(f"{d}/tier0/lawprint_libraries.csv", index=False)
+        pd.DataFrame(dict(gsm=["G1", "G2", "G3", "G4", "G5"], cell=["X", "X", "X", "Z", "Y"], use=[1, 1, 0, 1, 1])).to_csv(f"{d}/tier0/libraries.csv", index=False)
+        manifest()
+        o1 = LP.attach(plant(B_true)); f1 = o1["cells"]["X"]["law_fingerprint"]
+        ok_b = (f1["status"] == "OK" and f1["consistent_with_type"] is True and f1["type_point"]["libraries"] == 2
+                and f1["named_by_law"]["nearest"][0]["cell"] == "X" and "Z" not in f1["named_by_law"]["types_inside"])
+        o2 = LP.attach(plant(3 * B_true)); f2 = o2["cells"]["X"]["law_fingerprint"]
+        ok_c = f2["bare"]["distance"] > 1 and abs(f2["held"]["distance"]) <= 1 and f2["consistent_with_type"] is False and "right" in f2["bare"]["state"]
+        # (d) a refused file: one changed byte in lawprint_libraries.csv after the manifest is written is refused, nothing read
+        b = bytearray(open(f"{d}/tier0/lawprint_libraries.csv", "rb").read()); b[-3] = ord("9") if b[-3] != ord("9") else ord("8")
+        open(f"{d}/tier0/lawprint_libraries.csv", "wb").write(bytes(b)); V._sha_ok.clear()
+        try: LP.type_points(); ok_d = False
+        except ValueError: ok_d = True
+    finally:
+        if old is None: os.environ.pop("IAMCELL_ATLAS", None)
+        else: os.environ["IAMCELL_ATLAS"] = old
+    return ok_a and ok_b and ok_c and ok_d, dict(law_point_identity=ok_a, planted_A=A_true, planted_B=B_true,
+        read_A=o1["cells"]["X"]["held"]["A_cell"], read_B=o1["cells"]["X"]["bare"]["B_cell"],
+        held_distance=f1["held"]["distance"], bare_distance=f1["bare"]["distance"], nearest=f1["named_by_law"]["nearest"][0]["cell"],
+        types_inside=f1["named_by_law"]["types_inside"], libraries_used_X=f1["type_point"]["libraries"],
+        three_x_bare_distance=f2["bare"]["distance"], three_x_held_distance=f2["held"]["distance"], refused_changed_file=ok_d)
+
+
+CHECKS["W_LAWPRINT"] = W_LAWPRINT
+
+
+# ===== IDENT checks (identification family wiring 2026-12-10): the Deconvolver's development tools on Atlas_IAMCell_v3 (wire_checks_ident.py) =====
+from wire_checks_ident import W_IDENT_SHARES, W_IDENT_READ, W_IDENT_UNKNOWN, W_IDENT_ORIGIN, W_IDENT_MEMORY, W_IDENT_LAYOUT
+CHECKS["W_IDENT_SHARES"] = W_IDENT_SHARES
+CHECKS["W_IDENT_READ"] = W_IDENT_READ
+CHECKS["W_IDENT_UNKNOWN"] = W_IDENT_UNKNOWN
+CHECKS["W_IDENT_ORIGIN"] = W_IDENT_ORIGIN
+CHECKS["W_IDENT_MEMORY"] = W_IDENT_MEMORY
+CHECKS["W_IDENT_LAYOUT"] = W_IDENT_LAYOUT
+
+
+# ===== W_ATLAS_LAYERS (wiring edit 2026-12-10, family: the atlas layers; register ### WIRE-ATLAS-LAYERS) =====
+def _WAL_atlas(n):
+    """A synthetic atlas v3 folder for stage_atlas_layers, with its manifest: two cells X (donor halves, measured covariance) and Y (one half)."""
+    import pandas as pd
+    d = tempfile.mkdtemp()
+    for sub in ("tier0/labsplit", "tier1/sites"): os.makedirs(f"{d}/{sub}")
+    rho = {"1": 0.3, "2": 0.25, "5": 0.2, "10": 0.15, "25": 0.1, "50": 0.05, "100": 0.02}
+    json.dump({"cells": {"X": {"L": 0.2, "kappa": 0.6, "person_covariance_by_lag": rho}, "Y": {"L": 0.3, "kappa": 0.7, "person_covariance_by_lag": {}}},
+               "mask_bits": {"1": "chrX", "2": "chrY", "4": "chrM", "8": "allelic candidate", "16": "all-bare (plasma background template)", "32": "array-visible"}},
+              open(f"{d}/tier0/dictionary.json", "w"))
+    mask = np.zeros(n, np.uint8); mask[5000:6000] = 8; mask[9500:9700] = 1; mask[10000:10500] = 32     # allelic in the all-held set; chrX among X's identifiers
+    pd.DataFrame(dict(cpg=np.arange(1, n + 1), pos=np.arange(1, n + 1) * 9, mask=mask)).to_parquet(f"{d}/tier1/sites/sites_chr1.parquet", row_group_size=5000)
+    np.savez_compressed(f"{d}/tier0/percell_ref_v3.npz", allheld=np.arange(1, 6001, dtype=np.int64), allbare=np.arange(12001, 12501, dtype=np.int64))
+    iX = np.arange(7001, 9701); held = iX <= 8000
+    lX = np.where(held, 0.95, 0.03); oX = np.where(held, 0.05, 0.85)
+    iY = np.arange(10001, 11001); lY = np.full(len(iY), 0.9); oY = np.full(len(iY), 0.1)
+    rng = np.random.default_rng(1)
+    I = pd.DataFrame(dict(cpg=np.r_[iX, iY], cell=["X"] * len(iX) + ["Y"] * len(iY), cls=np.r_[np.where(held, 1, 2), np.ones(len(iY))].astype(np.int8),
+                          law_level=np.r_[lX, lY].astype(np.float32), others_mean=np.r_[oX, oY].astype(np.float32), brill10=rng.uniform(1, 3, len(iX) + len(iY)).astype(np.float32)))
+    I.to_parquet(f"{d}/tier0/identifiers_stable.parquet")
+    pd.DataFrame(dict(gsm=["g1", "g2", "g3", "g4"], cell=["X", "X", "Y", "Y"], half=["A", "B", "A", None], purity=[0.95] * 4, condition=[""] * 4, use=[1, 1, 1, 1], flag=[""] * 4)).to_csv(f"{d}/tier0/libraries.csv", index=False)
+    z = np.arange(100, dtype=np.float32) / 10
+    np.savez_compressed(f"{d}/tier0/labsplit/labsplit_X.npz", z=z)
+    json.dump({"X": {"units_ok": 100, "mean_z2": 1.0, "KA5_held_ln_ratio": 0.0}}, open(f"{d}/tier0/labsplit/labsplit_summary.json", "w"))
+    rows = []
+    for root, _, files in os.walk(d):
+        for fn in files:
+            p = os.path.join(root, fn); rows.append(dict(file=os.path.relpath(p, d), bytes=os.path.getsize(p), sha256=hashlib.sha256(open(p, "rb").read()).hexdigest()))
+    import pandas as _pd; _pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
+    return d, dict(iX=iX, lX=lX, oX=oX, iY=iY, lY=lY, oY=oY)
+
+
+def _WAL_sample(n, P, seed, held_factor=1.0, fX=0.05):
+    """Per-CpG counts planted on the law: held errors at the all-held CpGs at held_factor x the law's held error as the atlas laboratory reads
+    it; X's identifiers at X's share fX, Y absent; the set-aside CpGs planted far off (every opportunity an error, every call written)."""
+    import stage_law_constants as LC
+    rng = np.random.default_rng(seed); Z = lambda: np.zeros(n + 2)
+    C = dict(err=Z(), opp=Z(), meth_a=Z(), calls_a=Z(), meth_b=Z(), calls_b=Z())
+    C["opp"][1:6001] = 50; C["err"][1:6001] = rng.binomial(50, held_factor * LC.EPS_LAB(LC.EPS_LAW), 6000)
+    C["err"][5001:6001] = 50                                                    # allelic-candidate CpGs: must be left out
+    for idx, l, o, f in ((P["iX"], P["lX"], P["oX"], fX), (P["iY"], P["lY"], P["oY"], 0.0)):
+        p = o + f * (l - o); k = rng.binomial(30, p)
+        C["calls_a"][idx] = 15; C["calls_b"][idx] = 15; C["meth_a"][idx] = k // 2; C["meth_b"][idx] = k - k // 2
+    C["meth_a"][9501:9701] = C["calls_a"][9501:9701]; C["meth_b"][9501:9701] = C["calls_b"][9501:9701]   # chrX identifiers: must be left out
+    return C
+
+
+def W_ATLAS_LAYERS(seeds=10):
+    """The atlas layers (stage_atlas_layers) on a synthetic atlas v3 with known answers, judged by the agreed seed test (mean over seeds against
+    the planted value with its standard error of the mean, k = 2): (a) the constitutive background planted on the law's held error reads 1, and
+    at 1.3 x reads 1.3 with an exceedance above in every seed; the allelic-candidate CpGs (planted all errors) are left out; (b) X's identifiers
+    stacked with brilliance weights recover the planted share 0.05, Y's (absent) recover 0; the chrX identifiers (planted all written) are left
+    out; (c) the covariance sum factor equals the brute-force sum of the correlation matrix (to 1e-9), and 1 + 0.2 (n - 1) at constant 0.2;
+    (d) X's noise is its own, Y's borrowed; (e) the Locator's places carry the laboratory-split z at their unit exactly; (f) the run summary
+    carries no retired word."""
+    import stage_atlas_layers as AL
+    n = 13000; d, P = _WAL_atlas(n); A1, A13, ex13, fX, fY, seX, seY, aside = [], [], [], [], [], [], [], []
+    where = {"loss": {"places": [{"unit": 5}, {"unit": 37}]}, "gain": {"places": [{"unit": 99}]}}
+    for s in range(1, seeds + 1):
+        o1 = AL.read(_WAL_sample(n, P, s), r=d, shares={"X": 0.05, "Y": 0.01}, where=where, block=50, n_units=100)
+        o13 = AL.read(_WAL_sample(n, P, 1000 + s, held_factor=1.3), r=d, where=where, block=50, n_units=100)
+        cb = o1["constitutive_background"]; A1.append(cb["reading"]); aside.append(cb["cpgs_set_aside"])
+        A13.append(o13["constitutive_background"]["reading"]); ex13.append(bool(o13["constitutive_background"]["exceedance"]))
+        st = o1["identifier_stack"]["cells"]; fX.append(st["X"]["stacked_share"]); seX.append(st["X"]["stacked_share_se"])
+        fY.append(st["Y"]["stacked_share"]); seY.append(st["Y"]["stacked_share_se"])
+    A1, A13, fX, fY = map(np.array, (A1, A13, fX, fY)); sem = lambda v: v.std(ddof=1) / np.sqrt(len(v))
+    ok_a = abs(A1.mean() - 1) <= 2 * sem(A1) and abs(A13.mean() - 1.3) <= 2 * sem(A13) and all(ex13) and all(a == 1000 for a in aside)
+    ok_b = abs(fX.mean() - 0.05) <= 2 * sem(fX) and abs(fY.mean()) <= 2 * sem(fY) and o1["identifier_stack"]["identifiers_left_out"] == 200
+    rho = {"1": 0.3, "2": 0.25, "5": 0.2, "10": 0.15, "25": 0.1, "50": 0.05, "100": 0.02}; lags = sorted(int(k) for k in rho)
+    def r_of(k): return 1.0 if k == 0 else rho[str(lags[max(j for j in range(len(lags)) if lags[j] <= k)])]
+    brute = lambda m: sum(r_of(abs(i - j)) for i in range(m) for j in range(m)) / m
+    ok_c = all(abs(AL.sum_factor(rho, m) - brute(m)) < 1e-9 for m in (1, 2, 7, 50, 130)) and \
+        abs(AL.sum_factor({str(k): 0.2 for k in lags}, 50) - (1 + 0.2 * 49)) < 1e-9 and o1["person_covariance"]["cells"]["X"]["sum_factor_at_pixel"] == round(brute(50), 3) \
+        and o1["person_covariance"]["cells"]["Y"]["measured"] is False
+    ns = o1["noise_source"]; ok_d = ns["cells"]["X"] == "own donor halves" and ns["borrowed"] == ["Y"]
+    pl = o1["lab_split"]["places"]["rows"]; ok_e = [(p["unit"], p["z"]["X"]) for p in pl] == [(5, 0.5), (37, 3.7), (99, 9.9)]
+    txt = json.dumps(o1).lower(); ok_f = not any(w in txt for w in ("healthy", "iam-a", "met-a", "c-score"))
+    info = dict(seeds=seeds, background_A_mean=round(float(A1.mean()), 4), background_A_sem=round(float(sem(A1)), 4), background_A13_mean=round(float(A13.mean()), 4),
+                exceedance_at_1_3=f"{sum(ex13)}/{seeds}", set_aside=aside[0], stack_X_mean=round(float(fX.mean()), 5), stack_X_sem=round(float(sem(fX)), 5),
+                stack_X_mean_se=round(float(np.mean(seX)), 5), stack_Y_mean=round(float(fY.mean()), 5), stack_Y_sem=round(float(sem(fY)), 5),
+                covariance=ok_c, noise_source=ok_d, lab_split_places=ok_e, no_retired_word=ok_f)
+    return ok_a and ok_b and ok_c and ok_d and ok_e and ok_f, info
+
+
+CHECKS["W_ATLAS_LAYERS"] = W_ATLAS_LAYERS
+
+
+from wire_check_entropy import W_ENTROPY   # held-bare-entropy wiring 2026-12-10: the planted check lives in its own file (run alone: python3 wire_check_entropy.py)
+CHECKS["W_ENTROPY"] = W_ENTROPY
+
+
+# ===== Sphere-Globe family (2026-12-10): planted checks in wire_checks_sphere_globe.py =====
+from wire_checks_sphere_globe import W_SPHERE, W_GLOBE
+CHECKS["W_SPHERE"] = W_SPHERE
+CHECKS["W_GLOBE"] = W_GLOBE
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

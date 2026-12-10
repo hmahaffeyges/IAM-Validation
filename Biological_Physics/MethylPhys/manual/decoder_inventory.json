@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2039,
+   "lines": 2130,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -302,19 +302,20 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 547,
-     "end": 642,
+     "end": 709,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 96,
+     "lines": 163,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
+      "_globe_v3.npz",
       "_where_places.csv",
       "positions.npz",
-      "unused_islands_v1.json"
+      "s unused_islands_v1.json"
      ],
      "traced_calls": {}
     },
@@ -322,8 +323,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 644,
-     "end": 669,
+     "line": 711,
+     "end": 736,
      "args": [
       "a",
       "cnt",
@@ -339,8 +340,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 672,
-     "end": 730,
+     "line": 739,
+     "end": 797,
      "args": [
       "a",
       "o",
@@ -360,12 +361,12 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 734,
-     "end": 767,
+     "line": 801,
+     "end": 844,
      "args": [
       "pat"
      ],
-     "lines": 34,
+     "lines": 44,
      "doc": "Register T1 and C3 (PHY-093, PHY-094), in every sequencing reading: the held and absent sides counted by Stage Q2's own rules (count_pat_sites) at the islands territory (each library's own meter) and at the epiTOC2 clock CpGs with 25 CpGs either side. Recorded beside IAM-A; it never changes a reading. Returns {set: count} or {set: {\"error\": ...}}.",
      "constants": [],
      "data_files": [
@@ -373,7 +374,8 @@
       "_v1.npz",
       "epitoc2_sites.csv",
       "pyarrow.parquet",
-      "sites_sequencing_key.parquet"
+      "sites_sequencing_key.parquet",
+      "units.npz"
      ],
      "traced_calls": {}
     },
@@ -381,8 +383,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 769,
-     "end": 780,
+     "line": 846,
+     "end": 857,
      "args": [
       "a"
      ],
@@ -396,10 +398,10 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 783,
-     "end": 2036,
+     "line": 860,
+     "end": 2127,
      "args": [],
-     "lines": 1254,
+     "lines": 1268,
      "doc": "",
      "constants": [
       "BIO",
@@ -431,8 +433,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1196,
-     "end": 1200,
+     "line": 1276,
+     "end": 1280,
      "args": [
       "r"
      ],
@@ -448,8 +450,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1431,
-     "end": 1438,
+     "line": 1511,
+     "end": 1518,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -461,8 +463,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1536,
-     "end": 1538,
+     "line": 1616,
+     "end": 1618,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -474,8 +476,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1934,
-     "end": 1935,
+     "line": 2014,
+     "end": 2015,
      "args": [
       "b",
       "it",
@@ -491,8 +493,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2002,
-     "end": 2002,
+     "line": 2093,
+     "end": 2093,
      "args": [
       "v"
      ],
@@ -506,8 +508,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2003,
-     "end": 2011,
+     "line": 2094,
+     "end": 2102,
      "args": [
       "x",
       "depth"
@@ -2273,7 +2275,7 @@
   },
   {
    "file": "MethylPhys_Interface/report_v4.py",
-   "lines": 594,
+   "lines": 604,
    "functions": [
     {
      "file": "MethylPhys_Interface/report_v4.py",
@@ -2971,12 +2973,12 @@
      "function": "_deconv_tools_sec",
      "name": "_deconv_tools_sec",
      "line": 535,
-     "end": 559,
+     "end": 569,
      "args": [
       "o"
      ],
-     "lines": 25,
-     "doc": "Edit 358: the Deconvolver's development tools on this sample: every cell's share with its error, lineage, zero-boundary interval, per-cell filter and look-elsewhere q; the instrument line (Koide's null channel) and the goodness of fit; on the cell-free route each cell against its healthy-plasma range.",
+     "lines": 35,
+     "doc": "The Deconvolver's development tools on Atlas_IAMCell_v3 (identification family wiring 2026-12-10): every cell's share with its block-jackknife error, the small-share interval, the matched filter, the stacked signal and look-elsewhere q; lineages; the platform calibration line; the goodness of fit; the unknown cell; the law channel; read-level origin.",
      "constants": [
       "E"
      ],
@@ -2987,8 +2989,8 @@
      "file": "MethylPhys_Interface/report_v4.py",
      "function": "build",
      "name": "build",
-     "line": 561,
-     "end": 593,
+     "line": 571,
+     "end": 603,
      "args": [
       "o",
       "out",
@@ -10333,7 +10335,7 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 556,
+   "lines": 567,
    "functions": [
     {
      "file": "stage_law_sphere.py",
@@ -10915,14 +10917,14 @@
      "function": "expect_v3",
      "name": "expect_v3",
      "line": 470,
-     "end": 511,
+     "end": 513,
      "args": [
       "Ccpg",
       "umap",
       "shares",
       "r"
      ],
-     "lines": 42,
+     "lines": 44,
      "doc": "The law's expected point per pixel from the atlas v3, in the sample's own shares s_c: e_i = sum_c s_c law_level_c,i (a CpG where a share cell has no law level is left out); a_i = sum_c s_c m_c,i / n_c,i (the atlas's measured point); eps_i = sum_c s_c [cls_c,i = held] (1 - law_level_c,i) / sum_c s_c [cls_c,i = held] (the law's held error where the mixture holds). Pixel values are sums over the pixe",
      "constants": [],
      "data_files": [],
@@ -10932,14 +10934,14 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3",
      "name": "reading_v3",
-     "line": 513,
-     "end": 555,
+     "line": 515,
+     "end": 566,
      "args": [
       "C",
       "X",
       "conv"
      ],
-     "lines": 43,
+     "lines": 52,
      "doc": "One sample on IAM's Law Sphere against the law's expected point from the atlas v3 (expect_v3). C: the sample's counts on the pixels (to_units). Layers per pixel: the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (held error over the law's held error at that pixel, W1); kicks, phi and coins per restore from the ob",
      "constants": [
       "LAYERS",
@@ -10953,12 +10955,12 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3.summ",
      "name": "summ",
-     "line": 532,
-     "end": 548,
+     "line": 536,
+     "end": 558,
      "args": [
       "m"
      ],
-     "lines": 17,
+     "lines": 23,
      "doc": "",
      "constants": [],
      "data_files": [],
@@ -11924,6 +11926,1599 @@
      "data_files": [
       "percell_ref_v3.npz"
      ],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_lawprint.py",
+   "lines": 170,
+   "functions": [
+    {
+     "file": "stage_lawprint.py",
+     "function": "_f",
+     "name": "_f",
+     "line": 39,
+     "end": 42,
+     "args": [
+      "v"
+     ],
+     "lines": 4,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_lawprint.py",
+     "function": "_held_numbers",
+     "name": "_held_numbers",
+     "line": 45,
+     "end": 54,
+     "args": [
+      "A",
+      "L"
+     ],
+     "lines": 10,
+     "doc": "E_hold read, phi read and l* read from a held score A (reading / the law) at loose share L; every piece a law-module function.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_lawprint.py",
+     "function": "type_points",
+     "name": "type_points",
+     "line": 60,
+     "end": 93,
+     "args": [
+      "r",
+      "table"
+     ],
+     "lines": 34,
+     "doc": "Each atlas type's law fingerprint point from tier0/<table> (default lawprint_libraries.csv), libraries with use = 1 in tier0/libraries.csv (both through the atlas v3 manifest). A table with the same columns (gsm, cell, A_control_free, lnD, lnD_counting_se, L, kappa) read at another site set can be named instead. Returns {status, types: {cell: point}, source}.",
+     "constants": [
+      "TABLE"
+     ],
+     "data_files": [
+      "1 in tier0/libraries.csv",
+      "default lawprint_libraries.csv",
+      "libraries.csv",
+      "tier0/libraries.csv"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_lawprint.py",
+     "function": "cell_numbers",
+     "name": "cell_numbers",
+     "line": 96,
+     "end": 111,
+     "args": [
+      "row"
+     ],
+     "lines": 16,
+     "doc": "The found cell's law numbers from its stage_percell_law row (held and bare at its unique runs).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_lawprint.py",
+     "function": "_axis",
+     "name": "_axis",
+     "line": 114,
+     "end": 119,
+     "args": [
+      "dep",
+      "se_cell",
+      "se_type",
+      "width"
+     ],
+     "lines": 6,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_lawprint.py",
+     "function": "compare",
+     "name": "compare",
+     "line": 122,
+     "end": 126,
+     "args": [
+      "cn",
+      "tp"
+     ],
+     "lines": 5,
+     "doc": "The cell's numbers against one type point: per axis departure, half-width and distance (None where the axis is not read).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_lawprint.py",
+     "function": "_r",
+     "name": "_r",
+     "line": 129,
+     "end": 129,
+     "args": [
+      "v",
+      "n"
+     ],
+     "lines": 1,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_lawprint.py",
+     "function": "attach",
+     "name": "attach",
+     "line": 132,
+     "end": 169,
+     "args": [
+      "each_cell",
+      "r",
+      "points"
+     ],
+     "lines": 38,
+     "doc": "Adds 'law_fingerprint' to every scored cell of a stage_percell_law result and 'law_fingerprint_reference' to the result. Returns the result (changed in place).",
+     "constants": [
+      "COSMOLOGY",
+      "LABEL",
+      "NEAREST"
+     ],
+     "data_files": [
+      "tier0/lawprint_libraries.csv"
+     ],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_globe_v3.py",
+   "lines": 377,
+   "functions": [
+    {
+     "file": "stage_globe_v3.py",
+     "function": "genome_rank",
+     "name": "genome_rank",
+     "line": 57,
+     "end": 62,
+     "args": [
+      "umap",
+      "nU"
+     ],
+     "lines": 6,
+     "doc": "Each pixel's rank in genome order (by its first CpG index; pixels with no CpG go last). Address only.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "_bb_cdf",
+     "name": "_bb_cdf",
+     "line": 65,
+     "end": 74,
+     "args": [
+      "x",
+      "n",
+      "s",
+      "phi"
+     ],
+     "lines": 10,
+     "doc": "P(X <= x), X beta-binomial on n calls at share s with variance phi x n s (1 - s) (binomial where phi <= 1 or n < 2).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "null_p_left",
+     "name": "null_p_left",
+     "line": 77,
+     "end": 90,
+     "args": [
+      "x",
+      "n",
+      "s",
+      "phi",
+      "width",
+      "side"
+     ],
+     "lines": 14,
+     "doc": "Lower-tail p of x departing calls out of n at expected share s (fewer than the law's point expects): the Locator's null (counting with the sample's phi, mixed over the person-to-person width) on its lower tail; exact where the normal screen gives z <= -SCREEN_Z.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "departures",
+     "name": "departures",
+     "line": 93,
+     "end": 108,
+     "args": [
+      "C",
+      "X",
+      "phi"
+     ],
+     "lines": 16,
+     "doc": "Per pixel: tested mask, side (1 held, 2 unmethylated), z (counting), the ln reading, its operating half-width, the combined z, and the right / left p-values. Uses the Locator's own sides, null and ln reading (stage_where).",
+     "constants": [
+      "K_COVER"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "paint",
+     "name": "paint",
+     "line": 111,
+     "end": 116,
+     "args": [
+      "z",
+      "rank",
+      "nside"
+     ],
+     "lines": 6,
+     "doc": "The Globe map: pixel values in genome order onto HEALPix NESTED (rank k -> k x Npix / pixels); each sky pixel carries sum z / sqrt(count), unit variance under the law when z is. Returns (map with NaN where nothing was read, counts).",
+     "constants": [
+      "NSIDE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "_ring",
+     "name": "_ring",
+     "line": 119,
+     "end": 121,
+     "args": [
+      "m"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "block_shuffle",
+     "name": "block_shuffle",
+     "line": 124,
+     "end": 130,
+     "args": [
+      "order_chrom",
+      "run",
+      "rng"
+     ],
+     "lines": 7,
+     "doc": "A permutation of genome-ordered positions that moves whole runs of `run` consecutive positions within each chromosome.",
+     "constants": [
+      "RUN",
+      "SEED"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "_c_ratio",
+     "name": "_c_ratio",
+     "line": 133,
+     "end": 137,
+     "args": [
+      "zs",
+      "L"
+     ],
+     "lines": 5,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "clustering",
+     "name": "clustering",
+     "line": 140,
+     "end": 154,
+     "args": [
+      "zs",
+      "chrom",
+      "rng"
+     ],
+     "lines": 15,
+     "doc": "zs: the read pixels' z in genome order; chrom: their chromosomes. C over free shuffles (random arrangement), C_wide over block shuffles.",
+     "constants": [
+      "K_COVER",
+      "LAGS",
+      "N_NULL",
+      "RUN",
+      "RUN_WIDE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "overdispersion",
+     "name": "overdispersion",
+     "line": 157,
+     "end": 173,
+     "args": [
+      "C",
+      "X",
+      "phi"
+     ],
+     "lines": 17,
+     "doc": "Held errors per pixel against the law's held error there (EPS_LAB(eps): the laboratory's term enters on held molecules). Index of dispersion against the law's point and around the sample's own level, and the between-pixel squared coefficient of variation rho.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "spectrum",
+     "name": "spectrum",
+     "line": 176,
+     "end": 194,
+     "args": [
+      "sky_nest",
+      "rank",
+      "chrom_sorted",
+      "zsrc",
+      "nside",
+      "rng"
+     ],
+     "lines": 19,
+     "doc": "Pseudo-C_l band powers of the Globe map over the law's white level (unit variance per sky pixel: 4 pi / Npix x f_sky), and over its shuffled and block-shuffled nulls.",
+     "constants": [
+      "N_NULL",
+      "RUN"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "tilt",
+     "name": "tilt",
+     "line": 197,
+     "end": 213,
+     "args": [
+      "sky_nest",
+      "nside",
+      "rng"
+     ],
+     "lines": 17,
+     "doc": "Monopole and dipole of the Globe map: projection on 1, x, y, z over the measured sky pixels; sign-flip null (monopole) and shuffled null (dipole amplitude). The law's value is 0 for both.",
+     "constants": [
+      "K_COVER",
+      "N_FLIP",
+      "N_NULL"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "tilt.proj",
+     "name": "proj",
+     "line": 204,
+     "end": 204,
+     "args": [
+      "y"
+     ],
+     "lines": 1,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "minkowski",
+     "name": "minkowski",
+     "line": 216,
+     "end": 231,
+     "args": [
+      "ring",
+      "nu"
+     ],
+     "lines": 16,
+     "doc": "The three Minkowski functionals of a RING map at thresholds nu on the law's scale (no re-centering): V0 the share of pixels above, V1 the share of neighboring pixel pairs that cross, V2 patches above minus patches below (8-neighbor connectivity).",
+     "constants": [
+      "MINK_NU"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "minkowski.comps",
+     "name": "comps",
+     "line": 224,
+     "end": 226,
+     "args": [
+      "sel"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "morphology",
+     "name": "morphology",
+     "line": 234,
+     "end": 247,
+     "args": [
+      "sky_nest",
+      "rng"
+     ],
+     "lines": 14,
+     "doc": "",
+     "constants": [
+      "K_COVER",
+      "N_NULL_MINK"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "_H",
+     "name": "_H",
+     "line": 250,
+     "end": 251,
+     "args": [
+      "p"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "entropy",
+     "name": "entropy",
+     "line": 254,
+     "end": 263,
+     "args": [
+      "D",
+      "X",
+      "phi"
+     ],
+     "lines": 10,
+     "doc": "Pixel binary entropy (bits), call-weighted over the pixels read, beside the law's expected plug-in entropy H(e) - phi / (2 n ln 2) (second-order counting bias at the pixel's own calls). The full surface carries H at the upper fixed point.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "_territory_names",
+     "name": "_territory_names",
+     "line": 266,
+     "end": 275,
+     "args": [],
+     "lines": 10,
+     "doc": "",
+     "constants": [],
+     "data_files": [
+      "tier0/dictionary.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "territories",
+     "name": "territories",
+     "line": 278,
+     "end": 291,
+     "args": [
+      "rec",
+      "names"
+     ],
+     "lines": 14,
+     "doc": "Each territory (job) of the atlas v3 read on the Law Sphere: its maintenance error rate on the law's scale, in ln, beyond its operating limit (OPERATING_HALFWIDTH of its counting standard error and the person-to-person width) is a changed territory.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "pair",
+     "name": "pair",
+     "line": 294,
+     "end": 309,
+     "args": [
+      "Ca",
+      "Cb",
+      "X",
+      "phi_a",
+      "phi_b"
+     ],
+     "lines": 16,
+     "doc": "Two samples of one person, pixel by pixel (difference imaging): the departing share of this sample against the earlier one on the same side of the law's expected point; two-sided counting test at the pooled share (no person width: one person), Benjamini-Hochberg 5 %.",
+     "constants": [
+      "FDR"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "read",
+     "name": "read",
+     "line": 312,
+     "end": 364,
+     "args": [
+      "C",
+      "X",
+      "umap",
+      "rec",
+      "phi",
+      "prior",
+      "nside",
+      "seed",
+      "map_out",
+      "names"
+     ],
+     "lines": 53,
+     "doc": "C: the sample's pixel counts (stage_law_sphere.to_units); X: the law's expected point per pixel (expect_v3); umap: CpG -> pixel; rec: the Law Sphere record (territories); phi: measure_phi's record or a number; prior: (C, phi) of an earlier sample of the same person. Returns the Globe record (bundle key 'globe').",
+     "constants": [
+      "FDR",
+      "NSIDE",
+      "SEED",
+      "SEM_K",
+      "STAGE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_globe_v3.py",
+     "function": "retire_old",
+     "name": "retire_old",
+     "line": 367,
+     "end": 376,
+     "args": [
+      "o",
+      "globe"
+     ],
+     "lines": 10,
+     "doc": "Nothing old: on a sequencing sample where this Globe ran (whatever its status: a Globe that could not be read says why, it never falls back to an older atlas), the readings it replaces leave the output (git history keeps them): the information sphere on the old atlas, the departure sky, the clustering on the old atlas, the old Globe's page fragments, the whole-genome region globe and the residual ",
+     "constants": [
+      "OLD_DEV_KEYS",
+      "OLD_KEYS",
+      "STAGE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_fragments.py",
+   "lines": 594,
+   "functions": [
+    {
+     "file": "stage_fragments.py",
+     "function": "_na",
+     "name": "_na",
+     "line": 65,
+     "end": 66,
+     "args": [
+      "key",
+      "reason"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [
+      "NAMES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_r",
+     "name": "_r",
+     "line": 69,
+     "end": 70,
+     "args": [
+      "v",
+      "n"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "windows",
+     "name": "windows",
+     "line": 74,
+     "end": 78,
+     "args": [
+      "pos",
+      "half"
+     ],
+     "lines": 5,
+     "doc": "For CpGs at sorted positions pos (bp, one chromosome): CpG k's window holds CpGs lo[k] .. hi[k] - 1 (itself included), the CpGs within +-half bp, i.e. those one 167 bp fragment centred on it can carry together. Genome geometry only; no law piece.",
+     "constants": [
+      "FRAGMENT_HALF_BP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "window_summary",
+     "name": "window_summary",
+     "line": 81,
+     "end": 97,
+     "args": [
+      "pos_by_chrom",
+      "markers_by_chrom"
+     ],
+     "lines": 17,
+     "doc": "CpGs per fragment window over every CpG given, and, at the Deconvolver's marker CpGs (row numbers into each chromosome's positions), how many other markers share a marker's window.",
+     "constants": [
+      "FRAGMENT_HALF_BP",
+      "NAMES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "fragments_from_bam",
+     "name": "fragments_from_bam",
+     "line": 101,
+     "end": 116,
+     "args": [
+      "path",
+      "mapq_min",
+      "chroms"
+     ],
+     "lines": 16,
+     "doc": "Each properly paired fragment once (the leftmost mate, TLEN > 0): {chrom: (start bp 0-based, length bp)}, plus the read tally. Unmapped, secondary, supplementary, duplicate and QC-failed reads are skipped. One pass; no index needed.",
+     "constants": [
+      "AUTOSOMES",
+      "MAPQ_MIN",
+      "TLEN_MAX"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_classes",
+     "name": "_classes",
+     "line": 119,
+     "end": 120,
+     "args": [
+      "l"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [
+      "LONG_BP",
+      "SHORT_BP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_ratio",
+     "name": "_ratio",
+     "line": 123,
+     "end": 125,
+     "args": [
+      "s",
+      "l"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "size_profile",
+     "name": "size_profile",
+     "line": 129,
+     "end": 158,
+     "args": [
+      "fr",
+      "x_at"
+     ],
+     "lines": 30,
+     "doc": "Short (100-150 bp) over long (151-220 bp) fragments: genome-wide with its counting standard error, every 5 Mb bin, the full length histogram, and, with x_at (chrom, midpoints -> domain looseness x or NaN), split at the law's l* = 1/e (firm x <= l*, loose x > l*).",
+     "constants": [
+      "DELFI_BIN_BP",
+      "LONG_BP",
+      "NAMES",
+      "SHORT_BP",
+      "TLEN_MAX"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "footprint",
+     "name": "footprint",
+     "line": 162,
+     "end": 188,
+     "args": [
+      "fr",
+      "sites"
+     ],
+     "lines": 27,
+     "doc": "sites: {cell: {chrom: run centres (bp)}} at each cell's unique unmethylated runs (atlas v3 percell_ref_v3, run_kind 2). Per cell, fragment midpoints within +-CENTRE_BP of a centre against those in the flanks (FLANK_BP on both sides), per bp: footprint = 1 - centre density / flank density (the coverage dip where the cell's chromatin is open), counting standard error from the two Poisson counts. Sha",
+     "constants": [
+      "CENTRE_BP",
+      "FLANK_BP",
+      "NAMES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_circ_sd",
+     "name": "_circ_sd",
+     "line": 192,
+     "end": 194,
+     "args": [
+      "l"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [
+      "HELICAL_REPEAT_BP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_sharp",
+     "name": "_sharp",
+     "line": 197,
+     "end": 204,
+     "args": [
+      "l"
+     ],
+     "lines": 8,
+     "doc": "",
+     "constants": [
+      "JACK_BLOCKS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "sharpness",
+     "name": "sharpness",
+     "line": 207,
+     "end": 228,
+     "args": [
+      "fr",
+      "x_at"
+     ],
+     "lines": 22,
+     "doc": "Sub-nucleosomal fragments (SHORT_BP[0] to NUCLEOSOME_CORE_BP - 1 bp): one end's position relative to the other, modulo the 10.4 bp helical repeat; the circular standard deviation of that phase in bp (smaller = sharper positioning), with a block-jackknife standard error. Overall and, with x_at, firm (x <= l*) and loose (x > l*) domains. The candidate tie to the law (fuzziness rising with looseness)",
+     "constants": [
+      "HELICAL_REPEAT_BP",
+      "NAMES",
+      "NUCLEOSOME_CORE_BP",
+      "SHORT_BP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "discordance",
+     "name": "discordance",
+     "line": 232,
+     "end": 248,
+     "args": [
+      "fp",
+      "deconv_rows",
+      "k"
+     ],
+     "lines": 17,
+     "doc": "Delta_X = footprint share - Deconvolver share, both renormalised over the cells both instruments read, with the standard error from the footprint's counting error and the Deconvolver's reported interval (half-width / k).",
+     "constants": [
+      "K_COUNT",
+      "NAMES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "density_on_law",
+     "name": "density_on_law",
+     "line": 252,
+     "end": 279,
+     "args": [
+      "cnt",
+      "cf"
+     ],
+     "lines": 28,
+     "doc": "The maintenance error rate on IAM's Law, re-weighted to one fixed CpG-density mix. The Q2 counter's held error per molecule-density bin (held_by_density: [isolated losses, chances], only with --q2-positions) is averaged with the standard mix's shares (measured once, stage_q2_selfref.STANDARD_DENSITY_MIX) over the bins the sample covers; the factor standardized / raw (same counter, same molecules) ",
+     "constants": [
+      "NAMES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "tables_from_arrays",
+     "name": "tables_from_arrays",
+     "line": 283,
+     "end": 298,
+     "args": [
+      "cpg",
+      "cls",
+      "x250",
+      "present_rows",
+      "params",
+      "cells",
+      "allbare"
+     ],
+     "lines": 16,
+     "doc": "One chromosome, compact. cpg (N,) 1-based CpG numbers; cls (C, N) atlas classes of every cell (1 held, 2 bare); x250 (G, N) domain looseness x 250 of the PRESENT cells (rows aligned with present_rows, indices into cells); params {cell: {L, kappa}}. Returns the CpG numbers of the all-held and all-bare CpGs and, per present cell, the law's per-call unwritten probability at all-held CpGs, PH (q with ",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "merge_tables",
+     "name": "merge_tables",
+     "line": 301,
+     "end": 307,
+     "args": [
+      "parts",
+      "n_cpg"
+     ],
+     "lines": 7,
+     "doc": "Chromosome parts into one lookup: TYPE (1 all-held, 2 all-bare, by genome-wide CpG number), ROW (CpG number -> row of PH or PB).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "atlas_tables",
+     "name": "atlas_tables",
+     "line": 310,
+     "end": 328,
+     "args": [
+      "present",
+      "params",
+      "r",
+      "chroms",
+      "allbare"
+     ],
+     "lines": 19,
+     "doc": "The site tables from the atlas v3 (tier1 cls of every cell, x250 of the present cells), one chromosome at a time, autosomes only (sex chromosomes carry single-copy and inactivated alleles), with each chromosome's CpG positions and first CpG number for the fragment windows. None without the atlas or when no present cell is an atlas cell.",
+     "constants": [
+      "AUTOSOMES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_no_run_prob",
+     "name": "_no_run_prob",
+     "line": 332,
+     "end": 337,
+     "args": [
+      "Q"
+     ],
+     "lines": 6,
+     "doc": "Q (n_mol, n_calls, G): per-call unwritten probabilities (0 = a break or padding). P(no run of 3 or more unwritten calls), (n_mol, G).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_law_states",
+     "name": "_law_states",
+     "line": 340,
+     "end": 346,
+     "args": [
+      "L"
+     ],
+     "lines": 7,
+     "doc": "The three law states' per-call written probability at the reference point (x = l*) and the sample's loose share L: held 1 - q (q(1 - q)^2 = T eps, eps = EPS_DOMAIN(l*, L)), bare STRAY_DOMAIN(l*, L, KAPPA_POOLED), the coin flip CEILING_EPS (the full surface).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "uxm_on_law",
+     "name": "uxm_on_law",
+     "line": 349,
+     "end": 362,
+     "args": [
+      "nk",
+      "L",
+      "min_calls"
+     ],
+     "lines": 14,
+     "doc": "nk: Counter {(calls, written): molecules}. Each molecule's most likely law state by its binomial likelihood; shares with counting standard errors. U = the bare state (unmethylated), M = the held state, X = the coin flip (every site of the molecule at 1/2).",
+     "constants": [
+      "NAMES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "pat_pass",
+     "name": "pat_pass",
+     "line": 365,
+     "end": 457,
+     "args": [
+      "lines",
+      "shares",
+      "T",
+      "dref",
+      "L",
+      "min_calls",
+      "sib_markers"
+     ],
+     "lines": 93,
+     "doc": "ONE pass over the sample's molecule lines (chrom, first CpG index, pattern, copies). shares: {cell: share} of the cells present (in T's column order when T is given). T: site tables (all-held / all-bare); dref: (mu DataFrame indexed by CpG number, cells) of the Deconvolver's v3 reference. Returns the per-molecule readings: uxm (C15), assignment (B12), siblings (B14), loss_runs (B28), background (K",
+     "constants": [
+      "AUTOSOMES",
+      "BATCH",
+      "K_COUNT",
+      "MU_FLOOR",
+      "NAMES",
+      "NO_ATLAS",
+      "NO_SHARES",
+      "SIBLING_MARKERS"
+     ],
+     "data_files": [
+      "Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "pat_pass.flush",
+     "name": "flush",
+     "line": 385,
+     "end": 389,
+     "args": [],
+     "lines": 5,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_lineage_groups",
+     "name": "_lineage_groups",
+     "line": 460,
+     "end": 468,
+     "args": [],
+     "lines": 9,
+     "doc": "The chain's sibling groups, read from stage_0_intake.py's LINEAGE and FAMILY tables as literals (one source; importing that module would also load the intake gate's thresholds): blood cells by lineage, other atlas cells by tissue family, as stage_0_intake.lineage_group.",
+     "constants": [
+      "HERE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_identify",
+     "name": "_identify",
+     "line": 471,
+     "end": 502,
+     "args": [
+      "mols",
+      "MU",
+      "cells",
+      "f",
+      "sib_markers"
+     ],
+     "lines": 32,
+     "doc": "B12: each molecule's posterior over the present cells, P(g | calls) ~ f_g prod mu_g^y (1 - mu_g)^(1 - y); B14: sibling pairs.",
+     "constants": [
+      "NAMES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_shares",
+     "name": "_shares",
+     "line": 506,
+     "end": 508,
+     "args": [
+      "o"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_x_lookup",
+     "name": "_x_lookup",
+     "line": 511,
+     "end": 517,
+     "args": [
+      "pos",
+      "xw"
+     ],
+     "lines": 7,
+     "doc": "(chrom, midpoints) -> the weighted domain looseness at the nearest atlas CpG (hg19).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_x_lookup.f",
+     "name": "f",
+     "line": 513,
+     "end": 516,
+     "args": [
+      "c",
+      "m"
+     ],
+     "lines": 4,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "atlas_fragment_maps",
+     "name": "atlas_fragment_maps",
+     "line": 520,
+     "end": 540,
+     "args": [
+      "weights",
+      "r",
+      "chroms",
+      "ref"
+     ],
+     "lines": 21,
+     "doc": "For the fragment channel: per chromosome the atlas CpG positions (hg19), the domain looseness weighted by the Deconvolver's shares (every atlas cell equally when there are none: nothing assumed absent) and every atlas cell's unique unmethylated run centres (bp) from percell_ref_v3. None without the atlas.",
+     "constants": [
+      "AUTOSOMES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "channel",
+     "name": "channel",
+     "line": 543,
+     "end": 593,
+     "args": [
+      "a",
+      "o",
+      "cnt"
+     ],
+     "lines": 51,
+     "doc": "Every fragment-family reading for one run, written to the bundle at o['fragment_channel']. a: the run's arguments (pat, bam, fragment_bam, assembly); o: the bundle so far (cell_shares, development.law_sphere.control_free, iam_a.count); cnt: the Q2 count.",
+     "constants": [
+      "BAM_NO_PATTERNS",
+      "NO_ATLAS",
+      "NO_SHARES",
+      "PAT_NO_ENDS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_entropy_law.py",
+   "lines": 295,
+   "functions": [
+    {
+     "file": "stage_entropy_law.py",
+     "function": "h2",
+     "name": "h2",
+     "line": 36,
+     "end": 41,
+     "args": [
+      "p"
+     ],
+     "lines": 6,
+     "doc": "Binary entropy in bits (Shannon 1948): -p log2 p - (1 - p) log2 (1 - p), 0 at p = 0 and p = 1.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "expected_h",
+     "name": "expected_h",
+     "line": 44,
+     "end": 58,
+     "args": [
+      "n",
+      "levels"
+     ],
+     "lines": 15,
+     "doc": "The expected plug-in entropy h2(k/n) when k of n calls are methylated at level p (k binomial), summed exactly over k; for each array in `levels` (scalars allowed), with its variance. n: integer calls per CpG (>= 1). Returns [(E, Var)] in the order of `levels`.",
+     "constants": [
+      "CHUNK"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "_island_of",
+     "name": "_island_of",
+     "line": 61,
+     "end": 65,
+     "args": [
+      "i",
+      "isl_first",
+      "isl_last"
+     ],
+     "lines": 5,
+     "doc": "Island id per CpG index (-1 outside every island), from the pixel map's island bounds.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "_chroms",
+     "name": "_chroms",
+     "line": 68,
+     "end": 70,
+     "args": [
+      "r"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "never_marked_islands",
+     "name": "never_marked_islands",
+     "line": 73,
+     "end": 95,
+     "args": [
+      "isl_first",
+      "isl_last",
+      "r"
+     ],
+     "lines": 23,
+     "doc": "CpG islands unmethylated in every atlas v3 cell type: island CpGs whose class (tier1 cls) is 2 (bare) in EVERY cell column of the atlas v3; an island pixel qualifies when every one of its CpGs in the atlas does. The address only (the atlas's classes); no level is read. Cached per process. Returns dict(cpg, units, cells, island_cpgs, islands, ...).",
+     "constants": [
+      "_NM"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "meter_units",
+     "name": "meter_units",
+     "line": 98,
+     "end": 103,
+     "args": [
+      "isl_first",
+      "isl_last",
+      "r"
+     ],
+     "lines": 6,
+     "doc": "The bare side's meter pixels: the island pixels unmethylated in every atlas v3 cell type (never_marked_islands). Raises when the atlas v3 is absent: the meter never falls back to an older atlas.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "_Set.__init__",
+     "name": "__init__",
+     "line": 109,
+     "end": 110,
+     "args": [
+      "self",
+      "floor"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "_Set.add",
+     "name": "add",
+     "line": 112,
+     "end": 118,
+     "args": [
+      "self",
+      "m",
+      "u",
+      "H",
+      "E",
+      "V",
+      "Emax",
+      "Efl",
+      "Eloss",
+      "k",
+      "n",
+      "e"
+     ],
+     "lines": 7,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "_Set.result",
+     "name": "result",
+     "line": 120,
+     "end": 133,
+     "args": [
+      "self"
+     ],
+     "lines": 14,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "read",
+     "name": "read",
+     "line": 136,
+     "end": 224,
+     "args": [
+      "Ccpg",
+      "umap",
+      "n_islands",
+      "shares",
+      "r",
+      "meter",
+      "nm"
+     ],
+     "lines": 89,
+     "doc": "The entropy readings and the stray writing at never-marked islands, on the law, per CpG of the atlas v3. Ccpg: the sample's per-CpG counts (stage_law_sphere.count_pat_cpg: meth_a, calls_a, meth_b, calls_b); umap: CpG -> pixel (islands first); n_islands: the number of island pixels; shares: the Deconvolver's shares; meter: the sample's islands meter (reported beside, not removed). Per CpG i: e_i = ",
+     "constants": [
+      "LABEL",
+      "LOSS_STEP",
+      "MAJORITY",
+      "MIN_CALLS",
+      "REPLACED_BY"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "mixture_maintenance",
+     "name": "mixture_maintenance",
+     "line": 227,
+     "end": 248,
+     "args": [
+      "whole",
+      "each_cell"
+     ],
+     "lines": 22,
+     "doc": "C18: the whole-sample maintenance error rate in a mixture, read from the Law Sphere on the atlas v3 (stage_law_sphere.reading_v3 'whole'): the pooled held error over the law's held error in the sample's own shares, on the atlas laboratory's term (A_CONTROL_FREE), with its counting standard error, the operating range OPERATING_HALFWIDTH(se, SD_PERSON_LN_HELD) (k = 2) and its state. A summary line: ",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "restore_balance",
+     "name": "restore_balance",
+     "line": 251,
+     "end": 261,
+     "args": [
+      "score"
+     ],
+     "lines": 11,
+     "doc": "D08: the restore balance of the unmethylated record, Koide's number of the unwritten record at l* = 1/e (kept = unwritten, lost = a stray write): Q_BARE at the sample's own bare amount n_b (its bare line) and at the law's n_b (NB_BARE at the cell's kappa and the sample's loose share), beside the paid-pump ceiling. Read from the bare-side score; nothing typed.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "retention_map",
+     "name": "retention_map",
+     "line": 264,
+     "end": 287,
+     "args": [
+      "C",
+      "X",
+      "path"
+     ],
+     "lines": 24,
+     "doc": "C20: retention energy per pixel, E_u = E_OF_EPS(h_u) with h_u = held errors / chances on the pixel (>= stage_law_sphere.MIN_OPP chances, pile-ups out), its counting band E_OF_EPS(h -/+ 2 se) (se binomial), and the law's E at the pixel, E_OF_EPS(EPS_LAB(law held error)). Writes the map (unit, E, band, law E) to `path` (.csv.gz) when given; returns a summary.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "retire_old",
+     "name": "retire_old",
+     "line": 290,
+     "end": 294,
+     "args": [
+      "o"
+     ],
+     "lines": 5,
+     "doc": "Nothing old in the output: the readings these replace leave the bundle (git history keeps them). Returns the keys removed.",
+     "constants": [
+      "RETIRED"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_atlas_layers.py",
+   "lines": 216,
+   "functions": [
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "_dictionary",
+     "name": "_dictionary",
+     "line": 43,
+     "end": 44,
+     "args": [
+      "r"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [
+      "dictionary.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "mask_bits",
+     "name": "mask_bits",
+     "line": 47,
+     "end": 53,
+     "args": [
+      "r"
+     ],
+     "lines": 7,
+     "doc": "The dictionary's mask bits as {bit: name} and the bits set aside (an OR of the bits whose names are in SET_ASIDE_NAMES).",
+     "constants": [
+      "SET_ASIDE_NAMES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "mask_index",
+     "name": "mask_index",
+     "line": 56,
+     "end": 63,
+     "args": [
+      "r",
+      "n"
+     ],
+     "lines": 8,
+     "doc": "Per CpG index (1-based, arrays of length n + 2) the mask bits of tier1 sites, every chromosome the manifest lists.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "set_aside_calls",
+     "name": "set_aside_calls",
+     "line": 66,
+     "end": 71,
+     "args": [
+      "Ccpg",
+      "mk",
+      "bits"
+     ],
+     "lines": 6,
+     "doc": "The sample's calls (both halves) on each mask bit.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "constitutive_background",
+     "name": "constitutive_background",
+     "line": 74,
+     "end": 95,
+     "args": [
+      "Ccpg",
+      "r",
+      "mk",
+      "aside"
+     ],
+     "lines": 22,
+     "doc": "Maintenance error rate at the CpGs every classed atlas cell holds, against the law's held error (A_CONTROL_FREE with EPS_LAW).",
+     "constants": [],
+     "data_files": [
+      "percell_ref_v3.npz"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "identifier_stack",
+     "name": "identifier_stack",
+     "line": 98,
+     "end": 132,
+     "args": [
+      "Ccpg",
+      "r",
+      "mk",
+      "aside",
+      "cells",
+      "table"
+     ],
+     "lines": 35,
+     "doc": "Signal stacking with brilliance weights over each cell's stable identifiers (the matched filter in the module text).",
+     "constants": [],
+     "data_files": [
+      "identifiers_stable.parquet"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "sum_factor",
+     "name": "sum_factor",
+     "line": 135,
+     "end": 142,
+     "args": [
+      "rho",
+      "n"
+     ],
+     "lines": 8,
+     "doc": "Person variance of a sum over n consecutive CpGs over n times the per-CpG person variance: 1 + 2 sum_{k<n} (1 - k/n) rho(k). rho: {lag: correlation} at measured lags; between lags the nearer measured lag below; beyond the last lag its value.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "person_covariance",
+     "name": "person_covariance",
+     "line": 145,
+     "end": 154,
+     "args": [
+      "r",
+      "cells",
+      "block"
+     ],
+     "lines": 10,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "noise_source",
+     "name": "noise_source",
+     "line": 157,
+     "end": 167,
+     "args": [
+      "r",
+      "cells"
+     ],
+     "lines": 11,
+     "doc": "",
+     "constants": [],
+     "data_files": [
+      "libraries.csv"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "lab_split",
+     "name": "lab_split",
+     "line": 170,
+     "end": 191,
+     "args": [
+      "r",
+      "where",
+      "n_units"
+     ],
+     "lines": 22,
+     "doc": "",
+     "constants": [],
+     "data_files": [
+      "labsplit/labsplit_summary.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "read",
+     "name": "read",
+     "line": 194,
+     "end": 215,
+     "args": [
+      "Ccpg",
+      "r",
+      "shares",
+      "where",
+      "block",
+      "n_units",
+      "cpg_mask"
+     ],
+     "lines": 22,
+     "doc": "The atlas-layers readings for one sample (bundle key atlas_layers). Ccpg: the per-CpG counts (stage_law_sphere.count_pat_cpg).",
+     "constants": [],
+     "data_files": [],
      "traced_calls": {}
     }
    ],
@@ -14599,73 +16194,165 @@
   },
   {
    "file": "stage_deconv_tools.py",
-   "lines": 223,
+   "lines": 463,
    "functions": [
     {
      "file": "stage_deconv_tools.py",
-     "function": "_class_rows",
-     "name": "_class_rows",
-     "line": 27,
-     "end": 34,
+     "function": "load_v3",
+     "name": "load_v3",
+     "line": 49,
+     "end": 57,
      "args": [
-      "y",
-      "Q",
-      "f",
-      "NR",
-      "phi"
+      "path"
      ],
-     "lines": 8,
-     "doc": "Observed held and loose fractions per unit and their expected values and variances; NR here is each type's own class-count map (Nc).",
-     "constants": [
-      "PHI"
-     ],
+     "lines": 9,
+     "doc": "The Deconvolver's v3 reference in genomic order: cells, marker CpG numbers (1-based, the counter's index), levels A and person spread S (markers x cells). None when the reference file is absent.",
+     "constants": [],
      "data_files": [],
      "traced_calls": {}
     },
     {
      "file": "stage_deconv_tools.py",
-     "function": "fit_all",
-     "name": "fit_all",
-     "line": 36,
-     "end": 60,
+     "function": "counts_at",
+     "name": "counts_at",
+     "line": 60,
+     "end": 66,
+     "args": [
+      "Ccpg",
+      "cpg"
+     ],
+     "lines": 7,
+     "doc": "The sample's two read halves at the marker CpGs only (index first, cast after: the genome-wide arrays are never copied).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "_var",
+     "name": "_var",
+     "line": 69,
+     "end": 74,
+     "args": [
+      "p",
+      "n",
+      "f",
+      "S",
+      "phi"
+     ],
+     "lines": 6,
+     "doc": "Each marker's variance at mixture level p: counting with the sample's own overdispersion, plus the person's own cells (sum f^2 S^2). The level in the counting term is kept half a call from 0 and 1 (n calls cannot place a level closer), so an unconstrained fit that lands just outside [0, 1] never gives a marker an infinite weight.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "_gls_op",
+     "name": "_gls_op",
+     "line": 77,
+     "end": 81,
+     "args": [
+      "A",
+      "w"
+     ],
+     "lines": 5,
+     "doc": "The fixed-weight least-squares operator with the one linear condition sum f = 1: f = Lz + c (unconstrained in sign).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "fit_v3",
+     "name": "fit_v3",
+     "line": 84,
+     "end": 105,
      "args": [
       "y",
-      "P",
-      "Q",
-      "NR",
-      "SIG",
-      "G",
-      "axis",
+      "n",
+      "A",
+      "S",
+      "phi",
+      "w",
       "iters",
-      "wclass",
-      "NRc",
-      "phi"
+      "cov"
      ],
-     "lines": 25,
-     "doc": "",
+     "lines": 22,
+     "doc": "Shares and the platform calibration line together: level_read = a + b (A f). Weights fixed before the data are read (the model at equal shares), so the shares are linear in the levels and unbiased; a and b by weighted least squares on every marker (no marker is identity-blind on this reference), alternated with the shares to convergence. Returns f, a, b, the share covariance (sandwich, the model's",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "jackknife_v3",
+     "name": "jackknife_v3",
+     "line": 108,
+     "end": 116,
+     "args": [
+      "y",
+      "n",
+      "A",
+      "S",
+      "phi",
+      "w",
+      "nb"
+     ],
+     "lines": 9,
+     "doc": "Block jackknife over contiguous blocks of marker CpGs (genomic order): share covariance and the platform line's errors, carrying the person-to-person mismatch and its correlation along the genome.",
      "constants": [
-      "PHI"
+      "NB_V3"
      ],
      "data_files": [],
      "traced_calls": {}
     },
     {
      "file": "stage_deconv_tools.py",
-     "function": "ilc",
-     "name": "ilc",
-     "line": 62,
-     "end": 72,
+     "function": "share_u",
+     "name": "share_u",
+     "line": 119,
+     "end": 123,
      "args": [
-      "k",
-      "sibs",
-      "f",
-      "P",
-      "a",
-      "b",
-      "R"
+      "fit",
+      "Cj",
+      "ab_jk"
      ],
-     "lines": 11,
-     "doc": "Constrained ILC for cell k: residual after every cell except k and its siblings; GLS on [b*p_k, b*p_sibs, 1] (levels) and [q_k, q_sibs] (classes). Unit response to k, zero to the siblings and the offset. Returns share and its se.",
+     "lines": 5,
+     "doc": "Each share's standard uncertainty: the larger of its two evaluations of the same component, the block jackknife (Type A: carries the person mismatch and genomic correlation) and the joint model (Type B: counting, person spread and the platform line's own error).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "lineages_v3",
+     "name": "lineages_v3",
+     "line": 126,
+     "end": 134,
+     "args": [
+      "cov",
+      "cells"
+     ],
+     "lines": 9,
+     "doc": "Cells the reference cannot separate at this sample's own counts: linked when their share errors correlate at or below LINEAGE_RHO (the reference's weak Fisher directions); the connected groups are the lineages.",
+     "constants": [
+      "LINEAGE_RHO"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "lineages_v3.find",
+     "name": "find",
+     "line": 130,
+     "end": 132,
+     "args": [
+      "i"
+     ],
+     "lines": 3,
+     "doc": "",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -14674,58 +16361,17 @@
      "file": "stage_deconv_tools.py",
      "function": "look_elsewhere",
      "name": "look_elsewhere",
-     "line": 74,
-     "end": 80,
+     "line": 137,
+     "end": 143,
      "args": [
       "f",
       "se",
       "q"
      ],
      "lines": 7,
-     "doc": "Benjamini-Hochberg over all cells: z = share / se (one-sided), q-values; called = q-value <= q.",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "stage_deconv_tools.py",
-     "function": "gof",
-     "name": "gof",
-     "line": 82,
-     "end": 87,
-     "args": [
-      "f",
-      "a",
-      "b",
-      "P",
-      "R"
-     ],
-     "lines": 6,
-     "doc": "",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "stage_deconv_tools.py",
-     "function": "gaussian_in_f",
-     "name": "gaussian_in_f",
-     "line": 89,
-     "end": 99,
-     "args": [
-      "y",
-      "P",
-      "NR",
-      "SIG",
-      "G",
-      "f",
-      "s",
-      "phi"
-     ],
-     "lines": 11,
-     "doc": "Precision Hf and linear term b of the log-likelihood in f, the shift s marginalized (flat prior).",
+     "doc": "Benjamini-Hochberg over every cell searched: z = share / se (one-sided), q-values; called = q-value <= q.",
      "constants": [
-      "PHI_B"
+      "BH_Q"
      ],
      "data_files": [],
      "traced_calls": {}
@@ -14734,8 +16380,8 @@
      "file": "stage_deconv_tools.py",
      "function": "_trunc_normal",
      "name": "_trunc_normal",
-     "line": 101,
-     "end": 106,
+     "line": 146,
+     "end": 150,
      "args": [
       "mu",
       "sd",
@@ -14743,7 +16389,7 @@
       "hi",
       "rng"
      ],
-     "lines": 6,
+     "lines": 5,
      "doc": "",
      "constants": [],
      "data_files": [],
@@ -14751,26 +16397,157 @@
     },
     {
      "file": "stage_deconv_tools.py",
-     "function": "sample",
-     "name": "sample",
-     "line": 108,
-     "end": 122,
+     "function": "sample_simplex",
+     "name": "sample_simplex",
+     "line": 153,
+     "end": 167,
      "args": [
-      "y",
-      "P",
-      "NR",
-      "SIG",
-      "G",
+      "Hf",
+      "bf",
       "f0",
-      "s0",
       "n_sweeps",
       "burn",
       "thin",
-      "seed",
-      "pairs_per_sweep",
-      "phi"
+      "seed"
      ],
      "lines": 15,
+     "doc": "The posterior of the shares on the simplex (flat prior, the zero boundary kept): pairwise moves that keep sum f = 1, each an exact draw from the Gaussian likelihood (precision Hf, linear term bf) truncated to the simplex. Returns the kept draws (the banana near zero).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "ilc_v3",
+     "name": "ilc_v3",
+     "line": 170,
+     "end": 179,
+     "args": [
+      "k",
+      "sib",
+      "z",
+      "A",
+      "f",
+      "v",
+      "b",
+      "wk",
+      "L"
+     ],
+     "lines": 10,
+     "doc": "Matched filter for cell k (constrained ILC; Remazeilles et al. 2011): unit response to k, zero response to its lineage siblings and to the platform offset; every other cell is taken out at its fitted share. Weights = inverse variance x the cell's brilliance at each marker. The filter is linear in the levels (the other cells' shares are, through L), so its error is propagated exactly: g = h - (h A_",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "stack_z",
+     "name": "stack_z",
+     "line": 182,
+     "end": 191,
+     "args": [
+      "k",
+      "y",
+      "n",
+      "A",
+      "S",
+      "phi",
+      "w",
+      "v",
+      "wk"
+     ],
+     "lines": 10,
+     "doc": "Stacked signal of cell k over every marker CpG (stacking, as in stacked cosmological maps): z = sum c (y - p_others) / sqrt(sum c^2 var). p_others = the sample refitted WITHOUT k (shares and platform line), so the others take whatever they can of k's signal and what is left is k's alone. The stacking weights never depend on the sample's levels (a data-dependent weight correlates with the residual ",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "gof_v3",
+     "name": "gof_v3",
+     "line": 194,
+     "end": 201,
+     "args": [
+      "y",
+      "p",
+      "v",
+      "A",
+      "fit"
+     ],
+     "lines": 8,
+     "doc": "Goodness of fit: chi-square of the standardized residual per degree of freedom, split into the part some re-weighting of the atlas cells could explain (its projection on the cells' span and the offset) and the part no atlas cell explains (orthogonal: a cell missing from the atlas, or the person's own departure).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "unknown_states",
+     "name": "unknown_states",
+     "line": 204,
+     "end": 209,
+     "args": [
+      "x",
+      "L",
+      "kappa"
+     ],
+     "lines": 6,
+     "doc": "The catch-all cell's three law states at each marker (IAM's Law, nothing fitted): held, 1 - q with q(1 - q)^2 = T eps(x, L) (the laboratory's term on held molecules); bare, the stray level 1/(1 + D(x, L, kappa)); loose, the coin flip (the full surface).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "unknown_column",
+     "name": "unknown_column",
+     "line": 212,
+     "end": 222,
+     "args": [
+      "A",
+      "U",
+      "cls"
+     ],
+     "lines": 11,
+     "doc": "The unknown cell's level at each marker: the law's level of the state most atlas cells are in there (the class most cells carry in the atlas layout; without the layout, held where most cells' levels lie above the coin flip and bare where most lie below). The markers are the 74 cells' identity marks, so a cell the atlas lacks carries none of them: at every marker it sits in the majority state, at t",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "catch_all",
+     "name": "catch_all",
+     "line": 225,
+     "end": 233,
+     "args": [
+      "y",
+      "n",
+      "A",
+      "S",
+      "phi",
+      "ucol",
+      "w0"
+     ],
+     "lines": 9,
+     "doc": "The unknown cell (reference-free catch-all column): one more column beside the 74, its level from IAM's Law (unknown_column), solved with the shares and the platform line in the same unbiased fixed-weight fit (sum of all shares 1). Its person spread is taken as the atlas cells' median at each marker. Interval share +/- k u from the joint model; detected when the interval excludes 0.",
+     "constants": [
+      "K_COVER"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "_norm_name",
+     "name": "_norm_name",
+     "line": 236,
+     "end": 237,
+     "args": [
+      "c"
+     ],
+     "lines": 2,
      "doc": "",
      "constants": [],
      "data_files": [],
@@ -14778,39 +16555,90 @@
     },
     {
      "file": "stage_deconv_tools.py",
-     "function": "load_ref",
-     "name": "load_ref",
-     "line": 124,
-     "end": 131,
+     "function": "marker_layout",
+     "name": "marker_layout",
+     "line": 240,
+     "end": 274,
      "args": [
-      "ref_dir"
+      "R",
+      "r"
      ],
-     "lines": 8,
-     "doc": "The development reference: units, levels P, class maps, reference calls, class counts, person spread, and its record (types, lineages).",
+     "lines": 35,
+     "doc": "The atlas v3 layout at the marker CpGs, read from IAMCELL_ATLAS (every file checked against its manifest): each cell's class (cls: 0 unclassed, 1 held, 2 bare, 3 loose), domain looseness x (x250 / 250) and brilliance at 10 calls (brill10), plus each cell's L and kappa from tier0/dictionary.json (measured by role). Only the row groups that hold a marker are read, one layer and one chromosome at a t",
      "constants": [
-      "REF_DIR",
-      "VERSION"
+      "_LAYOUT"
+     ],
+     "data_files": [
+      "dictionary.json",
+      "pyarrow.parquet",
+      "tier0/dictionary.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "law_reference",
+     "name": "law_reference",
+     "line": 277,
+     "end": 293,
+     "args": [
+      "A",
+      "lay"
+     ],
+     "lines": 17,
+     "doc": "Physics-based reference channels: each cell's level at a marker from IAM's Law where its class is held (1 - q, q(1 - q)^2 = T eps(x, L)) or bare (1/(1 + D(x, L, kappa))); its measured atlas level where loose or unclassed (layout, measured by role). A cell without its own L keeps its measured levels; one without its own kappa takes KAPPA_POOLED (law module) on the bare side, flagged.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "_brill_weights",
+     "name": "_brill_weights",
+     "line": 296,
+     "end": 300,
+     "args": [
+      "lay",
+      "k",
+      "N"
+     ],
+     "lines": 5,
+     "doc": "Cell k's brilliance at each marker as a weight (mean 1 over markers with a value; 0 where the atlas gives none). None without the layout.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "read_origin",
+     "name": "read_origin",
+     "line": 303,
+     "end": 344,
+     "args": [
+      "lines",
+      "R",
+      "fit",
+      "max_iter"
+     ],
+     "lines": 42,
+     "doc": "Read-level cell of origin (fragment-level deconvolution; credit: the read-level methods of the field). Every molecule that covers marker CpGs is scored under each cell's level read through the sample's own platform line (a + b mu); identical molecules are pooled. The molecules' shares by EM (the cells' shares as the starting point); each molecule's posterior gives the cell it most likely came from",
+     "constants": [
+      "READ_GUARD",
+      "READ_MIN_CPG"
      ],
      "data_files": [],
      "traced_calls": {}
     },
     {
      "file": "stage_deconv_tools.py",
-     "function": "jackknife",
-     "name": "jackknife",
-     "line": 133,
-     "end": 139,
-     "args": [
-      "y",
-      "R",
-      "nb",
-      "phi"
-     ],
-     "lines": 7,
-     "doc": "Block jackknife: the units in nb contiguous blocks, the shares refitted with one block left out; returns the share covariance.",
-     "constants": [
-      "NB"
-     ],
+     "function": "_peak_rss_mb",
+     "name": "_peak_rss_mb",
+     "line": 347,
+     "end": 348,
+     "args": [],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
      "data_files": [],
      "traced_calls": {}
     },
@@ -14818,8 +16646,8 @@
      "file": "stage_deconv_tools.py",
      "function": "measure_phi",
      "name": "measure_phi",
-     "line": 141,
-     "end": 161,
+     "line": 351,
+     "end": 371,
      "args": [
       "C",
       "units",
@@ -14835,45 +16663,39 @@
     },
     {
      "file": "stage_deconv_tools.py",
-     "function": "sample_from_counts",
-     "name": "sample_from_counts",
-     "line": 163,
-     "end": 166,
-     "args": [
-      "C"
-     ],
-     "lines": 4,
-     "doc": "The sample's per-unit counts as the Law Sphere's counter holds them (meth/calls in two read halves, held/unwritten/loose molecules).",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "stage_deconv_tools.py",
      "function": "read",
      "name": "read",
-     "line": 168,
-     "end": 222,
+     "line": 373,
+     "end": 462,
      "args": [
-      "C",
+      "Ccpg",
       "route",
-      "ref_dir",
+      "C_units",
+      "loose_share",
+      "lines",
+      "ref",
+      "layout",
       "sweeps",
       "seed"
      ],
-     "lines": 55,
-     "doc": "Every tool on one sample. C: the Law Sphere counter's per-unit counts (dict of arrays over all units). route: the intake's route ('cell-free', 'cellular mixture' or 'named cell'); on the cell-free route each cell is also placed against its healthy-plasma range.",
+     "lines": 90,
+     "doc": "Every Deconvolver tool on one sequenced sample, on Atlas_IAMCell_v3. Ccpg: the chain's per-CpG counts (stage_law_sphere.count_pat_cpg: meth/calls in two read halves); route: the intake's route (recorded); C_units: the sample's pixel counts, used only to measure its copy overdispersion when the marker CpGs alone are too thin; loose_share: the sample's own loose share (the unknown cell's layout); li",
      "constants": [
+      "BH_Q",
       "DEV_LABEL",
+      "K_COVER",
+      "LINEAGE_RHO",
       "PHI"
      ],
-     "data_files": [],
+     "data_files": [
+      "Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet"
+     ],
      "traced_calls": {}
     }
    ],
    "first_entered": null
   }
  ],
- "n_files": 51,
- "n_functions": 769
+ "n_files": 56,
+ "n_functions": 867
 }

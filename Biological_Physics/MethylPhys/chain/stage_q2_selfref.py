@@ -143,7 +143,7 @@ def meter_end_damage(by_dist, limit=None):
     near = [r[k] for k in (1, 2) if k in r]; far = [r[k] for k in (4, 5, 6) if k in r]
     if not near or not far: return dict(end_damage=None, meter="not measured (molecules too short for the distance tally)")
     d = sum(near) / len(near) - sum(far) / len(far)
-    return dict(end_damage=round(d, 5), meter=("noisy meter: end damage above %.3f; not a healthy reference" % limit) if d > limit else "ok")
+    return dict(end_damage=round(d, 5), meter=("noisy meter: end damage above %.3f; not used as a reference library" % limit) if d > limit else "ok")
 
 
 VMASK = None   # edit 289 (development, run_sample.py's variant-mask option): a boolean per hg19 CpG index, True where the CpG is a common variant

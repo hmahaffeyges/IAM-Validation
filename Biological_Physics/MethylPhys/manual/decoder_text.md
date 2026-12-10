@@ -1238,10 +1238,7 @@ Everything else is read by the stages.
 truncated IDAT: each must stop with a named reason, never a traceback. Release checks V1 to V10 run the one command end to end.
 
 ### run_sample.py::_site_counts
-
-Register T1 and C3: in every sequencing reading, the held and absent sides counted by Stage Q2's own rules
-(count_pat_sites) at the islands territory (sites every healthy cell type keeps unmarked, so what is counted there is the library's own
-meter) and at the epiTOC2 mitotic-clock CpGs with 25 CpGs either side. Written as iam_a.sites; it never changes a reading.
+The islands meter (library false-call floor) is counted at never_marked_islands' CpGs (CpG indices directly); the older array-keyed islands territory is no longer read. The epiTOC2 clock entry is unchanged.
 
 ### run_sample.py::_bio_root
 Finds the `Biological_Physics` folder by walking up from this file until it finds a folder holding `MethylPhys`, rather than by
@@ -1308,13 +1305,11 @@ unless both designs were mapped, reads Met-A against CELL in IAM-Atlas v2.1 (`st
 `development.metaa_atlas`; the reading, gauge and tare are untouched.
 
 ### run_sample.py::_law_sphere
-The window reader is called again; under the previous edit it was recorded as not run. It is given:
-- the sample's molecules;
-- the Deconvolver's shares;
-- the prefetched counts when present;
-- the overdispersion already measured for the Locator (_phiL).
-
-The printed line names independent sites at each CpG's own held error.
+The one call of the tools: reads the per-CpG counts _Ccpg (the same counts Stage D21 and the Law Sphere read), the pixel counts C (overdispersion fallback), the sample's own loose share (iam_a count, else the count's), the intake route, and the molecule file (read-level origin). Writes development.deconv_tools; an exception is recorded as status ERROR with its reason.
+One delimited block, placed just before `U_ = rec.pop("_units", None)`, so it runs after the Locator. It calls `stage_atlas_layers.read(_Ccpg, shares=sh, where=o.get("where"), block=ref["block"], n_units=len(C["opp"]))` and writes `o["atlas_layers"]`. Without per-CpG counts it writes NOT_RUN.
+This block runs right after the per-cell law stage, and only when each_cell has status OK. It prints one line and calls stage_lawprint.attach(o["each_cell"]). On an error it writes each_cell.law_fingerprint_reference = {status: ERROR, reason}. Nothing else in the function changes.
+Calls retire_old, never_marked_islands, read, mixture_maintenance, restore_balance and retention_map, each in its own try. One edit outside the block on the bare side's meter line: the meter's island pixels now come from meter_units (atlas v3) instead of unused_islands_v1.json.
+After the Locator: the sample's overdispersion (the Locator's, else measured from the read halves), the earlier sample's pixel counts when `--prior-pat` is given, then `stage_globe_v3.read` into `o["globe"]` (map beside the report, or at `--globe-blocks-out`), then `retire_old`. When the law's expected point was not built, `globe` says why.
 
 ### run_sample.py::_genome_globe
 `--dev-genome-globe` with `--pat` or `--geo-pat` (development, not commissioned; the file must be hg19, Section 10b): counts the file's molecules into regions of `--genome-region` CpGs on the
@@ -1339,6 +1334,9 @@ Changed in five places:
 3. The mixed-specimen console message, and the refusal texts of the refused-mixture and Stage Q paths, name the maintenance error rate.
 4. The block's `reading` field reads "maintenance error rate".
 5. The evidence-ledger row carries `maintenance_error_rate`, `maintenance_error_rate_se`, `maintenance_state` and `maintenance_pipeline` in place of the old A and its pipeline.
+Adds `--fragment-bam`: an aligned paired-end BAM of the same library as `--pat`, read only for fragment ends and lengths.
+On every run with `--pat` or `--bam`, it calls `stage_fragments.channel(a, o, _cnt)` just before the run id is assigned, so after every stage and before the maintenance block and the report. Any exception is recorded as `fragment_channel.status = ERROR` with its reason.
+Where the v3 Globe ran, `development.sky` (the residual sky on the older atlas, set by the development stages after the Law Sphere) leaves the bundle.
 
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
@@ -2237,48 +2235,85 @@ For the second sealed test: a pure array passes when it reads at least 0.80 of i
 ## 7b. The Deconvolver's development tools: `stage_deconv_tools.py`
 Edit 358, development. Every sequenced sample, on every route (tissue, whole blood, sorted cells, plasma and other cell-free DNA), is also read by the Deconvolver's full development toolset, beside the commissioned Deconvolver of section 7, which stays unchanged until the new one is accepted. It works on the per-unit counts the Law Sphere's counter has already made for the sample (methylated calls and calls in two read halves; held, unwritten and loose molecules), so it adds no pass over the molecules. Its reference (`Runtime Matrices/Deconv_Tools/deconv_tools_ref_v1*`) is built once from the IAM Sequencing Atlas's stored unit counts and the megakaryocyte column: each cell type's level and molecule-class profile per unit, its reference calls, the person-to-person spread from the atlas's deposited noise maps, the lineages the reference cannot separate, and each cell's range in 33 healthy plasmas measured by this same code. Written under bundle `development.deconv_tools` and printed in the report's page 'The Deconvolver's tools: which cells, how sure'. Development, not commissioned: its acceptance test is planned on a dataset it has never seen. Module constants: REF_DIR (Runtime Matrices/Deconv_Tools), VERSION ('deconv_tools_ref_v1'), PHI and PHI_B (the copy overdispersion, 1.5, in the fit and the zero-boundary sampler), NB (50 jackknife blocks) and DEV_LABEL (the development label every reading carries). Reference files: deconv_tools_ref_v1.json (the record: cell types, lineage groups, region factors G, which types carry a measured class profile, the healthy-plasma ranges, the build's sources and each part's SHA-256), deconv_tools_ref_v1_units (the units read and the axis units), deconv_tools_ref_v1_P (levels), deconv_tools_ref_v1_Q_held, deconv_tools_ref_v1_Q_unm and deconv_tools_ref_v1_Q_loose (the held, unwritten and loose molecule profiles), deconv_tools_ref_v1_N (reference calls), deconv_tools_ref_v1_Nc (class counts) and deconv_tools_ref_v1_SIG (person-to-person spread). Built by jobs/deconv_ref_build.py from stored counts; rebuilt, never edited.
 
-### stage_deconv_tools.py::load_ref
-Loads the development reference: the units it reads, the axis units (places every cell type holds alike, fully bare or fully written), each type's level P, molecule-class profile Q (held, unwritten, loose), reference calls N and class counts Nc, the person-to-person spread SIG and its region factor G, and the reference's record (cell types, lineage groups, healthy-plasma ranges).
-
-### stage_deconv_tools.py::_class_rows
-For each unit, the sample's observed held and loose molecule fractions, the fractions the cells' class profiles predict at the current shares, and their variances (counting x the copy overdispersion PHI, plus each type's own class-count error). A cell type whose class profile was built from levels only (the megakaryocytes) carries a large class error, so its class rows carry almost no weight.
-
-### stage_deconv_tools.py::fit_all
-The cell shares on the simplex from two channels together. Levels: each unit's methylation level against a + b x (the cells' levels mixed in the shares), where a and b are the laboratory's own level line (Koide's null channel), read from the axis units where every cell type agrees, so a laboratory's scale cannot pass for a change of cells. Molecule classes: each unit's held and loose molecule fractions against the cells' class profiles mixed in the same shares; a cell's map of loosely held territory is a second fingerprint beside its levels. Rows are weighted by counting x PHI, the person-to-person spread and the reference's own error; solved by non-negative least squares with the shares summing to 1, iterated with the weights. Returns the shares, their Fisher errors, a, b and the row weights.
-
-### stage_deconv_tools.py::ilc
-The per-cell filter (a constrained internal linear combination, as cosmology separates one sky component): the share of one cell from the sample's residual after the other cells' fitted contribution, with unit response to that cell and zero response to its lineage siblings and to the instrument offset, at minimum variance under the rows' weights. Returns the filtered share and its error.
-
 ### stage_deconv_tools.py::look_elsewhere
-Every cell searched at once: each share's presence z (share over its error) turned into a p-value and controlled for false discoveries over all cell types (Benjamini-Hochberg); returns each cell's q and whether it is kept at q <= 0.05.
+Benjamini-Hochberg over all 74 cells searched: z = share / u (one-sided), q-values; called when q <= 0.05 (the false-discovery rate the Locator also uses). Field name: detection with false-discovery control (look-elsewhere correction; particle physics and cosmology credit).
 
 ### stage_deconv_tools.py::measure_phi
 measure_phi(C): Edit 379 (2026-12-08; calibration K24 beside map 2; F679). The sample's own copy overdispersion phi from its two read halves at every unit: phi = sum (p_a - p_b)^2 / sum p(1-p)(1/n_a + 1/n_b), with the pooled level's own counting bias removed exactly (E[p(1-p) read] = p(1-p)(1 - phi/N), solved for phi). Replaces the fixed PHI = 1.5, which was never measured; known answer KA6 met at phi 1.0 and 2.5, +0.7 % at 1.5. Every share fit, jackknife, sampler and filter uses it; the bundle records it as overdispersion.
 
  Edit 380a (2026-12-09; full-inventory spider): no typed value remains. When fewer than 200 units have 10 calls in each read half, phi is measured at 5, then 3, then 2 calls per half; only if that still fails is the counting floor phi = 1 (binomial, exact) used, and the record says measured = False with the reason. The old fixed 1.5 is gone. The bundle's phi record carries measured, min_calls and units.
 
-### stage_deconv_tools.py::gof
-Goodness of fit: the reduced chi-square of the level and class rows at the fitted shares (about 1 when the cells found explain the sample), the levels' own reduced chi-square, and the share of units more than 4 standard deviations from the fit: what the cells found fail to explain.
-
-### stage_deconv_tools.py::gaussian_in_f
-For the zero-boundary sampler: the precision and linear term of the level likelihood in the shares, with the whole-genome shift integrated out (flat prior).
-
 ### stage_deconv_tools.py::_trunc_normal
-One draw from a normal distribution truncated to an interval, by the inverse of its distribution function (exact).
-
-### stage_deconv_tools.py::sample
-The posterior of the shares near the zero boundary (the 'banana'): Gibbs sampling on the simplex by pairwise moves (an amount moved from one cell to another, drawn exactly from its truncated normal), flat prior. Near zero and along sibling directions the posterior is not an ellipse; the 5 %, median and 95 % of each cell's draws give its interval, so a small real share is not rounded to nothing.
-
-### stage_deconv_tools.py::jackknife
-The share errors that count: the units in 50 contiguous blocks along the genome, the shares refitted with one block left out, the jackknife covariance. It carries person-to-person mismatch and its correlation along the genome, which counting errors miss; a cell is called present when its share is at least twice this error.
-
-### stage_deconv_tools.py::sample_from_counts
-The sample's per-unit counts as the Law Sphere's counter holds them, in the form the tools read: methylated calls and calls (both read halves), held, unwritten and loose molecules.
+One draw from a normal truncated to an interval (the sampler's step). Unchanged in substance from the v1 code.
 
 ### stage_deconv_tools.py::read
-Every tool on one sample: shares (fit_all), their jackknife errors, the lineage of each cell and its summed share and error, the zero-boundary interval (sample, 400 sweeps), the per-cell filter, look-elsewhere q, goodness of fit and the instrument line. On the cell-free route each cell is also set against its range in the 33 healthy plasmas: its excess over the healthy median and that excess over the healthy spread and its own error combined (excess z); 'above healthy plasma' when the share is above the healthy 95 % and the excess at least twice that combined error. Fewer than 1,000 read reference units: not run, with the reason. Returns the record written under development.deconv_tools. A called cell's printed share is refitted on the called cells only (share_basis 'refit on called cells'), because with shares kept non-negative the absent cells take up small noise shares and the sum to one would otherwise shave every real cell by the same few percent; the all-cell share is printed beside it as share_all, and presence, calling and the healthy-plasma comparison stay on the all-cell fit. Checked on planted known answers (register EDIT358 KNOWN ANSWER).
+Every tool on one sequenced sample: per-CpG counts at the markers; overdispersion measured from the markers' two read halves (measure_phi, unchanged), or from the pixels when the markers are too thin; the fit; jackknife; look-elsewhere; lineages; the simplex sampler on all cells, and on the called cells alone for a called cell's interval; per cell the matched filter and stacked signal; goodness of fit; the unknown cell; the law channel (with the atlas layout); read-level origin (with the molecule lines). Bundle key development.deconv_tools; output keys: status, label, reference, route, markers_read, markers, overdispersion, instrument (a, b, a_se, b_se), raw_sum, goodness_of_fit, cells[] (cell, share, se, se_jackknife, se_model, interval_k2, present, q, called_after_look_elsewhere, interval_05, interval_med, interval_95, interval_basis, filter_share, filter_se, filter_weight, stack_z, stack_weight, lineage, lineage_share, lineage_se), lineages, lineage_rule, present, detection_rule, layout, unknown_cell, law_channel, read_origin, peak_memory_mb, secs. Removed (nothing old): healthy-plasma ranges and every z against them, share_all and the refit keys of the NNLS era, units_read and units (v1 unit reference), class_profile_measured, the old instrument wording.
 
- Edit 379 (2026-12-08): the interval fix (edit 376, calibration K20, F673): the jackknife and the posterior sampler now run on the refit over the CALLED cells only, not the all-cell fit, so a share's interval is the called model's; and every fit uses the sample's own phi (measure_phi).
+### stage_deconv_tools.py::load_v3
+Reads the Deconvolver's v3 reference (Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet, through stage_seq_atlas.deconv_reference_v3, the same file Stage D21 reads): 74 cell types, 6,646 marker CpGs, each cell's level mu and person spread sd per marker. Puts the markers in genomic order (CpG number, the counter's 1-based index). Law pieces: none (identification by address). Output: dict cells, cpg, A (markers x cells levels), S (markers x cells spread), version; None when the file is absent.
+
+### stage_deconv_tools.py::counts_at
+Reads the chain's per-CpG counter (stage_law_sphere.count_pat_cpg: meth_a, calls_a, meth_b, calls_b) at the marker CpGs only. It indexes first and casts after, so the genome-length arrays are never copied. Law pieces: none. Output: the four arrays at the markers.
+
+### stage_deconv_tools.py::_var
+Each marker's variance at a mixture level: counting with the sample's own overdispersion phi, plus the person's own cells (sum of share squared times person spread squared). The level in the counting term is kept half a call from 0 and 1, so an unconstrained fit landing just outside [0, 1] never gives a marker an infinite weight. Law pieces: none.
+
+### stage_deconv_tools.py::_gls_op
+The fixed-weight least-squares operator with the one linear condition sum of shares = 1, unconstrained in sign. Output: L (the linear map from levels to shares), the constant, the unconditioned operator.
+
+### stage_deconv_tools.py::fit_v3
+Shares and the platform calibration line together: level read = a + b x (reference levels times shares). The weights are fixed before the data are read (the model at equal shares), so the shares are linear in the levels and unbiased. a and b come from weighted least squares on every marker (no v3 marker is identity-blind: at every marker the cells' levels spread by at least 0.2), alternated with the shares to convergence. The covariance of shares, a and b together comes from the implicit-function delta method on the two estimating equations, so the line's own uncertainty enters every share. Law pieces: none. Output keys: f, a, b, w, v, L, c0, cov (shares), cov_ab (line), z, p, raw_sum.
+
+### stage_deconv_tools.py::share_u
+Each share's standard uncertainty u = the larger of its two evaluations of the same component: the block jackknife (Type A: person mismatch, genomic correlation) and the joint model (Type B: counting, person spread, platform line). Same rule for a and b.
+
+### stage_deconv_tools.py::jackknife_v3
+Block jackknife over 50 contiguous blocks of marker CpGs in genomic order; each block left out, shares and line refitted. Output: share covariance; a and b errors. Field credit: block jackknife (Quenouille, Tukey; CMB and large-scale-structure practice).
+
+### stage_deconv_tools.py::lineages_v3
+Cells the reference cannot separate at this sample's own counts: two cells are linked when their share errors correlate at or below -0.5 (the reference's weak Fisher directions); connected groups are lineages. Reporting convention, not a gate. Output: a group index per cell; the correlation matrix.
+
+### stage_deconv_tools.py::sample_simplex
+The posterior of the shares on the simplex, flat prior, zero boundary kept (the banana near zero): pairwise moves that keep the sum at 1, each an exact draw from the Gaussian likelihood truncated to the simplex. Pairs pre-drawn per sweep. Output: the kept draws.
+
+### stage_deconv_tools.py::ilc_v3
+Matched filter for one cell (constrained ILC; Remazeilles et al. 2011): unit response to the cell, zero response to its lineage siblings and to the platform offset; every other cell taken out at its fitted share. Weights = inverse variance x the cell's brilliance at each marker (atlas tier1 brill10). The filter is linear in the levels, so its error is propagated exactly, including the fitted shares of the other cells. Output: filter share and its standard error.
+
+### stage_deconv_tools.py::stack_z
+Stacked signal of one cell over every marker (stacking, as in stacked cosmological maps): the sample is refitted without the cell, and the residual is summed with weights that never depend on the sample's levels: the cell's brilliance signed by its contrast with the other cells' mean reference level (or that contrast times the fixed weight when no brilliance is given). A data-dependent weight correlates with the residual it multiplies; this was measured (null mean z 0.14 to 0.19) and removed. Output: z.
+
+### stage_deconv_tools.py::gof_v3
+Goodness of fit (reduced chi-square; residual null test): chi-square of the standardized residual per degree of freedom (markers - cells - 1), split into the part some re-weighting of the atlas cells and the offset could explain and the part no atlas cell explains (a cell missing from the atlas, or the person's own departure). Output keys: chi2_red, chi2_span, chi2_orthogonal, dof, out4_share.
+
+### stage_deconv_tools.py::unknown_states
+The law's three levels at each marker, for a cell the atlas lacks: held, 1 - q with q(1 - q)^2 = T eps(x, L) (LC.EPS_DOMAIN, LC.EPS_LAB, the chain's loss_of_eps); bare, the stray level 1/(1 + D(x, L, kappa)) (LC.STRAY_DOMAIN with LC.KAPPA_POOLED, flagged); loose, the coin flip (LC.CEILING_EPS, the full surface). x = the median atlas looseness at the marker (l* = 1/e, LC.L_STAR, without the atlas); L = the sample's own loose share.
+
+### stage_deconv_tools.py::unknown_column
+The unknown cell's level at each marker: the law's level of the state most atlas cells are in there (the class most cells carry in the atlas layout; without the layout, held where most cells' levels lie above the coin flip, bare where most lie below). The markers are the 74 cells' identity marks, so a cell the atlas lacks carries none of them. Output: the column; counts of held, bare and loose markers.
+
+### stage_deconv_tools.py::catch_all
+The unknown cell type (reference-free catch-all column): one more column beside the 74, solved with the shares and the platform line in the same unbiased fixed-weight fit (sum of all 75 shares = 1). Its person spread = the atlas cells' median at each marker. Interval share +/- 2u from the joint model; detected when it excludes 0. Output keys: share, u, interval, detected.
+
+### stage_deconv_tools.py::marker_layout
+Reads the atlas v3 layout at the marker CpGs from IAMCELL_ATLAS, every file checked against the atlas manifest (stage_iamcell_atlas.checked): each cell's class (tier1 cls: 0 unclassed, 1 held, 2 bare, 3 loose), domain looseness (tier1 x250 / 250) and brilliance at 10 calls (tier1 brill10), and each cell's L and kappa from tier0/dictionary.json (measured by role). Only the row groups that hold a marker are read, one layer and one chromosome at a time, and only marker rows are kept. Cached once per process. None when the atlas is absent (the outputs then say so).
+
+### stage_deconv_tools.py::law_reference
+Physics-based reference channels: each cell's level at a marker from IAM's Law where its class is held (1 - q, q(1 - q)^2 = T eps(x, L); LC.EPS_DOMAIN, LC.EPS_LAB) or bare (LC.STRAY_DOMAIN(x, L, kappa)); its measured atlas level where loose or unclassed (layout, measured by role). A cell without its own L keeps its measured levels; one without its own kappa takes LC.KAPPA_POOLED on the bare side, flagged. Output: the law reference, which entries are on the law, which cells took the pooled kappa.
+
+### stage_deconv_tools.py::_brill_weights
+A cell's brilliance at each marker as a weight, scaled to mean 1 over markers with a value; 0 where the atlas gives none; None without the layout.
+
+### stage_deconv_tools.py::read_origin
+Read-level cell of origin (fragment-level deconvolution, credit to the field's read-level methods). Streams the molecule lines once; every molecule that covers marker CpGs is scored under each cell's level read through the sample's own platform line; identical molecules are pooled. The molecules' shares by EM from the cells' shares; their errors from the observed information. Each molecule's posterior gives its most likely cell and, on one fragment, the split between lineage siblings. Molecules with at least 3 marker CpGs that every atlas cell explains worse than the full surface (every CpG a coin flip, LC.CEILING_EPS) are counted as unlike any atlas cell. Output keys: lines, molecules_at_markers, molecules_3plus, cells[cell].read_share, read_share_se, molecules, confident_molecules, unlike_any_atlas_cell.
+
+### stage_deconv_tools.py::_peak_rss_mb
+The process's peak resident memory in MB (written into the output as peak_memory_mb, so every Google run reports it).
+
+### stage_deconv_tools.py::lineages_v3.find
+Union-find root lookup used to group cells into lineages.
+
+### stage_deconv_tools.py::_norm_name
+A cell name in one comparable form (lower case, words only), so names from the shares and the atlas match.
 
 ## 7c. IAM's Law on the bare side: `stage_bare_side.py`
 Edit 364, a main reading (derived; the author agreed 2026-12-07). Every sequenced sample is read on the cell's BARE side, the sites the cell keeps unwritten, with the same per-unit counts the Law Sphere's counter already makes, so it adds no pass over the molecules. The chain of the bare side, each link with its tag: (1) the domain law on the held side, E_hold(l) = E_law - n_h ln(l / l*), n_h = Q_cell (1 - L), with the intercept l* = 1/e (DERIVED: the stationary point of the looseness term; IAM-Web eq:L_STAR); (2) the drive per restore at the firm sites falls with the domain's looseness as d(coins per restore)/d ln l = -DRIVE_COEF (1 - L), DRIVE_COEF = Q_cell / (M dE/dx at x = 2M) (DERIVED from the domain law and the slow-write rule; law module DEDW_2M, DE_DC, DRIVE_COEF); (3) the bare side answers the same domain with kappa = n_b / n_h = (1 - e) + t, where removal rates add, the paid restore answers the domain with the held odds and the eraser (share e) does not, and stray writes follow nearby held losses with power t (DERIVED form; e and t MEASURED per sample). Read backwards, a sample's kappa and t give its eraser share e = 1 + t - kappa. The bare level is one selection step of the writer, odds D, READ through l* = 1/e from the sample's own bare line: ln D = a_b - n_b ln(l*) (DERIVED given l* = 1/e). Credit: the writer's measured preference for half-marked sites (DNMT1; Yokochi 2002, Adam 2023) is the same D the field measures outside the cell (47-80); IAM reads it inside each sample. Healthy reference (`Runtime Matrices/Bare_Side/healthy_bare_side_v1.json`): each cell type's D, kappa, t and eraser share measured on the IAM Sequencing Atlas's purified healthy libraries (the gauge's 1), with the library-to-library spread of ln D. Written under bundle `bare_side` (a main reading) and inside the Law Sphere's record, printed beside the Law Sphere's readings; an error here is recorded and never stops the run.
@@ -4199,8 +4234,7 @@ dilution_calibrate(x, N): Edit 379 (2026-12-08; calibration K14, depth dilution;
 The mean of the units' values in each cell of an equirectangular grid on the sphere (the information sphere's direction convention).
 
 ### stage_law_sphere.py::spec
-The Law Sphere page's globe-viewer spec: one group per family of outputs, one coded-difference layer per output with its scale,
-its share above each step and its note.
+The Law Sphere page's explanation: pixels of Atlas_IAMCell v3, departures from IAM's Law in the sample's own cell shares; the place of a point on the sphere is drawing layout.
 
 ### stage_law_sphere.py::unit_map
 CpG index to sphere unit: each island one unit, then blocks of 50 consecutive CpGs outside islands.
@@ -4547,7 +4581,7 @@ flagged in development, with its gauge; without a reference, the coupling and th
 
 
 ### report_v4.py::_deconv_tools_sec
-Edit 358: the report's page for the Deconvolver's development tools: the route, the units read, the instrument line and the goodness of fit, and a row for every cell with a share (or found above healthy plasma): share, error, 5-95 % interval, per-cell filter, q over all cells searched, lineage share, and on the cell-free route its healthy-plasma range and excess z. Present cells in bold. Labelled development, beside the commissioned Deconvolver's table.
+The tools' report section: reference and markers read, the platform calibration line with its errors, goodness of fit with its part no atlas cell explains, a table per cell (share, error, 5-95 % interval, matched filter, stacked signal, q, lineage share), the unknown cell, the law channel, read-level origin. No retired wording.
 
 ### stage_coupling.py::reference
 Loads the healthy coupling reference (`Runtime Matrices/Coupling/coupling_reference_v1.json`): each cell type's healthy coupling and the
@@ -4982,12 +5016,10 @@ Normalises a cell name for matching (lower case, punctuation to spaces), so 'B c
 Puts the sample's cell shares (the Deconvolver's names) onto the atlas v3's columns; shares are renormalised over the matched cells and the unmatched names are returned and printed.
 
 ### stage_law_sphere.py::expect_v3
-The law's expected point for one sample from the IAMCell atlas v3, in the sample's own shares s_c, at every CpG: the expected level e_i = sum_c s_c law_level_c,i (the law's level per CpG, long form 1d.A2); the atlas's measured point a_i = sum_c s_c m_c,i/n_c,i; and the law's held error where the mixture holds, eps_i = sum_c s_c [held] (1 - law_level_c,i) / sum_c s_c [held]. Each pixel's value is the sum over its CpGs weighted by the sample's own calls (levels) or held-error opportunities (held error). The pixel's job is the territory most of its CpGs carry (atlas sites layer). Reads one chromosome at a time, every file checked against the manifest. Returns None when the atlas is not available.
- The law's expected LEVEL at a held CpG is 1 - q, where q(1 - q)^2 = EPS_LAB(eps) = T eps (loss_of_eps; T the laboratory's term, which enters on held molecules where it is measured; unmethylated and loose CpGs carry no term): eps is the book's held error (isolated losses on methylated molecules, both neighbours marked, over interior opportunities), q the per-call loss that produces it. The atlas law_level layer holds 1 - eps at held CpGs, so this function converts it when reading; the held error per pixel (eps) is the layer's own 1 - law_level.
+Also records each pixel's chromosome (`X["chrom"]`, an index into `X["chromosomes"]`), read from the atlas v3 layer files it already opens. Layout only.
 
 ### stage_law_sphere.py::reading_v3
-One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (the pixel's held error over the law's held error there; 1 = the reference point); kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.
- The maintenance error rate is on the law's scale: hold_vs_law = held error / (laboratory term x the law's held error), the laboratory term ATLAS_TERM_LAW from the law module (the atlas laboratory's, measured by role; a sample from another laboratory carries its own). The raw ratio is kept as hold_vs_law_raw. The angle compares per-CpG levels and carries no laboratory term. phi = ln(odds)/M (PHI_OF_ODDS).
+The whole and per-job summaries now carry `angle_atlas_rms` (the sample against the atlas v3's counted level) and `angle_law_atlas_rms` (the law's expected point against the atlas's counted level), rms over the pixels read (keys `development.law_sphere.whole.*`, `development.law_sphere.jobs.territory_<k>.*`). The held-versus-lost balance is output only through the law function `KOIDE_OF_EPS` when IAM-Web carries it (per pixel layer `koide_q`; summaries `koide_q`, `koide_q_law`; the observed held error put on the law's scale by `A_CONTROL_FREE(h, 1)`); until then `development.law_sphere.koide_balance` says NOT_RUN and why.
 
 ### stage_law_sphere.py::reading_v3.summ
 The summary over a set of pixels used by reading_v3: pooled angle and alarm, pooled held error against the law's held error at those pixels (the maintenance error rate with its counting se), kicks, phi, coins per restore and the halves; pile-up pixels left out of the pooled hold.
@@ -5220,4 +5252,325 @@ Added. Called once in `main()`, after every stage that writes the maintenance bl
 
 ### run_sample.py::_summary_line
 Added. Builds the run's one summary line. For sequencing it gives the main cell, the maintenance error rate with its standard error and state, and the Locator's places. For arrays it names the array stage's numbers by what they read (entropy ratio at the neutrophil identity sites, clustering ratio, same-run tare) without that stage's state word, then the maintenance error rate when a sequencing block exists. No retired instrument name or "healthy" appears in either branch.
+
+### stage_atlas_layers.py::mask_bits
+Reads `tier0/dictionary.json` key `mask_bits` ({bit: name}). Returns the map and the bits set aside from autosomal readings: those named chrX, chrY, chrM and allelic candidate. No law pieces.
+
+### stage_atlas_layers.py::mask_index
+Reads the `mask` column of `tier1/sites/sites_<chr>.parquet` for every chromosome in the manifest. Returns one byte of mask bits for each CpG index (1-based). No law pieces.
+
+### stage_atlas_layers.py::set_aside_calls
+Reads the sample's per-CpG calls (both read halves) and the mask index. Output: `atlas_layers.set_aside.by_bit[<name>] = {bit, cpgs, calls}` and `calls_total`. No law pieces.
+
+### stage_atlas_layers.py::constitutive_background
+Reads `tier0/percell_ref_v3.npz` array `allheld`: CpGs that at least 50 atlas cells class and every one of them holds. Allelic-candidate and sex-chromosome CpGs are left out. From the same per-CpG counts the Law Sphere reads (the chain's molecule rule), it sums the sample's held errors and held opportunities at those CpGs.
+Law pieces: `A_CONTROL_FREE(rate, EPS_LAW)`, which divides the rate by the laboratory term times the law's held error. The counting standard error goes through the same function. `EPS_LAB(EPS_LAW)` is printed as the held error the atlas laboratory reads. `OPERATING_HALFWIDTH(se/A, SD_PERSON_LN_HELD)` gives the operating range in ln around 1.
+Output keys under `atlas_layers.constitutive_background`: `maintenance_error_rate`, `rate_se`, `reading`, `reading_se`, `operating_halfwidth_ln`, `operating_range`, `exceedance` (above = more writing; below = toward the floor), `cpgs`, `cpgs_set_aside`, `cpgs_covered`, `held_errors`, `held_opportunities`, `law_held_error_as_read`.
+This reading covers whatever DNA is present; it does not name a cell.
+
+### stage_atlas_layers.py::identifier_stack
+Reads `tier0/identifiers_stable.parquet` columns `cpg, cell, cls, law_level, others_mean, brill10`. These are the identifiers that are stable across persons and have brilliance at 30 calls of at least 1. It also reads the sample's per-CpG methylated calls and calls.
+Per cell X it computes the matched filter f = Σ w·sgn(l−o)·(k − n·o) / Σ w·n·|l−o|. Here w = brill10, l = the law's level for X, o = the other cells' mean (measured layout), and k of n are the sample's methylated calls. The counting error comes from Σ w²·n·p(1−p), with p = o + f(l−o).
+Output keys under `atlas_layers.identifier_stack.cells[X]`: `stacked_share`, `stacked_share_se`, `stacked_share_over_se`, `S_X` (Σ w·k, the row's weighted written calls), `S_X_without_cell` (Σ w·n·o), `identifiers`, `identifiers_covered`, `calls`; also `identifiers_left_out`. No law constant enters: the law appears only through the layer law_level.
+Credit: signal stacking (galaxy and CMB stacking), the matched filter, and marker effect size (Loyfer et al. 2023).
+
+### stage_atlas_layers.py::sum_factor
+Pure function. Takes {lag: correlation} and n, and returns 1 + 2 Σ_{k<n} (1 − k/n) ρ(k). This is the person variance of a sum over n consecutive CpGs divided by n times the per-CpG person variance. Between measured lags, ρ takes the value at the nearer measured lag below. Beyond the last lag (100 CpGs) it keeps the value at 100.
+
+### stage_atlas_layers.py::person_covariance
+Reads `tier0/dictionary.json`, `cells[*].person_covariance_by_lag`, with lags 1, 2, 5, 10, 25, 50 and 100 CpGs. These were built by `atlas_complete.py` P3 from noise map 1 (d1), with the counting part c1 removed on the diagonal. Measured by role.
+Output under `atlas_layers.person_covariance.cells[X]`: `correlation_by_lag`, and `sum_factor_at_pixel` at the chain's block size (`pixel_cpgs`). Cells without donor halves have `measured` = False.
+Credit: CMB noise covariance. Note: the tier-1 layers c1 and c2 are NOT this covariance. c1 is the counting part of the donor-half difference d1, [pA(1−pA)/(nA−1) + pB(1−pB)/(nB−1)]/4. c2 is the exact hypergeometric counting variance of the read-half difference d2, Var(pA−pB)/4.
+
+### stage_atlas_layers.py::noise_source
+Reads `tier0/libraries.csv` (gsm, cell, half, purity, condition, use, flag). A cell whose used libraries carry both halves A and B has its own person variance. For the other cells, `tier1/sigma2` holds the median over cells with halves in the same (class, level decile, territory), from `atlas_complete.py` P13.
+Output: `atlas_layers.noise_source.cells[X]` and `borrowed`. On the published atlas 19 of 74 cells are borrowed, the same 19 that have no person covariance.
+
+### stage_atlas_layers.py::lab_split
+Reads `tier0/labsplit/labsplit_summary.json`: per cell type `units_ok, mean_z2, mean_z2_held, mean_z2_bare, share_abs_z_gt3, median_d_held, median_d_bare, KA5_held_ln_ratio`, plus `block_mean_z2`, which is not carried. It also reads `tier0/labsplit/labsplit_<cell>.npz` array `z` (per Law Sphere unit, 592,067 units) and the Locator's called places (`o["where"][loss|gain].places[*].unit`).
+Output under `atlas_layers.lab_split`: `cell_types` (the summary), `places.rows[*] = {side, unit, z: {cell type: z at the unit}}`. When the map's unit count differs from the sample's pixel count, the output is `places.status` = NOT_ALIGNED. Measured by role: it calibrates the laboratory term.
+
+### stage_atlas_layers.py::read
+The one stage call. It resolves the atlas folder (IAMCELL_ATLAS); without one it returns NOT_AVAILABLE. It then runs set_aside, constitutive_background, identifier_stack, person_covariance, noise_source and lab_split, each guarded on its own. person_covariance and noise_source are limited to the cells in the sample's shares when shares exist. Bundle key: `atlas_layers`.
+
+### stage_atlas_layers.py::_dictionary
+Reads the atlas v3 dictionary (one entry per cell) through the manifest-checked tier 0.
+
+### stage_fragments.py::windows
+Reads one chromosome's sorted CpG positions (bp). For each CpG it returns the first and one-past-last index of the CpGs within ±83 bp (FRAGMENT_BP 167 // 2), i.e. the CpGs one 167 bp cell-free fragment centred on it can carry together. Geometry only (chromatosome, Lo et al. 2010; Snyder et al. 2016); no law piece. Output: two index arrays.
+
+### stage_fragments.py::window_summary
+Reads positions per chromosome and, optionally, the Deconvolver v3 marker rows per chromosome. Law pieces: none. Output keys (`fragment_channel.windows`): `window_bp`, `cpgs`, `cpgs_per_window` {mean, p10, median, p90}, `markers` {markers, share_with_another_marker_in_window, mean_other_markers_in_window}.
+
+### stage_fragments.py::fragments_from_bam
+Reads an aligned BAM in one pass (no index needed). Keeps each properly paired fragment once (the leftmost mate, TLEN > 0, TLEN ≤ 1000), mapping quality ≥ 30 (DELFI's filter), autosomes only; skips unmapped, secondary, supplementary, duplicate and QC-failed reads. Law pieces: none. Output: {chrom: (start, length)} and the tally {reads, paired, used} (`fragment_channel.fragment_tally`).
+
+### stage_fragments.py::size_profile
+Reads the fragments and, when the atlas is there, a looseness lookup at each fragment midpoint. Law piece: `L_STAR` (l* = 1/e) as the split between firm (x ≤ l*) and loose (x > l*) domains. Output keys (`fragment_channel.F1`): `short`, `long`, `ratio`, `ratio_se`, `bins_5mb` (every 5 Mb bin: chrom, start, short, long, ratio), `length_histogram` (counts per bp, 0-1000), `domains` {firm, loose: short, long, ratio, ratio_se; loose_minus_firm, loose_minus_firm_se; unplaced_fragments}. Credit: Cristiano et al. 2019 (DELFI).
+
+### stage_fragments.py::footprint
+Reads fragment midpoints and each atlas cell's unique unmethylated run centres (percell_ref_v3, run_kind 2). Per cell: midpoints within ±73 bp (half a core) against the flanks 1000-3000 bp on both sides, per bp; footprint = 1 − centre density / flank density, with the Poisson counting error of both counts. Shares by least squares on unique runs (identity design): non-negative footprint over the sum. Law pieces: none (address). Output keys (`fragment_channel.F2`): `cells` {cell: runs, centre_fragments, flank_fragments, footprint, footprint_se, share, share_se}, `centre_bp`, `flank_bp`, `shares_rule`. Credit: Snyder et al. 2016; Doebley et al. 2022 (Griffin).
+
+### stage_fragments.py::sharpness
+Reads sub-nucleosomal fragments (100-146 bp). Each fragment's end is placed relative to the other end, modulo 10.4 bp; the spread of that phase is the positioning sharpness (smaller = sharper). It is reported overall and in firm and loose domains, split at `L_STAR`. The candidate tie to the law (fuzziness rising with looseness) appears only as `loose_minus_firm_bp`; no law function is called. Output keys (`fragment_channel.F3`): `overall` {fragments, phase_sd_bp, phase_sd_se_bp, phase_concentration}, `domains` {firm, loose, loose_minus_firm_bp, loose_minus_firm_se_bp}. Credit: Schep et al. 2015 (NucleoATAC); Snyder et al. 2016.
+
+### stage_fragments.py::discordance
+Reads the footprint shares and the Deconvolver's `cell_shares` rows. For the cells both instruments read, both sets of shares are renormalised over those cells. Δ = footprint share − Deconvolver share. Its standard error combines the footprint's counting error with the Deconvolver's interval (half-width / k, k = 2). Law pieces: none (a cross-check between two meters). Output keys (`fragment_channel.F4`): `cells` {footprint_share, deconvolver_share, delta, delta_se}, `renormalised_over`.
+
+### stage_fragments.py::density_on_law
+Reads the Q2 count's `held_by_density` (isolated losses and chances per molecule CpG-density bin; present only with `--q2-positions`) and the control-free reading `development.law_sphere.control_free`. It re-weights the held error to `stage_q2_selfref.STANDARD_DENSITY_MIX`, which is measured by role: one fixed composition set from the atlas libraries. The bins the sample covers must carry at least `DENSITY_MIN_COVER` of the mix. The composition factor is standardized / raw on the same counter, and it multiplies the control-free maintenance error rate. The law's expected held error does not change. Law pieces: `OPERATING_HALFWIDTH` with `SD_PERSON_LN_HELD` for the state (k = 2). Output keys (`fragment_channel.density_standardized`): `maintenance_error_rate_std`, `maintenance_error_rate_std_se`, `state`, `operating_halfwidth_ln`, `composition_factor`, `held_err_std`, `held_err_raw_binned`, `maintenance_error_rate`, `cover`, `bins_used`, `mix_source`. This replaces the old `iam_a.density_standardized`, which was read on the fitted self-reference line; the maintenance block already drops that one.
+
+### stage_fragments.py::tables_from_arrays
+Works on one chromosome: its atlas classes for every cell, and the domain looseness x250 of the cells present. All-held CpGs are those every cell holds. All-bare CpGs come from the atlas's own list (`percell_ref_v3.allbare`), or else are those every cell keeps bare. For each present cell it gives two levels:
+- the per-call unwritten probability at all-held CpGs, q with q(1 − q)² = T ε and ε = `EPS_DOMAIN`(x, L), through `EPS_LAB` and `stage_law_sphere.loss_of_eps` (framework section 4);
+- the stray level at all-bare CpGs, `STRAY_DOMAIN`(x, L, κ).
+
+L and κ are each cell's own values from the atlas dictionary, measured by role; a cell without its own κ takes `KAPPA_POOLED`, flagged by `stage_percell_law.cell_params`. Output: held and bare CpG numbers with their PH and PB arrays (float32).
+
+### stage_fragments.py::merge_tables
+Combines the chromosome parts into one lookup by genome-wide CpG number. TYPE marks 1 for all-held and 2 for all-bare; ROW gives each CpG's row in PH or PB (int32).
+
+### stage_fragments.py::atlas_tables
+Reads the atlas v3 one chromosome at a time (autosomes): `cls` of every cell and `x250` of the present cells, each file checked against the manifest. Output: the merged tables plus `cells`, `pos` and `cpg_first` per chromosome, which the fragment windows also use. Returns None without the atlas, or when no present cell is an atlas cell.
+
+### stage_fragments.py::_no_run_prob
+A three-state recursion (0, 1 or 2 trailing unwritten calls), vectorised over molecules and cells. It gives the probability of no run of three or more unwritten calls. A zero entry is a break or padding.
+
+### stage_fragments.py::_law_states
+The three law states' per-call written probability at the reference point x = l* and the sample's loose share L:
+- held: 1 − q, with q(1 − q)² = T·`EPS_DOMAIN`(`L_STAR`, L);
+- bare: `STRAY_DOMAIN`(`L_STAR`, L, `KAPPA_POOLED`);
+- coin flip: `CEILING_EPS`, the full surface.
+
+### stage_fragments.py::uxm_on_law
+Reads the tally of molecules by (calls, written calls). Each molecule with at least `QUAL_MIN_CALLS` calls goes to its most likely law state by binomial likelihood, with no cut-offs. Output keys (`fragment_channel.uxm`):
+- `U`, the bare state;
+- `M`, the held state;
+- `X`, the coin flip;
+- with `U_se`, `M_se`, `X_se`, `molecules`, `law_levels` and `loose_share`.
+
+### stage_fragments.py::pat_pass
+One pass over the `.pat` lines: chromosome, first CpG index, pattern and copies. It collects the following:
+- the (calls, written) tally for `uxm`;
+- the marker calls of every molecule that touches a Deconvolver v3 marker, for `assignment` and `siblings`;
+- the calls at all-bare CpGs (written calls, the law's expected written calls Σ_g f_g s_g,i, and fully written molecules with three or more calls, observed and expected Π s), for `background`;
+- the stretches of consecutive called all-held CpGs, for `loss_runs`. The observed count is molecules with "TTT" in a stretch. The expectation is Σ_g f_g P_g(run), from `_no_run_prob` in batches of 20,000.
+
+f_g are the Deconvolver's shares of the present cells. Output keys:
+
+`fragment_channel.loss_runs`:
+- `molecules`, `observed`, `law_expected`, `observed_per_million`, `law_expected_per_million`;
+- `ratio`, `ratio_se`;
+- `state`: within counting (k = 2, Poisson on the law's expectation), exceedance above, or exceedance below.
+
+`fragment_channel.background`:
+- `written_calls_per_million`, `law_stray_per_million`, `excess_per_million`, `excess_se_per_million`;
+- `fully_written_molecules_per_million`, `law_fully_written_per_million`;
+- `whole_fragment_written_share`;
+- `term`: the sample's own background, carried as its own term.
+
+### stage_fragments.py::_lineage_groups
+Reads the `LINEAGE` and `FAMILY` tables of `stage_0_intake.py` as literals. Importing that module would also load the intake gate's thresholds. It returns the same grouping as `stage_0_intake.lineage_group`.
+
+### stage_fragments.py::_identify
+Covers B12 and B14.
+
+B12: each molecule's posterior over the present cells, P(g | calls) ∝ f_g Π μ_g^y (1 − μ_g)^(1 − y). The μ_g are the v3 Deconvolver reference levels, clipped at its sd floor 0.01. Output keys (`fragment_channel.assignment`): `cells` {assigned_molecules, assigned_share, prior_share}, `max_posterior` {p50, p90, p99, p99.9}, `molecules`, `mean_marker_calls`. Each cell's errors, weighted by these posteriors, are scored on the law by `stage_percell_law` (its EM responsibilities).
+
+B14: for every pair of present cells in one lineage group:
+- the 50 markers where |μ_g − μ_h| is largest (the reference's per-class count);
+- each molecule classed by the sign of its log-likelihood ratio, weighted by its B12 posterior of belonging to the pair.
+
+Output keys (`fragment_channel.siblings.pairs`): {markers, molecules_weighted, classed_first, classed_second, first_fraction, first_fraction_se, deconvolver_first_fraction}.
+
+### stage_fragments.py::channel
+The chain's one call. It reads the run's arguments (`pat`, `bam`, `fragment_bam`, `assembly`), the bundle so far (`cell_shares`, `development.law_sphere.control_free`, `iam_a.count.loose_share`) and the Q2 count. It writes `fragment_channel` with these keys:
+- `route`, `fragment_source`, `fragment_tally`;
+- `density_standardized`;
+- `F1`, `F2`, `F3`, `F4`;
+- `windows`, `assignment`, `siblings`, `loss_runs`, `uxm`, `background`;
+- `removed_from_count`: the cut-off U/X/M keys `mol_low_share` and `mol_mid_share`, removed from `iam_a.count`.
+
+Fallbacks: a BAM on an assembly other than hg19 gets F1 and F3 without the domain split, and F2 is NOT_AVAILABLE, because atlas positions are hg19. Single-end reads make F1-F4 NOT_AVAILABLE.
+
+### stage_fragments.py::_classes
+The DELFI short (100-150 bp) and long (151-220 bp) classes; short/long ratio with its counting standard error r·√(1/s + 1/l).
+
+### stage_fragments.py::_ratio
+The DELFI short (100-150 bp) and long (151-220 bp) classes; short/long ratio with its counting standard error r·√(1/s + 1/l).
+
+### stage_fragments.py::_circ_sd
+The circular standard deviation, in bp, of fragment length modulo the 10.4 bp helical repeat: (10.4/2π)·√(−2 ln R), R the mean resultant length; a 20-block jackknife gives its standard error. Needs at least 40 fragments.
+
+### stage_fragments.py::_sharp
+The circular standard deviation, in bp, of fragment length modulo the 10.4 bp helical repeat: (10.4/2π)·√(−2 ln R), R the mean resultant length; a 20-block jackknife gives its standard error. Needs at least 40 fragments.
+
+### stage_fragments.py::_shares
+- `_shares`: the Deconvolver's `cell_shares` rows with a share above 0.
+- `atlas_fragment_maps`: per chromosome, the atlas CpG positions (hg19), the domain looseness x250/250 weighted by the Deconvolver's shares, and every atlas cell's unique unmethylated run centres in bp. When there are no shares, every atlas cell is weighted equally, so no cell is assumed absent.
+- `_x_lookup`: the weighted looseness at the atlas CpG nearest each fragment midpoint.
+
+### stage_fragments.py::_x_lookup
+- `_shares`: the Deconvolver's `cell_shares` rows with a share above 0.
+- `atlas_fragment_maps`: per chromosome, the atlas CpG positions (hg19), the domain looseness x250/250 weighted by the Deconvolver's shares, and every atlas cell's unique unmethylated run centres in bp. When there are no shares, every atlas cell is weighted equally, so no cell is assumed absent.
+- `_x_lookup`: the weighted looseness at the atlas CpG nearest each fragment midpoint.
+
+### stage_fragments.py::atlas_fragment_maps
+- `_shares`: the Deconvolver's `cell_shares` rows with a share above 0.
+- `atlas_fragment_maps`: per chromosome, the atlas CpG positions (hg19), the domain looseness x250/250 weighted by the Deconvolver's shares, and every atlas cell's unique unmethylated run centres in bp. When there are no shares, every atlas cell is weighted equally, so no cell is assumed absent.
+- `_x_lookup`: the weighted looseness at the atlas CpG nearest each fragment midpoint.
+
+### stage_fragments.py::_na
+A tool's 'not available on this input' record: the tool's field name, the status and the plain reason (for example, fragment length needs a BAM file).
+
+### stage_fragments.py::_r
+Rounds a number for the bundle (non-finite values become None).
+
+### stage_fragments.py::pat_pass.flush
+Processes the buffered molecules of the molecule-file pass together: the probability each molecule carries no unmethylated run under each cell's law levels, weighted by count, added to the running sums.
+
+### stage_fragments.py::_x_lookup.f
+The domain looseness at given CpG positions on one chromosome, taken from the nearest atlas position within the window; NaN where none is close enough.
+
+### stage_lawprint.py::_held_numbers
+Reads a held score A (the reading divided by the law's held error at the cell's layout) and the loose share L. Carries the score to l* = 1/e: the law's held error there is EPS_DOMAIN(L_STAR, L), and the cell's is A times it. From that one held error it gives three views of the same held number: E_hold read = E_OF_EPS (Boltzmann's two-state odds, in kT), phi read = PHI_OF_ODDS (share of each coin held), and l* read = LSTAR_OF_E0 with the held line's value at x = 1 taken as E_hold read minus N_HELD(L). At A = 1 the three return the law module's E_HOLD, PHI and L_STAR exactly (checked in W_LAWPRINT). Output keys: eps_at_lstar, E_hold_read_kT, phi_read, l_star_read.
+
+### stage_lawprint.py::type_points
+Reads tier0/lawprint_libraries.csv (each atlas v3 library read on the law by the chain's own stage functions) and tier0/libraries.csv, both through the atlas manifest (size and sha256; a changed file is refused). Keeps the libraries with use = 1 in tier0/libraries.csv. A type's point is the median over its libraries of ln A_control_free and of ln D read through l*. Its counting error on ln D is the median counting error divided by the square root of the number of libraries; on ln A the counting error over about 10^7 molecules per library is taken as 0. Also given per type: L, kappa, and E_hold, phi and l* read from the type's A. No law piece is computed here except through _held_numbers. Output: status, types{cell: libraries, gsm, lnA, A, lnD_at_lstar, se_lnD, se_lnA, L, kappa, E_hold_read_kT, phi_read, l_star_read}, source{file, sha256_16, site_set, libraries_used, libraries_not_used, types, rule, basis}. The optional `table` argument names another tier-0 table with the same columns (for a type point read at another site set).
+
+### stage_lawprint.py::cell_numbers
+Reads one found cell's row from stage_percell_law (params L and kappa from the atlas v3 dictionary; held A_cell, A_se; bare q_cell, meter, q_law, se). Held: ln A with standard error A_se/A, then _held_numbers. Bare: ln D read at l* = LND_DOMAIN(L_STAR, L, kappa), which is the law's ln D at l* for the cell's layout, plus E_OF_EPS(q_cell - meter) - E_OF_EPS(q_law), the two-state odds of the read stray level against the law's at the same runs. Its standard error is se / (q'(1 - q')). Output keys: L, kappa, kappa_source, A, lnA, se_lnA, E_hold_read_kT, phi_read, l_star_read, lnD_at_lstar, lnD_law_at_lstar, se_lnD.
+
+### stage_lawprint.py::attach
+Reads a stage_percell_law result (each_cell). Writes each_cell.law_fingerprint_reference with: status, label, the cosmology term beside it with its credit, the source table with its sha256 and site set, the two widths, and the law's point (E_HOLD, PHI, L_STAR, LND_LEVEL from the module). For every scored cell it writes cells[cell].law_fingerprint with:
+- cell_reading: the four law numbers and their errors.
+- type_point: the cell's atlas type.
+- held and bare: the compare axes.
+- consistent_with_type: true when every axis that was read is inside.
+- axes_read.
+- status: OK when both axes are read; PARTIAL when one is; NOT_ASSESSABLE when neither was read at the unique runs; NOT_AVAILABLE when no library of the type was read on the law (for example megakaryocytes).
+- named_by_law: the five nearest types by joint distance with an inside flag, every type that holds the cell inside on both axes, the assigned type's rank, and the number of types compared.
+
+### stage_lawprint.py::compare
+For one cell and one type point, two axes. The sign is positive to the right of the type's point (more writing). Held: h = ln A_cell - ln A_type. Bare: b = lnD_type - lnD_cell. Each axis has a half-width OPERATING_HALFWIDTH(se, W) (k = 2), where se combines the cell's metering error with the type point's counting error, and W is the law module's person-to-person width (SD_PERSON_LN_HELD, SD_PERSON_LND_BARE). Both widths are measured by role and are the same for every type. distance = departure / half-width. Output per axis: departure_ln, halfwidth_ln, distance, se_ln, state (inside the type's operating range / exceedance right of the type's point (more writing) / exceedance left of the type's point (less writing)).
+
+### stage_lawprint.py::_f
+A number or None: converts a value to float and returns None when it is not finite or not a number.
+
+### stage_lawprint.py::_axis
+One axis of the law fingerprint: a cell's departure from its type point in units of the operating half-width (law module OPERATING_HALFWIDTH of the cell's and the type point's metering errors combined, and the person-to-person width), with the exceedance flag.
+
+### stage_lawprint.py::_r
+Rounds a number for the bundle (None stays None).
+
+### stage_entropy_law.py::h2
+Reads a level p. Returns the binary entropy in bits, -p log2 p - (1 - p) log2(1 - p) (Shannon 1948), 0 at p = 0 and 1. Information theory, not a law piece.
+
+### stage_entropy_law.py::expected_h
+Reads each CpG's calls n and one or more levels p. Returns, per CpG, the expected entropy of the read level k/n when k of n calls are methylated at level p (exact binomial sum over k) and its variance. This puts the law's reference entropy at the sample's own depth, so a shallow library is never mistaken for an ordered one.
+
+### stage_entropy_law.py::never_marked_islands
+Reads the atlas v3 class layer (tier1 cls, every cell column) and the pixel map's island bounds. Returns the island CpGs classed unmethylated (class 2) in every atlas v3 cell type, and the island pixels whose every CpG is. Law pieces: none (address only). Output keys: cpg, units, never_marked_cpgs, never_marked_islands, rule, source. Cached per process.
+
+### stage_entropy_law.py::meter_units
+Reads the same set. Returns the island pixels for the bare side's meter; raises when the atlas v3 is absent (never falls back to an older atlas).
+
+### stage_entropy_law.py::read
+Reads the sample's per-CpG counts, the pixel map, the Deconvolver's shares and the atlas v3 layers law_level, cls (and sites for the 'array' column). Per CpG: the law's expected level e in the sample's shares (held CpGs at the per-call level 1 - q with q(1 - q)^2 = EPS_LAB(1 - law level), exactly as the Law Sphere's expected point); the read entropy h2(k/n); the law's expected entropy at the CpG's calls; the same at the full surface (CEILING_EPS) and at the lower fixed point (FLOOR, identity CpGs); after a 1 % loss at held CpGs. Law pieces: EPS_LAB, CEILING_EPS, FLOOR (pass-through) and the atlas law level (EPS_DOMAIN / STRAY_DOMAIN per cell layout). Output keys (bundle methylation_entropy): identity {ratio, ratio_se, counting_se_at_reference, headroom, headroom_se, ratio_at_full_surface, ratio_at_floor, sensitivity_per_1pct_loss, level, level_law, level_change, level_change_se, bits_read, bits_law, bits_full_surface, cpgs, pixels, calls}; by_compartment (held identity, unmethylated identity, CpG islands, partially methylated domains (loose), rest; same keys, floor only at identity sets); each_cell (CpGs where the cell's class differs from every other found cell's); gauge; law; rules; replaced; retired_from_bundle. Bundle never_marked_islands: all and off_array {level, level_law, ratio, ratio_se, cpgs, pixels, calls}, meter_beside. Standard errors: ratio-estimator residuals summed per pixel; at the reference point they equal the counting error (planted check), away from it they include site-to-site variation and are conservative.
+
+### stage_entropy_law.py::mixture_maintenance
+Reads the Law Sphere's whole-sample record on the atlas v3 (development.law_sphere.whole: pooled held error, the law's held error in the sample's shares, hold_vs_law and its se) and each cell's own maintenance score (each_cell). Law pieces: A_CONTROL_FREE (already applied upstream), OPERATING_HALFWIDTH, SD_PERSON_LN_HELD, FLOOR, CEILING_EPS, ATLAS_TERM_LAW. Output key maintenance_in_mixture {maintenance_error_rate, maintenance_error_rate_se, state, operating_range, floor, ceiling, each_cell, scope}. Replaces iam_a_mix (the older held-error table).
+
+### stage_entropy_law.py::restore_balance
+Reads the bare-side score. Law pieces: Q_BARE at the sample's own n_b and at the law's n_b, PUMP_CEILING. Output key bare_side.score.restore_balance {restore_balance, restore_balance_law, pump_ceiling, n_b_sample, n_b_law}.
+
+### stage_entropy_law.py::retention_map
+Reads the pixel counts (err, opp, calls) and the law's expected point X (eps per pixel). Per pixel with at least MIN_OPP chances: E = E_OF_EPS(held error), its counting band (k = 2), and the law's E_OF_EPS(EPS_LAB(law eps)). Output key development.law_sphere.retention_energy {E_whole, E_whole_band, E_law_whole, E_hold, E_pixels_p10_p50_p90, law_inside_band_share, below_law_share, above_law_share, map_file}; the map NAME_retention_energy.csv.gz (unit, E, E_lo, E_hi, E_law, chances).
+
+### stage_entropy_law.py::retire_old
+Removes met_a_whole, territories, met_a_each_cell (and its allsites, specific, selftare variants), met_a_tare and iam_a_mix from a sequencing bundle; returns the names (recorded in methylation_entropy.retired_from_bundle).
+
+### stage_entropy_law.py::_island_of
+The CpG-island id of each CpG index (minus one outside every island), from the pixel map's island bounds.
+
+### stage_entropy_law.py::_chroms
+The chromosomes the atlas v3 carries, read from its manifest's class layer files.
+
+### stage_entropy_law.py::_Set.__init__
+Starts the running sums of one site set for the entropy reading (observed and law entropy, variance, the ceiling and floor terms, counts).
+
+### stage_entropy_law.py::_Set.add
+Adds the CpGs of one block that belong to the set to its running sums.
+
+### stage_entropy_law.py::_Set.result
+The set's entropy reading: observed entropy over the law's expected entropy, with its standard error from the per-unit sums, and the headroom to the upper fixed point; 'not read' when no CpG had two or more calls.
+
+### stage_globe_v3.py::genome_rank
+Reads the CpG-to-pixel map of the Law Sphere. Gives each pixel its rank along the genome (by its first CpG). Address only; no law piece. Output: the order every Globe reading and the Globe map use.
+
+### stage_globe_v3.py::departures
+Reads the sample's pixel counts and the law's expected point per pixel (`expect_v3`). Uses the Locator's own sides (`stage_where.pixel_sides`: held pixels above the coin flip `CEILING_EPS`, unmethylated pixels below it), its ln reading and its null. Law pieces: `OPERATING_HALFWIDTH` (counting standard error with the person-to-person widths `SD_PERSON_LN_HELD`, `SD_PERSON_LND_BARE`, k = 2). Per pixel: the departure z in counting standard errors with the sample's own copy overdispersion (positive = more writing than the law's point, right of 1; negative = less writing, left), the ln reading, its operating half-width, and the right and left tail probabilities.
+
+### stage_globe_v3.py::read
+The Globe, one call. Reads the pixel counts, the law's expected point, the pixel map, the Law Sphere record (territories), the sample's overdispersion and, optionally, an earlier sample of the same person. Writes bundle key `globe`: `stage`, `status`, `drawn`, `atlas`, `reference`, `layout`, `pixels_read`, `orientation`, `blocks`, `blocks_changed`, `blocks_changed_on_XY`, `blocks_changed_by` (right / left, called by Benjamini-Hochberg 5 % per direction and side, beyond the operating limit, by autosomes / chrX / chrY), `cell_blocks_changed` (NOT_RUN: the per-cell stage reads each cell), `epimutation_load`, `clustering`, `overdispersion_between_pixels`, `entropy`, `spectrum`, `tilt`, `morphology`, `territories`, `pair` (with an earlier sample), `map_file` (the Globe map, `<out>_globe_v3.npz`).
+
+### stage_globe_v3.py::overdispersion
+Reads held errors and their opportunities per pixel and the law's held error there. Law piece: `EPS_LAB` (the laboratory's term enters on held molecules). Index of dispersion against the law's point and around the sample's own level, its standard error from the binomial fourth moment, and rho, the between-pixel squared coefficient of variation (0 when losses are independent), also beyond the sample's copy overdispersion. Keys `globe.overdispersion_between_pixels.*`.
+
+### stage_globe_v3.py::spectrum
+Pseudo angular power spectrum of the Globe map (`sky_statistics.masked_spectrum`), band powers over the law's white level (unit variance per sky pixel: 4 pi / Npix x f_sky), over 20 pixel shuffles and over 20 block shuffles of the genome order. Keys `globe.spectrum.bandpowers`, `ratio_to_law_white`, `ratio_to_shuffled`, `ratio_to_block_shuffled`, `bands_above_block_null`. The MASTER coupling-matrix inversion is not applied (ratios to the nulls cancel the mask).
+
+### stage_globe_v3.py::tilt
+Monopole and dipole of the Globe map by projection on the l = 0 and l = 1 harmonics over the measured sky pixels; 50 sign flips (monopole) and 20 shuffles (dipole) as nulls; law value 0. Keys `globe.tilt.monopole`, `monopole_null_sd`, `monopole_beyond_null`, `dipole_amplitude`, `dipole_null_max`, `dipole_beyond_null`, `dipole_direction_deg`.
+
+### stage_globe_v3.py::pair
+Two samples of one person (`--prior-pat`), pixel by pixel on the same side of the law's expected point: the departing share of this sample against the earlier one, two-sided counting test at the pooled share (no person width: one person), Benjamini-Hochberg 5 %. Keys `globe.pair.sides.<loss|gain>.called`, `more_writing_in_this_sample`, `less_writing_in_this_sample`.
+
+### stage_globe_v3.py::retire_old
+Nothing old: where the v3 Globe ran on a sequencing sample, the readings it replaces leave the bundle: the information sphere on IAM-Atlas v2.1, the departure sky, the clustering on the older sequencing atlas, the old Globe's page fragments, `development.genome_globe` (regions with the self-reference line) and `development.sky` (the residual sky on the older atlas).
+
+### stage_globe_v3.py::null_p_left
+The lower tail of the Locator's null (counting with the sample's overdispersion, mixed over the person-to-person width): how likely so few departing calls are at the law's point. Exact beta-binomial where it matters.
+
+### stage_globe_v3.py::_bb_cdf
+The lower tail of the Locator's null (counting with the sample's overdispersion, mixed over the person-to-person width): how likely so few departing calls are at the law's point. Exact beta-binomial where it matters.
+
+### stage_globe_v3.py::paint
+Paints the pixel values in genome order onto an equal-area HEALPix map (NESTED; NSIDE 128): the pixel of rank k sits at sky pixel k x Npix / pixels; each sky pixel carries sum z / sqrt(count), unit variance at the law's point. `_ring` reorders to RING for the spectrum and shape tools.
+
+### stage_globe_v3.py::_ring
+Paints the pixel values in genome order onto an equal-area HEALPix map (NESTED; NSIDE 128): the pixel of rank k sits at sky pixel k x Npix / pixels; each sky pixel carries sum z / sqrt(count), unit variance at the law's point. `_ring` reorders to RING for the spectrum and shape tools.
+
+### stage_globe_v3.py::clustering
+Reads z of the read pixels in genome order. C = var(sqrt(10) x mean z over runs of 10 pixels) / var(z), over its random-arrangement value from 20 shuffles (the typed 1.0103 is gone); C_wide the same over runs of 100 against 20 within-chromosome shuffles of runs of 10 (neighbor correlation kept); neighbor correlations at lags 1-9. Law value 1. Keys `globe.clustering.C`, `limit`, `C_wide`, `limit_wide`, `neighbor_corr`.
+
+### stage_globe_v3.py::_c_ratio
+Reads z of the read pixels in genome order. C = var(sqrt(10) x mean z over runs of 10 pixels) / var(z), over its random-arrangement value from 20 shuffles (the typed 1.0103 is gone); C_wide the same over runs of 100 against 20 within-chromosome shuffles of runs of 10 (neighbor correlation kept); neighbor correlations at lags 1-9. Law value 1. Keys `globe.clustering.C`, `limit`, `C_wide`, `limit_wide`, `neighbor_corr`.
+
+### stage_globe_v3.py::block_shuffle
+Reads z of the read pixels in genome order. C = var(sqrt(10) x mean z over runs of 10 pixels) / var(z), over its random-arrangement value from 20 shuffles (the typed 1.0103 is gone); C_wide the same over runs of 100 against 20 within-chromosome shuffles of runs of 10 (neighbor correlation kept); neighbor correlations at lags 1-9. Law value 1. Keys `globe.clustering.C`, `limit`, `C_wide`, `limit_wide`, `neighbor_corr`.
+
+### stage_globe_v3.py::minkowski
+Minkowski functionals of the Globe map at thresholds -2, -1, 0, 1, 2 on the law's scale (0 is the law's point; no re-centering): V0 share above (beside its Gaussian value), V1 boundary share, V2 patches above minus below; V1 and V2 against 20 shuffles (outside beyond k = 2 of the null spread). Key `globe.morphology.rows`.
+
+### stage_globe_v3.py::morphology
+Minkowski functionals of the Globe map at thresholds -2, -1, 0, 1, 2 on the law's scale (0 is the law's point; no re-centering): V0 share above (beside its Gaussian value), V1 boundary share, V2 patches above minus below; V1 and V2 against 20 shuffles (outside beyond k = 2 of the null spread). Key `globe.morphology.rows`.
+
+### stage_globe_v3.py::entropy
+Pixel binary entropy (bits), call-weighted, beside the law's expected plug-in entropy H(e) - phi / (2 n ln 2) at each pixel's calls. Law piece: `CEILING_EPS` (the full surface's entropy, 1 bit). Keys `globe.entropy.entropy_bits`, `law_expected_bits`, `ratio_to_law`, `full_surface_bits`.
+
+### stage_globe_v3.py::_H
+Pixel binary entropy (bits), call-weighted, beside the law's expected plug-in entropy H(e) - phi / (2 n ln 2) at each pixel's calls. Law piece: `CEILING_EPS` (the full surface's entropy, 1 bit). Keys `globe.entropy.entropy_bits`, `law_expected_bits`, `ratio_to_law`, `full_surface_bits`.
+
+### stage_globe_v3.py::territories
+Reads the Law Sphere's per-territory record (`development.law_sphere.jobs`). Law pieces: `OPERATING_HALFWIDTH`, `SD_PERSON_LN_HELD`. A territory is changed when its maintenance error rate on the law's scale, in ln, lies beyond its operating limit; direction right (more writing) or left. Names come from the atlas v3 dictionary when it carries them, otherwise the territory code. Keys `globe.territories.territories_read`, `territories_changed`, `territories`.
+
+### stage_globe_v3.py::_territory_names
+Reads the Law Sphere's per-territory record (`development.law_sphere.jobs`). Law pieces: `OPERATING_HALFWIDTH`, `SD_PERSON_LN_HELD`. A territory is changed when its maintenance error rate on the law's scale, in ln, lies beyond its operating limit; direction right (more writing) or left. Names come from the atlas v3 dictionary when it carries them, otherwise the territory code. Keys `globe.territories.territories_read`, `territories_changed`, `territories`.
+
+### stage_globe_v3.py::tilt.proj
+Least-squares projection of one map onto the tilt basis (a constant and the dipole directions); returns the constant and the tilt coefficients.
+
+### stage_globe_v3.py::minkowski.comps
+The number of connected regions among the selected pixels on one ring of neighbours (for the Minkowski connectivity count).
 

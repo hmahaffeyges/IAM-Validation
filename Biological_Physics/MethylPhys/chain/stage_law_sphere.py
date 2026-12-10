@@ -391,9 +391,9 @@ def spec(rec, Lay, positions, sample=""):
                                share_text="of the sphere's measured cells depart by more than this"))
         if layers: groups.append(dict(name=gname, layers=layers))
     return dict(id="law_sphere", name=f"{sample}: IAM's Law Sphere".strip(": "), groups=groups,
-                about=("IAM's Law Sphere (development). Each point of the sphere is a unit of the IAM Sequencing Atlas (a CpG island, or 50 CpGs "
-                       "outside islands), placed by how it behaves across the 58 healthy cell types. Each layer shows, for this sample, how far each "
-                       "unit departs from its healthy value: the law's value where the law gives one. Departures are read from the sample's own molecules."))
+                about=("IAM's Law Sphere (development). Each point of the sphere is a pixel of Atlas_IAMCell v3 (a CpG island, or 50 consecutive CpGs "
+                       "outside islands). Each layer shows, for this sample, how far each pixel departs from IAM's Law: the law's expected point in the "
+                       "sample's own cell shares. Departures are read from the sample's own molecules; where a point sits on the sphere is drawing layout only."))
 
 # ---- edit 212: the hold alarm (register F245-F248)
 def type_positions():
@@ -481,6 +481,7 @@ def expect_v3(Ccpg, umap, shares, r=None):
     cols = sorted(s); w = np.array([s[c] for c in cols])
     nU = int(umap.max()) + 1; Z = lambda: np.zeros(nU)
     Wc, Ec, Ac, Wo, Ho, Wn = Z(), Z(), Z(), Z(), Z(), Z(); TK = 32; Tc = np.zeros(nU * TK)
+    Cu = np.full(nU, -1, np.int64)   # Sphere-Globe wiring 2026-12-10: each pixel's chromosome (index into X['chromosomes']), layout for the Globe
     calls_all = np.asarray(Ccpg["calls_a"], float) + np.asarray(Ccpg["calls_b"], float); opp_all = np.asarray(Ccpg["opp"], float)
     chroms = sorted({f.split("/")[-1][len("law_level_"):-len(".parquet")] for f in V3.manifest(r) if f.startswith("tier1/law_level/")})
     for ch in chroms:
@@ -504,9 +505,10 @@ def expect_v3(Ccpg, umap, shares, r=None):
         Wn += np.bincount(u[okA], c[okA], nU); Ac += np.bincount(u[okA], (c * a)[okA], nU)
         Wo += np.bincount(u[okH], o[okH], nU); Ho += np.bincount(u[okH], (o * ep)[okH], nU)
         t = np.clip(S["territory"].to_numpy(np.int64), 0, TK - 1); Tc += np.bincount((u * TK + t)[ok_i], minlength=nU * TK)
+        Cu[u[ok_i]] = chroms.index(ch)   # Sphere-Globe wiring 2026-12-10
     with np.errstate(invalid="ignore", divide="ignore"):
         X = dict(e=np.where(Wc > 0, Ec / Wc, np.nan), a=np.where(Wn > 0, Ac / Wn, np.nan), eps=np.where(Wo > 0, Ho / Wo, np.nan),
-                 eps_opp=Wo, territory=Tc.reshape(nU, TK).argmax(1), n_cpg_units=Tc.reshape(nU, TK).sum(1))
+                 eps_opp=Wo, territory=Tc.reshape(nU, TK).argmax(1), n_cpg_units=Tc.reshape(nU, TK).sum(1), chrom=Cu)
     X.update(status="OK", shares_used={c: round(v, 4) for c, v in s.items()}, unmatched=miss, chromosomes=chroms)
     return X
 
@@ -516,6 +518,7 @@ def reading_v3(C, X, conv=None):
     error rate (held error over the law's held error at that pixel, W1); kicks, phi and coins per restore from the observed hold; the halves."""
     import stage_info_sphere as IS
     if X is None: return {"status": "NOT_AVAILABLE", "reason": "atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)"}, None
+    _KQ = getattr(LC, "KOIDE_OF_EPS", None)   # Sphere-Globe wiring 2026-12-10 (F07): the held-versus-lost balance, only as a law-module function
     if X.get("status") != "OK": return {k: v for k, v in X.items() if not isinstance(v, np.ndarray)}, None
     nU = len(X["e"]); e = X["e"]; a = X["a"]; ex = X["eps"]
     ma, ca, mb, cb = (np.asarray(C[k], float)[:nU] for k in ("meth_a", "calls_a", "meth_b", "calls_b")); calls = ca + cb
@@ -529,6 +532,7 @@ def reading_v3(C, X, conv=None):
                angle_law_atlas=_theta(np.nan_to_num(e, nan=0.5), np.nan_to_num(a, nan=0.5)), hold_vs_law=LC.A_CONTROL_FREE(h, ex), hold_vs_law_raw=h / ex, kicks_held=kicks, phi=LC.PHI_OF_ODDS(odds),
                coins_per_restore=LC.COINS_OF_PUSH(push_for_odds(odds)), halves=np.where(okHv, _theta(ba, bb) / hfl, np.nan), depth=calls)
     pile = pileup_mask(calls)
+    if _KQ is not None: Lay["koide_q"] = _KQ(LC.A_CONTROL_FREE(h, 1.0))   # (F07) per pixel, the observed held error on the law's scale
     def summ(m):
         r = dict(units=int(m.sum()))
         t2, f2 = th[m & okL], fl[m & okL]
@@ -545,6 +549,12 @@ def reading_v3(C, X, conv=None):
                      kicks_held=round(float(np.log(od)), 4), phi=round(float(LC.PHI_OF_ODDS(od)), 5), coins_per_restore=round(float(LC.COINS_OF_PUSH(push_for_odds(od))), 4), held_opp=int(opp[mh].sum()))
         mv = m & okHv & ~pile
         if mv.any(): r.update(halves=round(float(np.sqrt(np.nanmean(_theta(ba[mv], bb[mv]) ** 2)) / np.sqrt(np.nanmean(hfl[mv] ** 2))), 3), halves_units=int(mv.sum()))
+        # Sphere-Globe wiring 2026-12-10 (F06): the angle to the atlas v3's counted level and the angle between the law and the atlas, rms over the pixels read
+        ta = Lay["angle_atlas"][m & okL]; ta = ta[np.isfinite(ta)]
+        if len(ta): r["angle_atlas_rms"] = round(float(np.sqrt(np.mean(ta ** 2))), 5)
+        tl = Lay["angle_law_atlas"][m & okL & np.isfinite(a)]
+        if len(tl): r["angle_law_atlas_rms"] = round(float(np.sqrt(np.mean(tl ** 2))), 5)
+        if _KQ is not None and mh.any(): r.update(koide_q=round(float(_KQ(LC.A_CONTROL_FREE(hp, 1.0))), 5), koide_q_law=round(float(_KQ(hl)), 5))   # (F07)
         r.update(pileup_units=int((m & pile).sum())); return r
     terr = np.asarray(X["territory"]); live = X["n_cpg_units"] > 0
     jobs = {f"territory_{int(t)}": summ(live & (terr == t)) for t in sorted(set(terr[live].tolist()))}
@@ -552,4 +562,5 @@ def reading_v3(C, X, conv=None):
                shares_used=X["shares_used"], unmatched_cells=X["unmatched"], chromosomes=len(X["chromosomes"]), whole=summ(live), jobs=jobs,
                layers=[dict(key=k, name=nm_, unit=un, about=ab) for k, nm_, un, ab in LAYERS if k in Lay],
                law=dict(M=round(LC.M, 5), eps_law=round(LC.EPS_LAW, 6), E_hold=round(LC.E_HOLD, 4), floor=LC.FLOOR))
+    if _KQ is None: rec["koide_balance"] = dict(status="NOT_RUN", reason="awaiting the law function KOIDE_OF_EPS on IAM-Web (the held-versus-lost balance of a held error); never typed in the chain")
     rec["_units"] = np.arange(nU).tolist(); return rec, Lay

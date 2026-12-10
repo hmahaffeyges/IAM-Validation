@@ -533,29 +533,39 @@ def _law_sphere_sec(o):
     return h
 
 def _deconv_tools_sec(o):
-    """Edit 358: the Deconvolver's development tools on this sample: every cell's share with its error, lineage, zero-boundary interval,
-    per-cell filter and look-elsewhere q; the instrument line (Koide's null channel) and the goodness of fit; on the cell-free route each cell
-    against its healthy-plasma range."""
+    """The Deconvolver's development tools on Atlas_IAMCell_v3 (identification family wiring 2026-12-10): every cell's share with its block-jackknife
+    error, the small-share interval, the matched filter, the stacked signal and look-elsewhere q; lineages; the platform calibration line; the
+    goodness of fit; the unknown cell; the law channel; read-level origin."""
     d = (o.get("development") or {}).get("deconv_tools") or {}
     h = "<h2 id='v4-deconv-tools'>The Deconvolver's tools: which cells, how sure</h2>"
     if d.get("status") != "OK": return h + f"<p>{chip('not run')} {E(str(d.get('reason') or 'not run on this sample (it needs a sequencing molecule file)'))}</p>"
-    I = d.get("instrument") or {}; g = d.get("goodness_of_fit") or {}; cf = d.get("route") == "cell-free"
-    h += ("<p>" + chip("development") + f" Read on {E(str(d.get('units_read')))} of {E(str(d.get('units')))} reference units, route: {E(str(d.get('route')))}. "
-          f"Instrument line (Koide's null channel, from the units every cell holds alike): level = {E(_f(I.get('a')))} + {E(_f(I.get('b')))} x reference; 0 and 1 on the atlas laboratory. "
-          f"Goodness of fit: reduced chi-square {E(_f(g.get('chi2_red')))} (about 1 when the cells found explain the sample), share of units beyond 4 sd {E(_f(g.get('out4_share')))}.</p>")
-    rows = [r for r in d.get("cells") or [] if r.get("share", 0) > 0 or r.get("present") or (cf and r.get("above_healthy_plasma"))]
-    head = ["cell", "share", "error", "5-95 % interval", "per-cell filter", "q (all cells searched)", "lineage share"] + (["healthy plasma (5/50/95 %)", "excess z"] if cf else [])
+    I = d.get("instrument") or {}; g = d.get("goodness_of_fit") or {}
+    h += ("<p>" + chip("development") + f" {E(str(d.get('reference')))}: read on {E(str(d.get('markers_read')))} of {E(str(d.get('markers')))} marker CpGs, route: {E(str(d.get('route')))}. "
+          f"Platform calibration line: level read = {E(_f(I.get('a')))} ± {E(_f(I.get('a_se')))} + ({E(_f(I.get('b')))} ± {E(_f(I.get('b_se')))}) x reference level. "
+          f"Goodness of fit: reduced chi-square {E(_f(g.get('chi2_red')))} (part no atlas cell explains: {E(_f(g.get('chi2_orthogonal')))} of {E(str(g.get('dof')))} degrees of freedom), "
+          f"share of markers beyond 4 sd {E(_f(g.get('out4_share')))}.</p>")
+    rows = [r for r in d.get("cells") or [] if r.get("share", 0) > 0 or r.get("present")]
+    head = ["cell", "share", "error (k = 1)", "5-95 % interval", "matched filter", "stacked signal z", "q (all cells searched)", "lineage share"]
     body = ""
     for r in rows:
         x = [cellname(r["cell"]), f"{100*r['share']:.2f} %", f"{100*r['se']:.2f} %", f"{100*r['interval_05']:.2f} to {100*r['interval_95']:.2f} %", f"{100*r['filter_share']:.2f} ± {100*r['filter_se']:.2f} %",
-             _f(r.get("q"), 3), f"{100*r['lineage_share']:.2f} % ({len(r['lineage'])} cells)" if len(r["lineage"]) > 1 else ""]
-        if cf: hp = r.get("healthy_plasma_share") or []; x += [" / ".join(f"{100*v:.2f}" for v in hp) if hp else "", _f(r.get("excess_z"), 2)]
+             _f(r.get("stack_z"), 2), _f(r.get("q"), 3), f"{100*r['lineage_share']:.2f} % ({len(r['lineage'])} cells)" if len(r["lineage"]) > 1 else ""]
         body += "<tr>" + "".join(f"<td>{'<b>' if r.get('present') and r.get('called_after_look_elsewhere') else ''}{E(str(v))}</td>" for v in x) + "</tr>"
     h += "<table><tr>" + "".join(f"<th>{E(c)}</th>" for c in head) + "</tr>" + body + "</table>"
-    h += ("<p class='note'>Bold: present (share at least twice its error, and kept after searching every cell). Cells the reference cannot tell apart "
-          "are also given as a lineage with their summed share. Development: these tools are not commissioned and run beside the commissioned "
-          "Deconvolver above; the cells present here are "
-          + E(", ".join(cellname(c) for c in d.get("present") or []) or "none above their errors") + ".</p>")
+    u = d.get("unknown_cell") or {}; lc = d.get("law_channel") or {}; ro = d.get("read_origin") or {}
+    if u.get("share") is not None:
+        h += (f"<p>Unknown cell type (a column whose level at each marker is one of IAM's Law's three states, its layout solved in this sample): share "
+              f"{E(_f(u.get('share')))}, interval {E(str(u.get('interval')))}; " + ("detected" if u.get("detected") else "not detected") + ".</p>")
+    if lc.get("status") == "OK":
+        h += (f"<p>Law channel (each cell's held and bare levels from IAM's Law at its own looseness and loose share): reduced chi-square {E(_f(lc.get('chi2_red_law')))} "
+              f"against {E(_f(lc.get('chi2_red_measured')))} on the measured levels; {E(str(lc.get('cells_on_the_law')))} cells on the law.</p>")
+    if ro.get("status") == "OK":
+        ua = ro.get("unlike_any_atlas_cell") or {}
+        h += (f"<p>Read-level origin: {E(str(ro.get('molecules_at_markers')))} molecules at marker CpGs; molecules unlike every atlas cell (closer to the full surface, at least three marker CpGs): "
+              f"{E(str(ua.get('molecules')))} ({E(_f(ua.get('per_million_3plus')))} per million).</p>")
+    h += ("<p class='note'>Bold: present (share minus twice its error above zero, and kept after searching every cell at a 5 % false-discovery rate). Cells the reference cannot "
+          "tell apart at this sample's counts are also given as a lineage with their summed share. Development: these tools are not commissioned and run beside the "
+          "commissioned Deconvolver above; the cells present here are " + E(", ".join(cellname(c) for c in d.get("present") or []) or "none above their errors") + ".</p>")
     return h
 
 def build(o, out, sid):
