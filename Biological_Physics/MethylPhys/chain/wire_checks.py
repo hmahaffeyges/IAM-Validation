@@ -108,7 +108,40 @@ def W4():
     return ok, dict(score_at_law=r0["more_writing_lnD"], score_lowered=r1["more_writing_lnD"], operating_range=r0["operating_range_lnD"])
 
 
-CHECKS = dict(W1=W1, W2=W2, W3=W3, W4=W4)
+def W5(seed=11, n_mix=40, depth=10):
+    """The Deconvolver on Atlas_IAMCell_v3 (### WIRE-DECONV plan): (a) each cell type's own atlas levels, read at `depth` calls per marker, come
+    back as that type at share >= 0.9; (b) planted mixtures of 2 to 6 types at shares 0.01 to 0.6: each planted share inside its own 95 %
+    interval in >= 90 % of planted cells; (c) a type planted at 0 has an interval that includes 0 in >= 90 % of cases."""
+    import pandas as pd, stage_seq_atlas as SQ, stage_v4 as V4
+    ref = SQ.deconv_reference_v3()
+    if ref is None: return False, dict(reason="Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing")
+    R, M = ref; mu = R["mu"].clip(0.0, 1.0); cells = list(R["cells"]); rng = np.random.default_rng(seed)
+    def read(level):
+        n = rng.poisson(depth, len(level)); keep = n > 0
+        return pd.Series(rng.binomial(n[keep], level[keep]) / n[keep], index=np.asarray(M)[keep])
+    pure = {}
+    for c in cells:
+        r = V4.stage_d21(read(mu[c].to_numpy()), sequencing=True, seqref=ref)
+        sh = {x["cell"]: x["share"] for x in r.get("cells") or []}; pure[c] = round(sh.get(c, 0.0), 3)
+    ok_a = sum(v >= 0.9 for v in pure.values()) / len(pure)
+    hit = tot = z_hit = z_tot = 0; worst = []
+    for _ in range(n_mix):
+        k = int(rng.integers(2, 7)); pick = list(rng.choice(cells, k, replace=False))
+        w = rng.dirichlet(np.ones(k)); w = np.clip(w, 0.01, 0.6); w = w / w.sum()
+        lvl = sum(wi * mu[c].to_numpy() for wi, c in zip(w, pick))
+        r = V4.stage_d21(read(lvl), sequencing=True, seqref=ref)
+        got = {x["cell"]: x for x in r.get("cells") or []}
+        for wi, c in zip(w, pick):
+            lo, hi = got[c]["interval_95"]; tot += 1; inside = lo - 1e-9 <= wi <= hi + 1e-9; hit += inside
+            if not inside: worst.append((c, round(float(wi), 3), got[c]["share"], [lo, hi]))
+        for c in rng.choice([x for x in cells if x not in pick], 3, replace=False):
+            lo, hi = got[c]["interval_95"]; z_tot += 1; z_hit += lo <= 1e-9
+    d = dict(pure_share_ge_0p9=round(ok_a, 3), pure_lowest=sorted(pure.items(), key=lambda t: t[1])[:6], planted_inside=f"{hit}/{tot}",
+             zero_inside=f"{z_hit}/{z_tot}", misses=worst[:8], markers=len(M), cells=len(cells), depth=depth)
+    return (ok_a >= 0.9 and hit >= 0.9 * tot and z_hit >= 0.9 * z_tot), d
+
+
+CHECKS = dict(W1=W1, W2=W2, W3=W3, W4=W4, W5=W5)
 
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0

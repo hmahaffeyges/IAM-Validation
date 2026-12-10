@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V21 = os.path.join(HERE, "..", "atlas", "v2.1")
 SEQ = os.path.join(HERE, "Runtime Matrices", "Seq_Atlas")
 MANIFEST = os.path.join(HERE, "reference_manifest.json")
+V3REF = os.path.join(HERE, "Runtime Matrices", "IAMCell_v3")   # WIRE-DECONV 2026-12-09: references the chain builds from Atlas_IAMCell_v3 (the Deconvolver's)
 _done = {}
 
 def _sha(p):
@@ -33,7 +34,11 @@ def _seq_files():
 def build():
     M = {"_about": "checksums of the IAM Sequencing Atlas files the chain reads as its healthy reference (chain/Runtime Matrices/Seq_Atlas); built by reference_door.py build",
          "files": {f: dict(bytes=os.path.getsize(os.path.join(SEQ, f)), sha256=_sha(os.path.join(SEQ, f))) for f in _seq_files()}}
-    json.dump(M, open(MANIFEST, "w"), indent=1); return len(M["files"])
+    M["iamcell_v3"] = {f: dict(bytes=os.path.getsize(os.path.join(V3REF, f)), sha256=_sha(os.path.join(V3REF, f))) for f in _v3_files()}
+    json.dump(M, open(MANIFEST, "w"), indent=1); return len(M["files"]) + len(M["iamcell_v3"])
+
+def _v3_files():
+    return sorted(f for f in (os.listdir(V3REF) if os.path.isdir(V3REF) else []) if f.endswith((".parquet", ".json")) and not f.startswith("."))
 
 def check():
     """Each atlas file against its published checksum; cached for the process. Returns dict(ok, atlases, files, refused)."""
@@ -55,6 +60,13 @@ def check():
         if os.path.getsize(p) != v["bytes"] or _sha(p) != v["sha256"]: refused.append("IAM Sequencing Atlas/" + f)
     extra = [f for f in _seq_files() if f not in S]
     if extra: refused += ["not in the reference manifest: Seq_Atlas/" + f for f in extra]
+    S3 = json.load(open(MANIFEST)).get("iamcell_v3", {}) if os.path.exists(MANIFEST) else {}
+    for f, v in S3.items():   # WIRE-DECONV: the chain's v3 references, each against its checksum; an unlisted file is refused
+        p = os.path.join(V3REF, f)
+        if not os.path.exists(p): continue
+        n += 1
+        if os.path.getsize(p) != v["bytes"] or _sha(p) != v["sha256"]: refused.append("IAMCell_v3 reference/" + f)
+    refused += ["not in the reference manifest: IAMCell_v3/" + f for f in _v3_files() if f not in S3]
     try:   # wiring edit 2026-12-09: the IAMCell atlas v3 (IAMCELL_ATLAS), sizes here, sha256 as each file is read (stage_iamcell_atlas.checked)
         import stage_iamcell_atlas as _V3; v3 = _V3.door()
     except Exception as e: v3 = dict(ok=False, atlas="Atlas_IAMCell v3", state="refused: " + str(e)[:200])

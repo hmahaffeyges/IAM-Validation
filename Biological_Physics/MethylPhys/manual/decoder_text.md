@@ -1070,6 +1070,9 @@ The bundle carries this table as `reference_rule`, and each atlas-referenced rea
 reads (no same-run healthy tare)". The word "untared" in older bundles, and the optional same-run tare in the code, are left from the array method
 this rule retired; on sequencing neither applies, and "untared" never meant a missing step. Group-A alone compares groups.
 
+### reference_door.py::_v3_files
+The files in Runtime Matrices/IAMCell_v3 (the references the chain builds from Atlas_IAMCell_v3, the Deconvolver's first): each must be listed with its size and sha256 in reference_manifest.json under iamcell_v3, or the door refuses the run.
+
 ### The three Met-A readings on a sequenced sample, and why they can differ on one library
 
 Met-A asks whether a cell's methylation record has become more disordered than a healthy cell of the same type holds it (normalized methylation entropy against a cell-type-matched healthy reference). On a sequenced sample the chain reads it three ways. Each uses a different set of sites and a different healthy expectation, so on one library the three need not agree.
@@ -4343,6 +4346,11 @@ Generated from IAM-Web eq:Q_BARE (never edited here). Q_BARE = (1 + exp(-LND_LEV
 
 `Q_BARE(NB) = (1 + exp(-LND_LEVEL - NB)) / 3` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
+### stage_law_constants.py::OPERATING_HALFWIDTH
+Generated from IAM-Web eq:OPERATING_HALFWIDTH (never edited here). OPERATING_HALFWIDTH(SE, W) = 2 sqrt(SE^2 + W^2): the normal operating range's half-width in ln around the reference point, from the sample's own metering uncertainty SE and the person-to-person width W (k = 2); readings beyond it are exceedances
+
+`OPERATING_HALFWIDTH(SE, W) = 2 * exp(0.5 * log(SE ** 2 + W ** 2))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
 ### stage_law_sphere.py::pileup_mask
 
 A unit read deeper than PILEUP_X (10) times the sample's median calls per unit is a depth pile-up, usually a repeat where reads from many places stack, and is left out of every pooled hold reading and the hold alarm (edit 218). A chain rule, not physics. Before this the whole-sample and per-job hold pooled only units with at least 200 held chances, which at atlas depth were mostly pile-ups (held error 0.079 on the known-answer library), so a healthy library read 1.73 times its own line. With pile-ups out the same library reads 0.04253, against IAM-A's 0.042375 over the whole genome; 5 and 20 times the median give the same to 0.0001. The whole-sample and per-job records also carry the halves (the angle between the two strands' levels over its counting floor).
@@ -4875,6 +4883,12 @@ Sequenced samples are read against the IAM Sequencing Atlas only: which cells ar
 ### stage_seq_atlas.py::swap_dir
 Edit 285 (development, run_sample.py's rebuilt-atlas option (dev_seq_atlas_dir)): reads a rebuilt IAM Sequencing Atlas in place of the committed one, for each reference the rebuilt folder holds under the same name and place as under Runtime Matrices/Seq_Atlas (the names in SWAPPABLE: in-mix sites, Deconvolver reference, Met-A reference, held-error reference, floor sites, input floors, the per-input count tables, sphere and noise columns, the inner reference; and law_sphere/). Function defaults bound to the old path at import are repointed too. Used for a new cell's held-out test (the cord blood B column: each donor read against the atlas rebuilt without it). The bundle lists what was read from the rebuilt folder, not door-checked.
 
+### stage_seq_atlas.py::deconv_reference_v3
+The Deconvolver's sequencing reference from Atlas_IAMCell_v3 (WIRE-DECONV, 2026-12-09): Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet, one row per marker CpG (column probe = the CpG number), '<cell>|mu' and '<cell>|sd' for each of the 74 cell types. Markers are the atlas's stable identifiers, the 50 held and 50 unmethylated with the highest brilliance at 10 calls per cell type; mu = methylated calls over calls in the atlas libraries (the identity ruler), sd = the person variance's square root with a floor of 0.01; a CpG is kept only where every type has at least 10 calls. Built by jobs/deconv_ref_v3.py from the atlas files, whose sha256 it records; checked by the reference door. Returns (R, markers) as stage_v4.stage_d21 takes it, or None when absent.
+
+### stage_seq_atlas.py::levels_at
+The sample's methylation level at each marker CpG from the chain's own per-CpG counter (stage_law_sphere.count_pat_cpg, both read halves): methylated calls over calls, only where there is at least one call. Returns the levels and the calls, keyed by CpG number. The Deconvolver and the Law Sphere read the same counts, counted once (stage_prefetch.share).
+
 ### stage_metaa_atlas.py::expected_H_spread
 Edit 286 (development, run_sample.py's spread option; findings F313-F319): the expected disorder at each site of a sequenced sample when its level is drawn around the healthy level with the atlas's person-to-person spread (variance v) and then read as k of n reads, k ~ BetaBinomial; the exact binomial where v is 0. With SPREAD on it replaces the copy correction for whole-sample Met-A, the territories and Met-A in the mix: the copy correction read uneven floor sites as copies where there were none, and a conversion error moved it; the spread is measured by the atlas itself.
 
@@ -5010,6 +5024,9 @@ Edit 320: a pass's result from its side-by-side worker if started, otherwise the
 ### stage_prefetch.py::state
 Edit 320: the recorded state (passes started, used, fallen back); closes the worker pool once every started pass is taken.
 
+### stage_prefetch.py::share
+A pass two stages take: the first call takes it from the side-by-side worker (or runs it), the second receives the same object. Used for the per-CpG counts, which the Deconvolver (atlas v3 levels) and the Law Sphere both read.
+
 ### stage_q2_selfref.py::load_positions
 Edit 332: the hg19 CpG positions (bp) by CpG index, built from the public genome (F383); used only for the development density tally.
 
@@ -5105,4 +5122,7 @@ One layer on one chromosome as a table (cpg, pos and the cells asked for). With 
 
 ### stage_iamcell_atlas.py::tier0
 The checked path of one tier-0 file (the dictionary, the per-cell reference percell_ref_v3.npz, runs, loose domains, the Law Sphere's unit tables, the laboratory-split map).
+
+### run_sample.py::main._cnt_v3
+The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 

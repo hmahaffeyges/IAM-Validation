@@ -301,6 +301,22 @@ def deconv_reference_of(path=DECONV_REF):
     mu = T[[c + "|mu" for c in cells]]; mu.columns = cells; sd = T[[c + "|sd" for c in cells]]; sd.columns = cells
     return dict(mu=mu, sd=sd, cells=cells, spread="full"), list(T.index)
 
+DECONV_REF_V3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "IAMCell_v3", "deconv_reference_v3.parquet")
+
+def deconv_reference_v3(path=DECONV_REF_V3):
+    """WIRE-DECONV (2026-12-09): the Deconvolver's sequencing reference from Atlas_IAMCell_v3 (74 cell types; markers = the atlas's stable
+    identifiers, top brilliance per cell, held and unmethylated; index = CpG number). Built by jobs/deconv_ref_v3.py; None when absent."""
+    return deconv_reference_of(path)
+
+def levels_at(markers, Ccpg, min_calls=1):
+    """The sample's methylation level at each marker CpG from the chain's own per-CpG counter (stage_law_sphere.count_pat_cpg: meth/calls,
+    both read halves): {CpG number as text: level}, only where it has at least min_calls calls."""
+    import numpy as np
+    idx = np.array([int(k) for k in markers], dtype=np.int64)
+    m = np.asarray(Ccpg["meth_a"], np.float64)[idx] + np.asarray(Ccpg["meth_b"], np.float64)[idx]
+    n = np.asarray(Ccpg["calls_a"], np.float64)[idx] + np.asarray(Ccpg["calls_b"], np.float64)[idx]
+    return {str(k): float(mm / nn) for k, mm, nn in zip(idx, m, n) if nn >= min_calls}, {str(k): float(nn) for k, nn in zip(idx, n) if nn >= min_calls}
+
 DECONV_DROP = ()   # 2026-11-03 (run_sample.py --dev-deconv-drop; development, diagnosis only): cells held out of the Deconvolver's sequencing reference
 
 def metaa_reference(piece_dirs, out):

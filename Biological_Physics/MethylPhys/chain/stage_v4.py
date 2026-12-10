@@ -33,7 +33,7 @@ def atlas_panel():
 
 def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None):
     if seqref is not None:   # 2026-10-30 (plan 35.30, development): a sequenced sample split on the IAM Sequencing Atlas (stage_seq_atlas.deconv_reference_of)
-        R, M = seqref; panel = list(R["cells"]); ref = "IAM Sequencing Atlas (development)"
+        R, M = seqref; panel = list(R["cells"]); ref = "Atlas_IAMCell_v3"   # WIRE-DECONV 2026-12-09
     else:
         panel = list(panel or D21.BLOOD6); ref = "IAM-Atlas v2.1"
         if tuple(panel) not in _REF:

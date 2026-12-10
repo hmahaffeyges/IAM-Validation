@@ -1476,7 +1476,6 @@ def main():
             _dref = getattr(a, "dev_deconv_ref", None)   # 2026-11-04: --dev-deconv-ref, development, diagnosis only; a bare name is a file beside the committed reference
             if _dref and not os.path.exists(_dref): _dref = os.path.join(os.path.dirname(_SQd.DECONV_REF), os.path.basename(_dref))
             if _dref and not os.path.exists(_dref): print(f"--dev-deconv-ref {a.dev_deconv_ref}: not found"); return 2
-            _dsr = _SQd.deconv_reference_of(_dref or _SQd.DECONV_REF)
             if os.path.exists(os.path.join(_SQd.ARRAY_COLS, "mu_part1.parquet")): _SAd.SEQ_ATLAS = _SQd.ARRAY_COLS   # and its in-mix readings against the sequencing atlas's counted levels
             if getattr(a, "dev_seq_counted_mix", False) or (getattr(a, "dev_seq_half_cols", None) and getattr(a, "dev_seq_ref_half", None)):   # 2026-11-20 (edit 226)
                 _SAd.COUNTED_MIX = True; o["counted_mix"] = "on: in-mix expectations from the reference's own reads at a common depth (edit 226)"
@@ -1494,6 +1493,18 @@ def main():
             o["v21_levels"] = _SAd.V21_USED   # edit 268: the cells read on v2.1, filled as the readings run
             o["sequencing_ruler"] = dict(deconvolver="IAM Sequencing Atlas" if _dsr else "IAM-Atlas v2.1", in_mix_levels="IAM Sequencing Atlas" if _SAd.SEQ_ATLAS else "IAM-Atlas v2.1 in sequencing units",
                                          metaa_sites="chosen on IAM-Atlas v2.1 (one instrument, one set of sites)", flag="development (plan 35.30)")
+        _bv3 = _nv3 = _bv3_fit = None
+        if a._seqv and a.pat:   # WIRE-DECONV (2026-12-09; author: 'no old atlas, no old anything'): every sequencing sample identified on Atlas_IAMCell_v3,
+            import stage_seq_atlas as _SQv3, stage_law_sphere as _LSv3   # its levels from the chain's own per-CpG counts (the same counts the Law Sphere reads)
+            _dsr = _SQv3.deconv_reference_v3()
+            if _dsr is not None:
+                def _cnt_v3():
+                    import gzip as _gz; _r = _LSv3.load_ref(); _um = _LSv3.unit_map(_r["isl_first"], _r["isl_last"], _r["block"], _r["n"])
+                    _cc = _LSv3.count_pat_cpg(_gz.open(a.pat, "rt") if a.pat.endswith(".gz") else open(a.pat), _r["n"]); _C = _LSv3.to_units(_cc, _um); _C["_cpg"] = _cc; return _C
+                _Cv3 = __import__("stage_prefetch").share("law_sphere", _cnt_v3)
+                _bv3, _nv3 = _SQv3.levels_at(_dsr[1], _Cv3["_cpg"])
+            o["sequencing_ruler"] = dict(deconvolver="Atlas_IAMCell_v3 (74 cell types)" if _dsr is not None else "NOT AVAILABLE: Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing",
+                                         markers=(len(_dsr[1]) if _dsr is not None else 0), markers_read=(len(_bv3) if _bv3 else 0))
         if getattr(a, "dev_seq_end_cal", False) and a._seqv:   # 2026-11-12 (development, the eighth form): the library's end error taken out of every level, before the shares
             try:
                 import stage_metaa_atlas as _SAec; _b0ec = _pd.Series(beta, dtype="float64")
@@ -1514,7 +1525,7 @@ def main():
                 if any((x or {}).get("mapped") for x in o["curve_cal"]["designs"].values()): beta = _bcc
                 print("Stage C: each design's response on its own calibrators: " + "; ".join(f"{k} {v.get('levels', 0)} levels, largest {v.get('largest_correction')}" if v.get("mapped") else f"{k} not mapped" for k, v in o["curve_cal"]["designs"].items()), flush=True)
             except Exception as e: o["curve_cal"] = {"mapped": False, "reason": f"{type(e).__name__}: {str(e)[:160]}"}
-        print("Stage D21: cell shares against " + ("the IAM Sequencing Atlas (development)" if _dsr else "IAM-Atlas v2.1"), flush=True)
+        print("Stage D21: cell shares against " + ("Atlas_IAMCell_v3" if _dsr else "IAM-Atlas v2.1 (arrays)"), flush=True)
         _beta_raw = _beta_fit = None   # edit 276
         if a.pat and getattr(a, "_seqv", None) and not getattr(a, "no_lab_correction", False):   # edit 246 (F275): the laboratory correction from the sample's own reads
             try:
@@ -1528,7 +1539,10 @@ def main():
                 if o["lab_correction"].get("applied"): print(f"Laboratory correction: the sample's false-mark rate {o['lab_correction']['q_sample']:.5f}, the atlas's {o['lab_correction']['q_atlas']:.5f}; every site level put on the atlas's scale", flush=True)
             except Exception as _e: o["lab_correction"] = dict(applied=False, status="ERROR", reason=f"{type(_e).__name__}: {str(_e)[:200]}")
         elif a.pat and getattr(a, "_seqv", None): o["lab_correction"] = dict(applied=False, reason="--no-lab-correction (development)")
-        o["cell_shares"] = V4.stage_d21(_pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_dsr, counts=(a._seqc if (a._seqv and getattr(a, "dev_seq_noise_weight", False) and a._seqc is not None) else None))
+        if _bv3 is not None:   # WIRE-DECONV: the same laboratory correction on the v3 levels (unclipped for the fit, as edit 276)
+            if (o.get("lab_correction") or {}).get("applied"): _bv3_fit, _ = _CCv.apply_levels(_bv3, a._site_counts, _CCv.load_ref(), clip=False)
+            else: _bv3_fit = _bv3
+        o["cell_shares"] = V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_dsr, counts=(a._seqc if (a._seqv and getattr(a, "dev_seq_noise_weight", False) and a._seqc is not None) else None))
         if a._seqv and _dsr is not None and not getattr(a, "dev_v21_presence", False):   # edit 280: the IAM Sequencing Atlas only
             o["cell_shares_v21"] = dict(status="NOT_RUN", reason="sequenced samples are read against the IAM Sequencing Atlas only; IAM-Atlas v2.1 is the array atlas (on sequenced blood it misreads monocytes and NK as tissue macrophages, presence test its levels are not a healthy ruler for sequencing, F301); development option --dev-v21-presence")
         if a._seqv and _dsr is not None and getattr(a, "dev_v21_presence", False):   # edit 267: which cells are present, also read against IAM-Atlas v2.1 (79 types), development

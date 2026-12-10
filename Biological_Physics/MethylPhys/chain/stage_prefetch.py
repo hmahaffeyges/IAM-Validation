@@ -44,10 +44,18 @@ def start(pat, region, names=None):
 
 def get(name, fallback):
     """The pass's result from the side-by-side worker if started; otherwise (or if the worker failed) the stage's own call, fallback()."""
+    if name in _SHARED: return _SHARED.pop(name)   # WIRE-DECONV: the shared pass, handed to its second stage
     r = _P.pop(name, None)
     if r is None: return fallback()
     try: v = r.get(); _STATE.setdefault("used", []).append(name); return v
     except Exception as e: _STATE.setdefault("fell_back", []).append(f"{name}: {type(e).__name__}"); return fallback()
+
+_SHARED = {}
+def share(name, fallback):
+    """WIRE-DECONV (2026-12-09): a pass two stages take (the Deconvolver's v3 levels and the Law Sphere both read the per-CpG counts):
+    the first call takes it (get), the second receives the same object; counted once."""
+    if name not in _SHARED: _SHARED[name] = get(name, fallback)
+    return _SHARED[name]
 
 def state():
     """The recorded state; closes the worker pool once every started pass has been taken."""

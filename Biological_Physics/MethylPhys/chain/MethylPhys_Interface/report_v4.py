@@ -248,10 +248,15 @@ def _figs(o, base):
         cv = c.get("C_rel") if c.get("C_rel") is not None else None
         F["cscore"] = RF.cscore_png(base + "_gauge_cscore.png", cv, 1.152, 0.877, f"{o.get('specimen', '')}",
                                     str(c.get("C_call") or ("not tared: no reading on the band" if cv is None else "")))
-    if q.get("A") is not None and q.get("predicted"):
-        ep = float(q["predicted"])
-        F["iam_a"] = RF.gauge_png(base + "_gauge_iam_a.png", "IAM-A", float(q["A"]), LC.FLOOR / ep, 0.5 / ep, (q["band"]["lo"], q["band"]["hi"]),
-                                  f"{cellname(q.get('cell', ''))}, against its own reference", str(q.get("state", "")))
+    _cf = (((o.get("development") or {}).get("law_sphere") or {}).get("control_free") or {})   # wiring 2026-12-09: the derived maintenance error rate on the law's scale
+    if _cf.get("status") == "OK" and (_cf.get("law") or {}).get("A_law_expected"):
+        import math as _m
+        ep = float(_cf["law"]["A_law_expected"]); A = float(_cf["A_control_free"])
+        opp = sum(float(b_.get("opp") or 0) for b_ in (_cf.get("bins") or [])); meas = float(_cf["law"].get("A_law_measured") or ep)
+        se = 1.0 / _m.sqrt(opp * meas) if opp > 0 and meas > 0 else 0.0   # metering uncertainty of ln(rate) from the sample's own opportunities (long form 1e.15)
+        hw = LC.OPERATING_HALFWIDTH(se, LC.SD_PERSON_LN_HELD)
+        F["iam_a"] = RF.gauge_png(base + "_gauge_iam_a.png", "maintenance error rate", A, LC.A_CONTROL_FREE(LC.FLOOR, ep), LC.A_CONTROL_FREE(LC.CEILING_EPS, ep),
+                                  (_m.exp(-hw), _m.exp(hw)), "the sample against IAM's Law at its own layout", "")
     k = o.get("coupling_a") or {}
     if k.get("A") is not None and k.get("ceiling") and (k.get("band") or {}).get("lo") is not None:
         F["coupling"] = RF.gauge_png(base + "_gauge_coupling.png", "coupling-A", float(k["A"]), 0.0, float(k["ceiling"]), (k["band"]["lo"], k["band"]["hi"]),
