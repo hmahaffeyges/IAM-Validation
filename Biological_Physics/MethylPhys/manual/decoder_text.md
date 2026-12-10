@@ -5080,12 +5080,14 @@ law_levels(ref, params): per cell per run CpG the level the law gives: held 1 - 
 
 ### stage_percell_law.py::gather
 gather(lines, ref): reads the sample's molecule lines once; for each unique run, the molecules that overlap it (their calls at the run's CpGs and their counts); and the score-first tallies at the all-bare CpGs (written calls; molecules with at least 3 calls there, and those fully written).
+ A molecule is parsed only when its span touches a unique run or an all-bare site (a position test on sorted lists first), so a whole-genome sample is read in one pass without building arrays for every molecule.
 
 ### stage_percell_law.py::em_cell
 em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Bern(y; p_X) + (1 - pi) sum_o w_o prod Bern(y; p_o,i), fitted by EM for the cell's local share pi and its own rate (held error eps or stray rate q); standard error sqrt(r(1 - r)/n_eff) from the effective calls. Synthetic check (3 cells, known shares): planted 1 and 3 on the bare side read 1.14 +- 0.21 and 3.44 +- 0.36; planted 1 and 2 on the held side 1.00 +- 0.09 and 2.06 +- 0.13; shares recovered.
 
 ### stage_percell_law.py::read
 read(lines, shares, ref, meter): per called cell, held A_cell = eps_cell / (T mean eps_law) and bare B_cell = (q_cell - meter) / mean stray_law over its run CpGs, each with its standard error, local share and molecules; NOT_ASSESSABLE under 30 molecules at the cell's runs (counting). 1 is the law's reference point; right of 1 is more writing, the cell still itself. Plus score_first (written calls and fully written molecules per million at the all-bare CpGs).
+ Called by the one button (work_list 2a): after IAM's Law Sphere, with the Deconvolver's shares and the sample's own false-mark rate from the islands meter as the meter. Cell names are matched without regard to case (both come from the atlas v3 dictionary); shares the reference does not carry are listed as unmatched_cells. Written to the bundle as each_cell.
 
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 

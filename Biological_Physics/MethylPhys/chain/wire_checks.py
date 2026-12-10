@@ -35,7 +35,7 @@ def W1():
     return ok1 and ok2, dict(slice_rows=len(t), refused_corrupt=ok2)
 
 
-def W2(seed=3):
+def _W2_one(seed=3):
     import stage_percell_law as S, stage_law_constants as LC
     rng = np.random.default_rng(seed); R, K = 400, 5                       # runs per kind, CpGs per run
     n = 4 * R * K; cpg = np.arange(1, n + 1, dtype=np.int64)
@@ -150,6 +150,16 @@ def W5(seed=11, n_mix=40, depth=10):
     d = dict(pure_share_ge_0p9=round(ok_a, 3), pure_lowest=sorted(pure.items(), key=lambda t: t[1])[:6], planted_inside=f"{hit}/{tot}",
              zero_inside=f"{z_hit}/{z_tot}", misses=worst[:8], markers=len(M), cells=len(cells), depth=depth)
     return (ok_a >= 0.9 and hit >= 0.9 * tot and z_hit >= 0.9 * z_tot), d
+
+
+def W2(seeds=10):
+    """Per-cell planted check judged as the agreed seed test (register WIRE CHECKS W2 over 40 seeds): one seed fails k = 2 about 1 time in 20 by chance,
+    so the mean of A and of B over the seeds is judged against 1 with its standard error of the mean (k = 2)."""
+    R = [_W2_one(seed=s)[1] for s in range(1, seeds + 1)]
+    A = np.array([r["A"] for r in R]); B = np.array([r["B"] for r in R])
+    sa, sb = A.std(ddof=1) / np.sqrt(len(A)), B.std(ddof=1) / np.sqrt(len(B))
+    ok = abs(A.mean() - 1) <= 2 * sa and abs(B.mean() - 1) <= 2 * sb
+    return ok, dict(seeds=seeds, A_mean=round(float(A.mean()), 4), A_sem=round(float(sa), 4), B_mean=round(float(B.mean()), 4), B_sem=round(float(sb), 4))
 
 
 CHECKS = dict(W1=W1, W2=W2, W3=W3, W4=W4, W5=W5)

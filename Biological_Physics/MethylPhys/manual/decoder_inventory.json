@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2005,
+   "lines": 2012,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -270,13 +270,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 522,
-     "end": 603,
+     "end": 610,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 82,
+     "lines": 89,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -290,8 +290,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 605,
-     "end": 630,
+     "line": 612,
+     "end": 637,
      "args": [
       "a",
       "cnt",
@@ -307,8 +307,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 633,
-     "end": 691,
+     "line": 640,
+     "end": 698,
      "args": [
       "a",
       "o",
@@ -328,8 +328,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 695,
-     "end": 728,
+     "line": 702,
+     "end": 735,
      "args": [
       "pat"
      ],
@@ -349,8 +349,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 730,
-     "end": 741,
+     "line": 737,
+     "end": 748,
      "args": [
       "a"
      ],
@@ -364,8 +364,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 744,
-     "end": 2002,
+     "line": 751,
+     "end": 2009,
      "args": [],
      "lines": 1259,
      "doc": "",
@@ -399,8 +399,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1157,
-     "end": 1161,
+     "line": 1164,
+     "end": 1168,
      "args": [
       "r"
      ],
@@ -416,8 +416,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1392,
-     "end": 1399,
+     "line": 1399,
+     "end": 1406,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -429,8 +429,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1497,
-     "end": 1499,
+     "line": 1504,
+     "end": 1506,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -442,8 +442,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1895,
-     "end": 1896,
+     "line": 1902,
+     "end": 1903,
      "args": [
       "b",
       "it",
@@ -459,8 +459,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 1968,
-     "end": 1968,
+     "line": 1975,
+     "end": 1975,
      "args": [
       "v"
      ],
@@ -474,8 +474,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 1969,
-     "end": 1977,
+     "line": 1976,
+     "end": 1984,
      "args": [
       "x",
       "depth"
@@ -11828,7 +11828,7 @@
   },
   {
    "file": "stage_percell_law.py",
-   "lines": 138,
+   "lines": 143,
    "functions": [
     {
      "file": "stage_percell_law.py",
@@ -11891,12 +11891,12 @@
      "function": "gather",
      "name": "gather",
      "line": 61,
-     "end": 84,
+     "end": 87,
      "args": [
       "lines",
       "ref"
      ],
-     "lines": 24,
+     "lines": 27,
      "doc": "molecules overlapping each unique run: per run, a list of (reference column indices, calls 1 = methylated, weight).",
      "constants": [],
      "data_files": [],
@@ -11906,8 +11906,8 @@
      "file": "stage_percell_law.py",
      "function": "em_cell",
      "name": "em_cell",
-     "line": 86,
-     "end": 105,
+     "line": 89,
+     "end": 108,
      "args": [
       "mols",
       "pX_of",
@@ -11925,8 +11925,8 @@
      "file": "stage_percell_law.py",
      "function": "read",
      "name": "read",
-     "line": 107,
-     "end": 137,
+     "line": 110,
+     "end": 142,
      "args": [
       "lines",
       "shares",
@@ -11934,7 +11934,7 @@
       "meter",
       "classed_L"
      ],
-     "lines": 31,
+     "lines": 33,
      "doc": "lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); meter: the sample's own false-mark rate.",
      "constants": [
       "MIN_MOLECULES"

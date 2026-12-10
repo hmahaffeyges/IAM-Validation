@@ -62,9 +62,12 @@ def gather(lines, ref):
     """molecules overlapping each unique run: per run, a list of (reference column indices, calls 1 = methylated, weight)."""
     lo, hi, cpg = ref["run_lo"], ref["run_hi"], ref["cpg"]; order = np.argsort(lo); los = lo[order]; his_max = np.maximum.accumulate(hi[order])
     out = {}; allbare = ref["allbare"]; ab = dict(calls=0, meth=0, mols=0, full=0)
+    import bisect; _lo = los.tolist(); _hm = his_max.tolist(); _ab = np.asarray(allbare).tolist()
     for line in lines:
         p = line.rstrip("\n").split("\t")
         if len(p) < 4: continue
+        _i0 = int(p[1]); _e = _i0 + len(p[2]) - 1; _s = bisect.bisect_right(_lo, _e); _a = bisect.bisect_left(_ab, _i0)
+        if not ((_s > 0 and _hm[_s - 1] >= _i0) or (_a < len(_ab) and _ab[_a] <= _e)): continue   # touches no unique run and no all-bare site
         i0, pat, w = int(p[1]), p[2], int(p[3]); pos = np.array([i0 + q for q, ch in enumerate(pat) if ch != "."], np.int64)
         if not len(pos): continue
         y = np.array([1 if ch == "C" else 0 for ch in pat if ch != "."], np.int8)
@@ -110,6 +113,8 @@ def read(lines, shares, ref=None, meter=0.0, classed_L=None):
     if ref is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)")
     cells = [str(c) for c in ref["cells"]]; params = cell_params(cells, classed_L)
     P, EPS, STR = law_levels(ref, params); runs, ab = gather(lines, ref)
+    _low = {str(k).strip().lower(): float(v) for k, v in shares.items()}; shares = {c: _low.get(c.strip().lower(), 0.0) for c in cells}
+    unmatched = sorted(k for k, v in _low.items() if v > 0 and k not in {c.strip().lower() for c in cells})
     present = [c for c in cells if shares.get(c, 0) > 0]; res = {}
     for c in present:
         j = cells.index(c); others = [cells.index(o) for o in present if o != c]
@@ -133,5 +138,5 @@ def read(lines, shares, ref=None, meter=0.0, classed_L=None):
         res[c] = row
     sf = dict(written_calls_per_million=round(1e6 * ab["meth"] / ab["calls"], 2) if ab["calls"] else None, calls=ab["calls"],
               fully_written_molecules_per_million=round(1e6 * ab["full"] / ab["mols"], 2) if ab["mols"] else None, molecules=ab["mols"])
-    return dict(status="OK", label="each cell on IAM's Law at its unique runs (development, information-sphere branch)", score_first=sf, cells=res,
+    return dict(status="OK", label="each cell on IAM's Law at its unique runs (atlas v3)", score_first=sf, cells=res, unmatched_cells=unmatched,
                 reference=dict(unique_runs=int(len(ref["run_lo"])), cpgs=int(len(ref["cpg"])), all_bare=int(len(ref["allbare"]))))

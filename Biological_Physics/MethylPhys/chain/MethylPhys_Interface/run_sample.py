@@ -563,6 +563,13 @@ def _law_sphere(a, cnt, o):
             _b3 = _BS.read(C, ref, _ls3, _uu3, LS.pileup_mask); _cc3 = (o.get("label_check") or {}).get("chain_cell") or (o.get("iam_a") or {}).get("cell")
             _b3["score"] = _BS.score(_b3, _cc3); rec["bare_side"] = _b3; o["bare_side"] = _b3   # a main reading (top-level bundle bare_side); every bin kept (author 2026-12-06: all data stays)
         except Exception as e: rec["bare_side"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    if sh and getattr(a, "pat", None):   # work_list 2a (2026-12-09): each cell found, scored on IAM's Law at its unique runs on atlas v3
+        try:
+            import stage_percell_law as _PL
+            print("Each cell on IAM's Law: maintenance error rate and de novo rate at each cell's unique runs (atlas v3)", flush=True)
+            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, meter=float(_qs or 0.0))
+            o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
+        except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # work_list 1f (2026-12-09): the unused-islands reading (measured on the old sequencing atlas) is removed from the Law Sphere record; it returns
     # rebuilt on Atlas_IAMCell_v3 (islands bare in every cell type, from tier1 cls) as an amenity (work_list chunk 6).
     if rec.get("status") == "OK" and not getattr(a, "no_locator", False):   # edit 259: the Locator, from the same counts
