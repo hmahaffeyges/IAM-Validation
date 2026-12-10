@@ -4351,6 +4351,11 @@ Generated from IAM-Web eq:OPERATING_HALFWIDTH (never edited here). OPERATING_HAL
 
 `OPERATING_HALFWIDTH(SE, W) = 2 * exp(0.5 * log(SE ** 2 + W ** 2))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
+### stage_law_constants.py::EPS_LAB
+Generated from IAM-Web eq:EPS_LAB (never edited here). EPS_LAB(EPS) = ATLAS_TERM_LAW x EPS: the law's held error as the atlas laboratory's counter reads it at the reference point (the laboratory's term enters on held molecules, where it is measured)
+
+`EPS_LAB(EPS) = ATLAS_TERM_LAW * EPS` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
 ### stage_law_sphere.py::pileup_mask
 
 A unit read deeper than PILEUP_X (10) times the sample's median calls per unit is a depth pile-up, usually a repeat where reads from many places stack, and is left out of every pooled hold reading and the hold alarm (edit 218). A chain rule, not physics. Before this the whole-sample and per-job hold pooled only units with at least 200 held chances, which at atlas depth were mostly pile-ups (held error 0.079 on the known-answer library), so a healthy library read 1.73 times its own line. With pile-ups out the same library reads 0.04253, against IAM-A's 0.042375 over the whole genome; 5 and 20 times the median give the same to 0.0001. The whole-sample and per-job records also carry the halves (the angle between the two strands' levels over its counting floor).
@@ -4924,7 +4929,7 @@ Puts the sample's cell shares (the Deconvolver's names) onto the atlas v3's colu
 
 ### stage_law_sphere.py::expect_v3
 The law's expected point for one sample from the IAMCell atlas v3, in the sample's own shares s_c, at every CpG: the expected level e_i = sum_c s_c law_level_c,i (the law's level per CpG, long form 1d.A2); the atlas's measured point a_i = sum_c s_c m_c,i/n_c,i; and the law's held error where the mixture holds, eps_i = sum_c s_c [held] (1 - law_level_c,i) / sum_c s_c [held]. Each pixel's value is the sum over its CpGs weighted by the sample's own calls (levels) or held-error opportunities (held error). The pixel's job is the territory most of its CpGs carry (atlas sites layer). Reads one chromosome at a time, every file checked against the manifest. Returns None when the atlas is not available.
- The law's expected LEVEL at a held CpG is 1 - q, where q(1 - q)^2 = eps (loss_of_eps): eps is the book's held error (isolated losses on methylated molecules, both neighbours marked, over interior opportunities), q the per-call loss that produces it. The atlas law_level layer holds 1 - eps at held CpGs, so this function converts it when reading; the held error per pixel (eps) is the layer's own 1 - law_level.
+ The law's expected LEVEL at a held CpG is 1 - q, where q(1 - q)^2 = EPS_LAB(eps) = T eps (loss_of_eps; T the laboratory's term, which enters on held molecules where it is measured; unmethylated and loose CpGs carry no term): eps is the book's held error (isolated losses on methylated molecules, both neighbours marked, over interior opportunities), q the per-call loss that produces it. The atlas law_level layer holds 1 - eps at held CpGs, so this function converts it when reading; the held error per pixel (eps) is the layer's own 1 - law_level.
 
 ### stage_law_sphere.py::reading_v3
 One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (the pixel's held error over the law's held error there; 1 = the reference point); kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.

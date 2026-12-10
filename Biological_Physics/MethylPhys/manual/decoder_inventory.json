@@ -10300,7 +10300,7 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 555,
+   "lines": 556,
    "functions": [
     {
      "file": "stage_law_sphere.py",
@@ -10882,14 +10882,14 @@
      "function": "expect_v3",
      "name": "expect_v3",
      "line": 470,
-     "end": 510,
+     "end": 511,
      "args": [
       "Ccpg",
       "umap",
       "shares",
       "r"
      ],
-     "lines": 41,
+     "lines": 42,
      "doc": "The law's expected point per pixel from the atlas v3, in the sample's own shares s_c: e_i = sum_c s_c law_level_c,i (a CpG where a share cell has no law level is left out); a_i = sum_c s_c m_c,i / n_c,i (the atlas's measured point); eps_i = sum_c s_c [cls_c,i = held] (1 - law_level_c,i) / sum_c s_c [cls_c,i = held] (the law's held error where the mixture holds). Pixel values are sums over the pixe",
      "constants": [],
      "data_files": [],
@@ -10899,8 +10899,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3",
      "name": "reading_v3",
-     "line": 512,
-     "end": 554,
+     "line": 513,
+     "end": 555,
      "args": [
       "C",
       "X",
@@ -10920,8 +10920,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3.summ",
      "name": "summ",
-     "line": 531,
-     "end": 547,
+     "line": 532,
+     "end": 548,
      "args": [
       "m"
      ],
@@ -11022,7 +11022,7 @@
   },
   {
    "file": "stage_law_constants.py",
-   "lines": 166,
+   "lines": 169,
    "functions": [
     {
      "file": "stage_law_constants.py",
@@ -11140,10 +11140,27 @@
     },
     {
      "file": "stage_law_constants.py",
-     "function": "E_DOMAIN",
-     "name": "E_DOMAIN",
+     "function": "EPS_LAB",
+     "name": "EPS_LAB",
      "line": 117,
      "end": 119,
+     "args": [
+      "EPS"
+     ],
+     "lines": 3,
+     "doc": "the law's held error as the atlas laboratory's counter reads it at the reference point (the laboratory's term enters on held molecules, where it is measured) [DERIVED x MEASURED BY ROLE (the law's held error as the atlas laboratory reads it)] (record eq:EPS_LAB)",
+     "constants": [
+      "ATLAS_TERM_LAW"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "E_DOMAIN",
+     "name": "E_DOMAIN",
+     "line": 120,
+     "end": 122,
      "args": [
       "X",
       "LS"
@@ -11162,8 +11179,8 @@
      "file": "stage_law_constants.py",
      "function": "E_OF_EPS",
      "name": "E_OF_EPS",
-     "line": 120,
-     "end": 122,
+     "line": 123,
+     "end": 125,
      "args": [
       "EPS"
      ],
@@ -11177,8 +11194,8 @@
      "file": "stage_law_constants.py",
      "function": "KAPPA_OF",
      "name": "KAPPA_OF",
-     "line": 123,
-     "end": 125,
+     "line": 126,
+     "end": 128,
      "args": [
       "E",
       "T"
@@ -11193,8 +11210,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_AT_LSTAR",
      "name": "LND_AT_LSTAR",
-     "line": 126,
-     "end": 128,
+     "line": 129,
+     "end": 131,
      "args": [
       "A",
       "NB"
@@ -11211,8 +11228,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_DOMAIN",
      "name": "LND_DOMAIN",
-     "line": 129,
-     "end": 131,
+     "line": 132,
+     "end": 134,
      "args": [
       "X",
       "L",
@@ -11232,8 +11249,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_LAW",
      "name": "LND_LAW",
-     "line": 132,
-     "end": 134,
+     "line": 135,
+     "end": 137,
      "args": [
       "NB",
       "L",
@@ -11251,8 +11268,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_SHIFT",
      "name": "LND_SHIFT",
-     "line": 135,
-     "end": 137,
+     "line": 138,
+     "end": 140,
      "args": [
       "L",
       "LREF"
@@ -11267,8 +11284,8 @@
      "file": "stage_law_constants.py",
      "function": "LSTAR_OF_E0",
      "name": "LSTAR_OF_E0",
-     "line": 138,
-     "end": 140,
+     "line": 141,
+     "end": 143,
      "args": [
       "E0",
       "LS"
@@ -11286,8 +11303,8 @@
      "file": "stage_law_constants.py",
      "function": "NB_BARE",
      "name": "NB_BARE",
-     "line": 141,
-     "end": 143,
+     "line": 144,
+     "end": 146,
      "args": [
       "KAPPA",
       "L"
@@ -11304,8 +11321,8 @@
      "file": "stage_law_constants.py",
      "function": "N_HELD",
      "name": "N_HELD",
-     "line": 144,
-     "end": 146,
+     "line": 147,
+     "end": 149,
      "args": [
       "L"
      ],
@@ -11321,8 +11338,8 @@
      "file": "stage_law_constants.py",
      "function": "ODDS_OF_PUSH",
      "name": "ODDS_OF_PUSH",
-     "line": 147,
-     "end": 149,
+     "line": 150,
+     "end": 152,
      "args": [
       "X"
      ],
@@ -11336,8 +11353,8 @@
      "file": "stage_law_constants.py",
      "function": "OPERATING_HALFWIDTH",
      "name": "OPERATING_HALFWIDTH",
-     "line": 150,
-     "end": 152,
+     "line": 153,
+     "end": 155,
      "args": [
       "SE",
       "W"
@@ -11354,8 +11371,8 @@
      "file": "stage_law_constants.py",
      "function": "PHI_OF_ODDS",
      "name": "PHI_OF_ODDS",
-     "line": 153,
-     "end": 155,
+     "line": 156,
+     "end": 158,
      "args": [
       "ODDS"
      ],
@@ -11371,8 +11388,8 @@
      "file": "stage_law_constants.py",
      "function": "Q_BARE",
      "name": "Q_BARE",
-     "line": 156,
-     "end": 158,
+     "line": 159,
+     "end": 161,
      "args": [
       "NB"
      ],
@@ -11388,8 +11405,8 @@
      "file": "stage_law_constants.py",
      "function": "STRAY_DOMAIN",
      "name": "STRAY_DOMAIN",
-     "line": 159,
-     "end": 161,
+     "line": 162,
+     "end": 164,
      "args": [
       "X",
       "L",
@@ -14694,5 +14711,5 @@
   }
  ],
  "n_files": 51,
- "n_functions": 759
+ "n_functions": 760
 }

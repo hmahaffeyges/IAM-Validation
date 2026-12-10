@@ -491,7 +491,8 @@ def expect_v3(Ccpg, umap, shares, r=None):
         # WIRE-SPHERE amendment 1: the atlas layer holds 1 - eps at held CpGs (eps = the book's isolated-loss rate); the expected LEVEL there is
         # 1 - q with q(1 - q)^2 = eps (loss_of_eps, the chain's conversion); the held error itself (ep below) stays eps
         hl = (cl == 1) & np.isfinite(lv)
-        lvq = lv.copy(); lvq[hl] = 1 - loss_of_eps(1 - lv[hl])
+        # amendment 2: the laboratory's term enters where it is measured (held molecules): per-call loss q from q(1 - q)^2 = T eps
+        lvq = lv.copy(); lvq[hl] = 1 - loss_of_eps(LC.EPS_LAB(1 - lv[hl]))
         e = lvq @ w; okE = np.isfinite(lvq).all(1) & ok_i
         with np.errstate(invalid="ignore", divide="ignore"): lvm = np.where(nn > 0, mm / nn, np.nan)
         a = lvm @ w; okA = np.isfinite(lvm).all(1) & ok_i

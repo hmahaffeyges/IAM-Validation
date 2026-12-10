@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **51 Python files** holding **759 functions** (nested ones included); 759 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **51 Python files** holding **760 functions** (nested ones included); 760 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -120,9 +120,9 @@ Read from the code at build time: the one command can load **51 Python files** h
 | `reference_door.py` | 97 | 6 | 0 | 0 |
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
-| `stage_law_sphere.py` | 555 | 34 | 0 | 0 |
+| `stage_law_sphere.py` | 556 | 34 | 0 | 0 |
 | `stage_law_expect.py` | 91 | 4 | 0 | 0 |
-| `stage_law_constants.py` | 166 | 20 | 0 | 0 |
+| `stage_law_constants.py` | 169 | 21 | 0 | 0 |
 | `stage_bare_side.py` | 155 | 9 | 0 | 0 |
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 87 | 8 | 0 | 0 |
@@ -6099,7 +6099,7 @@ Generated from IAM-Web eq:LND_SHIFT (never edited here). LND_SHIFT(L, LREF) = ln
 
 `LND_SHIFT(L, LREF) = log((1 - LREF) / (1 - L))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 135 (3 lines) · arguments: L, LREF · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 138 (3 lines) · arguments: L, LREF · calls: not called on the traced runs
 
 ### `stage_law_constants.py::NB_BARE`
 
@@ -6107,7 +6107,7 @@ Generated from IAM-Web eq:NB_BARE (never edited here). NB_BARE(KAPPA, L) = KAPPA
 
 `NB_BARE(KAPPA, L) = KAPPA * Q_CELL * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 141 (3 lines) · arguments: KAPPA, L · calls: not called on the traced runs · constants read: `Q_CELL`
+*Code:* `stage_law_constants.py` line 144 (3 lines) · arguments: KAPPA, L · calls: not called on the traced runs · constants read: `Q_CELL`
 
 ### `stage_law_constants.py::LND_DOMAIN`
 
@@ -6115,7 +6115,7 @@ Generated from IAM-Web eq:LND_DOMAIN (never edited here). LND_DOMAIN(X, L, KAPPA
 
 `LND_DOMAIN(X, L, KAPPA) = LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - log(X / L_STAR))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 129 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 132 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::STRAY_DOMAIN`
 
@@ -6123,7 +6123,7 @@ Generated from IAM-Web eq:STRAY_DOMAIN (never edited here). STRAY_DOMAIN(X, L, K
 
 `STRAY_DOMAIN(X, L, KAPPA) = 1 / (1 + exp(LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - log(X / L_STAR))))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 159 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 162 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::LND_LAW`
 
@@ -6131,7 +6131,7 @@ Generated from IAM-Web eq:LND_LAW (never edited here). LND_LAW(NB, L, LREF) = LN
 
 `LND_LAW(NB, L, LREF) = LND_LEVEL + NB + log((1 - LREF) / (1 - L))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 132 (3 lines) · arguments: NB, L, LREF · calls: not called on the traced runs · constants read: `LND_LEVEL`
+*Code:* `stage_law_constants.py` line 135 (3 lines) · arguments: NB, L, LREF · calls: not called on the traced runs · constants read: `LND_LEVEL`
 
 ### `stage_law_constants.py::A_CONTROL_FREE`
 
@@ -6163,7 +6163,7 @@ Generated from IAM-Web eq:E_DOMAIN (never edited here). E_DOMAIN(X, LS) = E_HOLD
 
 `E_DOMAIN(X, LS) = E_HOLD - Q_CELL * (1 - LS) * log(X / L_STAR)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 117 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 120 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::E_OF_EPS`
 
@@ -6171,7 +6171,7 @@ Generated from IAM-Web eq:E_OF_EPS (never edited here). E_OF_EPS(EPS) = ln((1 - 
 
 `E_OF_EPS(EPS) = log((1 - EPS) / EPS)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 120 (3 lines) · arguments: EPS · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 123 (3 lines) · arguments: EPS · calls: not called on the traced runs
 
 ### `stage_law_constants.py::KAPPA_OF`
 
@@ -6179,7 +6179,7 @@ Generated from IAM-Web eq:KAPPA_OF (never edited here). KAPPA_OF(E, T) = (1 - E)
 
 `KAPPA_OF(E, T) = (1 - E) + T` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 123 (3 lines) · arguments: E, T · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 126 (3 lines) · arguments: E, T · calls: not called on the traced runs
 
 ### `stage_law_constants.py::LND_AT_LSTAR`
 
@@ -6187,7 +6187,7 @@ Generated from IAM-Web eq:LND_AT_LSTAR (never edited here). LND_AT_LSTAR(A, NB) 
 
 `LND_AT_LSTAR(A, NB) = A - NB * log(L_STAR)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 126 (3 lines) · arguments: A, NB · calls: not called on the traced runs · constants read: `L_STAR`
+*Code:* `stage_law_constants.py` line 129 (3 lines) · arguments: A, NB · calls: not called on the traced runs · constants read: `L_STAR`
 
 ### `stage_law_constants.py::LSTAR_OF_E0`
 
@@ -6195,7 +6195,7 @@ Generated from IAM-Web eq:LSTAR_OF_E0 (never edited here). LSTAR_OF_E0(E0, LS) =
 
 `LSTAR_OF_E0(E0, LS) = exp((E0 - E_HOLD) / (Q_CELL * (1 - LS)))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 138 (3 lines) · arguments: E0, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 141 (3 lines) · arguments: E0, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `Q_CELL`
 
 ### `stage_law_constants.py::N_HELD`
 
@@ -6203,7 +6203,7 @@ Generated from IAM-Web eq:N_HELD (never edited here). N_HELD(L) = Q_CELL (1 - L)
 
 `N_HELD(L) = Q_CELL * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 144 (3 lines) · arguments: L · calls: not called on the traced runs · constants read: `Q_CELL`
+*Code:* `stage_law_constants.py` line 147 (3 lines) · arguments: L · calls: not called on the traced runs · constants read: `Q_CELL`
 
 ### `stage_law_constants.py::ODDS_OF_PUSH`
 
@@ -6211,7 +6211,7 @@ Generated from IAM-Web eq:ODDS_OF_PUSH (never edited here). ODDS_OF_PUSH(X) = (X
 
 `ODDS_OF_PUSH(X) = (X / 2) / (1 - (1 - exp(-X)) / X)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 147 (3 lines) · arguments: X · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 150 (3 lines) · arguments: X · calls: not called on the traced runs
 
 ### `stage_law_constants.py::PHI_OF_ODDS`
 
@@ -6219,7 +6219,7 @@ Generated from IAM-Web eq:PHI_OF_ODDS (never edited here). PHI_OF_ODDS(ODDS) = l
 
 `PHI_OF_ODDS(ODDS) = log(ODDS) / M` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 153 (3 lines) · arguments: ODDS · calls: not called on the traced runs · constants read: `M`
+*Code:* `stage_law_constants.py` line 156 (3 lines) · arguments: ODDS · calls: not called on the traced runs · constants read: `M`
 
 ### `stage_law_constants.py::Q_BARE`
 
@@ -6227,7 +6227,7 @@ Generated from IAM-Web eq:Q_BARE (never edited here). Q_BARE = (1 + exp(-LND_LEV
 
 `Q_BARE(NB) = (1 + exp(-LND_LEVEL - NB)) / 3` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 156 (3 lines) · arguments: NB · calls: not called on the traced runs · constants read: `LND_LEVEL`
+*Code:* `stage_law_constants.py` line 159 (3 lines) · arguments: NB · calls: not called on the traced runs · constants read: `LND_LEVEL`
 
 ### `stage_law_constants.py::OPERATING_HALFWIDTH`
 
@@ -6235,7 +6235,15 @@ Generated from IAM-Web eq:OPERATING_HALFWIDTH (never edited here). OPERATING_HAL
 
 `OPERATING_HALFWIDTH(SE, W) = 2 * exp(0.5 * log(SE ** 2 + W ** 2))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 150 (3 lines) · arguments: SE, W · calls: not called on the traced runs · constants read: `W`
+*Code:* `stage_law_constants.py` line 153 (3 lines) · arguments: SE, W · calls: not called on the traced runs · constants read: `W`
+
+### `stage_law_constants.py::EPS_LAB`
+
+Generated from IAM-Web eq:EPS_LAB (never edited here). EPS_LAB(EPS) = ATLAS_TERM_LAW x EPS: the law's held error as the atlas laboratory's counter reads it at the reference point (the laboratory's term enters on held molecules, where it is measured)
+
+`EPS_LAB(EPS) = ATLAS_TERM_LAW * EPS` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
+
+*Code:* `stage_law_constants.py` line 117 (3 lines) · arguments: EPS · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`
 
 ### `stage_law_sphere.py::pileup_mask`
 
@@ -7238,22 +7246,22 @@ Puts the sample's cell shares (the Deconvolver's names) onto the atlas v3's colu
 ### `stage_law_sphere.py::expect_v3`
 
 The law's expected point for one sample from the IAMCell atlas v3, in the sample's own shares s_c, at every CpG: the expected level e_i = sum_c s_c law_level_c,i (the law's level per CpG, long form 1d.A2); the atlas's measured point a_i = sum_c s_c m_c,i/n_c,i; and the law's held error where the mixture holds, eps_i = sum_c s_c [held] (1 - law_level_c,i) / sum_c s_c [held]. Each pixel's value is the sum over its CpGs weighted by the sample's own calls (levels) or held-error opportunities (held error). The pixel's job is the territory most of its CpGs carry (atlas sites layer). Reads one chromosome at a time, every file checked against the manifest. Returns None when the atlas is not available.
- The law's expected LEVEL at a held CpG is 1 - q, where q(1 - q)^2 = eps (loss_of_eps): eps is the book's held error (isolated losses on methylated molecules, both neighbours marked, over interior opportunities), q the per-call loss that produces it. The atlas law_level layer holds 1 - eps at held CpGs, so this function converts it when reading; the held error per pixel (eps) is the layer's own 1 - law_level.
+ The law's expected LEVEL at a held CpG is 1 - q, where q(1 - q)^2 = EPS_LAB(eps) = T eps (loss_of_eps; T the laboratory's term, which enters on held molecules where it is measured; unmethylated and loose CpGs carry no term): eps is the book's held error (isolated losses on methylated molecules, both neighbours marked, over interior opportunities), q the per-call loss that produces it. The atlas law_level layer holds 1 - eps at held CpGs, so this function converts it when reading; the held error per pixel (eps) is the layer's own 1 - law_level.
 
-*Code:* `stage_law_sphere.py` line 470 (41 lines) · arguments: Ccpg, umap, shares, r · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 470 (42 lines) · arguments: Ccpg, umap, shares, r · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::reading_v3`
 
 One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (the pixel's held error over the law's held error there; 1 = the reference point); kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.
  The maintenance error rate is on the law's scale: hold_vs_law = held error / (laboratory term x the law's held error), the laboratory term ATLAS_TERM_LAW from the law module (the atlas laboratory's, measured by role; a sample from another laboratory carries its own). The raw ratio is kept as hold_vs_law_raw. The angle compares per-CpG levels and carries no laboratory term. phi = ln(odds)/M (PHI_OF_ODDS).
 
-*Code:* `stage_law_sphere.py` line 512 (43 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
+*Code:* `stage_law_sphere.py` line 513 (43 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
 
 ### `stage_law_sphere.py::reading_v3.summ`
 
 The summary over a set of pixels used by reading_v3: pooled angle and alarm, pooled held error against the law's held error at those pixels (the maintenance error rate with its counting se), kicks, phi, coins per restore and the halves; pile-up pixels left out of the pooled hold.
 
-*Code:* `stage_law_sphere.py` line 531 (17 lines) · arguments: m · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 532 (17 lines) · arguments: m · calls: not called on the traced runs
 
 ### `stage_where_groups.py::load_sets`
 
@@ -7624,7 +7632,7 @@ The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was
 
 ## How the references are split and loaded
 
-Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 1,073.5 MB; `atlas/` holds 437.6 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
+Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 1,076.2 MB; `atlas/` holds 437.6 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
 
 | Folder | Files | Size | Split into parts | Tables and how they hold cell types | Read by | Readers that read selected columns |
 |---|---|---|---|---|---|---|
@@ -7639,6 +7647,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Development` | 3 | 2.6 MB | no | no tables | `dev_stages.py`, `stage_t_selftare.py` | none |
 | `chain/Runtime Matrices/Directional Panel` | 2 | 28 kB | no | no tables | none found by name | none |
 | `chain/Runtime Matrices/Gauge` | 1 | 5 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py` | none |
+| `chain/Runtime Matrices/IAMCell_v3` | 2 | 2.7 MB | no | `deconv_reference_v3.parquet`: 6,646 rows, 149 columns, one column per cell type and field (74 cell types) | `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `stage_seq_atlas.py`, `wire_checks.py` | `MethylPhys_Interface/run_sample.py`, `stage_seq_atlas.py` |
 | `chain/Runtime Matrices/IAMRCell` | 1 | 46 kB | no | no tables | `stage_iamrcell.py` | none |
 | `chain/Runtime Matrices/IAM_A_Positions` | 3 | 4 kB | no | no tables | `MethylPhys_Interface/run_sample.py`, `stage_q0_intake.py`, `stage_q2_selfref.py`, `stage_q_iam_a.py`, `stage_where_shape.py` | `MethylPhys_Interface/run_sample.py`, `stage_q_iam_a.py` |
 | `chain/Runtime Matrices/IAM_A_SelfRef` | 8 | 0.1 MB | no | no tables | `stage_metaa_atlas.py`, `stage_q2_selfref.py`, `stage_v4.py` | `stage_metaa_atlas.py` |
@@ -7748,6 +7757,12 @@ Files: `bidirectional_decomposition.py`, `directional_panels_v1_0.json`
 No README yet.
 
 Files: `cell_gauge_marks_v1.json`
+
+### IAMCell_v3
+
+No README yet.
+
+Files: `deconv_reference_v3.json`, `deconv_reference_v3.parquet`
 
 ### IAMRCell
 

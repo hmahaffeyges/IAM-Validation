@@ -82,7 +82,7 @@ def W3(seed=5):
         for _ in range(60):
             mid = (lo + hi) / 2; f = mid * (1 - mid) ** 2 - eps; lo = np.where(f < 0, mid, lo); hi = np.where(f < 0, hi, mid)
         return (lo + hi) / 2
-    lvq = lvl.copy(); hm = cls == 1; lvq[hm] = 1 - _q_bisect(1 - lvl[hm])
+    import stage_law_constants as _LC0; lvq = lvl.copy(); hm = cls == 1; lvq[hm] = 1 - _q_bisect(_LC0.EPS_LAB(1 - lvl[hm]))   # amendment 2
     w = np.array([0.2, 0.3, 0.5]); e_true = w @ lvq
     lines = []
     for _ in range(N * 40 // 8):
