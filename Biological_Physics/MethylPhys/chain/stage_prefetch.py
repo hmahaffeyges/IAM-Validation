@@ -21,7 +21,10 @@ def _where_shape(pat, region):
     import stage_where_shape as W; um, _, _ = W.unit_windows(1); return W.count_units(_open(pat), um)
 def _site_counts(pat, region):
     import sys; return sys.modules["__main__"]._site_counts(pat)
-PASSES = dict(q2=_q2, law_sphere=_law_sphere, globe=_globe, where_shape=_where_shape, site_counts=_site_counts)
+def _held_molecules(pat, region):   # F702: the held-error counter's qualifying molecules, for its exact expectation (Law Sphere, control-free reading)
+    import stage_law_sphere as LS
+    with _open(pat) as f: return LS.held_molecules(f)
+PASSES = dict(q2=_q2, law_sphere=_law_sphere, globe=_globe, where_shape=_where_shape, site_counts=_site_counts, held_molecules=_held_molecules)
 
 def free_gb():
     try:

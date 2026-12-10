@@ -575,9 +575,11 @@ def _law_sphere(a, cnt, o):
         _dt = (o.get("development") or {}).get("deconv_tools") or {}
         sh = {c["cell"]: c["share"] for c in (_dt.get("cells") or []) if c.get("present") and c.get("called_after_look_elsewhere", True)}
         _src = ("the Deconvolver's tools (Stage D21 withheld its shares: " + str(((o.get("cell_shares") or {}).get("withheld") or "no shares"))[:120] + ")") if sh else None
+    try: _HM = __import__("stage_prefetch").get("held_molecules", lambda: LS.held_molecules(op(a.pat)))   # F702: the counter's qualifying molecules, for its exact expectation
+    except Exception as e: _HM = None; print(f"the counter's qualifying molecules not read ({type(e).__name__}: {e})"[:200], flush=True)
     _X3 = None   # Locator wiring 2026-12-10: the law's expected point per pixel, built once and read by the Law Sphere and the Locator
     if sh:   # wiring edit 2026-12-09 (### WIRE-SPHERE; RULE 0): the law's expected point from the atlas v3 per CpG is THE reading; the 58-type table is gone from the output (git history keeps it)
-        _X3 = LS.expect_v3(_Ccpg, umap, sh) if _Ccpg is not None else None
+        _X3 = LS.expect_v3(_Ccpg, umap, sh, mols=_HM) if _Ccpg is not None else None
         rec, Lay = LS.reading_v3(C, _X3, conv=_qs)
     else: rec, Lay = {"status": "NOT_RUN", "reason": "the law's expected point needs cell shares; neither Stage D21 nor the Deconvolver's tools called a cell"}, None
     rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
@@ -585,7 +587,7 @@ def _law_sphere(a, cnt, o):
     # the maintenance reading on the law is the control-free reading below and the v3 sphere's hold_vs_law.
     if C is not None:   # edit 378: on the counts, whatever the shares (was: the expected-point reading OK). edit 347 (A8 answered, P2): IAM-A with no per-type healthy value, from the sample's own loose territory
         try:
-            import stage_law_expect as _LE; _ls = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share")); rec["control_free"] = _LE.read(C, ref, _ls)
+            import stage_law_expect as _LE; _ls = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share")); rec["control_free"] = _LE.read(C, ref, _ls, mols=_HM, umap=umap)
             if isinstance(o.get("iam_a"), dict) and rec["control_free"].get("status") == "OK": o["iam_a"]["A_control_free"] = rec["control_free"]["A_control_free"]
         except Exception as e: rec["control_free"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if C is not None:   # edit 378: on the counts, whatever the shares. edit 364 (author 2026-12-07: links 2 and 3 derived, 'If it meets its bars and we agree that it fucking works ... that is derived'): IAM's Law on the bare side
@@ -601,7 +603,7 @@ def _law_sphere(a, cnt, o):
             import stage_percell_law as _PL
             print("Each cell on IAM's Law: maintenance error rate and de novo rate at each cell's unique runs (atlas v3)", flush=True)
             _det = [x["cell"] for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("interval_95") or [0])[0] > 0] or None
-            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, meter=float(_qs or 0.0), detected=_det)
+            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det)   # F702: the meter is formed inside (excess over the law at the all-bare CpGs)
             o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
         except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # >>> FINGERPRINTS (wiring 2026-12-10): the law fingerprint of each found cell against its atlas type's (cell-type consistency check) >>>

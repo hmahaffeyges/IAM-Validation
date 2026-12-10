@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2130,
+   "lines": 2132,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -302,13 +302,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 547,
-     "end": 709,
+     "end": 711,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 163,
+     "lines": 165,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -323,8 +323,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 711,
-     "end": 736,
+     "line": 713,
+     "end": 738,
      "args": [
       "a",
       "cnt",
@@ -340,8 +340,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 739,
-     "end": 797,
+     "line": 741,
+     "end": 799,
      "args": [
       "a",
       "o",
@@ -361,8 +361,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 801,
-     "end": 844,
+     "line": 803,
+     "end": 846,
      "args": [
       "pat"
      ],
@@ -383,8 +383,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 846,
-     "end": 857,
+     "line": 848,
+     "end": 859,
      "args": [
       "a"
      ],
@@ -398,8 +398,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 860,
-     "end": 2127,
+     "line": 862,
+     "end": 2129,
      "args": [],
      "lines": 1268,
      "doc": "",
@@ -433,8 +433,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1276,
-     "end": 1280,
+     "line": 1278,
+     "end": 1282,
      "args": [
       "r"
      ],
@@ -450,8 +450,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1511,
-     "end": 1518,
+     "line": 1513,
+     "end": 1520,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -463,8 +463,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1616,
-     "end": 1618,
+     "line": 1618,
+     "end": 1620,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -476,8 +476,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2014,
-     "end": 2015,
+     "line": 2016,
+     "end": 2017,
      "args": [
       "b",
       "it",
@@ -493,8 +493,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2093,
-     "end": 2093,
+     "line": 2095,
+     "end": 2095,
      "args": [
       "v"
      ],
@@ -508,8 +508,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2094,
-     "end": 2102,
+     "line": 2096,
+     "end": 2104,
      "args": [
       "x",
       "depth"
@@ -10335,7 +10335,7 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 567,
+   "lines": 707,
    "functions": [
     {
      "file": "stage_law_sphere.py",
@@ -10386,10 +10386,146 @@
     },
     {
      "file": "stage_law_sphere.py",
+     "function": "held_molecules",
+     "name": "held_molecules",
+     "line": 75,
+     "end": 91,
+     "args": [
+      "lines"
+     ],
+     "lines": 17,
+     "doc": "The counter's qualifying molecules, by IAM-A's own rule (count_pat_units): odd lines only (line index k % 2 == 1, every line counted), at least QUAL_MIN_CALLS calls ('.' is no call) and at least QUAL_MIN_METH of them marked ('C'). Returns flat arrays: length (calls per molecule), pos (each call's CpG index, molecule by molecule), lost (1 = the call is not 'C'), w (the line's count), iso (the count",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
+     "function": "_mol_arrays",
+     "name": "_mol_arrays",
+     "line": 93,
+     "end": 104,
+     "args": [
+      "F",
+      "P",
+      "W"
+     ],
+     "lines": 12,
+     "doc": "held_molecules' arrays for one batch of qualifying lines (first CpG index, pattern, count).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
+     "function": "_qual_kmax",
+     "name": "_qual_kmax",
+     "line": 106,
+     "end": 108,
+     "args": [
+      "L"
+     ],
+     "lines": 3,
+     "doc": "The most losses a molecule of L calls may carry and still qualify: (L - k) >= QUAL_MIN_METH x L, the counter's own test.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
+     "function": "counter_walk",
+     "name": "counter_walk",
+     "line": 110,
+     "end": 122,
+     "args": [
+      "q"
+     ],
+     "lines": 13,
+     "doc": "q: (R, L) per-call losses (probability a call reads unmarked) of R molecule rows of L calls. Returns (P_qualify, E[isolated losses x 1{qualify}]), exact: a walk over the calls whose state is the losses so far (capped at the qualifying maximum) and the last two calls; an isolated loss is scored when a lost call has a marked call on each side. Two virtual lost calls before the first make the ends no",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
+     "function": "exact_step",
+     "name": "exact_step",
+     "line": 124,
+     "end": 126,
+     "args": [
+      "n"
+     ],
+     "lines": 3,
+     "doc": "The step the expectation is read at for n qualifying molecules: EXACT_STEP, raised to ceil(n / EXACT_MAX_MOLECULES) for very deep libraries.",
+     "constants": [
+      "EXACT_MAX_MOLECULES",
+      "EXACT_STEP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
+     "function": "expect_molecules",
+     "name": "expect_molecules",
+     "line": 128,
+     "end": 148,
+     "args": [
+      "length",
+      "loss",
+      "share",
+      "step"
+     ],
+     "lines": 21,
+     "doc": "The counter's expected isolated losses on each qualifying molecule (F702). length: calls per molecule; loss: (sum(length), C) per-call losses of the C share cells at each call (NaN where a cell has no level: the molecule's mean over that cell's other calls, else 0.5, as the F702 diagnostic); share: (C,) the cells' shares. Per molecule E = sum_c s_c E_c[iso 1{qualify}] / sum_c s_c P_c(qualify). Mol",
+     "constants": [
+      "EXACT_CHUNK",
+      "EXACT_STEP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
+     "function": "exact_sums",
+     "name": "exact_sums",
+     "line": 150,
+     "end": 157,
+     "args": [
+      "mols",
+      "E",
+      "key",
+      "nK",
+      "step"
+     ],
+     "lines": 8,
+     "doc": "Per key (pixel) the counter's sums on the qualifying molecules: obs (isolated losses) and ch (chances = interior calls) on every molecule; on the molecules carrying an expectation: chS, eS, and the pieces of the counting variance of any pooled ratio (oo, oe, ee = sum w iso^2, w iso E, w E^2) and of the expectation's sampling error when the step is above 1 (e2, ec2, c2 = sum w^2 E^2, w^2 E c, w^2 c",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
+     "function": "exact_ratio",
+     "name": "exact_ratio",
+     "line": 159,
+     "end": 174,
+     "args": [
+      "S",
+      "m"
+     ],
+     "lines": 16,
+     "doc": "The pooled ratio observed / exact expected over the keys m (all keys when None), with its counting standard error. The observed rate is read on every molecule (obs / ch), the expected rate on the molecules carrying the expectation (eS / chS; every molecule when step 1). Counting variance: sum w (iso - R E)^2 on the molecules with an expectation, scaled to all. With a step k > 1 the expectation's s",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
      "function": "eps_of",
      "name": "eps_of",
-     "line": 65,
-     "end": 75,
+     "line": 176,
+     "end": 186,
      "args": [
       "card",
       "cell",
@@ -10407,8 +10543,8 @@
      "file": "stage_law_sphere.py",
      "function": "dilution_calibrate",
      "name": "dilution_calibrate",
-     "line": 78,
-     "end": 86,
+     "line": 189,
+     "end": 197,
      "args": [
       "x",
       "N"
@@ -10423,8 +10559,8 @@
      "file": "stage_law_sphere.py",
      "function": "pileup_mask",
      "name": "pileup_mask",
-     "line": 89,
-     "end": 92,
+     "line": 200,
+     "end": 203,
      "args": [
       "calls"
      ],
@@ -10440,8 +10576,8 @@
      "file": "stage_law_sphere.py",
      "function": "unit_map",
      "name": "unit_map",
-     "line": 112,
-     "end": 118,
+     "line": 223,
+     "end": 229,
      "args": [
       "isl_first",
       "isl_last",
@@ -10458,8 +10594,8 @@
      "file": "stage_law_sphere.py",
      "function": "load_ref",
      "name": "load_ref",
-     "line": 120,
-     "end": 126,
+     "line": 231,
+     "end": 237,
      "args": [
       "ref_dir"
      ],
@@ -10477,8 +10613,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_units",
      "name": "count_pat_units",
-     "line": 128,
-     "end": 161,
+     "line": 239,
+     "end": 272,
      "args": [
       "lines",
       "umap"
@@ -10493,8 +10629,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_units.flush",
      "name": "flush",
-     "line": 133,
-     "end": 137,
+     "line": 244,
+     "end": 248,
      "args": [],
      "lines": 5,
      "doc": "",
@@ -10506,8 +10642,8 @@
      "file": "stage_law_sphere.py",
      "function": "_writes_expect",
      "name": "_writes_expect",
-     "line": 163,
-     "end": 196,
+     "line": 274,
+     "end": 307,
      "args": [
       "open_lines",
       "umap",
@@ -10526,8 +10662,8 @@
      "file": "stage_law_sphere.py",
      "function": "writes_conversion",
      "name": "writes_conversion",
-     "line": 198,
-     "end": 211,
+     "line": 309,
+     "end": 322,
      "args": [
       "open_lines",
       "umap",
@@ -10548,8 +10684,8 @@
      "file": "stage_law_sphere.py",
      "function": "_theta",
      "name": "_theta",
-     "line": 214,
-     "end": 215,
+     "line": 325,
+     "end": 326,
      "args": [
       "b",
       "e"
@@ -10564,8 +10700,8 @@
      "file": "stage_law_sphere.py",
      "function": "push_for_odds",
      "name": "push_for_odds",
-     "line": 219,
-     "end": 221,
+     "line": 330,
+     "end": 332,
      "args": [
       "odds"
      ],
@@ -10582,8 +10718,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading",
      "name": "reading",
-     "line": 223,
-     "end": 301,
+     "line": 334,
+     "end": 412,
      "args": [
       "C",
       "ref",
@@ -10610,8 +10746,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading.summ",
      "name": "summ",
-     "line": 266,
-     "end": 291,
+     "line": 377,
+     "end": 402,
      "args": [
       "m"
      ],
@@ -10625,8 +10761,8 @@
      "file": "stage_law_sphere.py",
      "function": "save_counts",
      "name": "save_counts",
-     "line": 305,
-     "end": 313,
+     "line": 416,
+     "end": 424,
      "args": [
       "path",
       "C",
@@ -10651,8 +10787,8 @@
      "file": "stage_law_sphere.py",
      "function": "load_counts",
      "name": "load_counts",
-     "line": 314,
-     "end": 319,
+     "line": 425,
+     "end": 430,
      "args": [
       "path",
       "ref"
@@ -10669,8 +10805,8 @@
      "file": "stage_law_sphere.py",
      "function": "sweep",
      "name": "sweep",
-     "line": 320,
-     "end": 328,
+     "line": 431,
+     "end": 439,
      "args": [
       "C",
       "ref",
@@ -10692,8 +10828,8 @@
      "file": "stage_law_sphere.py",
      "function": "fit",
      "name": "fit",
-     "line": 329,
-     "end": 341,
+     "line": 440,
+     "end": 452,
      "args": [
       "C",
       "ref",
@@ -10718,8 +10854,8 @@
      "file": "stage_law_sphere.py",
      "function": "fit.best",
      "name": "best",
-     "line": 334,
-     "end": 337,
+     "line": 445,
+     "end": 448,
      "args": [
       "get"
      ],
@@ -10733,8 +10869,8 @@
      "file": "stage_law_sphere.py",
      "function": "departure",
      "name": "departure",
-     "line": 352,
-     "end": 362,
+     "line": 463,
+     "end": 473,
      "args": [
       "key",
       "Lay"
@@ -10751,8 +10887,8 @@
      "file": "stage_law_sphere.py",
      "function": "texture",
      "name": "texture",
-     "line": 363,
-     "end": 370,
+     "line": 474,
+     "end": 481,
      "args": [
       "X",
       "v",
@@ -10769,8 +10905,8 @@
      "file": "stage_law_sphere.py",
      "function": "spec",
      "name": "spec",
-     "line": 371,
-     "end": 396,
+     "line": 482,
+     "end": 507,
      "args": [
       "rec",
       "Lay",
@@ -10790,8 +10926,8 @@
      "file": "stage_law_sphere.py",
      "function": "type_positions",
      "name": "type_positions",
-     "line": 399,
-     "end": 401,
+     "line": 510,
+     "end": 512,
      "args": [],
      "lines": 3,
      "doc": "Each healthy type's measured position on IAM-A's derived line (type_positions_v1.json; measured, not derived).",
@@ -10807,8 +10943,8 @@
      "file": "stage_law_sphere.py",
      "function": "hold_alarm",
      "name": "hold_alarm",
-     "line": 402,
-     "end": 421,
+     "line": 513,
+     "end": 532,
      "args": [
       "C",
       "ref",
@@ -10828,8 +10964,8 @@
      "file": "stage_law_sphere.py",
      "function": "unused_islands",
      "name": "unused_islands",
-     "line": 424,
-     "end": 444,
+     "line": 535,
+     "end": 555,
      "args": [
       "C",
       "shares",
@@ -10853,8 +10989,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_cpg",
      "name": "count_pat_cpg",
-     "line": 449,
-     "end": 451,
+     "line": 560,
+     "end": 562,
      "args": [
       "lines",
       "n_cpg"
@@ -10869,8 +11005,8 @@
      "file": "stage_law_sphere.py",
      "function": "to_units",
      "name": "to_units",
-     "line": 453,
-     "end": 456,
+     "line": 564,
+     "end": 567,
      "args": [
       "Ccpg",
       "umap"
@@ -10885,8 +11021,8 @@
      "file": "stage_law_sphere.py",
      "function": "_norm",
      "name": "_norm",
-     "line": 458,
-     "end": 459,
+     "line": 569,
+     "end": 570,
      "args": [
       "c"
      ],
@@ -10900,8 +11036,8 @@
      "file": "stage_law_sphere.py",
      "function": "match_cells",
      "name": "match_cells",
-     "line": 461,
-     "end": 468,
+     "line": 572,
+     "end": 579,
      "args": [
       "shares",
       "cells"
@@ -10916,17 +11052,20 @@
      "file": "stage_law_sphere.py",
      "function": "expect_v3",
      "name": "expect_v3",
-     "line": 470,
-     "end": 513,
+     "line": 581,
+     "end": 643,
      "args": [
       "Ccpg",
       "umap",
       "shares",
-      "r"
+      "r",
+      "mols"
      ],
-     "lines": 44,
+     "lines": 63,
      "doc": "The law's expected point per pixel from the atlas v3, in the sample's own shares s_c: e_i = sum_c s_c law_level_c,i (a CpG where a share cell has no law level is left out); a_i = sum_c s_c m_c,i / n_c,i (the atlas's measured point); eps_i = sum_c s_c [cls_c,i = held] (1 - law_level_c,i) / sum_c s_c [cls_c,i = held] (the law's held error where the mixture holds). Pixel values are sums over the pixe",
-     "constants": [],
+     "constants": [
+      "EXACT_MIN_SHARE"
+     ],
      "data_files": [],
      "traced_calls": {}
     },
@@ -10934,14 +11073,14 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3",
      "name": "reading_v3",
-     "line": 515,
-     "end": 566,
+     "line": 645,
+     "end": 706,
      "args": [
       "C",
       "X",
       "conv"
      ],
-     "lines": 52,
+     "lines": 62,
      "doc": "One sample on IAM's Law Sphere against the law's expected point from the atlas v3 (expect_v3). C: the sample's counts on the pixels (to_units). Layers per pixel: the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (held error over the law's held error at that pixel, W1); kicks, phi and coins per restore from the ob",
      "constants": [
       "LAYERS",
@@ -10955,12 +11094,12 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3.summ",
      "name": "summ",
-     "line": 536,
-     "end": 558,
+     "line": 672,
+     "end": 698,
      "args": [
       "m"
      ],
-     "lines": 23,
+     "lines": 27,
      "doc": "",
      "constants": [],
      "data_files": [],
@@ -10971,21 +11110,23 @@
   },
   {
    "file": "stage_law_expect.py",
-   "lines": 169,
+   "lines": 191,
    "functions": [
     {
      "file": "stage_law_expect.py",
      "function": "read",
      "name": "read",
-     "line": 18,
-     "end": 49,
+     "line": 22,
+     "end": 54,
      "args": [
       "C",
       "ref",
-      "loose_share"
+      "loose_share",
+      "mols",
+      "umap"
      ],
-     "lines": 32,
-     "doc": "A_control_free = the firm units' held error over the law's expectation from the sample's own loose territory.",
+     "lines": 33,
+     "doc": "A_control_free = the firm units' isolated losses on qualifying molecules over the counter's exact expectation under the law at the sample's own loose territory (F702), divided by the laboratory's term. mols: stage_law_sphere.held_molecules of the sample; umap: CpG index -> unit.",
      "constants": [
       "BINS",
       "FIRM_LEVEL",
@@ -10999,8 +11140,8 @@
      "file": "stage_law_expect.py",
      "function": "derived_level",
      "name": "derived_level",
-     "line": 57,
-     "end": 67,
+     "line": 62,
+     "end": 72,
      "args": [
       "bins",
       "L"
@@ -11018,8 +11159,8 @@
      "file": "stage_law_expect.py",
      "function": "eps_law",
      "name": "eps_law",
-     "line": 76,
-     "end": 78,
+     "line": 81,
+     "end": 83,
      "args": [
       "x",
       "L"
@@ -11034,17 +11175,19 @@
      "file": "stage_law_expect.py",
      "function": "law_read",
      "name": "law_read",
-     "line": 80,
-     "end": 91,
+     "line": 85,
+     "end": 113,
      "args": [
       "u",
       "x",
       "o",
       "e",
-      "L"
+      "L",
+      "mols",
+      "umap"
      ],
-     "lines": 12,
-     "doc": "A_law = measured held error / IAM's Law's expected held error, opportunity-weighted, at the sample's own domain looseness and loose share.",
+     "lines": 29,
+     "doc": "A_law = the counter's isolated losses / their EXACT expectation under IAM's Law (F702), on the sample's qualifying molecules that lie wholly in the firm units read (each call's unit firm, at the sample's own domain looseness x and loose share L). The law's per-call loss at each call is q with q(1 - q)^2 = eps_law(x_unit, L) (stage_law_sphere.loss_of_eps; no laboratory term); the expectation condit",
      "constants": [
       "L_STAR",
       "X_RANGE"
@@ -11056,8 +11199,8 @@
      "file": "stage_law_expect.py",
      "function": "_words",
      "name": "_words",
-     "line": 104,
-     "end": 108,
+     "line": 126,
+     "end": 130,
      "args": [
       "s"
      ],
@@ -11073,8 +11216,8 @@
      "file": "stage_law_expect.py",
      "function": "maintenance_block",
      "name": "maintenance_block",
-     "line": 111,
-     "end": 156,
+     "line": 133,
+     "end": 178,
      "args": [
       "q",
       "cf"
@@ -11094,8 +11237,8 @@
      "file": "stage_law_expect.py",
      "function": "summary",
      "name": "summary",
-     "line": 159,
-     "end": 168,
+     "line": 181,
+     "end": 190,
      "args": [
       "q"
      ],
@@ -13526,14 +13669,14 @@
   },
   {
    "file": "stage_percell_law.py",
-   "lines": 147,
+   "lines": 180,
    "functions": [
     {
      "file": "stage_percell_law.py",
      "function": "load_ref",
      "name": "load_ref",
-     "line": 28,
-     "end": 34,
+     "line": 31,
+     "end": 37,
      "args": [
       "path"
      ],
@@ -13550,8 +13693,8 @@
      "file": "stage_percell_law.py",
      "function": "cell_params",
      "name": "cell_params",
-     "line": 36,
-     "end": 47,
+     "line": 39,
+     "end": 50,
      "args": [
       "cells",
       "classed_L",
@@ -13572,8 +13715,8 @@
      "file": "stage_percell_law.py",
      "function": "law_levels",
      "name": "law_levels",
-     "line": 49,
-     "end": 59,
+     "line": 52,
+     "end": 62,
      "args": [
       "ref",
       "params"
@@ -13588,13 +13731,13 @@
      "file": "stage_percell_law.py",
      "function": "gather",
      "name": "gather",
-     "line": 61,
-     "end": 87,
+     "line": 64,
+     "end": 91,
      "args": [
       "lines",
       "ref"
      ],
-     "lines": 27,
+     "lines": 28,
      "doc": "molecules overlapping each unique run: per run, a list of (reference column indices, calls 1 = methylated, weight).",
      "constants": [],
      "data_files": [],
@@ -13604,8 +13747,8 @@
      "file": "stage_percell_law.py",
      "function": "em_cell",
      "name": "em_cell",
-     "line": 89,
-     "end": 108,
+     "line": 93,
+     "end": 112,
      "args": [
       "mols",
       "pX_of",
@@ -13621,20 +13764,39 @@
     },
     {
      "file": "stage_percell_law.py",
+     "function": "meter_excess",
+     "name": "meter_excess",
+     "line": 114,
+     "end": 138,
+     "args": [
+      "ab",
+      "ref",
+      "shares",
+      "params",
+      "r"
+     ],
+     "lines": 25,
+     "doc": "The meter the de novo score removes (F702): the sample's mark rate at the all-bare CpGs (every classed cell keeps them bare) in EXCESS of the law's own strays there, floored at 0:     meter = max(0, sum_i m_i / sum_i n_i - sum_i n_i sum_c s_c STRAY_DOMAIN(x_c,i, L_c, kappa_c) / sum_i n_i), n_i, m_i the sample's calls and marks at all-bare CpG i (gather), s_c the present cells' shares (renormalised",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
      "function": "read",
      "name": "read",
-     "line": 110,
-     "end": 146,
+     "line": 140,
+     "end": 179,
      "args": [
       "lines",
       "shares",
       "ref",
-      "meter",
       "classed_L",
-      "detected"
+      "detected",
+      "r"
      ],
-     "lines": 37,
-     "doc": "lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); meter: the sample's own false-mark rate; detected: the cells the Deconvolver detects (interval excludes 0); only these are scored, the others stay in the background (None = all).",
+     "lines": 40,
+     "doc": "lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); r: the atlas v3 folder (default IAMCELL_ATLAS); the meter is formed here (meter_excess: the all-bare CpGs' mark rate in excess of the law's strays); detected: the cells the Deconvolver detects (interval excludes 0); only these are scored, the others stay in the background (None = all).",
      "constants": [
       "MIN_MOLECULES"
      ],
@@ -14291,7 +14453,7 @@
   },
   {
    "file": "stage_prefetch.py",
-   "lines": 64,
+   "lines": 67,
    "functions": [
     {
      "file": "stage_prefetch.py",
@@ -14390,10 +14552,26 @@
     },
     {
      "file": "stage_prefetch.py",
+     "function": "_held_molecules",
+     "name": "_held_molecules",
+     "line": 24,
+     "end": 26,
+     "args": [
+      "pat",
+      "region"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
      "function": "free_gb",
      "name": "free_gb",
-     "line": 26,
-     "end": 31,
+     "line": 29,
+     "end": 34,
      "args": [],
      "lines": 6,
      "doc": "",
@@ -14405,8 +14583,8 @@
      "file": "stage_prefetch.py",
      "function": "start",
      "name": "start",
-     "line": 33,
-     "end": 43,
+     "line": 36,
+     "end": 46,
      "args": [
       "pat",
       "region",
@@ -14428,8 +14606,8 @@
      "file": "stage_prefetch.py",
      "function": "get",
      "name": "get",
-     "line": 45,
-     "end": 51,
+     "line": 48,
+     "end": 54,
      "args": [
       "name",
       "fallback"
@@ -14448,8 +14626,8 @@
      "file": "stage_prefetch.py",
      "function": "share",
      "name": "share",
-     "line": 54,
-     "end": 58,
+     "line": 57,
+     "end": 61,
      "args": [
       "name",
       "fallback"
@@ -14466,8 +14644,8 @@
      "file": "stage_prefetch.py",
      "function": "state",
      "name": "state",
-     "line": 60,
-     "end": 63,
+     "line": 63,
+     "end": 66,
      "args": [],
      "lines": 4,
      "doc": "The recorded state; closes the worker pool once every started pass has been taken.",
@@ -16697,5 +16875,5 @@
   }
  ],
  "n_files": 56,
- "n_functions": 867
+ "n_functions": 877
 }

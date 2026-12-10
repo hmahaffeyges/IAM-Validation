@@ -502,7 +502,7 @@ def _sections_v5(o):
 LS_BASIS = {"angle_law": ("about the floor", "calculated: measured state against the derived law"), "alarm_law": ("1", "calculated (counting floor, edit 198)"),
             "fidelity_law": ("cos^2 of the floor", "calculated"), "power_factor": ("cos of the floor", "calculated; an analogy to the grid's power factor"),
             "angle_law_atlas": ("small", "derived law against the measured atlas (no sample)"), "angle_atlas": ("about the floor", "measured against the measured atlas"),
-            "hold_vs_self": ("1", "IAM-A's own line (calibrated)"), "hold_vs_law": ("1", f"derived: {LC.EPS_LAW:.4f} from M and the two-coin push"),
+            "hold_vs_self": ("1", "IAM-A's own line (calibrated)"), "hold_vs_law": ("1", "derived: the held-error counter's exact expectation under the law on the sample's own molecules (F702), on the laboratory's term"),
             "kicks_held": (f"{LC.E_HOLD:.3f}", f"derived: ln({LC.G_OVER_F:.2f})"), "phi": (f"{LC.PHI:.4f}", f"derived: E_hold/M (compact form ln M/M = {LC.PHI_COMPACT:.4f})"), "coins_per_restore": ("2", "derived: two coins per restore (A2), by the slow-write identity"),
             "koide_q": (f"{LC.Q_CELL:.4f}", LC.TAGS["Q_CELL"].lower() + " (Koide's balance)"), "write_vs_law": ("1", "law: the writer's 1/(1 + D) less the eraser, plus the meter"),
             "loose_share": ("", "measured"), "halves": ("1", "instrument check (calculated)"), "depth": ("", "measured")}

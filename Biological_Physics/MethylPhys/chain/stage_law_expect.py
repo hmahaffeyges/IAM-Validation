@@ -3,7 +3,11 @@ Nothing fitted to biology. Each firm unit's expected held error is eps_law(x) = 
 hold, the slow-write rule at x = 2M), Q_cell (the cell's Koide number) and l* = 1/e from M (law module); x the unit's counted domain looseness
 (Law Sphere units within 60 on either side, the unit left out), L the sample's loose share from IAM-A's count. A_control_free = measured / expected,
 read against its laboratory's term (the atlas laboratory's on this reading: ATLAS_TERM_LAW, measured by role, F653). Edit 370 (2026-12-08).
-Input: the Law Sphere's per-unit counts, its reference units, the sample's loose share. Firm units: reference units with level >= 0.85 at
+F702 (2026-12-10): 'measured' and 'expected' are the held-error counter's isolated losses on the sample's qualifying molecules that lie wholly in
+the firm units read, and the counter's EXACT expectation on those same molecules (stage_law_sphere.expect_molecules: each call at the law's
+per-call loss q, q(1 - q)^2 = eps_law(x, L) of its unit, NO laboratory term; conditioned on the molecule qualifying). The reading divides by
+the laboratory's term through A_CONTROL_FREE(observed rate, exact expected rate).
+Input: the Law Sphere's per-unit counts, its reference units, the sample's loose share, its qualifying molecules (held_molecules) and the pixel map. Firm units: reference units with level >= 0.85 at
 >= MIN_CALLS calls, pile-ups out.
 """
 import numpy as np
@@ -15,8 +19,9 @@ FIRM_LEVEL = 0.85
 LABEL = "Maintenance error rate at methylated CpGs on IAM's Law, derived from M (control-free)"
 
 
-def read(C, ref, loose_share):
-    """A_control_free = the firm units' held error over the law's expectation from the sample's own loose territory."""
+def read(C, ref, loose_share, mols=None, umap=None):
+    """A_control_free = the firm units' isolated losses on qualifying molecules over the counter's exact expectation under the law at the sample's
+    own loose territory (F702), divided by the laboratory's term. mols: stage_law_sphere.held_molecules of the sample; umap: CpG index -> unit."""
     if loose_share is None or not (0 < float(loose_share) < 1):
         return dict(status="NOT_RUN", label=LABEL, reason="needs the sample's PMD fraction from the molecule count")
     L = float(loose_share)
@@ -41,9 +46,9 @@ def read(C, ref, loose_share):
         bins.append(dict(bin=f"{b0}-{min(b1, 1)}", units=int(m.sum()), x_mean=round(xm, 6), held_err=float(e[m].sum() / ob), expected=round(float(pb), 6), opp=ob))
         w_ += ob; pred_ += ob * pb
     der = derived_level(bins, L)
-    law = law_read(u, x, o, e, L)
-    if law.get("status") != "OK" or not law.get("A_law"): return dict(status="NOT_RUN", label=LABEL, reason="no firm units in the derivation's looseness range")
-    A = LC.A_CONTROL_FREE(law["A_law"], 1.0)   # the law module's function (IAM-Web eq:A_CONTROL_FREE); A_law already divides by the law's held error
+    law = law_read(u, x, o, e, L, mols=mols, umap=umap)
+    if law.get("status") != "OK" or not law.get("A_law"): return dict(status="NOT_RUN", label=LABEL, reason=law.get("reason") or "no qualifying molecules wholly in firm units of the derivation's looseness range")
+    A = LC.A_CONTROL_FREE(law["A_law_errors"] / law["A_law_chances"], law["A_law_expected_count"] / law["A_law_chances"])   # IAM-Web eq:A_CONTROL_FREE: observed rate, exact expected rate (F702)
     return dict(status="OK", label=LABEL, A_control_free=round(A, 4), A_raw=law["A_law"], atlas_term_law=LC.ATLAS_TERM_LAW, law=law, derived_level=der,
                 loose_share=L, reach=REACH, firm_units=int(len(u)), bins=bins, dilution=dict(reliability_lambda=round(lam, 4), x_counted_mean=round(float(np.mean(x_counted)), 6), note="K14: counted looseness regression-calibrated for depth (Part M)"),
                 note="read against the atlas laboratory's term; a sample from another laboratory carries its own term")
@@ -77,17 +82,34 @@ def eps_law(x, L):
     """The law's held error at domain looseness x in a cell of loose share L: IAM-Web eq:EPS_DOMAIN through the law module (nothing typed here)."""
     return LC.EPS_DOMAIN(np.clip(np.asarray(x, float), 1e-4, 1.0), float(L))
 
-def law_read(u, x, o, e, L):
-    """A_law = measured held error / IAM's Law's expected held error, opportunity-weighted, at the sample's own domain looseness and loose share."""
+def law_read(u, x, o, e, L, mols=None, umap=None):
+    """A_law = the counter's isolated losses / their EXACT expectation under IAM's Law (F702), on the sample's qualifying molecules that lie
+    wholly in the firm units read (each call's unit firm, at the sample's own domain looseness x and loose share L). The law's per-call loss at
+    each call is q with q(1 - q)^2 = eps_law(x_unit, L) (stage_law_sphere.loss_of_eps; no laboratory term); the expectation conditions on the
+    molecule qualifying (stage_law_sphere.expect_molecules). A_law over the units with x in the derivation's range; A_law_all_units over all
+    firm units. Each with its counts (errors, chances, expected count, molecules) and its counting standard error."""
     if len(u) == 0 or o.sum() <= 0: return dict(status="NOT_RUN", reason="no firm units")
-    pe = eps_law(x, L); out = dict(status="OK", label="raw laboratory scale",
-                                    n=round(LC.N_HELD(float(L)), 5), l_star=round(float(L_STAR), 5), x_range=list(X_RANGE))
-    for nm, m in (("A_law", (x >= X_RANGE[0]) & (x <= X_RANGE[1])), ("A_law_all_units", np.ones(len(x), bool))):
-        ob = float(o[m].sum())
-        if ob <= 0: out[nm] = None; continue
-        meas = float(e[m].sum() / ob); exp_ = float((o[m] * pe[m]).sum() / ob)
-        out[nm] = round(meas / exp_, 4); out[nm + "_measured"] = round(meas, 6); out[nm + "_expected"] = round(exp_, 6); out[nm + "_units"] = int(m.sum())
-        out[nm + "_errors"] = float(e[m].sum()); out[nm + "_chances"] = ob   # wiring 2026-12-09 (### WIRE-MAINT): the counts behind the counting standard error
+    if mols is None or umap is None or not len(mols["length"]):
+        return dict(status="NOT_RUN", reason="the counter's exact expectation needs the sample's qualifying molecules (stage_law_sphere.held_molecules) and the pixel map")
+    pe = eps_law(x, L); out = dict(status="OK", label="raw laboratory scale", n=round(LC.N_HELD(float(L)), 5), l_star=round(float(L_STAR), 5), x_range=list(X_RANGE),
+                                    expectation="exact, on the sample's qualifying molecules wholly in firm units (F702)")
+    umap = np.asarray(umap, np.int64); nU = int(umap.max()) + 1; qu = np.full(nU, np.nan); qu[u] = LS.loss_of_eps(pe)   # each firm unit's per-call loss on the law
+    inr = np.zeros(nU, bool); inr[u[(x >= X_RANGE[0]) & (x <= X_RANGE[1])]] = True
+    pos = np.asarray(mols["pos"], np.int64); okp = (pos >= 1) & (pos < len(umap) - 1); cu = np.where(okp, umap[np.clip(pos, 0, len(umap) - 1)], -1)
+    qc = np.where(cu >= 0, qu[np.maximum(cu, 0)], np.nan); Ln = np.asarray(mols["length"], np.int64); mol = np.repeat(np.arange(len(Ln)), Ln)
+    whole = np.bincount(mol, ~np.isfinite(qc), len(Ln)) == 0                                   # every call in a firm unit read
+    inR = whole & (np.bincount(mol, (cu < 0) | ~inr[np.maximum(cu, 0)], len(Ln)) == 0)         # ... and every unit in the derivation's range
+    E = np.full(len(Ln), np.nan); sel = np.nonzero(whole)[0]; xs = LS.exact_step(len(sel))   # every molecule, or every k-th for very deep libraries
+    if len(sel):
+        st = np.cumsum(Ln) - Ln; ci = np.repeat(st[sel], Ln[sel]) + (np.arange(int(Ln[sel].sum())) - np.repeat(np.cumsum(Ln[sel]) - Ln[sel], Ln[sel]))
+        E[sel] = LS.expect_molecules(Ln[sel], qc[ci][:, None], [1.0], step=xs)
+    for nm, mm, uu in (("A_law", inR, inr), ("A_law_all_units", whole, None)):
+        rx = LS.exact_ratio(LS.exact_sums(mols, E, np.where(mm, 0, -1), 1, step=xs))
+        if rx is None: out[nm] = None; continue
+        out[nm] = round(rx["raw"], 4); out[nm + "_se"] = round(rx["raw_se"], 4); out[nm + "_measured"] = round(rx["rate_obs"], 6); out[nm + "_expected"] = round(rx["rate_exp"], 6)
+        out[nm + "_units"] = int(uu.sum()) if uu is not None else int(len(u))
+        out[nm + "_errors"] = rx["obs"]; out[nm + "_chances"] = rx["ch"]; out[nm + "_expected_count"] = rx["exp"]; out[nm + "_molecules"] = rx["molecules"]   # the counts behind the reading and its error
+    out["molecules_qualifying"] = float(np.asarray(mols["w"], float).sum()); out["expectation_step"] = xs
     return out
 
 

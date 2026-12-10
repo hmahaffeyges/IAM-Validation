@@ -62,6 +62,117 @@ def loss_of_eps(eps):
     e = np.asarray(eps, float); q = e.copy()
     for _ in range(30): f = q * (1 - q) ** 2 - e; d = (1 - q) * (1 - 3 * q); q = np.clip(q - f / d, 0, 1 / 3)
     return q
+# ===== F702 (2026-12-10; register ### EXACT plan): the held-error counter's EXACT expectation on the sample's own molecules. The counter
+# (IAM-A's rule above) counts isolated losses only on molecules that qualify (>= QUAL_MIN_CALLS calls, >= QUAL_MIN_METH marked); a per-CpG
+# law level q(1 - q)^2 cannot carry that selection nor the mixing of whole molecules from different cells (planted copy: 1.254 per-CpG,
+# 1.011 exact). Each qualifying molecule's expectation is a walk over its own calls at each share cell's per-call level, conditioned on
+# qualifying and mixed over cells by share x P(qualify | cell). The laboratory term is NOT inside: the reading divides by it (A_CONTROL_FREE). =====
+EXACT_MIN_SHARE = 0.005   # share cells below this are left out of the molecule mixture and the rest renormalised (F702 diagnostic; counting cost, not physics)
+EXACT_STEP = 1            # every k-th qualifying molecule carries the expectation; 1 = every molecule (the observed count always uses every molecule)
+EXACT_MAX_MOLECULES = 3_000_000   # above this many, every k-th molecule carries the expectation (k = ceil(n / this)): about 4 min with 10 cells on one CPU (time budget, not physics)
+EXACT_CHUNK = 1 << 17     # molecule-cell rows per walk block (memory, not physics)
+
+def held_molecules(lines):
+    """The counter's qualifying molecules, by IAM-A's own rule (count_pat_units): odd lines only (line index k % 2 == 1, every line counted),
+    at least QUAL_MIN_CALLS calls ('.' is no call) and at least QUAL_MIN_METH of them marked ('C'). Returns flat arrays: length (calls per
+    molecule), pos (each call's CpG index, molecule by molecule), lost (1 = the call is not 'C'), w (the line's count), iso (the counter's
+    isolated losses on the molecule: an interior 'T' with 'C' on both sides), first (the first call's CpG index, the counter's key)."""
+    F, P, W = [], [], []; mc, mm = Q2.QUAL_MIN_CALLS, Q2.QUAL_MIN_METH; parts = []
+    for k, line in enumerate(lines):
+        if k % 2 == 0: continue
+        p = line.rstrip("\n").split("\t")
+        if len(p) < 4: continue
+        pat = p[2]; n = len(pat) - pat.count(".")
+        if n < mc or pat.count("C") < mm * n: continue
+        F.append(int(p[1])); P.append(pat); W.append(int(p[3]))
+        if len(P) >= 500_000: parts.append(_mol_arrays(F, P, W)); F, P, W = [], [], []   # arrays as it goes (memory)
+    if P or not parts: parts.append(_mol_arrays(F, P, W))
+    if len(parts) == 1: return parts[0]
+    return {k: np.concatenate([q[k] for q in parts]) for k in parts[0]}
+
+def _mol_arrays(F, P, W):
+    """held_molecules' arrays for one batch of qualifying lines (first CpG index, pattern, count)."""
+    if not P: return dict(length=np.zeros(0, np.int64), pos=np.zeros(0, np.int32), lost=np.zeros(0, np.int8), w=np.zeros(0), iso=np.zeros(0), first=np.zeros(0, np.int32))
+    raw = np.frombuffer("".join(P).encode("ascii"), np.uint8); rl = np.fromiter((len(s) for s in P), np.int64, len(P))
+    mol = np.repeat(np.arange(len(P)), rl); off = np.arange(len(raw)) - np.repeat(np.cumsum(rl) - rl, rl); keep = raw != ord(".")
+    mol, ch = mol[keep], raw[keep]; pos = np.asarray(F, np.int64)[mol] + off[keep]
+    length = np.bincount(mol, minlength=len(P)).astype(np.int64); start = np.cumsum(length) - length
+    isT, isC = ch == ord("T"), ch == ord("C"); j = np.arange(len(ch)) - start[mol]; inner = (j > 0) & (j < length[mol] - 1)
+    hit = np.zeros(len(ch), bool); hit[1:-1] = isT[1:-1] & isC[:-2] & isC[2:]; hit &= inner
+    pos = pos.astype(np.int32)   # CpG indices (28.2 M on hg19) fit 32 bits
+    return dict(length=length, pos=pos, lost=(~isC).astype(np.int8), w=np.asarray(W, float), iso=np.bincount(mol[hit], minlength=len(P)).astype(float),
+                first=pos[start])
+
+def _qual_kmax(L):
+    """The most losses a molecule of L calls may carry and still qualify: (L - k) >= QUAL_MIN_METH x L, the counter's own test."""
+    return max(k for k in range(L + 1) if (L - k) >= Q2.QUAL_MIN_METH * L)
+
+def counter_walk(q):
+    """q: (R, L) per-call losses (probability a call reads unmarked) of R molecule rows of L calls. Returns (P_qualify, E[isolated losses x
+    1{qualify}]), exact: a walk over the calls whose state is the losses so far (capped at the qualifying maximum) and the last two calls; an
+    isolated loss is scored when a lost call has a marked call on each side. Two virtual lost calls before the first make the ends non-interior."""
+    R, L = q.shape; K = _qual_kmax(L) + 1
+    P = np.zeros((R, K, 2, 2)); S = np.zeros((R, K, 2, 2)); P[:, 0, 1, 1] = 1.0      # [row, losses, a = call before last, b = last call]
+    for j in range(L):
+        p1 = q[:, j][:, None, None]; p0 = 1.0 - p1
+        PB = P.sum(2); SB = S.sum(2); nP = np.zeros_like(P); nS = np.zeros_like(S)
+        nP[:, :, :, 0] = PB * p0; nS[:, :, :, 0] = SB * p0; nS[:, :, 1, 0] += P[:, :, 0, 1] * p0[:, :, 0]
+        if K > 1: nP[:, 1:, :, 1] = PB[:, :-1] * p1; nS[:, 1:, :, 1] = SB[:, :-1] * p1
+        P, S = nP, nS
+    return P.sum((1, 2, 3)), S.sum((1, 2, 3))
+
+def exact_step(n):
+    """The step the expectation is read at for n qualifying molecules: EXACT_STEP, raised to ceil(n / EXACT_MAX_MOLECULES) for very deep libraries."""
+    return max(int(EXACT_STEP), -(-int(n) // int(EXACT_MAX_MOLECULES)))
+
+def expect_molecules(length, loss, share, step=None):
+    """The counter's expected isolated losses on each qualifying molecule (F702). length: calls per molecule; loss: (sum(length), C) per-call
+    losses of the C share cells at each call (NaN where a cell has no level: the molecule's mean over that cell's other calls, else 0.5, as
+    the F702 diagnostic); share: (C,) the cells' shares. Per molecule E = sum_c s_c E_c[iso 1{qualify}] / sum_c s_c P_c(qualify). Molecules
+    off the step (index % step != 0) and molecules no cell can qualify are NaN. Returns E."""
+    step = EXACT_STEP if step is None else int(step)
+    length = np.asarray(length, np.int64); n = len(length); s = np.asarray(share, float); s = s / s.sum(); E = np.full(n, np.nan)
+    if n == 0: return E
+    loss = np.asarray(loss, float).reshape(len(loss), -1); start = np.cumsum(length) - length; C = loss.shape[1]
+    fin = np.isfinite(loss); sm = np.add.reduceat(np.where(fin, loss, 0.0), start, 0); cn = np.add.reduceat(fin.astype(float), start, 0)
+    fill = np.where(cn > 0, sm / np.maximum(cn, 1), 0.5); mol = np.repeat(np.arange(n), length)
+    loss = np.clip(np.where(fin, loss, fill[mol]), 1e-9, 1 - 1e-9)
+    take = np.arange(n) % step == 0
+    for L in np.unique(length[take]):
+        ids = np.nonzero(take & (length == L))[0]; L = int(L); per = max(1, EXACT_CHUNK // max(C, 1))
+        for a in range(0, len(ids), per):
+            b = ids[a:a + per]; idx = start[b][:, None] + np.arange(L)
+            Q = loss[idx].transpose(0, 2, 1).reshape(len(b) * C, L); Pq, Sq = counter_walk(Q)
+            Pq, Sq = Pq.reshape(len(b), C) @ s, Sq.reshape(len(b), C) @ s
+            with np.errstate(invalid="ignore", divide="ignore"): E[b] = np.where(Pq > 0, Sq / Pq, np.nan)
+    return E
+
+def exact_sums(mols, E, key, nK, step=1):
+    """Per key (pixel) the counter's sums on the qualifying molecules: obs (isolated losses) and ch (chances = interior calls) on every
+    molecule; on the molecules carrying an expectation: chS, eS, and the pieces of the counting variance of any pooled ratio (oo, oe, ee =
+    sum w iso^2, w iso E, w E^2) and of the expectation's sampling error when the step is above 1 (e2, ec2, c2 = sum w^2 E^2, w^2 E c, w^2 c^2)."""
+    w = np.asarray(mols["w"], float); iso = np.asarray(mols["iso"], float); c = np.asarray(mols["length"], float) - 2; k = np.asarray(key, np.int64)
+    ok = (k >= 0) & (k < nK); s = ok & np.isfinite(E); Ez = np.where(s, E, 0.0); kk = np.where(ok, k, 0); B = lambda v, m: np.bincount(kk[m], v[m], nK)
+    return dict(step=int(step), obs=B(w * iso, ok), ch=B(w * c, ok), molecules=B(w, ok), chS=B(w * c, s), eS=B(w * Ez, s), moleculesS=B(w, s),
+                oo=B(w * iso * iso, s), oe=B(w * iso * Ez, s), ee=B(w * Ez * Ez, s), e2=B(w * w * Ez * Ez, s), ec2=B(w * w * Ez * c, s), c2=B(w * w * c * c, s))
+
+def exact_ratio(S, m=None):
+    """The pooled ratio observed / exact expected over the keys m (all keys when None), with its counting standard error. The observed rate
+    is read on every molecule (obs / ch), the expected rate on the molecules carrying the expectation (eS / chS; every molecule when
+    step 1). Counting variance: sum w (iso - R E)^2 on the molecules with an expectation, scaled to all. With a step k > 1 the
+    expectation's sampling error (the ratio estimator's, (1 - 1/k) sum w^2 (E - r c)^2 / chS^2) is added in quadrature.
+    Returns dict(obs, exp, ch, rate_obs, rate_exp, raw, raw_se, molecules, molecules_with_expectation, step), or None when nothing is expected."""
+    g = lambda k: float(np.asarray(S[k])[m].sum()) if m is not None else float(np.asarray(S[k]).sum())
+    obs, ch, chS, eS = g("obs"), g("ch"), g("chS"), g("eS")
+    if ch <= 0 or chS <= 0 or eS <= 0: return None
+    ro, re = obs / ch, eS / chS; R = ro / re; xc = re * ch
+    v = max(g("oo") - 2 * R * g("oe") + R * R * g("ee"), 0.0) * (ch / chS)
+    rel2 = v / obs ** 2 if obs > 0 else 1.0 / xc
+    st = int(S.get("step", 1))
+    if chS < ch and st > 1: rel2 += (1 - 1 / st) * max(g("e2") - 2 * re * g("ec2") + re * re * g("c2"), 0.0) / chS ** 2 / re ** 2
+    return dict(obs=obs, exp=xc, ch=ch, rate_obs=ro, rate_exp=re, raw=R, raw_se=R * float(np.sqrt(rel2)), molecules=g("molecules"),
+                molecules_with_expectation=g("moleculesS"), step=st)
+
 def eps_of(card, cell=None, loose_share=None):
     """The held error the card predicts for one cell type."""
     t = (card.get("by_type") or {}).get(cell, {}) if cell else {}
@@ -99,7 +210,7 @@ LAYERS = [
     ("angle_law_atlas", "Angle between the law and the atlas", "rad", "the angle between the law's expected point and the atlas's measured level, in the sample's cells: how far the atlas libraries sit from the law"),
     ("angle_atlas", "Angle to the atlas's measured level", "rad", "the angle between the sample's level and the atlas's measured level of the same cells (drift toward another job)"),
     ("hold_vs_self", "Hold against IAM-A's own line", "x predicted", "the unit's held error, from molecules, over the held error the sample's own loose share predicts"),
-    ("hold_vs_law", "Hold against the law", "x law", f"the unit's held error over the law's {LC.EPS_LAW:.4f} (derived from M)"),
+    ("hold_vs_law", "Hold against the law", "x law", "isolated losses on the pixel's qualifying molecules (keyed to each molecule's first call) over the counter's exact expectation under the law in the sample's own cells (F702), on the laboratory's term"),
     ("kicks_held", "Energy held per mark", "kT", f"ln((1 - h)/h): what each held mark carries, in thermal kicks (law: ln {LC.G_OVER_F:.2f} = {LC.E_HOLD:.3f})"),
     ("phi", "Share of each coin kept as hold", "phi", f"kicks held over the coin's {LC.M:.2f} (law {LC.PHI:.4f}; compact form ln M/M = {LC.PHI_COMPACT:.4f})"),
     ("coins_per_restore", "Implied coins per restore", "coins", "the push the slow-write rule needs to give the measured hold, in coins (law 2)"),
@@ -467,12 +578,16 @@ def match_cells(shares, cells):
         elif v and v > 0: out[k] = out.get(k, 0.0) + float(v)
     t = sum(out.values()); return ({c: v / t for c, v in out.items()} if t > 0 else {}), miss
 
-def expect_v3(Ccpg, umap, shares, r=None):
+def expect_v3(Ccpg, umap, shares, r=None, mols=None):
     """The law's expected point per pixel from the atlas v3, in the sample's own shares s_c:
        e_i = sum_c s_c law_level_c,i (a CpG where a share cell has no law level is left out); a_i = sum_c s_c m_c,i / n_c,i (the atlas's measured point);
        eps_i = sum_c s_c [cls_c,i = held] (1 - law_level_c,i) / sum_c s_c [cls_c,i = held] (the law's held error where the mixture holds).
        Pixel values are sums over the pixel's CpGs weighted by the sample's own calls (e, a) and held-error opportunities (eps); the pixel's job is
-       the territory most of its CpGs carry."""
+       the territory most of its CpGs carry.
+       mols (held_molecules, F702): X["exact"] per pixel, the held-error counter's observed isolated losses and their EXACT expectation on the
+       sample's own qualifying molecules (expect_molecules: each share cell with share >= EXACT_MIN_SHARE at its per-call level, held 1 - q with
+       q(1 - q)^2 = eps and NO laboratory term, bare and loose the law level; conditioned on qualifying; mixed by share x P(qualify | cell)),
+       each molecule keyed to the pixel of its first call as the counter keys it."""
     import stage_iamcell_atlas as V3
     r = V3.root(r)
     if r is None: return None
@@ -484,6 +599,10 @@ def expect_v3(Ccpg, umap, shares, r=None):
     Cu = np.full(nU, -1, np.int64)   # Sphere-Globe wiring 2026-12-10: each pixel's chromosome (index into X['chromosomes']), layout for the Globe
     calls_all = np.asarray(Ccpg["calls_a"], float) + np.asarray(Ccpg["calls_b"], float); opp_all = np.asarray(Ccpg["opp"], float)
     chroms = sorted({f.split("/")[-1][len("law_level_"):-len(".parquet")] for f in V3.manifest(r) if f.startswith("tier1/law_level/")})
+    ex_cols = [c for c in cols if s[c] >= EXACT_MIN_SHARE]; jx = [cols.index(c) for c in ex_cols]   # F702: the cells the exact expectation mixes
+    if mols is not None:
+        Mlen = np.asarray(mols["length"], np.int64); Mst = np.cumsum(Mlen) - Mlen; Mfirst = np.asarray(mols["first"], np.int64); Mpos = np.asarray(mols["pos"], np.int64)
+        Eexact = np.full(len(Mlen), np.nan); xstep = exact_step(len(Mlen))   # every molecule, or every k-th for very deep libraries (EXACT_MAX_MOLECULES)
     for ch in chroms:
         L = V3.layer("law_level", ch, cols, r=r); K = V3.layer("cls", ch, cols, r=r); Mm = V3.layer("m", ch, cols, r=r); Nn = V3.layer("n", ch, cols, r=r)
         S = V3.layer("sites", ch, ["territory"], r=r)
@@ -505,11 +624,22 @@ def expect_v3(Ccpg, umap, shares, r=None):
         Wn += np.bincount(u[okA], c[okA], nU); Ac += np.bincount(u[okA], (c * a)[okA], nU)
         Wo += np.bincount(u[okH], o[okH], nU); Ho += np.bincount(u[okH], (o * ep)[okH], nU)
         t = np.clip(S["territory"].to_numpy(np.int64), 0, TK - 1); Tc += np.bincount((u * TK + t)[ok_i], minlength=nU * TK)
+        if mols is not None and jx and len(i):   # F702: the molecules keyed to this chromosome (first call), each call at each exact cell's per-call level
+            mi = np.nonzero((Mfirst >= i.min()) & (Mfirst <= i.max()))[0]
+            if len(mi):
+                ln = Mlen[mi]; ci = np.repeat(Mst[mi], ln) + (np.arange(int(ln.sum())) - np.repeat(np.cumsum(ln) - ln, ln))
+                so = np.argsort(i, kind="stable"); row = so[np.minimum(np.searchsorted(i, Mpos[ci], sorter=so), len(i) - 1)]; hit = i[row] == Mpos[ci]
+                lvx = np.where(hit[:, None], lv[row][:, jx], np.nan); hx = hit[:, None] & (cl[row][:, jx] == 1) & np.isfinite(lvx)
+                qx = 1 - lvx; qx[hx] = loss_of_eps(qx[hx])   # held: the per-call loss whose isolated losses are the law's eps (the layer holds 1 - eps); no laboratory term
+                Eexact[mi] = expect_molecules(ln, qx, [s[c] for c in ex_cols], step=xstep)
         Cu[u[ok_i]] = chroms.index(ch)   # Sphere-Globe wiring 2026-12-10
     with np.errstate(invalid="ignore", divide="ignore"):
         X = dict(e=np.where(Wc > 0, Ec / Wc, np.nan), a=np.where(Wn > 0, Ac / Wn, np.nan), eps=np.where(Wo > 0, Ho / Wo, np.nan),
                  eps_opp=Wo, territory=Tc.reshape(nU, TK).argmax(1), n_cpg_units=Tc.reshape(nU, TK).sum(1), chrom=Cu)
     X.update(status="OK", shares_used={c: round(v, 4) for c, v in s.items()}, unmatched=miss, chromosomes=chroms)
+    if mols is not None:   # F702: per pixel, the counter's observed and exactly expected isolated losses, each molecule at its first call's pixel
+        key = np.where((Mfirst >= 1) & (Mfirst < len(umap) - 1), umap[np.clip(Mfirst, 0, len(umap) - 1)], -1)
+        X["exact"] = exact_sums(mols, Eexact, key, nU, step=xstep); X["exact_cells"] = {c: round(s[c], 4) for c in ex_cols}
     return X
 
 def reading_v3(C, X, conv=None):
@@ -528,8 +658,14 @@ def reading_v3(C, X, conv=None):
     h = np.where(okH, err / np.maximum(opp, 1), np.nan); odds = np.where(okH & (h > 0), (1 - h) / np.maximum(h, 1e-12), np.nan); kicks = np.log(odds)
     ba = np.where(ca > 0, ma / np.maximum(ca, 1), np.nan); bb = np.where(cb > 0, mb / np.maximum(cb, 1), np.nan)
     okHv = (ca >= MIN_CALLS) & (cb >= MIN_CALLS) & np.isfinite(e); hfl = np.sqrt(np.where(okHv, IS.counting_floor(ca, np.nan_to_num(e, nan=0.5)) + IS.counting_floor(cb, np.nan_to_num(e, nan=0.5)), np.nan))
+    XS = X.get("exact")   # F702: per pixel, isolated losses on its qualifying molecules over the counter's exact expectation (MIN_OPP chances)
+    if XS is not None:
+        okX = (XS["ch"] >= MIN_OPP) & (XS["chS"] > 0) & (XS["eS"] > 0)
+        ro = np.where(okX, XS["obs"] / np.maximum(XS["ch"], 1), np.nan); rex = np.where(okX, XS["eS"] / np.maximum(XS["chS"], 1e-300), np.nan)
+        with np.errstate(invalid="ignore", divide="ignore"): hvr = ro / rex; hv = LC.A_CONTROL_FREE(ro, rex)
+    else: hvr = hv = np.full(nU, np.nan)
     Lay = dict(angle_law=th, alarm_law=th / fl, fidelity_law=np.cos(th) ** 2, power_factor=np.cos(th), angle_atlas=np.where(okL & np.isfinite(a), _theta(b, np.nan_to_num(a, nan=0.5)), np.nan),
-               angle_law_atlas=_theta(np.nan_to_num(e, nan=0.5), np.nan_to_num(a, nan=0.5)), hold_vs_law=LC.A_CONTROL_FREE(h, ex), hold_vs_law_raw=h / ex, kicks_held=kicks, phi=LC.PHI_OF_ODDS(odds),
+               angle_law_atlas=_theta(np.nan_to_num(e, nan=0.5), np.nan_to_num(a, nan=0.5)), hold_vs_law=hv, hold_vs_law_raw=hvr, kicks_held=kicks, phi=LC.PHI_OF_ODDS(odds),
                coins_per_restore=LC.COINS_OF_PUSH(push_for_odds(odds)), halves=np.where(okHv, _theta(ba, bb) / hfl, np.nan), depth=calls)
     pile = pileup_mask(calls)
     if _KQ is not None: Lay["koide_q"] = _KQ(LC.A_CONTROL_FREE(h, 1.0))   # (F07) per pixel, the observed held error on the law's scale
@@ -541,12 +677,16 @@ def reading_v3(C, X, conv=None):
                      alarm_law=round(float(np.sqrt(np.nanmean(t2 ** 2)) / np.sqrt(np.nanmean(f2 ** 2))), 3), fidelity_law=round(float(np.cos(np.sqrt(np.nanmean(t2 ** 2))) ** 2), 5))
             r["power_factor"] = round(float(np.cos(r["angle_law_rms"])), 5)
         mh = m & ~pile & (opp > 0) & np.isfinite(ex)
-        if mh.any():
-            hp = float(err[mh].sum() / max(opp[mh].sum(), 1)); hl = float((opp[mh] * ex[mh]).sum() / max(opp[mh].sum(), 1)); od = (1 - hp) / max(hp, 1e-12)
-            se_ = float(np.sqrt(max(hp * (1 - hp), 1e-12) / max(opp[mh].sum(), 1)))
-            r.update(held_err=round(hp, 6), law_held_err=round(hl, 6), lab_term=LC.ATLAS_TERM_LAW, hold_vs_law=round(float(LC.A_CONTROL_FREE(hp, hl)), 4),   # on the law's scale (F687 rule)
-                     hold_vs_law_se=round(float(LC.A_CONTROL_FREE(se_, hl)), 4), hold_vs_law_raw=round(hp / hl, 4),
-                     kicks_held=round(float(np.log(od)), 4), phi=round(float(LC.PHI_OF_ODDS(od)), 5), coins_per_restore=round(float(LC.COINS_OF_PUSH(push_for_odds(od))), 4), held_opp=int(opp[mh].sum()))
+        if mh.any():   # the observed hold (the counter's own rate at the pixels' interior CpGs): kicks, phi, coins per restore
+            hp = float(err[mh].sum() / max(opp[mh].sum(), 1)); od = (1 - hp) / max(hp, 1e-12)
+            r.update(held_err=round(hp, 6), kicks_held=round(float(np.log(od)), 4), phi=round(float(LC.PHI_OF_ODDS(od)), 5),
+                     coins_per_restore=round(float(LC.COINS_OF_PUSH(push_for_odds(od))), 4), held_opp=int(opp[mh].sum()))
+        rx = exact_ratio(XS, m & ~pile) if XS is not None else None   # F702: the maintenance error rate, observed over the counter's exact expectation
+        if rx is not None:
+            r.update(hold_vs_law=round(float(LC.A_CONTROL_FREE(rx["rate_obs"], rx["rate_exp"])), 4), hold_vs_law_se=round(float(LC.A_CONTROL_FREE(rx["raw_se"], 1.0)), 4),
+                     hold_vs_law_raw=round(rx["raw"], 4), lab_term=LC.ATLAS_TERM_LAW, held_losses_counted=round(rx["obs"], 3), held_losses_expected=round(rx["exp"], 3),
+                     held_chances=round(rx["ch"], 1), held_molecules=round(rx["molecules"], 1), expectation_molecules=round(rx["molecules_with_expectation"], 1), expectation_step=rx["step"])
+        elif XS is None: r["hold_vs_law_status"] = "not read: the counter's exact expectation needs the sample's qualifying molecules (held_molecules)"
         mv = m & okHv & ~pile
         if mv.any(): r.update(halves=round(float(np.sqrt(np.nanmean(_theta(ba[mv], bb[mv]) ** 2)) / np.sqrt(np.nanmean(hfl[mv] ** 2))), 3), halves_units=int(mv.sum()))
         # Sphere-Globe wiring 2026-12-10 (F06): the angle to the atlas v3's counted level and the angle between the law and the atlas, rms over the pixels read
@@ -559,7 +699,7 @@ def reading_v3(C, X, conv=None):
     terr = np.asarray(X["territory"]); live = X["n_cpg_units"] > 0
     jobs = {f"territory_{int(t)}": summ(live & (terr == t)) for t in sorted(set(terr[live].tolist()))}
     rec = dict(stage="IAM's Law Sphere on the IAMCell atlas v3 (per CpG, summed into pixels)", status="OK", atlas="Atlas_IAMCell v3 (10.5281/zenodo.25001829)",
-               shares_used=X["shares_used"], unmatched_cells=X["unmatched"], chromosomes=len(X["chromosomes"]), whole=summ(live), jobs=jobs,
+               shares_used=X["shares_used"], unmatched_cells=X["unmatched"], exact_cells=X.get("exact_cells"), chromosomes=len(X["chromosomes"]), whole=summ(live), jobs=jobs,
                layers=[dict(key=k, name=nm_, unit=un, about=ab) for k, nm_, un, ab in LAYERS if k in Lay],
                law=dict(M=round(LC.M, 5), eps_law=round(LC.EPS_LAW, 6), E_hold=round(LC.E_HOLD, 4), floor=LC.FLOOR))
     if _KQ is None: rec["koide_balance"] = dict(status="NOT_RUN", reason="awaiting the law function KOIDE_OF_EPS on IAM-Web (the held-versus-lost balance of a held error); never typed in the chain")

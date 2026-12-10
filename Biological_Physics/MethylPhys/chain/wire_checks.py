@@ -5,15 +5,20 @@ answer by its own counting uncertainty (k = 2, as the agreed bar). Exit 0 only w
     python3 wire_checks.py            all checks
     python3 wire_checks.py W2         one check
 W1  stage_iamcell_atlas: a synthetic atlas folder is read through its manifest; a slice returns the planted rows; a one-bit change is refused.
-W3  stage_law_sphere on the atlas v3: per-CpG counts summed into pixels; expected point and held error against brute force; alarm at its floor.
-W2  stage_percell_law: two cells mixed half and half; cell X's molecules planted at the law's own held error (T eps(x, L)) and stray level
-    (1/(1 + D)) at its unique runs; X's held score A and bare score B read 1 within 2 standard errors.
+W3  stage_law_sphere on the atlas v3: per-CpG counts summed into pixels; expected point and held error against brute force; the maintenance
+    error rate against a dictionary-walk brute force of the counter's exact expectation (F702); alarm at its floor.
+W2  stage_percell_law: two cells X, Y (shares 1/2); molecules drawn WHOLE (F702) across unique runs, loose CpGs and all-bare CpGs, each from
+    one cell at its per-call level everywhere (laboratory of term 1); X's held score A (per-call loss against the law's per-call loss) and bare
+    score B (meter = the excess over the law at the all-bare CpGs) read 1: 10-seed means against their standard errors (k = 2).
 W4  stage_bare_side.score: planted at the law's own D (n_b from the cell's own kappa) reads 1; a layout without kappa takes KAPPA_POOLED, flagged.
-W6  the maintenance block and the bare side on IAM's Law: a synthetic sample planted on the law reads maintenance 1 and bare score 1 within
-    2 standard errors (cell's own kappa from a synthetic atlas v3 dictionary); 1.3 x the law's held error reads 1.3, exceedance above; the
-    block carries no retired key; the run summary line carries no retired word.
+W6  the maintenance block and the bare side on IAM's Law: molecules drawn whole on the law in firm units read the maintenance error rate 1 on
+    the counter's exact expectation (F702) and the bare score 1, within 2 standard errors; per-call losses at 1.3 x the law's held error read
+    their known answer (the exact expectations' ratio, molecule by molecule), exceedance above; the block carries no retired key; the run
+    summary line carries no retired word.
+W_EXACT  F702: molecules drawn whole on the law read 1 on the Law Sphere and on the control-free reading (10-seed means), the old per-CpG
+    form reads off 1 on the same molecules, and the atlas laboratory's term is a pure divisor.
 """
-import os, sys, json, hashlib, tempfile
+import os, sys, json, hashlib, tempfile, contextlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
@@ -39,34 +44,104 @@ def W1():
     return ok1 and ok2, dict(slice_rows=len(t), refused_corrupt=ok2)
 
 
+@contextlib.contextmanager
+def _lab(term):
+    """A planted laboratory whose term is `term` (F702): the law module's calibration input ATLAS_TERM_LAW set for the duration of one check and
+    restored after. The exact expectation carries no laboratory term and every reading divides by it, so molecules drawn on the law at its own
+    per-call levels are a laboratory of term 1."""
+    import stage_law_constants as LC
+    old = LC.ATLAS_TERM_LAW; LC.ATLAS_TERM_LAW = term
+    try: yield
+    finally: LC.ATLAS_TERM_LAW = old
+
+
+def _q_of_eps(eps):
+    """The per-call loss q with q(1 - q)^2 = eps, by bisection on [0, 1/3]: solved here INDEPENDENTLY of the chain's loss_of_eps."""
+    eps = np.asarray(eps, float); lo = np.zeros_like(eps); hi = np.full_like(eps, 1 / 3)
+    for _ in range(60):
+        mid = (lo + hi) / 2; f = mid * (1 - mid) ** 2 - eps; lo = np.where(f < 0, mid, lo); hi = np.where(f < 0, hi, mid)
+    return (lo + hi) / 2
+
+
+def _atlas_dir(cells, layers, dictionary):
+    """A synthetic atlas v3 folder: tier0/dictionary.json and tier1/<layer>/<layer>_chr1.parquet (cpg, pos and one column per cell), with its manifest."""
+    import pandas as pd
+    d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0"); json.dump({"cells": dictionary}, open(f"{d}/tier0/dictionary.json", "w"))
+    for name, (cpg, arr) in layers.items():
+        os.makedirs(f"{d}/tier1/{name}", exist_ok=True)
+        cols = {c: arr[j] for j, c in enumerate(cells)} if arr.ndim == 2 else {"territory": arr}
+        pd.DataFrame(dict(cpg=cpg, pos=cpg * 9, **cols)).to_parquet(f"{d}/tier1/{name}/{name}_chr1.parquet")
+    rows = []
+    for root, _, fs in os.walk(d):
+        for f in fs:
+            q = os.path.join(root, f); rows.append(dict(file=os.path.relpath(q, d), bytes=os.path.getsize(q), sha256=hashlib.sha256(open(q, "rb").read()).hexdigest()))
+    pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False); return d
+
+
+def _draw_whole(rng, level, shares, n_mol, lmin=6, lmax=12, dot=0.03):
+    """Molecules drawn WHOLE (F702): each from one cell picked by the shares, every call at that cell's per-call level at its CpG (level: cells x
+    CpGs, the probability a call reads 'C'), a few calls missing ('.'). Lines alternate, so both read halves carry molecules. Returns pat lines."""
+    nC, N = level.shape; w = np.asarray(shares, float) / np.sum(shares); lines = []
+    cell = rng.choice(nC, n_mol, p=w); ln = rng.integers(lmin, lmax + 1, n_mol); st = rng.integers(1, N - lmax, n_mol)
+    for c, L, i in zip(cell, ln, st):
+        p = level[c, i - 1:i - 1 + L]; u = rng.random(L); pat = np.where(u < p, "C", "T"); pat[rng.random(L) < dot] = "."
+        lines.append(f"chr1\t{int(i)}\t{''.join(pat)}\t1")
+    return lines
+
+
 def _W2_one(seed=3):
+    """One seed of W2. Two cells X, Y (shares 1/2) on 400 X-held runs (Y bare there) and 400 X-bare runs (Y held), 5 CpGs each, 3 loose CpGs
+    between runs, then 8,000 all-bare CpGs (the meter counted well below the bare score's own error); molecules of 6-12 calls drawn WHOLE across runs, gaps and all-bare CpGs, each from one cell at its
+    per-call level at every CpG (held 1 - q, q(1 - q)^2 = EPS_DOMAIN(x, L_c); bare STRAY_DOMAIN(x, L_c, kappa_c); loose the atlas level 0.5), in a
+    laboratory of term 1. X's held score A (fitted per-call loss over the law's per-call loss) and bare score B (meter = the excess over the law
+    at the all-bare CpGs, 0 here up to counting) should read 1."""
     import stage_percell_law as S, stage_law_constants as LC
-    rng = np.random.default_rng(seed); R, K = 400, 5                       # runs per kind, CpGs per run
-    n = 4 * R * K; cpg = np.arange(1, n + 1, dtype=np.int64)
-    cls = np.zeros((2, n), np.int8); x = np.full((2, n), 0.30); lvl = np.full((2, n), 65535, np.uint16)
+    rng = np.random.default_rng(seed); R, K, G, NB = 400, 5, 3, 8000
+    per = 2 * (K + G); n = R * per; N = n + NB; cpg = np.arange(1, n + 1, dtype=np.int64)
+    cls = np.full((2, n), 3, np.int8); lvl = np.full((2, n), 65535, np.uint16); x = np.full((2, N), 0.30); x[:, n:] = 0.20
     lo, hi, rc, rk = [], [], [], []
-    for r in range(2 * R):                                                 # cell 0's unique runs: held (cell 1 bare) then bare (cell 1 held)
-        a = r * K; kind = 1 if r < R else 2
-        cls[0, a:a + K] = kind; cls[1, a:a + K] = 3 - kind; lo.append(cpg[a]); hi.append(cpg[a + K - 1]); rc.append(0); rk.append(kind)
-    ref = dict(cells=np.array(["X", "Y"]), cls=cls, x250=(x * 250).astype(np.uint16), lvl=lvl, cpg=cpg, run_lo=np.array(lo), run_hi=np.array(hi),
-               run_cell=np.array(rc), run_kind=np.array(rk), allbare=np.array([], np.int64))
-    params = S.cell_params(["X", "Y"]); P, EPS, STR = S.law_levels(ref, params)
-    lines = []
-    for r in range(2 * R):
-        a = r * K
-        for _ in range(12):                                                # 12 molecules per run, half from each cell
-            j = int(rng.random() < 0.5); p = P[j, a:a + K]
-            pat = "".join("C" if u < q else "T" for u, q in zip(rng.random(K), p)); lines.append(f"chr1\t{int(cpg[a])}\t{pat}\t1")
-    out = S.read(lines, {"X": 0.5, "Y": 0.5}, ref=ref)["cells"]["X"]
-    h, b = out["held"], out["bare"]
+    for r in range(R):
+        a = r * per
+        cls[0, a:a + K] = 1; cls[1, a:a + K] = 2; lo.append(cpg[a]); hi.append(cpg[a + K - 1]); rc.append(0); rk.append(1)               # X holds, Y bare
+        b = a + K + G; cls[0, b:b + K] = 2; cls[1, b:b + K] = 1; lo.append(cpg[b]); hi.append(cpg[b + K - 1]); rc.append(0); rk.append(2)   # X bare, Y holds
+    lvl[cls == 3] = 32767
+    ref = dict(cells=np.array(["X", "Y"]), cls=cls, x250=(x[:, :n] * 250).astype(np.uint16), lvl=lvl, cpg=cpg, run_lo=np.array(lo), run_hi=np.array(hi),
+               run_cell=np.array(rc), run_kind=np.array(rk), allbare=np.arange(n + 1, N + 1, dtype=np.int64))
+    par = {"X": dict(L=0.20, kappa=0.70), "Y": dict(L=0.30, kappa=0.90)}
+    d = _atlas_dir(["X", "Y"], {"x250": (np.arange(1, N + 1), (x * 250).astype(np.uint16))}, par)
+    cfull = np.concatenate([cls, np.full((2, NB), 2, np.int8)], 1); level = np.empty((2, N))
+    for j, c in enumerate(["X", "Y"]):
+        eps = np.asarray(LC.EPS_DOMAIN(x[j], par[c]["L"]), float); stray = np.asarray(LC.STRAY_DOMAIN(x[j], par[c]["L"], par[c]["kappa"]), float)
+        level[j] = np.where(cfull[j] == 1, 1 - _q_of_eps(eps), np.where(cfull[j] == 2, stray, 0.5))
+    lines = _draw_whole(rng, level, [0.5, 0.5], int(1.0 * N))
+    with _lab(1.0): out = S.read(lines, {"X": 0.5, "Y": 0.5}, ref=ref, r=d)
+    h, b = out["cells"]["X"]["held"], out["cells"]["X"]["bare"]
     okA = abs(h["A_cell"] - 1) <= 2 * h["A_se"]; okB = abs(b["B_cell"] - 1) <= 2 * b["B_se"]
-    return okA and okB, dict(A=h["A_cell"], A_se=h["A_se"], B=b["B_cell"], B_se=b["B_se"], eps_law=round(h["eps_law"], 5), q_law=round(b["q_law"], 5))
+    return okA and okB, dict(A=h["A_cell"], A_se=h["A_se"], B=b["B_cell"], B_se=b["B_se"], loss_law=round(h["loss_law"], 5), q_law=round(b["q_law"], 5),
+                             A_old_form=round(h["loss_cell"] / h["eps_law"], 4), meter=out["meter"].get("meter"), meter_excess=out["meter"].get("excess"), meter_status=out["meter"].get("status"))
+
+
+def _walk_dict(q):
+    """P(qualify) and E[isolated losses x 1{qualify}] for one molecule with per-call losses q, by a dictionary walk over its patterns (the F702
+    diagnostic's walk, independent of the chain's array walk): state (losses so far, last two calls), losses capped at the qualifying maximum."""
+    import stage_q2_selfref as Q2
+    Lc = len(q); kmax = max(k for k in range(Lc + 1) if (Lc - k) >= Q2.QUAL_MIN_METH * Lc); st = {(0, None, None): (1.0, 0.0)}
+    for j in range(Lc):
+        new = {}
+        for (k, a, b), (p, s_) in st.items():
+            for x, px in ((0, 1 - q[j]), (1, q[j])):
+                if k + x > kmax or px <= 0: continue
+                add = 1.0 if (b == 1 and a == 0 and x == 0) else 0.0; key = (k + x, b, x); P0, S0 = new.get(key, (0.0, 0.0)); pp = p * px
+                new[key] = (P0 + pp, S0 + s_ * px + add * pp)
+        st = new
+    return sum(v[0] for v in st.values()), sum(v[1] for v in st.values())
 
 
 def W3(seed=5):
     """Law Sphere on the atlas v3 (### WIRE-SPHERE): a synthetic atlas of 3 cells on 6,000 CpGs (levels constant within each 50-CpG pixel), a
     sample drawn per call at the mixture's law level. Checks: (a) per-CpG counts summed into pixels equal counting on the pixels; (b) each pixel's
-    expected level and held error equal a brute-force sum; (c) the whole-sample maintenance error rate equals sum err / sum(opp x law eps);
+    expected level and held error equal a brute-force sum; (c) the whole-sample maintenance error rate equals the counter's isolated losses
+    over a dictionary-walk brute force of its exact expectation on every qualifying molecule (F702), on the laboratory's term;
     (d) the angle to the law sits at its counting floor: alarm within 2 standard errors of 1 (SE = sqrt(2 / pixels) / 2)."""
     import pandas as pd, stage_law_sphere as LS, stage_iamcell_atlas as V
     rng = np.random.default_rng(seed); N, B = 6000, 50; nU = N // B; cells = ["b cells", "monocytes", "neutrophils"]; sh = {"B cells": 0.2, "Monocytes": 0.3, "neutrophils": 0.5}
@@ -97,19 +172,27 @@ def W3(seed=5):
     umap = LS.unit_map(np.zeros(0, np.int64), np.zeros(0, np.int64), B, N)
     Cc = LS.count_pat_cpg(lines, N); C = LS.to_units(Cc, umap); Cd = LS.count_pat_units(lines, umap)
     ok_a = all(np.allclose(C[k], Cd[k]) for k in Cd)
-    X = LS.expect_v3(Cc, umap, sh, r=d); calls = Cc["calls_a"] + Cc["calls_b"]; u = umap[1:N + 1]
+    X = LS.expect_v3(Cc, umap, sh, r=d, mols=LS.held_molecules(lines)); calls = Cc["calls_a"] + Cc["calls_b"]; u = umap[1:N + 1]
     e_bf = np.bincount(u, calls[1:N + 1] * e_true, nU) / np.maximum(np.bincount(u, calls[1:N + 1], nU), 1)
     hw = (cls == 1).T @ w; ep = np.where(hw > 0, ((cls == 1) * (1 - lvl)).T @ w / np.where(hw > 0, hw, 1), np.nan); o = Cc["opp"][1:N + 1]; okh = hw > 0
     eps_bf = np.bincount(u[okh], (o * ep)[okh], nU) / np.bincount(u[okh], o[okh], nU)
     m = np.isfinite(eps_bf) & np.isfinite(X["eps"])
     ok_b = np.allclose(X["e"], e_bf, atol=1e-9) and np.allclose(X["eps"][m], eps_bf[m], atol=1e-9) and (np.isfinite(eps_bf) == np.isfinite(X["eps"])).all()
     rec, Lay = LS.reading_v3(C, X); W = rec["whole"]
-    mh = (C["opp"] > 0) & np.isfinite(X["eps"]) & ~LS.pileup_mask(C["calls_a"] + C["calls_b"])
-    hv_bf = (C["err"][mh].sum() / C["opp"][mh].sum()) / ((C["opp"][mh] * X["eps"][mh]).sum() / C["opp"][mh].sum())
-    import stage_law_constants as _LC; hv_bf = hv_bf / _LC.ATLAS_TERM_LAW   # the law's scale (F687 rule)
+    import stage_law_constants as _LC, stage_q2_selfref as _Q2
+    pile = LS.pileup_mask(C["calls_a"] + C["calls_b"]); mh = (C["opp"] > 0) & np.isfinite(X["eps"]) & ~pile
+    hv_old = (C["err"][mh].sum() / C["opp"][mh].sum()) / ((C["opp"][mh] * X["eps"][mh]).sum() / C["opp"][mh].sum()) / _LC.ATLAS_TERM_LAW   # the old per-CpG form, shown
+    qc = np.where(cls == 1, _q_bisect(1 - lvl), 1 - lvl); ob = ex_bf = 0.0                     # each cell's per-call loss, no laboratory term (F702)
+    for k, line in enumerate(lines):
+        if k % 2 == 0: continue
+        i, pat = int(line.split("\t")[1]), line.split("\t")[2]
+        if len(pat) < _Q2.QUAL_MIN_CALLS or pat.count("C") < _Q2.QUAL_MIN_METH * len(pat) or pile[umap[i]]: continue
+        ob += sum(1 for j in range(1, len(pat) - 1) if pat[j] == "T" and pat[j - 1] == "C" and pat[j + 1] == "C")
+        PS = [_walk_dict(qc[c, i - 1:i - 1 + len(pat)].tolist()) for c in range(3)]; ex_bf += (w @ [p_[1] for p_ in PS]) / (w @ [p_[0] for p_ in PS])
+    hv_bf = ob / ex_bf / _LC.ATLAS_TERM_LAW
     ok_c = abs(W["hold_vs_law"] - hv_bf) <= 1e-4
     se = np.sqrt(2.0 / max(int(np.isfinite(Lay["alarm_law"]).sum()), 1)) / 2; ok_d = abs(W["alarm_law"] - 1) <= 2 * se
-    return ok_a and ok_b and ok_c and ok_d, dict(units_equal=ok_a, expect_equal=ok_b, hold_vs_law=W["hold_vs_law"], brute=round(float(hv_bf), 4),
+    return ok_a and ok_b and ok_c and ok_d, dict(units_equal=ok_a, expect_equal=ok_b, hold_vs_law=W["hold_vs_law"], brute=round(float(hv_bf), 4), old_per_cpg_form=round(float(hv_old), 4),
                                                    alarm_law=W["alarm_law"], alarm_se=round(float(se), 4), territories=len(rec["jobs"]), unmatched=rec["unmatched_cells"])
 
 
@@ -168,7 +251,8 @@ def W2(seeds=10):
     A = np.array([r["A"] for r in R]); B = np.array([r["B"] for r in R])
     sa, sb = A.std(ddof=1) / np.sqrt(len(A)), B.std(ddof=1) / np.sqrt(len(B))
     ok = abs(A.mean() - 1) <= 2 * sa and abs(B.mean() - 1) <= 2 * sb
-    return ok, dict(seeds=seeds, A_mean=round(float(A.mean()), 4), A_sem=round(float(sa), 4), B_mean=round(float(B.mean()), 4), B_sem=round(float(sb), 4))
+    return ok, dict(seeds=seeds, A_mean=round(float(A.mean()), 4), A_sem=round(float(sa), 4), B_mean=round(float(B.mean()), 4), B_sem=round(float(sb), 4),
+                    A_old_form_mean=round(float(np.mean([r["A_old_form"] for r in R])), 4), meter_mean=round(float(np.mean([r["meter"] for r in R])), 6))
 
 
 def W5U(seeds=20, n_mix=40, depth=10):
@@ -217,9 +301,13 @@ def W6(seed=17):
     EPS_DOMAIN(x, L)); bare units' strays drawn at the law's stray level STRAY_DOMAIN(x, L, kappa) with the planted cell's own kappa 0.60 from a
     synthetic atlas v3 dictionary (L_ref = L: no layout shift). Known answers, each judged against its own counting standard error (k = 2):
     (a) the maintenance error rate reads 1, state 'inside the operating range'; (b) the bare score D_law / D reads 1 with the cell's own kappa
-    (not pooled); (c) a cell with no kappa in the dictionary takes KAPPA_POOLED, flagged; (d) a second sample planted at 1.3 x the law's held
-    error reads 1.3, state 'exceedance above'; (e) the block keeps the raw counts and carries none of the retired keys; a Stage Q0 stop is not
-    read; (f) the run summary line (sequencing and array branches, read and not read) carries no retired word."""
+    (not pooled); (c) a cell with no kappa in the dictionary takes KAPPA_POOLED, flagged; (d) a second sample whose per-call losses give 1.3 x
+    the law's held error reads its known answer, the counter's exact expectation there over the law's (stage_q2_selfref.qual_iso_expect, molecule
+    by molecule, 1.26 on these 6-10-call molecules: the qualifying rule compresses a departure), state 'exceedance above'; (e) the block keeps the raw counts and carries none of the retired keys; a Stage Q0 stop is not
+    read; (f) the run summary line (sequencing and array branches, read and not read) carries no retired word.
+    F702: the maintenance error rate is read on molecules (each unit 10 CpGs; 20 molecules of 6-10 calls per firm unit, one in ten reaching
+    into the bare unit beside it and so left out), drawn whole at the law's per-call loss q, q(1 - q)^2 = EPS_DOMAIN(x, L), in a laboratory of
+    term 1; the counts above still give the layout (x, firm units) and the bare side."""
     import re, pandas as pd, stage_law_constants as LC, stage_law_expect as LE, stage_bare_side as BS, stage_law_sphere as LS
     sys.path.insert(0, os.path.join(HERE, "MethylPhys_Interface")); import run_sample as RS
     rng = np.random.default_rng(seed); F = (0.06, 0.09, 0.12, 0.17, 0.24); U, EDGE, NM = 2400, 61, 1000
@@ -236,7 +324,23 @@ def W6(seed=17):
                     err=rng.binomial(opp.astype(np.int64), np.clip(scale * p_held, 0, 1)).astype(float),
                     gerr=np.where(bare, rng.binomial(gopp.astype(np.int64), p_stray), 0).astype(float))
     ref = dict(table=pd.DataFrame(dict(unit=np.where(firm)[0])))
-    C = counts(1.0); cf = LE.read(C, ref, Lsam); rec = BS.read(C, ref, Lsam, uu, LS.pileup_mask)
+    BU = 10; umap = np.concatenate([[-1], np.repeat(np.arange(n), BU), [-1]]).astype(np.int64); fu = np.nonzero(firm)[0]
+    def molecules(scale, per=20):
+        """Molecules drawn whole on the law in the firm units (per-call loss q at scale x the law's held error); returns lines and the known answer's parts."""
+        import stage_q2_selfref as Q2
+        q = _q_of_eps(scale * np.asarray(LC.EPS_DOMAIN(f, Lsam), float)); q0 = _q_of_eps(np.asarray(LC.EPS_DOMAIN(f, Lsam), float)); lines, ka, kb, memo = [], 0.0, 0.0, {}
+        for u in np.repeat(fu, per):
+            Lm = int(rng.integers(6, BU + 1)); out = rng.random() < 0.1; s0 = int(rng.integers(0, BU - Lm + 1)) if not out else BU - Lm + int(rng.integers(1, 4))
+            lv = np.array([1 - q[u] if s0 + t < BU else p_stray[u + 1] for t in range(Lm)]); pat = "".join(np.where(rng.random(Lm) < lv, "C", "T"))
+            if len(lines) % 2 == 1 and not out and pat.count("C") >= Q2.QUAL_MIN_METH * Lm:   # a counted molecule: its known answer's parts
+                for key, qq in (((Lm, u, 1), q[u]), ((Lm, u, 0), q0[u])):
+                    if (Lm, f[u], key[2]) not in memo: memo[(Lm, f[u], key[2])] = Q2.qual_iso_expect(Lm, float(qq))
+                ka += memo[(Lm, f[u], 1)]; kb += memo[(Lm, f[u], 0)]
+            lines.append(f"chr1\t{int(u * BU + 1 + s0)}\t{pat}\t1")
+        return lines, ka / kb
+    C = counts(1.0); rec = BS.read(C, ref, Lsam, uu, LS.pileup_mask)
+    lines1, K1 = molecules(1.0); lines2, K2 = molecules(1.3)
+    with _lab(1.0): cf = LE.read(C, ref, Lsam, mols=LS.held_molecules(lines1), umap=umap)
     d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0")
     json.dump({"cells": {"planted cell": {"L": Lsam, "kappa": kap}, "other cell": {"L": 0.30}}}, open(f"{d}/tier0/dictionary.json", "w"))
     p = f"{d}/tier0/dictionary.json"; pd.DataFrame([dict(file="tier0/dictionary.json", bytes=os.path.getsize(p), sha256=hashlib.sha256(open(p, "rb").read()).hexdigest())]).to_csv(f"{d}/manifest.csv", index=False)
@@ -249,10 +353,12 @@ def W6(seed=17):
                held_err=float(C["err"].sum() / opp.sum()), loose_share=Lsam, sites=dict(islands={}), A_control_free=cf.get("A_control_free"),
                count=dict(loose_share=Lsam, held_err=float(C["err"].sum() / opp.sum()), held_opp=float(opp.sum())))
     o = dict(iam_a=dict(old), development=dict(law_sphere=dict(control_free=cf)), cell_shares=dict(cells=[dict(cell="planted cell", share=1.0)]))
-    RS._maintenance_block(o); q = o["iam_a"]
+    with _lab(1.0): RS._maintenance_block(o)
+    q = o["iam_a"]
     ok_a = q.get("maintenance_error_rate") is not None and abs(q["maintenance_error_rate"] - 1) <= 2 * q["maintenance_error_rate_se"] and q["state"] == "inside the operating range"
-    C2 = counts(1.3); o2 = dict(iam_a=dict(old), development=dict(law_sphere=dict(control_free=LE.read(C2, ref, Lsam)))); RS._maintenance_block(o2); q2 = o2["iam_a"]
-    ok_d = q2.get("maintenance_error_rate") is not None and abs(q2["maintenance_error_rate"] - 1.3) <= 2 * q2["maintenance_error_rate_se"] and q2["state"] == "exceedance above"
+    with _lab(1.0): o2 = dict(iam_a=dict(old), development=dict(law_sphere=dict(control_free=LE.read(C, ref, Lsam, mols=LS.held_molecules(lines2), umap=umap)))); RS._maintenance_block(o2)
+    q2 = o2["iam_a"]
+    ok_d = q2.get("maintenance_error_rate") is not None and abs(q2["maintenance_error_rate"] - K2) <= 2 * q2["maintenance_error_rate_se"] and q2["state"] == "exceedance above"
     gone = ("A", "band", "predicted", "derived_line", "band_derived", "state_derived", "A_derived", "predicted_derived", "counting", "development", "reference", "A_control_free")
     o3 = dict(iam_a=dict(stage="Q2", reading="IAM-A", cell="planted cell", A=None, refusal_code="Q01_FILE", refusal="Stage Q0 stopped the file: IAM-A cannot read a truncated file"),
               development=dict(law_sphere=dict(control_free=cf)))
@@ -265,7 +371,7 @@ def W6(seed=17):
     ok = ok_a and ok_b and ok_c and ok_d and ok_e and ok_f
     return ok, dict(maintenance=q.get("maintenance_error_rate"), maintenance_se=q.get("maintenance_error_rate_se"), state=q.get("state"),
                     operating_range=q.get("operating_range"), held_errors=q.get("held_errors_counted"),
-                    maintenance_at_1p3=q2.get("maintenance_error_rate"), maintenance_at_1p3_se=q2.get("maintenance_error_rate_se"), state_at_1p3=q2.get("state"),
+                    maintenance_at_1p3=q2.get("maintenance_error_rate"), known_answer_at_1p3=round(float(K2), 4), known_answer_at_1=round(float(K1), 4), maintenance_at_1p3_se=q2.get("maintenance_error_rate_se"), state_at_1p3=q2.get("state"),
                     bare_score=sc.get("bare_score"), bare_score_se=sc.get("bare_score_se"), D=sc.get("D"), D_law=sc.get("D_law"), kappa=sc.get("kappa"),
                     kappa_sample=round(float(rec.get("kappa", float("nan"))), 4), bare_bins=len(rec.get("bare_bins") or []),
                     pooled_kappa=sp.get("kappa"), pooled_flagged=sp.get("kappa_pooled"), checks=dict(a=ok_a, b=ok_b, c=ok_c, d=ok_d, e=ok_e, f=ok_f),
@@ -613,6 +719,89 @@ from wire_checks_sphere_globe import W_SPHERE, W_GLOBE
 CHECKS["W_SPHERE"] = W_SPHERE
 CHECKS["W_GLOBE"] = W_GLOBE
 
+
+# ===== BEGIN EXACT-EXPECTATION CHECK (F702, 2026-12-10) =====
+def _W_EXACT_one(seed=23):
+    """One seed of W_EXACT. F702: a sample drawn exactly on IAM's Law reads 1 on the held-error counter's exact expectation, on the Law Sphere AND on the control-free
+    reading; the old per-CpG form reads off 1 on the same molecules. Laboratory of term 1 (_lab); a last leg restores the atlas term and checks it
+    enters as a pure divisor.
+    (a) Law Sphere: a synthetic atlas v3 of 3 cells on 8,000 CpGs (50-CpG pixels), each cell's class (held, bare, loose) in runs of 1-8 CpGs drawn
+        independently, so molecules cross classes; law levels from the law module (held 1 - eps, eps = EPS_DOMAIN(x, L); bare STRAY_DOMAIN; loose
+        0.55-0.85). 60,000 molecules of 6-12 calls drawn WHOLE (one cell by the shares 0.6/0.3/0.1, every call at that cell's per-call level:
+        held 1 - q with q(1 - q)^2 = eps, else the law level). Whole-sample hold_vs_law within 2 SE of 1; the old per-CpG form (the counter's rate
+        over the opportunity-weighted eps of the holding cells) beside it.
+    (b) control-free: one layout of 2,400 units of 10 CpGs in three blocks of fixed domain looseness (0.08, 0.15, 0.25), firm units in pairs (20
+        CpGs) between a bare and a loose unit, loose share 0.20; molecules of 6-14 calls drawn whole along the CpGs (firm calls at the law's per-call
+        loss at the unit's x, bare at the stray level, loose at 0.6), so many cross into bare or loose units and are left out by design. The
+        maintenance error rate within 2 SE of 1; the old per-CpG form (the counter's rate at the firm units over the law's eps) shown beside it.
+    (c) with the atlas laboratory's term restored, hold_vs_law x ATLAS_TERM_LAW equals hold_vs_law_raw (the term is a pure divisor)."""
+    import pandas as pd, stage_law_constants as LC, stage_law_sphere as LS, stage_law_expect as LE
+    rng = np.random.default_rng(seed)
+    # ---- (a) the Law Sphere
+    N, B = 8000, 50; nU = N // B; cells = ["cell a", "cell b", "cell c"]; sh = {"cell a": 0.6, "cell b": 0.3, "cell c": 0.1}
+    Lc = (0.15, 0.35, 0.25); kap = (0.8, 0.7, 0.9); pk = ((0.7, 0.2, 0.1), (0.5, 0.15, 0.35), (0.4, 0.5, 0.1))
+    cls = np.zeros((3, N), np.int64); xx = np.zeros((3, N)); lvl = np.zeros((3, N)); per = np.zeros((3, N))
+    for j in range(3):
+        i = 0
+        while i < N:
+            k = int(rng.integers(1, 9)); c = int(rng.choice([1, 2, 3], p=pk[j])); x0 = rng.uniform(0.05, 0.5); cls[j, i:i + k] = c; xx[j, i:i + k] = x0; i += k
+        eps = np.asarray(LC.EPS_DOMAIN(xx[j], Lc[j]), float); st = np.asarray(LC.STRAY_DOMAIN(xx[j], Lc[j], kap[j]), float); lo = rng.uniform(0.55, 0.85, N)
+        lvl[j] = np.where(cls[j] == 1, 1 - eps, np.where(cls[j] == 2, st, lo)); per[j] = np.where(cls[j] == 1, 1 - _q_of_eps(eps), lvl[j])
+    cpg = np.arange(1, N + 1); nn = np.full((3, N), 30.0)
+    d = _atlas_dir(cells, {"law_level": (cpg, lvl), "cls": (cpg, cls), "m": (cpg, np.round(nn * lvl)), "n": (cpg, nn),
+                           "sites": (cpg, np.repeat(np.arange(nU) % 3, B).astype(np.int8))}, {c: {} for c in cells})
+    lines = _draw_whole(rng, per, [sh[c] for c in cells], 60000)
+    umap = LS.unit_map(np.zeros(0, np.int64), np.zeros(0, np.int64), B, N)
+    Cc = LS.count_pat_cpg(lines, N); C = LS.to_units(Cc, umap); M = LS.held_molecules(lines); X = LS.expect_v3(Cc, umap, sh, r=d, mols=M)
+    with _lab(1.0): rec, Lay = LS.reading_v3(C, X)
+    W = rec["whole"]; ok_a = W.get("hold_vs_law") is not None and abs(W["hold_vs_law"] - 1) <= 2 * W["hold_vs_law_se"]
+    pile = LS.pileup_mask(C["calls_a"] + C["calls_b"]); mh = (C["opp"] > 0) & np.isfinite(X["eps"]) & ~pile
+    old_a = float((C["err"][mh].sum() / C["opp"][mh].sum()) / ((C["opp"][mh] * X["eps"][mh]).sum() / C["opp"][mh].sum()))
+    # ---- (c) the atlas laboratory's term restored: a pure divisor
+    rec_t, _ = LS.reading_v3(C, X); Wt = rec_t["whole"]
+    ok_c = abs(Wt["hold_vs_law"] * LC.ATLAS_TERM_LAW - Wt["hold_vs_law_raw"]) <= 2e-4 and abs(Wt["hold_vs_law_raw"] - W["hold_vs_law"]) <= 2e-4
+    # ---- (b) the control-free reading
+    F = (0.08, 0.15, 0.25); U, BU, EDGE, NM, Lsam = 800, 10, 61, 1000, 0.20
+    f = np.repeat(F, U); pos = np.tile(np.arange(U), len(F)); n = len(f); inner = (pos >= EDGE) & (pos < U - EDGE)
+    firm = inner & (pos % 4 < 2); bare = pos % 4 == 2; loo = pos % 4 == 3
+    loose = np.round(f * NM); held = NM - loose; ca = np.full(n, 30.0)
+    ma = np.where(firm, 29.0, np.where(bare, 1.0, 15.0)); opp = np.where(firm, 4000.0, 0.0)
+    Cb = dict(held=held, unm=np.zeros(n), loose=loose, opp=opp, gopp=np.zeros(n), meth_a=ma, meth_b=ma, calls_a=ca, calls_b=ca, err=np.zeros(n), gerr=np.zeros(n))
+    ref = dict(table=pd.DataFrame(dict(unit=np.where(firm)[0])))
+    umap_b = np.concatenate([[-1], np.repeat(np.arange(n), BU), [-1]]).astype(np.int64)
+    pu = np.where(firm, 1 - _q_of_eps(np.asarray(LC.EPS_DOMAIN(f, Lsam), float)), np.where(bare, np.asarray(LC.STRAY_DOMAIN(f, Lsam, 0.8), float), 0.6))
+    lines_b = _draw_whole(rng, np.repeat(pu, BU)[None, :], [1.0], 160000, lmin=6, lmax=14, dot=0.0)
+    M_b = LS.held_molecules(lines_b)
+    with _lab(1.0): cf = LE.read(Cb, ref, Lsam, mols=M_b, umap=umap_b)
+    law = cf.get("law") or {}; ok_b = cf.get("status") == "OK" and abs(cf["A_control_free"] - 1) <= 2 * law["A_law_se"]
+    Cu = LS.count_pat_units(lines_b, umap_b); uu = np.asarray(ref["table"]["unit"]); ep = np.asarray(LC.EPS_DOMAIN(f[uu], Lsam), float)
+    old_b = float((Cu["err"][uu].sum() / Cu["opp"][uu].sum()) / ((Cu["opp"][uu] * ep).sum() / Cu["opp"][uu].sum()))
+    return ok_c, dict(law_sphere=dict(hold_vs_law=W.get("hold_vs_law"), se=W.get("hold_vs_law_se"), losses=W.get("held_losses_counted"), expected=W.get("held_losses_expected"),
+                                    molecules=W.get("held_molecules"), old_per_cpg_form=round(old_a, 4), exact_cells=rec.get("exact_cells")),
+                    control_free=dict(maintenance=cf.get("A_control_free"), se=law.get("A_law_se"), losses=law.get("A_law_errors"), expected=law.get("A_law_expected_count"),
+                                      molecules=law.get("A_law_molecules"), of_qualifying=law.get("molecules_qualifying"), old_per_cpg_form=round(old_b, 4)),
+                    atlas_term=dict(hold_vs_law=Wt.get("hold_vs_law"), raw=Wt.get("hold_vs_law_raw"), term=LC.ATLAS_TERM_LAW),
+                    checks=dict(a=ok_a, b=ok_b, c=ok_c))
+
+
+def W_EXACT(seeds=10):
+    """F702 exact-expectation check, judged as the agreed seed test: over `seeds` seeds (_W_EXACT_one), the mean whole-sample maintenance error rate
+    on the Law Sphere and the mean control-free maintenance error rate each within 2 standard errors of the mean of 1 (k = 2); the old per-CpG
+    form's mean on the Law Sphere at least 3 standard errors of the mean above 1 (F702 measured 1.254 on the planted copy); on every seed the
+    atlas laboratory's term enters as a pure divisor (leg c)."""
+    R = [_W_EXACT_one(seed=s) for s in range(1, seeds + 1)]
+    a = np.array([r[1]["law_sphere"]["hold_vs_law"] for r in R]); b = np.array([r[1]["control_free"]["maintenance"] for r in R])
+    oa = np.array([r[1]["law_sphere"]["old_per_cpg_form"] for r in R]); ob = np.array([r[1]["control_free"]["old_per_cpg_form"] for r in R])
+    sem = lambda v: float(v.std(ddof=1) / np.sqrt(len(v)))
+    ok_a = abs(a.mean() - 1) <= 2 * sem(a); ok_b = abs(b.mean() - 1) <= 2 * sem(b); ok_old = oa.mean() >= 1 + 3 * sem(oa); ok_c = all(r[0] for r in R)
+    return ok_a and ok_b and ok_old and ok_c, dict(seeds=seeds, law_sphere_mean=round(float(a.mean()), 4), law_sphere_sem=round(sem(a), 4),
+        law_sphere_se_per_seed=round(float(np.mean([r[1]["law_sphere"]["se"] for r in R])), 4), law_sphere_old_per_cpg_form_mean=round(float(oa.mean()), 4),
+        control_free_mean=round(float(b.mean()), 4), control_free_sem=round(sem(b), 4), control_free_se_per_seed=round(float(np.mean([r[1]["control_free"]["se"] for r in R])), 4),
+        control_free_old_per_cpg_form_mean=round(float(ob.mean()), 4), term_pure_divisor_every_seed=ok_c, seed1=R[0][1],
+        checks=dict(law_sphere=ok_a, control_free=ok_b, old_form_above=ok_old, term=ok_c))
+# ===== END EXACT-EXPECTATION CHECK =====
+
+CHECKS["W_EXACT"] = W_EXACT
 
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
