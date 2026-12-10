@@ -93,11 +93,11 @@ def pileup_mask(calls):
 MIN_CALLS = 20           # a unit's level layers are drawn at >= 20 calls
 LAYERS = [
     ("angle_law", "Angle to the law", "rad", "the angle between the sample's level and the law's expected level, in the sample's own cells"),
-    ("alarm_law", "Angle to the law over its floor", "x floor", "the angle to the law divided by the angle counting alone would give a healthy sample read this deeply"),
+    ("alarm_law", "Angle to the law over its floor", "x floor", "the angle to the law divided by the angle counting alone gives at this depth (about 1 when the sample sits on the law)"),
     ("fidelity_law", "Fidelity to the law", "0 to 1", "cos^2 of the angle to the law: 1 is exactly the law's state"),
     ("power_factor", "Power-factor reading", "cos", "cos of the angle to the law (fidelity is its square); 1 is exactly in phase with the law (an analogy to the grid's power factor)"),
-    ("angle_law_atlas", "Angle between the law and the atlas", "rad", "the angle between the law's expected point and the healthy atlas's, in the sample's cells: how far healthy sits from the law"),
-    ("angle_atlas", "Angle to the healthy atlas", "rad", "the angle between the sample's level and the healthy atlas level of the same cells (drift toward another job)"),
+    ("angle_law_atlas", "Angle between the law and the atlas", "rad", "the angle between the law's expected point and the atlas's measured level, in the sample's cells: how far the atlas libraries sit from the law"),
+    ("angle_atlas", "Angle to the atlas's measured level", "rad", "the angle between the sample's level and the atlas's measured level of the same cells (drift toward another job)"),
     ("hold_vs_self", "Hold against IAM-A's own line", "x predicted", "the unit's held error, from molecules, over the held error the sample's own loose share predicts"),
     ("hold_vs_law", "Hold against the law", "x law", f"the unit's held error over the law's {LC.EPS_LAW:.4f} (derived from M)"),
     ("kicks_held", "Energy held per mark", "kT", f"ln((1 - h)/h): what each held mark carries, in thermal kicks (law: ln {LC.G_OVER_F:.2f} = {LC.E_HOLD:.3f})"),

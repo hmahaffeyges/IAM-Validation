@@ -87,7 +87,7 @@ Read from the code at build time: the one command can load **51 Python files** h
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,009 | 25 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,005 | 25 | 11 | 10 |
 | `stage_0_intake.py` | 1,310 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -1542,7 +1542,7 @@ Register T1 and C3: in every sequencing reading, the held and absent sides count
 (count_pat_sites) at the islands territory (sites every healthy cell type keeps unmarked, so what is counted there is the library's own
 meter) and at the epiTOC2 mitotic-clock CpGs with 25 CpGs either side. Written as iam_a.sites; it never changes a reading.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 699 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 695 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
 
 ### `run_sample.py::_bio_root`
 
@@ -1650,7 +1650,7 @@ layers summarised per job and for the whole sample; `--law-sphere-out` saves the
 share or the Deconvolver's shares (the reason is written).
 With `--out`, also writes the Law Sphere page `<report>_law_sphere.html` (edit 208). In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It also reads samples IAM-A does not read as one cell type (mixtures), in their own shares; without IAM-A's loose share it takes the sphere's own (edit 210). Edit 358: after the counts are made, the Deconvolver's development tools read them (stage_deconv_tools.read) on the sample's route (cell-free, cellular mixture or named cell, from the intake's specimen route) and write development.deconv_tools; an error there is recorded and never stops the run. Edit 364: after IAM-A's control-free reading, IAM's Law on the bare side (stage_bare_side.read, section 7c) reads the same counts and its score (stage_bare_side.score) against the chain's main cell; written under bundle bare_side and in this record; an error there is recorded and never stops the run. Edit 378 (2026-12-08): the units are counted from the molecules on every sequencing sample, and the Deconvolver's tools run first on those counts. The law's expected point uses Stage D21's cell shares; when D21 withholds them (its coverage rule: at least half of its 5,799 marker sites measured), it uses the tools' called cells (present and called after look-elsewhere), and records which one spoke in shares_source. IAM-A control-free and the bare side read the counts whatever the shares. Only the readings that need cell shares (the expected point, the hold alarm, the unused islands, the Locator) are skipped when neither Deconvolver calls a cell, with the reason printed.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 522 (86 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_where_places.csv`, `positions.npz`, `unused_islands_v1.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 522 (82 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_where_places.csv`, `positions.npz`, `unused_islands_v1.json`
 
 ### `run_sample.py::_genome_globe`
 
@@ -1659,7 +1659,7 @@ autosomes (`stage_q2_globe.count_pat_regions`) and draws the sample against its 
 against that second file (`pair_globe`, named by `--prior-name`). Written under bundle `development.genome_globe`; with `--explorer-spec`,
 the Globe Explorer file. In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It draws for mixtures too, each region against the sample's own prediction from its loose share (edit 211).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 609 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 605 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
 
 ### `run_sample.py::_build`
 
@@ -1675,7 +1675,7 @@ Runs the development readings named by `--dev-*` flags (direction, trace cell, f
 B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each writes its own record under `bundle["development"]`,
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 637 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 633 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
 ### `run_sample.py::main`
 
@@ -1691,14 +1691,14 @@ For a declared sorted cell (specimen "sorted ...", "isolated ..." or "purified .
 
 The atlas calibrated to IAM's Law (edit 354, development). Read from Runtime Matrices/Atlas_Law_Calibration/atlas_law_calibration_v1.json; every reading in the bundle that names an atlas cell (Met-A, the C-Score, territories, the Deconvolver, the Law Sphere, per-cell IAM-A) carries law_calibration (on the law; held and level residuals); the bundle's reference block holds the full record of each column read and names those flagged. Method of the file: for each atlas library, its law reading R = (held error at zero loose share along IAM-A's line) / (the law's held error through the counter at the library's own coupling); the atlas laboratory's held-side term T_h = median R over libraries from donors with no organ disease and purity >= 0.85 (1.128, 95 % 1.084-1.147, bootstrap); a column's held residual = median over its libraries of R / T_h. The level side at held places: each library's methylation level at firmly held sites over the law's level point through the counter, the laboratory's term 1.046 (1.019-1.072) by the same rule, and the column residual likewise. A column is flagged when either residual is outside 0.90-1.10 or a rule written before the tables fails (purity < 0.85, donor condition, too few libraries); each flag carries its candidate causes. 58 columns, 19 flagged. Nothing is rescaled by this step; the level side at bare sites (against the law's stray level) is not yet measured.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 748 (1259 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 744 (1259 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1396 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1392 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1706,13 +1706,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1161 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1157 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1899 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1895 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -6032,20 +6032,21 @@ Edit 307: 57 types, with cord blood B cells (centre 0.889, the three GSE116229 c
 The Law Sphere's hold alarm (edit 212). Physics: the held record is the potential side of IAM's Law in the cell (the slow close, A4); the level layers see the hold only as 1 - q, so they cannot confirm a reference for it. The alarm counts the sample's held error from the same molecules (IAM-A's rule) and compares it with three references: the law (two coins, 0.04454), IAM-A's own derived line at the sample's loose share, and that line times the type's measured position. z = log(held / reference) / sqrt(se^2 + u^2), with se from a block jackknife over the sphere's units (the measured spread between units and molecules, about four times plain counting noise) and u the type's band uncertainty (GUM). |z| <= 2 reads within. Mixtures are not read: the line is defined for one cell type. Development; on in the full chain with the Law Sphere.
 
 Edit 317: the type position is looked up by the chain's main cell (the Deconvolver's main cell, label_check.chain_cell) when the positions file has it, else by IAM-A's cell; IAM-A's lineage grouping (edit 290) would otherwise send cord blood B cells to adult B's position. Edit 353 (2026-12-06, test everything): a mixture is no longer turned away. Its whole-sample held error is read against the law itself (cell-independent); the own-line and type-position references need one cell type and report NOT_RUN on a mixture with that reason.
+ Not attached to the Law Sphere record on atlas v3 (work_list 1f, 2026-12-09): the old hold alarm used the fitted self-reference line and measured type positions; unused islands were measured on the old sequencing atlas and return rebuilt on v3 (chunk 6).
 
 *Code:* `stage_law_sphere.py` line 402 (20 lines) · arguments: C, ref, cell, predicted_derived, blocks · calls: not called on the traced runs · constants read: `EPS_LAW`
 
 ### `stage_law_expect.py::read`
 
-IAM-A control-free (edit 370, 2026-12-08): a sample's firm sites' held error against IAM's Law derived from M, at the sample's own map of loosely held territory, with nothing fitted to biology. Each firm unit's expected held error is the law module's EPS_DOMAIN(x, L) = 1 / (1 + exp(E_HOLD - Q_CELL (1 - L) ln(x / L_STAR))) (IAM-Web eq:EPS_DOMAIN): E_HOLD = 3.0659 kT, the healthy hold from M (the slow-write rule at x = 2M); Q_CELL = 0.34887, the cell's Koide number from the same restore odds; L_STAR = 1/e = 0.36788, the looseness term's stationary point; x the unit's counted domain looseness (the loose share of molecules within 60 Law Sphere units on either side, the unit left out); L the sample's loose share from IAM-A's count. Firm units: Law Sphere reference units with level >= 0.85 at >= 20 calls, pile-ups out, with x in 0.05-0.30 (the range the derivation was tested on; law.A_law_all_units gives every firm unit). A_control_free = measured held error / expected, divided by the atlas laboratory's term on this reading, ATLAS_TERM_LAW = 1.109 (IAM-Web in:ATLAS_TERM_LAW: the median of its 156 healthy libraries, F653; a laboratory term, measured by role, as every laboratory's is); a sample from another laboratory carries its own term. It goes to the headline as iam_a.A_control_free; the full record (the raw value, the bins, derived_level) is in the Law Sphere's record. On the atlas every healthy type reads 0.87-1.07 against the term, within-type width 0.015 (F653); the remaining type-to-type spread is what the law does not yet carry (D's slope coefficient, the counting map). derived_level reports the sample's own intercept read through the same form and its distance from l* = 1/e. Every law value and the formula come from the law module, generated from IAM-Web; nothing is typed in the stage.
+the maintenance error rate on IAM's Law (control-free) (edit 370, 2026-12-08): a sample's firm sites' held error against IAM's Law derived from M, at the sample's own map of loosely held territory, with nothing fitted to biology. Each firm unit's expected held error is the law module's EPS_DOMAIN(x, L) = 1 / (1 + exp(E_HOLD - Q_CELL (1 - L) ln(x / L_STAR))) (IAM-Web eq:EPS_DOMAIN): E_HOLD = 3.0659 kT, the reference hold from M (the slow-write rule at x = 2M); Q_CELL = 0.34887, the cell's Koide number from the same restore odds; L_STAR = 1/e = 0.36788, the looseness term's stationary point; x the unit's counted domain looseness (the loose share of molecules within 60 Law Sphere units on either side, the unit left out); L the sample's loose share from IAM-A's count. Firm units: Law Sphere reference units with level >= 0.85 at >= 20 calls, pile-ups out, with x in 0.05-0.30 (the range the derivation was tested on; law.A_law_all_units gives every firm unit). A_control_free = measured held error / expected, divided by the atlas laboratory's term on this reading, ATLAS_TERM_LAW = 1.109 (IAM-Web in:ATLAS_TERM_LAW: the median of its 156 reference libraries, F653; a laboratory term, measured by role, as every laboratory's is); a sample from another laboratory carries its own term. It goes to the headline as iam_a.A_control_free; the full record (the raw value, the bins, derived_level) is in the Law Sphere's record. On the atlas every reference type reads 0.87-1.07 against the term, within-type width 0.015 (F653); the remaining type-to-type spread is what the law does not yet carry (D's slope coefficient, the counting map). derived_level reports the sample's own intercept read through the same form and its distance from l* = 1/e. Every law value and the formula come from the law module, generated from IAM-Web; nothing is typed in the stage.
 
- Edit 379 (2026-12-08): the firm units' counted looseness is depth-calibrated (K14) before eps_law is evaluated; IAM-A control-free reads 1.000-1.010 at every depth either way (F680).
+ Edit 379 (2026-12-08): the firm units' counted looseness is depth-calibrated (K14) before eps_law is evaluated; the maintenance error rate on IAM's Law (control-free) reads 1.000-1.010 at every depth either way (F680).
 
 *Code:* `stage_law_expect.py` line 18 (32 lines) · arguments: C, ref, loose_share · calls: not called on the traced runs · constants read: `BINS`, `FIRM_LEVEL`, `LABEL`, `REACH`
 
 ### `stage_law_expect.py::derived_level`
 
-Each cell type's healthy level as DERIVED, printed beside the measured-constant form of read() (edit 353, development). The law: a firm site's held energy E = ln((1 - eps)/eps) answers the looseness l of its domain (about 150-500 kb) in one term,
+Each cell type's reference level as DERIVED, printed beside the measured-constant form of read() (edit 353, development). The law: a firm site's held energy E = ln((1 - eps)/eps) answers the looseness l of its domain (about 150-500 kb) in one term,
 
   E = E_law - n ln(l / l*),   n = Q_cell (1 - L).
 
@@ -6065,7 +6066,7 @@ eps_law(x, L) is the stage's call of the law module's EPS_DOMAIN: the law's held
 
 ### `stage_law_expect.py::law_read`
 
-law_read(units, x, opportunities, errors, L) sums the sample's held errors and the law's expected held errors (opportunities x eps_law(x, L)) over its firm units, and returns A_law = measured / expected on the laboratory's raw scale, for the firm units with x in 0.05-0.30 (the derivation's tested range) and for every firm unit, with the counts used. read() divides A_law by the laboratory's term (the atlas laboratory's ATLAS_TERM_LAW = 1.109, measured by role) to give A_control_free, where 1 is healthy.
+law_read(units, x, opportunities, errors, L) sums the sample's held errors and the law's expected held errors (opportunities x eps_law(x, L)) over its firm units, and returns A_law = measured / expected on the laboratory's raw scale, for the firm units with x in 0.05-0.30 (the derivation's tested range) and for every firm unit, with the counts used. read() divides A_law by the laboratory's term (the atlas laboratory's ATLAS_TERM_LAW = 1.109, measured by role) to give A_control_free, where 1 is reference.
 
 *Code:* `stage_law_expect.py` line 80 (11 lines) · arguments: u, x, o, e, L · calls: not called on the traced runs · constants read: `L_STAR`, `X_RANGE`
 
@@ -6253,7 +6254,8 @@ A unit read deeper than PILEUP_X (10) times the sample's median calls per unit i
 
 ### `stage_law_sphere.py::unused_islands`
 
-Stray writing at the islands no healthy cell type writes (edit 215). Physics: the write side of IAM's Law; a mark there is a stray from the writer (selection 1/(1 + D), D = 60, after the eraser's 18 % clean-up) plus the meter (conversion failure). The set (unused_islands_v1.json) is measured: 8,567 IAM Sequencing Atlas islands below 5 % methylated in all 58 types at >= 50 calls, 516 of them covered by no array probe. Reports the sample's pooled stray rate against the law and against the atlas's own healthy level in the sample's cell shares, z from counting only (a library floor is not yet in it). Development.
+Stray writing at the islands no reference cell type writes (edit 215). Physics: the write side of IAM's Law; a mark there is a stray from the writer (selection 1/(1 + D), D = 60, after the eraser's 18 % clean-up) plus the meter (conversion failure). The set (unused_islands_v1.json) is measured: 8,567 IAM Sequencing Atlas islands below 5 % methylated in all 58 types at >= 50 calls, 516 of them covered by no array probe. Reports the sample's pooled stray rate against the law and against the atlas's own reference level in the sample's cell shares, z from counting only (a library floor is not yet in it). Development.
+ Not attached to the Law Sphere record on atlas v3 (work_list 1f, 2026-12-09): the old hold alarm used the fitted self-reference line and measured type positions; unused islands were measured on the old sequencing atlas and return rebuilt on v3 (chunk 6).
 
 *Code:* `stage_law_sphere.py` line 424 (21 lines) · arguments: C, shares, conv, q_ref · calls: not called on the traced runs · constants read: `CONV_DEFAULT`, `D_SELECT`, `ERASER_CLEAN`, `REF_DIR` · files named: `unused_islands_v1.json`
 
@@ -7049,19 +7051,19 @@ Edit 246: the same correction for one molecule-counted gain rate.
 
 Edit 246: the islands meter and clock counts, counted once and reused by the IAM-A step; the clock's gain rate is also given on the atlas's conversion scale (gain_err_on_atlas_scale).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 734 (12 lines) · arguments: a · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 730 (12 lines) · arguments: a · calls: not called on the traced runs
 
 ### `run_sample.py::main._short`
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1972 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1968 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354; author: the calibration must reach anything that uses the atlas). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1973 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1969 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::load_ref`
 
@@ -7634,7 +7636,7 @@ Where an atlas file is on disk: FOLDER/<relative path>, or for a tier-1 layer FO
 
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1501 (3 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1497 (3 lines) · arguments: none · calls: not called on the traced runs
 
 ## How the references are split and loaded
 

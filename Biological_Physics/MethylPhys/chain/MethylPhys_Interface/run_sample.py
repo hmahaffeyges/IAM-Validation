@@ -548,11 +548,8 @@ def _law_sphere(a, cnt, o):
         rec, Lay = LS.reading_v3(C, LS.expect_v3(_Ccpg, umap, sh) if _Ccpg is not None else None, conv=_qs)
     else: rec, Lay = {"status": "NOT_RUN", "reason": "the law's expected point needs cell shares; neither Stage D21 nor the Deconvolver's tools called a cell"}, None
     rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
-    if rec.get("status") == "OK":   # edit 212: the hold alarm (the level layers are blind to the hold)
-        _ia = o.get("iam_a") or {}
-        _tp = LS.type_positions()["types"]; _cc = (o.get("label_check") or {}).get("chain_cell"); _hc = _cc if _cc in _tp else _ia.get("cell")   # edit 317: the chain's main cell first (cord blood B)
-        try: rec["hold_alarm"] = LS.hold_alarm(C, ref, _hc if _ia.get("A_derived") is not None else None, _ia.get("predicted_derived"))
-        except Exception as e: rec["hold_alarm"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    # work_list 1f (2026-12-09): the old hold alarm (bare eps_law with no layout, the fitted self-reference line, measured type positions) is removed;
+    # the maintenance reading on the law is the control-free reading below and the v3 sphere's hold_vs_law.
     if C is not None:   # edit 378: on the counts, whatever the shares (was: the expected-point reading OK). edit 347 (A8 answered, P2): IAM-A with no per-type healthy value, from the sample's own loose territory
         try:
             import stage_law_expect as _LE; _ls = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share")); rec["control_free"] = _LE.read(C, ref, _ls)
@@ -566,9 +563,8 @@ def _law_sphere(a, cnt, o):
             _b3 = _BS.read(C, ref, _ls3, _uu3, LS.pileup_mask); _cc3 = (o.get("label_check") or {}).get("chain_cell") or (o.get("iam_a") or {}).get("cell")
             _b3["score"] = _BS.score(_b3, _cc3); rec["bare_side"] = _b3; o["bare_side"] = _b3   # a main reading (top-level bundle bare_side); every bin kept (author 2026-12-06: all data stays)
         except Exception as e: rec["bare_side"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    if rec.get("status") == "OK":   # edit 215: the islands no healthy cell type writes
-        try: import stage_conv_corr as _CCu; rec["unused_islands"] = LS.unused_islands(C, sh, conv=_qs, q_ref=(_CCu.load_ref()["q_ref"] if _qs is not None else None))
-        except Exception as e: rec["unused_islands"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    # work_list 1f (2026-12-09): the unused-islands reading (measured on the old sequencing atlas) is removed from the Law Sphere record; it returns
+    # rebuilt on Atlas_IAMCell_v3 (islands bare in every cell type, from tier1 cls) as an amenity (work_list chunk 6).
     if rec.get("status") == "OK" and not getattr(a, "no_locator", False):   # edit 259: the Locator, from the same counts
         try:
             import stage_where as _SW; _wcsv = (os.path.splitext(os.path.abspath(a.out))[0] + "_where_places.csv") if getattr(a, "out", None) else None
