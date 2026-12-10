@@ -10300,7 +10300,7 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 549,
+   "lines": 555,
    "functions": [
     {
      "file": "stage_law_sphere.py",
@@ -10882,14 +10882,14 @@
      "function": "expect_v3",
      "name": "expect_v3",
      "line": 470,
-     "end": 506,
+     "end": 510,
      "args": [
       "Ccpg",
       "umap",
       "shares",
       "r"
      ],
-     "lines": 37,
+     "lines": 41,
      "doc": "The law's expected point per pixel from the atlas v3, in the sample's own shares s_c: e_i = sum_c s_c law_level_c,i (a CpG where a share cell has no law level is left out); a_i = sum_c s_c m_c,i / n_c,i (the atlas's measured point); eps_i = sum_c s_c [cls_c,i = held] (1 - law_level_c,i) / sum_c s_c [cls_c,i = held] (the law's held error where the mixture holds). Pixel values are sums over the pixe",
      "constants": [],
      "data_files": [],
@@ -10899,14 +10899,14 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3",
      "name": "reading_v3",
-     "line": 508,
-     "end": 548,
+     "line": 512,
+     "end": 554,
      "args": [
       "C",
       "X",
       "conv"
      ],
-     "lines": 41,
+     "lines": 43,
      "doc": "One sample on IAM's Law Sphere against the law's expected point from the atlas v3 (expect_v3). C: the sample's counts on the pixels (to_units). Layers per pixel: the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (held error over the law's held error at that pixel, W1); kicks, phi and coins per restore from the ob",
      "constants": [
       "LAYERS",
@@ -10920,12 +10920,12 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3.summ",
      "name": "summ",
-     "line": 527,
-     "end": 541,
+     "line": 531,
+     "end": 547,
      "args": [
       "m"
      ],
-     "lines": 15,
+     "lines": 17,
      "doc": "",
      "constants": [],
      "data_files": [],

@@ -120,7 +120,7 @@ Read from the code at build time: the one command can load **51 Python files** h
 | `reference_door.py` | 97 | 6 | 0 | 0 |
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
-| `stage_law_sphere.py` | 549 | 34 | 0 | 0 |
+| `stage_law_sphere.py` | 555 | 34 | 0 | 0 |
 | `stage_law_expect.py` | 91 | 4 | 0 | 0 |
 | `stage_law_constants.py` | 166 | 20 | 0 | 0 |
 | `stage_bare_side.py` | 155 | 9 | 0 | 0 |
@@ -7238,20 +7238,22 @@ Puts the sample's cell shares (the Deconvolver's names) onto the atlas v3's colu
 ### `stage_law_sphere.py::expect_v3`
 
 The law's expected point for one sample from the IAMCell atlas v3, in the sample's own shares s_c, at every CpG: the expected level e_i = sum_c s_c law_level_c,i (the law's level per CpG, long form 1d.A2); the atlas's measured point a_i = sum_c s_c m_c,i/n_c,i; and the law's held error where the mixture holds, eps_i = sum_c s_c [held] (1 - law_level_c,i) / sum_c s_c [held]. Each pixel's value is the sum over its CpGs weighted by the sample's own calls (levels) or held-error opportunities (held error). The pixel's job is the territory most of its CpGs carry (atlas sites layer). Reads one chromosome at a time, every file checked against the manifest. Returns None when the atlas is not available.
+ The law's expected LEVEL at a held CpG is 1 - q, where q(1 - q)^2 = eps (loss_of_eps): eps is the book's held error (isolated losses on methylated molecules, both neighbours marked, over interior opportunities), q the per-call loss that produces it. The atlas law_level layer holds 1 - eps at held CpGs, so this function converts it when reading; the held error per pixel (eps) is the layer's own 1 - law_level.
 
-*Code:* `stage_law_sphere.py` line 470 (37 lines) · arguments: Ccpg, umap, shares, r · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 470 (41 lines) · arguments: Ccpg, umap, shares, r · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::reading_v3`
 
 One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (the pixel's held error over the law's held error there; 1 = the reference point); kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.
+ The maintenance error rate is on the law's scale: hold_vs_law = held error / (laboratory term x the law's held error), the laboratory term ATLAS_TERM_LAW from the law module (the atlas laboratory's, measured by role; a sample from another laboratory carries its own). The raw ratio is kept as hold_vs_law_raw. The angle compares per-CpG levels and carries no laboratory term. phi = ln(odds)/M (PHI_OF_ODDS).
 
-*Code:* `stage_law_sphere.py` line 508 (41 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
+*Code:* `stage_law_sphere.py` line 512 (43 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
 
 ### `stage_law_sphere.py::reading_v3.summ`
 
 The summary over a set of pixels used by reading_v3: pooled angle and alarm, pooled held error against the law's held error at those pixels (the maintenance error rate with its counting se), kicks, phi, coins per restore and the halves; pile-up pixels left out of the pooled hold.
 
-*Code:* `stage_law_sphere.py` line 527 (15 lines) · arguments: m · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 531 (17 lines) · arguments: m · calls: not called on the traced runs
 
 ### `stage_where_groups.py::load_sets`
 

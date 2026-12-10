@@ -488,7 +488,11 @@ def expect_v3(Ccpg, umap, shares, r=None):
         S = V3.layer("sites", ch, ["territory"], r=r)
         i = L["cpg"].to_numpy(np.int64); ok_i = (i >= 1) & (i < len(umap) - 1)
         lv = L[cols].to_numpy(np.float64); cl = K[cols].to_numpy(np.int64); mm = Mm[cols].to_numpy(np.float64); nn = Nn[cols].to_numpy(np.float64)
-        e = lv @ w; okE = np.isfinite(lv).all(1) & ok_i
+        # WIRE-SPHERE amendment 1: the atlas layer holds 1 - eps at held CpGs (eps = the book's isolated-loss rate); the expected LEVEL there is
+        # 1 - q with q(1 - q)^2 = eps (loss_of_eps, the chain's conversion); the held error itself (ep below) stays eps
+        hl = (cl == 1) & np.isfinite(lv)
+        lvq = lv.copy(); lvq[hl] = 1 - loss_of_eps(1 - lv[hl])
+        e = lvq @ w; okE = np.isfinite(lvq).all(1) & ok_i
         with np.errstate(invalid="ignore", divide="ignore"): lvm = np.where(nn > 0, mm / nn, np.nan)
         a = lvm @ w; okA = np.isfinite(lvm).all(1) & ok_i
         hw = (cl == 1) @ w
@@ -521,7 +525,7 @@ def reading_v3(C, X, conv=None):
     ba = np.where(ca > 0, ma / np.maximum(ca, 1), np.nan); bb = np.where(cb > 0, mb / np.maximum(cb, 1), np.nan)
     okHv = (ca >= MIN_CALLS) & (cb >= MIN_CALLS) & np.isfinite(e); hfl = np.sqrt(np.where(okHv, IS.counting_floor(ca, np.nan_to_num(e, nan=0.5)) + IS.counting_floor(cb, np.nan_to_num(e, nan=0.5)), np.nan))
     Lay = dict(angle_law=th, alarm_law=th / fl, fidelity_law=np.cos(th) ** 2, power_factor=np.cos(th), angle_atlas=np.where(okL & np.isfinite(a), _theta(b, np.nan_to_num(a, nan=0.5)), np.nan),
-               angle_law_atlas=_theta(np.nan_to_num(e, nan=0.5), np.nan_to_num(a, nan=0.5)), hold_vs_law=h / ex, kicks_held=kicks, phi=LC.COINS_OF_PUSH(kicks),
+               angle_law_atlas=_theta(np.nan_to_num(e, nan=0.5), np.nan_to_num(a, nan=0.5)), hold_vs_law=LC.A_CONTROL_FREE(h, ex), hold_vs_law_raw=h / ex, kicks_held=kicks, phi=LC.PHI_OF_ODDS(odds),
                coins_per_restore=LC.COINS_OF_PUSH(push_for_odds(odds)), halves=np.where(okHv, _theta(ba, bb) / hfl, np.nan), depth=calls)
     pile = pileup_mask(calls)
     def summ(m):
@@ -534,7 +538,9 @@ def reading_v3(C, X, conv=None):
         mh = m & ~pile & (opp > 0) & np.isfinite(ex)
         if mh.any():
             hp = float(err[mh].sum() / max(opp[mh].sum(), 1)); hl = float((opp[mh] * ex[mh]).sum() / max(opp[mh].sum(), 1)); od = (1 - hp) / max(hp, 1e-12)
-            r.update(held_err=round(hp, 6), law_held_err=round(hl, 6), hold_vs_law=round(hp / hl, 4), hold_vs_law_se=round(float(np.sqrt(max(hp * (1 - hp), 1e-12) / max(opp[mh].sum(), 1))) / hl, 4),
+            se_ = float(np.sqrt(max(hp * (1 - hp), 1e-12) / max(opp[mh].sum(), 1)))
+            r.update(held_err=round(hp, 6), law_held_err=round(hl, 6), lab_term=LC.ATLAS_TERM_LAW, hold_vs_law=round(float(LC.A_CONTROL_FREE(hp, hl)), 4),   # on the law's scale (F687 rule)
+                     hold_vs_law_se=round(float(LC.A_CONTROL_FREE(se_, hl)), 4), hold_vs_law_raw=round(hp / hl, 4),
                      kicks_held=round(float(np.log(od)), 4), phi=round(float(LC.PHI_OF_ODDS(od)), 5), coins_per_restore=round(float(LC.COINS_OF_PUSH(push_for_odds(od))), 4), held_opp=int(opp[mh].sum()))
         mv = m & okHv & ~pile
         if mv.any(): r.update(halves=round(float(np.sqrt(np.nanmean(_theta(ba[mv], bb[mv]) ** 2)) / np.sqrt(np.nanmean(hfl[mv] ** 2))), 3), halves_units=int(mv.sum()))

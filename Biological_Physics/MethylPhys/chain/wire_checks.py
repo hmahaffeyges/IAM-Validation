@@ -76,7 +76,14 @@ def W3(seed=5):
         for f in fs:
             q = os.path.join(root, f); rel = os.path.relpath(q, d); rows.append(dict(file=rel, bytes=os.path.getsize(q), sha256=hashlib.sha256(open(q, "rb").read()).hexdigest()))
     pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
-    w = np.array([0.2, 0.3, 0.5]); e_true = w @ lvl
+    # WIRE-SPHERE amendment 1: the per-call level at a held CpG is 1 - q, q(1 - q)^2 = eps; solved here INDEPENDENTLY of the chain (bisection)
+    def _q_bisect(eps):
+        lo = np.zeros_like(eps); hi = np.full_like(eps, 1 / 3)
+        for _ in range(60):
+            mid = (lo + hi) / 2; f = mid * (1 - mid) ** 2 - eps; lo = np.where(f < 0, mid, lo); hi = np.where(f < 0, hi, mid)
+        return (lo + hi) / 2
+    lvq = lvl.copy(); hm = cls == 1; lvq[hm] = 1 - _q_bisect(1 - lvl[hm])
+    w = np.array([0.2, 0.3, 0.5]); e_true = w @ lvq
     lines = []
     for _ in range(N * 40 // 8):
         i = int(rng.integers(1, N - 8)); pat = "".join("C" if u < q else "T" for u, q in zip(rng.random(8), e_true[i - 1:i + 7])); lines.append(f"chr1\t{i}\t{pat}\t1")
@@ -92,6 +99,7 @@ def W3(seed=5):
     rec, Lay = LS.reading_v3(C, X); W = rec["whole"]
     mh = (C["opp"] > 0) & np.isfinite(X["eps"]) & ~LS.pileup_mask(C["calls_a"] + C["calls_b"])
     hv_bf = (C["err"][mh].sum() / C["opp"][mh].sum()) / ((C["opp"][mh] * X["eps"][mh]).sum() / C["opp"][mh].sum())
+    import stage_law_constants as _LC; hv_bf = hv_bf / _LC.ATLAS_TERM_LAW   # the law's scale (F687 rule)
     ok_c = abs(W["hold_vs_law"] - hv_bf) <= 1e-4
     se = np.sqrt(2.0 / max(int(np.isfinite(Lay["alarm_law"]).sum()), 1)) / 2; ok_d = abs(W["alarm_law"] - 1) <= 2 * se
     return ok_a and ok_b and ok_c and ok_d, dict(units_equal=ok_a, expect_equal=ok_b, hold_vs_law=W["hold_vs_law"], brute=round(float(hv_bf), 4),
