@@ -119,7 +119,7 @@ def maintenance_block(q, cf):
         the law's expected held error.
     Kept: the raw counts and the block's identity (KEEP). Dropped: every other key (the old fitted line's A, band, state, prediction, derived
     line with its band and state, the counting error of the old A, the density-standardized and shape-check readings, commissioning text);
-    their names are listed in 'dropped'. A file Stage Q0 stopped (any refusal code but MIXED_SAMPLE) is not read. A mixture or a mixed
+    their names are listed in 'dropped'. A file Stage Q0 stopped (any refusal code but MIXED_SAMPLE or NO_CHAIN_CELL) is not read; the law needs no chain cell. A mixture or a mixed
     specimen is read on the whole sample and marked as a summary line."""
     q = dict(q or {}); cf = cf or {}
     out = dict(stage=q.get("stage"), reading=READING, label=LABEL)
@@ -129,7 +129,7 @@ def maintenance_block(q, cf):
     out["dropped"] = sorted(k for k in q if k not in KEEP)
     out.update(maintenance_error_rate=None, maintenance_error_rate_se=None, state=None)
     code = q.get("refusal_code")
-    if code and code != "MIXED_SAMPLE":
+    if code and code not in ("MIXED_SAMPLE", "NO_CHAIN_CELL"):   # 2026-12-10: the law needs no chain cell; only a file refusal stops the reading
         out["refusal"] = out.get("refusal") or f"maintenance error rate not read: Stage Q0 stopped the file ({code})"
         return out
     law = cf.get("law") or {}

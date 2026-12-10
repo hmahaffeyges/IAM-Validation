@@ -345,7 +345,10 @@ def deconvolve_v3(beta, R, M, counts=None, k=DECONV_K):
     if nn is not None: vh = var(f); how = "counting noise from each site's calls plus the reference's person spread, at the fitted shares"
     else: r = yy - A @ f; vh = r ** 2 * N / max(N - K, 1); how = "each site's residual (no calls given)"
     Cv = P @ ((H * vh[None, :]) @ H.T) @ P.T; u = np.sqrt(np.clip(np.diag(Cv), 0.0, None)); cells = list(R["cells"])
-    return dict(shares={c: float(v) for c, v in zip(cells, f)}, u={c: float(v) for c, v in zip(cells, u)},
+    detected = {c: bool(a - k * b > 0) for c, a, b in zip(cells, f, u)}
+    upper_limit = {c: float(max(a + k * b, 0.0)) for c, a, b in zip(cells, f, u) if not (a - k * b > 0)}
+    return dict(shares={c: float(v) for c, v in zip(cells, f)}, u={c: float(v) for c, v in zip(cells, u)}, detected=detected, upper_limit=upper_limit,
+                reporting="a cell whose interval contains 0 is reported as not detected, with its upper limit (share + k u); the fit itself is not clipped",
                 interval_95={c: [float(a - k * b), float(a + k * b)] for c, a, b in zip(cells, f, u)}, raw_sum=float(fu.sum()),
                 sites_used=int(N), k=k, interval=f"share +/- {k} u; u from the sandwich covariance; site variance: {how}")
 
