@@ -22,6 +22,7 @@ def judge(o, cell=None, R=None):
         for st, v in (sets or {}).items(): add(f"regions|{fam}|{st}", v)
     s = o.get("where_shape") or {}
     for win, x in (s.get("windows") or {}).items():
-        for kind in ("coupling", "run_lengths"): add(f"where_shape|windows/{win}|{kind}", (x or {}).get(kind))
+        for kind, v in (x or {}).items():   # window wiring 2026-12-10: every kind the window reader gives (coupling, run lengths 2, 3, 4 or more)
+            if isinstance(v, dict) and "called" in v: add(f"where_shape|windows/{win}|{kind}", v)
     return dict(status="OK", cell=cell, rule="Benjamini-Hochberg false discovery control of each reader (no allowance file)", readers=out,
                 changed=[r["reader"] for r in out if r["label"] == "changed places found"])

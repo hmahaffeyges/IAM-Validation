@@ -619,9 +619,12 @@ def _law_sphere(a, cnt, o):
             import stage_where_groups as _WG; print("The Locator by region: copy-timing domains, clock sites and islands against the law's expected point", flush=True)
             o["where_regions"] = _WG.read_all(C, _X3, phi=_phiL)
         except Exception as e: o["where_regions"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-        # Locator wiring 2026-12-10: coupling and run lengths by window are not read until the law gives their expected point and person width
-        # (decision needed); the reading on the atlas libraries' window ratios and spreads is retired (stage_where_shape.py kept, not called)
-        o["where_shape"] = dict(status="NOT_RUN", reason="awaiting the law's expected point and person-to-person width for coupling and run lengths by window")
+        try:   # window wiring 2026-12-10 (the author's decision): coupling and run lengths by window against the law's independence at each CpG's own held error
+            if getattr(a, "pat", None):
+                import stage_where_shape as _WSH; print("The Locator by window: coupling and run lengths against independent sites at each CpG's own held error (atlas v3)", flush=True)
+                o["where_shape"] = _WSH.read_all(op(a.pat), sh, A=__import__("stage_prefetch").get("where_shape", lambda: None), phi=_phiL)
+            else: o["where_shape"] = dict(status="NOT_RUN", reason="needs --pat (the windows are read from molecules)")
+        except Exception as e: o["where_shape"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
         try:   # Locator wiring 2026-12-10: each where reader labelled by its own Benjamini-Hochberg control (no allowance file)
             import stage_where_judge as _WJ; o["where_judged"] = _WJ.judge(o, (o.get("label_check") or {}).get("chain_cell"))
             print("Where it changed (each reader at its 5 % false discovery rate): " + (", ".join(o["where_judged"]["changed"]) or "no reader called a place"), flush=True)

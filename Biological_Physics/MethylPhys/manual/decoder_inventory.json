@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2036,
+   "lines": 2039,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -302,13 +302,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 547,
-     "end": 639,
+     "end": 642,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 93,
+     "lines": 96,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -322,8 +322,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 641,
-     "end": 666,
+     "line": 644,
+     "end": 669,
      "args": [
       "a",
       "cnt",
@@ -339,8 +339,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 669,
-     "end": 727,
+     "line": 672,
+     "end": 730,
      "args": [
       "a",
       "o",
@@ -360,8 +360,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 731,
-     "end": 764,
+     "line": 734,
+     "end": 767,
      "args": [
       "pat"
      ],
@@ -381,8 +381,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 766,
-     "end": 777,
+     "line": 769,
+     "end": 780,
      "args": [
       "a"
      ],
@@ -396,8 +396,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 780,
-     "end": 2033,
+     "line": 783,
+     "end": 2036,
      "args": [],
      "lines": 1254,
      "doc": "",
@@ -431,8 +431,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1193,
-     "end": 1197,
+     "line": 1196,
+     "end": 1200,
      "args": [
       "r"
      ],
@@ -448,8 +448,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1428,
-     "end": 1435,
+     "line": 1431,
+     "end": 1438,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -461,8 +461,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1533,
-     "end": 1535,
+     "line": 1536,
+     "end": 1538,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -474,8 +474,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1931,
-     "end": 1932,
+     "line": 1934,
+     "end": 1935,
      "args": [
       "b",
       "it",
@@ -491,8 +491,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 1999,
-     "end": 1999,
+     "line": 2002,
+     "end": 2002,
      "args": [
       "v"
      ],
@@ -506,8 +506,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2000,
-     "end": 2008,
+     "line": 2003,
+     "end": 2011,
      "args": [
       "x",
       "depth"
@@ -12488,19 +12488,19 @@
   },
   {
    "file": "stage_where_shape.py",
-   "lines": 94,
+   "lines": 197,
    "functions": [
     {
      "file": "stage_where_shape.py",
      "function": "unit_windows",
      "name": "unit_windows",
-     "line": 15,
-     "end": 27,
+     "line": 29,
+     "end": 41,
      "args": [
       "win_units"
      ],
      "lines": 13,
-     "doc": "Each Law Sphere unit's window: units in order of their first CpG, cut every win_units along one chromosome (-1: none).",
+     "doc": "Each Law Sphere pixel's window: pixels in order of their first CpG, cut every win_units along one chromosome (-1: none).",
      "constants": [],
      "data_files": [
       "hg19_cpg_chrom_ranges.json",
@@ -12512,31 +12512,135 @@
      "file": "stage_where_shape.py",
      "function": "count_units",
      "name": "count_units",
-     "line": 29,
-     "end": 47,
+     "line": 44,
+     "end": 57,
      "args": [
       "lines",
       "um"
      ],
-     "lines": 19,
-     "doc": "Per-unit shape counts from molecule lines (.pat: chrom, first CpG index, pattern, count).",
+     "lines": 14,
+     "doc": "Per-pixel held molecules (held_b) from molecule lines (.pat: chrom, first CpG index, pattern, count; b side = odd lines), and the store of held molecules with at least two losses (mol_first, mol_pat, mol_n): their observed and expected pairs and runs are read in expect_units.",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
     },
     {
      "file": "stage_where_shape.py",
-     "function": "pval_w",
-     "name": "pval_w",
-     "line": 49,
-     "end": 54,
+     "function": "observed",
+     "name": "observed",
+     "line": 60,
+     "end": 68,
+     "args": [
+      "s"
+     ],
+     "lines": 9,
+     "doc": "Adjacent loss pairs and maximal loss runs of length 2, 3 and 4 or more along a molecule's calls (s: the calls, C or T).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_shape.py",
+     "function": "_esp",
+     "name": "_esp",
+     "line": 71,
+     "end": 78,
+     "args": [
+      "w",
+      "k"
+     ],
+     "lines": 8,
+     "doc": "Prefix and suffix elementary symmetric polynomials of the odds w, up to degree k: pre[j][m] over w[:j], suf[j][m] over w[j:].",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_shape.py",
+     "function": "mol_expect",
+     "name": "mol_expect",
+     "line": 81,
+     "end": 95,
+     "args": [
+      "q",
+      "k"
+     ],
+     "lines": 15,
+     "doc": "Expected adjacent loss pairs and maximal runs of length 2, 3 and 4 or more on one molecule whose calls have per-call losses q (in order along the molecule) and which carries k losses, under independent sites: the k losses fall with probability proportional to the product of the odds of the sites lost, the other sites held (conditional Bernoulli).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_shape.py",
+     "function": "site_q_v3",
+     "name": "site_q_v3",
+     "line": 98,
+     "end": 116,
+     "args": [
+      "shares",
+      "n_cpg",
+      "r"
+     ],
+     "lines": 19,
+     "doc": "Each CpG's per-call loss on a held molecule from the atlas v3 in the sample's own shares: per share cell holding the CpG (cls 1), q = loss_of_eps(EPS_LAB(1 - law_level)) (stage_law_sphere.expect_v3's convention), mixed over those cells by share; NaN where no share cell holds it. Returns (float32 array of length n_cpg + 2, indexed by CpG, 1-based; a record).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_shape.py",
+     "function": "expect_units",
+     "name": "expect_units",
+     "line": 119,
+     "end": 132,
+     "args": [
+      "A",
+      "q",
+      "um"
+     ],
+     "lines": 14,
+     "doc": "Per pixel, observed and expected (independent sites at their own q) pairs and runs, summed over the stored held molecules (count-weighted). A site with no q of its own takes the mean of the molecule's other sites; a molecule with none is left out (both counted in the record).",
+     "constants": [
+      "KINDS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_shape.py",
+     "function": "null_p",
+     "name": "null_p",
+     "line": 135,
+     "end": 145,
      "args": [
       "obs",
       "E",
-      "phi"
+      "phi",
+      "width"
      ],
-     "lines": 6,
-     "doc": "Negative binomial upper tail with each window's own measured phi (Poisson where phi is 1).",
+     "lines": 11,
+     "doc": "Upper-tail p of an observed count: negative binomial with variance phi x mean (Poisson where phi <= 1) at the expected count moved by the person-to-person width in ln of the reading (Gauss-Hermite mixture).",
+     "constants": [
+      "GH_NODES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where_shape.py",
+     "function": "reading",
+     "name": "reading",
+     "line": 148,
+     "end": 154,
+     "args": [
+      "O",
+      "E",
+      "phi",
+      "width"
+     ],
+     "lines": 7,
+     "doc": "Observed / expected, its counting standard error (phi), and the operating half-width in ln at k = 2.",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -12545,17 +12649,16 @@
      "file": "stage_where_shape.py",
      "function": "read_window",
      "name": "read_window",
-     "line": 56,
-     "end": 69,
+     "line": 157,
+     "end": 171,
      "args": [
-      "W",
-      "w",
-      "ratio",
+      "O",
+      "E",
       "phi",
-      "nW"
+      "width"
      ],
-     "lines": 14,
-     "doc": "One reading at one window size. W: per-window observed and expected; w: the sample's shares on the atlas types; ratio, phi: the reference.",
+     "lines": 15,
+     "doc": "One kind at one window size: windows with an expected count are tested; Benjamini-Hochberg across windows; the detection limit at the median.",
      "constants": [
       "TOP"
      ],
@@ -12564,42 +12667,28 @@
     },
     {
      "file": "stage_where_shape.py",
-     "function": "ref",
-     "name": "ref",
-     "line": 71,
-     "end": 78,
-     "args": [],
-     "lines": 8,
-     "doc": "The reference: the .npz itself, or its two parts joined; ratios and spreads decoded from uint16 (0.001; 65535: none).",
-     "constants": [
-      "REF_PARTS"
-     ],
-     "data_files": [
-      "the .npz"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "stage_where_shape.py",
      "function": "read_all",
      "name": "read_all",
-     "line": 80,
-     "end": 93,
+     "line": 174,
+     "end": 196,
      "args": [
       "lines",
       "shares",
-      "A"
+      "A",
+      "phi",
+      "q",
+      "um",
+      "windows",
+      "atlas"
      ],
-     "lines": 14,
-     "doc": "Every reading at every window size on one sample's molecule lines (b side read); A, the unit counts, when already counted (edit 320).",
+     "lines": 23,
+     "doc": "Every kind at every window size on one sample. lines: the sample's molecule lines; shares: the Deconvolver's; A: the counts when already made (stage_prefetch); phi: the sample's overdispersion (measure_phi's record or a number); q, um, windows ({size: (window of each pixel, count)}) and atlas: given by the planted check, otherwise built here (site_q_v3, unit_windows).",
      "constants": [
       "FDR",
-      "READ",
+      "KINDS",
       "WINDOWS"
      ],
-     "data_files": [
-      "where_shape_ref_v1.npz"
-     ],
+     "data_files": [],
      "traced_calls": {}
     }
    ],
@@ -12800,20 +12889,20 @@
   },
   {
    "file": "stage_where_judge.py",
-   "lines": 28,
+   "lines": 29,
    "functions": [
     {
      "file": "stage_where_judge.py",
      "function": "judge",
      "name": "judge",
      "line": 8,
-     "end": 27,
+     "end": 28,
      "args": [
       "o",
       "cell",
       "R"
      ],
-     "lines": 20,
+     "lines": 21,
      "doc": "cell and R are kept for the chain's call; nothing is read from a rules file.",
      "constants": [],
      "data_files": [],
@@ -14786,5 +14875,5 @@
   }
  ],
  "n_files": 51,
- "n_functions": 764
+ "n_functions": 769
 }

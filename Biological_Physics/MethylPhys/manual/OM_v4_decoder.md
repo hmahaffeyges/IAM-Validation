@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **51 Python files** holding **764 functions** (nested ones included); 764 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **51 Python files** holding **769 functions** (nested ones included); 769 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,036 | 27 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,039 | 27 | 11 | 10 |
 | `stage_0_intake.py` | 1,310 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -130,9 +130,9 @@ Read from the code at build time: the one command can load **51 Python files** h
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 227 | 12 | 0 | 0 |
 | `stage_where_groups.py` | 77 | 4 | 0 | 0 |
-| `stage_where_shape.py` | 94 | 6 | 0 | 0 |
+| `stage_where_shape.py` | 197 | 11 | 0 | 0 |
 | `stage_prefetch.py` | 64 | 11 | 0 | 0 |
-| `stage_where_judge.py` | 28 | 2 | 0 | 0 |
+| `stage_where_judge.py` | 29 | 2 | 0 | 0 |
 | `MethylPhys_Interface/reference_globes.py` | 279 | 15 | 0 | 0 |
 | `MethylPhys_Interface/run_series.py` | 199 | 7 | 0 | 0 |
 | `MethylPhys_Interface/run_draw.py` | 91 | 5 | 0 | 0 |
@@ -1542,7 +1542,7 @@ Register T1 and C3: in every sequencing reading, the held and absent sides count
 (count_pat_sites) at the islands territory (sites every healthy cell type keeps unmarked, so what is counted there is the library's own
 meter) and at the epiTOC2 mitotic-clock CpGs with 25 CpGs either side. Written as iam_a.sites; it never changes a reading.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 731 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
+*Code:* `MethylPhys_Interface/run_sample.py` line 734 (34 lines) · arguments: pat · calls: not called on the traced runs · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `_v1.npz`, `epitoc2_sites.csv`, `pyarrow.parquet`, `sites_sequencing_key.parquet`
 
 ### `run_sample.py::_bio_root`
 
@@ -1643,14 +1643,15 @@ unless both designs were mapped, reads Met-A against CELL in IAM-Atlas v2.1 (`st
 
 ### `run_sample.py::_law_sphere`
 
-Three changes:
-- The law's expected point per pixel (expect_v3) is built once, kept as _X3 and passed to both the Law Sphere reading and the Locator. The Law Sphere's own reading is unchanged.
-- Before the Locator, the sample's copy overdispersion is measured from its two read halves (measure_phi). The Locator and the region reader both use it.
-- The window reader for coupling and run lengths (stage_where_shape) is no longer called. The bundle records it as not run, awaiting the law's expected point and person-to-person width for those quantities. The file stays in the chain. Its counting pass in stage_prefetch still runs and is not read.
+The window reader is called again; under the previous edit it was recorded as not run. It is given:
+- the sample's molecules;
+- the Deconvolver's shares;
+- the prefetched counts when present;
+- the overdispersion already measured for the Locator (_phiL).
 
-The printed lines no longer say "healthy".
+The printed line names independent sites at each CpG's own held error.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 547 (93 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_where_places.csv`, `positions.npz`, `unused_islands_v1.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 547 (96 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_where_places.csv`, `positions.npz`, `unused_islands_v1.json`
 
 ### `run_sample.py::_genome_globe`
 
@@ -1659,7 +1660,7 @@ autosomes (`stage_q2_globe.count_pat_regions`) and draws the sample against its 
 against that second file (`pair_globe`, named by `--prior-name`). Written under bundle `development.genome_globe`; with `--explorer-spec`,
 the Globe Explorer file. In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It draws for mixtures too, each region against the sample's own prediction from its loose share (edit 211).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 641 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 644 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
 
 ### `run_sample.py::_build`
 
@@ -1675,7 +1676,7 @@ Runs the development readings named by `--dev-*` flags (direction, trace cell, f
 B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each writes its own record under `bundle["development"]`,
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 669 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 672 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
 ### `run_sample.py::main`
 
@@ -1686,14 +1687,14 @@ Changed in five places:
 4. The block's `reading` field reads "maintenance error rate".
 5. The evidence-ledger row carries `maintenance_error_rate`, `maintenance_error_rate_se`, `maintenance_state` and `maintenance_pipeline` in place of the old A and its pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 780 (1254 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 783 (1254 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1428 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1431 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1701,13 +1702,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1193 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1196 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1931 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1934 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -7089,19 +7090,19 @@ Edit 246: the same correction for one molecule-counted gain rate.
 
 Edit 246: the islands meter and clock counts, counted once and reused by the IAM-A step; the clock's gain rate is also given on the atlas's conversion scale (gain_err_on_atlas_scale).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 766 (12 lines) · arguments: a · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 769 (12 lines) · arguments: a · calls: not called on the traced runs
 
 ### `run_sample.py::main._short`
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1999 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2002 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354; author: the calibration must reach anything that uses the atlas). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2000 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2003 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -7373,39 +7374,103 @@ Runs every family's copy-timing sets and the default family's clock sites and is
 
 ### `stage_where_shape.py::unit_windows`
 
-Edit 300 (F345): each Law Sphere unit's window: units in order of their first CpG, cut every win_units along one chromosome.
+Not changed. It gives each pixel its window from the Law Sphere's pixel layout and the chromosome boundaries (layout only).
 
-*Code:* `stage_where_shape.py` line 15 (13 lines) · arguments: win_units · calls: not called on the traced runs · files named: `hg19_cpg_chrom_ranges.json`, `units.npz`
+*Code:* `stage_where_shape.py` line 29 (13 lines) · arguments: win_units · calls: not called on the traced runs · files named: `hg19_cpg_chrom_ranges.json`, `units.npz`
 
 ### `stage_where_shape.py::count_units`
 
-Edit 300: one pass over the molecule lines by the held error's own rule (b side; at least QUAL_MIN_CALLS calls, QUAL_MIN_METH methylated): per unit the adjacent loss pairs and runs of 2 or more losses, observed and expected under independent placement (k(k-1)/L; _runs_expected).
+One pass over the sample's molecule lines, b side (odd lines), using the chain's held-molecule rule from stage_q2_selfref:
+- a held molecule has at least QUAL_MIN_CALLS calls;
+- at least QUAL_MIN_METH of those calls are methylated.
 
-*Code:* `stage_where_shape.py` line 29 (19 lines) · arguments: lines, um · calls: not called on the traced runs
+For each pixel (the pixel of the molecule's first CpG), the function counts the held molecules. It also keeps every held molecule that has at least two losses (first CpG, pattern, count), because only those can carry a pair or a run.
 
-### `stage_where_shape.py::pval_w`
+The call signature is unchanged, so stage_prefetch's side-by-side pass still produces it. The old independent-placement keys (pairs_exp, run2_exp) are gone.
 
-Edit 300: negative binomial upper tail with each window's own healthy spread phi (Poisson where phi is 1).
-
-*Code:* `stage_where_shape.py` line 49 (6 lines) · arguments: obs, E, phi · calls: not called on the traced runs
+*Code:* `stage_where_shape.py` line 44 (14 lines) · arguments: lines, um · calls: not called on the traced runs
 
 ### `stage_where_shape.py::read_window`
 
-Edit 300: one reading at one window size: expected = the sample's independent-placement count x the mix of healthy types' window ratios in its shares x its own overall ratio; Benjamini-Hochberg 5 %; detection limit at the median window.
+Reads one kind at one window size.
+- Every window with an expected count is tested.
+- Windows are called by Benjamini-Hochberg at 5 % across windows.
+- Each called window carries its reading in ln, its operating half-width and its exceedance flag.
+- The record also gives the whole-sample reading over the tested windows and the detection limit at the median window, as a multiple of expected.
 
-*Code:* `stage_where_shape.py` line 56 (14 lines) · arguments: W, w, ratio, phi, nW · calls: not called on the traced runs · constants read: `TOP`
-
-### `stage_where_shape.py::ref`
-
-Edit 300: loads where_shape_ref_v1 (the .npz, or its two parts joined), decoding ratios and spreads stored to 0.001.
-
-*Code:* `stage_where_shape.py` line 71 (8 lines) · arguments: none · calls: not called on the traced runs · constants read: `REF_PARTS` · files named: `the .npz`
+*Code:* `stage_where_shape.py` line 157 (15 lines) · arguments: O, E, phi, width · calls: not called on the traced runs · constants read: `TOP`
 
 ### `stage_where_shape.py::read_all`
 
-Edit 300: coupling and run lengths by window (2,000 and 10,000 Law Sphere units) on one sample: bundle block where_shape.
+Runs every kind (coupling, run_length_2, run_length_3, run_length_4plus) at every window size, on the sample's molecules or on the prefetched counts. It also gives a whole-sample reading per kind.
+- Without the atlas v3 it reports "not available".
+- Given counts from an earlier counter (no stored molecules), it reports "not run" and says why.
+- For the planted check, q, the pixel map, the windows and the atlas folder can be passed in.
 
-*Code:* `stage_where_shape.py` line 80 (14 lines) · arguments: lines, shares, A · calls: not called on the traced runs · constants read: `FDR`, `READ`, `WINDOWS` · files named: `where_shape_ref_v1.npz`
+The bundle key coupling is kept. The old run_lengths (runs of 2 or more, one kind) is now three kinds.
+
+*Code:* `stage_where_shape.py` line 174 (23 lines) · arguments: lines, shares, A, phi, q, um, windows, atlas · calls: not called on the traced runs · constants read: `FDR`, `KINDS`, `WINDOWS`
+
+### `stage_where_shape.py::observed`
+
+Counts, along a molecule's calls, the adjacent loss pairs and the maximal loss runs of length 2, 3, and 4 or more. Adjacency follows the molecule's calls; uncalled positions are skipped, as before.
+
+*Code:* `stage_where_shape.py` line 60 (9 lines) · arguments: s · calls: not called on the traced runs
+
+### `stage_where_shape.py::_esp`
+
+Builds the prefix and suffix elementary symmetric polynomials of the sites' odds, up to the molecule's number of losses.
+
+*Code:* `stage_where_shape.py` line 71 (8 lines) · arguments: w, k · calls: not called on the traced runs
+
+### `stage_where_shape.py::mol_expect`
+
+The law's expectation on one molecule.
+- **Conditioning on k:** the counter keeps a molecule only when it has few enough losses, so the molecule's own count of losses k is taken as given. The chain's earlier random-placement expectation did the same.
+- **Placement under independence:** the k losses fall with probability proportional to the product of the odds w = q / (1 - q) of the sites lost; the other sites are held.
+- **Output:** the expected adjacent pairs, and the expected maximal runs of each length with their flanking sites held, as exact sums of these products.
+- **Uniform case:** with equal q along the molecule, the pairs reduce to the random placement k(k - 1)/L.
+- **Verified:** against full enumeration on 40 random molecules (4 to 10 calls, 2 to 6 losses); largest difference 2.2e-15.
+- **Cost:** 21 µs for a molecule of 12 calls with 2 losses; 78 µs for 25 calls with 4 losses.
+
+Why not the plain product sum Σ q_i q_(i+1) over all held molecules? That sum ignores the counter's held-molecule floor. The floor excludes molecules with many losses: a molecule of 6 to 9 calls can carry at most one loss. So the plain sum reads below 1 even when the sites are independent.
+
+*Code:* `stage_where_shape.py` line 81 (15 lines) · arguments: q, k · calls: not called on the traced runs
+
+### `stage_where_shape.py::site_q_v3`
+
+Gives each CpG's per-call loss on a held molecule, from the atlas v3 in the sample's own shares.
+- For each share cell that holds the CpG (cls 1), q = loss_of_eps(EPS_LAB(1 - law_level)). This is stage_law_sphere.expect_v3's convention: the laboratory's term enters on held molecules.
+- The cells' q are mixed by share. The result is NaN where no share cell holds the CpG.
+- The atlas is read once per chromosome. The output is one float32 array over every CpG (about 113 MB for 28.2 M CpGs).
+
+*Code:* `stage_where_shape.py` line 98 (19 lines) · arguments: shares, n_cpg, r · calls: not called on the traced runs
+
+### `stage_where_shape.py::expect_units`
+
+For each pixel, sums the observed and expected pairs and runs over the stored molecules, weighted by count.
+- A site with no q of its own takes the mean of the molecule's other sites.
+- A molecule with no q at all is left out.
+- Both cases are counted in the record.
+
+*Code:* `stage_where_shape.py` line 119 (14 lines) · arguments: A, q, um · calls: not called on the traced runs · constants read: `KINDS`
+
+### `stage_where_shape.py::null_p`
+
+The upper-tail p of a window's count.
+- **Counting:** negative binomial with variance phi times the mean, where phi is the sample's own overdispersion from its two read halves (Poisson where phi is 1).
+- **Person width:** mixed over SD_PERSON_LN_HELD from the law module, in ln of the reading, with 9 Gauss-Hermite nodes. No new width is measured.
+
+*Code:* `stage_where_shape.py` line 135 (11 lines) · arguments: obs, E, phi, width · calls: not called on the traced runs · constants read: `GH_NODES`
+
+### `stage_where_shape.py::reading`
+
+Gives observed / expected (1 is the law) for one count, with:
+- its counting standard error at the law's point, sqrt(phi / expected);
+- the operating half-width in ln at k = 2, OPERATING_HALFWIDTH of that error and SD_PERSON_LN_HELD;
+- whether the reading is an exceedance.
+
+*Code:* `stage_where_shape.py` line 148 (7 lines) · arguments: O, E, phi, width · calls: not called on the traced runs
 
 ### `stage_where_judge.py::judge.add`
 
@@ -7415,9 +7480,9 @@ Edit 319: inside judge, adds one reader's result (its key in where_rules_v1.json
 
 ### `stage_where_judge.py::judge`
 
-Labels each reader by its own false discovery control, with no allowance file. A reader with at least one called place reads "changed places found". A reader with none reads "no place departs from the law beyond the null". Each label carries the bound q times the number called on the false places expected among them.
+The window part now labels every kind the window reader gives, each by its own false discovery control. It used to label only coupling and run_lengths.
 
-*Code:* `stage_where_judge.py` line 8 (20 lines) · arguments: o, cell, R · calls: not called on the traced runs
+*Code:* `stage_where_judge.py` line 8 (21 lines) · arguments: o, cell, R · calls: not called on the traced runs
 
 ### `stage_prefetch.py::_open`
 
@@ -7667,7 +7732,7 @@ Where an atlas file is on disk: FOLDER/<relative path>, or for a tier-1 layer FO
 
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1533 (3 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1536 (3 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::_maintenance_block`
 
@@ -7714,7 +7779,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Seq_Atlas` | 66 | 689.4 MB | `donor_sd_part*.parquet` (6 parts, split by cell types), `meth_part*.parquet` (3 parts, split by cell types), `mu_hi_part*.parquet` (3 parts, split by cell types), `mu_lo_part*.parquet` (3 parts, split by cell types), `mu_part*.parquet` (6 parts, split by cell types), `mu_se_part*.parquet` (3 parts, split by cell types), `reads_part*.parquet` (3 parts, split by cell types), `seq_sphere_ref_part*.parquet` (4 parts, split by rows) | `deconv_reference_mk_dev.parquet`: 5,799 rows, 117 columns, one column per cell type and field (58 cell types); `deconv_reference_v1.parquet`: 5,699 rows, 115 columns, one column per cell type and field (57 cell types); `donor_sd_part*.parquet`: 813,951 rows, 19 columns, one column per cell type, the cell types split across the parts (57 cell types); `floor_sites_v1.parquet`: 46,947 rows, 3 columns, columns not named by cell type and field; and 16 more tables | `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `stage_law_sphere.py`, `stage_seq_atlas.py`, `stage_where_shape.py` | `MethylPhys_Interface/run_sample.py`, `stage_seq_atlas.py` |
 | `chain/Runtime Matrices/Stage_T` | 2 | 26.3 MB | no | no tables | `dev_stages.py`, `release_check_v3.py`, `stage_metaa_atlas.py`, `stage_t_selftare.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Variant_Mask` | 3 | 3.1 MB | no | no tables | `stage_q2_selfref.py` | none |
-| `chain/Runtime Matrices/Where` | 30 | 244.6 MB | no | `where_regions_v1.parquet`: 28,218 rows, 9 columns, columns not named by cell type and field; `where_regions_v2.parquet`: 28,218 rows, 20 columns, columns not named by cell type and field; `where_units_v1.parquet`: 592,067 rows, 10 columns, columns not named by cell type and field; `where_units_v2.parquet`: 592,067 rows, 21 columns, columns not named by cell type and field | `stage_where.py`, `stage_where_groups.py`, `stage_where_shape.py` | `stage_where.py` |
+| `chain/Runtime Matrices/Where` | 30 | 244.6 MB | no | `where_regions_v1.parquet`: 28,218 rows, 9 columns, columns not named by cell type and field; `where_regions_v2.parquet`: 28,218 rows, 20 columns, columns not named by cell type and field; `where_units_v1.parquet`: 592,067 rows, 10 columns, columns not named by cell type and field; `where_units_v2.parquet`: 592,067 rows, 21 columns, columns not named by cell type and field | `stage_where.py`, `stage_where_groups.py` | `stage_where.py` |
 | `atlas/v2.1` | 25 | 437.6 MB | `donor_sd_part*.parquet` (3 parts, split by cell types), `mu_hi_part*.parquet` (3 parts, split by cell types), `mu_lo_part*.parquet` (3 parts, split by cell types), `mu_part*.parquet` (3 parts, split by cell types) | `donor_sd_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); `mu_hi_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); `mu_lo_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); `mu_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); and 3 more tables | `MethylPhys_Interface/reference_globes.py`, `MethylPhys_Interface/report_globe_v4.py`, `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `release_check_v4.py`, `stage_0_intake.py` and 5 more | `MethylPhys_Interface/report_globe_v4.py`, `MethylPhys_Interface/run_sample.py`, `stage_metaa_atlas.py`, `stage_seq_values.py` |
 
 ## Reference folders and how each was built

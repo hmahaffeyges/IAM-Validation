@@ -1308,12 +1308,13 @@ unless both designs were mapped, reads Met-A against CELL in IAM-Atlas v2.1 (`st
 `development.metaa_atlas`; the reading, gauge and tare are untouched.
 
 ### run_sample.py::_law_sphere
-Three changes:
-- The law's expected point per pixel (expect_v3) is built once, kept as _X3 and passed to both the Law Sphere reading and the Locator. The Law Sphere's own reading is unchanged.
-- Before the Locator, the sample's copy overdispersion is measured from its two read halves (measure_phi). The Locator and the region reader both use it.
-- The window reader for coupling and run lengths (stage_where_shape) is no longer called. The bundle records it as not run, awaiting the law's expected point and person-to-person width for those quantities. The file stays in the chain. Its counting pass in stage_prefetch still runs and is not read.
+The window reader is called again; under the previous edit it was recorded as not run. It is given:
+- the sample's molecules;
+- the Deconvolver's shares;
+- the prefetched counts when present;
+- the overdispersion already measured for the Locator (_phiL).
 
-The printed lines no longer say "healthy".
+The printed line names independent sites at each CpG's own held error.
 
 ### run_sample.py::_genome_globe
 `--dev-genome-globe` with `--pat` or `--geo-pat` (development, not commissioned; the file must be hg19, Section 10b): counts the file's molecules into regions of `--genome-region` CpGs on the
@@ -5004,28 +5005,77 @@ Reads every region set the same way as single pixels. A group's p uses its summe
 Runs every family's copy-timing sets and the default family's clock sites and islands on the sample's pixels. It uses the expected point X and phi; the measured leave-one-out null file is no longer read.
 
 ### stage_where_shape.py::unit_windows
-Edit 300 (F345): each Law Sphere unit's window: units in order of their first CpG, cut every win_units along one chromosome.
+Not changed. It gives each pixel its window from the Law Sphere's pixel layout and the chromosome boundaries (layout only).
 
 ### stage_where_shape.py::count_units
-Edit 300: one pass over the molecule lines by the held error's own rule (b side; at least QUAL_MIN_CALLS calls, QUAL_MIN_METH methylated): per unit the adjacent loss pairs and runs of 2 or more losses, observed and expected under independent placement (k(k-1)/L; _runs_expected).
+One pass over the sample's molecule lines, b side (odd lines), using the chain's held-molecule rule from stage_q2_selfref:
+- a held molecule has at least QUAL_MIN_CALLS calls;
+- at least QUAL_MIN_METH of those calls are methylated.
 
-### stage_where_shape.py::pval_w
-Edit 300: negative binomial upper tail with each window's own healthy spread phi (Poisson where phi is 1).
+For each pixel (the pixel of the molecule's first CpG), the function counts the held molecules. It also keeps every held molecule that has at least two losses (first CpG, pattern, count), because only those can carry a pair or a run.
+
+The call signature is unchanged, so stage_prefetch's side-by-side pass still produces it. The old independent-placement keys (pairs_exp, run2_exp) are gone.
 
 ### stage_where_shape.py::read_window
-Edit 300: one reading at one window size: expected = the sample's independent-placement count x the mix of healthy types' window ratios in its shares x its own overall ratio; Benjamini-Hochberg 5 %; detection limit at the median window.
-
-### stage_where_shape.py::ref
-Edit 300: loads where_shape_ref_v1 (the .npz, or its two parts joined), decoding ratios and spreads stored to 0.001.
+Reads one kind at one window size.
+- Every window with an expected count is tested.
+- Windows are called by Benjamini-Hochberg at 5 % across windows.
+- Each called window carries its reading in ln, its operating half-width and its exceedance flag.
+- The record also gives the whole-sample reading over the tested windows and the detection limit at the median window, as a multiple of expected.
 
 ### stage_where_shape.py::read_all
-Edit 300: coupling and run lengths by window (2,000 and 10,000 Law Sphere units) on one sample: bundle block where_shape.
+Runs every kind (coupling, run_length_2, run_length_3, run_length_4plus) at every window size, on the sample's molecules or on the prefetched counts. It also gives a whole-sample reading per kind.
+- Without the atlas v3 it reports "not available".
+- Given counts from an earlier counter (no stored molecules), it reports "not run" and says why.
+- For the planted check, q, the pixel map, the windows and the atlas folder can be passed in.
+
+The bundle key coupling is kept. The old run_lengths (runs of 2 or more, one kind) is now three kinds.
+
+### stage_where_shape.py::observed
+Counts, along a molecule's calls, the adjacent loss pairs and the maximal loss runs of length 2, 3, and 4 or more. Adjacency follows the molecule's calls; uncalled positions are skipped, as before.
+
+### stage_where_shape.py::_esp
+Builds the prefix and suffix elementary symmetric polynomials of the sites' odds, up to the molecule's number of losses.
+
+### stage_where_shape.py::mol_expect
+The law's expectation on one molecule.
+- **Conditioning on k:** the counter keeps a molecule only when it has few enough losses, so the molecule's own count of losses k is taken as given. The chain's earlier random-placement expectation did the same.
+- **Placement under independence:** the k losses fall with probability proportional to the product of the odds w = q / (1 - q) of the sites lost; the other sites are held.
+- **Output:** the expected adjacent pairs, and the expected maximal runs of each length with their flanking sites held, as exact sums of these products.
+- **Uniform case:** with equal q along the molecule, the pairs reduce to the random placement k(k - 1)/L.
+- **Verified:** against full enumeration on 40 random molecules (4 to 10 calls, 2 to 6 losses); largest difference 2.2e-15.
+- **Cost:** 21 µs for a molecule of 12 calls with 2 losses; 78 µs for 25 calls with 4 losses.
+
+Why not the plain product sum Σ q_i q_(i+1) over all held molecules? That sum ignores the counter's held-molecule floor. The floor excludes molecules with many losses: a molecule of 6 to 9 calls can carry at most one loss. So the plain sum reads below 1 even when the sites are independent.
+
+### stage_where_shape.py::site_q_v3
+Gives each CpG's per-call loss on a held molecule, from the atlas v3 in the sample's own shares.
+- For each share cell that holds the CpG (cls 1), q = loss_of_eps(EPS_LAB(1 - law_level)). This is stage_law_sphere.expect_v3's convention: the laboratory's term enters on held molecules.
+- The cells' q are mixed by share. The result is NaN where no share cell holds the CpG.
+- The atlas is read once per chromosome. The output is one float32 array over every CpG (about 113 MB for 28.2 M CpGs).
+
+### stage_where_shape.py::expect_units
+For each pixel, sums the observed and expected pairs and runs over the stored molecules, weighted by count.
+- A site with no q of its own takes the mean of the molecule's other sites.
+- A molecule with no q at all is left out.
+- Both cases are counted in the record.
+
+### stage_where_shape.py::null_p
+The upper-tail p of a window's count.
+- **Counting:** negative binomial with variance phi times the mean, where phi is the sample's own overdispersion from its two read halves (Poisson where phi is 1).
+- **Person width:** mixed over SD_PERSON_LN_HELD from the law module, in ln of the reading, with 9 Gauss-Hermite nodes. No new width is measured.
+
+### stage_where_shape.py::reading
+Gives observed / expected (1 is the law) for one count, with:
+- its counting standard error at the law's point, sqrt(phi / expected);
+- the operating half-width in ln at k = 2, OPERATING_HALFWIDTH of that error and SD_PERSON_LN_HELD;
+- whether the reading is an exceedance.
 
 ### stage_where_judge.py::judge.add
 Edit 319: inside judge, adds one reader's result (its key in where_rules_v1.json and its called count) with its allowance, the allowance's basis and its label; readers with no rule or no count are skipped.
 
 ### stage_where_judge.py::judge
-Labels each reader by its own false discovery control, with no allowance file. A reader with at least one called place reads "changed places found". A reader with none reads "no place departs from the law beyond the null". Each label carries the bound q times the number called on the false places expected among them.
+The window part now labels every kind the window reader gives, each by its own false discovery control. It used to label only coupling and run_lengths.
 
 ### stage_prefetch.py::_open
 Edit 320: opens a .pat file as text (gzip when it ends .gz).

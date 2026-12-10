@@ -359,6 +359,73 @@ def W_LOCATOR(seed=17, n_plant=100, phi_true=1.6, half_depth=4, excess_over_limi
 
 CHECKS["W_LOCATOR"] = W_LOCATOR
 
+def W_WINDOW(seed=23, n_windows=60, pix_per_window=20, n_plant=10, mols_per_window=3000, cluster=1.5, copies=5):
+    """The window reader on the law (Locator wiring 2026-12-10, the author's decision: independence at each site's own held error). A synthetic atlas
+    v3 of 2 cells (shares 0.4 / 0.6) on 60,000 CpGs (1,200 pixels of 50; 60 windows of 20 pixels), every CpG held in both cells at the law module's
+    level 1 - EPS_DOMAIN(x, L) with its own domain looseness x per cell (log-uniform 0.02 to 5, L = 0.2), so the held error differs from site to
+    site and from cell to cell. Molecules: 3,000 per window, each from one cell by the shares, 10 to 30 consecutive CpGs with about 8 % uncalled,
+    every call lost independently at that cell's per-call loss q (q(1 - q)^2 = T eps, solved here by bisection).
+    (d) the stage's per-site q (site_q_v3) equals the law's, solved independently (largest difference <= 1e-6);
+    (a) `copies` unplanted copies (each its own molecules): each kind's reading pooled over the copies (coupling; runs of 2, 3, 4 or more; sum
+    observed / sum expected) within 2 standard errors of 1 (SE = 1 / sqrt(sum expected), counting);
+    (b) planted copy: in n_plant windows the losses cluster (a loss after a loss at cluster x q, the marginal held at q): >= 80 % of them called on
+    coupling (fraction - 0.8 >= -2 SE); (c) false windows among those called on coupling <= q_FDR + 2 SE."""
+    import pandas as pd, stage_law_sphere as LS, stage_law_constants as LC, stage_where_shape as WS
+    rng = np.random.default_rng(seed); B = 50; nU = n_windows * pix_per_window; N = nU * B; cells = ["b cells", "monocytes"]
+    sh = {"B cells": 0.4, "Monocytes": 0.6}; w = np.array([0.4, 0.6]); Lsh = 0.2
+    d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0"); json.dump({"cells": {c: {} for c in cells}}, open(f"{d}/tier0/dictionary.json", "w"))
+    x = np.exp(rng.uniform(np.log(0.02), np.log(5.0), (2, N))); lvl = 1 - LC.EPS_DOMAIN(x, Lsh); cpg = np.arange(1, N + 1); base = dict(cpg=cpg, pos=cpg * 9)
+    for nm_, arr in (("law_level", lvl), ("cls", np.ones((2, N), np.int8))):
+        os.makedirs(f"{d}/tier1/{nm_}"); pd.DataFrame(dict(base, **{c: arr[j] for j, c in enumerate(cells)})).to_parquet(f"{d}/tier1/{nm_}/{nm_}_chr1.parquet")
+    rows = []
+    for root, _, fs in os.walk(d):
+        for f in fs:
+            q_ = os.path.join(root, f); rows.append(dict(file=os.path.relpath(q_, d), bytes=os.path.getsize(q_), sha256=hashlib.sha256(open(q_, "rb").read()).hexdigest()))
+    pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
+    def _q_bisect(eps):
+        lo = np.zeros_like(eps); hi = np.full_like(eps, 1 / 3)
+        for _ in range(60):
+            mid = (lo + hi) / 2; f_ = mid * (1 - mid) ** 2 - eps; lo = np.where(f_ < 0, mid, lo); hi = np.where(f_ < 0, hi, mid)
+        return (lo + hi) / 2
+    qc = _q_bisect(LC.EPS_LAB(1 - lvl)); q_law = w @ qc                       # per cell, and the law's mix over the cells holding each CpG
+    q_stage, qrec = WS.site_q_v3(sh, N, r=d); ok_d = qrec["status"] == "OK" and float(np.max(np.abs(q_stage[1:N + 1] - q_law))) <= 1e-6
+    umap = LS.unit_map(np.zeros(0, np.int64), np.zeros(0, np.int64), B, N); win = np.arange(nU) // pix_per_window
+    nm = n_windows * mols_per_window; wid = np.repeat(np.arange(n_windows), mols_per_window); Lm = rng.integers(10, 31, nm); W0 = wid * pix_per_window * B
+    st = W0 + 1 + rng.integers(0, pix_per_window * B - 31, nm); cell = (rng.random(nm) < w[1]).astype(int); J = np.arange(30)
+    Q = qc[cell[:, None], np.minimum(st[:, None] + J[None, :] - 1, N - 1)]; dot = rng.random((nm, 30)) < 0.08; dot[:, 0] = False; dot[np.arange(nm), Lm - 1] = False
+    def molecules(planted):
+        U = rng.random((nm, 30)); lost = np.zeros((nm, 30), bool); lost[:, 0] = U[:, 0] < Q[:, 0]; pl = np.isin(wid, list(planted))
+        for j in range(1, 30):
+            after = np.minimum(1.0, cluster * Q[:, j]); other = Q[:, j] * (1 - cluster * Q[:, j - 1]) / (1 - Q[:, j - 1])   # marginal kept at q
+            lost[:, j] = np.where(pl, np.where(lost[:, j - 1], U[:, j] < after, U[:, j] < other), U[:, j] < Q[:, j])
+        ch = np.where(dot, ".", np.where(lost, "T", "C")); lines = []
+        for r_ in range(nm):
+            pat = "".join(ch[r_, :Lm[r_]]); ln = f"chr1\t{int(st[r_])}\t{pat}\t1"; lines += [ln, ln]   # even line (levels) and odd line (classes): the same molecule
+        return lines
+    wins = {pix_per_window: (win, n_windows)}
+    rs = [WS.read_all(molecules(set()), sh, um=umap, windows=wins, atlas=d) for _ in range(copies)]; r0 = rs[0]
+    pooled = {}
+    for k in WS.KINDS:
+        Ot = sum(r["whole"][k]["observed"] for r in rs); Et = sum(r["whole"][k]["expected"] for r in rs); se = 1 / np.sqrt(Et)
+        pooled[k] = dict(reading=round(Ot / Et, 4), se=round(float(se), 4), expected=round(Et, 1), within_2se=bool(abs(Ot / Et - 1) <= 2 * se),
+                         per_copy=[r["whole"][k]["reading"] for r in rs])
+    ok_a = all(v["within_2se"] for v in pooled.values())
+    wcalled = {k: sum(r["windows"][str(pix_per_window)][k]["called"] for r in rs) for k in WS.KINDS}
+    planted = set(int(i) for i in rng.choice(n_windows, n_plant, replace=False)); r1 = WS.read_all(molecules(planted), sh, um=umap, windows=wins, atlas=d)
+    c1 = r1["windows"][str(pix_per_window)]["coupling"]; called = [p["window"] for p in c1["places"]]
+    hit = sum(c in planted for c in called); frac = hit / n_plant; se_f = np.sqrt(max(frac * (1 - frac), 1 / n_plant) / n_plant); ok_b = frac - 0.8 >= -2 * se_f
+    false1 = len(called) - hit; fdp = false1 / max(len(called), 1); se_q = np.sqrt(WS.FDR * (1 - WS.FDR) / max(len(called), 1)); ok_c = fdp <= WS.FDR + 2 * se_q
+    pw = [p for p in c1["places"] if p["window"] in planted]
+    info = dict(site_q_equal=ok_d, molecules=nm, stored=r0["molecules"],
+                unplanted=dict(copies=copies, pooled=pooled, windows_called_over_copies=wcalled, windows_tested_per_copy=n_windows),
+                planted=dict(windows=n_plant, cluster=cluster, called_planted=hit, fraction=round(frac, 3), se=round(float(se_f), 3), called=len(called), false=false1,
+                             false_allowance=round(float(WS.FDR + 2 * se_q), 4), planted_reading_median=round(float(np.median([p["times_expected"] for p in pw])), 3) if pw else None,
+                             detection_limit=c1["detection_limit"]))
+    return ok_d and ok_a and ok_b and ok_c, info
+
+
+CHECKS["W_WINDOW"] = W_WINDOW
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:
