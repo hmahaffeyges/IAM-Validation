@@ -1,0 +1,93 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-10",
+ "title": "The six tool families merged and checked on the branch; the planted copy's cause found and the counter's exact expectation wired; the person share wired; four releases named; the laboratory term re-measured on Google",
+ "set_out": "Finish the planted copy of the real plasma sample and run the fully wired button; read coupling and run lengths against the law; wire every remaining tool in parallel families; take the day's backup and write the 12-09 day log; then the release plan, the laboratory term through the exact expectation, the person share within one person, and the tissue and tumor test plan",
+ "open_at_turnover": "The laboratory term re-measurement on twelve Google machines (119 of 173 libraries at the last count), its value to the author first; waiting on it, the full-button rerun on the merged chain, the tissue and tumor runs, the score-first against identify-first test and most wiring-checklist ticks (OW-PLASMA-PER-CELL); the eight built tools and three still to build; the report; the push of the four release folders on the author's yes; the book glossary edit; the array law layers",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "Ran, and how each came out",
+   "entries": [
+    {
+     "title": "The planted copy of the real plasma sample",
+     "what": "The planted copy of the real plasma sample",
+     "status": "failed",
+     "outcome": "read 1.196 ± 0.002 (Law Sphere) and 1.19 (control-free) where it must read 1; alarm 1.31; cardiomyocyte per-cell maintenance 1.48, de novo 0.19",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-10.md"
+    },
+    {
+     "title": "Diagnostic of the planted copy and the counter's exact expectation",
+     "what": "Diagnostic of the planted copy and the counter's exact expectation",
+     "status": "diagnosis",
+     "outcome": "plan registered before computing; the per-CpG expectation did not follow the counter's rules; the exact per-molecule expectation reads 1.0003 ± 0.0041 against 1.246 under the old form; 53 code edits, both audits clean",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-10.md"
+    },
+    {
+     "title": "Coupling and run lengths read against the law",
+     "what": "Coupling and run lengths read against the law",
+     "status": "development",
+     "outcome": "unplanted copies 0.9937 ± 0.0047; 10 of 10 planted clustered windows called at 1.5×, no false calls; the donor-built window reference removed; branch commit b2ccc8d",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-10.md"
+    },
+    {
+     "title": "Six tool families merged on the branch",
+     "what": "Six tool families merged on the branch",
+     "status": "development",
+     "outcome": "all six applied cleanly; 24 planted checks in one runner, all passing on Google with pinned package versions (commit 1415472)",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-10.md"
+    },
+    {
+     "title": "The fully wired button on the real sample",
+     "what": "The fully wired button on the real sample",
+     "status": "failed",
+     "outcome": "exit 137 (out of memory) after the Deconvolver's development tools; rerun with more memory; the merged chain's first end-to-end run predates the exact expectation, so its numbers (cardiomyocyte per-cell 1.72) are not readable",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-10.md"
+    },
+    {
+     "title": "The person share within one person",
+     "what": "The person share within one person",
+     "status": "synthetic only",
+     "outcome": "wired on the branch (commit 0d62693); 4,000 synthetic persons met every pre-written bar: false calls 4.3 % per cell and 4.6 % for the shared offset (expected 4.6 %), planted organ caught 97.7 %, whole-sample shift caught 97.4 %; width 0.096 to 0.088",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-10.md"
+    },
+    {
+     "title": "The laboratory term re-measured through the exact expectation",
+     "what": "The laboratory term re-measured through the exact expectation",
+     "status": "development",
+     "outcome": "first 16 libraries read 0.84 to 0.96 against the pure law; 119 of 173 libraries read at the last count, still running at turnover",
+     "reference": "IAM Sequencing Atlas (Atlas_IAMCell v3)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-10.md"
+    },
+    {
+     "title": "Instrument database: what every row reads against",
+     "what": "Instrument database: what every row reads against",
+     "status": "audit",
+     "outcome": "IAM's Law 83 rows, measured calibration 30, statistics 31, plain measurement 21, identity layout 5, array atlas 2, old atlas 1; 50 rows relabelled derived; section L with 171 reference files and a build guard; 175 rows with a table of contents",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-10.md"
+    },
+    {
+     "title": "Day log 2026-12-09 and the day's backup",
+     "what": "Day log 2026-12-09 and the day's backup",
+     "status": "audit",
+     "outcome": "edit 388 on main (499c0923), 363 chat entries mapped; backup archive of 920 MB in iCloud and Google with the same fingerprint",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-10.md"
+    }
+   ]
+  }
+ ]
+}

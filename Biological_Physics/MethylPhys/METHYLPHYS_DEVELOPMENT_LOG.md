@@ -8307,3 +8307,160 @@ Core reviews ran four times:
 **Machines:** The atlas package ran first on one Google machine, which ran out of memory at block 23 of 29 (exit 137); it was split into a chr21 canary, four machines on chromosome groups and one assembly step, all of which finished and stored their parts. The reference build was reclaimed once and relaunched. Only 4-CPU, 16 GB machines were offered in the first region, so later runs moved between us-central1 and other regions. The chunk 1 runs stopped several times within minutes. Some stops were spot reclaims, but repeated stops were our own job script: a doubled ';;' left by the edit that named every upload stopped every run until it was found. Since then every job script passes a syntax check before launch, and the chunk runs use a regular (non-spot) machine with a swap file.
 
 **Open at turnover:** At midnight the atlas was published on Zenodo (10.5281/zenodo.25001829), copied to the author's drive and in the bucket, and its DOI was on main (edit 387). On the information-sphere branch the atlas reader, the Law Sphere per CpG, the per-cell scores, the unmethylated side and the Deconvolver on atlas v3 were wired, each with its Decoder and SOP text from IAM-Web. Still open: chunk 1 on Google (the one button on the stored plasma sample, and the planted copy 1e that must read 1); the per-cell scores' first real run through the button (OW-PLASMA-PER-CELL); the Locator, the report and the remaining atlas tools on v3; the single-source steps (the record export, every reading declaring its law pieces, the new repository generated from the record, one test command); the second laboratory's bare side under OW-BARESIDE-DERIVE; and the book items B0 to B2 and X1, parked while the chain is wired.
+
+### 2026-12-10 · Day summary
+**Set out:** The day opened from a checklist update. Everything wired so far sat on the information-sphere branch at commit 015ac39, both audits were clean (0 typed law formulas), and the Decoder and SOP were generated from IAM-Web with 0 gaps. The first steps of the wiring list were done, and the planted copy of the real plasma sample was being run again. The aims for the day were:
+
+- finish the planted copy, which must read 1 when the real sample's own molecules are redrawn on the law;
+- run the fully wired one button on the stored plasma sample;
+- read coupling and run lengths against the law instead of against donor-built windows;
+- wire every remaining tool on the plan, in parallel families, so that no tool sits idle;
+- take the day's backup and write the 12-09 day log, which the gate requires before any edit.
+
+As the day went on, the aims widened to the release plan for the public package, a re-measurement of the laboratory term through the counter's exact expectation, the person share in readings that compare a person with themselves, the names and descriptions of the four releases, and a test plan for tissues and tumors.
+
+**Ran, and how each came out:** On Google, all eight planted checks passed on the fully wired chain, and the second chain run finished. The fully wired button on the real sample then died with exit 137 (out of memory) after the Deconvolver's development tools. It was rerun with more memory.
+
+The window reader now reads coupling and run lengths against the law. The expected point is independent sites, each CpG at its own held error from atlas v3, in the sample's own mix of cells; above 1, losses cluster more than independent sites would. Unplanted copies read coupling 0.9937 ± 0.0047. In windows where losses were planted to cluster at 1.5×, all 10 were called, with no false calls. The run-length-4+ check uses the same 5-copy seed test as an earlier planted check: on a single copy it missed once by chance, and the other four seeds passed. The donor-built window reference, the old comparison against controls, was removed from the chain, and the window reader was committed to the branch as b2ccc8d.
+
+The planted copy failed. It should read 1, and it read:
+
+- maintenance error rate 1.196 ± 0.002 on the Law Sphere and 1.19 control-free;
+- alarm 1.31;
+- cardiomyocyte per-cell maintenance 1.48 and de novo 0.19.
+
+We wrote a diagnostic plan into the register at about 2:40 AM Pacific, before computing anything. We checked the diagnostic's walk against the chain's own qualifying-rule formula on a small case, where it matched exactly, and then ran it on Google. It confirmed the hypothesis. The law's expected point had been applied per CpG, but the chain's counter has two rules of its own: it keeps only molecules that are mostly methylated, so it drops molecules with many losses. The expectation must therefore be taken molecule by molecule, with each molecule's own number of losses as given. Where every site has the same held error, this reduces exactly to the earlier formula. With the exact expectation, the counter's planted check reads 1.0003 ± 0.0041, against 1.246 under the old form. All 53 code edits went in on the first pass, both audits were clean, and every check passed on the merged chain.
+
+Six tool families (identification, atlas layers, fragments, law fingerprints, the held, bare and entropy readings, and the Sphere and Globe) came back and were merged onto the branch one at a time. All six applied cleanly. Their 24 planted checks now run from one command, and all 24 pass on Google with the chain's pinned package versions (commit 1415472). The merged chain then ran end to end once on Google, on a stored atlas cardiomyocyte library put through in plasma mode, and every tool family produced output. Those numbers are not readable yet: the run predates the exact expectation, so the cardiomyocyte per-cell score of 1.72, for example, was computed with the old per-CpG form. No real plasma or cfDNA sample has gone through the merged chain yet. Later in the day, the Globe's planted check passed, and the entropy check was corrected so that its 1.3× mixture entry sits among the reported values rather than among the pooled z-scores. The Decoder was completed, both audits stayed clean, and every generated document matched IAM-Web.
+
+We checked how the derived person share of 1/6 is used. It was not yet applied in the chain, and it does not change the operating range's width: eleven readings call the operating range. Within one person, though, the shared sixth cancels. We registered the plan and its bars at about 10 PM Pacific, before the check ran, and then wired it on the branch (commit 0d62693). This added two new readings: each cell against the person's own other cells, and a check for all of a sample's cells moving together. The within-person change between two samples now uses the narrower width. The planted check on 4,000 synthetic persons met every bar written beforehand:
+
+- false calls were 4.3 % per cell and 4.6 % for the shared offset (expected 4.6 %);
+- a planted organ was caught 97.7 % of the time;
+- a whole-sample shift was caught 97.4 % of the time, and it was not mistaken for one organ.
+
+The width shrinks from 0.096 to 0.088.
+
+The laboratory term (1.109) had been measured through the per-CpG held level, so we planned its re-measurement through the exact expectation and registered the plan at about 9:30 PM Pacific. The job reuses the data paths of the earlier law reading of the atlas libraries, so nothing was fetched again. A one-library trial ran first. Twelve Google machines then read every atlas library in the job. The first 16 libraries read between 0.84 and 0.96 against the pure law, and 119 of 173 were done at the last count of the day.
+
+The book's glossary edit came back as wording only: 97 replacements that retire the older reference-level word and the old score names in favour of the database's names, with four entries moved to their alphabetical places. It was tested on a scratch copy of the book, where labels and citations came through unchanged, and it has not been applied.
+
+Every instrument database row now states what it is read against: IAM's Law 83 rows; a calibration measured by role 30; statistics only 31; a plain measurement with no reference 21; the atlas's identity layout 5; the array atlas, not yet the law, 2; the old atlas 1. Fifty rows that read against the law had been labelled measured, statistics, rule or established, and their basis now says derived. A new section L gives each reference file the chain carries its own tracking row: 171 in all, about 1.08 GB, of which 63 are in use (to confirm), 66 belong to the older sequencing atlas and will be retired after the parity run, and 42 are retired with the reason. The database build now refuses a reference file with no row, and it passed with all 169 chain files covered plus 2 external references. The database was first delivered with a table of contents covering all 173 rows, and it grew to 175 rows by evening.
+
+On the day-log side, every one of the 363 entries of the 12-09 chat was mapped. That summary came to 3,416 words and passed every rule check. It went through the gate as the DAYLOG item, after the day's 59-question method review, and landed on main as edit 388 (499c0923), the only commit on main that day. The day's backup also ran; its results are under Data.
+
+**Successes:** The planted copy's failure was traced to its cause in one diagnostic, written into the register before any computing. The fix, the counter's exact expectation, now reads 1.0003 ± 0.0041 in its planted check. The six tool families merged cleanly, and all 24 planted checks pass on Google on pinned versions. Coupling and run lengths now read against the law, with no donor-built windows. The person share is wired and met every pre-written bar on 4,000 synthetic persons. The instrument database now states for every row what it reads against, with a table of contents and a tracking section for reference files. The 12-09 day log is on main. Both backup archives were checked against their fingerprints. The four releases have titles and descriptions in IAM-Web, and the field survey behind them is recorded.
+
+**Learned:**
+
+- A planted copy must be read through the same rules the counter uses. A per-CpG expectation is not the counter's expectation once the counter keeps only mostly methylated molecules.
+- The full button needs more memory than the machine it was first given: it ran out after the Deconvolver's development tools.
+- The derived person share does not move any distance from 1. It narrows only readings that compare a person with themselves. It also gives a test of person-wide against organ-specific change in plasma, and a sample-level check for offsets caused by the laboratory or by handling.
+- The two-sample pixel-by-pixel comparison is a counting test with no person term, so the 1/6 does not apply there.
+- The Deconvolver is its own instrument and not part of the atlas. Its fit takes one input from outside, a reference (each cell type's level and spread at each marker CpG). On the branch it already runs on two references: Atlas_IAMCell v3 for sequencing and IAM-Atlas v2.1 for arrays.
+- The field's references place a sample relative to reference or control samples. None has a scale fixed by physics, and that is the gap ours fills.
+- The array atlas gives, for 79 purified cell types at 813,951 array CpG sites, from one Bayesian hierarchical fit of 702 samples from 21 public sources: the posterior mean, its 95 % interval, the person-to-person spread, and convergence checks. Its 100 posterior draws are published as their own record. The field's array references (FlowSorted.Blood.EPIC with 6 and 12 blood types, Moss's array atlas with 25, EpiSCORE with 40 cell types across 13 tissues) give one average level per cell type.
+- Neither atlas carries tumor columns. A tumor is read through its cell of origin and sits to the right of 1, still carrying its identity. A tumor column would bring back the compare-against-a-reference approach the law replaces.
+- Brilliance has two credits, not one. Its numerator is the field's effect size; its denominator is the atlas's noise maps, split into person-to-person and counting; and it is stated at a given depth (10× and 30×).
+
+**Errors (the agent's own), and what caught each:**
+
+- The planted copy's generator first drew calls from the mixture average. The planted copy caught it, and the copy was rerun.
+- The per-CpG expectation did not match the counter's rules. The planted copy caught it by reading about 1.2 instead of 1.
+- The full button ran out of memory. Its exit code (137) caught it.
+- Some Decoder keys carried notes or named two functions at once, and two SOP texts were refused for internal ids. The loader's checks caught both, and they were fixed.
+- The code archive prepared for a parallel work stream picked up 1.8 GB of data files, and then listed files missing from a sparse working copy. The size check caught both, and only the existing code files were packed.
+- Our work-list text still described megakaryocytes as a tool option and spoke of 58 cells; the atlas has 74 cell types, and megakaryocytes are an ordinary column. The author caught it.
+- Two open database rows had not been placed. The table-of-contents check caught them.
+- No backup had been taken since about 3 AM on 12-09, and the 12-09 day log had not been written. Branch commits made with plain git had bypassed the midnight check. The author caught this. Both routes were closed the same day: the launch gate now requires the check, and a commit hook on the branch clone runs it on every commit.
+- A verify step checked a folder copy rather than Google. Reading its output caught it, and the Google copy was checked directly against the archive's checksum.
+- The draft 12-09 log was first checked against a stale local copy of main, which made edit 387 look unmerged. Confirming on GitHub showed it on main at d9d45160.
+- Numbers typed into the 12-09 record were checked against the walk. Three misses were the minus sign, which the record writes as a true minus.
+- The backup read only four folders plus loose top-level files, and skipped the rest of the working folder. The author caught it by comparing with the 12-07 backup. The full sweep was rerun, and an export that the full sweep expects, the working instructions and procedures, had dropped out and was added.
+- The approval request for the iCloud copy never reached the author. The author caught it, and the 920 MB archive was then copied with approval.
+- A routine and map update hit a quoting error and changed nothing, leaving one retired word in the rebuilt map. Rereading the output caught it, and the update was rewritten as a script file.
+- The entropy check used an old variable later in the function. The check run caught it.
+- Four glossary references were called "measured, derivation owed" from the old glossary text without checking the branch. Each already had a law-based replacement in the code. The author caught it, and the same check found the 50 mislabelled database rows.
+- The laboratory-term job loop skipped already-read libraries silently. The launch gate caught it, because it requires an explicit skip log.
+- The first one-library trial read nothing, because the list had no final newline and the shell's read skipped its only line. The trial caught it, and all seven scripts were fixed.
+- The person share was first said to apply to the two-sample pixel comparison. Our own wiring work caught this.
+- The CelFiE citation was typed with the wrong article number (12:2953 rather than 12:2717). Checking the citations against the record caught it.
+- Our wording about "the three published reference sets" read as though it described our array atlas. The author caught it, and the text now says the field's references.
+- Brilliance was missing from the list of methods brought from cosmology. The author caught it.
+- The plan was to wait for the laboratory term before wiring the eight built tools, and nobody had worked on the report. The author caught both.
+
+**The author's instructions and corrections:** In order through the day:
+
+- Give our own recommendation with every question. Asked whether coupling and run lengths could follow from what was already derived, without a new derivation for every 100 × 100 version, and to do what works best for IAMCell.
+- Asked whether every tool on the plan had been employed, comparing the chain without them to mowing without a blade, and listed every tool. Then gave the go-ahead: "Onward and God Speed!"
+- Do not forget the banana interval and the covariance, or the tools not listed; asked what happened with the brilliance layers, which were already layered together.
+- Approved the coupling work ("good").
+- Keep the parallel work streams until the tools are wired and tested, then reduce them.
+- Asked for a work list for the day, a status update and an updated instrument database.
+- Megakaryocytes are an atlas column, not a tool option, and the atlas has more than 58 cells. Birth marks belong on the Deconvolver output beside brilliance.
+- Every explanation of how and why a tool works goes into the SOP, the Decoder and, where it fits, the book.
+- Add a table of contents to the instrument database.
+- Asked whether last night's backup and the 12-09 day log were made, and where the new repository is.
+- Noted that the conversation record carries no timestamps, then said no time index was needed: it is a general limitation, not something to build around.
+- Asked whether the Deconvolver should be its own artifact with its own DOI, whether the chain should be split into parts a researcher would recognise, and whether reference files should have their own letter in the database.
+- The backup must hold every private file that is not on GitHub or Zenodo, with the how-to and README needed to pick up where the work stands. Its purpose is to survive a lost laptop and to prepare the migration. The first backup in the unbroken chain, in the bucket, is the reference.
+- The approval request for the iCloud copy never arrived.
+- The code demanding the nightly backup and the day log had been in place, but was bypassed; a light remark followed.
+- Asked how the derived 1/6 is applied, whether it changes the bands, and how many readings use it.
+- Group the work, the database and the IAMCell repository by the four releases. Include the array atlas and array deconvolution. Find out exactly what exists in the field and what makes ours unique before naming.
+- "You better go do your homework, EVERYthing that could be derived IS derived." Then pressed for the result.
+- Asked what the still-owed person-removed width is.
+- Proposed a Deconvolver title, then asked for a title and description for each of the four releases. These should be in the field's language, credit what is borrowed from cosmology, and be held in IAM-Web.
+- A message written as free text arrived as the answer to the repository push question, so nothing was pushed.
+- Asked whether the work is still running, how the full chain does on plasma and cfDNA, and whether score-first, identify-later could work.
+- Asked whether the genome libraries and the dictionary are in section L, and whether the sequencing atlas has tumor references.
+- Corrected our wording about the array atlas: "The array atlas does, I know it does."
+- Chose the fourth release's name, IAMCell Fidelity Suite. Asked which methods brought from cosmology do not exist in methylation.
+- Test tissues and liquid biopsies on the full chain. Then test tumors, recording how far right of 1 each sits in the score register. Asked how reference-free deconvolution works, and whether the banana and covariance are counted.
+- Asked what is left on the wiring checklist, whether the report and the math have been checked, and what the field usually shares or keeps.
+- "Was the brightness also listed as one?"
+- Wire the eight built tools while the machines run rather than wait, and look at the rendered report before trusting it.
+- Asked how the field's methylation entropy and epimutation load work, whether the birth-mark test, the distant blocks the array cannot see, the angle to the law and the restore balance are recorded, and under what names.
+
+**Path changes:**
+
+- Coupling and run lengths read against the law; the donor-built window reference is removed.
+- The remaining tools were assigned to families by id from the record: every unwired database row, every atlas product and every tool in the deconvolution notes. A row with no family is flagged rather than dropped.
+- Every instrument row gains five explanation fields: what it measures, how it works, why it is built this way, what was tested and how, and how to change or replicate it.
+- The derivation-impact rule is recorded. Each derivation states what it changes and what it does not, which readings use it, before and after in numbers, what not knowing it meant, and what else it enables.
+- The package is planned as four releases with linked DOIs: the atlases (data, with the sequencing and array atlases already published); the IAMCell Reference Scale; the IAMCell Deconvolution Suite (the IAMCell Deconvolver, "a physically referenced, cross-platform reference-based deconvolution method for DNA methylation sequencing and array data", with its toolkit); and the IAMCell Fidelity Suite, "physical-metrology software for single-sample measurement of DNA methylation maintenance and de novo fidelity, cell by cell, from sequencing and array data including plasma cfDNA". Arrays are a layer of the Deconvolver, not a separate DOI, and reference files ship inside their release.
+- A table of methods brought from cosmology now sits in IAM-Web with the name, the job in a sky map, the job here, the field's status and the source. It reached 18 entries, brilliance the 18th, and each release header prints its own. A further table records the methods from information geometry, among them the angle to the law, restore balance and the birth marks.
+- The midnight check now guards both the launch gate and plain git commits on the branch clone.
+- The laboratory term is re-measured before any real-sample reading. Tissue runs come first, then tumors, then a planted test of score-first against identify-first.
+- The eight built tools are being wired in parallel with the machines, and the report is rendered and inspected rather than trusted.
+
+**Data:**
+
+- The 12-10 backup is in two copies. The first, at 3:21 PM, staged 6,362 files (381.7 MB) into a 154 MB archive in Google, checked byte for byte (sha256 bed99512…). The full sweep then produced a 920 MB archive, in iCloud and Google with the same fingerprint (fc236f3f…).
+- Section L tracks 171 reference files, about 1.08 GB, among them the Locator's gene library (25 files, 245 MB) and the common-variant mask.
+- The early-onset colorectal patients (GSE284325) are already aligned, with adjacent and tumor molecule files stored on Google, so the tissue runs need no new download. TCGA appears in our work as test data, not as reference columns: among it, 1,659 arrays already read once by the full chain.
+- Tissue coverage was mapped by cell of origin across the 33 TCGA cancer types. Melanocytes, germ cells, adrenal cortex, chromaffin cells, thymic epithelium and cervical squamous epithelium are missing from both atlases, and astrocytes are in the array atlas only.
+
+**Machines:** All of the day's machine runs were on Google. The second chain run finished first. The fully wired button ran out of memory (exit 137) and was rerun with more memory. The planted copy and its diagnostic ran next; Google's sign-in timed out once while the planted copy was being read, and the read was retried. The merged chain passed its 24 planted checks on pinned versions, and the real sample followed; the earlier run of it had taken about 85 minutes. For the laboratory term, a one-library trial ran first; its first launch read nothing because of our own script, and it was relaunched. Eight machines then started, and because Google caps us at eight addresses per region, the other four parts went to a second region: twelve machines in all, with 119 of 173 libraries done at the last count.
+
+**Open at turnover:** Twelve Google machines are still re-measuring the laboratory term through the exact expectation, and its value goes to the author before anything uses it. Waiting on it are:
+
+- the full-button rerun on the merged chain;
+- the tissue runs, starting with the early-onset colorectal patients, and then the tumors;
+- the planted test of score-first against identify-first;
+- most ticks on the wiring checklist (OW-PLASMA-PER-CELL among them).
+
+Also open:
+
+- the wiring of the eight built tools and the three still to build;
+- the report: its gauge from the law module, its rendering and a check that no retired word remains;
+- the push of the four release folders to the IAMCell repository, on the author's yes;
+- the book's glossary edit, as one book edit through the gate;
+- the remaining counter comparisons on the exact expectation (Globe and entropy) and the Locator's planted-against-real check;
+- the five physics decisions by test and the units question;
+- sex reported first, and birth marks and brilliance on the Deconvolver output;
+- the five explanation fields for every row and every planted check, and the derivation-impact text;
+- what each section L file holds, and the run-time fingerprint check on every file still in use;
+- the array law layers;
+- purified methylomes for the cell types missing from both atlases;
+- answers on how the field shares its work, on methylation entropy and epimutation load, and on the names for the information-geometry and the restore balance methods.
