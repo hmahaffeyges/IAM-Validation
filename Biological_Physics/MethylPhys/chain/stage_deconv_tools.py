@@ -85,34 +85,38 @@ def _gls_op(A, w):
     return P @ Hm, c1 / s1, Hm
 
 
-def fit_v3(y, n, A, S, phi, w=None, iters=60, cov=True, line=None):
-    """Shares and the platform calibration line together: level_read = a + b (A f). Weights fixed before the data are read (the model at equal
-    shares), so the shares are linear in the levels and unbiased; a and b by weighted least squares on every marker (no marker is identity-blind
-    on this reference), alternated with the shares to convergence. Returns f, a, b, the share covariance (sandwich, the model's variance at the
-    fitted point) and the pieces the other tools need. Decision D3: by default (LINE_APPLIED False) the line is NOT applied; the shares come
-    from the laboratory-corrected levels directly (a = 0, b = 1), and the line is read beside them by platform_meter."""
+def fit_v3(y, n, A, S, phi, w=None, iters=15, cov=True, line=None):
+    """Shares by the signed-off fit on main (stage_deconv_tools.fit_all, level rows; restored 2026-12-11 by the audit against main): weighted
+    NON-NEGATIVE least squares with the sum-to-one row (weight 300), the shares normalised to sum 1, each marker's weight 1 / sqrt(V) refined
+    from the current shares on every pass, V = phi p(1 - p)/n + b^2 sum_k f_k^2 S_k^2 + 1e-6 with p = a + b (A f) kept inside 0.005-0.995;
+    up to `iters` passes (main: 15) until no share moves by 1e-6. Share covariance: main's Fisher information on the simplex,
+    J (J^T H J)^-1 J^T with H = (b A)^T diag(1/V) (b A). The platform line a + b x level is fitted with the shares only when it is applied
+    (LINE_APPLIED or line=True; b kept at or above 0.2, as main); otherwise a = 0, b = 1. No share is below 0; the shares sum to 1.
+    w: the fixed weights the other tools use (the model at equal shares when not given); L, c0: the fixed-weight operator, kept for the
+    matched filter only."""
     K = A.shape[1]
     if w is None: f0 = np.full(K, 1.0 / K); w = 1.0 / _var(A @ f0, n, f0, S, phi)
-    L, c0, Hm = _gls_op(A, w); a, b = 0.0, 1.0
-    if not (LINE_APPLIED if line is None else line):   # decision D3: the shares on the laboratory-corrected levels; the line is metered, never applied
-        z = y; f = L @ z + c0; p = A @ f; v = _var(p, n, f, S, phi)
-        if not cov: return dict(f=f, a=0.0, b=1.0, w=w, v=v, L=L, c0=c0, z=z, p=p, line_applied=False)
-        return dict(f=f, a=0.0, b=1.0, w=w, v=v, L=L, c0=c0, cov=(L * v[None, :]) @ L.T, cov_ab=np.zeros((2, 2)), z=z, p=p,
-                    raw_sum=float((Hm @ z).sum()), line_applied=False)
+    L, c0, Hm = _gls_op(A, w); apply = LINE_APPLIED if line is None else line
+    f = np.full(K, 1.0 / K); a, b = 0.0, 1.0; raw = 1.0; nn_ = np.maximum(n, 1.0)
+    def _V(f, a, b):
+        pm = np.clip(a + b * (A @ f), 0.005, 0.995); return phi * pm * (1 - pm) / nn_ + b * b * ((S ** 2) @ (f ** 2)) + 1e-6
     for _ in range(iters):
-        f = L @ ((y - a) / b) + c0; x = A @ f; X = np.column_stack([np.ones_like(x), x])
-        ab = np.linalg.solve(X.T @ (X * w[:, None]), X.T @ (w * y)); done = abs(ab[0] - a) < 1e-10 and abs(ab[1] - b) < 1e-10
-        a, b = float(ab[0]), float(ab[1])
-        if done: break
-    z = (y - a) / b; f = L @ z + c0; x = A @ f; p = a + b * x; v = _var(p, n, f, S, phi)
-    if not cov: return dict(f=f, a=a, b=b, w=w, v=v, L=L, c0=c0, z=z, p=p)
-    # the covariance of (f, a, b) together (implicit-function delta method on the two estimating equations, shares and line), so the
-    # platform line's own uncertainty is carried into every share: D = -J^-1 dG/dy, cov = D diag(v) D^T
-    K = A.shape[1]; one = np.ones(len(y)); r = y - p; Wa = A.T * w[None, :]
-    J = np.zeros((K + 2, K + 2)); J[:K, :K] = np.eye(K); J[:K, K] = L @ one / b; J[:K, K + 1] = (f - c0) / b
-    J[K, :K] = -b * (Wa @ one); J[K + 1, :K] = Wa @ r - b * (Wa @ x); J[K, K] = -(w.sum()); J[K, K + 1] = J[K + 1, K] = -(w @ x); J[K + 1, K + 1] = -(w @ (x * x))
-    Gy = np.vstack([-L / b, w[None, :], (w * x)[None, :]]); D = -np.linalg.solve(J, Gy); full = (D * v[None, :]) @ D.T
-    return dict(f=f, a=a, b=b, w=w, v=v, L=L, c0=c0, cov=full[:K, :K], cov_ab=full[K:, K:], z=z, p=p, raw_sum=float((Hm @ z).sum()))
+        V = _V(f, a, b); wl = 1.0 / np.sqrt(V)
+        Aw = np.vstack([(b * A) * wl[:, None], 300 * np.ones((1, K))]); rhs = np.concatenate([(y - a) * wl, [300.0]])
+        fn, _r = nnls(Aw, rhs); raw = float(fn.sum()); fn = fn / max(raw, 1e-12)
+        if apply:
+            x = A @ fn; ww = 1.0 / V
+            if np.ptp(x) > 0.2:
+                Xa = np.column_stack([np.ones_like(x), x]); Wd = Xa * ww[:, None]; ab = np.linalg.lstsq(Wd.T @ Xa, Wd.T @ y, rcond=None)[0]
+                a, b = float(ab[0]), float(max(ab[1], 0.2))
+        if np.abs(fn - f).max() < 1e-6: f = fn; break
+        f = fn
+    V = _V(f, a, b); z = (y - a) / b; p = a + b * (A @ f)
+    if not cov: return dict(f=f, a=a, b=b, w=w, v=V, L=L, c0=c0, z=z, p=p, raw_sum=raw, line_applied=bool(apply))
+    H = (b * A / V[:, None]).T @ (b * A); J = np.vstack([np.eye(K - 1), -np.ones((1, K - 1))]); Hr = J.T @ H @ J
+    try: Vf = J @ np.linalg.inv(Hr) @ J.T
+    except np.linalg.LinAlgError: Vf = J @ np.linalg.pinv(Hr) @ J.T
+    return dict(f=f, a=a, b=b, w=w, v=V, L=L, c0=c0, cov=Vf, cov_ab=np.zeros((2, 2)), z=z, p=p, raw_sum=raw, line_applied=bool(apply))
 
 
 def platform_meter(y, n, A, S, phi, fit, nb=NB_V3):
@@ -482,7 +486,10 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
         e_f, s_f = ilc_v3(k, sib, fit["z"], A, f, v, b, wk if wk is not None else np.ones(len(y)), fit["L"])
         lsh = float(f[sib].sum()); lse = float(np.sqrt(max(Cj[np.ix_(sib, sib)].sum(), 0.0)))
         sz = stack_z(k, y, nn, A, S, ph, fit["w"], v, wk); Sk = Son[:, sup.index(k)] if (Son is not None and k in sup) else Sm[:, k]
-        cells.append(dict(cell=t, share=round(float(f[k]), 5), se=round(float(se[k]), 5), se_jackknife=round(float(se_j[k]), 5), se_model=round(float(se_m[k]), 5),
+        _rf = Son is not None and k in sup   # restored 2026-12-11 (main, EDIT358 safeguard): a CALLED cell's headline share from the refit on the called cells only;
+        # the non-negative all-cell fit puts noise mass on absent cells and the sum-to-one scaling shaves it off the real ones; the all-cell share is kept as share_all
+        cells.append(dict(cell=t, share=round(float(fo["f"][sup.index(k)] if _rf else f[k]), 5), share_all=round(float(f[k]), 5),
+                          share_basis=("refit on called cells" if _rf else "all-cell fit"), se=round(float(se[k]), 5), se_jackknife=round(float(se_j[k]), 5), se_model=round(float(se_m[k]), 5),
                           interval_k2=[round(float(f[k] - K_COVER * se[k]), 5), round(float(f[k] + K_COVER * se[k]), 5)],
                           present=bool(f[k] - K_COVER * se[k] > 0), q=round(float(qv[k]), 5), called_after_look_elsewhere=bool(called[k]),
                           interval_05=round(float(np.quantile(Sk, 0.05)), 5), interval_med=round(float(np.median(Sk)), 5),

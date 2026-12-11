@@ -298,15 +298,19 @@ def _build(a):
         rep = dict(_SQt.table_to_lbeta(a.build_input, a.build_out, _bed, _fm, _gn), command=["run_sample.py"] + sys.argv[1:], label="DEVELOPMENT (plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in rep.items() if k != "command"}, default=str)); return 0
-    if a.build in ("law-sphere-sweep", "law-sphere-fit"):   # edit 207: any card read again on a sample's saved Law Sphere counts
-        import stage_law_sphere as LS
-        if not (a.law_counts and a.law_vary): print(f"--build {a.build} needs --law-counts FILE and --law-vary KEY=LO:HI:N (with --law-vary-cell CELL for one type)"); return 2
-        ref = LS.load_ref(); C, meta = LS.load_counts(a.law_counts, ref); k, rng_ = a.law_vary.split("=", 1); lo, hi, n = rng_.split(":")
-        base = json.load(open(a.law_card)) if a.law_card else {}
-        if a.law_set: base.update({kk: vv for kk, vv in LS.card_of(a.law_set).items() if vv != LS.CARD.get(kk)})
-        if a.build == "law-sphere-fit": rep = LS.fit(C, ref, meta["shares"], meta["loose_share"], k, float(lo), float(hi), int(n), base, meta.get("conv"), a.law_vary_cell)
-        else: rep = dict(key=k, cell=a.law_vary_cell, steps=LS.sweep(C, ref, meta["shares"], meta["loose_share"], k, list(np.linspace(float(lo), float(hi), int(n))), base, meta.get("conv"), a.law_vary_cell))
-        rep = dict(rep, sample=meta.get("sample"), base_card=base, label="DEVELOPMENT (DEV-SPHERE-01): IAM's Law Sphere, one input varied on saved counts", command=["run_sample.py"] + sys.argv[1:])
+    if a.build in ("law-sphere-sweep", "law-sphere-fit"):   # F08 (2026-12-11): one run-time input of the v3 Law Sphere reading over a range, on the sample's own molecules
+        import stage_law_sphere as LS, gzip as _gz
+        if not (a.pat and a.law_counts and a.law_vary): print(f"--build {a.build} needs --pat FILE (the molecules), --law-counts FILE (the run's saved counts: its shares) and --law-vary KEY=LO:HI:N, KEY one of {sorted(LS.SWEEP_KEYS)} (share with --law-vary-cell CELL)"); return 2
+        ref = LS.load_ref(); _, meta = LS.load_counts(a.law_counts, ref); k, rng_ = a.law_vary.split("=", 1); lo, hi, n = rng_.split(":")
+        umap = LS.unit_map(ref["isl_first"], ref["isl_last"], ref["block"], ref["n"]); _op = (lambda f_: _gz.open(f_, "rt")) if a.pat.endswith(".gz") else (lambda f_: open(f_))
+        Ccpg = LS.count_pat_cpg(_op(a.pat), ref["n"])
+        try:
+            import stage_atlas_layers as _ALsw; _ALsw.apply_set_aside(Ccpg)   # decision D8: the same set-aside as the run's Law Sphere
+        except Exception as e: print(f"set-aside not applied ({type(e).__name__}: {e})"[:200], flush=True)
+        HM = LS.held_molecules(_op(a.pat))
+        if a.build == "law-sphere-fit": rep = LS.fit_v3(Ccpg, umap, meta["shares"], k, float(lo), float(hi), int(n), mols=HM, cell=a.law_vary_cell)
+        else: rep = dict(key=k, cell=a.law_vary_cell, about=LS.SWEEP_KEYS.get(k), steps=LS.sweep_v3(Ccpg, umap, meta["shares"], k, list(np.linspace(float(lo), float(hi), int(n))), mols=HM, cell=a.law_vary_cell))
+        rep = dict(rep, sample=meta.get("sample"), label="DEVELOPMENT: IAM's Law Sphere on the atlas v3, one run-time input varied on the sample's own molecules", command=["run_sample.py"] + sys.argv[1:])
         if a.build_out: json.dump(rep, open(a.build_out, "w"), indent=1, default=float)
         print(json.dumps({x: rep.get(x) for x in ("key", "cell", "whole") if x in rep}, default=float)); return 0
     if a.build == "seq-beta-vs-pat":   # 2026-10-30 (plan 35.30, development): a healthy input's published .beta counts against its own .pat
@@ -545,16 +549,14 @@ def _build(a):
 
 
 def _law_sphere(a, cnt, o):
-    """Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against
-    the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere."""
+    """IAM's Law Sphere on Atlas_IAMCell v3. Each pixel read from the sample's molecules by the held-error counter, per CpG, and set against the
+    law's expected point per CpG in the sample's own cell shares (stage_law_sphere.expect_v3, reading_v3). Written under bundle development.law_sphere."""
     import gzip, numpy as np, stage_law_sphere as LS, dev_stages as DV
     if not a.pat: return {"label": DV.DEV_LABEL, "status": "NOT_RUN", "reason": "needs --pat (the units are counted from molecules)"}
     sh = {r["cell"]: r["share"] for r in ((o.get("cell_shares") or {}).get("cells") or [])}
     op = (lambda f: gzip.open(f, "rt")) if a.pat.endswith(".gz") else (lambda f: open(f))
-    print("Development: IAM's Law Sphere (sequencing units, IAM-A's molecule rule, the law's expected point)", flush=True)
+    print("Development: IAM's Law Sphere (pixels of the atlas v3, the held-error counter's molecule rule, the law's expected point)", flush=True)
     ref = LS.load_ref(); umap = LS.unit_map(ref["isl_first"], ref["isl_last"], ref["block"], ref["n"])
-    card = LS.card_of(json.load(open(a.law_card)) if getattr(a, "law_card", None) else None)
-    if getattr(a, "law_set", None): card.update({k: v for k, v in LS.card_of(a.law_set).items() if v != LS.CARD.get(k)})
     C = __import__("stage_prefetch").get("law_sphere", lambda: (lambda _c: dict(LS.to_units(_c, umap), _cpg=_c))(LS.count_pat_cpg(op(a.pat), ref["n"]))); _Ccpg = C.pop("_cpg", None); _qs = None if getattr(a, "no_lab_correction", False) else (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None)
     # edit 378 (2026-12-08; author: 'It makes absolutely no sense to run any dataset ... UNTIL you have the entire chain wired in and functioning'): the units are counted
     # from the molecules alone, so the Deconvolver's tools, IAM-A control-free and the bare side run on every sequencing sample; Stage D21's withheld shares no longer stop them.
@@ -581,11 +583,9 @@ def _law_sphere(a, cnt, o):
             print("Set aside from the law readings: " + (", ".join(_sa.get("set_aside_from_readings") or []) + f" ({_sa.get('cpgs_left_out')} CpGs)" if _sa.get("applied") else str(_sa.get("reason"))), flush=True)
         except Exception as e: o["set_aside"] = dict(status="ERROR", applied=False, reason=f"{type(e).__name__}: {e}"[:200])
     # ===== end SET-ASIDE =====
-    _src = "Stage D21 (IAM-Deconvolver version 2)"
-    if not sh:
-        _dt = (o.get("development") or {}).get("deconv_tools") or {}
-        sh = {c["cell"]: c["share"] for c in (_dt.get("cells") or []) if c.get("present") and c.get("called_after_look_elsewhere", True)}
-        _src = ("the Deconvolver's tools (Stage D21 withheld its shares: " + str(((o.get("cell_shares") or {}).get("withheld") or "no shares"))[:120] + ")") if sh else None
+    _src = "Stage D21 (the Deconvolver's weighted non-negative least squares on Atlas_IAMCell_v3): the one set of shares every law-referenced stage reads"
+    # restored 2026-12-11 (audit against main): ONE set of shares feeds every stage. Without Stage D21's shares the share-dependent readings do not run
+    # (as on main); the Deconvolver's development tools are never a second source of shares.
     try: _HM = __import__("stage_prefetch").get("held_molecules", lambda: LS.held_molecules(op(a.pat)))   # F702: the counter's qualifying molecules, for its exact expectation
     except Exception as e: _HM = None; print(f"the counter's qualifying molecules not read ({type(e).__name__}: {e})"[:200], flush=True)
     _X3 = None   # Locator wiring 2026-12-10: the law's expected point per pixel, built once and read by the Law Sphere and the Locator
@@ -593,7 +593,7 @@ def _law_sphere(a, cnt, o):
         _X3 = LS.expect_v3(_Ccpg, umap, sh, mols=_HM) if _Ccpg is not None else None
         rec, Lay = LS.reading_v3(C, _X3, conv=_qs)
     else: rec, Lay = {"status": "NOT_RUN", "reason": "the law's expected point needs cell shares; neither Stage D21 nor the Deconvolver's tools called a cell"}, None
-    rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "the card default")); rec["label"] = DV.DEV_LABEL
+    rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "none (the sample's islands meter gave none)")); rec["label"] = DV.DEV_LABEL
     # work_list 1f (2026-12-09): the old hold alarm (bare eps_law with no layout, the fitted self-reference line, measured type positions) is removed;
     # the maintenance reading on the law is the control-free reading below and the v3 sphere's hold_vs_law.
     if C is not None:   # edit 378: on the counts, whatever the shares (was: the expected-point reading OK). edit 347 (A8 answered, P2): IAM-A with no per-type healthy value, from the sample's own loose territory
@@ -613,7 +613,7 @@ def _law_sphere(a, cnt, o):
         try:
             import stage_percell_law as _PL
             print("Each cell on IAM's Law: maintenance error rate and de novo rate at each cell's unique runs (atlas v3)", flush=True)
-            _det = [x["cell"] for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("interval_95") or [0])[0] > 0] or None
+            _det = [x["cell"] for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("interval_95") or [0])[0] > 0]   # restored 2026-12-11: only cells the Deconvolver detects (95 % interval above 0); none detected = none scored
             with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det)   # F702: the meter is formed inside (excess over the law at the all-bare CpGs)
             o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
         except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
@@ -694,8 +694,8 @@ def _law_sphere(a, cnt, o):
     if _Ccpg is not None:
         try:
             import stage_atlas_layers as _AL
-            print("The atlas layers: maintenance error rate at the constitutively methylated background, identifiers stacked with brilliance weights, person covariance, noise source, set-aside sites, laboratory-split map", flush=True)
-            o["atlas_layers"] = _AL.read(_Ccpg, shares=sh, where=o.get("where"), block=ref.get("block"), n_units=len(C["opp"]), set_aside=_sa)   # decision D8
+            print("The atlas layers: maintenance error rate at the constitutively methylated background, identifiers stacked with brilliance weights, person covariance, noise source, set-aside sites, laboratory-split map, library purity rule, loose and firm domains at l* = 1/e, bare runs", flush=True)
+            o["atlas_layers"] = _AL.read(_Ccpg, shares=sh, where=o.get("where"), block=ref.get("block"), n_units=len(C["opp"]), set_aside=_sa, mols=_HM)   # decision D8; A4: the counter's qualifying molecules
         except Exception as e: o["atlas_layers"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     else: o["atlas_layers"] = dict(status="NOT_RUN", reason="needs the sample's per-CpG counts (--pat)")
     # ===== end ATLAS-LAYERS =====
@@ -992,19 +992,17 @@ def main():
     ap.add_argument("--explorer-spec", default=None, help="also write the report globe's layers as a Globe Explorer spec (JSON) to this path, for the site's "
                     "Globe Explorer (website/art/make_explorer.py sample), so every sample globe on the site is the one this command drew")
     ap.add_argument("--dev-law-sphere", action="store_true", help="DEVELOPMENT (DEV-SPHERE-01, edit 205): with --pat, IAM's Law Sphere: each sequencing-sphere unit from the sample's molecules against the law's expected point (14 layers); on in the full chain")
-    ap.add_argument("--law-set", action="append", default=None, metavar="KEY=VALUE", help="IAM's Law Sphere input card: set one input (repeatable; JSON values, e.g. coins=1.9, held=\"law\", by_type={...}); keys in stage_law_sphere.CARD")
     ap.add_argument("--no-floor-class", action="store_true", help="development: read the islands without the islands floor route (on for sequencing since edit 248)")
     ap.add_argument("--no-prefetch", action="store_true", help="run each molecule pass in its own stage, one after another, instead of side by side from the start of a --pat read (edit 320; results are identical either way)")
     ap.add_argument("--no-locator", action="store_true", help="skip the Locator (where the sample changed, place by place), which runs with the Law Sphere")
     ap.add_argument("--no-lab-correction", action="store_true", help="development: read without the laboratory correction from the sample's own reads (edit 246)")
-    ap.add_argument("--law-card", default=None, metavar="FILE.json", help="IAM's Law Sphere input card from a file (any keys of stage_law_sphere.CARD)")
     ap.add_argument("--globe-blocks-out", default=None, metavar="OUT.npz", help="development (edit 310): save the Globe's score per fixed block of 10 neighboring sites of the frozen layout (mean standardized site score, sites measured), so each block's own healthy spread can be measured across healthy libraries; changes no reading")
     ap.add_argument("--q2-counts-out", default=None, metavar="OUT.json.gz", help="edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint; edit 337 (state v2): also the error pass's molecules by (calls, marked) for the islands meter's inversion, and with --q2-positions coupling, loss runs, dispersion, the meter's gains and the tile pass's loose share by molecule CpG density (stored only; no reading changes)")
     ap.add_argument("--q2-positions", default=None, metavar="POS.npz", help="edit 332 (development): hg19 CpG positions; Stage Q2 also tallies held error by molecule CpG density (held_by_density); edit 341: IAM-A is then also read at the standard CpG-density mix v1 (iam_a.density_standardized: held_err_std, A_std, A_derived_std), beside A, development")
-    ap.add_argument("--law-counts-out", default=None, metavar="OUT.npz", help="with the Law Sphere: save the sample's per-unit molecule counts, so any card can be read again with --build law-sphere-sweep/-fit")
-    ap.add_argument("--law-counts", default=None, metavar="FILE.npz", help="with --build law-sphere-sweep or law-sphere-fit: the saved counts")
-    ap.add_argument("--law-vary", default=None, metavar="KEY=LO:HI:N", help="with --build law-sphere-sweep or law-sphere-fit: the input varied and its range")
-    ap.add_argument("--law-vary-cell", default=None, metavar="CELL", help="with --law-vary: vary the input for this cell type only (by_type)")
+    ap.add_argument("--law-counts-out", default=None, metavar="OUT.npz", help="with the Law Sphere: save the sample's per-unit molecule counts and its shares (the shares are what --build law-sphere-sweep/-fit take, with --pat)")
+    ap.add_argument("--law-counts", default=None, metavar="FILE.npz", help="with --build law-sphere-sweep or law-sphere-fit: the run's saved counts (its shares), with --pat")
+    ap.add_argument("--law-vary", default=None, metavar="KEY=LO:HI:N", help="with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range (ATLAS_TERM_LAW, the laboratory term; or share with --law-vary-cell)")
+    ap.add_argument("--law-vary-cell", default=None, metavar="CELL", help="with --law-vary share=LO:HI:N: the cell whose share is varied (the others keep their proportions)")
     ap.add_argument("--law-sphere-out", default=None, metavar="OUT.npz", help="with the Law Sphere: save the per-unit layers")
     ap.add_argument("--dev-genome-globe", action="store_true", help="DEVELOPMENT - not commissioned (DEV-IAMA-GLOBE-01): with --pat, the whole-genome globe "
                     "(methylation level, held error and the change against the sample's own prediction; with --prior-pat, against an earlier reading too)")
@@ -1685,7 +1683,7 @@ def main():
                 import stage_deconv_tools as _DTm
                 if _DTm.LAW_REFERENCE_MAIN: _dsr_id, _lawref = _DTm.law_reference_v3(_dsr)
             except Exception as _e2: _lawref = dict(reference="measured levels", reason=f"law reference not built: {type(_e2).__name__}: {str(_e2)[:160]}")
-        o["cell_shares"] = V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_dsr_id, counts=(_nv3 if _bv3 is not None else (a._seqc if (a._seqv and getattr(a, "dev_seq_noise_weight", False) and a._seqc is not None) else None)))
+        o["cell_shares"] = V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_dsr_id, counts=((_nv3 if _bv3 is not None else a._seqc) if (a._seqv and getattr(a, "dev_seq_noise_weight", False) and (_nv3 if _bv3 is not None else a._seqc) is not None) else None))   # main's weighting: the calls enter the site weights only with --dev-seq-noise-weight (restored 2026-12-11)
         if _lawref is not None and isinstance(o.get("cell_shares"), dict): o["cell_shares"]["reference_levels"] = _lawref
         if a._seqv and _dsr is not None and not getattr(a, "dev_v21_presence", False):   # edit 280: the IAM Sequencing Atlas only
             o["cell_shares_v21"] = dict(status="NOT_RUN", reason="sequenced samples are read against the IAM Sequencing Atlas only; IAM-Atlas v2.1 is the array atlas (on sequenced blood it misreads monocytes and NK as tissue macrophages, presence test its levels are not a healthy ruler for sequencing, F301); development option --dev-v21-presence")
@@ -1849,6 +1847,27 @@ def main():
         if not getattr(a, "_seqv", None) and not (getattr(a, "pat", None) or getattr(a, "bam", None)):   # decision D17 (2026-12-10): arrays after sequencing
             for _k, _what in (("globe", "the Globe"), ("methylation_entropy", "methylation entropy and its headroom (the E rows)")):
                 o[_k] = dict(status="WITHHELD", reason=f"{_what} on arrays waits for the array chunk (arrays after sequencing, decision D17)")
+            # ===== ARRAY-LAW (array wiring 2026-12-11): the array address map (R09, bundle key array_globe) and the Fisher-Rao angle from the
+            # expected state (R10, bundle key array_distance), both against IAM-Atlas v2.1 in the sample's own cell shares (stage_array_law) =====
+            _shA = {r["cell"]: r["share"] for r in ((o.get("cell_shares") or {}).get("cells") or []) if r.get("share")}
+            if beta is not None and _shA:
+                import stage_array_law as _AW; _bA = _pd.Series(beta if locals().get("_beta_raw") is None else locals().get("_beta_raw"), dtype="float64")
+                print("The array address map and the Fisher-Rao angle from the expected state (IAM-Atlas v2.1 in this sample's cell shares)", flush=True)
+                _moA = (os.path.splitext(os.path.abspath(a.out))[0] + "_array_globe.npz") if getattr(a, "out", None) else None
+                _plA = locals().get("array_type")   # ARRAY-LAW round 3: the platform decides which ARRAY-LAW verdicts apply (stage_array_law.expected_state)
+                try: o["array_globe"] = _AW.array_globe(_bA, _shA, map_out=_moA, platform=_plA)
+                except Exception as e: o["array_globe"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+                try: o["array_distance"] = _AW.array_distance(_bA, _shA, platform=_plA)
+                except Exception as e: o["array_distance"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+                print("Arrays on the law where the ARRAY-LAW verdict allows: entropy (R06), clustering (R07), angle to the law (R11), derived physics (R12)", flush=True)
+                for _k, _fn in (("array_entropy", _AW.array_entropy), ("array_clustering", _AW.array_clustering),
+                                ("array_law_projection", _AW.array_law_projection), ("array_derived", _AW.array_derived)):
+                    try: o[_k] = _fn(_bA, _shA, platform=_plA)
+                    except Exception as e: o[_k] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+            else:
+                for _k in ("array_globe", "array_distance", "array_entropy", "array_clustering", "array_law_projection", "array_derived"):
+                    o[_k] = dict(status="NOT_RUN", reason="needs the array's values and the Deconvolver's cell shares")
+            # ===== end ARRAY-LAW =====
     if seq and (a.pat or a.bam) and not a.dev_iama_position:   # chain v4 Stage Q2 - IAM-A against the sample's own reference (commissioned 2026-10-17)
         import stage_v4 as V4, stage_q2_selfref as _Q2
         cells = set(_Q2.shape_reference()["cells"])
@@ -2092,6 +2111,10 @@ def main():
         _rtyped = None; o.setdefault("safeguards", []).append("the sample id equals a cell name the chain uses; it is hashed in the id field only, and the text is not searched for it")
     _maintenance_block(o)   # wiring 2026-12-09 (### WIRE-MAINT): ONE maintenance reading in the block, before the report reads it
     r = R3.build(o, a.out, typed)    # the printed report keeps the operator's typed id (author decision B, 2026-10-04)
+    try:   # build 2026-12-11 (row S02): the report safeguards on the rendered report (claim scan, development labels, scope, red flags), into the bundle
+        import stage_report_safeguards as _RSG
+        o["report_safeguards"] = _RSG.read(o, open(a.out, encoding="utf-8").read()) if a.out and os.path.exists(a.out) else dict(status="NOT_RUN", reason="no rendered report")
+    except Exception as _e: o["report_safeguards"] = dict(status="ERROR", reason=repr(_e)[:300])
     _gf = o.pop("geo_fetch", None)   # 2026-10-22: a public GEO accession is the file's source address, not a person's id; kept as fetched so it can be re-fetched and checked
     o = _redact(o, _rtyped, hid); o["sample_id"] = hid; o["sample_id_hashed"] = True   # bundle and ledger carry the hash only
     if _gf: o["geo_fetch"] = _gf

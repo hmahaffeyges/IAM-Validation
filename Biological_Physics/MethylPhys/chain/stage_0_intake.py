@@ -6,7 +6,7 @@ section 2. The steps:
   Step 0.4 (SOP §14) — Control probe validation (BS conversion / hybridization / extension gates).
   Step 0.5 (SOP §15) — Detection p-value QC per probe (detected-fraction gate).
   Step 0.6 (SOP §16) — Bead count QC (>= 3 beads/probe, warn-only gate).
-  Step 0.7 (SOP §17) — Sample-level call rate (detection AND bead; 0.98 / 0.93 lines from intake_thresholds_v1.json).
+  Step 0.7 (SOP §17) — Sample-level call rate (detection AND bead; 0.98 / 0.93 lines from intake_thresholds_v2.json).
   Step 0.7b           — HM450 >= 80% reference-CpG coverage gate + platform tag (VAL-091).
   Step 0.8 (SOP §18) — Sex check vs metadata (the minfi getSex rule; mismatch -> quarantine).
   Step 0.9 (SOP §19) — Stage 0 decision gate (PROCEED / PROCEED_WITH_PENALTY / QUARANTINE).
@@ -30,8 +30,8 @@ import struct
 import uuid
 from datetime import datetime, timezone, timedelta
 
-# 2026-09-27 PROC-INTAKE-01: thresholds are runtime constants (Runtime Matrices/Intake/intake_thresholds_v1.json), not
-# numbers in code. The QUARANTINE line is the author's 0.93 - see the file's _meta for the 48-array measurement behind it.
+# 2026-09-27 PROC-INTAKE-01: thresholds are runtime constants (Runtime Matrices/Intake/intake_thresholds_v2.json since 2026-10-21; v1 kept as
+# the record, its detection, bead and call-rate lines unchanged in v2), not numbers in code. The QUARANTINE line is the author's 0.93 - see the file's _meta for the 48-array measurement behind it.
 def _intake_thresholds():
     import json as _j, os as _o
     here=_o.path.dirname(_o.path.abspath(__file__))
@@ -798,7 +798,7 @@ def compute_detection_p(probe_intensities, mu_bg, sigma_bg):
 
 
 def validate_detection_p(detection_p_array) -> dict:
-    """Gate on the detected fraction (intake_thresholds_v1.json detection): > pass_fraction PASS, >= borderline_fraction BORDERLINE, else FAIL."""
+    """Gate on the detected fraction (intake_thresholds_v2.json detection): > pass_fraction PASS, >= borderline_fraction BORDERLINE, else FAIL."""
     import numpy as np
     dp = np.asarray(detection_p_array, dtype=float)
     n = dp.size
@@ -843,7 +843,7 @@ def step_0_5_detection_pvalue_qc(record, probe_intensities=None,
 # Summary fraction; warn (not hard-fail) below 99.5% per §16. Extraction deferred.
 # ============================================================================
 BEAD_COUNT_MIN = 3
-BEAD_PASS_FRACTION = float(_TH["bead"]["pass_fraction"])   # intake_thresholds_v1.json bead.pass_fraction
+BEAD_PASS_FRACTION = float(_TH["bead"]["pass_fraction"])   # intake_thresholds_v2.json bead.pass_fraction
 
 
 def validate_bead_count(bead_counts, min_beads=BEAD_COUNT_MIN) -> dict:

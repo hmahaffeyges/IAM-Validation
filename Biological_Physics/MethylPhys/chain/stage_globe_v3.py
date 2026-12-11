@@ -22,14 +22,17 @@ Readings (each against the law's own expectation, with its null):
   epimutation_load share of pixels whose exact tail probability under the law's null is beyond the three-sigma tail, each direction, beside
                    the share the law's null allows
   clustering       var(sqrt(L) x mean z over runs of L consecutive pixels) / var(z), over its random-arrangement value from shuffles (L = 10),
-                   and over its block-shuffle value (L = 100, runs of 10 kept); neighbor correlations at lags 1-9
+                   and over its block-shuffle value (L = 100, runs of 10 kept); neighbor correlations at lags 1-9; on each pixel's z with the
+                   map's measured monopole and dipole removed
   overdispersion   held errors per pixel against the law's held error at that pixel (EPS_LAB of the expected held error): index of dispersion
                    and the between-pixel squared coefficient of variation (Williams 1982), beside the sample's own copy overdispersion
   spectrum         pseudo angular power spectrum of the Globe map (sky_statistics), band powers over the law's white level, a shuffled and a
-                   block-shuffled null
-  tilt             monopole and dipole of the Globe map (projection on the l = 0, 1 harmonics over the measured sky), sign-flip and shuffled nulls
+                   block-shuffled null; read on the map with its measured monopole and dipole removed (remove_tilt), as CMB practice removes them
+  tilt             monopole and dipole of the Globe map (projection on the l = 0, 1 harmonics over the measured sky), sign-flip and shuffled nulls;
+                   the measured values stay in the output, and the fitted monopole and dipole are removed from the map (and from each pixel's z)
+                   before the clustering, the spectrum and the morphology read it
   morphology       Minkowski functionals V0, V1, V2 at thresholds -2..2 on the law's scale (0 = the law's point), V0 beside its Gaussian value,
-                   V1 and V2 beside shuffles
+                   V1 and V2 beside shuffles; on the map with its measured monopole and dipole removed
   entropy          the pixels' binary entropy (bits) beside the law's expected plug-in entropy at each pixel's calls
   territories      each territory (job) of the atlas v3 read on the Law Sphere: its maintenance error rate beyond its operating limit
   pair             two samples of one person (--prior-pat): pixel by pixel difference in departing share, Benjamini-Hochberg 5 %
@@ -198,9 +201,31 @@ def spectrum(sky_nest, rank, chrom_sorted, zsrc, nside, rng):
                 note="pseudo-C_l of the cut sky (the MASTER coupling-matrix inversion is not applied; ratios to the nulls cancel the mask)")
 
 
+def tilt_fit(sky_nest, nside):
+    """The measured monopole and dipole of the Globe map: least-squares coefficients on 1, x, y, z over the measured sky pixels (the projection
+    tilt() reports). None when fewer than 100 sky pixels were read."""
+    import healpy as hp
+    good = np.flatnonzero(np.isfinite(sky_nest))
+    if len(good) < 100: return None
+    xyz = np.array(hp.pix2vec(nside, good, nest=True)).T
+    return np.linalg.lstsq(np.c_[np.ones(len(good)), xyz], sky_nest[good], rcond=None)[0]
+
+
+def remove_tilt(z, rank, nside, coef):
+    """Each pixel's z less its share of the fitted monopole and dipole: a sky pixel holding k read pixels carries sum z / sqrt(k) (paint), so
+    each of its pixels gives up (c0 + c . n) / sqrt(k), n the sky pixel's direction; painting the result gives the map less the fit, exactly.
+    As CMB practice removes the measured monopole and dipole before the spectrum and the morphology are read."""
+    import healpy as hp
+    z = np.asarray(z, float); npix = 12 * nside * nside; nU = len(z); pix = (np.asarray(rank, np.int64) * npix) // max(nU, 1); ok = np.isfinite(z)
+    k = np.bincount(pix[ok], minlength=npix); n = np.array(hp.pix2vec(nside, np.arange(npix), nest=True)).T
+    f = coef[0] + n @ np.asarray(coef[1:], float); out = z.copy(); out[ok] = z[ok] - f[pix[ok]] / np.sqrt(np.maximum(k[pix[ok]], 1))
+    return out
+
+
 def tilt(sky_nest, nside, rng):
     """Monopole and dipole of the Globe map: projection on 1, x, y, z over the measured sky pixels; sign-flip null (monopole) and shuffled null
-    (dipole amplitude). The law's value is 0 for both."""
+    (dipole amplitude). The law's value is 0 for both. Read on the measured map; read() then removes the fit (remove_tilt) before the clustering,
+    the spectrum and the morphology."""
     import healpy as hp
     good = np.flatnonzero(np.isfinite(sky_nest)); v = sky_nest[good]
     if len(v) < 100: return dict(status="NOT_RUN", reason="fewer than 100 sky pixels read")
@@ -350,20 +375,29 @@ def read(C, X, umap, rec=None, phi=None, prior=None, nside=NSIDE, seed=SEED, map
                                    total=round(float(np.mean((pr < tail) | (pl_ < tail))), 6), law_null_each_direction_at_most=round(tail, 6), pixels=int(len(idx)),
                                    rule="share of pixels whose exact tail probability under the law's null (counting with the sample's overdispersion, mixed over the person-to-person width) is beyond the three-sigma tail")
     o = idx[np.argsort(rank[idx], kind="mergesort")]
-    out["clustering"] = clustering(D["z"][o], chrom_of[o], rng)
+    zmap = np.where(t, D["z"], np.nan); sky, kk = paint(zmap, rank, nside)
+    # the measured monopole and dipole are removed from the map (and from each pixel's z) before the clustering, the spectrum and the morphology
+    # read it, as CMB practice does; the tilt reading itself is made on the measured map and keeps the measured values (2026-12-11)
+    try: coef = tilt_fit(sky, nside)
+    except Exception: coef = None
+    zc = remove_tilt(zmap, rank, nside, coef) if coef is not None else zmap; sky_c = paint(zc, rank, nside)[0] if coef is not None else sky
+    out["clustering"] = clustering(zc[o], chrom_of[o], rng)
     out["overdispersion_between_pixels"] = overdispersion(C, X, ph)
     out["entropy"] = entropy(D, X, ph)
-    zmap = np.where(t, D["z"], np.nan); sky, kk = paint(zmap, rank, nside)
-    for key, fn in (("spectrum", lambda: spectrum(sky, rank, chrom_of[o], zmap, nside, rng)), ("tilt", lambda: tilt(sky, nside, rng)), ("morphology", lambda: morphology(sky, rng))):
+    for key, fn in (("spectrum", lambda: spectrum(sky_c, rank, chrom_of[o], zc, nside, rng)), ("tilt", lambda: tilt(sky, nside, rng)), ("morphology", lambda: morphology(sky_c, rng))):
         try: out[key] = fn()
         except Exception as e: out[key] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    if isinstance(out.get("tilt"), dict):
+        out["tilt"]["removed_before"] = (dict(readings=["clustering", "spectrum", "morphology"], monopole=round(float(coef[0]), 5), dipole=[round(float(c), 5) for c in coef[1:]],
+                                              how="the fitted monopole and dipole of the measured map, each pixel's share (c0 + c . n)/sqrt(k) taken from its z")
+                                         if coef is not None else dict(readings=[], reason="fewer than 100 sky pixels read: nothing removed"))
     out["territories"] = territories(rec, names)
     if prior is not None:
         try: Cb, phb = prior; out["pair"] = pair(C, Cb, X, ph, LW._phi_of(phb)[0])
         except Exception as e: out["pair"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if map_out:
         np.savez_compressed(map_out, unit=np.arange(nU), rank=rank, z=zmap.astype("float32"), zcomb=D["zcomb"].astype("float32"), chrom=chrom_of.astype(str),
-                            right_called=bc["right"]["_call"], left_called=bc["left"]["_call"], sky_nested=sky.astype("float32"))
+                            right_called=bc["right"]["_call"], left_called=bc["left"]["_call"], sky_nested=sky.astype("float32"), sky_nested_tilt_removed=sky_c.astype("float32"))
         out["map_file"] = os.path.basename(map_out)
     return out
 

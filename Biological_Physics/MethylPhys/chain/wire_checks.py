@@ -17,6 +17,16 @@ W6  the maintenance block and the bare side on IAM's Law: molecules drawn whole 
     summary line carries no retired word.
 W_EXACT  F702: molecules drawn whole on the law read 1 on the Law Sphere and on the control-free reading (10-seed means), the old per-CpG
     form reads off 1 on the same molecules, and the atlas laboratory's term is a pure divisor.
+W_PUBLISHED, W_PERCELL_NO_L and the new forms of W_DOMAINS (exact expectation, each cell's own domains, meter removed), W_ARRAY_GLOBE
+    (one Benjamini-Hochberg family, new seeds) and W_ATLAS_LAYERS (a) (exact expectation): second array-atlas patch 2026-12-11, bars in its results note.
+W_ARRAY_LAWTEST, W_ARRAY_SWITCH, W_ARRAY_LAWROUTE, W_ARRAY_ENTROPY, W_ARRAY_CLUSTERING (ARRAY-LAW round 3, 2026-12-11): the ARRAY-LAW test's
+    machinery, its switch, the array readings on the law route (R09-R12), R06 and R07 on arrays; bars in ARRAY_LAW_BARS_2026-12-11.md, written first.
+W_SPHERE_TOOLS, W_WINDOW_SPAN, W_WHERE_NAMES, W_WHERE_GROUPS, W_WHERE_JUDGE, W_FRAG_REF, W_PLANT_TOOL (chain-defect patch 2026-12-11,
+    wire_checks_defects.py): the older Law Sphere path retired and the sweep and fit on the v3 reading; window spans in kilobases; both gene
+    relations in the names; region families; the judge; the fragment family's reference values read from their record; the planted-copy tool.
+W_PURITY, W_DOMAINS, W_ARRAY_GLOBE, W_ARRAY_DISTANCE, W_ARRAY_TRANSFER (array-atlas wiring 2026-12-11): rule K18 (library purity), loose and
+    firm domains at l* = 1/e and bare runs on the sample, the array address map, the Fisher-Rao angle from the expected state on arrays, and
+    the law's levels carried onto the array scale (built, not yet a reading); bars in the results note, written before the first run.
 """
 import os, sys, json, hashlib, tempfile, contextlib
 import numpy as np
@@ -680,26 +690,41 @@ def _WAL_sample(n, P, seed, held_factor=1.0, fX=0.05):
     return C
 
 
-def W_ATLAS_LAYERS(seeds=10):
+def _WAL_mols(P, seed, held_factor=1.0, n_mol=60000, w=(5 / 6, 1 / 6)):
+    """A4 (2026-12-11): molecules drawn WHOLE over CpGs 1-6000 of the W_ATLAS_LAYERS atlas from X or Y by the read's shares (0.05 : 0.01), each
+    call at its cell's per-call loss q, q(1 - q)^2 = held_factor x EPS_DOMAIN(x_c, L_c) (bisection, _q_of_eps); the allelic-candidate CpGs
+    5001-6000 at a coin flip (must be left out). Returns (qualifying molecules, the known answer over the molecules lying wholly in CpGs 1-5000)."""
+    import stage_law_constants as LC, stage_law_sphere as LS
+    X = P["x250"].iloc[:6000]; eps = np.vstack([np.asarray(LC.EPS_DOMAIN(np.clip(X[c].to_numpy(float) / 250.0, 1e-3, 1.0), L), float) for c, L in (("X", 0.2), ("Y", 0.3))])
+    q_true, q_law = _q_of_eps(held_factor * eps), _q_of_eps(eps); q_true[:, 5000:] = 0.5
+    lines = _draw_whole(np.random.default_rng(seed), 1 - q_true, list(w), n_mol, dot=0.0); mols = LS.held_molecules(lines)
+    pad = lambda q: np.hstack([np.full((2, 1), np.nan), q, np.full((2, 1), np.nan)])
+    member = np.zeros(6002, bool); member[1:5001] = True
+    return mols, _known_exact(mols, member, pad(q_true), pad(q_law), np.asarray(w))
+
+
+def W_ATLAS_LAYERS(seeds=40, first=101):   # register ATLAS-LAYERS BACKGROUND (2026-12-11): 40 fresh seeds 101-140; the 10-seed bar on 1-10 stays NOT MET on record
     """The atlas layers (stage_atlas_layers) on a synthetic atlas v3 with known answers, judged by the agreed seed test (mean over seeds against
-    the planted value with its standard error of the mean, k = 2): (a) the constitutive background planted on the law's held error reads 1, and
-    at 1.3 x reads 1.3 with an exceedance above in every seed; the allelic-candidate CpGs (planted all errors) are left out; (b) X's identifiers
+    the planted value with its standard error of the mean, k = 2): (a) the constitutive background on the counter's exact expectation (A4, 2026-12-11), molecules drawn whole on the law, reads 1, and
+    at 1.3 x the held error reads its known answer (sum E_planted / sum E_law) with an exceedance above in every seed; the allelic-candidate CpGs (planted all errors) are left out; (b) X's identifiers
     stacked with brilliance weights recover the planted share 0.05, Y's (absent) recover 0; the chrX identifiers (planted all written) are left
     out; (c) the covariance sum factor equals the brute-force sum of the correlation matrix (to 1e-9), and 1 + 0.2 (n - 1) at constant 0.2;
     (d) X's noise is its own, Y's borrowed; (e) the Locator's places carry the laboratory-split z at their unit exactly; (f) the run summary
     carries no retired word."""
     import stage_atlas_layers as AL
-    n = 13000; d, P = _WAL_atlas(n); A1, A13, ex13, fX, fY, seX, seY, aside = [], [], [], [], [], [], [], []
+    n = 13000; d, P = _WAL_atlas(n); A1, A13, ex13, fX, fY, seX, seY, aside = [], [], [], [], [], [], [], []; K13 = []
     where = {"loss": {"places": [{"unit": 5}, {"unit": 37}]}, "gain": {"places": [{"unit": 99}]}}
-    for s in range(1, seeds + 1):
-        o1 = AL.read(_WAL_sample(n, P, s), r=d, shares={"X": 0.05, "Y": 0.01}, where=where, block=50, n_units=100)
-        o13 = AL.read(_WAL_sample(n, P, 1000 + s, held_factor=1.3), r=d, shares={"X": 0.05, "Y": 0.01}, where=where, block=50, n_units=100)
+    for s in range(first, first + seeds):
+        m1, _ = _WAL_mols(P, s, 1.0); m13, k13 = _WAL_mols(P, 1000 + s, 1.3); K13.append(k13)
+        with _lab(1.0):   # A4 (2026-12-11): the constitutive background on the counter's exact expectation, molecules drawn whole on the law
+            o1 = AL.read(_WAL_sample(n, P, s), r=d, shares={"X": 0.05, "Y": 0.01}, where=where, block=50, n_units=100, mols=m1)
+            o13 = AL.read(_WAL_sample(n, P, 1000 + s, held_factor=1.3), r=d, shares={"X": 0.05, "Y": 0.01}, where=where, block=50, n_units=100, mols=m13)
         cb = o1["constitutive_background"]; A1.append(cb["reading"]); aside.append(cb["cpgs_set_aside"])
         A13.append(o13["constitutive_background"]["reading"]); ex13.append(bool(o13["constitutive_background"]["exceedance"]))
         st = o1["identifier_stack"]["cells"]; fX.append(st["X"]["stacked_share"]); seX.append(st["X"]["stacked_share_se"])
         fY.append(st["Y"]["stacked_share"]); seY.append(st["Y"]["stacked_share_se"])
     A1, A13, fX, fY = map(np.array, (A1, A13, fX, fY)); sem = lambda v: v.std(ddof=1) / np.sqrt(len(v))
-    ok_a = abs(A1.mean() - 1) <= 2 * sem(A1) and abs(A13.mean() - 1.3) <= 2 * sem(A13) and all(ex13) and all(a == 1000 for a in aside)
+    ok_a = abs(A1.mean() - 1) <= 2 * sem(A1) and abs(A13.mean() - np.mean(K13)) <= 2 * sem(A13) and all(ex13) and all(a == 1000 for a in aside)
     ok_b = abs(fX.mean() - 0.05) <= 2 * sem(fX) and abs(fY.mean()) <= 2 * sem(fY) and o1["identifier_stack"]["identifiers_left_out"] == 200
     rho = {"1": 0.3, "2": 0.25, "5": 0.2, "10": 0.15, "25": 0.1, "50": 0.05, "100": 0.02}; lags = sorted(int(k) for k in rho)
     def r_of(k): return 1.0 if k == 0 else rho[str(lags[max(j for j in range(len(lags)) if lags[j] <= k)])]
@@ -710,7 +735,7 @@ def W_ATLAS_LAYERS(seeds=10):
     ns = o1["noise_source"]; ok_d = ns["cells"]["X"] == "own donor halves" and ns["borrowed"] == ["Y"]
     pl = o1["lab_split"]["places"]["rows"]; ok_e = [(p["unit"], p["z"]["X"]) for p in pl] == [(5, 0.5), (37, 3.7), (99, 9.9)]
     txt = json.dumps(o1).lower(); ok_f = not any(w in txt for w in ("healthy", "iam-a", "met-a", "c-score"))
-    info = dict(seeds=seeds, background_A_mean=round(float(A1.mean()), 4), background_A_sem=round(float(sem(A1)), 4), background_A13_mean=round(float(A13.mean()), 4),
+    info = dict(seeds=seeds, background_A_mean=round(float(A1.mean()), 4), background_A_sem=round(float(sem(A1)), 4), background_A13_mean=round(float(A13.mean()), 4), background_A13_known=round(float(np.mean(K13)), 4),
                 exceedance_at_1_3=f"{sum(ex13)}/{seeds}", set_aside=aside[0], stack_X_mean=round(float(fX.mean()), 5), stack_X_sem=round(float(sem(fX)), 5),
                 stack_X_mean_se=round(float(np.mean(seX)), 5), stack_Y_mean=round(float(fY.mean()), 5), stack_Y_sem=round(float(sem(fY)), 5),
                 covariance=ok_c, noise_source=ok_d, lab_split_places=ok_e, no_retired_word=ok_f)
@@ -857,6 +882,520 @@ def W_PERSON():
 CHECKS["W_PERSON"] = W_PERSON
 
 
+
+# ===== ARRAY-ATLAS WIRING (2026-12-11): rule K18 (purity), loose and firm domains (AT11), bare runs (AT12), the array address map (R09), the
+# Fisher-Rao angle from the expected state on arrays (R10), the law's levels on the array scale (R11/R12, built, not yet a reading).
+# Bars written in the results note before the first run. =====
+def _manifest_dir(d):
+    import pandas as pd
+    rows = []
+    for root, _, fs in os.walk(d):
+        for f in fs:
+            if f == "manifest.csv": continue
+            q = os.path.join(root, f); rows.append(dict(file=os.path.relpath(q, d), bytes=os.path.getsize(q), sha256=hashlib.sha256(open(q, "rb").read()).hexdigest()))
+    pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False); return d
+
+
+def _no_retired(rec):
+    """No retired name (IAM-A, Met-A, C-Score) and not the word 'healthy', as whole words (the atlas's own name IAM-Atlas is not IAM-A)."""
+    import re
+    txt = json.dumps(rec, default=str).lower(); return not re.search(r"\bhealthy\b|\biam-a\b|\bmet-a\b|\bc-score\b", txt)
+
+
+def W_PURITY():
+    """Rule K18 (F663): coefficients from atlas libraries use only libraries at purity >= 0.85 (stage_atlas_layers.purity_rule), applied in the
+    noise source and in the law fingerprint's type points (stage_lawprint.type_points). Bars in the results note (a)-(e)."""
+    import pandas as pd, stage_atlas_layers as AL, stage_lawprint as LP, stage_iamcell_atlas as V
+    T = pd.DataFrame(dict(gsm=["g1", "g2", "g3", "g4", "g5", "g6"], cell=["X"] * 6, purity=[0.95, 0.90, 0.85, 0.849, None, 0.99], use=[1, 1, 1, 1, 1, 0]))
+    kept, rec = AL.purity_rule(None, table=T)
+    ok_a = list(kept["gsm"]) == ["g1", "g2", "g3"] and rec["libraries_left_out"] == 2 and sorted(x["library"] for x in rec["left_out"]) == ["g4", "g5"]
+    kept_b, rec_b = AL.purity_rule(None, table=T.drop(columns=["purity"]))
+    ok_b = rec_b["status"] == "NOT_CHECKED" and rec_b["applied"] is False and len(kept_b) == 5
+    d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0")
+    json.dump({"cells": {"X": {"L": 0.2, "kappa": 0.6}, "Y": {"L": 0.3, "kappa": 0.7}}}, open(f"{d}/tier0/dictionary.json", "w"))
+    lib = dict(gsm=["p1", "p2", "p3", "i1", "i2", "i3", "y1", "y2"], cell=["X"] * 6 + ["Y"] * 2, half=["A", "B", None, None, None, None, "A", "B"],
+               purity=[0.95, 0.90, 0.86, 0.6, 0.6, 0.6, 0.95, 0.50], use=[1] * 8)
+    pd.DataFrame(lib).to_csv(f"{d}/tier0/libraries.csv", index=False)
+    pd.DataFrame(dict(gsm=lib["gsm"], cell=lib["cell"], A_control_free=[0.98, 1.00, 1.02, 0.3, 0.3, 0.3, 1.0, 1.0], lnD=[4.0] * 8, lnD_counting_se=[0.01] * 8,
+                      L=[0.2] * 6 + [0.3] * 2, kappa=[0.6] * 6 + [0.7] * 2)).to_csv(f"{d}/tier0/lawprint_libraries.csv", index=False)
+    _manifest_dir(d); V._sha_ok.clear()
+    tp = LP.type_points(r=d); px = tp["types"]["X"]; pr = tp["source"]["purity_rule"]
+    ok_c = abs(px["A"] - 1.0) < 1e-12 and px["libraries"] == 3 and pr["libraries_left_out"] == 4 and sum(1 for x in pr["left_out"] if x["cell"] == "X") == 3
+    ns = AL.noise_source(d); ok_d = ns["cells"]["X"] == "own donor halves" and ns["cells"]["Y"].startswith("borrowed") and ns["purity_rule"]["applied"] is True
+    n = 13000; d2, P = _WAL_atlas(n); o = AL.read(_WAL_sample(n, P, 1), r=d2, shares={"X": 0.05, "Y": 0.01}, block=50, n_units=100)
+    pe = o.get("purity_rule") or {}; ok_e = pe.get("status") == "OK" and pe.get("applied") is True and pe.get("libraries_left_out") == 0
+    info = dict(a_kept=list(kept["gsm"]), a_left_out=[x["library"] for x in rec["left_out"]], b_status=rec_b["status"], c_type_point_A=px["A"], c_libraries=px["libraries"],
+                c_left_out=pr["libraries_left_out"], d_noise=ns["cells"], e_read=dict(status=pe.get("status"), applied=pe.get("applied"), left_out=pe.get("libraries_left_out")))
+    return ok_a and ok_b and ok_c and ok_d and ok_e, info
+
+
+def _known_exact(mols, member, q_true, q_law, shares):
+    """The known answer of an exact-form reading (W6's rule, molecule by molecule): over the qualifying molecules lying wholly on CpG numbers
+    where member is True, sum E_true / sum E_law, each the counter's expected isolated losses (stage_law_sphere.expect_molecules) with the
+    planted per-call losses q_true (cells x CpG numbers) and the law's q_law; the expected observed count over the expected law count."""
+    import stage_law_sphere as LS
+    Ln = np.asarray(mols["length"], np.int64); P = np.asarray(mols["pos"], np.int64); mol = np.repeat(np.arange(len(Ln)), Ln)
+    whole = (np.bincount(mol, ~member[P], len(Ln)) == 0) & (Ln > 0); sel = np.nonzero(whole)[0]
+    if not len(sel): return np.nan
+    st = np.cumsum(Ln) - Ln; ci = np.repeat(st[sel], Ln[sel]) + (np.arange(int(Ln[sel].sum())) - np.repeat(np.cumsum(Ln[sel]) - Ln[sel], Ln[sel]))
+    w = np.asarray(mols["w"], float)[sel]
+    Et = LS.expect_molecules(Ln[sel], q_true[:, P[ci]].T, shares, step=1); El = LS.expect_molecules(Ln[sel], q_law[:, P[ci]].T, shares, step=1)
+    ok = np.isfinite(Et) & np.isfinite(El); return float((w[ok] * Et[ok]).sum() / (w[ok] * El[ok]).sum())
+
+
+def _WDOM_atlas():
+    """The synthetic atlas of W_DOMAINS (layout in the results note of the second array-atlas patch): chr1, 31,200 CpGs at 100 bp; cells X
+    (L 0.2, kappa 0.6) and Y (L 0.3, kappa 0.7) each with its OWN loose blocks; planted bare runs; all-bare CpGs (pairs between held CpGs)."""
+    import pandas as pd, stage_law_constants as LC
+    n = 31200; cpg = np.arange(1, n + 1); x = np.vstack([np.full(n, 0.15), np.full(n, 0.12)])
+    for a, b in ((3000, 6000), (9000, 12000), (14000, 14500), (17000, 20000)): x[0, a:b] = 0.60
+    for a, b in ((6000, 12000), (20000, 24000), (1500, 2000)): x[1, a:b] = 0.70
+    cls = np.ones((2, n), np.int8)
+    for s0, m in ((1000, 3), (1100, 5), (1200, 8)): cls[:, s0:s0 + m] = 2
+    cls[:, 1300:1303] = 2; cls[:, 1303] = 0; cls[:, 1304:1307] = 2           # 3 + unclassed + 3: one run of 6 bare CpGs
+    cls[:, 1400:1404] = 2; cls[:, 1405:1409] = 2                             # 4 + held + 4: two runs
+    cls[:, 1500:1502] = 2                                                     # 2: not a run
+    cls[0, 1600:1605] = 2                                                     # bare in X only: not bare in every present cell
+    for r_ in range(200): a = 26000 + 8 * r_; cls[:, a:a + 5] = 2              # 200 runs of 5 bare CpGs between 3 held CpGs
+    ab = np.array([i for i in range(27600, n) if (i - 27600) % 3 != 2]); cls[:, ab] = 2   # all-bare pairs between held CpGs: never a run
+    Ls, ks = (0.2, 0.3), (0.6, 0.7)
+    lv = np.vstack([np.where(cls[j] == 2, LC.STRAY_DOMAIN(x[j], Ls[j], ks[j]), 1 - LC.EPS_DOMAIN(x[j], Ls[j])) for j in range(2)])
+    d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0")
+    json.dump({"cells": {"X": {"L": 0.2, "kappa": 0.6}, "Y": {"L": 0.3, "kappa": 0.7}}, "mask_bits": {"1": "chrX"}}, open(f"{d}/tier0/dictionary.json", "w"))
+    np.savez_compressed(f"{d}/tier0/percell_ref_v3.npz", allheld=np.arange(1, 11, dtype=np.int64), allbare=(ab + 1).astype(np.int64))
+    for name, arr in (("x250", (x * 250.0).astype(np.float32)), ("cls", cls), ("law_level", lv.astype(np.float32))):
+        os.makedirs(f"{d}/tier1/{name}"); pd.DataFrame(dict(cpg=cpg, pos=cpg * 100, X=arr[0], Y=arr[1])).to_parquet(f"{d}/tier1/{name}/{name}_chr1.parquet")
+    _manifest_dir(d)
+    return d, dict(n=n, x=x, Ls=Ls, ks=ks, cls=cls, lv=lv, allbare=np.isin(np.arange(n), ab))
+
+
+def _WDOM_draw(P, seed, n_mol, loose_factor=1.0, bare_factor=1.0, c_f=0.01, w=(0.6, 0.4)):
+    """Molecules drawn WHOLE (_draw_whole) from X or Y by share, every call at its cell's level: held 1 - q, q(1 - q)^2 = EPS_DOMAIN(x_c, L_c)
+    (solved here by bisection, _q_of_eps), with loose_factor x the held error at X's own loose-domain CpGs for X's molecules; bare
+    STRAY_DOMAIN(x_c, L_c, kappa_c), times bare_factor at the bare-run CpGs only (the all-bare CpGs stay at the law's level), plus conversion
+    false marks c_f on the unmarked calls. Returns (lines, q_true, q_law) with
+    q (2 x (n + 2)) per-call losses by CpG number for the known answers."""
+    import stage_law_constants as LC
+    n = P["n"]; eps = np.vstack([np.asarray(LC.EPS_DOMAIN(P["x"][j], P["Ls"][j]), float) for j in range(2)])
+    planted = eps.copy(); planted[0] = np.where(P["x"][0] > LC.L_STAR, loose_factor * eps[0], eps[0])
+    q_law, q_true = _q_of_eps(eps), _q_of_eps(planted)
+    bare = P["cls"] == 2; s = np.vstack([np.asarray(LC.STRAY_DOMAIN(P["x"][j], P["Ls"][j], P["ks"][j]), float) for j in range(2)])
+    s = np.where(bare & ~P["allbare"][None, :], bare_factor * s, s)   # the stray level raised at the bare runs only; the meter's all-bare CpGs stay at the law's
+    level = np.where(bare, s + c_f * (1 - s), 1 - q_true)
+    lines = _draw_whole(np.random.default_rng(seed), level, list(w), n_mol, dot=0.0)
+    pad = lambda q: np.hstack([np.full((2, 1), np.nan), q, np.full((2, 1), np.nan)])
+    return lines, pad(np.where(bare, 1 - level, q_true)), pad(np.where(bare, 1 - level, q_law))
+
+
+def W_DOMAINS(seeds=10, n_mol=100000):
+    """Loose and firm domains of EACH present cell on its own layout (A5), read on the counter's exact expectation (A4), and bare runs with the
+    islands meter's excess removed (A8): stage_atlas_layers.domains_and_runs. Bars (a)-(g) in the second results note."""
+    import stage_atlas_layers as AL, stage_law_sphere as LS, stage_law_constants as LC
+    d, P = _WDOM_atlas(); sh = {"X": 0.6, "Y": 0.4}; ww = np.array([0.6, 0.4]); n = P["n"]
+    sets = {}
+    for j, c in enumerate(("X", "Y")):
+        for kind in ("loose", "firm"):
+            flag = P["x"][j] > LC.L_STAR if kind == "loose" else P["x"][j] < LC.L_STAR
+            mem = np.zeros(n, bool)
+            for a, b in AL._stretches(flag, np.arange(1, n + 1) * 100, AL.DOMAIN_MIN_BP): mem[a:b + 1] = True
+            sets[(c, kind)] = np.r_[False, mem & (P["cls"][j] == 1), False]
+    R1 = {k: [] for k in sets}; R15 = {k: [] for k in sets}; K15 = {k: [] for k in sets}; ex1 = []; ex15 = []; B1, B2, B1raw = [], [], []
+    with _lab(1.0):
+        for s in range(1, seeds + 1):
+            for factor, R in ((1.0, R1), (1.5, R15)):
+                lines, qt, ql = _WDOM_draw(P, 1000 * s + int(10 * factor), n_mol, loose_factor=factor)
+                mols = LS.held_molecules(lines); C = LS.count_pat_cpg(lines, n)
+                dm, rn = AL.domains_and_runs(C, d, shares=sh, mols=mols)
+                for (c, kind) in sets:
+                    rec = dm["cells"][c][kind]; R[(c, kind)].append(rec["reading"]); (ex1 if factor == 1.0 else ex15).append(((c, kind), rec.get("exceedance")))
+                    if factor == 1.5: K15[(c, kind)].append(_known_exact(mols, sets[(c, kind)], qt, ql, ww))
+                if factor == 1.0: B1.append(rn["reading"]); B1raw.append(rn["stray_rate"] / rn["law_stray_rate"]); dm1, rn1 = dm, rn
+            lines, _, _ = _WDOM_draw(P, 7000 + s, n_mol, bare_factor=2.0); _, rn2 = AL.domains_and_runs(LS.count_pat_cpg(lines, n), d, shares=sh, mols=LS.held_molecules(lines))   # (e'): planting corrected to the bar as written, new seeds
+            B2.append(rn2["reading"])
+        dm_none, _ = AL.domains_and_runs(LS.count_pat_cpg(lines, n), d, shares=sh, mols=None)
+    sem = lambda v: float(np.std(v, ddof=1) / np.sqrt(len(v))); near = lambda v, t: abs(np.mean(v) - t) <= 2 * sem(v)
+    cnt = {(c, k): (dm1["cells"][c][k]["domains"], dm1["cells"][c][k]["cpgs_in_domains"]) for (c, k) in sets}
+    ok_a = cnt == {("X", "loose"): (3, 9000), ("X", "firm"): (5, 21700), ("Y", "loose"): (2, 10000), ("Y", "firm"): (4, 20700)}
+    ok_b = all(near(R1[k], 1.0) for k in sets) and not any(e for _, e in ex1)
+    ok_c = all(near(R15[k], float(np.mean(K15[k]))) for k in sets) and all(e is not None and e.startswith("above") for k, e in ex15 if k == ("X", "loose"))
+    ok_d = (rn1["runs"], rn1["cpgs"]) == (206, 1030)
+    ok_e = near(B1, 1.0) and near(B2, 2.0 - 0.01) and np.mean(B1raw) > 1 + 2 * sem(B1)
+    ok_f = _no_retired(dm1) and _no_retired(rn1)
+    ok_g = all(dm_none["cells"][c][k]["status"] == "NOT_RUN" for (c, k) in sets)
+    r4 = lambda v: (round(float(np.mean(v)), 4), round(sem(v), 4))
+    info = dict(domains={f"{c} {k}": v for (c, k), v in cnt.items()}, at_law={f"{c} {k}": r4(v) for (c, k), v in R1.items()},
+                planted_15={f"{c} {k}": dict(read=r4(R15[(c, k)]), known=round(float(np.mean(K15[(c, k)])), 4)) for (c, k) in sets},
+                exceedances_at_law=sum(1 for _, e in ex1 if e), X_loose_above_at_15=f"{sum(1 for k, e in ex15 if k == ('X', 'loose') and e and e.startswith('above'))}/{seeds}",
+                runs=(rn1["runs"], rn1["cpgs"]), bare_at_law=r4(B1), bare_without_meter=r4(B1raw), bare_2x=r4(B2), meter=rn1["meter"].get("meter"),
+                no_molecules=dm_none["cells"]["X"]["loose"].get("status"), no_retired_word=ok_f)
+    return ok_a and ok_b and ok_c and ok_d and ok_e and ok_f and ok_g, info
+
+
+def _WAG_sites(n, seed, wlo, whi):
+    rng = np.random.default_rng(seed); e = rng.uniform(0.15, 0.85, n); w = rng.uniform(wlo, whi, n); rank = rng.permutation(n)
+    return rng, e, w, rank
+
+
+def W_ARRAY_GLOBE(n=20000, copies=40, planted_copies=20, nside=16):
+    """The array address map (R09) with ONE Benjamini-Hochberg family over both directions (A1, second array-atlas patch), on NEW seeds;
+    stage_array_law.globe_core. Bars (a)-(h) in the second results note, written before this run."""
+    import stage_array_law as AW, stage_where as LW
+    from scipy.stats import norm
+    rng, e, w, rank = _WAG_sites(n, 141, 0.01, 0.03); site_of_rank = np.argsort(rank); held = e > 0.5; nb = n // AW.BLOCK
+    b0 = e + w * rng.standard_normal(n); g0 = AW.globe_core(b0, e, w, rank, n, nside=nside, stats=True, seed=15)
+    z0, _ = AW.oriented_z(b0, e, w); m, v = float(z0.mean()), float(z0.var(ddof=1))
+    ok_a = abs(m) <= 2 * np.sqrt(v / n) and abs(v - 1) <= 2 * np.sqrt(2 / (n - 1))
+    rc = np.random.default_rng(142); any_call = [AW.globe_core(e + w * rc.standard_normal(n), e, w, rank, n, nside=nside, stats=False)["blocks_changed"] > 0 for _ in range(copies)]
+    fa = float(np.mean(any_call)); ok_b = fa <= 0.05 + 2 * np.sqrt(0.05 * 0.95 / copies)
+    rp = np.random.default_rng(143); fshare, own, opposite, first = [], 0, 0, None
+    for cpy in range(planted_copies):
+        pick = rp.choice(nb, 30, replace=False); right, left = pick[:15], pick[15:]; b1 = e + w * rp.standard_normal(n)
+        for blocks, sgn in ((right, 1.0), (left, -1.0)):
+            for j in blocks:
+                s = site_of_rank[j * AW.BLOCK:(j + 1) * AW.BLOCK]; b1[s] = np.where(held[s], e[s] - sgn * 3 * w[s], e[s] + sgn * 3 * w[s])
+        g1 = AW.globe_core(b1, e, w, rank, n, nside=nside, stats=(cpy == 0), seed=15)
+        br = rank[g1["_block_sites"][:, 0]] // AW.BLOCK; cr, cl = g1["_call_right"], g1["_call_left"]; called = int(cr.sum() + cl.sum())
+        false = int((cr & ~np.isin(br, right)).sum() + (cl & ~np.isin(br, left)).sum()); fshare.append(false / called if called else 0.0)
+        own += int(np.isin(right, br[cr]).sum() + np.isin(left, br[cl]).sum()); opposite += int(np.isin(right, br[cl]).sum() + np.isin(left, br[cr]).sum())
+        if cpy == 0: first = (g1, b1)
+    fs = np.array(fshare); sem_f = float(fs.std(ddof=1) / np.sqrt(len(fs))); own_share = own / (30 * planted_copies)
+    ok_c = fs.mean() <= 0.05 + 2 * sem_f and own_share >= 0.8 - 2 * np.sqrt(0.8 * 0.2 / (30 * planted_copies)) and opposite == 0
+    g1, b1 = first; zb = AW.oriented_z(b1, e, w)[0][g1["_block_sites"]].sum(1) / np.sqrt(AW.BLOCK)
+    keep, _, cut = LW.bh(np.r_[norm.sf(zb), norm.cdf(zb)], AW.FDR)
+    ok_d = bool(np.array_equal(keep[:len(zb)], g1["_call_right"]) and np.array_equal(keep[len(zb):], g1["_call_left"])) and abs(g1["p_cut"] - cut) < 1e-15 and "one family" in g1["rule"]
+    one = np.full(n, np.nan); k0 = 4321; s0 = int(site_of_rank[k0]); one[s0] = e[s0] - 2 * w[s0] if held[s0] else e[s0] + 2 * w[s0]
+    sky, cnt = AW._paint(AW.oriented_z(one, e, w)[0], rank, np.isfinite(one), n, nside); npix = 12 * nside * nside
+    ok_e = np.isfinite(sky).sum() == 1 and abs(sky[k0 * npix // n] - 2.0) < 1e-12 and int(g0["_counts"].sum()) == g0["sites_placed"]
+    zz, _ = AW.oriented_z([0.80, 0.20], [0.90, 0.10], [0.05, 0.05]); ok_f = bool(zz[0] > 0 and zz[1] > 0)
+    c0, c1 = g0["clustering"], g1["clustering"]
+    ok_g = c1.get("C", 0) > c1.get("limit", np.inf) and c0.get("C", np.inf) <= c0.get("limit", -np.inf) and all((g1.get(k) or {}).get("status") == "OK" for k in ("spectrum", "tilt", "morphology"))
+    ok_h = _no_retired({k: v for k, v in g1.items() if not k.startswith("_")})
+    info = dict(unplanted_z_mean=round(m, 5), unplanted_z_var=round(v, 5), copies_with_any_call=f"{sum(any_call)}/{copies}", planted_copies=planted_copies,
+                false_share_mean=round(float(fs.mean()), 4), false_share_sem=round(sem_f, 4), own_direction_called=round(own_share, 4), opposite_direction_called=opposite,
+                one_family=ok_d, single_site_pixel=ok_e, orientation=ok_f, clustering_unplanted=(c0.get("C"), c0.get("limit")), clustering_planted=(c1.get("C"), c1.get("limit")),
+                spectrum_tilt_morphology=[(g1.get(k) or {}).get("status") for k in ("spectrum", "tilt", "morphology")], no_retired_word=ok_h)
+    return ok_a and ok_b and ok_c and ok_d and ok_e and ok_f and ok_g and ok_h, info
+
+
+def W_ARRAY_DISTANCE(n=20000, copies=20):
+    """The Fisher-Rao angle from the expected state on arrays (R10), stage_array_law.distance_core. Bars (a)-(d) in the results note."""
+    import stage_array_law as AW, stage_law_sphere as LS
+    rng, e, w, rank = _WAG_sites(n, 43, 0.005, 0.02)
+    b0 = np.clip(e + w * rng.standard_normal(n), 0, 1); r0 = AW.distance_core(b0, e, w, rank)
+    near = lambda s: abs(s["ratio"] - 1) <= 2 * s["ratio_se"]
+    ok_a = near(r0["whole"]) and near(r0["held_side"]) and near(r0["unmethylated_side"])
+    anyc = []
+    for c in range(copies):
+        bc = np.clip(e + w * rng.standard_normal(n), 0, 1); anyc.append(AW.distance_core(bc, e, w, rank)["site_groups"]["called"] > 0)
+    ok_b = float(np.mean(anyc)) <= 0.05 + 2 * np.sqrt(0.05 * 0.95 / copies)
+    nb = n // AW.BLOCK; pick = rng.choice(nb, 30, replace=False); site_of_rank = np.argsort(rank); b1 = np.clip(e + w * rng.standard_normal(n), 0, 1)
+    for j in pick:
+        s = site_of_rank[j * AW.BLOCK:(j + 1) * AW.BLOCK]; b1[s] = np.clip(e[s] + rng.choice((-1.0, 1.0)) * 4 * w[s], 0, 1)
+    r1 = AW.distance_core(b1, e, w, rank); br = rank[r1["_block_sites"][:, 0]] // AW.BLOCK; cc = r1["_call"]
+    f = float(np.isin(pick, br[cc]).mean()); called = int(cc.sum()); false = int((cc & ~np.isin(br, pick)).sum())
+    ok_c = f >= 0.8 - 2 * np.sqrt(0.8 * 0.2 / 30) and called > 0 and false / called <= 0.05 + 2 * np.sqrt(0.05 * 0.95 / called) \
+        and r1["whole"]["ratio"] > r0["whole"]["ratio"] + 2 * r1["whole"]["ratio_se"]
+    th = np.arccos(np.clip(np.sqrt(b1 * e) + np.sqrt((1 - b1) * (1 - e)), -1, 1)); ok_d = float(np.max(np.abs(np.asarray(LS._theta(b1, e)) - th))) <= 1e-15
+    info = dict(unplanted=dict(whole=(r0["whole"]["ratio"], r0["whole"]["ratio_se"]), held=(r0["held_side"]["ratio"], r0["held_side"]["ratio_se"]),
+                               unmethylated=(r0["unmethylated_side"]["ratio"], r0["unmethylated_side"]["ratio_se"])),
+                copies_with_any_call=f"{sum(anyc)}/{copies}", planted_called=f, called=called, false_called=false,
+                planted_whole=(r1["whole"]["ratio"], r1["whole"]["ratio_se"]), one_angle=ok_d, no_retired_word=_no_retired({k: v for k, v in r1.items() if not k.startswith("_")}))
+    return ok_a and ok_b and ok_c and ok_d and info["no_retired_word"], info
+
+
+def W_ARRAY_TRANSFER():
+    """The law's levels on the array scale (R11/R12; built, not yet a reading), stage_array_law.law_to_array / law_levels_on_array. Bars (a)-(e)
+    in the results note."""
+    import stage_array_law as AW, stage_law_constants as LC, stage_law_sphere as LS
+    a, b, _ = AW.transfer_term(); xg = np.linspace(0.01, 0.99, 99)
+    pa = AW.law_to_array(a + b * xg); ok_a = float(np.max(np.abs(pa["linear"] - xg))) <= 1e-12
+    kx, ky, _ = AW.transfer_curve(); rng = np.random.default_rng(3); seg = np.flatnonzero(np.diff(ky) > 0)
+    j = rng.choice(seg, 200); t = rng.uniform(0.01, 0.99, 200); xs = kx[j] + t * (kx[j + 1] - kx[j]); ys = np.interp(xs, kx, ky)
+    pb = AW.law_to_array(ys); ok_b1 = float(np.max(np.abs(pb["curve"] - xs))) <= 1e-9 and not any(pb["flags"])
+    flat = [ky[i] for i in np.flatnonzero(np.diff(ky) <= 0)]; probe = np.array([ky.max() + 0.01, max(ky.min() - 0.005, 0.0)] + flat)
+    pf = AW.law_to_array(probe); ok_b2 = all(bool(f) for f in pf["flags"]) if ky.min() > 0 else all(bool(f) for f in pf["flags"][[0] + list(range(2, len(probe)))])
+    pc = AW.law_to_array(np.array([0.35, 0.95, 0.05, 0.9]), curve=(np.array([0, 0.5, 0.9, 1.0]), np.array([0.1, 0.6, 0.9, 0.9])))
+    ok_c = abs(pc["curve"][0] - 0.25) <= 1e-12 and pc["flags"][0] == "" and "above" in pc["flags"][1] and "below" in pc["flags"][2] and "flat" in pc["flags"][3]
+    x = np.logspace(-2, 0, 60); L = 0.2
+    H = AW.law_levels_on_array(x, L, LC.KAPPA_POOLED, np.ones(60, bool)); U = AW.law_levels_on_array(x, L, LC.KAPPA_POOLED, np.zeros(60, bool))
+    mono = lambda v, s: bool(np.all(s * np.diff(np.asarray(v, float)) >= -1e-15))
+    ok_d = mono(H["sequencing"], -1) and mono(H["linear"], -1) and mono(H["curve"], -1) and mono(U["sequencing"], 1) and mono(U["linear"], 1) and mono(U["curve"], 1)
+    h1 = AW.law_levels_on_array(np.array([LC.L_STAR]), L, LC.KAPPA_POOLED, np.array([True]))
+    ok_d = ok_d and abs(h1["sequencing"][0] - (1 - LS.loss_of_eps(LC.EPS_LAB(LC.EPS_DOMAIN(LC.L_STAR, L))))) <= 1e-15
+    ok_e = all("NOT YET A READING" in r["status"] for r in (pa, pb, pc, H, U, h1))
+    info = dict(linear_max_err=float(np.max(np.abs(pa["linear"] - xg))), curve_max_err=float(np.max(np.abs(pb["curve"] - xs))), curve_range=pb["curve_range"],
+                flat_stretch=pb["flat_stretch"], planted_curve=dict(level_035=float(pc["curve"][0]), flags=list(pc["flags"])), monotone=ok_d,
+                held_at_lstar=dict(sequencing=float(h1["sequencing"][0]), array_linear=float(h1["linear"][0]), array_curve=float(h1["curve"][0]), flag=str(h1["flags"][0])),
+                stray_at_lstar=dict(sequencing=float(AW.law_levels_on_array(np.array([LC.L_STAR]), L, LC.KAPPA_POOLED, np.array([False]))["sequencing"][0])),
+                status=h1["status"])
+    return ok_a and ok_b1 and ok_b2 and ok_c and ok_d and ok_e, info
+
+
+CHECKS["W_PURITY"] = W_PURITY
+CHECKS["W_DOMAINS"] = W_DOMAINS
+CHECKS["W_ARRAY_GLOBE"] = W_ARRAY_GLOBE
+CHECKS["W_ARRAY_DISTANCE"] = W_ARRAY_DISTANCE
+CHECKS["W_ARRAY_TRANSFER"] = W_ARRAY_TRANSFER
+def W_PUBLISHED():
+    """A6: the atlas v3's published tier0 tables (loose_domains, runs, dict_runs) reported by columns through the manifest
+    (stage_atlas_layers.published_tables). Bars (a)-(f) in the second results note."""
+    import pandas as pd, stage_atlas_layers as AL, stage_iamcell_atlas as V
+    d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0"); json.dump({"cells": {"X": {}}}, open(f"{d}/tier0/dictionary.json", "w"))
+    T = {"loose_domains.parquet": pd.DataFrame(dict(cell=["X"] * 5, chrom=["chr1"] * 5, start=np.arange(5, dtype=np.int64) * 1000, end=np.arange(1, 6, dtype=np.int64) * 1000, x_mean=np.linspace(0.4, 0.8, 5).astype(np.float32))),
+         "runs.parquet": pd.DataFrame(dict(cell=["X"] * 7, kind=np.array([1, 2] * 3 + [1], np.int8), cpg_first=np.arange(7, dtype=np.int64), cpg_last=np.arange(7, dtype=np.int64) + 3)),
+         "dict_runs.parquet": pd.DataFrame(dict(cell=["X"] * 3, kind=np.array([1, 2, 2], np.int8), context=["a", "b", "c"]))}
+    import pyarrow as pa, pyarrow.parquet as pq
+    TY = {"loose_domains.parquet": (pa.string(), pa.string(), pa.int64(), pa.int64(), pa.float32()), "runs.parquet": (pa.string(), pa.int8(), pa.int64(), pa.int64()),
+          "dict_runs.parquet": (pa.string(), pa.int8(), pa.string())}
+    for k, v in T.items(): pq.write_table(pa.table({c: pa.array(v[c].tolist(), type=t) for c, t in zip(v.columns, TY[k])}), f"{d}/tier0/{k}")
+    _manifest_dir(d); V._sha_ok.clear()
+    rec, fr = AL.published_tables(d, rows=True)
+    want = {k: [dict(name=c, type=str(t)) for c, t in zip(v.columns, TY[k])] for k, v in T.items()}
+    ok_a = rec["status"] == "OK" and all(rec["tables"][k]["status"] == "OK" and rec["tables"][k]["columns"] == want[k] and rec["tables"][k]["rows"] == len(T[k]) for k in T)
+    ok_b = all(fr[k].reset_index(drop=True).equals(T[k]) for k in T)
+    M = pd.read_csv(f"{d}/manifest.csv"); M[M["file"] != "tier0/dict_runs.parquet"].to_csv(f"{d}/manifest.csv", index=False); V._sha_ok.clear()
+    r2 = AL.published_tables(d); ok_c = r2["tables"]["dict_runs.parquet"]["status"] == "NOT_READ" and r2["tables"]["runs.parquet"]["status"] == "OK"
+    p = f"{d}/tier0/runs.parquet"; b = bytearray(open(p, "rb").read()); b[200] ^= 1; open(p, "wb").write(bytes(b)); V._sha_ok.clear()
+    r3 = AL.published_tables(d); ok_d = r3["tables"]["runs.parquet"]["status"] == "NOT_READ" and "sha256" in r3["tables"]["runs.parquet"]["reason"]
+    old = os.environ.pop("IAMCELL_ATLAS", None)
+    try: ok_e = AL.published_tables(None)["status"] == "NOT_AVAILABLE"
+    finally:
+        if old is not None: os.environ["IAMCELL_ATLAS"] = old
+    nW = 13000; dW, PW = _WAL_atlas(nW); o = AL.read(_WAL_sample(nW, PW, 1), r=dW, shares={"X": 0.05, "Y": 0.01}, block=50, n_units=100)
+    pt = o.get("published_tables") or {}; ok_f = pt.get("status") == "OK" and all(v.get("status") == "NOT_READ" for v in (pt.get("tables") or {}).values()) and len(pt.get("tables") or {}) == 3
+    info = dict(columns={k: [c["name"] + ":" + c["type"] for c in rec["tables"][k]["columns"]] for k in T}, rows={k: rec["tables"][k]["rows"] for k in T},
+                frames_equal=ok_b, not_in_manifest=r2["tables"]["dict_runs.parquet"].get("reason"), changed_byte=r3["tables"]["runs.parquet"].get("reason"), no_atlas=ok_e, in_read=ok_f)
+    return ok_a and ok_b and ok_c and ok_d and ok_e and ok_f, info
+
+
+def W_PERCELL_NO_L(seed=7):
+    """A9: stage_percell_law with a cell the atlas dictionary gives no loose share L: no typed L; that cell NOT_ASSESSABLE with the reason; the
+    other cells still scored; the meter uses only cells with L. Bars (a)-(e) in the second results note."""
+    import inspect, stage_percell_law as S, stage_law_constants as LC
+    rng = np.random.default_rng(seed); R, K, G, NB = 150, 5, 3, 3000
+    per = 2 * (K + G); n = R * per; N = n + NB; cpg = np.arange(1, n + 1, dtype=np.int64)
+    cls = np.full((2, n), 3, np.int8); lvl = np.full((2, n), 65535, np.uint16); x = np.full((2, N), 0.30); x[:, n:] = 0.20; lo, hi, rc, rk = [], [], [], []
+    for r_ in range(R):
+        a = r_ * per; cls[0, a:a + K] = 1; cls[1, a:a + K] = 2; lo.append(cpg[a]); hi.append(cpg[a + K - 1]); rc.append(0); rk.append(1)
+        b = a + K + G; cls[0, b:b + K] = 2; cls[1, b:b + K] = 1; lo.append(cpg[b]); hi.append(cpg[b + K - 1]); rc.append(0); rk.append(2)
+    lvl[cls == 3] = 32767; lvl[1, cls[1] == 1] = 64000
+    ref = dict(cells=np.array(["X", "Y"]), cls=cls, x250=(x[:, :n] * 250).astype(np.uint16), lvl=lvl, cpg=cpg, run_lo=np.array(lo), run_hi=np.array(hi),
+               run_cell=np.array(rc), run_kind=np.array(rk), allbare=np.arange(n + 1, N + 1, dtype=np.int64))
+    par = {"X": dict(L=0.20, kappa=0.70), "Y": dict(kappa=0.90)}
+    d = _atlas_dir(["X", "Y"], {"x250": (np.arange(1, N + 1), (x * 250).astype(np.uint16))}, par)
+    P = S.cell_params(["X", "Y"], r=d)
+    ok_a = P["Y"]["L"] is None and P["Y"]["assessable"] is False and "no loose share L" in P["Y"]["source"] and P["X"]["L"] == 0.2 and P["X"]["assessable"] is True
+    ok_b = "0.16" not in inspect.getsource(S.cell_params)
+    Pl, EPS, STR = S.law_levels(ref, P); meas = np.where(lvl[1] == 65535, np.nan, lvl[1] / 65534.0)
+    ok_c = bool(np.allclose(Pl[1], np.clip(np.where(np.isfinite(meas), meas, 0.5), 1e-6, 1 - 1e-6))) and bool(np.isnan(EPS[1]).all() and np.isnan(STR[1]).all())
+    cfull = np.concatenate([cls, np.full((2, NB), 2, np.int8)], 1); level = np.empty((2, N))
+    eps = np.asarray(LC.EPS_DOMAIN(x[0], 0.2), float); stray = np.asarray(LC.STRAY_DOMAIN(x[0], 0.2, 0.7), float)
+    level[0] = np.where(cfull[0] == 1, 1 - _q_of_eps(eps), np.where(cfull[0] == 2, stray, 0.5)); level[1] = np.where(cfull[1] == 1, 64000 / 65534.0, np.where(cfull[1] == 2, 0.02, 0.5))
+    lines = _draw_whole(rng, level, [0.5, 0.5], int(1.0 * N))
+    with _lab(1.0): out = S.read(lines, {"X": 0.5, "Y": 0.5}, ref=ref, r=d)
+    y = out["cells"]["Y"]; xx = out["cells"]["X"]
+    ok_d = y.get("status") == "NOT_ASSESSABLE" and "no loose share L" in y.get("reason", "") and xx["held"].get("status") == "OK" and xx["bare"].get("status") == "OK"
+    ok_e = out["meter"].get("cells") == ["X"] and out["meter"].get("cells_without_L") == ["Y"]
+    info = dict(Y_params=P["Y"], X_params=P["X"], no_typed_L=ok_b, measured_levels_for_Y=ok_c, Y_row=y, X_held=xx["held"].get("A_cell"), X_bare=xx["bare"].get("B_cell"),
+                meter_cells=out["meter"].get("cells"), meter_without_L=out["meter"].get("cells_without_L"))
+    return ok_a and ok_b and ok_c and ok_d and ok_e, info
+
+
+CHECKS["W_PUBLISHED"] = W_PUBLISHED
+CHECKS["W_PERCELL_NO_L"] = W_PERCELL_NO_L
+# ===== end ARRAY-ATLAS WIRING checks =====
+
+# ===== chain-defect patch 2026-12-11 (wire_checks_defects.py; bars in its results note, written before the first run) =====
+from wire_checks_defects import CHECKS as _DEFECT_CHECKS
+CHECKS.update(_DEFECT_CHECKS)
+
+
+# ===== ARRAY-LAW round 3 (2026-12-11): the ARRAY-LAW test's machinery, its switch, the law route of the array readings, R06 and R07 on
+# arrays. Bars (a)-(g) per check in ARRAY_LAW_BARS_2026-12-11.md, written before the first run; judged by the agreed seed test.
+def _seed_ok(vals, target):
+    """The agreed seed test: the mean over seeds within 2 standard errors of the mean of the planted value."""
+    v = np.asarray(vals, float); sem = float(v.std(ddof=1) / np.sqrt(len(v))); return bool(abs(v.mean() - target) <= 2 * sem), round(float(v.mean()), 6), round(sem, 6)
+
+
+def _WLT_synth(seed, form="line", route="built", held_shift=0.0, n_cells=8, n_chrom=3000):
+    """Synthetic ARRAY-LAW data: 8 cells on chr1-chr4 (even chr2, chr4 fit the transfer; odd chr1, chr3 are compared). Each cell: L, kappa,
+    per site x and class (0 unclassed, 1 held, 2 unmethylated); the law's sequencing level at classed sites (route), a uniform level at
+    unclassed sites; arrays drawn through a planted transfer (the stored line, or the stored bounded curve) with posterior sd 0.01, and
+    sequencing pairs with the same error. held_shift is added to the array level at odd-chromosome held sites."""
+    import pandas as pd, stage_array_law as AW
+    rng = np.random.default_rng(seed); a0, b0, _ = AW.transfer_term(); kx, ky, _ = AW.transfer_curve(); T0 = dict(a=a0, b=b0, kx=kx, ky=ky)
+    chrom = np.repeat(["chr1", "chr2", "chr3", "chr4"], n_chrom); pos = np.concatenate([np.sort(rng.integers(0, 50_000_000, n_chrom)) for _ in range(4)])
+    even = np.isin(chrom, ["chr2", "chr4"]); cells = {}
+    for i in range(n_cells):
+        L, kap = float(rng.uniform(0.05, 0.4)), float(rng.uniform(0.6, 1.0)); cls = rng.choice([0, 1, 2], len(chrom), p=[0.2, 0.5, 0.3])
+        x = np.exp(rng.uniform(np.log(0.01), 0.0, len(chrom))); lv = AW.law_level_sequencing(x, L, kap, cls, route)
+        if form == "line":
+            seq = np.where(cls == 0, rng.uniform(0, 1, len(chrom)), lv); arr = (seq - a0) / b0
+        else:   # the platform responds by the planted curve everywhere: pairs y = g(array) + error; classed sites sit at g^-1(law level)
+            arr = np.where(cls == 0, rng.uniform(kx.min(), kx.max(), len(chrom)), AW.to_array(lv, T0, "curve")); seq = np.interp(arr, kx, ky)
+        mu = arr + rng.normal(0, 0.01, len(chrom)) + np.where((cls == 1) & ~even, held_shift, 0.0); y = seq + rng.normal(0, 0.01, len(chrom))
+        cells[f"cell{i}"] = dict(L=L, kappa=kap, cls=cls, x=x, mu=mu, y=y, post_sd=np.full(len(chrom), 0.01), level=lv)
+    return dict(cells=cells, chrom=chrom, pos=pos, even=even, a0=a0, b0=b0)
+
+
+def _WLT_run(S, form, route, boot=200, seed=0):
+    import pandas as pd, stage_array_law as AW
+    ev = S["even"]; pairs = {c: pd.DataFrame(dict(x=v["mu"][ev], y=v["y"][ev])) for c, v in S["cells"].items()}
+    T = AW.fit_transfer(pairs, boot=boot, seed=seed, curve=(form == "curve")); blocks = np.char.add(S["chrom"].astype(str), (S["pos"] // AW.GENOME_BLOCK_BP).astype(str))
+    per = {c: AW.cell_statistics(v["mu"][~ev], v["post_sd"][~ev], v["level"][~ev], v["cls"][~ev], blocks[~ev], T, form, boot=boot, seed=seed) for c, v in S["cells"].items()}
+    return T, per, {s: AW.pooled_statistics(per, s, boot=boot, seed=seed) for s in AW.SIDES.values()}
+
+
+def W_ARRAY_LAWTEST(seeds=10):
+    """The ARRAY-LAW test's machinery on planted data (bars (a)-(g))."""
+    import stage_array_law as AW
+    A, B, sp, C0, C1, H, R0, R1, F0, F1, d_ci = [], [], True, [], [], [], [], [], [], [], True
+    for s in range(seeds):
+        S = _WLT_synth(1000 + s); T, per, pool = _WLT_run(S, "line", "built", seed=s)
+        A.append(T["a"]); B.append(T["b"]); sp &= (len(T["units"]) == 8) and T["pairs"] == int(S["even"].sum()) * 8
+        C0.append(pool["held"]["median_of_cell_medians"]); C1.append(pool["unmethylated"]["median_of_cell_medians"])
+        S2 = _WLT_synth(2000 + s, held_shift=-0.03); _, _, p2 = _WLT_run(S2, "line", "built", seed=s); H.append(p2["held"]["median_of_cell_medians"])
+        lo, hi = p2["held"]["by_cell_type_ci95"]; d_ci &= hi < 0
+        S3 = _WLT_synth(3000 + s, route="record"); _, _, p3 = _WLT_run(S3, "line", "record", seed=s)
+        R0.append(p3["held"]["median_of_cell_medians"]); R1.append(p3["unmethylated"]["median_of_cell_medians"])
+        S4 = _WLT_synth(4000 + s, form="curve"); _, _, p4 = _WLT_run(S4, "curve", "built", seed=s)
+        F0.append(p4["held"]["median_of_cell_medians"]); F1.append(p4["unmethylated"]["median_of_cell_medians"])
+    a0, b0 = S["a0"], S["b0"]
+    ok_a = _seed_ok(A, a0)[0] and _seed_ok(B, b0)[0]
+    ok_b = sp   # the fit received exactly the even-chromosome pairs (8 cells x even sites); cell_statistics received only odd sites by construction
+    ok_c = _seed_ok(C0, 0.0)[0] and _seed_ok(C1, 0.0)[0]
+    ok_d = _seed_ok(H, -0.03)[0] and d_ci
+    ok_e = _seed_ok(R0, 0.0)[0] and _seed_ok(R1, 0.0)[0]
+    ok_f = _seed_ok(F0, 0.0)[0] and _seed_ok(F1, 0.0)[0]
+    m, na = AW.assessable(["b cells", "neutrophils", "monocytes"], ["b cells", "monocytes", "granulocytes"])
+    ok_g = m == ["b cells", "monocytes"] and list(na) == ["neutrophils"] and "NOT ASSESSABLE" in na["neutrophils"]
+    info = dict(line_a=(_seed_ok(A, a0), a0), line_b=(_seed_ok(B, b0), b0), split=ok_b, built_line_held=_seed_ok(C0, 0.0), built_line_unmethylated=_seed_ok(C1, 0.0),
+                planted_minus_003_held=_seed_ok(H, -0.03), planted_ci_excludes_0_every_seed=d_ci, record_held=_seed_ok(R0, 0.0), record_unmethylated=_seed_ok(R1, 0.0),
+                curve_held=_seed_ok(F0, 0.0), curve_unmethylated=_seed_ok(F1, 0.0), not_assessable=na, seeds=seeds, resamples_per_seed=200)
+    return ok_a and ok_b and ok_c and ok_d and ok_e and ok_f and ok_g, info
+
+
+def _WAS_plant(n=30000, cells=("b cells", "monocytes", "nk cells"), shares=(0.5, 0.3, 0.2), seed=7):
+    """A planted array sample on the chain's IAM-Atlas v2.1 compact copy, a planted layout table and planted records (temporary files)."""
+    import pandas as pd, pyarrow.parquet as pq, stage_metaa_atlas as SA, stage_array_law as AW
+    rng = np.random.default_rng(seed); ids = pq.read_table(os.path.join(SA.ATLAS, "sites.parquet")).column("cpg").to_pylist()
+    pick = [ids[i] for i in np.sort(rng.choice(len(ids), n, replace=False))]; sh = dict(zip(cells, shares))
+    D, _ = AW.array_expected(pd.Series(0.5, index=pick), sh); idx = D.index
+    lay = pd.DataFrame(index=idx); a, b, _ = AW.transfer_term()
+    for c in cells: lay[f"x250::{c}"] = rng.integers(1, 251, len(idx)).astype(float); lay[f"cls::{c}"] = rng.choice([0, 1, 2], len(idx), p=[0.1, 0.7, 0.2])
+    lay["design::EPIC"] = rng.choice(["I", "II"], len(idx)); lay["design::450K"] = lay["design::EPIC"]
+    rec = dict(layout={c: dict(L=float(rng.uniform(0.1, 0.3)), kappa=float(rng.uniform(0.7, 0.95))) for c in cells},
+               transfer={p: {d: dict(a=a, b=b) for d in AW.DESIGNS} for p in AW.PLATFORMS}, verdicts={}, summary="planted record (wire check)")
+    return sh, idx, lay, rec
+
+
+def _WAS_write(rec, verdicts):
+    r = dict(rec, verdicts=verdicts); f = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False); json.dump(r, f); f.close(); return f.name
+
+
+def W_ARRAY_SWITCH():
+    """The switch and the expected state it builds (bars (a)-(e))."""
+    import pandas as pd, stage_array_law as AW
+    sh, idx, lay, rec = _WAS_plant(); beta = pd.Series(0.5, index=idx); cells = list(sh)
+    s0 = AW.array_law_switch("EPIC", path=os.path.join(tempfile.mkdtemp(), "absent.json"))
+    ok_a = not any(v["on"] for v in s0["cells"].values()) and "IAM-Atlas v2.1" in s0["why"]
+    p_on = _WAS_write(rec, {"EPIC": {"II": {"held": {"verdict": "CONSISTENT", "stamp": "AB-planted"}}}})
+    s1 = AW.array_law_switch("EPIC v1", path=p_on); on = [k for k, v in s1["cells"].items() if v["on"]]
+    D0, _ = AW.array_expected(beta, sh); D1, _, r1 = AW.expected_state(beta, sh, "EPIC v1", layout=lay, result_path=p_on)
+    allheld = np.all(np.vstack([lay[f"cls::{c}"].reindex(D1.index).to_numpy() == 1 for c in cells]), axis=0) & (lay["design::EPIC"].reindex(D1.index).to_numpy() == "II")
+    none_on = np.all(np.vstack([~((lay[f"cls::{c}"].reindex(D1.index).to_numpy() == 1) & (lay["design::EPIC"].reindex(D1.index).to_numpy() == "II")) for c in cells]), axis=0)
+    lawmix = sum(sh[c] * AW.law_on_array(D1.index, c, "EPIC", lay, json.load(open(p_on)))[0] for c in cells) / sum(sh.values())
+    err_on = float(np.nanmax(np.abs(D1.e.to_numpy()[allheld] - lawmix[allheld]))); err_off = float(np.max(np.abs(D1.e.to_numpy()[none_on] - D0.e.reindex(D1.index).to_numpy()[none_on])))
+    ok_b = on == [("II", "held")] and allheld.sum() > 100 and err_on <= 1e-9 and err_off <= 1e-12 and r1["sites_wholly_on_law"] == int(allheld.sum())
+    p_ns = _WAS_write(rec, {"EPIC": {"II": {"held": {"verdict": "CONSISTENT", "stamp": None}}}}); ok_c = not any(v["on"] for v in AW.array_law_switch("EPIC", path=p_ns)["cells"].values())
+    p_nc = _WAS_write(rec, {"EPIC": {"II": {"held": {"verdict": "NOT CONSISTENT", "stamp": "AB-planted"}}}}); ok_d = not any(v["on"] for v in AW.array_law_switch("EPIC", path=p_nc)["cells"].values())
+    ok_e = not any(v["on"] for v in AW.array_law_switch("HM450K", path=p_on)["cells"].values())
+    info = dict(on=on, sites_all_held_epic_ii=int(allheld.sum()), max_err_on_law=err_on, max_err_v21=err_off, record=r1, unstamped_off=ok_c, not_consistent_off=ok_d, other_platform_off=ok_e)
+    return ok_a and ok_b and ok_c and ok_d and ok_e, info
+
+
+def W_ARRAY_LAWROUTE():
+    """The array readings on the law route (bars (a)-(e))."""
+    import pandas as pd, stage_array_law as AW
+    sh, idx, lay, rec = _WAS_plant(seed=11); cells = list(sh)
+    p_on = _WAS_write(rec, {"EPIC": {d: {s: {"verdict": "CONSISTENT", "stamp": "AB-planted"} for s in AW.SIDES.values()} for d in AW.DESIGNS}})
+    p_off = os.path.join(tempfile.mkdtemp(), "absent.json"); kw = dict(platform="EPIC", layout=lay, result_path=p_on)
+    D, _, r = AW.expected_state(pd.Series(0.5, index=idx), sh, **kw); rng = np.random.default_rng(12)
+    b = pd.Series(np.clip(D.e + D.w * rng.standard_normal(len(D)), 0, 1), index=D.index)
+    g = AW.array_globe(b, sh, **kw); n = g["sites_placed"]; m, sd = g["site_z"]["mean"], g["site_z"]["sd"]; v = sd ** 2
+    ok_a = abs(m) <= 2 * np.sqrt(v / n) and abs(v - 1) <= 2 * np.sqrt(2 / (n - 1)) and g["expected_state"]["sites_on_law"] > 0
+    dist = AW.array_distance(b, sh, **kw); ok_b = abs(dist["whole"]["ratio"] - 1) <= 2 * dist["whole"]["ratio_se"]
+    p0 = AW.array_law_projection(b, sh, platform="EPIC", layout=lay, result_path=p_off); p1 = AW.array_law_projection(b, sh, **kw)
+    ok_c = p0["status"] == "NOT_RUN" and p1["status"] == "OK" and abs(p1["whole"]["ratio"] - 1) <= 2 * p1["whole"]["ratio_se"]
+    Dw = D[D.on_law >= 1.0]; R = json.load(open(p_on)); S, C = {}, {}
+    for c in cells: _, S[c], C[c], des = AW.law_on_array(Dw.index, c, "EPIC", lay, R)
+    lv = sum(sh[c] * S[c] for c in cells) / sum(sh.values()); a, b_, _ = AW.transfer_term(); one = np.all(np.vstack([C[c] == C[cells[0]] for c in cells]), axis=0)
+    exact = pd.Series(0.5, index=idx); exact.loc[Dw.index] = (lv - a) / b_
+    r12 = AW.array_derived(exact, sh, **kw); bd = r12.get("by_design", {})
+    ok_d1 = all(abs(bd[d][s]["ratio"] - 1) <= 1e-9 for d in bd for s in ("held", "unmethylated") if s in bd[d]) and len(bd) == 2
+    lv15 = np.where(C[cells[0]] == 1, 1 - 1.5 * (1 - lv), lv); ex15 = exact.copy(); ex15.loc[Dw.index] = (lv15 - a) / b_
+    bd15 = AW.array_derived(ex15, sh, **kw).get("by_design", {}); ok_d2 = all(abs(bd15[d]["held"]["ratio"] - 1.5) <= 1e-9 and abs(bd15[d]["unmethylated"]["ratio"] - 1) <= 1e-9 for d in bd15)
+    ok_e = all(_no_retired({k: v for k, v in x.items() if not k.startswith("_")}) for x in (g, dist, p0, p1, r12))
+    info = dict(sites_on_law=r["sites_on_law"], globe_z=(m, v, n), distance=(dist["whole"]["ratio"], dist["whole"]["ratio_se"]), projection_off=p0.get("reason"),
+                projection_on=(p1.get("whole") or {}).get("ratio"), derived_exact={d: {s: bd[d][s]["ratio"] for s in bd[d]} for d in bd},
+                derived_15={d: bd15[d]["held"]["ratio"] for d in bd15}, no_retired_word=ok_e)
+    return ok_a and ok_b and ok_c and ok_d1 and ok_d2 and ok_e, info
+
+
+def _gh_EH(e, w, k=64):
+    """E[H(clip(e + w Z, 0, 1))], Z standard normal, per site by Gauss-Hermite quadrature (the planted known answer)."""
+    import stage_array_law as AW
+    t, wt = np.polynomial.hermite.hermgauss(k); b = np.clip(e[:, None] + w[:, None] * np.sqrt(2) * t[None, :], 0, 1)
+    return (AW._H(b) * wt[None, :]).sum(1) / np.sqrt(np.pi)
+
+
+def W_ARRAY_ENTROPY(seeds=10, n=20000):
+    """R06 on arrays, entropy_core and entropy_z (bars (a)-(d))."""
+    import stage_array_law as AW
+    rng = np.random.default_rng(61); e = np.where(rng.random(n) < 0.6, rng.uniform(0.85, 0.97, n), rng.uniform(0.02, 0.12, n)); w = rng.uniform(0.01, 0.03, n); rank = rng.permutation(n)
+    r0 = AW.entropy_core(e, e, rank); ok_a = abs(r0["ratio"] - 1) <= 1e-12 and float(np.max(np.abs(AW.entropy_z(e, e, w)))) == 0.0
+    He = AW._H(e).sum(); EH = _gh_EH(e, w); k_b = float(EH.sum() / He)
+    flip = rng.random(n) < 0.3; k_c = float((np.where(flip, 1.0, EH)).sum() / He)
+    vb, vc, above = [], [], True
+    for s in range(seeds):
+        r = np.random.default_rng(600 + s); b = np.clip(e + w * r.standard_normal(n), 0, 1); vb.append(AW.entropy_core(b, e, rank)["ratio"])
+        bc = np.where(flip, 0.5, b); rc = AW.entropy_core(bc, e, rank); vc.append(rc["ratio"]); above &= rc["ratio"] > 1 + 2 * rc["ratio_se"]
+    ok_b = _seed_ok(vb, k_b)[0]; ok_c = _seed_ok(vc, k_c)[0] and above
+    z = AW.entropy_z(np.array([0.90, 0.10]), np.array([0.95, 0.05]), np.array([0.02, 0.02])); ok_d = bool(np.all(z > 0))
+    return ok_a and ok_b and ok_c and ok_d, dict(identity=r0["ratio"], known_b=round(k_b, 6), read_b=_seed_ok(vb, k_b), known_c=round(k_c, 6), read_c=_seed_ok(vc, k_c),
+                                                 every_seed_above=above, z_toward_coin_flip=z.round(3).tolist())
+
+
+def W_ARRAY_CLUSTERING(copies=40, n=20000):
+    """R07 on arrays, clustering_core and array_clustering (bars (a)-(c))."""
+    import pandas as pd, stage_array_law as AW
+    rng = np.random.default_rng(71); rank = rng.permutation(n); ch = np.full(n, "genome"); over = []
+    for c in range(copies):
+        r = AW.clustering_core(rng.standard_normal(n), rank, ch, seed=c); over.append(r["C"] > r["limit"])
+    fa = float(np.mean(over)); ok_a = fa <= 0.05 + 2 * np.sqrt(0.05 * 0.95 / copies)
+    site_of_rank = np.argsort(rank); nb = n // AW.BLOCK; planted_all = True
+    for c in range(copies):
+        z = rng.standard_normal(n); pick = rng.choice(nb, int(0.05 * nb), replace=False)
+        for j in pick: z[site_of_rank[j * AW.BLOCK:(j + 1) * AW.BLOCK]] += 1.0
+        r = AW.clustering_core(z, rank, ch, seed=c); planted_all &= r["C"] > r["limit"]
+    sh, idx, lay, rec = _WAS_plant(seed=13); D, _ = AW.array_expected(pd.Series(0.5, index=idx), sh)
+    b = pd.Series(np.clip(D.e + D.w * np.random.default_rng(14).standard_normal(len(D)), 0, 1), index=D.index)
+    rc = AW.array_clustering(b, sh, platform="EPIC", layout=lay, result_path=os.path.join(tempfile.mkdtemp(), "absent.json"))
+    ok_c = rc.get("status") == "OK" and "expected_state" in rc and _no_retired(rc)
+    return ok_a and planted_all and ok_c, dict(false_alarm_share=fa, copies=copies, planted_all_above=planted_all, real_path=dict(status=rc.get("status"), C=rc.get("C"), limit=rc.get("limit")))
+
+
+CHECKS["W_ARRAY_LAWTEST"] = W_ARRAY_LAWTEST
+CHECKS["W_ARRAY_SWITCH"] = W_ARRAY_SWITCH
+CHECKS["W_ARRAY_LAWROUTE"] = W_ARRAY_LAWROUTE
+CHECKS["W_ARRAY_ENTROPY"] = W_ARRAY_ENTROPY
+CHECKS["W_ARRAY_CLUSTERING"] = W_ARRAY_CLUSTERING
+
+
+# ===== BUILD12 checks (build 2026-12-11: rows B18, B15, B10, AT20, AT21, V01, V02, V04, V05, S02; wire_checks_build12.py) =====
+from wire_checks_build12 import BUILD12_CHECKS
+CHECKS.update(BUILD12_CHECKS)
+# ===== end BUILD12 checks =====
 
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0

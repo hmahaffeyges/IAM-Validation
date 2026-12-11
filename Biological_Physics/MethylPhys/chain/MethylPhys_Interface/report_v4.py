@@ -502,26 +502,25 @@ def _sections_v5(o):
 LS_BASIS = {"angle_law": ("about the floor", "calculated: measured state against the derived law"), "alarm_law": ("1", "calculated (counting floor, edit 198)"),
             "fidelity_law": ("cos^2 of the floor", "calculated"), "power_factor": ("cos of the floor", "calculated; an analogy to the grid's power factor"),
             "angle_law_atlas": ("small", "derived law against the measured atlas (no sample)"), "angle_atlas": ("about the floor", "measured against the measured atlas"),
-            "hold_vs_self": ("1", "IAM-A's own line (calibrated)"), "hold_vs_law": ("1", "derived: the held-error counter's exact expectation under the law on the sample's own molecules (F702), on the laboratory's term"),
+            "hold_vs_law": ("1", "derived: the held-error counter's exact expectation under the law on the sample's own molecules (F702), on the laboratory's term"),
             "kicks_held": (f"{LC.E_HOLD:.3f}", f"derived: ln({LC.G_OVER_F:.2f})"), "phi": (f"{LC.PHI:.4f}", f"derived: E_hold/M (compact form ln M/M = {LC.PHI_COMPACT:.4f})"), "coins_per_restore": ("2", "derived: two coins per restore (A2), by the slow-write identity"),
-            "koide_q": (f"{LC.Q_CELL:.4f}", LC.TAGS["Q_CELL"].lower() + " (Koide's balance)"), "write_vs_law": ("1", "law: the writer's 1/(1 + D) less the eraser, plus the meter"),
-            "loose_share": ("", "measured"), "halves": ("1", "instrument check (calculated)"), "depth": ("", "measured")}
+            "koide_q": (f"{LC.Q_CELL:.4f}", LC.TAGS["Q_CELL"].lower() + " (the restore balance)"), "halves": ("1", "instrument check (calculated)"), "depth": ("", "measured")}
 def _law_sphere_sec(o):
-    """Edit 206: IAM's Law Sphere in the report: every output, whole and per job, beside its healthy (law) value and its basis."""
+    """Edit 206: IAM's Law Sphere in the report: every output, whole and per job, beside its reference (law) value and its basis."""
     ls = (o.get("development") or {}).get("law_sphere") or {}; gg = (o.get("development") or {}).get("genome_globe") or {}
     h = "<h2 id='v4-law-sphere'>IAM's Law Sphere: the sample against the law</h2>"
     if ls.get("status") != "OK":
         return h + f"<p>{chip('not run')} {E(str(ls.get('reason') or 'not run on this sample (it needs a sequencing molecule file)'))}</p>"
     W = ls.get("whole") or {}; L = ls.get("layers") or []
-    if ls.get("html"): h += f"<p><a href='{E(ls['html'])}'>Open IAM's Law Sphere</a>: every output below as a layer on the sphere, each unit coloured by how far it departs from its healthy value.</p>"   # edit 208 law_sphere_page
-    h += ("<p>" + chip("development") + " Each unit of the sequencing sphere (a CpG island, or 50 CpGs outside islands; "
-          f"{E(str(ls.get('units_in_reference')))} units) is read from this sample's own molecules and set against the state IAM's Law predicts for the "
-          f"sample's own cells (held error predicted for this sample {E(str(ls.get('predicted_held_err')))}; the law's {E(str(ls.get('law_held_err')))}). "
-          "Each angle is judged against its counting floor: a healthy sample read this deeply sits near 1 on the floor ratio.</p>")
+    if ls.get("html"): h += f"<p><a href='{E(ls['html'])}'>Open IAM's Law Sphere</a>: every output below as a layer on the sphere, each pixel coloured by how far it departs from its reference value.</p>"   # edit 208 law_sphere_page
+    h += ("<p>" + chip("development") + " Each pixel of the sphere (a CpG island, or 50 CpGs outside islands, on Atlas_IAMCell v3) is read from "
+          "this sample's own molecules and set against the state IAM's Law predicts for the sample's own cells (the law's held error per site "
+          f"{E(str((ls.get('law') or {}).get('eps_law')))} before the laboratory's term). "
+          "Each angle is judged against its counting floor: a sample on the law read this deeply sits near 1 on the floor ratio.</p>")
     rows = "".join(f"<tr><td>{E(x['name'])}</td><td><b>{E(_f(W.get(x['key'] + ('_rms' if x['key'].startswith('angle') and x['key'] + '_rms' in W else ''))))}</b></td>"
                    f"<td>{E(LS_BASIS.get(x['key'], ('', ''))[0])}</td><td>{E(x['unit'])}</td><td>{E(LS_BASIS.get(x['key'], ('', ''))[1])}</td><td>{E(x['about'])}</td></tr>" for x in L)
-    h += "<table><tr><th>output</th><th>this sample</th><th>healthy (law)</th><th>unit</th><th>basis</th><th>what it is</th></tr>" + rows + "</table>"
-    J = ls.get("jobs") or {}; K = ["units", "alarm_law", "fidelity_law", "power_factor", "hold_vs_law", "coins_per_restore", "write_vs_law", "loose_share"]
+    h += "<table><tr><th>output</th><th>this sample</th><th>reference (law)</th><th>unit</th><th>basis</th><th>what it is</th></tr>" + rows + "</table>"
+    J = ls.get("jobs") or {}; K = ["units", "alarm_law", "fidelity_law", "power_factor", "hold_vs_law", "coins_per_restore", "kicks_held", "phi"]
     if J:
         h += ("<h3>By job (territory)</h3><table><tr><th>job</th>" + "".join(f"<th>{E(k)}</th>" for k in K) + "</tr>"
               + "".join("<tr><td>" + E(j) + "</td>" + "".join(f"<td>{E(_f(v.get(k)))}</td>" for k in K) + "</tr>" for j, v in sorted(J.items())) + "</table>")

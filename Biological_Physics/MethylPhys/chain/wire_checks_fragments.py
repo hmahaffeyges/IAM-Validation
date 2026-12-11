@@ -195,7 +195,10 @@ def W_FRAG_PAT(seed=23, n_held=60000, n_bare=40000, n_mark=6000, bg_rate=0.003, 
     L = 0.2; ql = float(qbis(np.array([LC.EPS_LAB(LC.EPS_DOMAIN(LC.L_STAR, L))]))[0]); lev = dict(held=1 - ql, bare=float(LC.STRAY_DOMAIN(LC.L_STAR, L, LC.KAPPA_POOLED)), coin=0.5)
     st = rng.choice(["held", "bare", "coin"], 20000, p=[0.5, 0.3, 0.2]); ul = [f"chr1\t{N + 10}\t{''.join('C' if u < lev[z] else 'T' for u in rng.random(10))}\t1" for z in st]
     U = SF.pat_pass(ul, {}, None, None, L=L)["uxm"]; tru = {k: float(np.mean(st == v)) for k, v in (("U", "bare"), ("M", "held"), ("X", "coin"))}
-    okU = all(_within(U[k], tru[k], U[k + "_se"]) for k in ("U", "M", "X"))
+    # known answer (register GLOBE AND FRAGMENT CHECKS, 2026-12-11): the classifier's exact expected output, not the state labels
+    Ac = SF.class_given_state(10, U["law_levels"]); fr = np.array([tru["U"], tru["M"], tru["X"]]); exp_c = fr @ Ac
+    tru_c = dict(U=float(exp_c[0]), M=float(exp_c[1]), X=float(exp_c[2]))
+    okU = all(_within(U[k], tru_c[k], U[k + "_se"]) for k in ("U", "M", "X")) and all(_within(U["state_shares"][k], tru[k], U["state_shares"][k + "_se"]) for k in ("U", "M", "X"))
     okC = all(ch[k]["status"] == "NOT_AVAILABLE" and ".pat" in ch[k]["reason"] for k in ("F1", "F2", "F3", "F4")) and ch["removed_from_count"] == ["mol_low_share", "mol_mid_share"] \
           and "mol_low_share" not in o["iam_a"]["count"] and ch["loss_runs"]["status"] == "OK" and ch["background"]["status"] == "OK" and ch["uxm"]["status"] == "OK" \
           and ch["windows"]["status"] == "OK"

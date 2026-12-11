@@ -14,7 +14,8 @@ THE SCORES (1 = the law's reference point; right of 1 = more writing):
         (stage_law_sphere.loss_of_eps; F702: like with like), T = ATLAS_TERM_LAW (laboratory, by role) applied through A_CONTROL_FREE
   bare  B_X = (q_X - meter) / mean_i 1/(1 + D_X,i),  ln D_X,i = LND_LEVEL + n_b - n_b ln(x_X,i / l*),  n_b = kappa_X Q_CELL (1 - L_X)
         meter = the sample's mark rate at the all-bare CpGs in EXCESS of the law's own strays there (meter_excess, F702), floored at 0
-  L_X, kappa_X: the cell's own from the atlas v3 dictionary (measured by role); cells without them: L from the classed share, kappa the law module's KAPPA_POOLED, flagged.
+  L_X, kappa_X: the cell's own from the atlas v3 dictionary (measured by role); a cell without kappa takes the law module's KAPPA_POOLED, flagged;
+  a cell without L is NOT ASSESSABLE (A9, 2026-12-11: no typed L) and enters others' mixtures at its measured atlas level.
 SCORE FIRST (B18): at CpGs every classed cell keeps bare, the sample's written calls and fully written molecules per million, read before
 any cell is identified (the plasma zero, F536).
 Development reading on the information-sphere branch; no sample is read with it before the known-answer pass and the author's sign-off."""
@@ -38,15 +39,19 @@ def load_ref(path=None):
 
 def cell_params(cells, classed_L=None, r=None):
     """Each cell's layout loose share L and kappa from the atlas v3 dictionary (tier0/dictionary.json, measured by role; wiring edit 2026-12-09).
-    A cell the dictionary gives no kappa takes the law module's KAPPA_POOLED; one with no L takes its classed share; both flagged."""
+    A cell the dictionary gives no kappa takes the law module's KAPPA_POOLED, flagged. A cell the dictionary gives no L is NOT ASSESSABLE on
+    the law (A9, 2026-12-11): L None, assessable False, the reason stated; no L is typed or borrowed (classed_L is no longer read)."""
     D = {}
     if V3.root(r) is not None: D = json.load(open(V3.tier0("dictionary.json", r=r)))["cells"]
     out = {}
     for c in cells:
         d = D.get(str(c)) or {}; L = d.get("L"); k = d.get("kappa")
-        out[str(c)] = dict(L=float(L) if L is not None else float((classed_L or {}).get(str(c), 0.16)), kappa=float(k) if k is not None else KAPPA_POOLED,
-                           source="atlas v3 dictionary" if (L is not None and k is not None) else "atlas v3 dictionary with "
-                           + ", ".join(x for x, v in (("L from the classed share", L), ("kappa pooled (law module)", k)) if v is None))
+        if L is None:
+            out[str(c)] = dict(L=None, kappa=float(k) if k is not None else KAPPA_POOLED, assessable=False,
+                               source="NOT ASSESSABLE: the atlas v3 dictionary gives no loose share L for this cell, so its law levels cannot be formed (no L is typed)")
+            continue
+        out[str(c)] = dict(L=float(L), kappa=float(k) if k is not None else KAPPA_POOLED, assessable=True,
+                           source="atlas v3 dictionary" if k is not None else "atlas v3 dictionary with kappa pooled (law module)")
     return out
 
 def law_levels(ref, params):
@@ -56,6 +61,8 @@ def law_levels(ref, params):
     P = np.empty(cls.shape); EPS = np.empty(cls.shape); STR = np.empty(cls.shape)
     for j, c in enumerate(cells):
         L, k = params[c]["L"], params[c]["kappa"]
+        if L is None:   # A9 (2026-12-11): no L in the dictionary, no law level; the cell enters others' mixtures at its measured atlas level (0.5 where none)
+            EPS[j] = np.nan; STR[j] = np.nan; P[j] = np.where(np.isfinite(lvl[j]), lvl[j], 0.5); continue
         eps = np.asarray(LC.EPS_DOMAIN(x[j], L), dtype=np.float64); stray = np.asarray(LC.STRAY_DOMAIN(x[j], L, k), dtype=np.float64)   # law-module functions (IAM-Web eq:EPS_DOMAIN, eq:STRAY_DOMAIN)
         EPS[j] = eps; STR[j] = stray
         P[j] = np.where(cls[j] == 1, 1 - LS.loss_of_eps(LC.EPS_LAB(eps)), np.where(cls[j] == 2, stray, np.where(np.isfinite(lvl[j]), lvl[j], 0.5)))
@@ -122,7 +129,10 @@ def meter_excess(ab, ref, shares, params, r=None):
     if not len(ab_) or not len(n_i) or n_i.sum() <= 0: return dict(meter=0.0, status="NOT_MEASURED", reason="no calls at all-bare CpGs: nothing removed")
     rr = V3.root(r)
     if rr is None: return dict(meter=0.0, status="NOT_MEASURED", reason="atlas v3 not available for the all-bare CpGs' domain looseness: nothing removed")
-    cells = sorted(c for c, v in shares.items() if v > 0); w = np.array([shares[c] for c in cells], float); w = w / w.sum()
+    noL = sorted(c for c, v in shares.items() if v > 0 and (params.get(c) or {}).get("L") is None)   # A9: cells without L leave the meter's law strays
+    cells = sorted(c for c, v in shares.items() if v > 0 and c not in noL)
+    if not cells: return dict(meter=0.0, status="NOT_MEASURED", reason="no present cell has its own loose share L: nothing removed", cells_without_L=noL)
+    w = np.array([shares[c] for c in cells], float); w = w / w.sum()
     X = np.full((len(ab_), len(cells)), np.nan)
     for f in sorted(V3.manifest(rr)):
         if not f.startswith("tier1/x250/"): continue
@@ -135,7 +145,7 @@ def meter_excess(ab, ref, shares, params, r=None):
     if not ok.any(): return dict(meter=0.0, status="NOT_MEASURED", reason="no all-bare CpG carries a domain looseness in the atlas v3: nothing removed")
     obs = float(m_i[ok].sum() / n_i[ok].sum()); law = float((n_i[ok] * lawv[ok]).sum() / n_i[ok].sum())
     return dict(meter=max(0.0, obs - law), status="OK", mark_rate=round(obs, 7), law_stray=round(law, 7), excess=round(obs - law, 7), sites=int(ok.sum()), calls=float(n_i[ok].sum()),
-                cells=cells, what="the sample's mark rate at the all-bare CpGs less the law's own strays there (floored at 0): the laboratory's false marks")
+                cells=cells, cells_without_L=noL, what="the sample's mark rate at the all-bare CpGs less the law's own strays there (floored at 0): the laboratory's false marks")
 
 def read(lines, shares, ref=None, classed_L=None, detected=None, r=None):
     """lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); r: the atlas v3 folder (default IAMCELL_ATLAS);
@@ -153,6 +163,8 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None):
     not_detected = sorted(c for c in present if _det is not None and c.strip().lower() not in _det)
     for c in present:
         if c in not_detected: continue
+        if params[c]["L"] is None:   # A9 (2026-12-11): not assessable on the law without the cell's own loose share
+            res[c] = dict(share=float(shares[c]), params=params[c], status="NOT_ASSESSABLE", reason=params[c]["source"]); continue
         j = cells.index(c); others = [cells.index(o) for o in present if o != c]
         w_o = np.array([shares[cells[o]] for o in others], np.float64)
         if not len(others): others = [j]; w_o = np.array([1.0])

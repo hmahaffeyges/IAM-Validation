@@ -37,8 +37,16 @@ TLEN_MAX = 1000                              # longer pairs are not single cell-
 CENTRE_BP = NUCLEOSOME_CORE_BP // 2
 FLANK_BP = (1000, 3000)
 JACK_BLOCKS = 20                             # block jackknife for the sharpness's standard error
-SIBLING_MARKERS = 50                         # markers per sibling pair: the Deconvolver reference's per-class count (deconv_reference_v3.json per_class)
-MU_FLOOR = 0.01                              # the Deconvolver reference's sd floor (deconv_reference_v3.json sd_floor): no marker level read as exactly 0 or 1
+DECONV_REF_JSON = os.path.join(HERE, "Runtime Matrices", "IAMCell_v3", "deconv_reference_v3.json")
+def deconv_ref_constants(path=None):
+    """The two values the per-molecule readings take from the Deconvolver's v3 reference, read from its record (never typed): per_class, the
+    markers per sibling pair, and sd_floor, the floor that keeps a marker level off exactly 0 or 1. (None, None) without the record: the
+    reference itself is then absent too, and the readings that use these values return NOT_AVAILABLE (no Deconvolver reference)."""
+    import json as _json
+    try: J = _json.load(open(path or DECONV_REF_JSON, encoding="utf-8"))
+    except FileNotFoundError: return None, None
+    return int(J["per_class"]), float(J["sd_floor"])
+SIBLING_MARKERS, MU_FLOOR = deconv_ref_constants()   # deconv_reference_v3.json per_class and sd_floor
 BATCH = 20000                                # molecules per vectorised batch of the unwritten-run expectation
 K_COUNT = 2                                  # coverage factor of every counting range (GUM, k = 2, the agreed bar)
 AUTOSOMES = tuple(f"chr{i}" for i in range(1, 23))
@@ -339,6 +347,35 @@ def _law_states(L):
     return dict(held=1 - q0, bare=s0, coin=coin)
 
 
+STATES = ("bare", "held", "coin")
+
+def class_given_state(n, p):
+    """For a molecule of n calls, P(most-likely class c | law state s) at the law's three levels p: a 3 x 3 array [s, c], exact over k = 0..n
+    with the same most-likely rule as uxm_on_law."""
+    A = np.zeros((3, 3))
+    for k in range(n + 1):
+        ll = [k * math.log(p[t]) + (n - k) * math.log(1 - p[t]) for t in STATES]; cc = int(np.argmax(ll))
+        for i, t in enumerate(STATES): A[i, cc] += math.comb(n, k) * p[t] ** k * (1 - p[t]) ** (n - k)
+    return A
+
+def state_shares(nk, p, min_calls, sh, N):
+    """The law-state shares behind the classified U/X/M shares: the classified shares unmixed through the confusion matrix the law gives
+    (class_given_state, weighted by the sample's own molecule lengths), on the simplex (non-negative least squares, normalised); SE by the
+    delta method from the multinomial counting of the classified shares."""
+    from scipy.optimize import nnls
+    ln = collections.Counter()
+    for (n, k), w in nk.items():
+        if n >= min_calls: ln[n] += w
+    A = sum(w * class_given_state(int(n), p) for n, w in ln.items()) / max(sum(ln.values()), 1)
+    o = np.array([sh[t] for t in STATES])
+    x, _ = nnls(np.vstack([A.T, 10.0 * np.ones(3)]), np.r_[o, 10.0]); x = x / x.sum()
+    try:
+        Ai = np.linalg.inv(A.T); Co = (np.diag(o) - np.outer(o, o)) / N; Cx = Ai @ Co @ Ai.T; se = np.sqrt(np.clip(np.diag(Cx), 0, None))
+    except np.linalg.LinAlgError: se = np.full(3, np.nan)
+    return dict(U=_r(x[0]), M=_r(x[1]), X=_r(x[2]), U_se=_r(se[0]), M_se=_r(se[1]), X_se=_r(se[2]),
+                confusion={t: {c: _r(A[i, j], 6) for j, c in enumerate(STATES)} for i, t in enumerate(STATES)},
+                meaning="the shares of molecules in each law state, the classified shares corrected for the law's own misclassification at each molecule length")
+
 def uxm_on_law(nk, L, min_calls):
     """nk: Counter {(calls, written): molecules}. Each molecule's most likely law state by its binomial likelihood; shares with counting
     standard errors. U = the bare state (unmethylated), M = the held state, X = the coin flip (every site of the molecule at 1/2)."""
@@ -350,8 +387,9 @@ def uxm_on_law(nk, L, min_calls):
     N = sum(tot.values())
     if N == 0: return _na("uxm", f"no molecules with at least {min_calls} calls")
     sh = {s: tot[s] / N for s in ("bare", "held", "coin")}; se = {s: math.sqrt(v * (1 - v) / N) for s, v in sh.items()}
+    st = state_shares(nk, p, min_calls, sh, N)
     return dict(name=NAMES["uxm"], status="OK", molecules=int(N), min_calls=min_calls, U=_r(sh["bare"]), X=_r(sh["coin"]), M=_r(sh["held"]),
-                U_se=_r(se["bare"]), X_se=_r(se["coin"]), M_se=_r(se["held"]), law_levels={k: _r(v, 8) for k, v in p.items()}, loose_share=_r(L, 5),
+                U_se=_r(se["bare"]), X_se=_r(se["coin"]), M_se=_r(se["held"]), state_shares=st, law_levels={k: _r(v, 8) for k, v in p.items()}, loose_share=_r(L, 5),
                 rule="each molecule's most likely state among the law's three levels at l* = 1/e and the sample's loose share (kappa pooled, flagged); no cut-offs")
 
 
@@ -561,7 +599,8 @@ def channel(a, o, cnt=None):
         L = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", (cnt or {}).get("loose_share"))
         T = None
         if shares:
-            ref = PL.load_ref(); T = atlas_tables(list(shares), PL.cell_params(list(shares)), allbare=None if ref is None else ref.get("allbare"))
+            ref = PL.load_ref(); _pp = PL.cell_params(list(shares)); _okL = [c for c in shares if (_pp.get(str(c)) or {}).get("L") is not None]   # A9: cells without L have no law tables
+            T = atlas_tables(_okL, _pp, allbare=None if ref is None else ref.get("allbare")) if _okL else None
         dr = SQ.deconv_reference_v3(); dref = (dr[0]["mu"], dr[0]["cells"]) if dr is not None else None
         sh = shares
         if T is not None:
@@ -575,9 +614,16 @@ def channel(a, o, cnt=None):
             out["windows"] = window_summary(T["pos"], mk, published=T.get("published_windows"), column=T.get("published_window_column"))
         else: out["windows"] = _na("windows", NO_SHARES if not shares else NO_ATLAS)
         with op(a.pat) as fh: out.update(pat_pass(fh, sh, T, dref, L))
+        # build 2026-12-11 (rows B18, B15): a SECOND pass, after the background term is read: blocks on one molecule against the law's
+        # Poisson-binomial tail, then the flagged molecules named by cell (stage_blocks.second_pass)
+        import stage_blocks as _SB
+        if T is not None:
+            with op(a.pat) as fh: out.update(_SB.second_pass(fh, sh, T, dref, out.get("background")))
+        else:
+            for k in ("blocks", "anomalous"): out[k] = _SB._na(k, NO_SHARES if not shares else NO_ATLAS)
     else:
         out["windows"] = _na("windows", "read on the .pat route, from the atlas v3 positions, beside the per-molecule readings")
-        for k in ("assignment", "siblings", "loss_runs", "uxm", "background"): out[k] = _na(k, BAM_NO_PATTERNS)
+        for k in ("assignment", "siblings", "loss_runs", "uxm", "background", "blocks", "anomalous"): out[k] = _na(k, BAM_NO_PATTERNS)
     cnt_o = (o.get("iam_a") or {}).get("count")
     if isinstance(cnt_o, dict):   # C15: the cut-off U/X/M shares (0.70, and 0.2 / 0.8 on a molecule's methylated fraction) leave the output
         out["removed_from_count"] = [k for k in ("mol_low_share", "mol_mid_share") if k in cnt_o]

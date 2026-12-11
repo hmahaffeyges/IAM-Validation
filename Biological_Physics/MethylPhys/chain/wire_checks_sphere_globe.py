@@ -9,7 +9,10 @@ W_GLOBE   stage_globe_v3 on 30,000 synthetic pixels (chr1, chrX, chrY): (a) a sa
           of chr1 and on chrX (right), less writing on held pixels (left); the clustering, the dispersion and the tilt rise; the entropy equals brute force;
           the right calls equal the Locator's (stage_where.read) on the same input; (c) two samples of one person: the planted pixels differ,
           two draws on the law do not; (d) territories: a planted territory beyond its operating limit is changed, one at the law is not;
-          (e) the old readings leave the output and no retired word appears."""
+          (e) the old readings leave the output and no retired word appears; (f) a planted monopole and dipole are measured and kept in the
+          tilt record, and removed (refit below 1e-9) from the map the clustering, spectrum and morphology read; (g) the Minkowski functionals
+          of the sample on the law: at most 2 of the 10 V1/V2 flags outside the shuffle null at k = 2; (h) on the planted sample more than 2,
+          at least one at a threshold of 1 or more (bars written 2026-12-11 before the run)."""
 import os, sys, json, hashlib, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -89,6 +92,16 @@ def _draw(rng, X, held, e_true, err_mult=None, depth=40, opp_mult=8):
     return dict(meth_a=ma.astype(float), calls_a=na.astype(float), meth_b=mb.astype(float), calls_b=nb.astype(float), err=err.astype(float), opp=opp.astype(float))
 
 
+def _disp_seed_test(seed, n=5):
+    """The on-law dispersion as the 5-copy seed test (register GLOBE AND FRAGMENT CHECKS, 2026-12-11): mean index over seeds seed..seed+4 within
+    2 x sqrt(sum SE^2) / n of 1."""
+    import stage_globe_v3 as G
+    v, s2 = [], 0.0
+    for sd in range(seed, seed + n):
+        rng = np.random.default_rng(sd); umap, X, held = _synth(rng); od = G.overdispersion(_draw(rng, X, held, X["e"]), X, 1.0)
+        v.append(od["index_of_dispersion_law"]); s2 += od["index_of_dispersion_se"] ** 2
+    return bool(abs(np.mean(v) - 1) <= 2 * np.sqrt(s2) / n)
+
 def W_GLOBE(seed=29):
     import stage_globe_v3 as G, stage_where as LW
     rng = np.random.default_rng(seed); umap, X, held = _synth(rng); nU = len(X["e"]); e = X["e"]; NS = 32
@@ -100,7 +113,7 @@ def W_GLOBE(seed=29):
     ok_spec = all(abs(r - 1) <= 2 * np.sqrt(2 / m) + 0.05 for r, m in zip(spc["ratio_to_law_white"], nm))
     tail_bar = ep["tail_probability"] + 2 * np.sqrt(ep["tail_probability"] / ep["pixels"])
     a_ok = dict(no_calls=bc["right"]["called"] + bc["left"]["called"] <= 2, epimutation=ep["right"] <= tail_bar and ep["left"] <= tail_bar,
-                clustering=cl["within"] and cl["within_wide"], dispersion=abs(od["index_of_dispersion_law"] - 1) <= 2 * od["index_of_dispersion_se"],
+                clustering=cl["within"] and cl["within_wide"], dispersion=_disp_seed_test(seed),
                 tilt=not tl["monopole_beyond_null"] and not tl["dipole_beyond_null"], spectrum=ok_spec, entropy=abs(R0["entropy"]["ratio_to_law"] - 1) <= 0.02)
     info["on_law"] = a_ok
     # (b) planted
@@ -151,7 +164,26 @@ def W_GLOBE(seed=29):
     o = {"globe": R0, "info_sphere": {}, "cscore_sky": {}, "cscore_each_cell": {}, "_globe_html": "x", "development": {"genome_globe": {}, "sky": {}, "law_sphere": {}}}
     gone = G.retire_old(o, R0); e_ok = dict(old_gone=len(gone) == 6 and set(o) == {"globe", "development"} and set(o["development"]) == {"law_sphere"}, words=_words_ok(R0) and _words_ok(R1))
     info["nothing_old"] = e_ok
-    ok = all(all(v.values()) for v in (a_ok, b_ok, c_ok, d_ok, e_ok))
+    # (f) the measured monopole and dipole: kept in the tilt record, removed before the clustering, the spectrum and the morphology (2026-12-11)
+    import healpy as hp
+    D0 = G.departures(C0, X, 1.0); rk0 = G.genome_rank(umap, nU); z0 = np.where(D0["tested"], D0["z"], np.nan)
+    npx = 12 * NS * NS; pix = (rk0 * npx) // nU; okz = np.isfinite(z0); kz = np.bincount(pix[okz], minlength=npx)
+    nvec = np.array(hp.pix2vec(NS, np.arange(npx), nest=True)).T; fpl = 0.5 + 0.5 * nvec[:, 2]   # planted: monopole 0.5, dipole 0.5 along +z
+    zp = z0.copy(); zp[okz] = z0[okz] + fpl[pix[okz]] / np.sqrt(np.maximum(kz[pix[okz]], 1))
+    skp = G.paint(zp, rk0, NS)[0]; tp = G.tilt(skp, NS, np.random.default_rng(seed + 1))
+    cf = G.tilt_fit(skp, NS); rf = G.tilt_fit(G.paint(G.remove_tilt(zp, rk0, NS, cf), rk0, NS)[0], NS)
+    m1 = G.tilt_fit(G.paint(np.where(D1["tested"], D1["z"], np.nan), G.genome_rank(umap, nU), NS)[0], NS)
+    f_ok = dict(monopole_measured=abs(tp["monopole"] - 0.5) <= 2 * tp["monopole_null_sd"], dipole_measured=abs(tp["dipole_amplitude"] - 0.5) <= 2 * tp["dipole_null_mean"],
+                removed=float(np.max(np.abs(rf))) <= 1e-9, named=(R1["tilt"].get("removed_before") or {}).get("readings") == ["clustering", "spectrum", "morphology"],
+                measured_kept=R1["tilt"]["monopole"] == round(float(m1[0]), 5))
+    info["tilt_removed"] = f_ok; info["tilt_numbers"] = dict(planted=dict(monopole=0.5, dipole=0.5), monopole=tp["monopole"], monopole_null_sd=tp["monopole_null_sd"],
+                                                             dipole=tp["dipole_amplitude"], dipole_null_mean=tp["dipole_null_mean"], refit_max=float(np.max(np.abs(rf))))
+    # (g, h) the Minkowski functionals: on the law within the shuffle null; on the planted sample beyond it
+    flags = lambda R: [(r["nu"], f) for r in R["morphology"]["rows"] for f in ("V1", "V2") if r[f + "_outside_null"]]
+    fg, fh = flags(R0), flags(R1)
+    gh_ok = dict(on_law=len(fg) <= 2, planted=len(fh) > 2 and any(nu >= 1 for nu, _ in fh))
+    info["morphology"] = gh_ok; info["morphology_flags"] = dict(on_law=fg, planted=fh)
+    ok = all(all(v.values()) for v in (a_ok, b_ok, c_ok, d_ok, e_ok, f_ok, gh_ok))
     return ok, info
 
 

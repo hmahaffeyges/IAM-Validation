@@ -18,7 +18,11 @@ Reading per window and kind: observed / expected (1 = the law; above 1 = losses 
 variance phi x expected, phi the sample's own overdispersion from its two read halves; Poisson where phi is 1), mixed over the law module's
 person-to-person width SD_PERSON_LN_HELD in ln of the reading; Benjamini-Hochberg 5 % across windows, per window size and kind. Each window carries
 its reading in ln, the operating half-width at k = 2 (OPERATING_HALFWIDTH of the counting standard error and the person width) and exceedance.
-Each kind also gets a whole-sample reading with its counting standard error. No control samples; nothing fitted."""
+Each kind also gets a whole-sample reading with its counting standard error. No control samples; nothing fitted.
+Windows are counted in Law Sphere pixels, not kilobases (a pixel is a CpG island or 50 consecutive CpGs outside islands, so a window's length on
+the genome varies with CpG density). Each window size therefore also prints the kilobase span its windows cover (window_spans, from the atlas v3
+positions): on the genome (first CpG of the window's first pixel to last CpG of its last pixel) and on the sample (the same over the window's
+pixels that carry the sample's held molecules), as a median and 5-95 % range over the windows, and for every listed place."""
 import os, json, numpy as np
 import stage_law_constants as LC   # IAM's Law: every law number and law function by name
 
@@ -39,6 +43,35 @@ def unit_windows(win_units):
         q = order[chrom[order] == c]
         for i in range(0, len(q), win_units): win[q[i:i + win_units]] = g; g += 1
     return um, win, g
+
+
+def cpg_pos_v3(n_cpg, r=None):
+    """Each CpG's hg19 position from the atlas v3 (the law_level layer's pos column), indexed by CpG (1-based); -1 where the atlas has none.
+    None when the atlas v3 is not available."""
+    import stage_iamcell_atlas as V3
+    r = V3.root(r)
+    if r is None: return None
+    pos = np.full(n_cpg + 2, -1, np.int64)
+    for ch in sorted({f.split("/")[-1][len("law_level_"):-len(".parquet")] for f in V3.manifest(r) if f.startswith("tier1/law_level/")}):
+        P = V3.layer("law_level", ch, [], r=r); i = P["cpg"].to_numpy(np.int64); ok = (i >= 1) & (i <= n_cpg); pos[i[ok]] = P["pos"].to_numpy(np.int64)[ok]
+    return pos
+
+
+def window_spans(win, nW, um, pos, held):
+    """Per window, its span in kilobases: on the genome, from the first to the last CpG position of its pixels; on the sample, the same over its
+    pixels with held molecules (held > 0). NaN where a window has no positioned CpG (or, on the sample, no read pixel)."""
+    n = len(um) - 2; uid = np.asarray(um[1:n + 1], np.int64); p = np.asarray(pos, np.float64)[1:n + 1]; win = np.asarray(win)
+    ok = (uid >= 0) & (uid < len(win)) & (p >= 0); uu = uid[ok]; w = win[uu]; m = w >= 0; uu, w, pp = uu[m], w[m], p[ok][m]
+    def span(sel):
+        lo = np.full(nW, np.inf); hi = np.full(nW, -np.inf); np.minimum.at(lo, w[sel], pp[sel]); np.maximum.at(hi, w[sel], pp[sel])
+        return np.where(np.isfinite(lo), (hi - lo) / 1000.0, np.nan)
+    return span(np.ones(len(w), bool)), span(np.asarray(held, float)[uu] > 0)
+
+
+def _span_summary(v):
+    v = np.asarray(v, float); v = v[np.isfinite(v)]
+    if not len(v): return dict(windows=0)
+    q = np.percentile(v, [5, 50, 95]); return dict(windows=int(len(v)), median_kb=round(float(q[1]), 2), p05_kb=round(float(q[0]), 2), p95_kb=round(float(q[2]), 2))
 
 
 def count_units(lines, um):
@@ -171,10 +204,10 @@ def read_window(O, E, phi, width):
                 places=pl[:TOP], places_in_bundle=min(len(pl), TOP))
 
 
-def read_all(lines, shares, A=None, phi=None, q=None, um=None, windows=None, atlas=None):
+def read_all(lines, shares, A=None, phi=None, q=None, um=None, windows=None, atlas=None, pos=None):
     """Every kind at every window size on one sample. lines: the sample's molecule lines; shares: the Deconvolver's; A: the counts when already made
-    (stage_prefetch); phi: the sample's overdispersion (measure_phi's record or a number); q, um, windows ({size: (window of each pixel, count)})
-    and atlas: given by the planted check, otherwise built here (site_q_v3, unit_windows)."""
+    (stage_prefetch); phi: the sample's overdispersion (measure_phi's record or a number); q, um, windows ({size: (window of each pixel, count)}),
+    atlas and pos (each CpG's position): given by the planted check, otherwise built here (site_q_v3, unit_windows, cpg_pos_v3)."""
     import stage_where as SW
     ph, phrec = SW._phi_of(phi); width = LC.SD_PERSON_LN_HELD
     if um is None: um, _, _ = unit_windows(1)
@@ -188,9 +221,19 @@ def read_all(lines, shares, A=None, phi=None, q=None, um=None, windows=None, atl
                expected="the law's independence at each CpG's own held error (atlas v3, the sample's own shares); a molecule's own count of losses given",
                whole={k: reading(O[k].sum(), E[k].sum(), ph, width) for k in KINDS}, windows={})
     if windows is None: windows = {wu: unit_windows(wu)[1:] for wu in WINDOWS}
+    if pos is None:
+        try: pos = cpg_pos_v3(len(um) - 2, r=atlas)
+        except Exception: pos = None
     for wu, (win, nW) in windows.items():
         m = win >= 0; res = {}
         for kd in KINDS:
             res[kd] = read_window(np.bincount(win[m], O[kd][m], nW), np.bincount(win[m], E[kd][m], nW), ph, width)
-        out["windows"][str(wu)] = dict(units_per_window=wu, windows=int(nW), **res)
+        if pos is not None:   # 2026-12-11: windows are pixels; the kilobases each covers, on the genome and on the sample
+            gk, rk = window_spans(win, nW, um, pos, A["held_b"])
+            span = dict(genome=_span_summary(gk), on_sample=_span_summary(rk), basis="hg19 positions of the atlas v3; on the sample: the window's pixels with held molecules")
+            for kd in KINDS:
+                for pl in (res[kd].get("places") or []):
+                    j = pl["window"]; pl["span_kb"] = None if not np.isfinite(gk[j]) else round(float(gk[j]), 2); pl["span_kb_on_sample"] = None if not np.isfinite(rk[j]) else round(float(rk[j]), 2)
+        else: span = dict(status="NOT_AVAILABLE", reason="no CpG positions (atlas v3 not available)")
+        out["windows"][str(wu)] = dict(units_per_window=wu, pixels_per_window=wu, windows=int(nW), kb_span=span, **res)
     return out

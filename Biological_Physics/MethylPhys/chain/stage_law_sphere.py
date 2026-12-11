@@ -1,69 +1,31 @@
-"""IAM's Law Sphere (sequencing; development, DEV-SPHERE-01). The information sphere of the IAM Sequencing Atlas, read against IAM's Law.
+"""IAM's Law Sphere (sequencing; development). The information sphere of Atlas_IAMCell v3, read against IAM's Law.
 
-The sphere's points are the atlas's own units: each UCSC hg19 CpG island is one unit, and outside islands each block of 50 consecutive CpGs is
-one; a unit has a place when its levels across the 58 healthy types vary beyond its own person-to-person and counting noise. Its job
-(territory) is the family of the type where it departs most from its own level. The runtime reference (Runtime Matrices/Seq_Atlas/law_sphere)
-carries, per unit and type, the pooled level and the share of the unit's CpGs that the type holds.
+The sphere's points are pixels: each UCSC hg19 CpG island is one pixel, and outside islands each block of 50 consecutive CpGs is one. The atlas v3
+carries, per CpG and for each of its 74 cell types, the law's level, the CpG's class (held, unmethylated, loose), the counted level, and per CpG the
+territory (job) its pixel belongs to.
 
-A sample is read from its molecules by IAM-A's own rule (stage_q2_globe.count_pat_regions; stage_q2_selfref quality floor: a molecule of at
-least 6 calls is held when at least 80 % of them are methylated, unmarked when at most 20 %, otherwise loose; a held error is an interior T
-between two C's on a held molecule, a gain an interior C between two T's on an unmarked molecule; even lines give the levels, odd lines the
-molecule classes, so no molecule is used twice). The law's expected point at each unit is built in the sample's own cell shares (the
-Deconvolver): held CpGs at 1 - p, where p is IAM-A's own predicted held error (the self-reference line from the sample's loose share), unmarked
-CpGs at the law's stray level 1/(1 + D) less the eraser's clean-up, plus the meter. Every layer is per unit and per job, each judged against its
-own counting floor (stage_info_sphere.counting_floor, edit 198)."""
+A sample is counted per CpG from its molecules by the held-error counter (count_pat_units on the identity map, count_pat_cpg; stage_q2_selfref quality
+floor: a molecule of at least 6 calls is held when at least 80 % of them are methylated, unmarked when at most 20 %, otherwise loose; a held error
+is an interior T between two C's on a held molecule, a gain an interior C between two T's on an unmarked molecule; even lines give the levels, odd
+lines the molecule classes, so no molecule is used twice); the per-CpG counts are summed into pixels (to_units). The law's expected point at every
+CpG is built from the atlas v3 in the sample's own cell shares (the Deconvolver; expect_v3), and the maintenance error rate is the counter's
+observed isolated losses over their exact expectation on the sample's own qualifying molecules, on the laboratory's term (reading_v3). Every layer
+is per pixel and per job, each judged against its own counting floor (stage_info_sphere.counting_floor). sweep_v3 and fit_v3 (development tools)
+read the v3 reading again over a range of one of its run-time inputs."""
 import os, json, math, numpy as np, pandas as pd
 import stage_q2_selfref as Q2
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REF_DIR = os.path.join(HERE, "Runtime Matrices", "Seq_Atlas", "law_sphere")
 import stage_law_constants as LC   # IAM's Law from M (generated from IAM's derivation record; CHAINAUDIT 2026-12-06)
-EPS_LAW = LC.EPS_LAW     # the law's held error per site: from M and the two-coin push (driven passage, w = 2M)
-M_COIN = LC.M            # kicks per ATP coin: dG_ATP / (N_A k_B T)
-PUSH_LAW = LC.W          # two coins per restore
-D_SELECT = 60            # the writer's selection (A15): stray rate 1/(1 + D)
-ERASER_CLEAN = 0.18      # share of strays the eraser cleans (TET2 + TET3)
-CONV_DEFAULT = 0.0044    # conversion failure when the sample's own is not given (A17)
-R_GAS = 8.314462618     # J/(mol K)
-CARD = dict(   # edit 207: every law input, defaults from the cell simulator's law card (minicell.law_card); --law-set KEY=VALUE or --law-card FILE
-    T_K=LC.T_CELL,       # temperature (K), from the law module (edit 380a: no typed law value); with dG_ATP gives M = dG_ATP / (R T)
-    dG_ATP=LC.DG_ATP,    # the coin's size, J/mol, from the law module (edit 380a; measured input, its band LC.DG_ATP_BAND)
-    coins=2.0,           # ATP coins per restore (derived, A2; minicell SAM_cost)
-    push=None,           # suddenness x in kicks; when set it replaces coins x M
-    held="iama",         # 'iama': held error from IAM-A's own line for this sample; 'law': from the push (driven passage / slow-write rule)
-    line_firm=None, line_slope=None,   # IAM-A's line (held error = firm + slope x loose share); None = the chain's committed line
-    D=60.0,              # writer's selection: stray rate 1/(1 + D) (measured; minicell D_select)
-    eraser_share=0.0,    # share of held losses made by the eraser (minicell eraser_share): held error = restore error / (1 - share)
-    eraser_clean=0.18,   # share of strays the eraser cleans (measured; minicell eraser_stray_clean)
-    conv=None,           # conversion failure; None = 0.0044 (measured; minicell conv_fail)
-    by_type={},          # per cell type, any of: coins, push, eraser_share, held_mult (the per-type level written as a multiplier on held error)
-    by_job={})           # per job (territory), held_mult: a job-specific multiplier
-def card_of(over=None):
-    """The default card with overrides (dict, or 'KEY=VALUE' strings); unknown keys are refused."""
-    c = json.loads(json.dumps(CARD))
-    if isinstance(over, (list, tuple)):
-        o = {}
-        for kv in over:
-            k, v = kv.split("=", 1); k = k.strip()
-            try: v = json.loads(v)
-            except Exception: pass
-            o[k] = v
-        over = o
-    for k, v in (over or {}).items():
-        if k not in c: raise KeyError(f"unknown law-card input {k!r}; known: {sorted(c)}")
-        c[k] = v
-    return c
-def odds_of_push(x):
-    """Held over lost for a write of x kicks: (x/2)/(1 - (1 - e^-x)/x), the slow-write rule (identical to A4's driven passage)."""
-    return float(LC.ODDS_OF_PUSH(float(x)))   # the law module's function (IAM-Web eq:ODDS_OF_PUSH)
 def loss_of_eps(eps):
-    """The per-call loss q whose isolated losses q(1 - q)^2 equal the counter's held error eps (IAM-A's counter and the book's eps count a
-    loss only with both neighbours marked). Assumes losses are independent along the molecule; clustering (coupling) would change it."""
+    """The per-call loss q whose isolated losses q(1 - q)^2 equal the counter's held error eps (the held-error counter and the book's eps
+    count a loss only with both neighbours marked). Assumes losses are independent along the molecule; clustering (coupling) would change it."""
     e = np.asarray(eps, float); q = e.copy()
     for _ in range(30): f = q * (1 - q) ** 2 - e; d = (1 - q) * (1 - 3 * q); q = np.clip(q - f / d, 0, 1 / 3)
     return q
 # ===== F702 (2026-12-10; register ### EXACT plan): the held-error counter's EXACT expectation on the sample's own molecules. The counter
-# (IAM-A's rule above) counts isolated losses only on molecules that qualify (>= QUAL_MIN_CALLS calls, >= QUAL_MIN_METH marked); a per-CpG
+# (the held-error counter's rule above) counts isolated losses only on molecules that qualify (>= QUAL_MIN_CALLS calls, >= QUAL_MIN_METH marked); a per-CpG
 # law level q(1 - q)^2 cannot carry that selection nor the mixing of whole molecules from different cells (planted copy: 1.254 per-CpG,
 # 1.011 exact). Each qualifying molecule's expectation is a walk over its own calls at each share cell's per-call level, conditioned on
 # qualifying and mixed over cells by share x P(qualify | cell). The laboratory term is NOT inside: the reading divides by it (A_CONTROL_FREE). =====
@@ -73,7 +35,7 @@ EXACT_MAX_MOLECULES = 3_000_000   # above this many, every k-th molecule carries
 EXACT_CHUNK = 1 << 17     # molecule-cell rows per walk block (memory, not physics)
 
 def held_molecules(lines):
-    """The counter's qualifying molecules, by IAM-A's own rule (count_pat_units): odd lines only (line index k % 2 == 1, every line counted),
+    """The counter's qualifying molecules, by the held-error counter's rule (count_pat_units): odd lines only (line index k % 2 == 1, every line counted),
     at least QUAL_MIN_CALLS calls ('.' is no call) and at least QUAL_MIN_METH of them marked ('C'). Returns flat arrays: length (calls per
     molecule), pos (each call's CpG index, molecule by molecule), lost (1 = the call is not 'C'), w (the line's count), iso (the counter's
     isolated losses on the molecule: an interior 'T' with 'C' on both sides), first (the first call's CpG index, the counter's key)."""
@@ -173,17 +135,6 @@ def exact_ratio(S, m=None):
     return dict(obs=obs, exp=xc, ch=ch, rate_obs=ro, rate_exp=re, raw=R, raw_se=R * float(np.sqrt(rel2)), molecules=g("molecules"),
                 molecules_with_expectation=g("moleculesS"), step=st)
 
-def eps_of(card, cell=None, loose_share=None):
-    """The held error the card predicts for one cell type."""
-    t = (card.get("by_type") or {}).get(cell, {}) if cell else {}
-    if card["held"] == "iama" and "coins" not in t and "push" not in t:
-        if card.get("line_firm") is not None: e = float(card["line_firm"]) + float(card.get("line_slope") or 0) * float(loose_share or 0)
-        else: e = float(Q2.predict(loose_share))
-    else:
-        M = card["dG_ATP"] / (R_GAS * card["T_K"]); x = t.get("push", card["push"] if card["push"] is not None else t.get("coins", card["coins"]) * M)
-        e = 1.0 / (1.0 + odds_of_push(x))
-    sh = float(t.get("eraser_share", card["eraser_share"])); e = e / max(1e-9, 1 - sh)
-    return min(0.5, e * float(t.get("held_mult", 1.0)))
 MIN_OPP = 200            # a unit's hold layers are drawn at >= 200 held-error opportunities (as stage_q2_globe)
 PILEUP_X = 10            # edit 218: a unit read deeper than 10 x the sample's median calls per unit is a depth pile-up (repeats), left out of pooled hold
 def dilution_calibrate(x, N):
@@ -209,14 +160,11 @@ LAYERS = [
     ("power_factor", "Power-factor reading", "cos", "cos of the angle to the law (fidelity is its square); 1 is exactly in phase with the law (an analogy to the grid's power factor)"),
     ("angle_law_atlas", "Angle between the law and the atlas", "rad", "the angle between the law's expected point and the atlas's measured level, in the sample's cells: how far the atlas libraries sit from the law"),
     ("angle_atlas", "Angle to the atlas's measured level", "rad", "the angle between the sample's level and the atlas's measured level of the same cells (drift toward another job)"),
-    ("hold_vs_self", "Hold against IAM-A's own line", "x predicted", "the unit's held error, from molecules, over the held error the sample's own loose share predicts"),
     ("hold_vs_law", "Hold against the law", "x law", "isolated losses on the pixel's qualifying molecules (keyed to each molecule's first call) over the counter's exact expectation under the law in the sample's own cells (F702), on the laboratory's term"),
     ("kicks_held", "Energy held per mark", "kT", f"ln((1 - h)/h): what each held mark carries, in thermal kicks (law: ln {LC.G_OVER_F:.2f} = {LC.E_HOLD:.3f})"),
     ("phi", "Share of each coin kept as hold", "phi", f"kicks held over the coin's {LC.M:.2f} (law {LC.PHI:.4f}; compact form ln M/M = {LC.PHI_COMPACT:.4f})"),
     ("coins_per_restore", "Implied coins per restore", "coins", "the push the slow-write rule needs to give the measured hold, in coins (law 2)"),
-    ("koide_q", "Koide balance", "Q", f"(1 + lost/held)/3 with lost/held = h/(1 - h): 1/3 fully gentle, 2/3 Koide's sudden write (cell's law {LC.Q_CELL:.4f}; {LC.TAGS['Q_CELL'].lower()})"),
-    ("write_vs_law", "Stray marks against the law", "x law", "the unit's gain error on unmarked molecules, the laboratory's conversion taken out on the sample's own molecules, over the law's stray level at the atlas's conversion"),
-    ("loose_share", "Loose share", "share", "molecules neither held nor unmarked: marks still being settled"),
+    ("koide_q", "Restore balance", "Q", f"(1 + lost/held)/3 with lost/held = h/(1 - h): 1/3 nothing lost, 2/3 one restore per loss, the coin flip (the law {LC.Q_CELL:.4f}; {LC.TAGS['Q_CELL'].lower()})"),
     ("halves", "Halves agreement over its floor", "x floor", "the angle between the levels of the two halves of the file over their counting floor: the instrument's own check"),
     ("depth", "Calls per unit", "calls", "how deeply the unit was read: sets every floor")]
 
@@ -237,7 +185,7 @@ def load_ref(ref_dir=None):
                 cells=sorted({c.split("|")[0] for c in T.columns if c.endswith("|level")}))
 
 def count_pat_units(lines, umap):
-    """IAM-A's molecule rule per unit (see the module text). Returns per-unit arrays."""
+    """The held-error counter's molecule rule per unit (see the module text). Returns per-unit arrays."""
     nU = int(umap.max()) + 1; n = len(umap) - 2
     K = ("err", "opp", "gerr", "gopp", "meth_a", "calls_a", "meth_b", "calls_b", "held", "unm", "loose")
     A = {k: np.zeros(nU) for k in K}; buf = {k: [] for k in K}
@@ -331,91 +279,10 @@ def push_for_odds(odds):
     """Invert the slow-write rule held/lost = (x/2)/(1 - (1 - e^-x)/x) (identity with A4's driven passage) for the push x, in kicks."""
     o = np.asarray(odds, float); return np.where(np.isfinite(o) & (o > _OG[0]), np.interp(np.log(np.clip(o, _OG[0], _OG[-1])), np.log(_OG), _XG), np.nan)
 
-def reading(C, ref, shares, loose_share, conv=None, card=None, wconv=None):
-    """One sample on IAM's Law Sphere. C: count_pat_units output; ref: load_ref(); shares: {type: share} from the Deconvolver (types outside
-    the reference are left out and the rest renormalised); loose_share: IAM-A's. Returns (record, per-unit layers)."""
-    import stage_info_sphere as IS
-    T = ref["table"]; cells = ref["cells"]; u = T["unit"].to_numpy()
-    import stage_metaa_atlas as _SA   # edit 248: identification-only cells (megakaryocytes) are never part of the healthy expectation
-    s = {c: float(v) for c, v in (shares or {}).items() if c in cells and v and v > 0 and c not in _SA.ID_ONLY}; tot = sum(s.values())
-    if not s: return {"status": "NOT_RUN", "reason": "no cell share in the reference"}, None
-    s = {c: v / tot for c, v in s.items()}
-    card = card_of(card) if not isinstance(card, dict) or set(card) != set(CARD) else card
-    ls_src = "IAM-A"
-    if loose_share is None:   # edit 210: the sphere's own loose share when IAM-A gives none
-        _nm = C["held"][u] + C["unm"][u] + C["loose"][u]; loose_share = float(C["loose"][u].sum() / max(_nm.sum(), 1)); ls_src = "the sphere's own units (IAM-A gave none)"
-    M_c = float(card["dG_ATP"]) / (R_GAS * float(card["T_K"]))   # edit 237: the law's constants from the card, not fixed
-    x_c = float(card["push"]) if card["push"] is not None else float(card["coins"]) * M_c
-    eps_c = 1.0 / (1.0 + odds_of_push(x_c)); floor_c = 1.0 / (1.0 + math.exp(min(M_c, 700.0)))
-    p = float(Q2.predict(loose_share)); cv = float(card["conv"]) if card["conv"] is not None else (CONV_DEFAULT if conv is None else float(conv))
-    stray = (1 / (1 + float(card["D"]))) * (1 - float(card["eraser_clean"])); u_law = stray + cv * (1 - stray)
-    pt = {c: eps_of(card, c, loose_share) for c in s}; terr0 = T["territory"].to_numpy()
-    jm = np.ones(len(T))
-    for j, v in (card.get("by_job") or {}).items(): jm[terr0 == j] = float((v or {}).get("held_mult", 1.0))
-    e = np.zeros(len(T)); a = np.zeros(len(T))
-    for c, w in s.items():
-        hf = T[f"{c}|held"].to_numpy(np.float64); hf = np.where(np.isfinite(hf), hf, (T[f"{c}|level"].to_numpy(np.float64) >= 0.5))
-        e += w * (hf * (1 - loss_of_eps(np.minimum(0.148, pt[c] * jm))) + (1 - hf) * u_law); a += w * T[f"{c}|level"].to_numpy(np.float64)
-    ma, ca, mb, cb = (C[k][u] for k in ("meth_a", "calls_a", "meth_b", "calls_b")); calls = ca + cb
-    b = np.where(calls > 0, (ma + mb) / np.maximum(calls, 1), np.nan); okL = calls >= MIN_CALLS
-    th = np.where(okL, _theta(b, e), np.nan); fl = np.sqrt(np.where(okL, IS.counting_floor(calls, e), np.nan))
-    th_la = _theta(e, a)   # edit 206: the angle between the law's and the atlas's expected points (no sample in it)
-    err, opp = C["err"][u], C["opp"][u]; okH = opp >= MIN_OPP; h = np.where(okH, err / np.maximum(opp, 1), np.nan)
-    odds = np.where(okH & (h > 0), (1 - h) / np.maximum(h, 1e-12), np.nan)
-    gerr, gopp = C["gerr"][u], C["gopp"][u]; okG = gopp >= MIN_OPP
-    _wt, _wu = (float(wconv["term"]), stray + float(wconv["q_ref"]) * (1 - stray)) if wconv else (0.0, u_law)   # edit 295: conversion out of the observed writes
-    nm = C["held"][u] + C["unm"][u] + C["loose"][u]
-    ba = np.where(ca > 0, ma / np.maximum(ca, 1), np.nan); bb = np.where(cb > 0, mb / np.maximum(cb, 1), np.nan)
-    okHv = (ca >= MIN_CALLS) & (cb >= MIN_CALLS); hfl = np.sqrt(np.where(okHv, IS.counting_floor(ca, e) + IS.counting_floor(cb, e), np.nan))
-    kicks = np.log(odds)
-    Lay = dict(angle_law=th, alarm_law=th / fl, fidelity_law=np.cos(th) ** 2, power_factor=np.cos(th), angle_law_atlas=th_la, angle_atlas=np.where(okL, _theta(b, a), np.nan),
-               hold_vs_self=h / p, hold_vs_law=h / eps_c, kicks_held=kicks, phi=kicks / M_c, coins_per_restore=push_for_odds(odds) / M_c,
-               koide_q=(1 + h / np.maximum(1 - h, 1e-12)) / 3, write_vs_law=np.where(okG, (gerr / np.maximum(gopp, 1) - _wt) / _wu, np.nan),
-               loose_share=np.where(nm >= 20, C["loose"][u] / np.maximum(nm, 1), np.nan),
-               halves=np.where(okHv, _theta(ba, bb) / hfl, np.nan), depth=calls)
-    pile = pileup_mask(calls)
-    def summ(m):
-        r = dict(units=int(m.sum()))
-        if not m.any(): return r
-        t2, f2 = th[m & okL], fl[m & okL]
-        if len(t2): r.update(angle_law_rms=round(float(np.sqrt(np.nanmean(t2 ** 2))), 5), floor_rms=round(float(np.sqrt(np.nanmean(f2 ** 2))), 5),
-                             alarm_law=round(float(np.sqrt(np.nanmean(t2 ** 2)) / np.sqrt(np.nanmean(f2 ** 2))), 3),
-                             fidelity_law=round(float(np.cos(np.sqrt(np.nanmean(t2 ** 2))) ** 2), 5),
-                             angle_atlas_rms=round(float(np.sqrt(np.nanmean(Lay["angle_atlas"][m & okL] ** 2))), 5))
-        r.update(angle_law_atlas_rms=round(float(np.sqrt(np.nanmean(th_la[m] ** 2))), 5))
-        if "angle_law_rms" in r: r["power_factor"] = round(float(np.cos(r["angle_law_rms"])), 5)
-        mh = m & ~pile & (opp > 0)   # edit 218: all units of the set, pile-ups left out (was m & okH)
-        if mh.any():
-            hp = float(err[mh].sum() / max(opp[mh].sum(), 1)); od = (1 - hp) / max(hp, 1e-12)
-            r.update(held_err=round(hp, 5), hold_vs_self=round(hp / p, 4), hold_vs_law=round(hp / eps_c, 4), kicks_held=round(float(np.log(od)), 4),
-                     phi=round(float(np.log(od)) / M_c, 5), coins_per_restore=round(float(push_for_odds(od)) / M_c, 4), koide_q=round((1 + hp / (1 - hp)) / 3, 5),
-                     held_opp=int(opp[mh].sum()))
-        mv = m & okHv & ~pile   # edit 218: halves, the strand-to-strand angle over its counting floor
-        if mv.any():
-            _t = _theta(ba[mv], bb[mv]); r.update(halves=round(float(np.sqrt(np.nanmean(_t ** 2)) / np.sqrt(np.nanmean(hfl[mv] ** 2))), 3), halves_units=int(mv.sum()))
-            _b = (ma + mb)[mv] / np.maximum(calls[mv], 1); _f2 = IS.counting_floor(ca[mv], _b) + IS.counting_floor(cb[mv], _b)   # edit 252, F285
-            _ok = np.isfinite(_f2) & np.isfinite(_t); r.update(halves_excess=round(float(np.sqrt(max(0.0, float(np.mean(_t[_ok] ** 2) - np.mean(_f2[_ok]))))), 5))
-        r.update(pileup_units=int((m & pile).sum()))
-        mg = m & okG & ~pile
-        if mg.any(): r.update(write_vs_law=round((float(gerr[mg].sum() / max(gopp[mg].sum(), 1)) - _wt) / _wu, 4))
-        if (m & (nm > 0)).any(): r.update(loose_share=round(float(C["loose"][u][m].sum() / max(nm[m].sum(), 1)), 4))
-        return r
-    terr = T["territory"].to_numpy(); jobs = {t: summ(terr == t) for t in sorted(set(terr))}
-    rec = dict(stage="IAM's Law Sphere (sequencing; development, DEV-SPHERE-01)", status="OK", units_in_reference=int(len(T)), card=card, loose_share=round(float(loose_share), 4), loose_share_source=ls_src,
-               predicted_held_err_by_type={c: round(v, 5) for c, v in pt.items()},
-               predicted_held_err=round(p, 5), law_held_err=round(eps_c, 6), law_stray_as_read=round(u_law, 5), conversion=cv, shares_used={c: round(v, 4) for c, v in s.items()},
-               whole=summ(np.ones(len(T), bool)), jobs=jobs, layers=[dict(key=k, name=nm_, unit=un, about=ab) for k, nm_, un, ab in LAYERS],
-               law=dict(eps=round(eps_c, 6), M=round(M_c, 5), push=round(x_c, 4), floor=floor_c, kicks_held=round(float(np.log((1 - eps_c) / eps_c)), 4),
-                        phi=round(float(np.log((1 - eps_c) / eps_c)) / M_c, 5), coins_per_restore=round(x_c / M_c, 4), koide_q=round((1 + eps_c / (1 - eps_c)) / 3, 5),
-                        held_to_lost=round((1 - eps_c) / eps_c, 4), lost_over_held=round(eps_c / (1 - eps_c), 6)))   # edit 241
-    rec["_units"] = u.tolist()   # edit 208: unit order of the layers (popped before the bundle is written)
-    return rec, Lay
-
-
 COUNT_KEYS = ("err", "opp", "gerr", "gopp", "meth_a", "calls_a", "meth_b", "calls_b", "held", "unm", "loose")
 def save_counts(path, C, ref, shares, loose_share, conv=None, sample=""):
-    """Edit 207: the sample's per-unit molecule counts on the sphere's units, with its shares and loose share, so any card can be read again
-    in seconds without the molecule file (count once, evaluate many)."""
+    """Edit 207: the sample's per-unit molecule counts on the sphere's units, with its shares and loose share, so the sweep and fit tools
+    (sweep_v3, fit_v3) can take its shares again."""
     u = np.arange(len(C["err"]), dtype=np.int64)   # edit 273: every unit the counter counts (592,067), not only the sphere's 237,850
     try: uu = np.asarray(__import__("stage_entropy_law").meter_units(ref["isl_first"], ref["isl_last"]), int)   # decision D12 (Rule 0): the meter islands of atlas v3
     except Exception: uu = np.zeros(0, int)
@@ -428,41 +295,67 @@ def load_counts(path, ref):
     C = {}
     for k in COUNT_KEYS: a = np.zeros(n); a[u] = Z[k]; C[k] = a
     return C, json.loads(str(Z["meta"]))
-def sweep(C, ref, shares, loose_share, key, values, base=None, conv=None, cell=None):
-    """One input over a range (in by_type[cell] when cell is given); every whole-sample and per-job summary at each value."""
-    out = []
+SWEEP_KEYS = {"ATLAS_TERM_LAW": "the laboratory term (the law module's calibration input; every v3 reading reads it at run time through EPS_LAB and A_CONTROL_FREE)",
+              "share": "one cell's share (with cell=...; the other cells keep their proportions, renormalised)"}
+import contextlib
+@contextlib.contextmanager
+def law_input(key, value):
+    """One run-time input of the v3 reading set for the duration of one reading and restored after: the law module's calibration input
+    ATLAS_TERM_LAW. Derived constants are never varied (they follow from M); varying the coin or the temperature needs the atlas's law layers rebuilt."""
+    if key != "ATLAS_TERM_LAW": raise ValueError(f"{key!r} is not a run-time law input of the v3 reading; keys: {sorted(SWEEP_KEYS)}")
+    old = LC.ATLAS_TERM_LAW; LC.ATLAS_TERM_LAW = float(value)
+    try: yield
+    finally: LC.ATLAS_TERM_LAW = old
+
+def _shares_with(shares, cell, v):
+    """The sample's shares with `cell` at share v and the other cells scaled to 1 - v in their own proportions."""
+    s = {c: float(x) for c, x in (shares or {}).items() if x and x > 0}; k = next((c for c in s if _norm(c) == _norm(cell)), cell)
+    rest = {c: x for c, x in s.items() if c != k}; t = sum(rest.values())
+    out = {c: (1.0 - float(v)) * x / t for c, x in rest.items()} if t > 0 else {}
+    out[k] = float(v); return out
+
+def sweep_v3(Ccpg, umap, shares, key, values, mols=None, cell=None, r=None, C=None):
+    """F08 (development): the v3 reading (expect_v3, reading_v3) at each value of one run-time input; every whole-sample and per-job summary at
+    each value. key: 'ATLAS_TERM_LAW' (the laboratory term) or 'share' (with cell). Ccpg: the sample's per-CpG counts (count_pat_cpg); mols: its
+    qualifying molecules (held_molecules), for the exact expectation. Nothing is fitted; the law module's input is restored after each value."""
+    if key not in SWEEP_KEYS: raise ValueError(f"{key!r} is not a run-time input of the v3 reading; keys: {sorted(SWEEP_KEYS)}")
+    if key == "share" and not cell: raise ValueError("key 'share' needs cell=...")
+    C = to_units(Ccpg, umap) if C is None else C; out = []
     for v in values:
-        c = card_of(base)
-        if cell: c["by_type"] = dict(c.get("by_type") or {}); c["by_type"][cell] = dict(c["by_type"].get(cell, {}), **{key: v})
-        else: c[key] = v
-        r, _ = reading(C, ref, shares, loose_share, conv, c); out.append(dict(value=v, whole=r["whole"], jobs=r["jobs"]))
+        if key == "share":
+            X = expect_v3(Ccpg, umap, _shares_with(shares, cell, v), r=r, mols=mols); rec, _ = reading_v3(C, X)
+        else:
+            with law_input(key, v): X = expect_v3(Ccpg, umap, shares, r=r, mols=mols); rec, _ = reading_v3(C, X)
+        out.append(dict(value=float(v), status=rec.get("status"), whole=rec.get("whole") or {}, jobs=rec.get("jobs") or {}))
     return out
-def fit(C, ref, shares, loose_share, key, lo, hi, n=41, base=None, conv=None, cell=None, target="alarm_law"):
-    """The value of one input that brings the sample closest to the law: the alarm (angle over its counting floor) at its minimum, over a
-    grid of n values from lo to hi, for the whole sample and for each job. Returns the curve and the best value for each."""
+
+def fit_v3(Ccpg, umap, shares, key, lo, hi, n=21, mols=None, cell=None, r=None, target="alarm_law", C=None):
+    """F08 (development): the value of one run-time input that brings the sample closest to the law: `target` (default the alarm, the angle over
+    its counting floor) at its minimum over a grid of n values from lo to hi, for the whole sample and for each job. Returns the curve and the best
+    value for each, with at_edge when the minimum sits on the grid's edge."""
     vals = list(np.linspace(float(lo), float(hi), int(n)))
-    S = sweep(C, ref, shares, loose_share, key, vals, base, conv, cell)
+    S = sweep_v3(Ccpg, umap, shares, key, vals, mols=mols, cell=cell, r=r, C=C)
     def best(get):
         y = np.array([get(x) if get(x) is not None else np.nan for x in S], float)
         if not np.isfinite(y).any(): return None
         i = int(np.nanargmin(y)); return dict(value=round(vals[i], 6), **{target: round(float(y[i]), 5)}, at_edge=i in (0, len(vals) - 1))
-    jobs = sorted(S[0]["jobs"]) if S else []
-    return dict(key=key, cell=cell, target=target, values=[round(v, 6) for v in vals],
+    jobs = sorted({j for x in S for j in x["jobs"]})
+    return dict(key=key, cell=cell, target=target, values=[round(v, 6) for v in vals], about=SWEEP_KEYS[key],
                 whole=best(lambda x: x["whole"].get(target)), jobs={j: best(lambda x, j=j: (x["jobs"].get(j) or {}).get(target)) for j in jobs},
                 curve=[dict(value=round(x["value"], 6), whole=x["whole"].get(target)) for x in S])
 
-# ---- edit 208: the Law Sphere as a page (the website's globe viewer, one layer per output, each a coded difference from its healthy value)
+# ---- edit 208: the Law Sphere as a page (the website's globe viewer, one layer per output, each a coded difference from its reference value)
 TEX_H, TEX_W = 128, 256
 GROUPS = [("Against the law", ["alarm_law", "angle_law", "fidelity_law", "power_factor"]),
-          ("Hold (the record)", ["hold_vs_law", "hold_vs_self", "kicks_held", "phi", "coins_per_restore", "koide_q"]),
-          ("Write and settling", ["write_vs_law", "loose_share"]),
-          ("Healthy and the law", ["angle_law_atlas", "angle_atlas"]),
+          ("Hold (the record)", ["hold_vs_law", "kicks_held", "phi", "coins_per_restore", "koide_q"]),
+          ("The atlas and the law", ["angle_law_atlas", "angle_atlas"]),
           ("Instrument", ["halves", "depth"])]
-LAW_VALUE = dict(alarm_law=1.0, hold_vs_law=1.0, hold_vs_self=1.0, write_vs_law=1.0, halves=1.0, kicks_held=LC.E_HOLD, phi=LC.PHI, coins_per_restore=2.0,
+LAW_VALUE = dict(alarm_law=1.0, hold_vs_law=1.0, halves=1.0, kicks_held=LC.E_HOLD, phi=LC.PHI, coins_per_restore=2.0,
                  koide_q=LC.Q_CELL, angle_law_atlas=0.0)
+
 def departure(key, Lay):
-    """Each unit's departure from its healthy value: the law's value where there is one; for the angles, from the angle counting alone gives
-    (angle / alarm); for loose share and depth, from the sample's own median (no law value; said in the layer's note)."""
+    """Each unit's departure from its reference value: the law's value where there is one; for the angles, from the angle counting alone gives
+    (angle / alarm); for depth, from the sample's own median (no law value; said in the layer's note)."""
     v = np.asarray(Lay[key], float)
     if key in LAW_VALUE: return v - LAW_VALUE[key], "the law's value " + f"{LAW_VALUE[key]:g}"
     fl = np.asarray(Lay["angle_law"], float) / np.asarray(Lay["alarm_law"], float)
@@ -506,38 +399,12 @@ def spec(rec, Lay, positions, sample=""):
                        "outside islands). Each layer shows, for this sample, how far each pixel departs from IAM's Law: the law's expected point in the "
                        "sample's own cell shares. Departures are read from the sample's own molecules; where a point sits on the sphere is drawing layout only."))
 
-# ---- edit 212: the hold alarm (register F245-F248)
-def type_positions():
-    """Each healthy type's measured position on IAM-A's derived line (type_positions_v1.json; measured, not derived)."""
-    return json.load(open(os.path.join(REF_DIR, "type_positions_v1.json"), encoding="utf-8"))
-def hold_alarm(C, ref, cell, predicted_derived, blocks=100):
-    """The sample's held error (all units, IAM-A's molecule rule) against the law, IAM-A's own derived line, and the line x the type's measured
-    position. z = log(held / reference) / sqrt(se^2 + u^2): se from a block jackknife over the units in genome order (the measured spread between
-    units and molecules), u the type's band uncertainty (only for the type reference). One cell type only: the line is defined per type."""
-    # 2026-12-06 (test everything): a mixture is read against the law itself (cell-independent); the own-line and type references need one cell type
-    one_type = predicted_derived is not None and bool(cell)
-    u = ref["table"]["unit"].to_numpy(); err = np.asarray(C["err"], float)[u]; opp = np.asarray(C["opp"], float)[u]
-    _pl = pileup_mask(np.asarray(C["calls_a"], float)[u] + np.asarray(C["calls_b"], float)[u])   # edit 218: pile-ups out of the alarm
-    err = np.where(_pl, 0.0, err); opp = np.where(_pl, 0.0, opp)
-    E, O = float(err.sum()), float(opp.sum())
-    if O < 1e4: return dict(status="NOT_RUN", reason=f"too few held opportunities ({int(O)})")
-    p = E / O; idx = np.array_split(np.arange(len(err)), blocks)
-    jk = np.array([np.log((E - err[i].sum()) / max(O - opp[i].sum(), 1)) for i in idx]); se = float(np.sqrt((blocks - 1) / blocks * ((jk - jk.mean()) ** 2).sum()))
-    P = type_positions()["types"].get(cell) if one_type else None; out = dict(status="OK", held_err=round(p, 5), held_opp=int(O), se_jackknife=round(se, 4), cell=cell if one_type else "mixture (whole sample)", refs={})
-    for k, e, ub in (("law", EPS_LAW, 0.0), ("own_line", float(predicted_derived) if one_type else None, 0.0), ("type_position", float(predicted_derived) * P["centre"] if P else None, P["u_rel_k1"] if P else None)):
-        if e is None: out["refs"][k] = dict(status="NOT_RUN", reason="no measured position for this type" if one_type else "a mixture: one cell type's line does not apply; read against the law"); continue
-        z = float(np.log(p / e) / np.sqrt(se ** 2 + ub ** 2)); out["refs"][k] = dict(expected=round(e, 5), ratio=round(p / e, 4), z=round(z, 2), u_band=ub,
-            state="within" if abs(z) <= 2 else ("above" if z > 0 else "below"))
-    if P: out["type_position"] = dict(centre=P["centre"], u_rel_k1=P["u_rel_k1"], n=P["n"], basis="measured (each type's position on the derived line, from its healthy atlas libraries; checked out of sample)")
-    return out
-
-# ---- edit 215: the islands no healthy cell type writes
 
 
 # ===== Wiring edit 2026-12-09 (register ### WIRE-SPHERE plan): the sample counted PER CpG; the law's expected point from the IAMCell atlas v3
 # (law_level, cls, m, n, sites) in the sample's own shares, per CpG; every pixel (island or block of 50) an exact sum of its CpGs. =====
 def count_pat_cpg(lines, n_cpg):
-    """IAM-A's molecule rule (count_pat_units) on the identity map: one unit per CpG index (1-based). Arrays of length n_cpg + 2."""
+    """The held-error counter's molecule rule (count_pat_units) on the identity map: one unit per CpG index (1-based). Arrays of length n_cpg + 2."""
     ident = np.arange(n_cpg + 2, dtype=np.int64); return count_pat_units(lines, ident)
 
 def to_units(Ccpg, umap):

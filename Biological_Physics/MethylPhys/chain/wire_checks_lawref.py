@@ -2,7 +2,7 @@
 """wire_checks_lawref.py - the planted check that decides which reference the main Deconvolver identifies with (decision D2, 2026-12-10).
 D2: the law-level reference (held and unmethylated levels from IAM's Law at each cell's own looseness and loose share; loose and unclassed
 levels measured, as layout) becomes THE identification reference of the main Deconvolver only if, on the same planted mixtures, it identifies
-at least as well as the measured-level reference: the planted shares inside their intervals (share +/- k u, k = 2) at the same rate or better,
+at least as well as the measured-level reference: the planted shares inside their 95 % intervals at the same rate or better,
 and the zero shares not detected beyond the detection rule's own rate. Both readings are reported.
 
 THE PLANT (written before the result was read)
@@ -18,8 +18,9 @@ THE PLANT (written before the result was read)
                measured level where loose (layout, by role).
   samples      N_MIX mixtures of 2-6 present cells (shares >= 0.03), every other cell exactly 0; each present cell a person drawn around the
                truth with spread S; DEPTH calls per marker in two read halves (Poisson, binomial).
-  reading      the main Deconvolver's own estimator (stage_seq_atlas.deconvolve_v3: fixed weights, sum f = 1, share +/- k u, k = 2) on each
-               reference, the same samples, the same calls.
+  reading      the main Deconvolver's own estimator (stage_seq_atlas.deconvolve_v3: the signed-off weighted non-negative least squares,
+               shares normalised to 1, each share's 95 % interval from the resampled refits; restored 2026-12-11) on each reference,
+               the same samples, the same calls. Inside = the planted share lies in its 95 % interval; detected = the interval starts above 0.
 THE BAR (k = 2, the agreed bar; D2's own words: 'at least as well as the measured-mu reference')
   coverage     law coverage of the planted shares >= measured coverage - 2 se (se of the difference of two rates on the same planted cells)
   zero shares  law detections of zero shares <= measured detections of zero shares + 2 se (the same zero shares, paired)
@@ -76,8 +77,8 @@ def W_LAWREF(seed=303, n_mix=40, depth=15, libs=3, ref_calls=10):
         ok = calls > 0; y = pd.Series(np.where(ok, meth / np.maximum(calls, 1), np.nan), index=ids); cn = pd.Series(calls.astype(float), index=ids)
         got = {}
         for name, Rf in refs.items():
-            d = SQ.deconvolve_v3(y, Rf, ids, counts=cn); sh = np.array([d["shares"][c] for c in cells]); u = np.array([d["u"][c] for c in cells])
-            ins = np.abs(sh - f) <= K_COVER * u; det = sh - K_COVER * u > 0; got[name] = ins[pick]; got[name + "_zero"] = det[f == 0]
+            d = SQ.deconvolve_v3(y, Rf, ids, counts=cn); iv = np.array([d["interval_95"][c] for c in cells])   # 2026-12-11: the restored solver's own 95 % interval
+            ins = (iv[:, 0] - 1e-9 <= f) & (f <= iv[:, 1] + 1e-9); det = iv[:, 0] > 0; got[name] = ins[pick]; got[name + "_zero"] = det[f == 0]
             res[name]["inside"] += int(ins[pick].sum()); res[name]["planted"] += len(pick)
             z = f == 0; res[name]["zero_detected"] += int((det & z).sum()); res[name]["zeros"] += int(z.sum())
         pair += list(zip(got["law"], got["measured"])); zpair += list(zip(got["law_zero"], got["measured_zero"]))

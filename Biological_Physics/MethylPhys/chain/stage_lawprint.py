@@ -5,7 +5,8 @@ atlas cell type's law numbers sit.
 
 THE TYPE'S POINT (measured by role: identity). Every atlas v3 library was read on the law by the chain's own stage functions
 (tier0/lawprint_libraries.csv: per library the held reading on the law, ln D read through l* = 1/e, n_h, n_b, kappa, L). A type's
-point is the median over its libraries that the atlas uses (use = 1 in tier0/libraries.csv). Both files are read through the atlas
+point is the median over its libraries that the atlas uses (use = 1 in tier0/libraries.csv) at purity >= 0.85 (rule K18, F663; libraries
+below it, or without a purity, are left out and named; wiring 2026-12-11). Both files are read through the atlas
 manifest (stage_iamcell_atlas.tier0); nothing is read from an older table.
 
 THE CELL'S FOUR LAW NUMBERS, from its scores at its unique runs (every piece from the law module, stage_law_constants):
@@ -63,9 +64,9 @@ def type_points(r=None, table=TABLE):
     lnD_counting_se, L, kappa) read at another site set can be named instead. Returns {status, types: {cell: point}, source}."""
     if V3.root(r) is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)")
     p_lp = V3.tier0(table, r=r); p_lb = V3.tier0("libraries.csv", r=r)
-    use = {}
-    with open(p_lb, newline="") as f:
-        for row in csv.DictReader(f): use[row["gsm"]] = str(row.get("use", "")).strip() in ("1", "1.0")
+    import pandas as pd, stage_atlas_layers as AL   # rule K18 (F663; wiring 2026-12-11): a type's point is a coefficient read across its libraries
+    kept, purity = AL.purity_rule(r, table=pd.read_csv(p_lb, dtype={"gsm": str}))
+    use = {str(g): True for g in kept["gsm"]}
     by = {}; dropped = []
     with open(p_lp, newline="") as f:
         for row in csv.DictReader(f):
@@ -89,7 +90,7 @@ def type_points(r=None, table=TABLE):
     site_set = ("each library over its whole layout; the found cell is read at its unique runs" if table == TABLE else "as named by the table " + table)
     return dict(status="OK", types=T, source=dict(file="tier0/" + table + " (atlas v3, manifest-checked)", sha256_16=sha, site_set=site_set,
                 libraries_used=int(sum(len(v) for v in by.values())), libraries_not_used=len(dropped), types=len(T),
-                rule="libraries with use = 1 in tier0/libraries.csv; a type's point is the median of its libraries",
+                rule=f"libraries with use = 1 in tier0/libraries.csv at purity >= {AL.PURITY_MIN} where the table lists purity (rule K18); a type's point is the median of its libraries", purity_rule=purity,
                 basis="measured by role (identity: each type's atlas libraries read on the law by the chain's own stage functions)"))
 
 

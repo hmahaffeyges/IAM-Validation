@@ -17,7 +17,7 @@ Places are called by Benjamini and Hochberg at a 5 % false discovery rate, per s
 departure from the law's point), the operating half-width at k = 2 (the law module's OPERATING_HALFWIDTH of the counting standard error and the
 person width) and whether the reading is an exceedance (beyond that operating limit).
 Each called place is named from the positions reference v2 (the gene library; layout only: chromosome, hg19 coordinates, CpG island, gene
-relation, CpG context, array probes), whose unit ids are the pixel ids.
+relation from both gene tables it carries, NCBI RefSeq and UCSC known genes, CpG context, array probes), whose unit ids are the pixel ids.
 Detection limit per side: at the median calls and median expected share of the pixels tested, the smallest count of departing calls whose p passes
 the sample's cut, as a multiple of the expected count. It falls with depth.
 """
@@ -32,7 +32,8 @@ GH_NODES = 9       # Gauss-Hermite nodes for the person-to-person mixture
 K_COVER = 2        # coverage factor of the operating range (k = 2, the factor inside the law module's OPERATING_HALFWIDTH)
 SCREEN_Z = 0.5     # pixels below this normal-approximation z keep the normal tail (p >= 0.3, never near a Benjamini-Hochberg cut); the rest are exact
 NAME_COLS = ["unit", "chr", "start", "end", "kind", "cpgs", "array_probes", "island", "nearest_gene_refseq", "relation_refseq", "tss_distance_refseq",
-             "promoter_genes_refseq", "body_genes_refseq", "cpg_context"]
+             "promoter_genes_refseq", "body_genes_refseq", "nearest_gene_known", "relation_known", "tss_distance_known", "promoter_genes_known",
+             "body_genes_known", "cpg_context"]   # both gene relations the gene library carries: NCBI RefSeq (UCSC refGene) and UCSC known genes (knownGene)
 SIDES = dict(loss=dict(width="SD_PERSON_LN_HELD", counted="unmethylated calls at held pixels",
                        meaning="held pixels with more unmethylated calls than the law's expected point: held marks lost, toward the full surface"),
              gain=dict(width="SD_PERSON_LND_BARE", counted="methylated calls at unmethylated pixels",
