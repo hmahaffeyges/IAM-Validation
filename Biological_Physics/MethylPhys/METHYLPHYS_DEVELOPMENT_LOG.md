@@ -8129,3 +8129,181 @@ _Written from the day's record (the findings ledger F566-F651, the register, the
 **Machines:** Google, about thirty machine runs: the one-pass builds, environment maps, completion, dictionary, both noise maps, LAWPRINT, LIMITS-CHAIN, the injection test, dilution, the laboratory split and the simulation set, each saving its parts to the bucket as it went. GitHub runners for edits 373, 373a and 375 to 379.
 
 **Open at turnover:** The atlas package (Atlas_IAMCell v3) and its delivery to Zenodo, GitHub and the author's drive. The single wiring edit with its Decoder and SOP sections. The per-cell law scores B16 to B20. The fair leave-one-out check of the borrowed person noise. The simulation test, then commissioning.
+
+### 2026-12-09 · Day summary
+**Set out:** We began the day with a long list of aims. The first was to test the atlas rewrite on a tiny synthetic set of three blocks and two chromosomes, with a simulated recall, to confirm that a restart skips chromosomes already stored. We also planned to read long-form block 8.2 and finding F448 before writing the derivation section, and to check how each book equation ties to its runnable code through the per-equation and run-all buttons.
+
+The rest of the list:
+
+- Take today's backup so the gate would open for edit 382 and the wiring edit.
+- Push the 12-08 day log with the front-page updates and the book build fix.
+- Answer the 76-question form for the documentation push, reading it in full in two pieces.
+- Build the calibration constants as their own database part, linked to every reading that uses them.
+- Start the weaver's first stage, with the Law Sphere taking temperature and ATP from the law module instead of typing them.
+- Plan a visual tile per database row, grouped by family and coloured by chain status.
+- Check the 1,229-word summary locally on a copy of main with edit 383 applied.
+- Write the Law Sphere rewire plan and the Deconvolver v3 plan into the register before coding.
+- Sweep every place on the sequencing path still reading an old reference, keeping IAM-Atlas v2.1 for arrays.
+- Add the four new functions to the equations script's point-by-point check.
+- Examine the old Sequencing Atlas stage.
+- Check whether the chain's reference_door validates a new file under Runtime Matrices.
+- Draw the report gauge on the derived reading, with every end and limit called from the law module.
+
+Later we set the order as chain chunks 1 to 7 first, then the B2 book-truth pass, then X1, with B0 and B1 pending. We also set out to check which cell derivations the book on main carries against the long form's list.
+
+**Ran, and how each came out:** The 1/6 read on the second laboratory finished. We judged it by the agreed bar, using the F695 statistic with persons as units. The held side was consistent with 1/6 (+0.28, interval −0.02 to +0.40). The bare side was not (−0.09, −0.17 to +0.00). Across the four cases, the Atlas held and bare sides were consistent, the second laboratory's held side was consistent, and its bare side was not. That bare-side result is the open work under OW-BARESIDE-DERIVE.
+
+The within-type width (about 0.04 in log law reading, 49 libraries, 14 types) split into three parts: counting noise, a 1/6 person share, and a measured library-and-type part. We reported every derivable piece of the methylome reference scale as derived, listing six derived items and what remains measured or calibrated.
+
+On the atlas, the package build crashed at block 23 of 29 with exit 137 (out of memory), and we stopped it before it marked done. We then ran a canary on chr21 (0.37M CpGs), followed by four machines on chromosome groups of about 6 to 7.5M CpGs and one assembly step. The five chromosome parts were saved, and assembly was running at 2:05 AM. Atlas_IAMCell_v3 was packaged as 370 files totalling 26.3 GB.
+
+For shipping, we created atlas_to_ssd.sh to copy 17 files (~25GB) to IAM_SSD with checksum verification. The drive copy of all 14 archives, README and manifest was complete and verified. The Zenodo upload reached 7 of 17 files, then 10 of 17 (20.6 of ~25 GB). The author confirmed the record published at https://doi.org/10.5281/zenodo.25001829, and edit 387 merged to main with that DOI in the README badge, citation, canon and researcher page.
+
+In the long form, section 1e (24 blocks) was drafted, and blocks 1e.23–1e.27 and 182 instrument entries were added. Section 1h, a generated rerunnable script indexing every IAM-Web node tied to the cell, was placed after section 1f. We corrected 48 leftover uses of the retired reference-level word in database rows, fixed the law's status list at its source, and added a wording pass to the database build and the page writer.
+
+The cell part of the book had 0 real failures apart from missing data files. Three failing book checks traced to a data file that was never committed. On a full copy of main, every book check then passed: 4,729, none failing.
+
+The canon file carried β_m, E(a), μ₀, Koide Q, δ and the τ prediction, but took the two expansion rates from the book. The Koide formulas sit in sections 1e.7–1e.25. IAMCell_equations.py first passed all 75 checks, then 82 of 82 after the new checks were added, including a computed tau mass of 1776.969 MeV. The rename touched 329 entries across IAM-Web and the database, with IAMCell appearing 154 times and IAMRCell gone.
+
+The spider's first pass found:
+
+- hand-typed law values;
+- the retired word 413 times;
+- 331 old atlas references;
+- only 5 of 29 stages importing the law module.
+
+The chain loads 175 reference files in 28 folders, 53 of them read by no code.
+
+We matched all 182 database rows to the chain's code using the spider's 75-file inventory. The split was 124 printed by the one button, 19 in code only, 6 built untested, 20 to build, 6 to retire and 7 outside the button. We later rebuilt the instrument database from IAM-Web with eight sections and 173 rows, with no contention and no blank MEASURED rows. It generates in about half a second. The 173 rows had their fields filled but still lacked purpose, prose derivation, weaknesses, prior art, upgrades and checklist links. Four parallel drafting jobs, one per section, then wrote purpose, beware and upgrades for every row, while we linked every checklist item to its row in code. We also checked fifteen attachments against IAM-Web: all were verbatim except the C03 fitted line.
+
+On the information-sphere branch, the physics audits passed, except that the de novo score read 1.188 ± 0.087 against a planted 1. After the patch, W2 passed with maintenance 0.9998 ± 0.0103 and de novo 1.018 ± 0.035 over 10 seeds. The atlas reader, Law Sphere, per-cell scores (1.003 and 1.007 over 40 seeds), unmethylated side and Deconvolver were plugged in on the branch, and 2b read 1 over 40 seeds.
+
+For OW-PLASMA-PER-CELL, we found that the per-cell stage was written and its planted check passed, but the one button never called it, so the bundle carried no per-cell scores. Chunk 2 then launched on the real sample with per-cell scores wired in, alongside the planted copy 1e.
+
+Core reviews ran four times:
+
+- 16 codes;
+- 47 codes, from a 1,700-line review in 141 pages;
+- 17 codes, which showed the old 58-type Law Sphere must be removed as an output option under Rule 0;
+- 19 codes.
+
+**Successes:** Edit 380a reached the branch as commit f144805, with the Decoder complete and no function lacking an entry. Edit 383 was confirmed on main at commit 355e95f8. Edit 384 (the detailed summary) followed, and edit 386 completed the day log. The backup was recorded in iCloud and Google with a matching fingerprint. The atlas went out to the drive, the bucket and the published Zenodo record. The Decoder became complete, and the SOP's bare-side section now describes the law reading (step 4). The audit passed with no law formula typed anywhere, and the branch commits left main untouched.
+
+**Learned:** The IAMCell long form is built from the cell outward. Its groundings are Landauer, Boltzmann, Clausius, Hopfield/Ninio, Bennett, Sartori/Pigolotti, Ouldridge/Mehta/Schwab, Lan et al., Proesmans and Shannon. Braunstein and Caves (1994) confirm that fidelity and Fisher information are equivalent. The agreed bar is GUM (k=2, 95% coverage). The reference_door covered only the old Seq_Atlas folder, so we extended it to the v3 reference folder. The layer archives unpack to sites/… rather than tier1/sites/…, so we added a W1 case with the layer at the root.
+
+**Errors (the agent's own), and what caught each:** Most of these were caught by the author, the gate, the guards, or the agent's own rereading of the record.
+- The agent said it should have stated plainly that the atlas was not ready, rather than describing steps.
+- The author caught the agent reading "12 pieces" as "12 rules" and giving a skimmed three-rule summary.
+- The agent checked the record and corrected itself. The agreed bar is GUM (k=2, 95% coverage), not AIC.
+- The author caught the agent using only one laboratory without searching for alternatives, and ignoring the "only four?" question.
+- An alarm caught the iam-simb machine stopping before it finished. The agent checked it and relaunched.
+- The agent corrected a statement from minutes earlier, now basing it on F649 and the law's status table rather than memory.
+- The agent admitted reopening a decided question by splitting off a third "unnamed" part. Its candidates were already closed by F695, F696, F649, F654, F665 and F690.
+- The shell expanded backticks and corrupted the output. The block was rewritten with the text quoted.
+- During a sweep of the long form, the agent found nodes F601 and F621 still marked "OPEN" despite being derived, and fixed them.
+- The gate refused edit 382 because today's backup was not in place. Reading the backup routine turned up 7 remaining instances of a retired word.
+- The first unread-file count used file names only and missed pattern-loaded folders. It reported 106 unread files instead of 53.
+- A missing section heading was fixed and checked locally first.
+- The gate caught a failed build of the public website at main 08b445d, edit 377, which blocked every edit until it was fixed.
+- An assertion used an over-broad pattern against a book with only 3 cases. It was replaced with a precise test.
+- Edit 382 was refused because the 12-08 day summary was 487 words and the gate requires at least 800.
+- The long form's 1e.16 led with the cosmic ledger before the dyad, backwards from the derivation. It was rewritten to start from the double helix.
+- The author flagged drift into textbook framing on three points: the 1/6 variance, the stochastic thermodynamics comparison, and biochemistry's role. The team's own record had been set aside on each.
+- Some long messages were cut mid-record and skipped. They were re-extracted using SQLite's own JSON reader so that only text blocks came back.
+- The agent corrected its gauge wording on the right-end collapse. It also noted Zenodo had 10 of 17 atlas files uploaded (20.6 of ~25 GB).
+- The agent should have explained Rule 0, which the author set on 7-8 December. It covers derived-only readings, not fitted or measured ones placed beside them.
+- The 12-08 morning framework copy had been imported instead of the newer 12-09 file. The newer file was then re-imported.
+- The agent stopped before finishing four items and agreed it should have kept going.
+- The author's pushback caught a bad explanation. The agent then listed 16 commits on the information-sphere branch.
+- Four codes (9, 10, 11, 13) had been written from previews without the full pages, and were reread properly.
+- The author caught the agent repeating an old unresolved number instead of testing the current atlas.
+- The one-source guard caught a database change, via new prior-art links, made without regenerating the page. The page was regenerated before launch.
+- The agent repeated the 1.67 and 2.98 atlas ratios although its own F687 already explained them. It withdrew the "beware" warning.
+- The download folder for the new layer was never created, so a copy failed silently.
+- The author caught the Locator left off the list.
+- The guard caught "rate over (laboratory term times epsilon)" duplicating A_CONTROL_FREE instead of calling it.
+- The guard flagged "laboratory term times epsilon" typed into a stage. It was turned into a named law function on IAM-Web.
+- Layer archives unpack to sites/… not tier1/sites/…, so the published README was checked.
+- The launch guard required every output to be uploaded by explicit name, not wildcard.
+- The agent ended its turn instead of asking for approval at once, then relaunched chunk 1.
+- Code 13 had been filled with a placeholder from a preview and was then read in full.
+- A doubled ";;" from the edit that named every upload had stopped every run since. It was fixed and the script was checked to parse.
+- Appendix wording contradicted Chapter 1, and replacement text was proposed.
+- The per-cell stage was written and its planted check passed, but the one button never called it. As a result, the bundle had no per-cell scores.
+- A failure was traced to a wrong working folder, not a missing package, and the step was rerun from the workspace root.
+- A local file was imported by path, not as a package.
+- Unknown entries for old Locator functions and uncovered checks were removed, and the one missing entry was added.
+
+**The author's instructions and corrections:** In order through the day:
+- Asked whether Zenodo draft 25001829 was ready, and what happened with 1/6 and the map.
+- Work is always built in parts and saved directly to the bucket.
+- Asked why the two tests weren't run on GitHub machines with existing datasets.
+- Judge by the agreed bars (GUM, k = 2, 95 % coverage).
+- Challenged the use of only four blood cell types for the laboratory-split limits.
+- Wanted a fair, quick derivation, not another commissioning.
+- Asked whether everything derivable is derived, and reworded this as "physical metrology of the methylome."
+- Audit IAM-Web, tie it to Landauer, Boltzmann and domains, and log it in the registers, SOP, decoder and chain.
+- Use the book too, covering hemi-methylation, so a future researcher can reconstruct IAMRCell.
+- Asked what the non-1/6 parts of the normal operating range are.
+- Rejected the three-part split as contradicting the earlier "phantom/not derivable" conclusion.
+- Do the same check for every IAMRCell derivation. Update the instrument database, IAM-Web, chain, SOP, Decoder and book.
+- Notify when complete, for a 100-page Overleaf LaTeX paper.
+- Check the book's equations via the per-equation and run-all buttons.
+- Wanted a script of every IAMRCell and IAM equation, plus a long form that includes all measured points and telemetry.
+- "Every equation from M" holds only for derived parts. Still open: layout, lab terms, person variation, link 2's size, and the hemimethylation prediction.
+- Finish the long form and leave nothing open.
+- The work is about energy and dynamics, not just a ruler.
+- Asked about the chain, decoder and SOP updates, atlas delivery, and the IAM_BACKUP_2026-12-09 backup.
+- Keep the name IAMCell, next to IAMPerformance. Use the new database names, not IAM-A or Met-A.
+- Asked about a new GitHub branch, a spider inventory, a weaver, and the sphere projection.
+- Include the gene locator dictionary, the new dictionary and the libraries. Add reference files and v3 atlas products to the database.
+- Asked whether the Koide formulas were added.
+- Wanted a printout of every link, a visual of the deconvolution tools, and a cloned IAMCell folder.
+- Questioned the 1e.16/1e.23 ordering and flagged DNMT1 and hairpin data as a weak point.
+- Offered repo IDAT files to resolve the 19 code-only rows.
+- Enter through the entropy functional, not modified gravity.
+- Proposed the field name "Physics of Informational Fidelity and Metrology applied to the Methylome."
+- Rising toward the coin flip on the right means cancer and system collapse.
+- Asked why v3 won't fit on GitHub. Agreed to a new repository, and kept the external drive plugged in.
+- Gave DOI https://doi.org/10.5281/zenodo.25001829 and confirmed it is published.
+- Plan order: wire the chain, update the SOP and decoder, run the spider, test tools, then synthetic cfDNA, spent files, arrays, and commissioning.
+- Questioned Rule 0. No old readings or atlases are needed once replaced.
+- Questioned the measured per-type D values. Wants one feeding database, living in the chain and updated only via IAM-Web, holding the equations.
+- Asked how many variations of IAM's law exist.
+- Clean the chain into single sources. Group the instrument database with the SOP, decoder and book.
+- Listed four unfinished items and called the IAMCell database stale.
+- The framework doc became a stale log. No day log 13 hours past midnight.
+- Wanted a derivation table without contentions, with measured points marked non-derivable.
+- Disputed the agent's account of the spider.
+- Wanted a checklist of every input and output, and main left untouched until retired.
+- Wire in the new atlas and tools, then test synthetic, spent, then new data.
+- Tests run only on the new chain, with one button.
+- Listed rows AT01–AT28, including the dictionary AT25, LAWPRINT AT26, stacking AT27 and fragment channel AT28.
+- Suggested parallel test scripts.
+- Asked why the fifth atlas swap was slow. Asked for smaller chunks and a copyable checklist.
+- Posted the Chunk 1 and Chunk 2 plans and the never-used list. Stop going to sleep.
+- The book has no cell derivations. B2 happens in downtime, and X1 waits.
+- Drop Met-A/IAM-A terms. IAM does not modify the Friedmann equation.
+- Run the chain in parallel and deprioritize the book.
+- Posted the IAMCell wiring checklist.
+
+**Path changes:** Storage and workflow shifted in several places:
+- The atlas becomes a GitHub Release with a small repo tier plus manifest, with Zenodo as the permanent archive.
+- The day log uses ten fixed headings. The gate needed the 12-08 method review first.
+- IAMCell derivations avoid grounding in cosmology.
+- Weaver's list: B13, C18 and E03 use old atlas references. Temperature and ATP free energy are hand-typed. Overdispersion is fixed at 1.5.
+- The 650 KB edit was rewritten as a small change.
+- The field name was recorded in the register, IAM-Web and masthead.
+- Uploads were pointed at the IAMCell repository.
+- IAM-Web is the one record.
+- reference_door was extended to the v3 folder.
+- A product-by-product Deconvolver wiring plan was laid out.
+- The law pieces were listed: M, FLOOR, W, G_OVER_F, EPS_LAW, E_HOLD, Q_CELL, L_STAR, PUMP_CEILING, EPS_DOMAIN, LND_LAW, LND_DOMAIN, STRAY_DOMAIN, ODDS_OF_PUSH, PHI_OF_ODDS, A_CONTROL_FREE, CEILING_EPS, OPERATING_HALFWIDTH, ATLAS_TERM_LAW, KAPPA_POOLED, and SD_PERSON_*.
+- The job follows the SOP into tier1/ and runs W1.
+- Book work was parked, and chunks 1, 2, 3, 4 and 5 now run in parallel.
+
+**Data:** The manifest is rebuilt with the new README fingerprint. The backup is in iCloud and Google with SHA-256 aa92ae6c2b6ee199c67fbbbe7687a30a47d8618447eb463b1709384d0250395a. The atlas in the bucket holds 14 archives plus README, checksum file and manifest, about 26 GB, with links valid 7 days.
+
+**Machines:** The atlas package ran first on one Google machine, which ran out of memory at block 23 of 29 (exit 137); it was split into a chr21 canary, four machines on chromosome groups and one assembly step, all of which finished and stored their parts. The reference build was reclaimed once and relaunched. Only 4-CPU, 16 GB machines were offered in the first region, so later runs moved between us-central1 and other regions. The chunk 1 runs stopped several times within minutes. Some stops were spot reclaims, but repeated stops were our own job script: a doubled ';;' left by the edit that named every upload stopped every run until it was found. Since then every job script passes a syntax check before launch, and the chunk runs use a regular (non-spot) machine with a swap file.
+
+**Open at turnover:** At midnight the atlas was published on Zenodo (10.5281/zenodo.25001829), copied to the author's drive and in the bucket, and its DOI was on main (edit 387). On the information-sphere branch the atlas reader, the Law Sphere per CpG, the per-cell scores, the unmethylated side and the Deconvolver on atlas v3 were wired, each with its Decoder and SOP text from IAM-Web. Still open: chunk 1 on Google (the one button on the stored plasma sample, and the planted copy 1e that must read 1); the per-cell scores' first real run through the button (OW-PLASMA-PER-CELL); the Locator, the report and the remaining atlas tools on v3; the single-source steps (the record export, every reading declaring its law pieces, the new repository generated from the record, one test command); the second laboratory's bare side under OW-BARESIDE-DERIVE; and the book items B0 to B2 and X1, parked while the chain is wired.

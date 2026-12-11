@@ -4,6 +4,7 @@ _One per day, generated from `CANON/daylogs/` by `CANON/daylog.py`. Each is what
 
 | date | the day |
 |---|---|
+| [2026-12-09](2026-12-09.md) | Atlas_IAMCell v3 published on Zenodo; the derivations complete and the field named; the single-source design adopted; atlas v3 and the law wired into the chain on the branch |
 | [2026-12-08](2026-12-08.md) | D's slope derived and in the chain; the atlas rebuilt at one CpG per pixel for 74 cell types; the counter's bend found; the field named information thermodynamics of the methylome |
 | [2026-12-07](2026-12-07.md) | The bare side derived and in the chain; D's level from M; the healthy width is one number with a person layer; reproducible alignment; the embryo on IAM's surface |
 | [2026-12-06](2026-12-06.md) | The chain's law values computed from M in one place; the Deconvolver's full tool set in the one button; the bare side's curve measured and its first candidate forms tested |

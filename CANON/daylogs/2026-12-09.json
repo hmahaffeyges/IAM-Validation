@@ -1,0 +1,69 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-09",
+ "title": "Atlas_IAMCell v3 published on Zenodo; the derivations complete and the field named; the single-source design adopted; atlas v3 and the law wired into the chain on the branch",
+ "set_out": "Ship the atlas; close the 1/6 on a second laboratory; complete the long form and the equations script; rebuild the instrument database from IAM-Web; wire the atlas, IAM's Law and the new tools into the one button on the branch",
+ "open_at_turnover": "Chunk 1 (one button and the planted copy 1e) on Google; the per-cell scores' first real run (OW-PLASMA-PER-CELL); the Locator, report and remaining atlas tools on v3; the single-source steps; the second laboratory's bare side (OW-BARESIDE-DERIVE); book items B0-B2 and X1 parked",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "Ran, and how each came out",
+   "entries": [
+    {
+     "title": "Atlas_IAMCell v3 packaged and published",
+     "what": "Atlas_IAMCell v3 packaged and published",
+     "status": "development",
+     "outcome": "370 files, 26.3 GB, after the single-machine build ran out of memory at block 23 of 29 and was split by chromosome; published on Zenodo 10.5281/zenodo.25001829 (edit 387), copied to the author's drive with every checksum verified",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-09.md"
+    },
+    {
+     "title": "The person's 1/6 on a second laboratory (OW-BARESIDE-DERIVE)",
+     "what": "The person's 1/6 on a second laboratory (OW-BARESIDE-DERIVE)",
+     "status": "development",
+     "outcome": "held side consistent with 1/6 (+0.28, −0.02 to +0.40); bare side not (−0.09, −0.17 to +0.00); the atlas laboratory consistent on both sides",
+     "reference": "IAM Sequencing Atlas",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-09.md"
+    },
+    {
+     "title": "Every equation, runnable",
+     "what": "Every equation, runnable",
+     "status": "development",
+     "outcome": "IAMCell_equations.py: 82 of 82 checks pass, including the computed tau mass 1776.969 MeV",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-09.md"
+    },
+    {
+     "title": "Book checks on a full copy of main",
+     "what": "Book checks on a full copy of main",
+     "status": "development",
+     "outcome": "4,729 checks, none failing, after three joint-run checks were pointed at their committed file (edit 382)",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-09.md"
+    },
+    {
+     "title": "Instrument database rebuilt from IAM-Web",
+     "what": "Instrument database rebuilt from IAM-Web",
+     "status": "development",
+     "outcome": "eight sections, 173 rows, generated in about half a second; every row matched to the chain's code",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-09.md"
+    },
+    {
+     "title": "Per-cell scores wired into the one button (OW-PLASMA-PER-CELL)",
+     "what": "Per-cell scores wired into the one button (OW-PLASMA-PER-CELL)",
+     "status": "development",
+     "outcome": "the per-cell stage was written and passed its planted check but was never called by the button; wired on the branch, planted mixtures read 1 over 40 seeds (1.003, 1.007)",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-09.md"
+    }
+   ]
+  }
+ ]
+}
