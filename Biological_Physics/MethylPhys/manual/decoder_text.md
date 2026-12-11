@@ -1421,6 +1421,12 @@ The group a cell is pooled into before the mixture test: a blood cell by its lin
 macrophages), any other atlas cell by its tissue family (`FAMILY`: epithelial, endothelial, neural, stromal, from the atlas's own family
 of each type), and anything else as its own group. Used by `mixture_check` (overhaul step E2c).
 
+Decision 2026-12-11: Every Atlas_IAMCell_v3 cell is in a group (decision B26). Blood by lineage, siblings that share a progenitor pooled: erythrocyte progenitors with
+megakaryocytes; granulocytes and NK cells each their own lineage; liver macrophages with the monocytes and macrophages; cerebellar neurons with
+the neural cells. Other cells by the tissue each column comes from: epithelial adds epidermal keratinocytes, esophagus, gallbladder, larynx,
+ovary and pharynx epithelium and the gastric antrum and small intestine endocrine cells; endothelial adds liver endothelium; stromal adds dermal
+fibroblasts, lung bronchus and prostate smooth muscle, lung pleura and osteoblasts.
+
 ### stage_0_intake.py::mixture_check
 Edit 290: the cord blood B cell column of the IAM Sequencing Atlas is in the B cell lineage group (LINEAGE), so a sorted cord blood CD19+ sample read as cord blood and adult B cells is one cell type for IAM-A.
 One cell type or a mixture? The cells found are pooled into lineage groups (`LINEAGE`: the T-cell subsets, the B cells, monocytes with the
@@ -1433,6 +1439,12 @@ tissue family (`FAMILY`: epithelial, endothelial, neural, stromal; `lineage_grou
 atlas libraries never used before were refused although the Deconvolver's first group was the true type; the second group was a sibling of
 the same tissue family. With family pooling all 154 atlas inputs stay single, the planted blood mixture stays a mixture, and 12 of the 19 are
 read; the other 7 carry a second family above 0.12 and stay refused. `MIX_FLOOR` is unchanged.
+
+Decision 2026-12-11: A sample is a mixture when the second group holds more than the limit (0.12, the sorted maximum 0.112 on the earlier atlas; re-measured on the
+atlas v3 sorted libraries by the job owed_mixture_limit.py before it changes). Planted check W_OWED_B26: 74/74 cells grouped; sibling pairs read
+single-lineage, a T-cell and hepatocyte mixture reads mixed.
+
+Decision 2026-12-11: After the Deconvolver, the mixture check pools sibling cells and reads a mixture when the second group exceeds 0.12. Every atlas v3 cell is grouped.
 
 ### stage_0_intake.py::label_check
 The specimen's claimed cell against what the Deconvolver found: the claimed cell, its measured share, the cells found, the chain's cell, and
@@ -2345,6 +2357,11 @@ The bare side on one sample. Held side: the Law Sphere reference's firm units (l
 
  Edit 379 (2026-12-08): counted looseness on the held and the bare side is depth-calibrated (dilution_calibrate, K14) before the lines are fitted; out['dilution'] gives lambda_held and lambda_bare.
 
+Decision 2026-12-11: Takes eps_unit, the law's held error per pixel (expect_v3 in the sample's shares); when given, the record carries held_amount_on_law
+(held_line_forward) beside n_h. n_h itself is kept (all data stays). The depth calibration of the counted looseness (edit 379) is unchanged.
+
+Decision 2026-12-11: Read held_amount_on_law (1 on the law) for the held line's amount; n_h beside it is the counted amount, which falls with depth.
+
 ### stage_bare_side.py::read.xwin
 Inside read: the loose share of a window of units each side of every unit (the unit itself left out), from running sums of the reference loose-unit flags; used at reach 60 and reach 10.
 
@@ -2378,6 +2395,16 @@ Changed. Now a thin wrapper over `layout()` that returns (L_ref, name), kept for
 
 ### stage_bare_side.py::layout
 Added. Opens the atlas v3 dictionary (`tier0/dictionary.json`) through `stage_iamcell_atlas` with its manifest check and returns the named cell's layout loose share L_ref and its own bare-side response kappa. A cell with no kappa in the dictionary takes the law module's `KAPPA_POOLED` and is flagged. With no cell named, a cell absent from the dictionary, or no atlas v3, there is no L_ref and the cell takes `KAPPA_POOLED`; both outcomes are flagged and the reason is stated.
+
+### stage_bare_side.py::held_line_forward
+The held line's amount read like for like (decisions K13 and K14). The chain's bins and weighted line on E_OF_EPS are fitted twice at the same
+units binned by the same counted looseness: on the observed losses, and on the law's expected losses (opportunities x EPS_LAB of the law's held
+error at the pixel). The ratio is the held amount on the law's scale, 1 on the law; the counter's bend and the depth dilution of the counted
+looseness enter both fits alike. Planted check W_OWED_K13_O4: on the law 0.991-1.008 at 600, 120, 60 and 30 window molecules; at 1.2 x the law
+1.194-1.218; every value within 2 u of its planted answer.
+
+### stage_bare_side.py::held_line_forward.fit
+Inner helper of held_line_forward: the least-squares line of the counted held energy against ln looseness over the sample's bins, the same fit the counter's reading uses, so the law pushed through the counter is read exactly like the sample.
 
 ## 8. IAM-Atlas v2.1's commissioning rules: `stage_atlas_commission.py`
 
@@ -2808,6 +2835,16 @@ Parses and counts one line.
 ### stage_q0_intake.py::intake
 As before, without the specimen gate Q0.7 (decision D13): it rested on a reference-sample shape, and the law needs no chain cell, so no specimen is refused at intake. The remaining checks (Q0.1-Q0.6) and the gate Q0.8 are unchanged.
 
+Decision 2026-12-11: Intake of a sequencing file (decision A01, 2026-12-11). Rule checks stop the file with a named code: readable to the end (QUARANTINE_UNREADABLE_PAT),
+hg19 index ranges and file name (GENOME_BUILD_MISMATCH), molecules on every autosome (QUARANTINE_NOT_WHOLE_GENOME), bisulfite conversion at
+least 0.98 when the alignment record gives it (QUARANTINE_CONVERSION, the ENCODE standard). Read length and duplicate fraction are recorded,
+never a refusal: no limit is set from reference files, and a thin or duplicated file carries its own metering uncertainty into every reading.
+The specimen's words never stop a file (the specimen gate is retired, D13); which cells are present is the Deconvolver's. Planted check
+W_OWED_A01: 5/5 failures stopped with their codes, valid files and conversion 0.985 proceed, no specimen word stops, no reference file is read.
+
+Decision 2026-12-11: Before any reading, the intake runs on the file. A stop names its code and what to do. Read length and duplicate fraction are written in the
+record and never stop a file. The specimen's words are recorded; they never stop a file and never choose a cell.
+
 ### stage_q0_intake.py::intake.chk
 Records one check and, when it stops the file, the first refusal's code and reason, with its five-part explanation.
 
@@ -2964,6 +3001,13 @@ Which cell changed between two groups, site by site. In one array every cell's r
 ### stage_groupa.py::compare_cells_sites.est
 
 Inside compare_cells_sites: for a set of people (all of them, or one resample), the per-site least-squares solution and each cell's noise-weighted reading against its own atlas pattern at its own identity sites.
+
+### stage_groupa.py::compare_law
+compare_law(rows, group_col, a, b). The group shift as the difference of the readings themselves, already on the law's gauge; no reference group
+and no tare (decision I02). Welch: difference, standard error, t; 'groups differ' at |t| >= 2. A common divisor leaves t unchanged (tested:
+3.053 with and without either reference group); the shift no longer moves with the reference group chosen. The command line 'compare' reads it.
+
+Decision 2026-12-11: To compare two groups, give each person's reading (already on the law's gauge); no reference group is needed or used.
 
 ### stage_q_iam_a.py::positions
 Loads the frozen positions file (`iama_positions_v2.json`).
@@ -3486,14 +3530,27 @@ D = mean over the identity sites of |r − 0.5| − |β − 0.5|: above 0, the s
 The direction record at the neutrophil identity sites against the cell's own reference (the expectation in whole blood), tared on the
 same-run references' D.
 
+Decision 2026-12-11: Retired from the one button (decision J01): the array route's oriented departure (stage_array_law, positive = more writing toward the full
+surface) carries the direction on the gauge; in the planted test every called direction (41 of 60 arrays) agreed in sign and was called there too.
+The development flag still runs it.
+
 ### dev_stages.py::trace_cell
 In an isolated-neutrophil specimen, another blood group's contamination, called above 3 × this array's own standard error.
+
+Decision 2026-12-11: Retired from the one button (decision J02): the Deconvolver's presence call found every planted 2 % and 5 % trace with no false call, and this
+tool found no more. The development flag still runs it.
 
 ### dev_stages.py::foreign_cell
 In whole blood, a non-blood template solved beside the 8 blood groups, called above 3 × this array's own standard error.
 
+Decision 2026-12-11: Kept on the full chain as a development tool (decision J03): the reference-free unknown column did not recover an absent cell (AT18), so the
+template fit stays; its call line of 3 standard errors is stated in its record.
+
 ### dev_stages.py::brightness
 A 95 % interval on Met-A by Monte Carlo from this array's per-site uncertainty.
+
+Decision 2026-12-11: Retired from the one button (decision J04): its Monte Carlo half-width (0.00694 +/- 0.00042) equals the analytic per-site interval (0.0072).
+The development flag still runs it.
 
 ### dev_stages.py::_mapping
 Loads the CpG-to-HEALPix map of the development sky (NSIDE 128).
@@ -3531,6 +3588,10 @@ The atlas_e composition, summed into the 8 blood groups.
 
 ### dev_stages.py::nilc_e
 The NILC-e composition on the atlas_e templates, with each share's noise.
+
+Decision 2026-12-11: Array composition by a constrained internal linear combination in site space (decision T33; there is no needlet or scale step). Planted mixtures
+from the array atlas: 0.958 of the fractions inside +/- 2 noise sd (expected 0.954); the fractions are not constrained to sum to 1 (0.9998-1.0001;
+the sum is reported). Development until commissioned.
 
 ### dev_stages.py::percell_b
 A B-cell Met-A against the expectation for this blood's mix, on the development B-cell reference.
@@ -4383,6 +4444,10 @@ Generated from IAM-Web eq:WITHIN_PERSON_HALFWIDTH: 2 sqrt(SE^2 + (1 - PERSON_SHA
 ### stage_law_constants.py::SHARED_OFFSET_HALFWIDTH
 Generated from IAM-Web eq:SHARED_OFFSET_HALFWIDTH: 2 sqrt(SE^2 + PERSON_SHARE W^2 + (1 - PERSON_SHARE) W^2 / K), the k = 2 half-width in ln of the mean of a sample's K cells around 1: the person's sixth is shared by all cells and does not average away; each cell's own five sixths does.
 
+### stage_law_constants.py::KOIDE_OF_EPS
+KOIDE_OF_EPS(EPS) = (1 + EPS/(1 - EPS))/3, the held-versus-lost balance of a held error (lost/held = EPS/(1 - EPS)). DERIVED (identity):
+KOIDE_OF_EPS(EPS_LAW) = Q_CELL exactly. 1/3 when nothing is lost; 2/3 at a coin flip. Decision F07.
+
 ### stage_law_sphere.py::pileup_mask
 
 A unit read deeper than PILEUP_X (10) times the sample's median calls per unit is a depth pile-up, usually a repeat where reads from many places stack, and is left out of every pooled hold reading and the hold alarm (edit 218). A chain rule, not physics. Before this the whole-sample and per-job hold pooled only units with at least 200 held chances, which at atlas depth were mostly pile-ups (held error 0.079 on the known-answer library), so a healthy library read 1.73 times its own line. With pile-ups out the same library reads 0.04253, against IAM-A's 0.042375 over the whole genome; 5 and 20 times the median give the same to 0.0001. The whole-sample and per-job records also carry the halves (the angle between the two strands' levels over its counting floor).
@@ -4980,6 +5045,16 @@ The law's expected point for one sample from the IAMCell atlas v3, in the sample
 One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate; kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.
  The maintenance error rate (hold_vs_law, F702): the isolated losses the held-error counter finds on the pixel's qualifying molecules over the counter's EXACT expectation on those same molecules under the law in the sample's own cells (expect_v3's X["exact"]), divided by the laboratory's term through the law module: hold_vs_law = A_CONTROL_FREE(observed rate, exact expected rate), ATLAS_TERM_LAW the atlas laboratory's (measured by role; a sample from another laboratory carries its own). A pixel is read at >= MIN_OPP chances. The raw ratio is kept as hold_vs_law_raw. On a planted copy drawn on the law the per-CpG form it replaces read 1.254 +- 0.011 and the exact form 1.011 +- 0.009 (F702); the per-CpG form is gone from the output. The angle compares per-CpG levels and carries no laboratory term. phi = ln(odds)/M (PHI_OF_ODDS).
 
+Decision 2026-12-11: Adds the held-versus-lost balance (decision F07), read like for like on the counter's exact read (F702): per pixel and per tissue job and whole,
+held_lost_balance = KOIDE_OF_EPS(isolated-loss rate over the laboratory term) and held_lost_balance_law = KOIDE_OF_EPS(the law's expected rate
+through the counter at the same molecules), with held_lost_balance_se from the exact read's counting error. Without the sample's qualifying
+molecules the record says it was not read. The per-CpG pairing (the counter's rate against the opportunity-weighted law level) is not used: on a
+planted sample on the law it read 0.35103 against 0.34731 (not consistent), while the exact pairing read 0.35103 against 0.35077 (u 0.00022,
+consistent). The earlier summary's undefined name is removed.
+
+Decision 2026-12-11: Read the held-versus-lost balance beside its law value in the same record; both come from the counter's exact read. A missing balance means the
+sample's molecules were not available to the exact read.
+
 ### stage_law_sphere.py::reading_v3.summ
 The summary over a set of pixels used by reading_v3: pooled angle and alarm; the observed hold (the counter's rate at the pixels' interior CpGs) with kicks, phi and coins per restore; the maintenance error rate pooled on the molecules (exact_ratio: observed over exact expected, on the laboratory's term) with its counting standard error, the losses counted and expected, chances, molecules and the expectation's step; the halves; pile-up pixels left out. Without the molecules' expectation it says so (hold_vs_law_status) and prints no maintenance error rate.
 
@@ -5366,6 +5441,22 @@ The present cells matched to the atlas v3 dictionary (share above 0), their shar
 
 ### stage_atlas_layers.py::published_tables
 Reads the published atlas tables (the release's tier0 tables named in PUBLISHED_TABLES) and returns their row counts, or the rows when asked, so the chain reads the atlas exactly as released rather than a local copy.
+
+### stage_atlas_layers.py::column_calibration_build
+The atlas v3 column calibration (decision K17). Per column: the median of its libraries' maintenance readings on the law (exact expectation,
+the law module's laboratory term divided out), its standard uncertainty from the number of libraries and the measured person width
+SD_PERSON_LN_HELD, and the flag off the law when |ln median| > 2 u (k = 2). Planted check W_OWED_K17: false flags 0.0447 against 0.0455,
+detection 0.984 against the analytic 0.983; the fixed 0.90-1.10 band flagged 0.104 of on-law columns. Values come from the job owed_k17_columns.py.
+
+Decision 2026-12-11: Once per atlas release: run jobs/owed_k17_columns.py on the per-library exact reads, copy atlas_law_calibration_v3.json into
+Runtime Matrices/Atlas_Law_Calibration/, add it to the reference manifest, re-run the release check and one sample through the one button.
+
+### stage_atlas_layers.py::column_calibration
+The calibration the one button attaches to every record naming an atlas cell: the atlas v3 file when built, else the earlier atlas's v1 file
+labelled as such.
+
+### stage_atlas_layers.py::_u_median
+The median of the per-unit values over units with at least one call; the robust centre used by the atlas column calibration flag.
 
 ### stage_fragments.py::windows
 Reads one chromosome's sorted CpG positions (bp). For each CpG it returns the first and one-past-last index of the CpGs within ±83 bp (FRAGMENT_BP 167 // 2), i.e. the CpGs one 167 bp cell-free fragment centred on it can carry together. Geometry only (chromatosome, Lo et al. 2010; Snyder et al. 2016); no law piece. Output: two index arrays.
@@ -5817,6 +5908,13 @@ The cell's layout at the array sites: for each matched cell type, which probed C
 
 ### stage_array_law.py::derived_core.ratio
 Inner helper of derived_core: the ratio of two summed quantities with its delta-method standard error, returning NaN when the denominator is zero.
+
+### stage_array_law.py::readable_cpgs
+readable_cpgs(beta, key=None). The CpG numbers this array sample can report: its own probes with a value, keyed through the array atlas's
+sequencing key. Exact for any platform (decision AT14; planted check: 443,650 of 443,650 for a 450K-like sample, 805,677 of 805,677 for an
+EPIC-like sample, where the atlas's one array bit claims 813,951 for both). Called on the array route (bundle key array_visibility: counts).
+
+Decision 2026-12-11: On arrays, array_visibility gives how many CpG numbers this array can report; a reading at CpGs outside it cannot be made from this array.
 
 ### stage_blocks.py::_na
 Returns a NOT_AVAILABLE record for the blocks or the anomalous-molecule reading, with the reason in words (no atlas tables, no shares, or a BAM-only run whose counter keeps tallies, not molecule patterns).

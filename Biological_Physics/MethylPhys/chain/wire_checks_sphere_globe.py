@@ -63,13 +63,13 @@ def W_SPHERE(seed=23):
     ok_ang = abs(W.get("angle_atlas_rms", -1) - bf_a) <= 1e-5 and abs(W.get("angle_law_atlas_rms", -1) - bf_l) <= 1e-5
     ok_jobs = all("angle_atlas_rms" in j for j in rec["jobs"].values() if j.get("angle_law_rms") is not None)
     kq = getattr(LC, "KOIDE_OF_EPS", None)
-    if kq is None: ok_k = "koide_q" not in W and (rec.get("koide_balance") or {}).get("status") == "NOT_RUN"
-    else:
-        hl = LC.A_CONTROL_FREE(W["held_err"], 1.0); bf_k = (1 + hl / (1 - hl)) / 3; ok_k = abs(W["koide_q"] - bf_k) <= 1e-4
+    if kq is None: ok_k = "held_lost_balance" not in W and (rec.get("held_lost_balance") or {}).get("status") == "NOT_RUN"
+    else:   # F07 (decision 2026-12-11): read only on the exact expectation; this planted sample has no molecules, so the record says why
+        ok_k = ("held_lost_balance" in W) if X.get("exact") is not None else ((rec.get("held_lost_balance") or {}).get("status") == "NOT_RUN" and "held_lost_balance" not in W)
     sp = LS.spec.__code__.co_consts; ok_w = _words_ok([c for c in sp if isinstance(c, str)]) and _words_ok(rec)
     return ok_chrom and ok_ang and ok_jobs and ok_k and ok_w, dict(chrom_per_pixel=bool(ok_chrom), angle_atlas_rms=W.get("angle_atlas_rms"), brute=round(bf_a, 5),
                                                                    angle_law_atlas_rms=W.get("angle_law_atlas_rms"), brute_law_atlas=round(bf_l, 5), jobs_carry_angles=ok_jobs,
-                                                                   koide=("law function present" if kq else "NOT_RUN until KOIDE_OF_EPS is on IAM-Web"), koide_ok=ok_k, words_ok=ok_w)
+                                                                   balance=("law function present" if kq else "NOT_RUN until KOIDE_OF_EPS is on IAM-Web"), balance_ok=ok_k, words_ok=ok_w)
 
 
 def _synth(rng, nU=30000, B=5):

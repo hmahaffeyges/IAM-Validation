@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2183,
+   "lines": 2186,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -396,9 +396,9 @@
      "function": "main",
      "name": "main",
      "line": 880,
-     "end": 2180,
+     "end": 2183,
      "args": [],
-     "lines": 1301,
+     "lines": 1304,
      "doc": "",
      "constants": [
       "BIO",
@@ -473,8 +473,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2063,
-     "end": 2064,
+     "line": 2066,
+     "end": 2067,
      "args": [
       "b",
       "it",
@@ -490,8 +490,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2146,
-     "end": 2146,
+     "line": 2149,
+     "end": 2149,
      "args": [
       "v"
      ],
@@ -505,8 +505,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2147,
-     "end": 2155,
+     "line": 2150,
+     "end": 2158,
      "args": [
       "x",
       "depth"
@@ -525,7 +525,7 @@
   },
   {
    "file": "stage_0_intake.py",
-   "lines": 1310,
+   "lines": 1322,
    "functions": [
     {
      "file": "stage_0_intake.py",
@@ -617,8 +617,8 @@
      "file": "stage_0_intake.py",
      "function": "lineage_group",
      "name": "lineage_group",
-     "line": 143,
-     "end": 145,
+     "line": 155,
+     "end": 157,
      "args": [
       "c"
      ],
@@ -635,8 +635,8 @@
      "file": "stage_0_intake.py",
      "function": "mixture_check",
      "name": "mixture_check",
-     "line": 148,
-     "end": 160,
+     "line": 160,
+     "end": 172,
      "args": [
       "cell_shares",
       "floor"
@@ -653,8 +653,8 @@
      "file": "stage_0_intake.py",
      "function": "chain_cell",
      "name": "chain_cell",
-     "line": 162,
-     "end": 165,
+     "line": 174,
+     "end": 177,
      "args": [
       "cell_shares"
      ],
@@ -668,8 +668,8 @@
      "file": "stage_0_intake.py",
      "function": "label_check",
      "name": "label_check",
-     "line": 167,
-     "end": 178,
+     "line": 179,
+     "end": 190,
      "args": [
       "specimen",
       "cell_shares"
@@ -686,8 +686,8 @@
      "file": "stage_0_intake.py",
      "function": "is_plasma",
      "name": "is_plasma",
-     "line": 191,
-     "end": 194,
+     "line": 203,
+     "end": 206,
      "args": [
       "specimen"
      ],
@@ -704,8 +704,8 @@
      "file": "stage_0_intake.py",
      "function": "is_tissue",
      "name": "is_tissue",
-     "line": 197,
-     "end": 214,
+     "line": 209,
+     "end": 226,
      "args": [
       "specimen"
      ],
@@ -722,8 +722,8 @@
      "file": "stage_0_intake.py",
      "function": "is_isolated",
      "name": "is_isolated",
-     "line": 216,
-     "end": 226,
+     "line": 228,
+     "end": 238,
      "args": [
       "specimen"
      ],
@@ -740,8 +740,8 @@
      "file": "stage_0_intake.py",
      "function": "specimen_refusal",
      "name": "specimen_refusal",
-     "line": 228,
-     "end": 236,
+     "line": 240,
+     "end": 248,
      "args": [
       "specimen"
      ],
@@ -760,8 +760,8 @@
      "file": "stage_0_intake.py",
      "function": "_infer_platform",
      "name": "_infer_platform",
-     "line": 249,
-     "end": 256,
+     "line": 261,
+     "end": 268,
      "args": [
       "nsnps"
      ],
@@ -777,8 +777,8 @@
      "file": "stage_0_intake.py",
      "function": "read_idat_nsnps",
      "name": "read_idat_nsnps",
-     "line": 261,
-     "end": 284,
+     "line": 273,
+     "end": 296,
      "args": [
       "path"
      ],
@@ -794,8 +794,8 @@
      "file": "stage_0_intake.py",
      "function": "step_0_1_idat_arrival",
      "name": "step_0_1_idat_arrival",
-     "line": 289,
-     "end": 377,
+     "line": 301,
+     "end": 389,
      "args": [
       "manifest_entry",
       "grn_path",
@@ -818,8 +818,8 @@
      "file": "stage_0_intake.py",
      "function": "_log_intake",
      "name": "_log_intake",
-     "line": 382,
-     "end": 391,
+     "line": 394,
+     "end": 403,
      "args": [
       "intake_log_path",
       "result"
@@ -836,8 +836,8 @@
      "file": "stage_0_intake.py",
      "function": "_is_duplicate_within_24h",
      "name": "_is_duplicate_within_24h",
-     "line": 394,
-     "end": 414,
+     "line": 406,
+     "end": 426,
      "args": [
       "intake_log_path",
       "sentrix_id"
@@ -854,8 +854,8 @@
      "file": "stage_0_intake.py",
      "function": "_is_null_answer",
      "name": "_is_null_answer",
-     "line": 477,
-     "end": 479,
+     "line": 489,
+     "end": 491,
      "args": [
       "v"
      ],
@@ -871,8 +871,8 @@
      "file": "stage_0_intake.py",
      "function": "_answer_present",
      "name": "_answer_present",
-     "line": 482,
-     "end": 486,
+     "line": 494,
+     "end": 498,
      "args": [
       "v"
      ],
@@ -889,8 +889,8 @@
      "file": "stage_0_intake.py",
      "function": "_age_from_dob",
      "name": "_age_from_dob",
-     "line": 489,
-     "end": 496,
+     "line": 501,
+     "end": 508,
      "args": [
       "dob",
       "on_date"
@@ -905,8 +905,8 @@
      "file": "stage_0_intake.py",
      "function": "parse_questionnaire",
      "name": "parse_questionnaire",
-     "line": 499,
-     "end": 516,
+     "line": 511,
+     "end": 528,
      "args": [
       "answers",
       "intake_date"
@@ -924,8 +924,8 @@
      "file": "stage_0_intake.py",
      "function": "_looks_like_cleartext_pii",
      "name": "_looks_like_cleartext_pii",
-     "line": 519,
-     "end": 527,
+     "line": 531,
+     "end": 539,
      "args": [
       "patient_id"
      ],
@@ -941,8 +941,8 @@
      "file": "stage_0_intake.py",
      "function": "_write_manifest",
      "name": "_write_manifest",
-     "line": 530,
-     "end": 537,
+     "line": 542,
+     "end": 549,
      "args": [
       "manifest_dir",
       "record"
@@ -961,8 +961,8 @@
      "file": "stage_0_intake.py",
      "function": "step_0_2_manifest_creation",
      "name": "step_0_2_manifest_creation",
-     "line": 540,
-     "end": 579,
+     "line": 552,
+     "end": 591,
      "args": [
       "step_0_1_result",
       "questionnaire_answers",
@@ -981,8 +981,8 @@
      "file": "stage_0_intake.py",
      "function": "_sha256_file",
      "name": "_sha256_file",
-     "line": 588,
-     "end": 593,
+     "line": 600,
+     "end": 605,
      "args": [
       "path"
      ],
@@ -998,8 +998,8 @@
      "file": "stage_0_intake.py",
      "function": "_prior_hashes_for_sentrix",
      "name": "_prior_hashes_for_sentrix",
-     "line": 596,
-     "end": 609,
+     "line": 608,
+     "end": 621,
      "args": [
       "integrity_log_path",
       "sentrix_id"
@@ -1016,8 +1016,8 @@
      "file": "stage_0_intake.py",
      "function": "_log_integrity",
      "name": "_log_integrity",
-     "line": 612,
-     "end": 617,
+     "line": 624,
+     "end": 629,
      "args": [
       "integrity_log_path",
       "row"
@@ -1034,8 +1034,8 @@
      "file": "stage_0_intake.py",
      "function": "step_0_3_integrity_hash",
      "name": "step_0_3_integrity_hash",
-     "line": 620,
-     "end": 656,
+     "line": 632,
+     "end": 668,
      "args": [
       "record",
       "grn_path",
@@ -1054,8 +1054,8 @@
      "file": "stage_0_intake.py",
      "function": "extract_control_probes",
      "name": "extract_control_probes",
-     "line": 678,
-     "end": 684,
+     "line": 690,
+     "end": 696,
      "args": [
       "grn_path",
       "red_path",
@@ -1071,8 +1071,8 @@
      "file": "stage_0_intake.py",
      "function": "validate_control_probes",
      "name": "validate_control_probes",
-     "line": 687,
-     "end": 739,
+     "line": 699,
+     "end": 751,
      "args": [
       "control_summary"
      ],
@@ -1093,8 +1093,8 @@
      "file": "stage_0_intake.py",
      "function": "step_0_4_control_probe_validation",
      "name": "step_0_4_control_probe_validation",
-     "line": 742,
-     "end": 761,
+     "line": 754,
+     "end": 773,
      "args": [
       "record",
       "grn_path",
@@ -1113,8 +1113,8 @@
      "file": "stage_0_intake.py",
      "function": "_normal_sf",
      "name": "_normal_sf",
-     "line": 781,
-     "end": 789,
+     "line": 793,
+     "end": 801,
      "args": [
       "z"
      ],
@@ -1130,8 +1130,8 @@
      "file": "stage_0_intake.py",
      "function": "compute_detection_p",
      "name": "compute_detection_p",
-     "line": 792,
-     "end": 797,
+     "line": 804,
+     "end": 809,
      "args": [
       "probe_intensities",
       "mu_bg",
@@ -1149,8 +1149,8 @@
      "file": "stage_0_intake.py",
      "function": "validate_detection_p",
      "name": "validate_detection_p",
-     "line": 800,
-     "end": 814,
+     "line": 812,
+     "end": 826,
      "args": [
       "detection_p_array"
      ],
@@ -1172,8 +1172,8 @@
      "file": "stage_0_intake.py",
      "function": "step_0_5_detection_pvalue_qc",
      "name": "step_0_5_detection_pvalue_qc",
-     "line": 817,
-     "end": 838,
+     "line": 829,
+     "end": 850,
      "args": [
       "record",
       "probe_intensities",
@@ -1191,8 +1191,8 @@
      "file": "stage_0_intake.py",
      "function": "validate_bead_count",
      "name": "validate_bead_count",
-     "line": 849,
-     "end": 856,
+     "line": 861,
+     "end": 868,
      "args": [
       "bead_counts",
       "min_beads"
@@ -1212,8 +1212,8 @@
      "file": "stage_0_intake.py",
      "function": "step_0_6_bead_count_qc",
      "name": "step_0_6_bead_count_qc",
-     "line": 859,
-     "end": 872,
+     "line": 871,
+     "end": 884,
      "args": [
       "record",
       "bead_counts"
@@ -1230,8 +1230,8 @@
      "file": "stage_0_intake.py",
      "function": "validate_call_rate",
      "name": "validate_call_rate",
-     "line": 883,
-     "end": 891,
+     "line": 895,
+     "end": 903,
      "args": [
       "n_passing_both",
       "n_total"
@@ -1251,8 +1251,8 @@
      "file": "stage_0_intake.py",
      "function": "step_0_7_call_rate",
      "name": "step_0_7_call_rate",
-     "line": 894,
-     "end": 915,
+     "line": 906,
+     "end": 927,
      "args": [
       "record",
       "detection_pass_mask",
@@ -1270,8 +1270,8 @@
      "file": "stage_0_intake.py",
      "function": "step_0_7b_platform_coverage",
      "name": "step_0_7b_platform_coverage",
-     "line": 925,
-     "end": 949,
+     "line": 937,
+     "end": 961,
      "args": [
       "record",
       "reference_cpg_coverage"
@@ -1290,8 +1290,8 @@
      "file": "stage_0_intake.py",
      "function": "predict_sex",
      "name": "predict_sex",
-     "line": 959,
-     "end": 960,
+     "line": 971,
+     "end": 972,
      "args": [
       "log2_x_median",
       "log2_y_median",
@@ -1311,8 +1311,8 @@
      "file": "stage_0_intake.py",
      "function": "validate_sex",
      "name": "validate_sex",
-     "line": 963,
-     "end": 969,
+     "line": 975,
+     "end": 981,
      "args": [
       "log2_x_median",
       "log2_y_median",
@@ -1330,8 +1330,8 @@
      "file": "stage_0_intake.py",
      "function": "step_0_8_sex_check",
      "name": "step_0_8_sex_check",
-     "line": 972,
-     "end": 986,
+     "line": 984,
+     "end": 998,
      "args": [
       "record",
       "sex_intensities"
@@ -1348,8 +1348,8 @@
      "file": "stage_0_intake.py",
      "function": "_fmt",
      "name": "_fmt",
-     "line": 1001,
-     "end": 1002,
+     "line": 1013,
+     "end": 1014,
      "args": [
       "x",
       "nd"
@@ -1366,8 +1366,8 @@
      "file": "stage_0_intake.py",
      "function": "explain_stage0",
      "name": "explain_stage0",
-     "line": 1003,
-     "end": 1062,
+     "line": 1015,
+     "end": 1074,
      "args": [
       "record",
       "hard_fail",
@@ -1402,8 +1402,8 @@
      "file": "stage_0_intake.py",
      "function": "explain_stage0.add",
      "name": "add",
-     "line": 1005,
-     "end": 1006,
+     "line": 1017,
+     "end": 1018,
      "args": [
       "check",
       "outcome",
@@ -1426,8 +1426,8 @@
      "file": "stage_0_intake.py",
      "function": "step_0_9_decision_gate",
      "name": "step_0_9_decision_gate",
-     "line": 1065,
-     "end": 1144,
+     "line": 1077,
+     "end": 1156,
      "args": [
       "record",
       "verdict_log_path"
@@ -1444,8 +1444,8 @@
      "file": "stage_0_intake.py",
      "function": "specimen_route",
      "name": "specimen_route",
-     "line": 1302,
-     "end": 1309,
+     "line": 1314,
+     "end": 1321,
      "args": [
       "specimen"
      ],
@@ -3407,7 +3407,7 @@
   },
   {
    "file": "dev_stages.py",
-   "lines": 400,
+   "lines": 402,
    "functions": [
     {
      "file": "dev_stages.py",
@@ -3889,13 +3889,13 @@
      "function": "nilc_e",
      "name": "nilc_e",
      "line": 343,
-     "end": 349,
+     "end": 351,
      "args": [
       "beta",
       "atlas_parquet"
      ],
-     "lines": 7,
-     "doc": "Stage 4 NILC-e composition on the atlas_e templates (DEV-NILC-01 method), 8-group sums and the noise per fraction.",
+     "lines": 9,
+     "doc": "Stage 4 array composition by a constrained internal linear combination in site space (decision T33, 2026-12-11: no needlet or scale step exists; planted mixtures covered at 0.958 against the 0.954 of a k = 2 interval; fractions not constrained to sum to 1, the sum is reported), on the atlas_e templates, 8-group sums and the noise per fraction. Development until commissioned.",
      "constants": [
       "BLOOD8"
      ],
@@ -3906,8 +3906,8 @@
      "file": "dev_stages.py",
      "function": "percell_b",
      "name": "percell_b",
-     "line": 352,
-     "end": 365,
+     "line": 354,
+     "end": 367,
      "args": [
       "beta",
       "fractions",
@@ -3928,8 +3928,8 @@
      "file": "dev_stages.py",
      "function": "epicv2_calibrate",
      "name": "epicv2_calibrate",
-     "line": 372,
-     "end": 390,
+     "line": 374,
+     "end": 392,
      "args": [
       "grn",
       "red",
@@ -3950,8 +3950,8 @@
      "file": "dev_stages.py",
      "function": "sky_in_mix",
      "name": "sky_in_mix",
-     "line": 392,
-     "end": 399,
+     "line": 394,
+     "end": 401,
      "args": [
       "beta",
       "shares",
@@ -6675,14 +6675,14 @@
   },
   {
    "file": "stage_q0_intake.py",
-   "lines": 208,
+   "lines": 209,
    "functions": [
     {
      "file": "stage_q0_intake.py",
      "function": "_ranges",
      "name": "_ranges",
-     "line": 35,
-     "end": 37,
+     "line": 36,
+     "end": 38,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -6696,8 +6696,8 @@
      "file": "stage_q0_intake.py",
      "function": "scan_pat",
      "name": "scan_pat",
-     "line": 40,
-     "end": 75,
+     "line": 41,
+     "end": 76,
      "args": [
       "path"
      ],
@@ -6715,8 +6715,8 @@
      "file": "stage_q0_intake.py",
      "function": "scan_pat.line",
      "name": "line",
-     "line": 45,
-     "end": 55,
+     "line": 46,
+     "end": 56,
      "args": [
       "l"
      ],
@@ -6732,8 +6732,8 @@
      "file": "stage_q0_intake.py",
      "function": "build_named",
      "name": "build_named",
-     "line": 81,
-     "end": 85,
+     "line": 82,
+     "end": 86,
      "args": [
       "path"
      ],
@@ -6749,8 +6749,8 @@
      "file": "stage_q0_intake.py",
      "function": "_geo_wait",
      "name": "_geo_wait",
-     "line": 87,
-     "end": 94,
+     "line": 88,
+     "end": 95,
      "args": [
       "t",
       "err"
@@ -6765,8 +6765,8 @@
      "file": "stage_q0_intake.py",
      "function": "geo_pat",
      "name": "geo_pat",
-     "line": 96,
-     "end": 128,
+     "line": 97,
+     "end": 129,
      "args": [
       "gsm",
       "dest",
@@ -6785,8 +6785,8 @@
      "file": "stage_q0_intake.py",
      "function": "intake",
      "name": "intake",
-     "line": 130,
-     "end": 184,
+     "line": 131,
+     "end": 185,
      "args": [
       "path",
       "specimen",
@@ -6809,8 +6809,8 @@
      "file": "stage_q0_intake.py",
      "function": "intake.chk",
      "name": "chk",
-     "line": 144,
-     "end": 153,
+     "line": 145,
+     "end": 154,
      "args": [
       "step",
       "ok",
@@ -6829,8 +6829,8 @@
      "file": "stage_q0_intake.py",
      "function": "sex_reading",
      "name": "sex_reading",
-     "line": 191,
-     "end": 207,
+     "line": 192,
+     "end": 208,
      "args": [
       "per_chrom",
       "declared",
@@ -7311,7 +7311,7 @@
   },
   {
    "file": "stage_groupa.py",
-   "lines": 215,
+   "lines": 225,
    "functions": [
     {
      "file": "stage_groupa.py",
@@ -7347,10 +7347,28 @@
     },
     {
      "file": "stage_groupa.py",
+     "function": "compare_law",
+     "name": "compare_law",
+     "line": 61,
+     "end": 69,
+     "args": [
+      "rows",
+      "group_col",
+      "a",
+      "b"
+     ],
+     "lines": 9,
+     "doc": "I02 (decision 2026-12-11): the group shift as the difference of the readings A themselves, each already on the law's gauge (1 is the reference point); no reference group and no tare. Welch: difference, standard error, t; 'groups differ' at |t| >= 2 (k = 2). The tare by a reference group's median left this reading: Welch's t is unchanged by a common divisor (tested), and the shift no longer moves w",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_groupa.py",
      "function": "compare",
      "name": "compare",
-     "line": 61,
-     "end": 77,
+     "line": 71,
+     "end": 87,
      "args": [
       "rows",
       "group_col",
@@ -7372,8 +7390,8 @@
      "file": "stage_groupa.py",
      "function": "_find",
      "name": "_find",
-     "line": 85,
-     "end": 91,
+     "line": 95,
+     "end": 101,
      "args": [
       "bundle_dir",
       "i"
@@ -7391,8 +7409,8 @@
      "file": "stage_groupa.py",
      "function": "collect",
      "name": "collect",
-     "line": 93,
-     "end": 103,
+     "line": 103,
+     "end": 113,
      "args": [
       "bundle_dir",
       "samples_csv",
@@ -7411,8 +7429,8 @@
      "file": "stage_groupa.py",
      "function": "collect_cells",
      "name": "collect_cells",
-     "line": 106,
-     "end": 118,
+     "line": 116,
+     "end": 128,
      "args": [
       "bundle_dir",
       "samples_csv",
@@ -7428,8 +7446,8 @@
      "file": "stage_groupa.py",
      "function": "compare_cells",
      "name": "compare_cells",
-     "line": 120,
-     "end": 129,
+     "line": 130,
+     "end": 139,
      "args": [
       "rows",
       "group_col",
@@ -7448,8 +7466,8 @@
      "file": "stage_groupa.py",
      "function": "compare_cells_sites",
      "name": "compare_cells_sites",
-     "line": 135,
-     "end": 181,
+     "line": 145,
+     "end": 191,
      "args": [
       "rows",
       "values_dir",
@@ -7473,8 +7491,8 @@
      "file": "stage_groupa.py",
      "function": "compare_cells_sites.est",
      "name": "est",
-     "line": 167,
-     "end": 172,
+     "line": 177,
+     "end": 182,
      "args": [
       "ix"
      ],
@@ -10310,7 +10328,7 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 553,
+   "lines": 559,
    "functions": [
     {
      "file": "stage_law_sphere.py",
@@ -10500,8 +10518,8 @@
      "file": "stage_law_sphere.py",
      "function": "unit_map",
      "name": "unit_map",
-     "line": 171,
-     "end": 177,
+     "line": 172,
+     "end": 178,
      "args": [
       "isl_first",
       "isl_last",
@@ -10518,8 +10536,8 @@
      "file": "stage_law_sphere.py",
      "function": "load_ref",
      "name": "load_ref",
-     "line": 179,
-     "end": 185,
+     "line": 180,
+     "end": 186,
      "args": [
       "ref_dir"
      ],
@@ -10537,8 +10555,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_units",
      "name": "count_pat_units",
-     "line": 187,
-     "end": 220,
+     "line": 188,
+     "end": 221,
      "args": [
       "lines",
       "umap"
@@ -10553,8 +10571,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_units.flush",
      "name": "flush",
-     "line": 192,
-     "end": 196,
+     "line": 193,
+     "end": 197,
      "args": [],
      "lines": 5,
      "doc": "",
@@ -10566,8 +10584,8 @@
      "file": "stage_law_sphere.py",
      "function": "_writes_expect",
      "name": "_writes_expect",
-     "line": 222,
-     "end": 255,
+     "line": 223,
+     "end": 256,
      "args": [
       "open_lines",
       "umap",
@@ -10586,8 +10604,8 @@
      "file": "stage_law_sphere.py",
      "function": "writes_conversion",
      "name": "writes_conversion",
-     "line": 257,
-     "end": 270,
+     "line": 258,
+     "end": 271,
      "args": [
       "open_lines",
       "umap",
@@ -10608,8 +10626,8 @@
      "file": "stage_law_sphere.py",
      "function": "_theta",
      "name": "_theta",
-     "line": 273,
-     "end": 274,
+     "line": 274,
+     "end": 275,
      "args": [
       "b",
       "e"
@@ -10624,8 +10642,8 @@
      "file": "stage_law_sphere.py",
      "function": "push_for_odds",
      "name": "push_for_odds",
-     "line": 278,
-     "end": 280,
+     "line": 279,
+     "end": 281,
      "args": [
       "odds"
      ],
@@ -10642,8 +10660,8 @@
      "file": "stage_law_sphere.py",
      "function": "save_counts",
      "name": "save_counts",
-     "line": 283,
-     "end": 291,
+     "line": 284,
+     "end": 292,
      "args": [
       "path",
       "C",
@@ -10665,8 +10683,8 @@
      "file": "stage_law_sphere.py",
      "function": "load_counts",
      "name": "load_counts",
-     "line": 292,
-     "end": 297,
+     "line": 293,
+     "end": 298,
      "args": [
       "path",
       "ref"
@@ -10683,8 +10701,8 @@
      "file": "stage_law_sphere.py",
      "function": "law_input",
      "name": "law_input",
-     "line": 302,
-     "end": 308,
+     "line": 303,
+     "end": 309,
      "args": [
       "key",
       "value"
@@ -10701,8 +10719,8 @@
      "file": "stage_law_sphere.py",
      "function": "_shares_with",
      "name": "_shares_with",
-     "line": 310,
-     "end": 315,
+     "line": 311,
+     "end": 316,
      "args": [
       "shares",
       "cell",
@@ -10718,8 +10736,8 @@
      "file": "stage_law_sphere.py",
      "function": "sweep_v3",
      "name": "sweep_v3",
-     "line": 317,
-     "end": 330,
+     "line": 318,
+     "end": 331,
      "args": [
       "Ccpg",
       "umap",
@@ -10743,8 +10761,8 @@
      "file": "stage_law_sphere.py",
      "function": "fit_v3",
      "name": "fit_v3",
-     "line": 332,
-     "end": 345,
+     "line": 333,
+     "end": 346,
      "args": [
       "Ccpg",
       "umap",
@@ -10771,8 +10789,8 @@
      "file": "stage_law_sphere.py",
      "function": "fit_v3.best",
      "name": "best",
-     "line": 338,
-     "end": 341,
+     "line": 339,
+     "end": 342,
      "args": [
       "get"
      ],
@@ -10786,8 +10804,8 @@
      "file": "stage_law_sphere.py",
      "function": "departure",
      "name": "departure",
-     "line": 356,
-     "end": 366,
+     "line": 357,
+     "end": 367,
      "args": [
       "key",
       "Lay"
@@ -10804,8 +10822,8 @@
      "file": "stage_law_sphere.py",
      "function": "texture",
      "name": "texture",
-     "line": 367,
-     "end": 374,
+     "line": 368,
+     "end": 375,
      "args": [
       "X",
       "v",
@@ -10822,8 +10840,8 @@
      "file": "stage_law_sphere.py",
      "function": "spec",
      "name": "spec",
-     "line": 375,
-     "end": 400,
+     "line": 376,
+     "end": 401,
      "args": [
       "rec",
       "Lay",
@@ -10843,8 +10861,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_cpg",
      "name": "count_pat_cpg",
-     "line": 406,
-     "end": 408,
+     "line": 407,
+     "end": 409,
      "args": [
       "lines",
       "n_cpg"
@@ -10859,8 +10877,8 @@
      "file": "stage_law_sphere.py",
      "function": "to_units",
      "name": "to_units",
-     "line": 410,
-     "end": 413,
+     "line": 411,
+     "end": 414,
      "args": [
       "Ccpg",
       "umap"
@@ -10875,8 +10893,8 @@
      "file": "stage_law_sphere.py",
      "function": "_norm",
      "name": "_norm",
-     "line": 415,
-     "end": 416,
+     "line": 416,
+     "end": 417,
      "args": [
       "c"
      ],
@@ -10890,8 +10908,8 @@
      "file": "stage_law_sphere.py",
      "function": "match_cells",
      "name": "match_cells",
-     "line": 418,
-     "end": 425,
+     "line": 419,
+     "end": 426,
      "args": [
       "shares",
       "cells"
@@ -10906,8 +10924,8 @@
      "file": "stage_law_sphere.py",
      "function": "expect_v3",
      "name": "expect_v3",
-     "line": 427,
-     "end": 489,
+     "line": 428,
+     "end": 490,
      "args": [
       "Ccpg",
       "umap",
@@ -10927,14 +10945,14 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3",
      "name": "reading_v3",
-     "line": 491,
-     "end": 552,
+     "line": 492,
+     "end": 558,
      "args": [
       "C",
       "X",
       "conv"
      ],
-     "lines": 62,
+     "lines": 67,
      "doc": "One sample on IAM's Law Sphere against the law's expected point from the atlas v3 (expect_v3). C: the sample's counts on the pixels (to_units). Layers per pixel: the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (held error over the law's held error at that pixel, W1); kicks, phi and coins per restore from the ob",
      "constants": [
       "LAYERS",
@@ -10948,12 +10966,12 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3.summ",
      "name": "summ",
-     "line": 518,
-     "end": 544,
+     "line": 520,
+     "end": 549,
      "args": [
       "m"
      ],
-     "lines": 27,
+     "lines": 30,
      "doc": "",
      "constants": [],
      "data_files": [],
@@ -11107,7 +11125,7 @@
   },
   {
    "file": "stage_law_constants.py",
-   "lines": 179,
+   "lines": 182,
    "functions": [
     {
      "file": "stage_law_constants.py",
@@ -11294,10 +11312,25 @@
     },
     {
      "file": "stage_law_constants.py",
-     "function": "LND_AT_LSTAR",
-     "name": "LND_AT_LSTAR",
+     "function": "KOIDE_OF_EPS",
+     "name": "KOIDE_OF_EPS",
      "line": 133,
      "end": 135,
+     "args": [
+      "EPS"
+     ],
+     "lines": 3,
+     "doc": "the held-versus-lost balance of a held error EPS (lost/held = EPS/(1 - EPS)); equals Q_CELL at EPS_LAW. DERIVED (identity; decision F07, 2026-12-11) [DERIVED (identity; decision F07, 2026-12-11)] (record eq:KOIDE_OF_EPS)",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "LND_AT_LSTAR",
+     "name": "LND_AT_LSTAR",
+     "line": 136,
+     "end": 138,
      "args": [
       "A",
       "NB"
@@ -11314,8 +11347,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_DOMAIN",
      "name": "LND_DOMAIN",
-     "line": 136,
-     "end": 138,
+     "line": 139,
+     "end": 141,
      "args": [
       "X",
       "L",
@@ -11335,8 +11368,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_LAW",
      "name": "LND_LAW",
-     "line": 139,
-     "end": 141,
+     "line": 142,
+     "end": 144,
      "args": [
       "NB",
       "L",
@@ -11354,8 +11387,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_SHIFT",
      "name": "LND_SHIFT",
-     "line": 142,
-     "end": 144,
+     "line": 145,
+     "end": 147,
      "args": [
       "L",
       "LREF"
@@ -11370,8 +11403,8 @@
      "file": "stage_law_constants.py",
      "function": "LSTAR_OF_E0",
      "name": "LSTAR_OF_E0",
-     "line": 145,
-     "end": 147,
+     "line": 148,
+     "end": 150,
      "args": [
       "E0",
       "LS"
@@ -11389,8 +11422,8 @@
      "file": "stage_law_constants.py",
      "function": "NB_BARE",
      "name": "NB_BARE",
-     "line": 148,
-     "end": 150,
+     "line": 151,
+     "end": 153,
      "args": [
       "KAPPA",
       "L"
@@ -11407,8 +11440,8 @@
      "file": "stage_law_constants.py",
      "function": "N_HELD",
      "name": "N_HELD",
-     "line": 151,
-     "end": 153,
+     "line": 154,
+     "end": 156,
      "args": [
       "L"
      ],
@@ -11424,8 +11457,8 @@
      "file": "stage_law_constants.py",
      "function": "ODDS_OF_PUSH",
      "name": "ODDS_OF_PUSH",
-     "line": 154,
-     "end": 156,
+     "line": 157,
+     "end": 159,
      "args": [
       "X"
      ],
@@ -11439,8 +11472,8 @@
      "file": "stage_law_constants.py",
      "function": "OPERATING_HALFWIDTH",
      "name": "OPERATING_HALFWIDTH",
-     "line": 157,
-     "end": 159,
+     "line": 160,
+     "end": 162,
      "args": [
       "SE",
       "W"
@@ -11457,8 +11490,8 @@
      "file": "stage_law_constants.py",
      "function": "PHI_OF_ODDS",
      "name": "PHI_OF_ODDS",
-     "line": 160,
-     "end": 162,
+     "line": 163,
+     "end": 165,
      "args": [
       "ODDS"
      ],
@@ -11474,8 +11507,8 @@
      "file": "stage_law_constants.py",
      "function": "Q_BARE",
      "name": "Q_BARE",
-     "line": 163,
-     "end": 165,
+     "line": 166,
+     "end": 168,
      "args": [
       "NB"
      ],
@@ -11491,8 +11524,8 @@
      "file": "stage_law_constants.py",
      "function": "SHARED_OFFSET_HALFWIDTH",
      "name": "SHARED_OFFSET_HALFWIDTH",
-     "line": 166,
-     "end": 168,
+     "line": 169,
+     "end": 171,
      "args": [
       "SE",
       "W",
@@ -11511,8 +11544,8 @@
      "file": "stage_law_constants.py",
      "function": "STRAY_DOMAIN",
      "name": "STRAY_DOMAIN",
-     "line": 169,
-     "end": 171,
+     "line": 172,
+     "end": 174,
      "args": [
       "X",
       "L",
@@ -11532,8 +11565,8 @@
      "file": "stage_law_constants.py",
      "function": "WITHIN_PERSON_HALFWIDTH",
      "name": "WITHIN_PERSON_HALFWIDTH",
-     "line": 172,
-     "end": 174,
+     "line": 175,
+     "end": 177,
      "args": [
       "SE",
       "W",
@@ -11553,7 +11586,7 @@
   },
   {
    "file": "stage_bare_side.py",
-   "lines": 195,
+   "lines": 218,
    "functions": [
     {
      "file": "stage_bare_side.py",
@@ -11672,19 +11705,57 @@
     },
     {
      "file": "stage_bare_side.py",
+     "function": "held_line_forward",
+     "name": "held_line_forward",
+     "line": 125,
+     "end": 141,
+     "args": [
+      "x",
+      "opp",
+      "err",
+      "eps_law_unit"
+     ],
+     "lines": 17,
+     "doc": "K13 / K14 (decision 2026-12-11; bars written before the run): the held line's amount read like for like. The chain's bins (BX) and its weighted line on E_OF_EPS are fitted twice, at the same units binned by the same counted looseness x: once on the observed losses, once on the law's expected losses, opportunities x EPS_LAB(the law's held error at the unit) (the law pushed through the same counter ",
+     "constants": [
+      "BX"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_bare_side.py",
+     "function": "held_line_forward.fit",
+     "name": "fit",
+     "line": 133,
+     "end": 139,
+     "args": [
+      "ev"
+     ],
+     "lines": 7,
+     "doc": "",
+     "constants": [
+      "BX"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_bare_side.py",
      "function": "read",
      "name": "read",
-     "line": 125,
-     "end": 194,
+     "line": 143,
+     "end": 217,
      "args": [
       "C",
       "ref",
       "loose_share",
       "uu_units",
       "pileup_mask",
-      "min_calls"
+      "min_calls",
+      "eps_unit"
      ],
-     "lines": 70,
+     "lines": 75,
      "doc": "",
      "constants": [
       "BX",
@@ -11697,8 +11768,8 @@
      "file": "stage_bare_side.py",
      "function": "read.xwin",
      "name": "xwin",
-     "line": 131,
-     "end": 133,
+     "line": 149,
+     "end": 151,
      "args": [
       "u",
       "r"
@@ -11713,8 +11784,8 @@
      "file": "stage_bare_side.py",
      "function": "read.nwin",
      "name": "nwin",
-     "line": 139,
-     "end": 140,
+     "line": 157,
+     "end": 158,
      "args": [
       "u",
       "r"
@@ -12040,7 +12111,7 @@
   },
   {
    "file": "stage_array_law.py",
-   "lines": 595,
+   "lines": 608,
    "functions": [
     {
      "file": "stage_array_law.py",
@@ -12083,10 +12154,31 @@
     },
     {
      "file": "stage_array_law.py",
+     "function": "readable_cpgs",
+     "name": "readable_cpgs",
+     "line": 94,
+     "end": 104,
+     "args": [
+      "beta",
+      "key"
+     ],
+     "lines": 11,
+     "doc": "AT14 (decision 2026-12-11): the CpG numbers this array sample can report, from its own probes that carry a value, keyed to the sequencing CpG numbers through the array atlas's sequencing key (atlas/v2.1/sites_sequencing_key.parquet: probe -> loyfer_cpg_index). Exact for any platform (HM450K, EPIC, EPIC v2 read on v1 names); the atlas v3 array-visible bit (mask 32) stays the atlas's summary of all ",
+     "constants": [
+      "HERE"
+     ],
+     "data_files": [
+      "atlas/v2.1/sites_sequencing_key.parquet",
+      "sites_sequencing_key.parquet"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_array_law.py",
      "function": "site_chromosomes",
      "name": "site_chromosomes",
-     "line": 94,
-     "end": 103,
+     "line": 107,
+     "end": 116,
      "args": [
       "ids"
      ],
@@ -12103,8 +12195,8 @@
      "file": "stage_array_law.py",
      "function": "oriented_z",
      "name": "oriented_z",
-     "line": 106,
-     "end": 110,
+     "line": 119,
+     "end": 123,
      "args": [
       "beta",
       "e",
@@ -12120,8 +12212,8 @@
      "file": "stage_array_law.py",
      "function": "_blocks",
      "name": "_blocks",
-     "line": 113,
-     "end": 116,
+     "line": 126,
+     "end": 129,
      "args": [
       "v",
       "rank",
@@ -12139,8 +12231,8 @@
      "file": "stage_array_law.py",
      "function": "globe_core",
      "name": "globe_core",
-     "line": 120,
-     "end": 153,
+     "line": 133,
+     "end": 166,
      "args": [
       "beta",
       "e",
@@ -12168,8 +12260,8 @@
      "file": "stage_array_law.py",
      "function": "_paint",
      "name": "_paint",
-     "line": 156,
-     "end": 160,
+     "line": 169,
+     "end": 173,
      "args": [
       "z",
       "rank",
@@ -12187,8 +12279,8 @@
      "file": "stage_array_law.py",
      "function": "array_globe",
      "name": "array_globe",
-     "line": 163,
-     "end": 177,
+     "line": 176,
+     "end": 190,
      "args": [
       "beta",
       "shares",
@@ -12207,8 +12299,8 @@
      "file": "stage_array_law.py",
      "function": "distance_core",
      "name": "distance_core",
-     "line": 181,
-     "end": 206,
+     "line": 194,
+     "end": 219,
      "args": [
       "beta",
       "e",
@@ -12229,8 +12321,8 @@
      "file": "stage_array_law.py",
      "function": "distance_core.side",
      "name": "side",
-     "line": 192,
-     "end": 198,
+     "line": 205,
+     "end": 211,
      "args": [
       "m"
      ],
@@ -12244,8 +12336,8 @@
      "file": "stage_array_law.py",
      "function": "array_distance",
      "name": "array_distance",
-     "line": 209,
-     "end": 215,
+     "line": 222,
+     "end": 228,
      "args": [
       "beta",
       "shares",
@@ -12263,8 +12355,8 @@
      "file": "stage_array_law.py",
      "function": "transfer_term",
      "name": "transfer_term",
-     "line": 219,
-     "end": 221,
+     "line": 232,
+     "end": 234,
      "args": [
       "path"
      ],
@@ -12282,8 +12374,8 @@
      "file": "stage_array_law.py",
      "function": "transfer_curve",
      "name": "transfer_curve",
-     "line": 224,
-     "end": 226,
+     "line": 237,
+     "end": 239,
      "args": [
       "path"
      ],
@@ -12299,8 +12391,8 @@
      "file": "stage_array_law.py",
      "function": "law_to_array",
      "name": "law_to_array",
-     "line": 229,
-     "end": 251,
+     "line": 242,
+     "end": 264,
      "args": [
       "levels",
       "term",
@@ -12321,8 +12413,8 @@
      "file": "stage_array_law.py",
      "function": "law_levels_on_array",
      "name": "law_levels_on_array",
-     "line": 254,
-     "end": 264,
+     "line": 267,
+     "end": 277,
      "args": [
       "x",
       "L",
@@ -12341,8 +12433,8 @@
      "file": "stage_array_law.py",
      "function": "platform_of",
      "name": "platform_of",
-     "line": 288,
-     "end": 291,
+     "line": 301,
+     "end": 304,
      "args": [
       "array_type"
      ],
@@ -12356,8 +12448,8 @@
      "file": "stage_array_law.py",
      "function": "x_of",
      "name": "x_of",
-     "line": 294,
-     "end": 296,
+     "line": 307,
+     "end": 309,
      "args": [
       "x250"
      ],
@@ -12371,8 +12463,8 @@
      "file": "stage_array_law.py",
      "function": "deming",
      "name": "deming",
-     "line": 299,
-     "end": 302,
+     "line": 312,
+     "end": 315,
      "args": [
       "x",
       "y"
@@ -12387,8 +12479,8 @@
      "file": "stage_array_law.py",
      "function": "_bounded",
      "name": "_bounded",
-     "line": 305,
-     "end": 311,
+     "line": 318,
+     "end": 324,
      "args": [],
      "lines": 7,
      "doc": "The adopted bounded transfer's builder (doors/data/DEV_ATLAS_V21_01/transfer_bounded_v21.py: L20 bins, knots, pool-adjacent-violators).",
@@ -12402,8 +12494,8 @@
      "file": "stage_array_law.py",
      "function": "fit_transfer",
      "name": "fit_transfer",
-     "line": 314,
-     "end": 328,
+     "line": 327,
+     "end": 341,
      "args": [
       "pairs",
       "boot",
@@ -12423,8 +12515,8 @@
      "file": "stage_array_law.py",
      "function": "to_array",
      "name": "to_array",
-     "line": 331,
-     "end": 335,
+     "line": 344,
+     "end": 348,
      "args": [
       "level",
       "transfer",
@@ -12440,8 +12532,8 @@
      "file": "stage_array_law.py",
      "function": "form_of",
      "name": "form_of",
-     "line": 338,
-     "end": 340,
+     "line": 351,
+     "end": 353,
      "args": [
       "transfer",
       "want"
@@ -12456,8 +12548,8 @@
      "file": "stage_array_law.py",
      "function": "to_sequencing",
      "name": "to_sequencing",
-     "line": 343,
-     "end": 346,
+     "line": 356,
+     "end": 359,
      "args": [
       "beta",
       "transfer",
@@ -12473,8 +12565,8 @@
      "file": "stage_array_law.py",
      "function": "law_level_sequencing",
      "name": "law_level_sequencing",
-     "line": 349,
-     "end": 364,
+     "line": 362,
+     "end": 377,
      "args": [
       "x",
       "L",
@@ -12492,8 +12584,8 @@
      "file": "stage_array_law.py",
      "function": "_block_draws",
      "name": "_block_draws",
-     "line": 367,
-     "end": 373,
+     "line": 380,
+     "end": 386,
      "args": [
       "v",
       "blocks",
@@ -12511,8 +12603,8 @@
      "file": "stage_array_law.py",
      "function": "cell_statistics",
      "name": "cell_statistics",
-     "line": 376,
-     "end": 396,
+     "line": 389,
+     "end": 409,
      "args": [
       "mu",
       "post_sd",
@@ -12538,8 +12630,8 @@
      "file": "stage_array_law.py",
      "function": "pooled_statistics",
      "name": "pooled_statistics",
-     "line": 399,
-     "end": 408,
+     "line": 412,
+     "end": 421,
      "args": [
       "per_cell",
       "side",
@@ -12559,8 +12651,8 @@
      "file": "stage_array_law.py",
      "function": "array_law_switch",
      "name": "array_law_switch",
-     "line": 412,
-     "end": 426,
+     "line": 425,
+     "end": 439,
      "args": [
       "platform",
       "path"
@@ -12581,8 +12673,8 @@
      "file": "stage_array_law.py",
      "function": "_layout",
      "name": "_layout",
-     "line": 429,
-     "end": 433,
+     "line": 442,
+     "end": 446,
      "args": [
       "path"
      ],
@@ -12598,8 +12690,8 @@
      "file": "stage_array_law.py",
      "function": "law_on_array",
      "name": "law_on_array",
-     "line": 436,
-     "end": 446,
+     "line": 449,
+     "end": 459,
      "args": [
       "idx",
       "cell",
@@ -12620,8 +12712,8 @@
      "file": "stage_array_law.py",
      "function": "expected_state",
      "name": "expected_state",
-     "line": 449,
-     "end": 473,
+     "line": 462,
+     "end": 486,
      "args": [
       "beta",
       "shares",
@@ -12641,8 +12733,8 @@
      "file": "stage_array_law.py",
      "function": "array_law_projection",
      "name": "array_law_projection",
-     "line": 477,
-     "end": 485,
+     "line": 490,
+     "end": 498,
      "args": [
       "beta",
       "shares",
@@ -12660,8 +12752,8 @@
      "file": "stage_array_law.py",
      "function": "derived_core",
      "name": "derived_core",
-     "line": 489,
-     "end": 507,
+     "line": 502,
+     "end": 520,
      "args": [
       "beta",
       "level_seq",
@@ -12681,8 +12773,8 @@
      "file": "stage_array_law.py",
      "function": "derived_core.ratio",
      "name": "ratio",
-     "line": 494,
-     "end": 496,
+     "line": 507,
+     "end": 509,
      "args": [
       "num",
       "den"
@@ -12699,8 +12791,8 @@
      "file": "stage_array_law.py",
      "function": "array_derived",
      "name": "array_derived",
-     "line": 510,
-     "end": 530,
+     "line": 523,
+     "end": 543,
      "args": [
       "beta",
       "shares",
@@ -12721,8 +12813,8 @@
      "file": "stage_array_law.py",
      "function": "_H",
      "name": "_H",
-     "line": 534,
-     "end": 535,
+     "line": 547,
+     "end": 548,
      "args": [
       "p"
      ],
@@ -12736,8 +12828,8 @@
      "file": "stage_array_law.py",
      "function": "entropy_core",
      "name": "entropy_core",
-     "line": 538,
-     "end": 547,
+     "line": 551,
+     "end": 560,
      "args": [
       "beta",
       "e",
@@ -12755,8 +12847,8 @@
      "file": "stage_array_law.py",
      "function": "entropy_z",
      "name": "entropy_z",
-     "line": 550,
-     "end": 554,
+     "line": 563,
+     "end": 567,
      "args": [
       "beta",
       "e",
@@ -12772,8 +12864,8 @@
      "file": "stage_array_law.py",
      "function": "_identity",
      "name": "_identity",
-     "line": 557,
-     "end": 559,
+     "line": 570,
+     "end": 572,
      "args": [
       "D",
       "rec"
@@ -12788,8 +12880,8 @@
      "file": "stage_array_law.py",
      "function": "array_entropy",
      "name": "array_entropy",
-     "line": 562,
-     "end": 568,
+     "line": 575,
+     "end": 581,
      "args": [
       "beta",
       "shares",
@@ -12807,8 +12899,8 @@
      "file": "stage_array_law.py",
      "function": "array_clustering",
      "name": "array_clustering",
-     "line": 571,
-     "end": 580,
+     "line": 584,
+     "end": 593,
      "args": [
       "beta",
       "shares",
@@ -12827,8 +12919,8 @@
      "file": "stage_array_law.py",
      "function": "clustering_core",
      "name": "clustering_core",
-     "line": 583,
-     "end": 587,
+     "line": 596,
+     "end": 600,
      "args": [
       "z",
       "rank",
@@ -12845,8 +12937,8 @@
      "file": "stage_array_law.py",
      "function": "assessable",
      "name": "assessable",
-     "line": 590,
-     "end": 594,
+     "line": 603,
+     "end": 607,
      "args": [
       "v21_cells",
       "v3_cells"
@@ -14378,7 +14470,7 @@
   },
   {
    "file": "stage_atlas_layers.py",
-   "lines": 531,
+   "lines": 566,
    "functions": [
     {
      "file": "stage_atlas_layers.py",
@@ -14852,6 +14944,60 @@
      "lines": 31,
      "doc": "The atlas-layers readings for one sample (bundle key atlas_layers). Ccpg: the per-CpG counts (stage_law_sphere.count_pat_cpg); mols: the counter's qualifying molecules (stage_law_sphere.held_molecules) for the readings on the counter's exact expectation (A4, 2026-12-11).",
      "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "_u_median",
+     "name": "_u_median",
+     "line": 537,
+     "end": 539,
+     "args": [
+      "n",
+      "width",
+      "draws",
+      "seed"
+     ],
+     "lines": 3,
+     "doc": "The standard uncertainty (ln scale) of the median of n libraries whose readings spread with the person width (measured by role).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "column_calibration_build",
+     "name": "column_calibration_build",
+     "line": 541,
+     "end": 557,
+     "args": [
+      "per_library",
+      "out"
+     ],
+     "lines": 17,
+     "doc": "K17 (decision 2026-12-11; planted test W_OWED_K17: false flags 0.0447 against 0.0455, detection 0.984 against the analytic 0.983). per_library: rows with gsm, cell and reading, each atlas v3 library's maintenance reading on the law (observed isolated-loss rate over the counter's exact expectation, divided by the law module's ATLAS_TERM_LAW; 1 on the law). Per column: the median reading, its standa",
+     "constants": [
+      "CAL_V3"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "column_calibration",
+     "name": "column_calibration",
+     "line": 559,
+     "end": 565,
+     "args": [
+      "path"
+     ],
+     "lines": 7,
+     "doc": "The column calibration the one button attaches (run_sample): the atlas v3 file when it has been built (column_calibration_build), else the earlier atlas's v1 file, labelled so (its terms 1.128 / 1.046 belong to the old per-CpG form).",
+     "constants": [
+      "CAL_V1",
+      "CAL_V3"
+     ],
      "data_files": [],
      "traced_calls": {}
     }
@@ -19031,5 +19177,5 @@
   }
  ],
  "n_files": 64,
- "n_functions": 990
+ "n_functions": 998
 }

@@ -11,7 +11,7 @@
              a cell with no array measurement whose marker-profile correlation with an array-measured cell is >= cross_source_r is
              that cell on another platform -> merged into it (its column removed; 'twins become one cell'); two array cells merge only
              if r >= twin_r AND the sample-level test separates them at < min_separating_loci CpGs.
-  NILC_*     constrained internal linear combination (CMB component separation): for each target cell g the minimum-variance weights
+  NILC_*     constrained internal linear combination in site space (decision T33, 2026-12-11: the class keeps its name; no needlet step): for each target cell g the minimum-variance weights
              w_g with w_g . a_g = 1 and w_g . a_k = 0 (k != g) [and, D1, w_g . 1 = 0: a constant beta offset is deprojected].
              W = C^-1 A (A^T C^-1 A)^-1. Linear, unbiased if the templates are right, no positivity and no sum-1 (the sum is a check).
              Noise per estimate sqrt(diag (A^T C^-1 A)^-1) is printed (the Cramer-Rao bound of the template set).

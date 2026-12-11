@@ -58,6 +58,16 @@ def welch(a, b):
     d = float(a.mean() - b.mean()); return dict(n1=len(a), n2=len(b), mean1=round(float(a.mean()), 5), mean2=round(float(b.mean()), 5), difference=round(d, 5),
                                                  rel_difference=round(d / float(np.concatenate([a, b]).mean()), 5), se=round(se, 5), t=round(d / se, 3))
 
+def compare_law(rows, group_col, a, b):
+    """I02 (decision 2026-12-11): the group shift as the difference of the readings A themselves, each already on the law's gauge (1 is the
+    reference point); no reference group and no tare. Welch: difference, standard error, t; 'groups differ' at |t| >= 2 (k = 2). The tare by a
+    reference group's median left this reading: Welch's t is unchanged by a common divisor (tested), and the shift no longer moves with the
+    reference group chosen."""
+    r = pd.DataFrame(rows); x = r[r[group_col] == a].A.dropna().astype(float); y = r[r[group_col] == b].A.dropna().astype(float)
+    if len(x) < 3 or len(y) < 3: return dict(call=None, reason=f"group {a!r} has {len(x)} readings and group {b!r} has {len(y)} (at least 3 each required)")
+    s = welch(x, y); s["call"] = "groups differ" if abs(s["t"]) >= 2 else "no difference found"; s["smallest_findable_difference"] = round(2 * s["se"], 5)
+    s["rule"] = "difference of the readings on the law's gauge (no reference group); Welch t, k = 2"; return s
+
 def compare(rows, group_col, a, b, healthy=None, specimen="whole blood", platform="EPIC v1"):
     """rows: one row per person with gsm, A (untared Met-A), C (optional), slide, group_col. healthy: boolean Series of the arrays the tare may
     use as references (default: every array). Returns the comparison, the call and, when needed, the preliminary label."""
@@ -191,13 +201,13 @@ if __name__ == "__main__":
         for col in (g,): R[col] = R[col].astype(str)
         h = R["healthy_reference"].astype(bool) if "healthy_reference" in R else None
         rd = str(R["reading"].dropna().iloc[0]) if "reading" in R and R["reading"].notna().any() else "met_a"
-        o = compare(R, g, a, b, h, **({} if rd == "met_a" else dict(specimen=f"sorted cells ({rd} reading)", platform="whole-genome bisulfite sequencing")))
-        if o.get("call") is None: print("Group-A: no call -", o["reason"]); sys.exit(2)
-        print(f"Group-A ({GROUPA_COMMISSIONING['status']} {GROUPA_COMMISSIONING['date']}, {GROUPA_COMMISSIONING['scope']})\n"
-              f"  {a}: tared mean {o['mean1']} (n {o['n1']})   {b}: tared mean {o['mean2']} (n {o['n2']})\n"
-              f"  difference {100*o['rel_difference']:+.2f} %, {o['t']} standard errors -> {o['call']}\n"
-              f"  smallest difference this design could have found: {100*o['smallest_findable_difference']:.2f} % (2 x the standard error)\n"
-              f"  tare references: {o['ref_scope']}; readings with no tare: {o['untared']}" + (f"\n  {o['commissioning']}" if o.get("commissioning") else ""))
+        o = compare_law(R, g, a, b)   # decision I02 (2026-12-11): the readings themselves, on the law's gauge; no reference group, no tare
+        if o.get("call") is None: print("Group shift: no call -", o["reason"]); sys.exit(2)
+        print(f"Group shift ({o['rule']})\n"
+              f"  {a}: mean {o['mean1']} (n {o['n1']})   {b}: mean {o['mean2']} (n {o['n2']})\n"
+              f"  difference {o['difference']:+.5f} ({100*o['rel_difference']:+.2f} %), {o['t']} standard errors -> {o['call']}\n"
+              f"  smallest difference this design could have found: {o['smallest_findable_difference']:.5f} (2 x the standard error)")
+
     elif len(sys.argv) >= 5 and sys.argv[1] == "collect-cells":
         print(f"collected {collect_cells(sys.argv[2], sys.argv[3], sys.argv[4])} cell rows into {sys.argv[4]} (cells_found, against the atlas, no tare)")
     elif len(sys.argv) >= 6 and sys.argv[1] == "compare-cells":

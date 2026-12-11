@@ -849,6 +849,10 @@ CHECKS["W_RETIRED"] = W_RETIRED
 CHECKS["W_FRAG_PUBLISHED"] = W_FRAG_PUBLISHED
 CHECKS["W_CLOCK_V3"] = W_CLOCK_V3
 CHECKS["W_LAWREF_MAIN"] = W_LAWREF_MAIN
+# ===== the 26 owed decisions (2026-12-11): planted checks in wire_checks_owed.py, bars written first (OWED_DECISIONS_BARS_2026-12-11.json) =====
+import wire_checks_owed as _WCO
+for _k in ("W_OWED_A01", "W_OWED_B26", "W_OWED_C16", "W_OWED_F07", "W_OWED_I02", "W_OWED_K13_O4", "W_OWED_T23", "W_OWED_AT14", "W_OWED_K17", "W_OWED_K17_BUILD", "W_OWED_J01"):
+    CHECKS[_k] = _WCO.CHECKS[_k]
 
 
 def W_PERSON():

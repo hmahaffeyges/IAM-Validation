@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Stage Q0 - intake for a .pat file before IAM-A (Stage Q2; the retired position reading, Stage Q, also reads it). Its rule checks stop a
-file; its limit checks record until a limit is set from healthy files (doors/DEV_IAMA_INTAKE_01.md). The Chain Decoder, section 10.
+"""Stage Q0 - intake for a .pat file before any sequencing reading (Stage Q2; the retired position reading, Stage Q, also reads it). Its rule checks stop a
+file; its limit checks record only (decision A01, 2026-12-11: no limit is set from reference files; a thin or duplicated file carries its own
+metering uncertainty into every reading). The Chain Decoder, section 10.
 
-An array cannot reach Met-A without Stage 0; a single-molecule file now cannot reach IAM-A without Stage Q0. Each check stops the file
+An array cannot reach its readings without Stage 0; a single-molecule file cannot reach the sequencing readings without Stage Q0. Each check stops the file
 with a named reason, as Stage 0 does for arrays, and every measured value is recorded whether or not it stops the file.
 
 Q0.1 readable    the .pat(.gz) decompresses to its end; every line has 4 fields (chrom, CpG index, pattern of C/T/., count) -> QUARANTINE_UNREADABLE_PAT
@@ -11,11 +12,11 @@ Q0.2 build       every line's CpG index lies inside its chromosome's index range
 Q0.3 conversion  bisulfite conversion rate from the alignment record (lambda spike-in or non-CpG C), when one is given -> QUARANTINE_CONVERSION
 Q0.4 coverage    whole genome: molecules on every autosome -> QUARANTINE_NOT_WHOLE_GENOME (opportunities recorded; Stage Q keeps its minimum)
 Q0.5 read length share of molecules with >= 6 CpG calls (Stage Q's qualifying length) -> QUARANTINE_SHORT_READS
-Q0.6 duplicates  duplicate fraction from the alignment record (marked by Sambamba 0.6.5, as in the healthy atlas GSE186458), when one is given -> QUARANTINE_DUPLICATES
+Q0.6 duplicates  duplicate fraction from the alignment record (marked by Sambamba 0.6.5, as in the atlas libraries GSE186458), when one is given -> QUARANTINE_DUPLICATES
 Q0.7 specimen    retired 2026-12-10 (decision D13): it rested on a reference-sample shape; the law needs no chain cell, so no specimen is refused here
 Q0.8 gate        proceed, or stop at the first refusal; every value recorded.
 
-Limits for Q0.3-Q0.6 are set from healthy files (the edge of their own range), written in a dated note before any test file is read
+Q0.3 stops below the ENCODE conversion standard; Q0.5 and Q0.6 record only (decision A01, 2026-12-11: no limit set from reference files)
 (Q0_LIMITS below). Until a limit is set its check records the value with "limit not set" and does not stop the file. Q0.1, Q0.2, the
 autosome rule of Q0.4 are rules, not limits, and stop the file now. Nothing is fitted."""
 import os, json, zlib
@@ -24,10 +25,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RANGES = os.path.join(HERE, "Runtime Matrices", "IAM_A_Positions", "hg19_cpg_chrom_ranges.json")
 AUTOSOMES = [f"chr{i}" for i in range(1, 23)]
 MIN_CALLS = 6                      # Stage Q's qualifying molecule length (>= 6 CpG calls)
-Q0_LIMITS = {                      # set from healthy files in a dated note before any test file is read; None = not set
+Q0_LIMITS = {                      # decision A01 (2026-12-11): conversion from the ENCODE standard; the others record only (None)
     "conversion_min": 0.98,          # ENCODE WGBS data standard: C to T conversion >= 98 % (encodeproject.org/data-standards/wgbs)
     "min_opportunities": 100_000, "share_ge6_calls_min": None, "duplicate_fraction_max": None,
-    "_note": "development: conversion limit from the ENCODE WGBS standard; read-length share and duplicate limits not set (DEV-IAMA-INTAKE-01: set on healthy files first)"}
+    "_note": "conversion limit from the ENCODE WGBS standard; read-length share and duplicate fraction are recorded, never a refusal (decision A01, 2026-12-11)"}
 ACCEPTED = {"isolated neutrophils": "neutrophils", "purified neutrophils": "neutrophils", "sorted neutrophils": "neutrophils",
             "neutrophils": "neutrophils", "blood granulocytes": "neutrophils", "granulocytes": "neutrophils"}
 
@@ -75,7 +76,7 @@ def scan_pat(path):
     return out
 
 
-GEO_BUILD = "hg19"   # the build Stage Q2's counter and IAM-A's references read (wgbstools 0.1.0 hg19 CpG index); see the Decoder, genome builds
+GEO_BUILD = "hg19"   # the build Stage Q2's counter and the atlas v3 read (wgbstools 0.1.0 hg19 CpG index); see the Decoder, genome builds
 OTHER_BUILDS = (".hg38.", ".grch38.", "_hg38", "-hg38", ".hg18.", ".mm10.", ".mm9.", ".grcm38.", ".grcm39.")
 
 def build_named(path):
@@ -147,10 +148,10 @@ def intake(path, specimen, cell="neutrophils", alignment_qc=None, selfref_cells=
             rec["refusal_code"] = code; rec["refusal"] = f"{step}: {value} ({rule})"
             rec["explained"] = dict(check=f"sequencing intake ({step})", outcome="stopped", measured=str(value), limit=rule, limit_source="stage_q0_intake (fixed rule)" if step != "Q0.3 conversion" else "the ENCODE whole-genome bisulfite standard",
                                     provisional=False, means={"Q0.1 readable": "the file is damaged or not a .pat file", "Q0.2 build": "the file was made on another genome build than the references",
-                                    "Q0.4 whole genome": "the file does not cover the whole genome, so its loose share is not the cell's", "Q0.7 specimen": "IAM-A has no healthy shape reference for this cell type",
+                                    "Q0.4 whole genome": "the file does not cover the whole genome, so its loose share is not the cell's",
                                     "Q0.3 conversion": "too much DNA was left unconverted, so unmethylated sites read as methylated"}.get(step, "the file failed an intake rule"),
                                     what_to_do={"Q0.1 readable": "download the file again", "Q0.2 build": "use the hg19 .pat file of the same sample: GEO usually holds both, named .hg19. and .hg38.; or let the chain fetch the right one: run_sample.py --geo-pat GSM... (Decoder: genome builds)", "Q0.4 whole genome": "give the whole-genome file",
-                                    "Q0.7 specimen": "check --seq-cell", "Q0.3 conversion": "re-run the bisulfite conversion"}.get(step, "read the rule and correct the input"))
+                                    "Q0.3 conversion": "re-run the bisulfite conversion"}.get(step, "read the rule and correct the input"))
     # decision D13 (2026-12-10): the specimen gate (Q0.7) is retired; selfref_cells and specimen are recorded by the caller, never a refusal here
     S = scan_pat(path); rec["measured"] = {k: v for k, v in S.items() if k != "per_chrom_molecules"}
     rec["measured"]["per_chrom_molecules"] = S["per_chrom_molecules"]

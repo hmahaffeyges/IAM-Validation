@@ -606,7 +606,7 @@ def _law_sphere(a, cnt, o):
             import stage_bare_side as _BS; _ls3 = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share"))
             _uu3 = __import__("stage_entropy_law").meter_units(ref["isl_first"], ref["isl_last"])   # HELD-BARE-ENTROPY wiring 2026-12-10: the meter islands from the atlas v3 classes (was the older sequencing atlas's unused_islands_v1.json)
             print("IAM's Law on the bare side: kappa, traffic power, eraser share, the drive (link 2) and the writer's selection step read through l* = 1/e", flush=True)
-            _b3 = _BS.read(C, ref, _ls3, _uu3, LS.pileup_mask); _cc3 = (o.get("label_check") or {}).get("chain_cell") or (o.get("iam_a") or {}).get("cell")
+            _X3e = _X3 if "_X3" in dir() else None; _b3 = _BS.read(C, ref, _ls3, _uu3, LS.pileup_mask, eps_unit=(_X3e.get("eps") if isinstance(_X3e, dict) and _X3e.get("status") == "OK" else None)); _cc3 = (o.get("label_check") or {}).get("chain_cell") or (o.get("iam_a") or {}).get("cell")
             _b3["score"] = _BS.score(_b3, _cc3); rec["bare_side"] = _b3; o["bare_side"] = _b3   # a main reading (top-level bundle bare_side); every bin kept (author 2026-12-06: all data stays)
         except Exception as e: rec["bare_side"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if sh and getattr(a, "pat", None):   # work_list 2a (2026-12-09): each cell found, scored on IAM's Law at its unique runs on atlas v3
@@ -970,7 +970,7 @@ def main():
                     "and always runs (bundle tare.selftare_ii); the flag only copies that record to bundle['development']['selftare_ii'] and changes nothing else")
     for f, h in (("direction", "DEV-DIRECTION-02 signed move at the identity sites"),
                  ("trace", "DEV-TOOLKIT-ADDED-02 3b trace cell (isolated neutrophils)"), ("foreign", "DEV-TOOLKIT-ADDED-02 3c foreign cell (whole blood)"),
-                 ("brightness", "DEV-TOOLKIT-ADDED-02 11b interval on Met-A"), ("nilc", "stage 4 NILC-e (needs --atlas-v2)"), ("atlas-e", "stage 3 atlas_e (needs --atlas-v2)"),
+                 ("brightness", "DEV-TOOLKIT-ADDED-02 11b interval on Met-A"), ("nilc", "stage 4 array composition, constrained ILC in site space (needs --atlas-v2; decision T33)"), ("atlas-e", "stage 3 atlas_e (needs --atlas-v2)"),
                  ("percell-b", "stage 5 B cells, development floor (needs --atlas-v2)"), ("sky", "stages 11-12 sky with the block-shuffle null (needs --atlas-v2, healpy)"),
                  ("epic-v2", "DEV-EPIC-V2-01: read an EPIC v2 IDAT pair through SeSAMe (needs --sesame-rscript)")):
         ap.add_argument(f"--dev-{f}", action="store_true", help=f"DEVELOPMENT - not commissioned: {h}; written under bundle['development'], not part of the reading")
@@ -1101,7 +1101,7 @@ def main():
         # a reading that cannot run here is recorded with its reason (bundle["full_chain"]), never left out silently
         on, skip = [], {}
         if a.cell_panel is None: a.cell_panel = "atlas"; on.append("atlas panel")   # 2026-11-09 (author: the Deconvolver decides what is in a sample, every cell found is scored)
-        for f in ("direction", "trace", "foreign", "brightness"): setattr(a, "dev_" + f, True); on.append(f)
+        for f in ("foreign",): setattr(a, "dev_" + f, True); on.append(f)   # decision 2026-12-11: direction (J01), trace cell (J02) and brightness (J04) retired from the button
         for f in ("nilc", "atlas_e", "percell_b"): setattr(a, "dev_" + f, True); on.append(f)   # 2026-10-30: on the active atlas (v2.1, or the sequencing atlas)
         a.dev_ruler = True; on.append("ruler")
         # 2026-11-07 (author: one working chain): the two fixes whose synthetics were met are part of the full chain, not flags to remember:
@@ -1859,6 +1859,9 @@ def main():
                 except Exception as e: o["array_globe"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
                 try: o["array_distance"] = _AW.array_distance(_bA, _shA, platform=_plA)
                 except Exception as e: o["array_distance"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+                try:   # AT14 (decision 2026-12-11): what this array can see, from its own probes (the count; the CpG list stays in memory)
+                    _rv = _AW.readable_cpgs(_bA); o["array_visibility"] = {k_: v_ for k_, v_ in _rv.items() if k_ != "cpgs"}
+                except Exception as e: o["array_visibility"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
                 print("Arrays on the law where the ARRAY-LAW verdict allows: entropy (R06), clustering (R07), angle to the law (R11), derived physics (R12)", flush=True)
                 for _k, _fn in (("array_entropy", _AW.array_entropy), ("array_clustering", _AW.array_clustering),
                                 ("array_law_projection", _AW.array_law_projection), ("array_derived", _AW.array_derived)):
@@ -2141,7 +2144,7 @@ def main():
         try:   # edit 354 (2026-12-06): each atlas column's calibration to IAM's Law beside EVERY reading that names an atlas cell (author: 'make sure it works
             # for anything that uses the atlas regardless of instrument'): Met-A, the C-Score, territories, the Deconvolver, the Law Sphere, IAM-A per cell,
             # whichever order a cell reaches its score in. Attached as a short record (on the law, the two residuals); the full record once in reference.
-            _LC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Runtime Matrices", "Atlas_Law_Calibration", "atlas_law_calibration_v1.json"), encoding="utf-8"))
+            _LC = __import__("stage_atlas_layers").column_calibration()   # decision K17 (2026-12-11): atlas v3 file when built, else v1 labelled as the earlier atlas
             _cal = {k.lower(): v for k, v in _LC["columns"].items()}; _seen = set()
             def _short(v): return dict(on_the_law=v["on_the_law"], held=(v.get("held") or {}).get("residual"), level=(v.get("level_held_places") or {}).get("residual"))
             def _walk(x, depth=0):

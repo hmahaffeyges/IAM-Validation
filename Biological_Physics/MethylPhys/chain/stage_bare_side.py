@@ -122,7 +122,25 @@ def _coins(e):
         else: lo = mid
     return float(LC.COINS_OF_PUSH(0.5 * (lo + hi)))
 
-def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20):
+def held_line_forward(x, opp, err, eps_law_unit):
+    """K13 / K14 (decision 2026-12-11; bars written before the run): the held line's amount read like for like. The chain's bins (BX) and its
+    weighted line on E_OF_EPS are fitted twice, at the same units binned by the same counted looseness x: once on the observed losses, once on
+    the law's expected losses, opportunities x EPS_LAB(the law's held error at the unit) (the law pushed through the same counter and bins, the
+    F702 principle applied to the slope). The ratio is the held amount on the law's scale, 1 on the law; the counter's bend and the depth
+    dilution of x enter both fits alike. Returns dict(n_h_observed, n_h_law_through_counter, ratio)."""
+    x = np.asarray(x, float); o = np.asarray(opp, float); e = np.asarray(err, float)
+    ee = o * np.asarray(LC.EPS_LAB(np.asarray(eps_law_unit, float)), float); ok = np.isfinite(x) & np.isfinite(ee) & (o > 0)
+    def fit(ev):
+        hb = []
+        for b0, b1 in zip(BX[:-1], BX[1:]):
+            m = ok & (x >= b0) & (x < b1); oo = o[m].sum(); s = ev[m].sum()
+            if oo > 0 and s > 0: hb.append(((o[m] * x[m]).sum() / oo, s / oo, s))
+        if len(hb) < 3: return float("nan")
+        hx, hr, hw = map(np.array, zip(*hb)); return -_wfit(hx, _E(hr), hw)[1]
+    no, ne = fit(e), fit(ee)
+    return dict(n_h_observed=float(no), n_h_law_through_counter=float(ne), ratio=float(no / ne) if np.isfinite(ne) and ne > 0 else float("nan"))
+
+def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20, eps_unit=None):
     A = lambda k: np.asarray(C[k], float)
     held, unm, loose, err, opp, gerr, gopp = A("held"), A("unm"), A("loose"), A("err"), A("opp"), A("gerr"), A("gopp")
     calls = A("calls_a") + A("calls_b"); meth = A("meth_a") + A("meth_b"); n = len(held)
@@ -138,13 +156,18 @@ def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20):
     u = u[(calls[u] >= min_calls) & (lev[u] >= 0.85) & ~pile[u] & (opp[u] > 0)]
     def nwin(u, r):
         lo = np.clip(u - r, 0, n); hi = np.clip(u + r + 1, 0, n); return cn[hi] - cn[lo] - nm[u]
-    x = xwin(u, REACH); ok = np.isfinite(x); u, x = u[ok], x[ok]
+    x = xwin(u, REACH); ok = np.isfinite(x); u, x = u[ok], x[ok]; x_raw = x.copy()
     x, lam_h = LS.dilution_calibrate(x, nwin(u, REACH))   # K14 (edit 379): depth dilution, held side
     hb = []
     for b0, b1 in zip(BX[:-1], BX[1:]):
         m = (x >= b0) & (x < b1); o = opp[u[m]].sum(); e = err[u[m]].sum()
         if o > 0 and e > 0: hb.append((float((opp[u[m]] * x[m]).sum() / o), e / o, e))
     out["held_bins"] = [dict(x=a, err_rate=b, errors=c) for a, b, c in hb]
+    if eps_unit is not None:   # K13 / K14 (decision 2026-12-11): the held amount like for like, the law pushed through the same counter and bins
+        ev = np.asarray(eps_unit, float); kk = u < len(ev)
+        fw = held_line_forward(x_raw[kk], opp[u[kk]], err[u[kk]], ev[u[kk]])
+        out["held_amount_on_law"] = dict(fw, what="held-line amount, observed over the law's expected losses through the same counter and bins (1 on the law)",
+                                         law_level="the law's held error at each pixel from the atlas v3 layout in the sample's shares (expect_v3), times the laboratory term")
     # bare side: the meter (islands bare in every type) and the cell's own bare units (bare_meter recipe)
     uu = np.asarray([v for v in uu_units if v < n], int); meter = gerr[uu].sum() / max(gopp[uu].sum(), 1)
     ub = np.where((calls >= 20) & (lev <= 0.15) & (gopp >= 1))[0]; xb = xwin(ub, REACH); uus = set(uu.tolist())

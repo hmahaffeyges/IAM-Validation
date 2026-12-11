@@ -13,7 +13,7 @@ nothing is fitted to other arrays.
   foreign_cell(beta, template)       DEV-TOOLKIT-ADDED-02 3c  a non-blood template in whole blood, line = 3 x this array's own standard error
   brightness(beta, specimen, comp)   DEV-TOOLKIT-ADDED-02 11b  95 % interval on Met-A from the per-site uncertainty
   sky(beta, fractions, atlas)        DEV-SKY-02        residual sky, within-chromosome block-shuffle null, look-elsewhere by simulation
-  nilc_e / atlas_e(beta, atlas)      DEV-NILC-01 / DEV-ATLAS-EPIC-02 methods, as frozen
+  nilc_e / atlas_e(beta, atlas)      constrained ILC in site space (decision T33, 2026-12-11; no needlet step) / DEV-ATLAS-EPIC-02, as frozen
   percell_b(beta, fractions, atlas)  DEV-PERCELL-01    B-cell Met-A on the development floor
 Runtime files (development, not frozen): Runtime Matrices/Development/dev_foreign_placenta_EPIC_v1.json. The self-tare and its matrix moved to
 stage_t_selftare.py and Runtime Matrices/Stage_T/ on 2026-10-22 (F23)."""
@@ -341,7 +341,9 @@ def atlas_e(beta, atlas_parquet):
 
 
 def nilc_e(beta, atlas_parquet):
-    """Stage 4 NILC-e composition on the atlas_e templates (DEV-NILC-01 method), 8-group sums and the noise per fraction."""
+    """Stage 4 array composition by a constrained internal linear combination in site space (decision T33, 2026-12-11: no needlet or scale step
+    exists; planted mixtures covered at 0.958 against the 0.954 of a k = 2 interval; fractions not constrained to sum to 1, the sum is reported),
+    on the atlas_e templates, 8-group sums and the noise per fraction. Development until commissioned."""
     if not atlas_parquet or not os.path.exists(atlas_parquet): atlas_parquet = None   # 2026-10-30: the active atlas (atlas_frame)
     try: _atlas_e(atlas_parquet)
     except KeyError as e: return _rec("nilc_e", status="NOT_RUN", reason=str(e).strip("\"'"))

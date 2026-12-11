@@ -91,6 +91,19 @@ def sky_rank(ids, order=None, site_ids=None):
     return np.array([rank_of_row[pos[s]] if s in pos else -1 for s in ids], np.int64), len(order), nside
 
 
+def readable_cpgs(beta, key=None):
+    """AT14 (decision 2026-12-11): the CpG numbers this array sample can report, from its own probes that carry a value, keyed to the
+    sequencing CpG numbers through the array atlas's sequencing key (atlas/v2.1/sites_sequencing_key.parquet: probe -> loyfer_cpg_index).
+    Exact for any platform (HM450K, EPIC, EPIC v2 read on v1 names); the atlas v3 array-visible bit (mask 32) stays the atlas's summary of
+    all platforms together and is not used to name what one sample sees. Returns dict(cpgs, n_cpgs, probes_with_value, probes_keyed, key)."""
+    import pandas as pd
+    if key is None: key = pd.read_parquet(os.path.join(HERE, "..", "atlas", "v2.1", "sites_sequencing_key.parquet"), columns=["probe", "loyfer_cpg_index"])
+    b = pd.Series(beta, dtype="float64").dropna(); k = key.dropna(subset=["loyfer_cpg_index"]).drop_duplicates("probe").set_index("probe")["loyfer_cpg_index"]
+    hit = k.reindex(b.index).dropna().astype("int64")
+    return dict(cpgs=sorted(set(hit.tolist())), n_cpgs=int(hit.nunique()), probes_with_value=int(len(b)), probes_keyed=int(len(hit)),
+                key="atlas/v2.1/sites_sequencing_key.parquet (probe to CpG number)")
+
+
 def site_chromosomes(ids):
     """Each array site's chromosome from the atlas's sequencing key (sites_sequencing_key.parquet: the site's CpG index in the hg19 numbering)
     and the hg19 CpG counts per chromosome (stage_q2_selfref.HG19_CPGS). Sites without a key read 'unplaced'."""

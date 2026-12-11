@@ -528,3 +528,38 @@ def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_ma
     try: out["loose_firm_domains"], out["bare_runs"] = domains_and_runs(Ccpg, r, mk, aside, shares=shares, mols=mols)   # AT11, AT12 (wiring 2026-12-11; A4, A5, A8)
     except Exception as e: out["loose_firm_domains"] = out["bare_runs"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     return out
+
+
+# ===== K17 (decision 2026-12-11): the atlas column calibration on Atlas_IAMCell_v3, the law module's one laboratory term, the k = 2 rule =====
+CAL_V1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Atlas_Law_Calibration", "atlas_law_calibration_v1.json")
+CAL_V3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Atlas_Law_Calibration", "atlas_law_calibration_v3.json")
+
+def _u_median(n, width, draws=200000, seed=20261211):
+    """The standard uncertainty (ln scale) of the median of n libraries whose readings spread with the person width (measured by role)."""
+    rng = np.random.default_rng(seed); return float(np.std(np.median(rng.normal(0.0, width, (draws, int(n))), 1)))
+
+def column_calibration_build(per_library, out=CAL_V3):
+    """K17 (decision 2026-12-11; planted test W_OWED_K17: false flags 0.0447 against 0.0455, detection 0.984 against the analytic 0.983).
+    per_library: rows with gsm, cell and reading, each atlas v3 library's maintenance reading on the law (observed isolated-loss rate over the
+    counter's exact expectation, divided by the law module's ATLAS_TERM_LAW; 1 on the law). Per column: the median reading, its standard
+    uncertainty u (ln scale) from the number of libraries and the measured person width SD_PERSON_LN_HELD, and the flag: off the law when
+    |ln median| > 2 u (k = 2). Writes the v3 calibration file in the v1 file's form; returns it."""
+    import pandas as pd
+    D = pd.DataFrame(per_library); D = D[np.isfinite(D["reading"].astype(float)) & (D["reading"].astype(float) > 0)]; cols = {}
+    for cell, g in D.groupby("cell"):
+        n = len(g); med = float(np.median(g["reading"].astype(float))); u = _u_median(n, LC.SD_PERSON_LN_HELD)
+        cols[str(cell)] = dict(on_the_law=bool(abs(np.log(med)) <= 2 * u), held=dict(residual=round(med, 4), u_ln=round(u, 4), n_libraries=int(n)), level_held_places=None)
+    rec = dict(version="v3 (Atlas_IAMCell_v3; decision K17, 2026-12-11)", laboratory_terms=dict(ATLAS_TERM_LAW=LC.ATLAS_TERM_LAW),
+               _rule="a column is off the law when its median maintenance reading (over the law module's laboratory term) lies more than 2 u from 1 on the ln scale, u from its libraries and the person width SD_PERSON_LN_HELD (k = 2)",
+               columns=cols)
+    if out:
+        with open(out, "w", encoding="utf-8") as fh: json.dump(rec, fh, indent=1)
+    return rec
+
+def column_calibration(path=None):
+    """The column calibration the one button attaches (run_sample): the atlas v3 file when it has been built (column_calibration_build),
+    else the earlier atlas's v1 file, labelled so (its terms 1.128 / 1.046 belong to the old per-CpG form)."""
+    p = path or (CAL_V3 if os.path.exists(CAL_V3) else CAL_V1)
+    rec = json.load(open(p, encoding="utf-8"))
+    if p == CAL_V1: rec["version"] = f"{rec.get('version', 'v1')} (earlier atlas; the v3 file is built by stage_atlas_layers.column_calibration_build, decision K17)"
+    return rec

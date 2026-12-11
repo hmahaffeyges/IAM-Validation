@@ -132,13 +132,25 @@ LINEAGE = {   # 2026-11-18 (overhaul E2b): sibling types pooled before the mixtu
     "breast epithelium": ("breast basal epithelium", "breast luminal epithelium"),
     "tonsil epithelium": ("tonsil palatine epithelium", "tonsil pharyngeal epithelium"),
 }
+# decision B26 (2026-12-11): every Atlas_IAMCell_v3 cell in a group. Blood cells by lineage (siblings that share a progenitor pooled); NK cells
+# and granulocytes each their own lineage; liver macrophages with the macrophages; cerebellar neurons with the neural cells.
+LINEAGE["monocytes and macrophages"] = LINEAGE["monocytes and macrophages"] + ("liver macrophages",)
+LINEAGE["neural"] = LINEAGE["neural"] + ("cerebellar neurons",)
+LINEAGE["erythroid and megakaryocyte"] = ("erythrocyte progenitors", "megakaryocytes")
+LINEAGE["granulocytes"] = ("granulocytes",)
+LINEAGE["NK cells"] = ("nk cells",)
 LINEAGE_OF = {c: g for g, cs in LINEAGE.items() for c in cs}
 FAMILY = {   # 2026-11-19 (overhaul E2c): non-blood atlas cells pooled by tissue family (the atlas's own family column); blood keeps LINEAGE
     'endothelial': ('aorta endothelium', 'kidney glomerular endothelium', 'kidney tubular endothelium', 'lung alveolar endothelium', 'pancreas endothelium', 'vascular saphenous endothelium'),
     'epithelial': ('bladder epithelium', 'breast basal epithelium', 'breast luminal epithelium', 'colon enteroendocrine', 'colon epithelium', 'endometrium epithelium', 'fallopien tubes epithelium', 'gastric antrum epithelium', 'gastric body epithelium', 'gastric fundus epithelium', 'hepatocyte', 'kidney glomerular epithelium', 'kidney tubular epithelium', 'lung alveolar epithelium', 'lung bronchus epithelium', 'pancreatic acinar', 'pancreatic alpha', 'pancreatic beta', 'pancreatic delta', 'pancreatic duct', 'prostate epithelium', 'small intestine epithelium', 'thyroid epithelium', 'tongue epithelium', 'tonsil palatine epithelium', 'tonsil pharyngeal epithelium'),
-    'neural': ('cortical neurons', 'oligodendrocytes'),
+    'neural': ('cortical neurons', 'oligodendrocytes', 'cerebellar neurons'),
     'stromal': ('adipocytes', 'cardiomyocyte', 'colon fibroblasts', 'heart fibroblasts', 'smooth muscle', 'striated muscle'),
 }
+# decision B26 (2026-12-11): the Atlas_IAMCell_v3 cells that had no family, by the tissue each column comes from
+FAMILY['epithelial'] = FAMILY['epithelial'] + ('epidermal keratinocytes', 'esophagus epithelium', 'gallbladder epithelium', 'gastric antrum endocrine',
+                                                'larynx epithelium', 'ovary epithelium', 'pharynx epithelium', 'small intestine endocrine')
+FAMILY['endothelial'] = FAMILY['endothelial'] + ('liver endothelium',)
+FAMILY['stromal'] = FAMILY['stromal'] + ('dermal fibroblasts', 'lung bronchus smooth muscle', 'lung pleura', 'osteoblasts', 'prostate smooth muscle')
 FAMILY_OF = {c: g for g, cs in FAMILY.items() for c in cs}
 def lineage_group(c):
     """Blood cells by LINEAGE (a blood mixture must stay a mixture); other atlas cells by tissue FAMILY; anything else is its own group."""
@@ -155,8 +167,8 @@ def mixture_check(cell_shares, floor=MIX_FLOOR):
     rec = dict(rule=f"siblings pooled (blood by lineage, other cells by tissue family); a mixture when a second lineage group holds more than {floor} (the sorted maximum 0.112)", floor=floor,
                groups=[dict(group=k, share=round(v, 4)) for k, v in G[:6]], mixed=bool(len(G) >= 2 and G[1][1] > floor))
     if rec["mixed"]:
-        rec["refusal"] = ("the sample is a mixture of cell types (" + ", ".join(f"{k} {v:.1%}" for k, v in G[:4]) + "); IAM-A reads one cell type, "
-                          "so it is not read without a named cell (--seq-cell); IAM-A in a mixture is in development (iam_a_mix)")
+        rec["refusal"] = ("the sample is a mixture of cell types (" + ", ".join(f"{k} {v:.1%}" for k, v in G[:4]) + "); the single-cell maintenance reading reads one cell type, "
+                          "so it is not read without a named cell (--seq-cell); its mixture form is in development (iam_a_mix)")
     return rec
 
 def chain_cell(cell_shares):

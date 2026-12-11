@@ -164,7 +164,8 @@ LAYERS = [
     ("kicks_held", "Energy held per mark", "kT", f"ln((1 - h)/h): what each held mark carries, in thermal kicks (law: ln {LC.G_OVER_F:.2f} = {LC.E_HOLD:.3f})"),
     ("phi", "Share of each coin kept as hold", "phi", f"kicks held over the coin's {LC.M:.2f} (law {LC.PHI:.4f}; compact form ln M/M = {LC.PHI_COMPACT:.4f})"),
     ("coins_per_restore", "Implied coins per restore", "coins", "the push the slow-write rule needs to give the measured hold, in coins (law 2)"),
-    ("koide_q", "Restore balance", "Q", f"(1 + lost/held)/3 with lost/held = h/(1 - h): 1/3 nothing lost, 2/3 one restore per loss, the coin flip (the law {LC.Q_CELL:.4f}; {LC.TAGS['Q_CELL'].lower()})"),
+    ("held_lost_balance", "Held-versus-lost balance", "Q", "(1 + lost/held)/3 of the pixel's isolated-loss rate over the laboratory term (the counter's exact read, F702): 1/3 fully held, 2/3 a coin-flip write; KOIDE_OF_EPS"),
+    ("held_lost_balance_law", "Held-versus-lost balance, the law's", "Q", f"the same balance of the law's expected rate through the counter at the pixel (KOIDE_OF_EPS of the exact expectation; {LC.Q_CELL:.4f} at the reference point)"),
     ("halves", "Halves agreement over its floor", "x floor", "the angle between the levels of the two halves of the file over their counting floor: the instrument's own check"),
     ("depth", "Calls per unit", "calls", "how deeply the unit was read: sets every floor")]
 
@@ -347,11 +348,11 @@ def fit_v3(Ccpg, umap, shares, key, lo, hi, n=21, mols=None, cell=None, r=None, 
 # ---- edit 208: the Law Sphere as a page (the website's globe viewer, one layer per output, each a coded difference from its reference value)
 TEX_H, TEX_W = 128, 256
 GROUPS = [("Against the law", ["alarm_law", "angle_law", "fidelity_law", "power_factor"]),
-          ("Hold (the record)", ["hold_vs_law", "kicks_held", "phi", "coins_per_restore", "koide_q"]),
+          ("Hold (the record)", ["hold_vs_law", "kicks_held", "phi", "coins_per_restore", "held_lost_balance", "held_lost_balance_law"]),
           ("The atlas and the law", ["angle_law_atlas", "angle_atlas"]),
           ("Instrument", ["halves", "depth"])]
 LAW_VALUE = dict(alarm_law=1.0, hold_vs_law=1.0, halves=1.0, kicks_held=LC.E_HOLD, phi=LC.PHI, coins_per_restore=2.0,
-                 koide_q=LC.Q_CELL, angle_law_atlas=0.0)
+                 held_lost_balance=LC.Q_CELL, angle_law_atlas=0.0)
 
 def departure(key, Lay):
     """Each unit's departure from its reference value: the law's value where there is one; for the angles, from the angle counting alone gives
@@ -494,7 +495,7 @@ def reading_v3(C, X, conv=None):
     error rate (held error over the law's held error at that pixel, W1); kicks, phi and coins per restore from the observed hold; the halves."""
     import stage_info_sphere as IS
     if X is None: return {"status": "NOT_AVAILABLE", "reason": "atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)"}, None
-    _KQ = getattr(LC, "KOIDE_OF_EPS", None)   # Sphere-Globe wiring 2026-12-10 (F07): the held-versus-lost balance, only as a law-module function
+    _KQ = getattr(LC, "KOIDE_OF_EPS", None)   # F07 (decision 2026-12-11): the held-versus-lost balance, a law-module function, read like for like on the exact read
     if X.get("status") != "OK": return {k: v for k, v in X.items() if not isinstance(v, np.ndarray)}, None
     nU = len(X["e"]); e = X["e"]; a = X["a"]; ex = X["eps"]
     ma, ca, mb, cb = (np.asarray(C[k], float)[:nU] for k in ("meth_a", "calls_a", "meth_b", "calls_b")); calls = ca + cb
@@ -514,7 +515,8 @@ def reading_v3(C, X, conv=None):
                angle_law_atlas=_theta(np.nan_to_num(e, nan=0.5), np.nan_to_num(a, nan=0.5)), hold_vs_law=hv, hold_vs_law_raw=hvr, kicks_held=kicks, phi=LC.PHI_OF_ODDS(odds),
                coins_per_restore=LC.COINS_OF_PUSH(push_for_odds(odds)), halves=np.where(okHv, _theta(ba, bb) / hfl, np.nan), depth=calls)
     pile = pileup_mask(calls)
-    if _KQ is not None: Lay["koide_q"] = _KQ(LC.A_CONTROL_FREE(h, 1.0))   # (F07) per pixel, the observed held error on the law's scale
+    if _KQ is not None and XS is not None:   # F07 (decision 2026-12-11): per pixel, observed isolated-loss rate over the laboratory term, and the law's through the counter
+        with np.errstate(invalid="ignore", divide="ignore"): Lay["held_lost_balance"] = np.where(okX, _KQ(LC.A_CONTROL_FREE(ro, 1.0)), np.nan); Lay["held_lost_balance_law"] = np.where(okX, _KQ(rex), np.nan)
     def summ(m):
         r = dict(units=int(m.sum()))
         t2, f2 = th[m & okL], fl[m & okL]
@@ -540,7 +542,10 @@ def reading_v3(C, X, conv=None):
         if len(ta): r["angle_atlas_rms"] = round(float(np.sqrt(np.mean(ta ** 2))), 5)
         tl = Lay["angle_law_atlas"][m & okL & np.isfinite(a)]
         if len(tl): r["angle_law_atlas_rms"] = round(float(np.sqrt(np.mean(tl ** 2))), 5)
-        if _KQ is not None and mh.any(): r.update(koide_q=round(float(_KQ(LC.A_CONTROL_FREE(hp, 1.0))), 5), koide_q_law=round(float(_KQ(hl)), 5))   # (F07)
+        if _KQ is not None and rx is not None:   # F07 (decision 2026-12-11; the undefined name of the 12-10 wiring removed): observed and law's balance on the same molecules
+            _ro = float(LC.A_CONTROL_FREE(rx["rate_obs"], 1.0)); _dq = (1.0 / 3.0) / (1.0 - _ro) ** 2
+            r.update(held_lost_balance=round(float(_KQ(_ro)), 5), held_lost_balance_law=round(float(_KQ(rx["rate_exp"])), 5),
+                     held_lost_balance_se=round(float(_dq * _ro * rx["raw_se"] / max(rx["raw"], 1e-12)), 6))
         r.update(pileup_units=int((m & pile).sum())); return r
     terr = np.asarray(X["territory"]); live = X["n_cpg_units"] > 0
     jobs = {f"territory_{int(t)}": summ(live & (terr == t)) for t in sorted(set(terr[live].tolist()))}
@@ -548,5 +553,6 @@ def reading_v3(C, X, conv=None):
                shares_used=X["shares_used"], unmatched_cells=X["unmatched"], exact_cells=X.get("exact_cells"), chromosomes=len(X["chromosomes"]), whole=summ(live), jobs=jobs,
                layers=[dict(key=k, name=nm_, unit=un, about=ab) for k, nm_, un, ab in LAYERS if k in Lay],
                law=dict(M=round(LC.M, 5), eps_law=round(LC.EPS_LAW, 6), E_hold=round(LC.E_HOLD, 4), floor=LC.FLOOR))
-    if _KQ is None: rec["koide_balance"] = dict(status="NOT_RUN", reason="awaiting the law function KOIDE_OF_EPS on IAM-Web (the held-versus-lost balance of a held error); never typed in the chain")
+    if _KQ is None: rec["held_lost_balance"] = dict(status="NOT_RUN", reason="the law module has no KOIDE_OF_EPS (the held-versus-lost balance of a held error); never typed in the chain")
+    elif XS is None: rec["held_lost_balance"] = dict(status="NOT_RUN", reason="read only on the counter's exact expectation (the sample's qualifying molecules); not read here")
     rec["_units"] = np.arange(nU).tolist(); return rec, Lay
