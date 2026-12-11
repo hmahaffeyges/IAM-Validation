@@ -623,7 +623,9 @@ def channel(a, o, cnt=None):
             for k in ("blocks", "anomalous"): out[k] = _SB._na(k, NO_SHARES if not shares else NO_ATLAS)
     else:
         out["windows"] = _na("windows", "read on the .pat route, from the atlas v3 positions, beside the per-molecule readings")
-        for k in ("assignment", "siblings", "loss_runs", "uxm", "background", "blocks", "anomalous"): out[k] = _na(k, BAM_NO_PATTERNS)
+        import stage_blocks as _SB
+        for k in ("assignment", "siblings", "loss_runs", "uxm", "background"): out[k] = _na(k, BAM_NO_PATTERNS)
+        for k in ("blocks", "anomalous"): out[k] = _SB._na(k, BAM_NO_PATTERNS)   # their names live in stage_blocks (fix 2026-12-11: W_FRAG_BAM KeyError)
     cnt_o = (o.get("iam_a") or {}).get("count")
     if isinstance(cnt_o, dict):   # C15: the cut-off U/X/M shares (0.70, and 0.2 / 0.8 on a molecule's methylated fraction) leave the output
         out["removed_from_count"] = [k for k in ("mol_low_share", "mol_mid_share") if k in cnt_o]

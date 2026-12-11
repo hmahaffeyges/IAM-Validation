@@ -348,8 +348,8 @@ def W_OWED_C19(n=300000, blocks=300):
 # ------------------------------------------------------------------------------------------------ F07 the held-versus-lost balance
 def W_OWED_F07(seed=23):
     import wire_checks as WC, stage_law_sphere as LS
-    KQ = getattr(LC, "KOIDE_OF_EPS", None)
-    if KQ is None: return False, dict(B1="KOIDE_OF_EPS not in the law module")
+    KQ = getattr(LC, "BALANCE_OF_EPS", None)
+    if KQ is None: return False, dict(B1="BALANCE_OF_EPS not in the law module")
     q_law, eps_law = float(LC.Q_CELL), float(LC.EPS_LAW); b1 = abs(float(KQ(eps_law)) - q_law) < 1e-12
     rng = np.random.default_rng(seed); N, B = 8000, 50; nU = N // B; cells = ["cell a", "cell b", "cell c"]; sh = {"cell a": 0.6, "cell b": 0.3, "cell c": 0.1}
     Lc = (0.15, 0.35, 0.25); kap = (0.8, 0.7, 0.9); pk = ((0.7, 0.2, 0.1), (0.5, 0.15, 0.35), (0.4, 0.5, 0.1))

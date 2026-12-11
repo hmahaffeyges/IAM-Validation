@@ -4444,10 +4444,6 @@ Generated from IAM-Web eq:WITHIN_PERSON_HALFWIDTH: 2 sqrt(SE^2 + (1 - PERSON_SHA
 ### stage_law_constants.py::SHARED_OFFSET_HALFWIDTH
 Generated from IAM-Web eq:SHARED_OFFSET_HALFWIDTH: 2 sqrt(SE^2 + PERSON_SHARE W^2 + (1 - PERSON_SHARE) W^2 / K), the k = 2 half-width in ln of the mean of a sample's K cells around 1: the person's sixth is shared by all cells and does not average away; each cell's own five sixths does.
 
-### stage_law_constants.py::KOIDE_OF_EPS
-KOIDE_OF_EPS(EPS) = (1 + EPS/(1 - EPS))/3, the held-versus-lost balance of a held error (lost/held = EPS/(1 - EPS)). DERIVED (identity):
-KOIDE_OF_EPS(EPS_LAW) = Q_CELL exactly. 1/3 when nothing is lost; 2/3 at a coin flip. Decision F07.
-
 ### stage_law_sphere.py::pileup_mask
 
 A unit read deeper than PILEUP_X (10) times the sample's median calls per unit is a depth pile-up, usually a repeat where reads from many places stack, and is left out of every pooled hold reading and the hold alarm (edit 218). A chain rule, not physics. Before this the whole-sample and per-job hold pooled only units with at least 200 held chances, which at atlas depth were mostly pile-ups (held error 0.079 on the known-answer library), so a healthy library read 1.73 times its own line. With pile-ups out the same library reads 0.04253, against IAM-A's 0.042375 over the whole genome; 5 and 20 times the median give the same to 0.0001. The whole-sample and per-job records also carry the halves (the angle between the two strands' levels over its counting floor).
@@ -5040,20 +5036,6 @@ Puts the sample's cell shares (the Deconvolver's names) onto the atlas v3's colu
 The law's expected point for one sample from the IAMCell atlas v3, in the sample's own shares s_c, at every CpG: the expected level e_i = sum_c s_c law_level_c,i (the law's level per CpG, long form 1d.A2); the atlas's measured point a_i = sum_c s_c m_c,i/n_c,i; and the law's held error where the mixture holds, eps_i = sum_c s_c [held] (1 - law_level_c,i) / sum_c s_c [held] (kept for the Locator). Each pixel's value is the sum over its CpGs weighted by the sample's own calls (levels) or held-error opportunities (held error). The pixel's job is the territory most of its CpGs carry (atlas sites layer). Reads one chromosome at a time, every file checked against the manifest. Returns None when the atlas is not available.
  The law's expected LEVEL at a held CpG is 1 - q, where q(1 - q)^2 = EPS_LAB(eps) = T eps (loss_of_eps; T the laboratory's term, which enters on held molecules where it is measured; unmethylated and loose CpGs carry no term): eps is the book's held error (isolated losses on methylated molecules, both neighbours marked, over interior opportunities), q the per-call loss that produces it. The atlas law_level layer holds 1 - eps at held CpGs, so this function converts it when reading.
  F702 (2026-12-10): given the sample's qualifying molecules (mols, from held_molecules), it also builds X["exact"]: per pixel, the counter's observed isolated losses and their EXACT expectation on those molecules (expect_molecules), each molecule keyed to the pixel of its first call as the counter keys it. Each call is read at each share cell's per-call level at its CpG: held 1 - q with q(1 - q)^2 = eps (no laboratory term), bare and loose the law level; cells with share >= EXACT_MIN_SHARE (0.005) enter, renormalised (X["exact_cells"]). Molecules are taken with the chromosome that holds their first call, so the atlas layers are read once.
-
-### stage_law_sphere.py::reading_v3
-One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate; kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.
- The maintenance error rate (hold_vs_law, F702): the isolated losses the held-error counter finds on the pixel's qualifying molecules over the counter's EXACT expectation on those same molecules under the law in the sample's own cells (expect_v3's X["exact"]), divided by the laboratory's term through the law module: hold_vs_law = A_CONTROL_FREE(observed rate, exact expected rate), ATLAS_TERM_LAW the atlas laboratory's (measured by role; a sample from another laboratory carries its own). A pixel is read at >= MIN_OPP chances. The raw ratio is kept as hold_vs_law_raw. On a planted copy drawn on the law the per-CpG form it replaces read 1.254 +- 0.011 and the exact form 1.011 +- 0.009 (F702); the per-CpG form is gone from the output. The angle compares per-CpG levels and carries no laboratory term. phi = ln(odds)/M (PHI_OF_ODDS).
-
-Decision 2026-12-11: Adds the held-versus-lost balance (decision F07), read like for like on the counter's exact read (F702): per pixel and per tissue job and whole,
-held_lost_balance = KOIDE_OF_EPS(isolated-loss rate over the laboratory term) and held_lost_balance_law = KOIDE_OF_EPS(the law's expected rate
-through the counter at the same molecules), with held_lost_balance_se from the exact read's counting error. Without the sample's qualifying
-molecules the record says it was not read. The per-CpG pairing (the counter's rate against the opportunity-weighted law level) is not used: on a
-planted sample on the law it read 0.35103 against 0.34731 (not consistent), while the exact pairing read 0.35103 against 0.35077 (u 0.00022,
-consistent). The earlier summary's undefined name is removed.
-
-Decision 2026-12-11: Read the held-versus-lost balance beside its law value in the same record; both come from the counter's exact read. A missing balance means the
-sample's molecules were not available to the exact read.
 
 ### stage_law_sphere.py::reading_v3.summ
 The summary over a set of pixels used by reading_v3: pooled angle and alarm; the observed hold (the counter's rate at the pixels' interior CpGs) with kicks, phi and coins per restore; the maintenance error rate pooled on the molecules (exact_ratio: observed over exact expected, on the laboratory's term) with its counting standard error, the losses counted and expected, chances, molecules and the expectation's step; the halves; pile-up pixels left out. Without the molecules' expectation it says so (hold_vs_law_status) and prints no maintenance error rate.
@@ -6070,4 +6052,22 @@ OUT.pat.gz T`; it writes OUT.pat.gz and its record OUT.pat.gz.json. Planted chec
 ## The Law Sphere and the held-bare-entropy family
 
 ## Sequencing intake and Stage Q2
+
+### stage_law_sphere.py::reading_v3
+One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate; kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.
+ The maintenance error rate (hold_vs_law, F702): the isolated losses the held-error counter finds on the pixel's qualifying molecules over the counter's EXACT expectation on those same molecules under the law in the sample's own cells (expect_v3's X["exact"]), divided by the laboratory's term through the law module: hold_vs_law = A_CONTROL_FREE(observed rate, exact expected rate), ATLAS_TERM_LAW the atlas laboratory's (measured by role; a sample from another laboratory carries its own). A pixel is read at >= MIN_OPP chances. The raw ratio is kept as hold_vs_law_raw. On a planted copy drawn on the law the per-CpG form it replaces read 1.254 +- 0.011 and the exact form 1.011 +- 0.009 (F702); the per-CpG form is gone from the output. The angle compares per-CpG levels and carries no laboratory term. phi = ln(odds)/M (PHI_OF_ODDS).
+
+Decision 2026-12-11: Adds the held-versus-lost balance (decision F07), read like for like on the counter's exact read (F702): per pixel and per tissue job and whole,
+held_lost_balance = BALANCE_OF_EPS(isolated-loss rate over the laboratory term) and held_lost_balance_law = BALANCE_OF_EPS(the law's expected rate
+through the counter at the same molecules), with held_lost_balance_se from the exact read's counting error. Without the sample's qualifying
+molecules the record says it was not read. The per-CpG pairing (the counter's rate against the opportunity-weighted law level) is not used: on a
+planted sample on the law it read 0.35103 against 0.34731 (not consistent), while the exact pairing read 0.35103 against 0.35077 (u 0.00022,
+consistent). The earlier summary's undefined name is removed.
+
+Decision 2026-12-11: Read the held-versus-lost balance beside its law value in the same record; both come from the counter's exact read. A missing balance means the
+sample's molecules were not available to the exact read.
+
+### stage_law_constants.py::BALANCE_OF_EPS
+BALANCE_OF_EPS(EPS) = (1 + EPS/(1 - EPS))/3, the held-versus-lost balance of a held error (lost/held = EPS/(1 - EPS)). DERIVED (identity):
+BALANCE_OF_EPS(EPS_LAW) = Q_CELL exactly. 1/3 when nothing is lost; 2/3 at a coin flip. Decision F07.
 

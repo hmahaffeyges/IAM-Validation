@@ -11190,10 +11190,25 @@
     },
     {
      "file": "stage_law_constants.py",
-     "function": "COINS_OF_PUSH",
-     "name": "COINS_OF_PUSH",
+     "function": "BALANCE_OF_EPS",
+     "name": "BALANCE_OF_EPS",
      "line": 112,
      "end": 114,
+     "args": [
+      "EPS"
+     ],
+     "lines": 3,
+     "doc": "the held-versus-lost balance of a held error EPS (lost/held = EPS/(1 - EPS)); equals Q_CELL at EPS_LAW. DERIVED (identity; decision F07, 2026-12-11) [DERIVED (identity; decision F07, 2026-12-11)] (record eq:BALANCE_OF_EPS)",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "COINS_OF_PUSH",
+     "name": "COINS_OF_PUSH",
+     "line": 115,
+     "end": 117,
      "args": [
       "X"
      ],
@@ -11209,8 +11224,8 @@
      "file": "stage_law_constants.py",
      "function": "DRIVE_SLOPE",
      "name": "DRIVE_SLOPE",
-     "line": 115,
-     "end": 117,
+     "line": 118,
+     "end": 120,
      "args": [
       "L"
      ],
@@ -11226,8 +11241,8 @@
      "file": "stage_law_constants.py",
      "function": "EPS_DOMAIN",
      "name": "EPS_DOMAIN",
-     "line": 118,
-     "end": 120,
+     "line": 121,
+     "end": 123,
      "args": [
       "X",
       "LS"
@@ -11246,8 +11261,8 @@
      "file": "stage_law_constants.py",
      "function": "EPS_LAB",
      "name": "EPS_LAB",
-     "line": 121,
-     "end": 123,
+     "line": 124,
+     "end": 126,
      "args": [
       "EPS"
      ],
@@ -11263,8 +11278,8 @@
      "file": "stage_law_constants.py",
      "function": "E_DOMAIN",
      "name": "E_DOMAIN",
-     "line": 124,
-     "end": 126,
+     "line": 127,
+     "end": 129,
      "args": [
       "X",
       "LS"
@@ -11283,8 +11298,8 @@
      "file": "stage_law_constants.py",
      "function": "E_OF_EPS",
      "name": "E_OF_EPS",
-     "line": 127,
-     "end": 129,
+     "line": 130,
+     "end": 132,
      "args": [
       "EPS"
      ],
@@ -11298,29 +11313,14 @@
      "file": "stage_law_constants.py",
      "function": "KAPPA_OF",
      "name": "KAPPA_OF",
-     "line": 130,
-     "end": 132,
+     "line": 133,
+     "end": 135,
      "args": [
       "E",
       "T"
      ],
      "lines": 3,
      "doc": "the bare side's response from the eraser share E and the traffic power T (link 3, eq:kappa_form) [DERIVED (link 3; F588-F590)] (record eq:KAPPA_OF)",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "stage_law_constants.py",
-     "function": "KOIDE_OF_EPS",
-     "name": "KOIDE_OF_EPS",
-     "line": 133,
-     "end": 135,
-     "args": [
-      "EPS"
-     ],
-     "lines": 3,
-     "doc": "the held-versus-lost balance of a held error EPS (lost/held = EPS/(1 - EPS)); equals Q_CELL at EPS_LAW. DERIVED (identity; decision F07, 2026-12-11) [DERIVED (identity; decision F07, 2026-12-11)] (record eq:KOIDE_OF_EPS)",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -13572,7 +13572,7 @@
   },
   {
    "file": "stage_fragments.py",
-   "lines": 632,
+   "lines": 634,
    "functions": [
     {
      "file": "stage_fragments.py",
@@ -14150,13 +14150,13 @@
      "function": "channel",
      "name": "channel",
      "line": 574,
-     "end": 631,
+     "end": 633,
      "args": [
       "a",
       "o",
       "cnt"
      ],
-     "lines": 58,
+     "lines": 60,
      "doc": "Every fragment-family reading for one run, written to the bundle at o['fragment_channel']. a: the run's arguments (pat, bam, fragment_bam, assembly); o: the bundle so far (cell_shares, development.law_sphere.control_free, iam_a.count); cnt: the Q2 count.",
      "constants": [
       "BAM_NO_PATTERNS",

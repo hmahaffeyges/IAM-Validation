@@ -164,8 +164,8 @@ LAYERS = [
     ("kicks_held", "Energy held per mark", "kT", f"ln((1 - h)/h): what each held mark carries, in thermal kicks (law: ln {LC.G_OVER_F:.2f} = {LC.E_HOLD:.3f})"),
     ("phi", "Share of each coin kept as hold", "phi", f"kicks held over the coin's {LC.M:.2f} (law {LC.PHI:.4f}; compact form ln M/M = {LC.PHI_COMPACT:.4f})"),
     ("coins_per_restore", "Implied coins per restore", "coins", "the push the slow-write rule needs to give the measured hold, in coins (law 2)"),
-    ("held_lost_balance", "Held-versus-lost balance", "Q", "(1 + lost/held)/3 of the pixel's isolated-loss rate over the laboratory term (the counter's exact read, F702): 1/3 fully held, 2/3 a coin-flip write; KOIDE_OF_EPS"),
-    ("held_lost_balance_law", "Held-versus-lost balance, the law's", "Q", f"the same balance of the law's expected rate through the counter at the pixel (KOIDE_OF_EPS of the exact expectation; {LC.Q_CELL:.4f} at the reference point)"),
+    ("held_lost_balance", "Held-versus-lost balance", "Q", "(1 + lost/held)/3 of the pixel's isolated-loss rate over the laboratory term (the counter's exact read, F702): 1/3 fully held, 2/3 a coin-flip write; BALANCE_OF_EPS"),
+    ("held_lost_balance_law", "Held-versus-lost balance, the law's", "Q", f"the same balance of the law's expected rate through the counter at the pixel (BALANCE_OF_EPS of the exact expectation; {LC.Q_CELL:.4f} at the reference point)"),
     ("halves", "Halves agreement over its floor", "x floor", "the angle between the levels of the two halves of the file over their counting floor: the instrument's own check"),
     ("depth", "Calls per unit", "calls", "how deeply the unit was read: sets every floor")]
 
@@ -495,7 +495,7 @@ def reading_v3(C, X, conv=None):
     error rate (held error over the law's held error at that pixel, W1); kicks, phi and coins per restore from the observed hold; the halves."""
     import stage_info_sphere as IS
     if X is None: return {"status": "NOT_AVAILABLE", "reason": "atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)"}, None
-    _KQ = getattr(LC, "KOIDE_OF_EPS", None)   # F07 (decision 2026-12-11): the held-versus-lost balance, a law-module function, read like for like on the exact read
+    _KQ = getattr(LC, "BALANCE_OF_EPS", None)   # F07 (decision 2026-12-11): the held-versus-lost balance, a law-module function, read like for like on the exact read
     if X.get("status") != "OK": return {k: v for k, v in X.items() if not isinstance(v, np.ndarray)}, None
     nU = len(X["e"]); e = X["e"]; a = X["a"]; ex = X["eps"]
     ma, ca, mb, cb = (np.asarray(C[k], float)[:nU] for k in ("meth_a", "calls_a", "meth_b", "calls_b")); calls = ca + cb
@@ -553,6 +553,6 @@ def reading_v3(C, X, conv=None):
                shares_used=X["shares_used"], unmatched_cells=X["unmatched"], exact_cells=X.get("exact_cells"), chromosomes=len(X["chromosomes"]), whole=summ(live), jobs=jobs,
                layers=[dict(key=k, name=nm_, unit=un, about=ab) for k, nm_, un, ab in LAYERS if k in Lay],
                law=dict(M=round(LC.M, 5), eps_law=round(LC.EPS_LAW, 6), E_hold=round(LC.E_HOLD, 4), floor=LC.FLOOR))
-    if _KQ is None: rec["held_lost_balance"] = dict(status="NOT_RUN", reason="the law module has no KOIDE_OF_EPS (the held-versus-lost balance of a held error); never typed in the chain")
+    if _KQ is None: rec["held_lost_balance"] = dict(status="NOT_RUN", reason="the law module has no BALANCE_OF_EPS (the held-versus-lost balance of a held error); never typed in the chain")
     elif XS is None: rec["held_lost_balance"] = dict(status="NOT_RUN", reason="read only on the counter's exact expectation (the sample's qualifying molecules); not read here")
     rec["_units"] = np.arange(nU).tolist(); return rec, Lay

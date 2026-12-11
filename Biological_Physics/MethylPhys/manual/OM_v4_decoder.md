@@ -130,7 +130,7 @@ Read from the code at build time: the one command can load **64 Python files** h
 | `stage_array_law.py` | 608 | 44 | 0 | 0 |
 | `stage_lawprint.py` | 171 | 8 | 0 | 0 |
 | `stage_globe_v3.py` | 415 | 25 | 0 | 0 |
-| `stage_fragments.py` | 632 | 32 | 0 | 0 |
+| `stage_fragments.py` | 634 | 32 | 0 | 0 |
 | `stage_entropy_law.py` | 326 | 16 | 0 | 0 |
 | `stage_atlas_layers.py` | 566 | 29 | 0 | 0 |
 | `stage_percell_law.py` | 192 | 7 | 0 | 0 |
@@ -6230,7 +6230,7 @@ Generated from IAM-Web eq:EPS_DOMAIN (never edited here). EPS_DOMAIN(X, LS) = 1 
 
 `EPS_DOMAIN(X, LS) = 1 / (1 + exp(E_HOLD - Q_CELL * (1 - LS) * log(X / L_STAR)))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 118 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 121 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::LND_SHIFT`
 
@@ -6286,7 +6286,7 @@ Generated from IAM-Web eq:COINS_OF_PUSH (never edited here). COINS_OF_PUSH(X) = 
 
 `COINS_OF_PUSH(X) = X / M` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 112 (3 lines) · arguments: X · calls: not called on the traced runs · constants read: `M`
+*Code:* `stage_law_constants.py` line 115 (3 lines) · arguments: X · calls: not called on the traced runs · constants read: `M`
 
 ### `stage_law_constants.py::DRIVE_SLOPE`
 
@@ -6294,7 +6294,7 @@ Generated from IAM-Web eq:DRIVE_SLOPE (never edited here). DRIVE_SLOPE(L) = -DRI
 
 `DRIVE_SLOPE(L) = -DRIVE_COEF * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 115 (3 lines) · arguments: L · calls: not called on the traced runs · constants read: `DRIVE_COEF`
+*Code:* `stage_law_constants.py` line 118 (3 lines) · arguments: L · calls: not called on the traced runs · constants read: `DRIVE_COEF`
 
 ### `stage_law_constants.py::E_DOMAIN`
 
@@ -6302,7 +6302,7 @@ Generated from IAM-Web eq:E_DOMAIN (never edited here). E_DOMAIN(X, LS) = E_HOLD
 
 `E_DOMAIN(X, LS) = E_HOLD - Q_CELL * (1 - LS) * log(X / L_STAR)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 124 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 127 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::E_OF_EPS`
 
@@ -6310,7 +6310,7 @@ Generated from IAM-Web eq:E_OF_EPS (never edited here). E_OF_EPS(EPS) = ln((1 - 
 
 `E_OF_EPS(EPS) = log((1 - EPS) / EPS)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 127 (3 lines) · arguments: EPS · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 130 (3 lines) · arguments: EPS · calls: not called on the traced runs
 
 ### `stage_law_constants.py::KAPPA_OF`
 
@@ -6318,7 +6318,7 @@ Generated from IAM-Web eq:KAPPA_OF (never edited here). KAPPA_OF(E, T) = (1 - E)
 
 `KAPPA_OF(E, T) = (1 - E) + T` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 130 (3 lines) · arguments: E, T · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 133 (3 lines) · arguments: E, T · calls: not called on the traced runs
 
 ### `stage_law_constants.py::LND_AT_LSTAR`
 
@@ -6382,7 +6382,7 @@ Generated from IAM-Web eq:EPS_LAB (never edited here). EPS_LAB(EPS) = ATLAS_TERM
 
 `EPS_LAB(EPS) = ATLAS_TERM_LAW * EPS` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 121 (3 lines) · arguments: EPS · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`
+*Code:* `stage_law_constants.py` line 124 (3 lines) · arguments: EPS · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`
 
 ### `stage_law_constants.py::WITHIN_PERSON_HALFWIDTH`
 
@@ -6395,13 +6395,6 @@ Generated from IAM-Web eq:WITHIN_PERSON_HALFWIDTH: 2 sqrt(SE^2 + (1 - PERSON_SHA
 Generated from IAM-Web eq:SHARED_OFFSET_HALFWIDTH: 2 sqrt(SE^2 + PERSON_SHARE W^2 + (1 - PERSON_SHARE) W^2 / K), the k = 2 half-width in ln of the mean of a sample's K cells around 1: the person's sixth is shared by all cells and does not average away; each cell's own five sixths does.
 
 *Code:* `stage_law_constants.py` line 169 (3 lines) · arguments: SE, W, K · calls: not called on the traced runs · constants read: `PERSON_SHARE`, `W`
-
-### `stage_law_constants.py::KOIDE_OF_EPS`
-
-KOIDE_OF_EPS(EPS) = (1 + EPS/(1 - EPS))/3, the held-versus-lost balance of a held error (lost/held = EPS/(1 - EPS)). DERIVED (identity):
-KOIDE_OF_EPS(EPS_LAW) = Q_CELL exactly. 1/3 when nothing is lost; 2/3 at a coin flip. Decision F07.
-
-*Code:* `stage_law_constants.py` line 133 (3 lines) · arguments: EPS · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::pileup_mask`
 
@@ -7436,23 +7429,6 @@ The law's expected point for one sample from the IAMCell atlas v3, in the sample
 
 *Code:* `stage_law_sphere.py` line 428 (63 lines) · arguments: Ccpg, umap, shares, r, mols · calls: not called on the traced runs · constants read: `EXACT_MIN_SHARE`
 
-### `stage_law_sphere.py::reading_v3`
-
-One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate; kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.
- The maintenance error rate (hold_vs_law, F702): the isolated losses the held-error counter finds on the pixel's qualifying molecules over the counter's EXACT expectation on those same molecules under the law in the sample's own cells (expect_v3's X["exact"]), divided by the laboratory's term through the law module: hold_vs_law = A_CONTROL_FREE(observed rate, exact expected rate), ATLAS_TERM_LAW the atlas laboratory's (measured by role; a sample from another laboratory carries its own). A pixel is read at >= MIN_OPP chances. The raw ratio is kept as hold_vs_law_raw. On a planted copy drawn on the law the per-CpG form it replaces read 1.254 +- 0.011 and the exact form 1.011 +- 0.009 (F702); the per-CpG form is gone from the output. The angle compares per-CpG levels and carries no laboratory term. phi = ln(odds)/M (PHI_OF_ODDS).
-
-Decision 2026-12-11: Adds the held-versus-lost balance (decision F07), read like for like on the counter's exact read (F702): per pixel and per tissue job and whole,
-held_lost_balance = KOIDE_OF_EPS(isolated-loss rate over the laboratory term) and held_lost_balance_law = KOIDE_OF_EPS(the law's expected rate
-through the counter at the same molecules), with held_lost_balance_se from the exact read's counting error. Without the sample's qualifying
-molecules the record says it was not read. The per-CpG pairing (the counter's rate against the opportunity-weighted law level) is not used: on a
-planted sample on the law it read 0.35103 against 0.34731 (not consistent), while the exact pairing read 0.35103 against 0.35077 (u 0.00022,
-consistent). The earlier summary's undefined name is removed.
-
-Decision 2026-12-11: Read the held-versus-lost balance beside its law value in the same record; both come from the counter's exact read. A missing balance means the
-sample's molecules were not available to the exact read.
-
-*Code:* `stage_law_sphere.py` line 492 (67 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
-
 ### `stage_law_sphere.py::reading_v3.summ`
 
 The summary over a set of pixels used by reading_v3: pooled angle and alarm; the observed hold (the counter's rate at the pixels' interior CpGs) with kicks, phi and coins per restore; the maintenance error rate pooled on the molecules (exact_ratio: observed over exact expected, on the laboratory's term) with its counting standard error, the losses counted and expected, chances, molecules and the expectation's step; the halves; pile-up pixels left out. Without the molecules' expectation it says so (hold_vs_law_status) and prints no maintenance error rate.
@@ -8310,7 +8286,7 @@ As before, without the CpG-density standardization (decision D15: control-built 
 
 What it is not: the channel is the fragment family's dispatcher; it calls no place and computes no detection limit. The per-CpG detection limit at sequencing depth is the Locator's (`stage_where.detection_limit`, per side), the region families' (`stage_where_groups.read`, per set) and the window reader's (`stage_where_shape.read_window`, per window size); each fragment-family reading carries its own counting range at k = 2 instead.
 
-*Code:* `stage_fragments.py` line 574 (58 lines) · arguments: a, o, cnt · calls: not called on the traced runs · constants read: `BAM_NO_PATTERNS`, `NO_ATLAS`, `NO_SHARES`, `PAT_NO_ENDS`
+*Code:* `stage_fragments.py` line 574 (60 lines) · arguments: a, o, cnt · calls: not called on the traced runs · constants read: `BAM_NO_PATTERNS`, `NO_ATLAS`, `NO_SHARES`, `PAT_NO_ENDS`
 
 ### `stage_fragments.py::_classes`
 
@@ -9306,6 +9282,30 @@ OUT.pat.gz T`; it writes OUT.pat.gz and its record OUT.pat.gz.json. Planted chec
 ## Sequencing intake and Stage Q2
 
 
+
+### `stage_law_sphere.py::reading_v3`
+
+One sample on IAM's Law Sphere against the atlas v3 expected point: per pixel, the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate; kicks, phi and coins per restore from the observed hold; the halves (strand to strand). Whole-sample and per-territory summaries pool counts (pile-ups left out). This is the only Law Sphere reading.
+ The maintenance error rate (hold_vs_law, F702): the isolated losses the held-error counter finds on the pixel's qualifying molecules over the counter's EXACT expectation on those same molecules under the law in the sample's own cells (expect_v3's X["exact"]), divided by the laboratory's term through the law module: hold_vs_law = A_CONTROL_FREE(observed rate, exact expected rate), ATLAS_TERM_LAW the atlas laboratory's (measured by role; a sample from another laboratory carries its own). A pixel is read at >= MIN_OPP chances. The raw ratio is kept as hold_vs_law_raw. On a planted copy drawn on the law the per-CpG form it replaces read 1.254 +- 0.011 and the exact form 1.011 +- 0.009 (F702); the per-CpG form is gone from the output. The angle compares per-CpG levels and carries no laboratory term. phi = ln(odds)/M (PHI_OF_ODDS).
+
+Decision 2026-12-11: Adds the held-versus-lost balance (decision F07), read like for like on the counter's exact read (F702): per pixel and per tissue job and whole,
+held_lost_balance = BALANCE_OF_EPS(isolated-loss rate over the laboratory term) and held_lost_balance_law = BALANCE_OF_EPS(the law's expected rate
+through the counter at the same molecules), with held_lost_balance_se from the exact read's counting error. Without the sample's qualifying
+molecules the record says it was not read. The per-CpG pairing (the counter's rate against the opportunity-weighted law level) is not used: on a
+planted sample on the law it read 0.35103 against 0.34731 (not consistent), while the exact pairing read 0.35103 against 0.35077 (u 0.00022,
+consistent). The earlier summary's undefined name is removed.
+
+Decision 2026-12-11: Read the held-versus-lost balance beside its law value in the same record; both come from the counter's exact read. A missing balance means the
+sample's molecules were not available to the exact read.
+
+*Code:* `stage_law_sphere.py` line 492 (67 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
+
+### `stage_law_constants.py::BALANCE_OF_EPS`
+
+BALANCE_OF_EPS(EPS) = (1 + EPS/(1 - EPS))/3, the held-versus-lost balance of a held error (lost/held = EPS/(1 - EPS)). DERIVED (identity):
+BALANCE_OF_EPS(EPS_LAW) = Q_CELL exactly. 1/3 when nothing is lost; 2/3 at a coin flip. Decision F07.
+
+*Code:* `stage_law_constants.py` line 112 (3 lines) · arguments: EPS · calls: not called on the traced runs
 
 ## How the references are split and loaded
 

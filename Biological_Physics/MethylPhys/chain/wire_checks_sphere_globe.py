@@ -3,7 +3,7 @@
 also runs alone: python3 wire_checks_sphere_globe.py. Synthetic inputs with KNOWN answers, small (< 1 min, < 1 GB).
 W_SPHERE  stage_law_sphere on a synthetic atlas v3 of two chromosomes (chr1, chrX): each pixel's chromosome from expect_v3; the whole and per-job
           angle to the atlas's counted level and angle between the law and the atlas equal a brute-force rms; the Koide balance is output only
-          through the law module's function (KOIDE_OF_EPS) and is otherwise marked NOT_RUN; the Law Sphere page text carries no retired word.
+          through the law module's function (BALANCE_OF_EPS) and is otherwise marked NOT_RUN; the Law Sphere page text carries no retired word.
 W_GLOBE   stage_globe_v3 on 30,000 synthetic pixels (chr1, chrX, chrY): (a) a sample drawn ON the law reads within every null (calls, epimutation
           load, clustering, dispersion, tilt, spectrum at the law's white level, entropy); (b) planted departures are found: more writing on a run
           of chr1 and on chrX (right), less writing on held pixels (left); the clustering, the dispersion and the tilt rise; the entropy equals brute force;
@@ -62,14 +62,14 @@ def W_SPHERE(seed=23):
     bf_a, bf_l = float(np.sqrt(np.mean(ta ** 2))), float(np.sqrt(np.mean(tl ** 2)))
     ok_ang = abs(W.get("angle_atlas_rms", -1) - bf_a) <= 1e-5 and abs(W.get("angle_law_atlas_rms", -1) - bf_l) <= 1e-5
     ok_jobs = all("angle_atlas_rms" in j for j in rec["jobs"].values() if j.get("angle_law_rms") is not None)
-    kq = getattr(LC, "KOIDE_OF_EPS", None)
+    kq = getattr(LC, "BALANCE_OF_EPS", None)
     if kq is None: ok_k = "held_lost_balance" not in W and (rec.get("held_lost_balance") or {}).get("status") == "NOT_RUN"
     else:   # F07 (decision 2026-12-11): read only on the exact expectation; this planted sample has no molecules, so the record says why
         ok_k = ("held_lost_balance" in W) if X.get("exact") is not None else ((rec.get("held_lost_balance") or {}).get("status") == "NOT_RUN" and "held_lost_balance" not in W)
     sp = LS.spec.__code__.co_consts; ok_w = _words_ok([c for c in sp if isinstance(c, str)]) and _words_ok(rec)
     return ok_chrom and ok_ang and ok_jobs and ok_k and ok_w, dict(chrom_per_pixel=bool(ok_chrom), angle_atlas_rms=W.get("angle_atlas_rms"), brute=round(bf_a, 5),
                                                                    angle_law_atlas_rms=W.get("angle_law_atlas_rms"), brute_law_atlas=round(bf_l, 5), jobs_carry_angles=ok_jobs,
-                                                                   balance=("law function present" if kq else "NOT_RUN until KOIDE_OF_EPS is on IAM-Web"), balance_ok=ok_k, words_ok=ok_w)
+                                                                   balance=("law function present" if kq else "NOT_RUN until BALANCE_OF_EPS is on IAM-Web"), balance_ok=ok_k, words_ok=ok_w)
 
 
 def _synth(rng, nU=30000, B=5):
