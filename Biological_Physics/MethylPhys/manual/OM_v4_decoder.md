@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **64 Python files** holding **998 functions** (nested ones included); 998 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **64 Python files** holding **999 functions** (nested ones included); 999 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@ Read from the code at build time: the one command can load **64 Python files** h
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 96 | 9 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
-| `stage_array_law.py` | 608 | 44 | 0 | 0 |
+| `stage_array_law.py` | 619 | 45 | 0 | 0 |
 | `stage_lawprint.py` | 171 | 8 | 0 | 0 |
 | `stage_globe_v3.py` | 415 | 25 | 0 | 0 |
 | `stage_fragments.py` | 634 | 32 | 0 | 0 |
@@ -8769,7 +8769,9 @@ array_globe(beta, shares, map_out=None, platform=None, layout=None, result_path=
 
 distance_core(beta, e, w, rank=None). R10 (long form 1f.161). At each site the Fisher-Rao angle θ = arccos(√(βe) + √((1-β)(1-e))) (stage_law_sphere._theta, the chain's one angle), and the reference angle θ_w² = w² / (4e(1-e)) (the Fisher metric of a level, first order). Whole, held side and unmethylated side: rms θ, rms θ_w, ratio = √(mean θ² / mean θ_w²) with its standard error, mean site ratio; 1 = the sample sits at the expected state within the reference width. Site groups: blocks of 10 in genome order, S = Σ θ²/θ_w² against chi-square(10), Benjamini-Hochberg 5 %. Output (bundle key `array_distance`): `whole`, `held_side`, `unmethylated_side`, `site_groups`.
 
-*Code:* `stage_array_law.py` line 194 (26 lines) · arguments: beta, e, w, rank · calls: not called on the traced runs · constants read: `BLOCK`, `EXPECTED_STATE`, `FDR`
+The reference angle is exact (exact_reference_angle2, 2026-12-11), so a sample on the law reads 1 on every side.
+
+*Code:* `stage_array_law.py` line 205 (26 lines) · arguments: beta, e, w, rank · calls: not called on the traced runs · constants read: `BLOCK`, `EXPECTED_STATE`, `FDR`
 
 ### `stage_array_law.py::array_distance`
 
@@ -8777,31 +8779,31 @@ array_distance(beta, shares). R10 on an array sample; called by run_sample.py on
 
 array_distance(beta, shares, platform=None, layout=None, result_path=None). R10 on an array sample, now against expected_state (record field expected_state); otherwise unchanged.
 
-*Code:* `stage_array_law.py` line 222 (7 lines) · arguments: beta, shares, platform, layout, result_path · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 233 (7 lines) · arguments: beta, shares, platform, layout, result_path · calls: not called on the traced runs
 
 ### `stage_array_law.py::transfer_term`
 
 The measured linear term of the atlas build: sequencing level = a + b x array level (Runtime Matrices/Atlas_V21/sequencing_term_v1.json; 17 shared cells, 767,672 pairs).
 
-*Code:* `stage_array_law.py` line 232 (3 lines) · arguments: path · calls: not called on the traced runs · constants read: `TERM_FILE` · files named: `sequencing_term_v1.json`
+*Code:* `stage_array_law.py` line 243 (3 lines) · arguments: path · calls: not called on the traced runs · constants read: `TERM_FILE` · files named: `sequencing_term_v1.json`
 
 ### `stage_array_law.py::transfer_curve`
 
 The adopted bounded transfer, array level -> sequencing level, monotone piecewise linear, 42 knots (doors/data/DEV_ATLAS_V21_01/transfer_bounded_v21.json, F108, adopted).
 
-*Code:* `stage_array_law.py` line 237 (3 lines) · arguments: path · calls: not called on the traced runs · constants read: `CURVE_FILE`
+*Code:* `stage_array_law.py` line 248 (3 lines) · arguments: path · calls: not called on the traced runs · constants read: `CURVE_FILE`
 
 ### `stage_array_law.py::law_to_array`
 
 law_to_array(levels, term=None, curve=None). R11/R12, BUILT, NOT YET A READING. A sequencing-scale level on the array scale both ways: linear (level - a)/b, and the bounded transfer inverted segment by segment (exact on its rising segments). A level above the curve's top (0.959), below its bottom (0.0089) or equal to a flat stretch is flagged "not resolvable on arrays". Output: `status`, `linear`, `curve`, `flags`, `curve_range`, `flat_stretch`, `sources`. Not called by the one button.
 
-*Code:* `stage_array_law.py` line 242 (23 lines) · arguments: levels, term, curve · calls: not called on the traced runs · constants read: `NOT_YET` · files named: `Runtime Matrices/Atlas_V21/sequencing_term_v1.json`, `doors/data/DEV_ATLAS_V21_01/transfer_bounded_v21.json`
+*Code:* `stage_array_law.py` line 253 (23 lines) · arguments: levels, term, curve · calls: not called on the traced runs · constants read: `NOT_YET` · files named: `Runtime Matrices/Atlas_V21/sequencing_term_v1.json`, `doors/data/DEV_ATLAS_V21_01/transfer_bounded_v21.json`
 
 ### `stage_array_law.py::law_levels_on_array`
 
 law_levels_on_array(x, L, kappa, held, term=None, curve=None). R11/R12, BUILT, NOT YET A READING. The law's level at each site: held 1 - q with q(1-q)² = EPS_LAB(EPS_DOMAIN(x, L)) (stage_law_sphere.loss_of_eps; the level the sequencing atlas reads), unmethylated STRAY_DOMAIN(x, L, kappa); then law_to_array. Law pieces: EPS_DOMAIN, EPS_LAB, STRAY_DOMAIN. Not called by the one button.
 
-*Code:* `stage_array_law.py` line 267 (11 lines) · arguments: x, L, kappa, held, term, curve · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 278 (11 lines) · arguments: x, L, kappa, held, term, curve · calls: not called on the traced runs
 
 ### `stage_array_law.py::_blocks`
 
@@ -8813,175 +8815,175 @@ Cuts the array's sites, in genome order (the sky rank), into blocks of BLOCK con
 
 Inside distance_core: one side of the array distance (all sites, held sites or unmethylated sites). For the chosen sites it gives the RMS angle between the sample and the expected state, the RMS angle the reference itself carries (its own spread), their ratio with its standard error, and the mean per-site ratio; 1 is the expected point. Fewer than 2 sites: the side reports only its count.
 
-*Code:* `stage_array_law.py` line 205 (7 lines) · arguments: m · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 216 (7 lines) · arguments: m · calls: not called on the traced runs
 
 ### `stage_array_law.py::_H`
 
 Binary entropy in bits.
 
-*Code:* `stage_array_law.py` line 547 (2 lines) · arguments: p · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 558 (2 lines) · arguments: p · calls: not called on the traced runs
 
 ### `stage_array_law.py::_block_draws`
 
 A statistic over resamples of whole genome blocks (sites within one block share their errors).
 
-*Code:* `stage_array_law.py` line 380 (7 lines) · arguments: v, blocks, stat, boot, rng · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 391 (7 lines) · arguments: v, blocks, stat, boot, rng · calls: not called on the traced runs
 
 ### `stage_array_law.py::_bounded`
 
 Loads the adopted bounded transfer's builder (doors/data/DEV_ATLAS_V21_01/transfer_bounded_v21.py: L20 bin edges, a knot per bin with at least 500 pairs at (median x, mean y), pool-adjacent-violators weighted by pairs), so the test refits the transfer with the same rule that built it.
 
-*Code:* `stage_array_law.py` line 318 (7 lines) · arguments: none · calls: not called on the traced runs · constants read: `HERE`
+*Code:* `stage_array_law.py` line 329 (7 lines) · arguments: none · calls: not called on the traced runs · constants read: `HERE`
 
 ### `stage_array_law.py::_identity`
 
 The sites R06 and R07 read: wholly on the law when the law is switched on; otherwise every site the expected state covers.
 
-*Code:* `stage_array_law.py` line 570 (3 lines) · arguments: D, rec · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 581 (3 lines) · arguments: D, rec · calls: not called on the traced runs
 
 ### `stage_array_law.py::array_clustering`
 
 array_clustering(beta, shares, platform, ...). R07 (as G01) on an array sample: the clustering of entropy_z in genome order against expected_state. Bundle key array_clustering.
 
-*Code:* `stage_array_law.py` line 584 (10 lines) · arguments: beta, shares, platform, layout, result_path, seed · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 595 (10 lines) · arguments: beta, shares, platform, layout, result_path, seed · calls: not called on the traced runs
 
 ### `stage_array_law.py::array_derived`
 
 array_derived(beta, shares, platform, ...). R12 on an array sample: derived_core per probe design at the sites wholly on the law where every present cell has one class (a summary line for a mixture; per cell for a purified sample). NOT_RUN while the law is off. Bundle key array_derived. Law pieces: EPS_DOMAIN, EPS_LAB, STRAY_DOMAIN, E_OF_EPS (and NB_BARE, N_HELD through the layout).
 
-*Code:* `stage_array_law.py` line 523 (21 lines) · arguments: beta, shares, platform, layout, result_path · calls: not called on the traced runs · constants read: `BLOCK`, `DESIGNS`
+*Code:* `stage_array_law.py` line 534 (21 lines) · arguments: beta, shares, platform, layout, result_path · calls: not called on the traced runs · constants read: `BLOCK`, `DESIGNS`
 
 ### `stage_array_law.py::array_entropy`
 
 array_entropy(beta, shares, platform, ...). R06 on an array sample against expected_state; the record says whether the law or IAM-Atlas v2.1 was the expected state. Bundle key array_entropy.
 
-*Code:* `stage_array_law.py` line 575 (7 lines) · arguments: beta, shares, platform, layout, result_path · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 586 (7 lines) · arguments: beta, shares, platform, layout, result_path · calls: not called on the traced runs
 
 ### `stage_array_law.py::array_law_projection`
 
 array_law_projection(beta, shares, platform, ...). R11: the Fisher-Rao angle to the law's predicted state on arrays (distance_core) at the sites whose expected state is wholly the law's. NOT_RUN, with the reason, while no ARRAY-LAW verdict on the platform is CONSISTENT. Bundle key array_law_projection.
 
-*Code:* `stage_array_law.py` line 490 (9 lines) · arguments: beta, shares, platform, layout, result_path · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 501 (9 lines) · arguments: beta, shares, platform, layout, result_path · calls: not called on the traced runs
 
 ### `stage_array_law.py::array_law_switch`
 
 array_law_switch(platform, path=None). Reads the ARRAY-LAW record the agreed bar wrote (doors/data/ARRAY_LAW_01/array_law_result_v1.json, or the folder named by IAMCELL_ARRAY_LAW). Each (probe design, side) on the sample's platform is on only when its verdict is CONSISTENT and carries the agreed bar's stamp (AB-...). Absent record: everything off, and the reason says the readings keep IAM-Atlas v2.1.
 
-*Code:* `stage_array_law.py` line 425 (15 lines) · arguments: platform, path · calls: not called on the traced runs · constants read: `DESIGNS`, `LAW_RESULT`, `NOT_READ`, `PLATFORMS`, `SIDES`
+*Code:* `stage_array_law.py` line 436 (15 lines) · arguments: platform, path · calls: not called on the traced runs · constants read: `DESIGNS`, `LAW_RESULT`, `NOT_READ`, `PLATFORMS`, `SIDES`
 
 ### `stage_array_law.py::assessable`
 
 assessable(v21_cells, v3_cells). IAM-Atlas v2.1 cell types with a same-named Atlas_IAMCell_v3 type are assessed (56 of 79); each other type is reported NOT ASSESSABLE (no v3 counterpart); no near-name is substituted.
 
-*Code:* `stage_array_law.py` line 603 (5 lines) · arguments: v21_cells, v3_cells · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 614 (5 lines) · arguments: v21_cells, v3_cells · calls: not called on the traced runs
 
 ### `stage_array_law.py::cell_statistics`
 
 cell_statistics(mu, post_sd, level_seq, cls, blocks, transfer, form, boot, seed). One cell type's ARRAY-LAW reading on the compared sites: per side (held, unmethylated) the median of (array level - the law's level carried onto the array scale), its 95 % range over 1-Mb genome blocks, the transfer's U95 (95th percentile of the statistic's move over the transfer's refits), the number of sites not resolvable on arrays (curve form), the medians of both levels, and, as information, the share of sites within ± 2 x the atlas's posterior spread ((mu_hi - mu_lo) / 3.92). No verdict.
 
-*Code:* `stage_array_law.py` line 389 (21 lines) · arguments: mu, post_sd, level_seq, cls, blocks, transfer, form, boot, seed · calls: not called on the traced runs · constants read: `N_BOOT`, `SEED`, `SIDES`
+*Code:* `stage_array_law.py` line 400 (21 lines) · arguments: mu, post_sd, level_seq, cls, blocks, transfer, form, boot, seed · calls: not called on the traced runs · constants read: `N_BOOT`, `SEED`, `SIDES`
 
 ### `stage_array_law.py::clustering_core`
 
 clustering_core(z, rank, chrom, seed). stage_globe_v3.clustering (C over free shuffles and C_wide over block shuffles, each with its limit) on z in genome order.
 
-*Code:* `stage_array_law.py` line 596 (5 lines) · arguments: z, rank, chrom, seed · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 607 (5 lines) · arguments: z, rank, chrom, seed · calls: not called on the traced runs
 
 ### `stage_array_law.py::deming`
 
 deming(x, y) -> (a, b). The atlas build's own transfer estimator (atlas/v2/scripts/12_source_terms.py): Deming regression with errors in both, variance ratio 1; y = a + b x.
 
-*Code:* `stage_array_law.py` line 312 (4 lines) · arguments: x, y · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 323 (4 lines) · arguments: x, y · calls: not called on the traced runs
 
 ### `stage_array_law.py::derived_core`
 
 derived_core(beta, level_seq, cls, transfer, form). R12 on aligned sites in genome order: the array levels carried to the sequencing scale; held sites pooled: the held error read against the law's (ratio; the held energy E_OF_EPS of each); unmethylated sites pooled: the stray level against the law's (ratio; ln D read as ln((1 - s)/s) against the law's). Uncertainty over blocks of ten sites (linearised ratio of means). Law value 1 for both ratios.
 
-*Code:* `stage_array_law.py` line 502 (19 lines) · arguments: beta, level_seq, cls, transfer, form · calls: not called on the traced runs · constants read: `BLOCK`
+*Code:* `stage_array_law.py` line 513 (19 lines) · arguments: beta, level_seq, cls, transfer, form · calls: not called on the traced runs · constants read: `BLOCK`
 
 ### `stage_array_law.py::entropy_core`
 
 entropy_core(beta, e, rank). R06 (as E01) on arrays: mean H(beta) / mean H(e) over the sites read, with its uncertainty over blocks of ten sites in genome order. Law value 1 at the expected state; right of 1 is more writing, toward the full surface (every identity site a coin flip, H = 1 bit, CEILING_EPS).
 
-*Code:* `stage_array_law.py` line 551 (10 lines) · arguments: beta, e, rank · calls: not called on the traced runs · constants read: `BLOCK`
+*Code:* `stage_array_law.py` line 562 (10 lines) · arguments: beta, e, rank · calls: not called on the traced runs · constants read: `BLOCK`
 
 ### `stage_array_law.py::entropy_z`
 
 entropy_z(beta, e, w). Each site's entropy departure in its own width, s² = H'(e)² w² + H''(e)² w⁴ / 2 (the reference width carried through H to second order). Positive = more writing.
 
-*Code:* `stage_array_law.py` line 563 (5 lines) · arguments: beta, e, w · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 574 (5 lines) · arguments: beta, e, w · calls: not called on the traced runs
 
 ### `stage_array_law.py::expected_state`
 
 expected_state(beta, shares, platform, layout=None, result_path=None) -> (DataFrame beta, e, w, on_law; cells; record). The one place the array readings' expected state is decided: IAM-Atlas v2.1 in the sample's cell shares (array_expected), each cell's value replaced by the law's level on the array scale wherever the switch is on for that site's probe design and that cell's class there; mixed in the shares and placed on the sample's laboratory as before; the reference width w is unchanged (measured by role). on_law is the share of the sample's cells on the law at each site. The record names the expected state used, the sites on the law and the sites wholly on the law.
 
-*Code:* `stage_array_law.py` line 462 (25 lines) · arguments: beta, shares, platform, layout, result_path · calls: not called on the traced runs · constants read: `EXPECTED_STATE`
+*Code:* `stage_array_law.py` line 473 (25 lines) · arguments: beta, shares, platform, layout, result_path · calls: not called on the traced runs · constants read: `EXPECTED_STATE`
 
 ### `stage_array_law.py::fit_transfer`
 
 fit_transfer(pairs, boot=2000, seed=20261211, curve=True). Each platform's response (sequencing level y against array level x) from pairs grouped by cell: the line (deming) and the bounded curve, each refitted boot times on cells drawn with replacement (the atlas build's resampling unit). The refits are the transfer's stated uncertainty. Output: a, b, line_draws, kx, ky, curve_draws, units, pairs, rule.
 
-*Code:* `stage_array_law.py` line 327 (15 lines) · arguments: pairs, boot, seed, curve · calls: not called on the traced runs · constants read: `N_BOOT`, `SEED`
+*Code:* `stage_array_law.py` line 338 (15 lines) · arguments: pairs, boot, seed, curve · calls: not called on the traced runs · constants read: `N_BOOT`, `SEED`
 
 ### `stage_array_law.py::form_of`
 
 form_of(transfer, want). The bounded curve when the record carries its knots, otherwise the line.
 
-*Code:* `stage_array_law.py` line 351 (3 lines) · arguments: transfer, want · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 362 (3 lines) · arguments: transfer, want · calls: not called on the traced runs
 
 ### `stage_array_law.py::law_level_sequencing`
 
 law_level_sequencing(x, L, kappa, cls, route). The law's level per site on the sequencing scale (the atlas laboratory), from the law module and the cell's layout only. Built route, per site: held (class 1) 1 - q with q(1 - q)² = EPS_LAB(EPS_DOMAIN(x, L)) (stage_law_sphere.loss_of_eps); unmethylated (class 2) STRAY_DOMAIN(x, L, kappa). Record route, per cell: held 1 - EPS_LAB(EPS_LAW); unmethylated 1 / (1 + D), ln D = LND_LAW(NB_BARE(kappa, L), L, L_ref) at the cell's own layout (L = L_ref, LND_SHIFT = 0). Other classes read NaN. Law pieces: EPS_DOMAIN, EPS_LAB, EPS_LAW, STRAY_DOMAIN, LND_LAW, NB_BARE, LND_SHIFT.
 
-*Code:* `stage_array_law.py` line 362 (16 lines) · arguments: x, L, kappa, cls, route · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 373 (16 lines) · arguments: x, L, kappa, cls, route · calls: not called on the traced runs
 
 ### `stage_array_law.py::law_on_array`
 
 law_on_array(idx, cell, platform, layout, record). One cell's law level at the given array sites: on the array scale and on the sequencing scale, with the cell's class and the probe design, from the cell's layout (x250 and class from Atlas_IAMCell_v3, carried in array_layout_v3.parquet; L and kappa from its dictionary, copied in the record) through the ARRAY-LAW transfer of each probe design.
 
-*Code:* `stage_array_law.py` line 449 (11 lines) · arguments: idx, cell, platform, layout, record, form · calls: not called on the traced runs · constants read: `DESIGNS`
+*Code:* `stage_array_law.py` line 460 (11 lines) · arguments: idx, cell, platform, layout, record, form · calls: not called on the traced runs · constants read: `DESIGNS`
 
 ### `stage_array_law.py::platform_of`
 
 platform_of(array_type) -> '450K' | 'EPIC' | None. The array platform word from the intake's array type (header first, then declared); it selects which ARRAY-LAW verdicts apply to the sample.
 
-*Code:* `stage_array_law.py` line 301 (4 lines) · arguments: array_type · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 312 (4 lines) · arguments: array_type · calls: not called on the traced runs
 
 ### `stage_array_law.py::pooled_statistics`
 
 pooled_statistics(per_cell, side). The platform's pooled reading: the median over cell types of each cell's median, resampled by cell type (the agreed bar's unit, 2000), with its transfer U95. No verdict.
 
-*Code:* `stage_array_law.py` line 412 (10 lines) · arguments: per_cell, side, boot, seed · calls: not called on the traced runs · constants read: `N_BOOT`, `SEED`
+*Code:* `stage_array_law.py` line 423 (10 lines) · arguments: per_cell, side, boot, seed · calls: not called on the traced runs · constants read: `N_BOOT`, `SEED`
 
 ### `stage_array_law.py::to_array`
 
 to_array(level, transfer, form). A sequencing-scale level on the array scale: 'line' (level - a) / b; 'curve' the bounded curve inverted on its rising part (law_to_array's rule; a level above the curve's top, below its bottom or on a flat stretch is not resolvable on arrays).
 
-*Code:* `stage_array_law.py` line 344 (5 lines) · arguments: level, transfer, form · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 355 (5 lines) · arguments: level, transfer, form · calls: not called on the traced runs
 
 ### `stage_array_law.py::to_sequencing`
 
 to_sequencing(beta, transfer, form). An array level on the sequencing scale (the transfer forward): a + b beta, or the bounded curve.
 
-*Code:* `stage_array_law.py` line 356 (4 lines) · arguments: beta, transfer, form · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 367 (4 lines) · arguments: beta, transfer, form · calls: not called on the traced runs
 
 ### `stage_array_law.py::x_of`
 
 x_of(x250). Domain looseness from the Atlas_IAMCell_v3 x250 layer by the chain's rule (decision D7): x250 / 250, a missing value read as 1, clipped to [1e-3, 1].
 
-*Code:* `stage_array_law.py` line 307 (3 lines) · arguments: x250 · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 318 (3 lines) · arguments: x250 · calls: not called on the traced runs
 
 ### `stage_array_law.py::_layout`
 
 The cell's layout at the array sites: for each matched cell type, which probed CpGs it holds, keeps unmethylated, or leaves loose, read from Atlas_IAMCell_v3's per-CpG class layer at the probe's CpG; sites with no v3 class are left out and counted.
 
-*Code:* `stage_array_law.py` line 442 (5 lines) · arguments: path · calls: not called on the traced runs · constants read: `ARRAY_LAYOUT`
+*Code:* `stage_array_law.py` line 453 (5 lines) · arguments: path · calls: not called on the traced runs · constants read: `ARRAY_LAYOUT`
 
 ### `stage_array_law.py::derived_core.ratio`
 
 Inner helper of derived_core: the ratio of two summed quantities with its delta-method standard error, returning NaN when the denominator is zero.
 
-*Code:* `stage_array_law.py` line 507 (3 lines) · arguments: num, den · calls: not called on the traced runs · constants read: `BLOCK`
+*Code:* `stage_array_law.py` line 518 (3 lines) · arguments: num, den · calls: not called on the traced runs · constants read: `BLOCK`
 
 ### `stage_array_law.py::readable_cpgs`
 
@@ -8992,6 +8994,12 @@ EPIC-like sample, where the atlas's one array bit claims 813,951 for both). Call
 Decision 2026-12-11: On arrays, array_visibility gives how many CpG numbers this array can report; a reading at CpGs outside it cannot be made from this array.
 
 *Code:* `stage_array_law.py` line 94 (11 lines) · arguments: beta, key · calls: not called on the traced runs · constants read: `HERE` · files named: `atlas/v2.1/sites_sequencing_key.parquet`, `sites_sequencing_key.parquet`
+
+### `stage_array_law.py::exact_reference_angle2`
+
+The reference angle squared at each array site, exact: the mean of the Fisher-Rao (Bhattacharyya) angle squared between the level and its expected state, over the reference spread of the level (a Beta with mean the expected level e and standard deviation the reference width w; 64 quantile points). The first-order form w^2/(4e(1-e)) holds only for small angles and overstates the angle near 0 and 1, so a sample exactly on the law read 0.97 instead of 1; with the exact form it reads 1 (planted check 1.004 +- 0.012). Used by distance_core for the array distance, globe and projection.
+
+*Code:* `stage_array_law.py` line 194 (10 lines) · arguments: e, w, k · calls: not called on the traced runs
 
 ### `stage_blocks.py::_na`
 

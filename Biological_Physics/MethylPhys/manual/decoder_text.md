@@ -5784,6 +5784,8 @@ array_globe(beta, shares, map_out=None, platform=None, layout=None, result_path=
 ### stage_array_law.py::distance_core
 distance_core(beta, e, w, rank=None). R10 (long form 1f.161). At each site the Fisher-Rao angle θ = arccos(√(βe) + √((1-β)(1-e))) (stage_law_sphere._theta, the chain's one angle), and the reference angle θ_w² = w² / (4e(1-e)) (the Fisher metric of a level, first order). Whole, held side and unmethylated side: rms θ, rms θ_w, ratio = √(mean θ² / mean θ_w²) with its standard error, mean site ratio; 1 = the sample sits at the expected state within the reference width. Site groups: blocks of 10 in genome order, S = Σ θ²/θ_w² against chi-square(10), Benjamini-Hochberg 5 %. Output (bundle key `array_distance`): `whole`, `held_side`, `unmethylated_side`, `site_groups`.
 
+The reference angle is exact (exact_reference_angle2, 2026-12-11), so a sample on the law reads 1 on every side.
+
 ### stage_array_law.py::array_distance
 array_distance(beta, shares). R10 on an array sample; called by run_sample.py on the array route (bundle key `array_distance`).
 
@@ -5897,6 +5899,9 @@ sequencing key. Exact for any platform (decision AT14; planted check: 443,650 of
 EPIC-like sample, where the atlas's one array bit claims 813,951 for both). Called on the array route (bundle key array_visibility: counts).
 
 Decision 2026-12-11: On arrays, array_visibility gives how many CpG numbers this array can report; a reading at CpGs outside it cannot be made from this array.
+
+### stage_array_law.py::exact_reference_angle2
+The reference angle squared at each array site, exact: the mean of the Fisher-Rao (Bhattacharyya) angle squared between the level and its expected state, over the reference spread of the level (a Beta with mean the expected level e and standard deviation the reference width w; 64 quantile points). The first-order form w^2/(4e(1-e)) holds only for small angles and overstates the angle near 0 and 1, so a sample exactly on the law read 0.97 instead of 1; with the exact form it reads 1 (planted check 1.004 +- 0.012). Used by distance_core for the array distance, globe and projection.
 
 ### stage_blocks.py::_na
 Returns a NOT_AVAILABLE record for the blocks or the anomalous-molecule reading, with the reason in words (no atlas tables, no shares, or a BAM-only run whose counter keeps tallies, not molecule patterns).

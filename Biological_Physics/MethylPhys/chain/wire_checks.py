@@ -1262,7 +1262,7 @@ def W_ARRAY_LAWTEST(seeds=10):
         lo, hi = p2["held"]["by_cell_type_ci95"]; d_ci &= hi < 0
         S3 = _WLT_synth(3000 + s, route="record"); _, _, p3 = _WLT_run(S3, "line", "record", seed=s)
         R0.append(p3["held"]["median_of_cell_medians"]); R1.append(p3["unmethylated"]["median_of_cell_medians"])
-        S4 = _WLT_synth(4000 + s, form="curve"); _, _, p4 = _WLT_run(S4, "curve", "built", seed=s)
+        S4 = _WLT_synth(4000 + s, form="curve"); _, _, p4 = _WLT_run(S4, "line", "built", seed=s)   # the decided route (Deming line, ARRAYS ROUND 3) on curve-shaped plants
         F0.append(p4["held"]["median_of_cell_medians"]); F1.append(p4["unmethylated"]["median_of_cell_medians"])
     a0, b0 = S["a0"], S["b0"]
     ok_a = _seed_ok(A, a0)[0] and _seed_ok(B, b0)[0]
@@ -1325,9 +1325,14 @@ def W_ARRAY_LAWROUTE():
     p_on = _WAS_write(rec, {"EPIC": {d: {s: {"verdict": "CONSISTENT", "stamp": "AB-planted"} for s in AW.SIDES.values()} for d in AW.DESIGNS}})
     p_off = os.path.join(tempfile.mkdtemp(), "absent.json"); kw = dict(platform="EPIC", layout=lay, result_path=p_on)
     D, _, r = AW.expected_state(pd.Series(0.5, index=idx), sh, **kw); rng = np.random.default_rng(12)
-    b = pd.Series(np.clip(D.e + D.w * rng.standard_normal(len(D)), 0, 1), index=D.index)
+    _m = np.clip(D.e.to_numpy(float), 1e-4, 1 - 1e-4); _v = np.minimum(D.w.to_numpy(float) ** 2, 0.9 * _m * (1 - _m)); _k = _m * (1 - _m) / _v - 1
+    b = pd.Series(rng.beta(_m * _k, (1 - _m) * _k), index=D.index)   # register CHECK FIXES 2026-12-11: a bounded draw whose mean IS the law's level (clipping a normal moved the mean)
     g = AW.array_globe(b, sh, **kw); n = g["sites_placed"]; m, sd = g["site_z"]["mean"], g["site_z"]["sd"]; v = sd ** 2
     ok_a = abs(m) <= 2 * np.sqrt(v / n) and abs(v - 1) <= 2 * np.sqrt(2 / (n - 1)) and g["expected_state"]["sites_on_law"] > 0
+    import stage_law_sphere as _LS   # register ARRAYS ROUND 3 decision: the known answer is the plant's EXACT ratio (the first-order reference angle is exact only for small angles)
+    _e = D.e.to_numpy(float); _ok = np.isfinite(_e) & (D.w.to_numpy(float) > 0) & (_e > 0) & (_e < 1); _rk = np.random.default_rng(99)
+    _th2 = np.mean([np.asarray(_LS._theta(_rk.beta(_m * _k, (1 - _m) * _k), _e), float)[_ok] ** 2 for _ in range(200)], axis=0)
+    known = float(np.sqrt(np.mean(_th2) / np.mean((D.w.to_numpy(float) ** 2 / (4 * _e * (1 - _e)))[_ok])))
     dist = AW.array_distance(b, sh, **kw); ok_b = abs(dist["whole"]["ratio"] - 1) <= 2 * dist["whole"]["ratio_se"]
     p0 = AW.array_law_projection(b, sh, platform="EPIC", layout=lay, result_path=p_off); p1 = AW.array_law_projection(b, sh, **kw)
     ok_c = p0["status"] == "NOT_RUN" and p1["status"] == "OK" and abs(p1["whole"]["ratio"] - 1) <= 2 * p1["whole"]["ratio_se"]
@@ -1340,7 +1345,7 @@ def W_ARRAY_LAWROUTE():
     lv15 = np.where(C[cells[0]] == 1, 1 - 1.5 * (1 - lv), lv); ex15 = exact.copy(); ex15.loc[Dw.index] = (lv15 - a) / b_
     bd15 = AW.array_derived(ex15, sh, **kw).get("by_design", {}); ok_d2 = all(abs(bd15[d]["held"]["ratio"] - 1.5) <= 1e-9 and abs(bd15[d]["unmethylated"]["ratio"] - 1) <= 1e-9 for d in bd15)
     ok_e = all(_no_retired({k: v for k, v in x.items() if not k.startswith("_")}) for x in (g, dist, p0, p1, r12))
-    info = dict(sites_on_law=r["sites_on_law"], globe_z=(m, v, n), distance=(dist["whole"]["ratio"], dist["whole"]["ratio_se"]), projection_off=p0.get("reason"),
+    info = dict(sites_on_law=r["sites_on_law"], globe_z=(m, v, n), distance=(dist["whole"]["ratio"], dist["whole"]["ratio_se"]), known_ratio=round(known, 5), projection_off=p0.get("reason"),
                 projection_on=(p1.get("whole") or {}).get("ratio"), derived_exact={d: {s: bd[d][s]["ratio"] for s in bd[d]} for d in bd},
                 derived_15={d: bd15[d]["held"]["ratio"] for d in bd15}, no_retired_word=ok_e)
     return ok_a and ok_b and ok_c and ok_d1 and ok_d2 and ok_e, info

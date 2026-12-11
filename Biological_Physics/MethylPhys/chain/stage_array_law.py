@@ -191,15 +191,26 @@ def array_globe(beta, shares, map_out=None, platform=None, layout=None, result_p
 
 
 # ------------------------------------------------------------------ R10: Fisher-Rao angle from the expected state on arrays
+def exact_reference_angle2(e, w, k=64):
+    """The reference angle squared at each site, EXACT: the mean of theta(beta, e)^2 over the reference spread of the level, beta ~ Beta with mean e
+    and standard deviation w (64 quantile points). The first-order form w^2 / (4 e (1 - e)) holds only for small angles; near 0 and 1 it overstates the
+    angle, so a sample on the law read below 1 (0.97 on the planted check). With the exact form a sample on the law reads 1."""
+    import stage_law_sphere as LS
+    from scipy.stats import beta as _B
+    e = np.asarray(e, float); w = np.asarray(w, float); out = np.full(e.shape, np.nan); ok = np.isfinite(e) & np.isfinite(w) & (w > 0) & (e > 0) & (e < 1)
+    m = e[ok]; v = np.minimum(w[ok] ** 2, 0.9 * m * (1 - m)); kk = m * (1 - m) / v - 1; u = (np.arange(k) + 0.5) / k
+    Q = _B.ppf(u[:, None], (m * kk)[None, :], ((1 - m) * kk)[None, :])
+    out[ok] = np.mean(np.asarray(LS._theta(Q, m[None, :]), float) ** 2, axis=0); return out
+
 def distance_core(beta, e, w, rank=None):
     """The Fisher-Rao angle from the expected state at each site and its reference angle; whole, by side, and blocks of ten in genome order."""
     import stage_law_sphere as LS, stage_where as LW
     from scipy.stats import chi2
     beta, e, w = (np.asarray(v, float) for v in (beta, e, w)); ok = np.isfinite(beta) & np.isfinite(e) & np.isfinite(w) & (w > 0) & (e > 0) & (e < 1)
-    th = np.asarray(LS._theta(beta, e), float); fl = w ** 2 / (4 * e * (1 - e)); held = e > LC.CEILING_EPS
+    th = np.asarray(LS._theta(beta, e), float); fl = exact_reference_angle2(e, w); held = e > LC.CEILING_EPS   # exact, not first order (fix 2026-12-11)
     out = dict(stage="Fisher-Rao angle from the expected state (arrays)", status="OK", expected_state=EXPECTED_STATE,
                angle="theta = arccos(sqrt(beta e) + sqrt((1 - beta)(1 - e))) (Bhattacharyya 1943; Rao 1945)",
-               reference_angle="theta_w^2 = w^2 / (4 e (1 - e)): the angle the reference width alone gives (the Fisher metric of a level, first order)",
+               reference_angle="theta_w^2 = the mean of theta^2 over the reference spread (Beta with mean e, sd w; exact, 64 quantile points)",
                sites_read=int(ok.sum()))
     if ok.sum() < BLOCK: out.update(status="NOT_RUN", reason=f"fewer than {BLOCK} sites read"); return out
     def side(m):

@@ -12111,7 +12111,7 @@
   },
   {
    "file": "stage_array_law.py",
-   "lines": 608,
+   "lines": 619,
    "functions": [
     {
      "file": "stage_array_law.py",
@@ -12297,10 +12297,27 @@
     },
     {
      "file": "stage_array_law.py",
+     "function": "exact_reference_angle2",
+     "name": "exact_reference_angle2",
+     "line": 194,
+     "end": 203,
+     "args": [
+      "e",
+      "w",
+      "k"
+     ],
+     "lines": 10,
+     "doc": "The reference angle squared at each site, EXACT: the mean of theta(beta, e)^2 over the reference spread of the level, beta ~ Beta with mean e and standard deviation w (64 quantile points). The first-order form w^2 / (4 e (1 - e)) holds only for small angles; near 0 and 1 it overstates the angle, so a sample on the law read below 1 (0.97 on the planted check). With the exact form a sample on the la",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_array_law.py",
      "function": "distance_core",
      "name": "distance_core",
-     "line": 194,
-     "end": 219,
+     "line": 205,
+     "end": 230,
      "args": [
       "beta",
       "e",
@@ -12321,8 +12338,8 @@
      "file": "stage_array_law.py",
      "function": "distance_core.side",
      "name": "side",
-     "line": 205,
-     "end": 211,
+     "line": 216,
+     "end": 222,
      "args": [
       "m"
      ],
@@ -12336,8 +12353,8 @@
      "file": "stage_array_law.py",
      "function": "array_distance",
      "name": "array_distance",
-     "line": 222,
-     "end": 228,
+     "line": 233,
+     "end": 239,
      "args": [
       "beta",
       "shares",
@@ -12355,8 +12372,8 @@
      "file": "stage_array_law.py",
      "function": "transfer_term",
      "name": "transfer_term",
-     "line": 232,
-     "end": 234,
+     "line": 243,
+     "end": 245,
      "args": [
       "path"
      ],
@@ -12374,8 +12391,8 @@
      "file": "stage_array_law.py",
      "function": "transfer_curve",
      "name": "transfer_curve",
-     "line": 237,
-     "end": 239,
+     "line": 248,
+     "end": 250,
      "args": [
       "path"
      ],
@@ -12391,8 +12408,8 @@
      "file": "stage_array_law.py",
      "function": "law_to_array",
      "name": "law_to_array",
-     "line": 242,
-     "end": 264,
+     "line": 253,
+     "end": 275,
      "args": [
       "levels",
       "term",
@@ -12413,8 +12430,8 @@
      "file": "stage_array_law.py",
      "function": "law_levels_on_array",
      "name": "law_levels_on_array",
-     "line": 267,
-     "end": 277,
+     "line": 278,
+     "end": 288,
      "args": [
       "x",
       "L",
@@ -12433,8 +12450,8 @@
      "file": "stage_array_law.py",
      "function": "platform_of",
      "name": "platform_of",
-     "line": 301,
-     "end": 304,
+     "line": 312,
+     "end": 315,
      "args": [
       "array_type"
      ],
@@ -12448,8 +12465,8 @@
      "file": "stage_array_law.py",
      "function": "x_of",
      "name": "x_of",
-     "line": 307,
-     "end": 309,
+     "line": 318,
+     "end": 320,
      "args": [
       "x250"
      ],
@@ -12463,8 +12480,8 @@
      "file": "stage_array_law.py",
      "function": "deming",
      "name": "deming",
-     "line": 312,
-     "end": 315,
+     "line": 323,
+     "end": 326,
      "args": [
       "x",
       "y"
@@ -12479,8 +12496,8 @@
      "file": "stage_array_law.py",
      "function": "_bounded",
      "name": "_bounded",
-     "line": 318,
-     "end": 324,
+     "line": 329,
+     "end": 335,
      "args": [],
      "lines": 7,
      "doc": "The adopted bounded transfer's builder (doors/data/DEV_ATLAS_V21_01/transfer_bounded_v21.py: L20 bins, knots, pool-adjacent-violators).",
@@ -12494,8 +12511,8 @@
      "file": "stage_array_law.py",
      "function": "fit_transfer",
      "name": "fit_transfer",
-     "line": 327,
-     "end": 341,
+     "line": 338,
+     "end": 352,
      "args": [
       "pairs",
       "boot",
@@ -12515,8 +12532,8 @@
      "file": "stage_array_law.py",
      "function": "to_array",
      "name": "to_array",
-     "line": 344,
-     "end": 348,
+     "line": 355,
+     "end": 359,
      "args": [
       "level",
       "transfer",
@@ -12532,8 +12549,8 @@
      "file": "stage_array_law.py",
      "function": "form_of",
      "name": "form_of",
-     "line": 351,
-     "end": 353,
+     "line": 362,
+     "end": 364,
      "args": [
       "transfer",
       "want"
@@ -12548,8 +12565,8 @@
      "file": "stage_array_law.py",
      "function": "to_sequencing",
      "name": "to_sequencing",
-     "line": 356,
-     "end": 359,
+     "line": 367,
+     "end": 370,
      "args": [
       "beta",
       "transfer",
@@ -12565,8 +12582,8 @@
      "file": "stage_array_law.py",
      "function": "law_level_sequencing",
      "name": "law_level_sequencing",
-     "line": 362,
-     "end": 377,
+     "line": 373,
+     "end": 388,
      "args": [
       "x",
       "L",
@@ -12584,8 +12601,8 @@
      "file": "stage_array_law.py",
      "function": "_block_draws",
      "name": "_block_draws",
-     "line": 380,
-     "end": 386,
+     "line": 391,
+     "end": 397,
      "args": [
       "v",
       "blocks",
@@ -12603,8 +12620,8 @@
      "file": "stage_array_law.py",
      "function": "cell_statistics",
      "name": "cell_statistics",
-     "line": 389,
-     "end": 409,
+     "line": 400,
+     "end": 420,
      "args": [
       "mu",
       "post_sd",
@@ -12630,8 +12647,8 @@
      "file": "stage_array_law.py",
      "function": "pooled_statistics",
      "name": "pooled_statistics",
-     "line": 412,
-     "end": 421,
+     "line": 423,
+     "end": 432,
      "args": [
       "per_cell",
       "side",
@@ -12651,8 +12668,8 @@
      "file": "stage_array_law.py",
      "function": "array_law_switch",
      "name": "array_law_switch",
-     "line": 425,
-     "end": 439,
+     "line": 436,
+     "end": 450,
      "args": [
       "platform",
       "path"
@@ -12673,8 +12690,8 @@
      "file": "stage_array_law.py",
      "function": "_layout",
      "name": "_layout",
-     "line": 442,
-     "end": 446,
+     "line": 453,
+     "end": 457,
      "args": [
       "path"
      ],
@@ -12690,8 +12707,8 @@
      "file": "stage_array_law.py",
      "function": "law_on_array",
      "name": "law_on_array",
-     "line": 449,
-     "end": 459,
+     "line": 460,
+     "end": 470,
      "args": [
       "idx",
       "cell",
@@ -12712,8 +12729,8 @@
      "file": "stage_array_law.py",
      "function": "expected_state",
      "name": "expected_state",
-     "line": 462,
-     "end": 486,
+     "line": 473,
+     "end": 497,
      "args": [
       "beta",
       "shares",
@@ -12733,8 +12750,8 @@
      "file": "stage_array_law.py",
      "function": "array_law_projection",
      "name": "array_law_projection",
-     "line": 490,
-     "end": 498,
+     "line": 501,
+     "end": 509,
      "args": [
       "beta",
       "shares",
@@ -12752,8 +12769,8 @@
      "file": "stage_array_law.py",
      "function": "derived_core",
      "name": "derived_core",
-     "line": 502,
-     "end": 520,
+     "line": 513,
+     "end": 531,
      "args": [
       "beta",
       "level_seq",
@@ -12773,8 +12790,8 @@
      "file": "stage_array_law.py",
      "function": "derived_core.ratio",
      "name": "ratio",
-     "line": 507,
-     "end": 509,
+     "line": 518,
+     "end": 520,
      "args": [
       "num",
       "den"
@@ -12791,8 +12808,8 @@
      "file": "stage_array_law.py",
      "function": "array_derived",
      "name": "array_derived",
-     "line": 523,
-     "end": 543,
+     "line": 534,
+     "end": 554,
      "args": [
       "beta",
       "shares",
@@ -12813,8 +12830,8 @@
      "file": "stage_array_law.py",
      "function": "_H",
      "name": "_H",
-     "line": 547,
-     "end": 548,
+     "line": 558,
+     "end": 559,
      "args": [
       "p"
      ],
@@ -12828,8 +12845,8 @@
      "file": "stage_array_law.py",
      "function": "entropy_core",
      "name": "entropy_core",
-     "line": 551,
-     "end": 560,
+     "line": 562,
+     "end": 571,
      "args": [
       "beta",
       "e",
@@ -12847,8 +12864,8 @@
      "file": "stage_array_law.py",
      "function": "entropy_z",
      "name": "entropy_z",
-     "line": 563,
-     "end": 567,
+     "line": 574,
+     "end": 578,
      "args": [
       "beta",
       "e",
@@ -12864,8 +12881,8 @@
      "file": "stage_array_law.py",
      "function": "_identity",
      "name": "_identity",
-     "line": 570,
-     "end": 572,
+     "line": 581,
+     "end": 583,
      "args": [
       "D",
       "rec"
@@ -12880,8 +12897,8 @@
      "file": "stage_array_law.py",
      "function": "array_entropy",
      "name": "array_entropy",
-     "line": 575,
-     "end": 581,
+     "line": 586,
+     "end": 592,
      "args": [
       "beta",
       "shares",
@@ -12899,8 +12916,8 @@
      "file": "stage_array_law.py",
      "function": "array_clustering",
      "name": "array_clustering",
-     "line": 584,
-     "end": 593,
+     "line": 595,
+     "end": 604,
      "args": [
       "beta",
       "shares",
@@ -12919,8 +12936,8 @@
      "file": "stage_array_law.py",
      "function": "clustering_core",
      "name": "clustering_core",
-     "line": 596,
-     "end": 600,
+     "line": 607,
+     "end": 611,
      "args": [
       "z",
       "rank",
@@ -12937,8 +12954,8 @@
      "file": "stage_array_law.py",
      "function": "assessable",
      "name": "assessable",
-     "line": 603,
-     "end": 607,
+     "line": 614,
+     "end": 618,
      "args": [
       "v21_cells",
       "v3_cells"
@@ -19177,5 +19194,5 @@
   }
  ],
  "n_files": 64,
- "n_functions": 998
+ "n_functions": 999
 }

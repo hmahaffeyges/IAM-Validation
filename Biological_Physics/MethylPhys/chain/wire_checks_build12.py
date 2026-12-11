@@ -118,7 +118,7 @@ def W_ANOMALOUS(seed=37, n_plant=60):
     s0, s1 = A0["stage1"], A1["stage1"]; c1 = A1["stage2"]["cells"]; c0 = A0["stage2"]["cells"] if A0["stage2"].get("status") == "OK" else {}
     n1 = A1["stage2"]["flagged_with_markers"]; mono = c1["monocytes"]
     known_mono = (planted + mono["law_expected_flags"]) / n1                       # the planted molecules plus monocytes' own law flags, over all flagged with markers
-    se_mono = math.sqrt(known_mono * (1 - known_mono) / n1)
+    se_mono = math.sqrt(known_mono * (1 - known_mono) / n1 + float(mono["flagged_share_se"]) ** 2)   # register CHECK FIXES: the reading's own assignment uncertainty with the count's
     checks = dict(stage1_null=_within(s0["flagged"], s0["law_expected"], s0["excess_se"]), stage1_planted=_within(s1["excess"], planted, s1["excess_se"]),
                   stage2_named=_within(mono["flagged_share"], known_mono, se_mono),
                   stage2_null_per_cell=all(_within(v["flagged_assigned"], v["law_expected_flags"], max(math.sqrt(max(v["law_expected_flags"], 1.0)), 1.0)) for v in c0.values()) if c0 else True)
