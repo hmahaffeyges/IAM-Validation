@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2152,
+   "lines": 2160,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -302,13 +302,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 547,
-     "end": 722,
+     "end": 730,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 176,
+     "lines": 184,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -323,8 +323,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 724,
-     "end": 749,
+     "line": 732,
+     "end": 757,
      "args": [
       "a",
       "cnt",
@@ -340,8 +340,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 752,
-     "end": 810,
+     "line": 760,
+     "end": 818,
      "args": [
       "a",
       "o",
@@ -361,8 +361,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 814,
-     "end": 856,
+     "line": 822,
+     "end": 864,
      "args": [
       "pat"
      ],
@@ -380,8 +380,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 858,
-     "end": 869,
+     "line": 866,
+     "end": 877,
      "args": [
       "a"
      ],
@@ -395,8 +395,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 872,
-     "end": 2149,
+     "line": 880,
+     "end": 2157,
      "args": [],
      "lines": 1278,
      "doc": "",
@@ -430,8 +430,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1290,
-     "end": 1294,
+     "line": 1298,
+     "end": 1302,
      "args": [
       "r"
      ],
@@ -447,8 +447,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1525,
-     "end": 1532,
+     "line": 1533,
+     "end": 1540,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -460,8 +460,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1630,
-     "end": 1632,
+     "line": 1638,
+     "end": 1640,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -473,8 +473,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2036,
-     "end": 2037,
+     "line": 2044,
+     "end": 2045,
      "args": [
       "b",
       "it",
@@ -490,8 +490,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2115,
-     "end": 2115,
+     "line": 2123,
+     "end": 2123,
      "args": [
       "v"
      ],
@@ -505,8 +505,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2116,
-     "end": 2124,
+     "line": 2124,
+     "end": 2132,
      "args": [
       "x",
       "depth"
@@ -11200,16 +11200,16 @@
   },
   {
    "file": "stage_law_constants.py",
-   "lines": 169,
+   "lines": 178,
    "functions": [
     {
      "file": "stage_law_constants.py",
      "function": "law",
      "name": "law",
-     "line": 53,
-     "end": 76,
+     "line": 54,
+     "end": 78,
      "args": [],
-     "lines": 24,
+     "lines": 25,
      "doc": "Every derived quantity from the inputs (defaults: the values above). Call with e.g. DG_ATP=57100.0 for another coin.",
      "constants": [
       "ATLAS_TERM_LAW",
@@ -11232,6 +11232,7 @@
       "M",
       "N_A",
       "N_TYPICAL",
+      "PERSON_SHARE",
       "PHI",
       "PHI_COMPACT",
       "PUMP_CEILING",
@@ -11248,8 +11249,8 @@
      "file": "stage_law_constants.py",
      "function": "A_CONTROL_FREE",
      "name": "A_CONTROL_FREE",
-     "line": 105,
-     "end": 107,
+     "line": 108,
+     "end": 110,
      "args": [
       "RATE",
       "EPS"
@@ -11266,8 +11267,8 @@
      "file": "stage_law_constants.py",
      "function": "COINS_OF_PUSH",
      "name": "COINS_OF_PUSH",
-     "line": 108,
-     "end": 110,
+     "line": 111,
+     "end": 113,
      "args": [
       "X"
      ],
@@ -11283,8 +11284,8 @@
      "file": "stage_law_constants.py",
      "function": "DRIVE_SLOPE",
      "name": "DRIVE_SLOPE",
-     "line": 111,
-     "end": 113,
+     "line": 114,
+     "end": 116,
      "args": [
       "L"
      ],
@@ -11300,8 +11301,8 @@
      "file": "stage_law_constants.py",
      "function": "EPS_DOMAIN",
      "name": "EPS_DOMAIN",
-     "line": 114,
-     "end": 116,
+     "line": 117,
+     "end": 119,
      "args": [
       "X",
       "LS"
@@ -11320,8 +11321,8 @@
      "file": "stage_law_constants.py",
      "function": "EPS_LAB",
      "name": "EPS_LAB",
-     "line": 117,
-     "end": 119,
+     "line": 120,
+     "end": 122,
      "args": [
       "EPS"
      ],
@@ -11337,8 +11338,8 @@
      "file": "stage_law_constants.py",
      "function": "E_DOMAIN",
      "name": "E_DOMAIN",
-     "line": 120,
-     "end": 122,
+     "line": 123,
+     "end": 125,
      "args": [
       "X",
       "LS"
@@ -11357,8 +11358,8 @@
      "file": "stage_law_constants.py",
      "function": "E_OF_EPS",
      "name": "E_OF_EPS",
-     "line": 123,
-     "end": 125,
+     "line": 126,
+     "end": 128,
      "args": [
       "EPS"
      ],
@@ -11372,8 +11373,8 @@
      "file": "stage_law_constants.py",
      "function": "KAPPA_OF",
      "name": "KAPPA_OF",
-     "line": 126,
-     "end": 128,
+     "line": 129,
+     "end": 131,
      "args": [
       "E",
       "T"
@@ -11388,8 +11389,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_AT_LSTAR",
      "name": "LND_AT_LSTAR",
-     "line": 129,
-     "end": 131,
+     "line": 132,
+     "end": 134,
      "args": [
       "A",
       "NB"
@@ -11406,8 +11407,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_DOMAIN",
      "name": "LND_DOMAIN",
-     "line": 132,
-     "end": 134,
+     "line": 135,
+     "end": 137,
      "args": [
       "X",
       "L",
@@ -11427,8 +11428,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_LAW",
      "name": "LND_LAW",
-     "line": 135,
-     "end": 137,
+     "line": 138,
+     "end": 140,
      "args": [
       "NB",
       "L",
@@ -11446,8 +11447,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_SHIFT",
      "name": "LND_SHIFT",
-     "line": 138,
-     "end": 140,
+     "line": 141,
+     "end": 143,
      "args": [
       "L",
       "LREF"
@@ -11462,8 +11463,8 @@
      "file": "stage_law_constants.py",
      "function": "LSTAR_OF_E0",
      "name": "LSTAR_OF_E0",
-     "line": 141,
-     "end": 143,
+     "line": 144,
+     "end": 146,
      "args": [
       "E0",
       "LS"
@@ -11481,8 +11482,8 @@
      "file": "stage_law_constants.py",
      "function": "NB_BARE",
      "name": "NB_BARE",
-     "line": 144,
-     "end": 146,
+     "line": 147,
+     "end": 149,
      "args": [
       "KAPPA",
       "L"
@@ -11499,8 +11500,8 @@
      "file": "stage_law_constants.py",
      "function": "N_HELD",
      "name": "N_HELD",
-     "line": 147,
-     "end": 149,
+     "line": 150,
+     "end": 152,
      "args": [
       "L"
      ],
@@ -11516,8 +11517,8 @@
      "file": "stage_law_constants.py",
      "function": "ODDS_OF_PUSH",
      "name": "ODDS_OF_PUSH",
-     "line": 150,
-     "end": 152,
+     "line": 153,
+     "end": 155,
      "args": [
       "X"
      ],
@@ -11531,8 +11532,8 @@
      "file": "stage_law_constants.py",
      "function": "OPERATING_HALFWIDTH",
      "name": "OPERATING_HALFWIDTH",
-     "line": 153,
-     "end": 155,
+     "line": 156,
+     "end": 158,
      "args": [
       "SE",
       "W"
@@ -11549,8 +11550,8 @@
      "file": "stage_law_constants.py",
      "function": "PHI_OF_ODDS",
      "name": "PHI_OF_ODDS",
-     "line": 156,
-     "end": 158,
+     "line": 159,
+     "end": 161,
      "args": [
       "ODDS"
      ],
@@ -11566,8 +11567,8 @@
      "file": "stage_law_constants.py",
      "function": "Q_BARE",
      "name": "Q_BARE",
-     "line": 159,
-     "end": 161,
+     "line": 162,
+     "end": 164,
      "args": [
       "NB"
      ],
@@ -11581,10 +11582,30 @@
     },
     {
      "file": "stage_law_constants.py",
+     "function": "SHARED_OFFSET_HALFWIDTH",
+     "name": "SHARED_OFFSET_HALFWIDTH",
+     "line": 165,
+     "end": 167,
+     "args": [
+      "SE",
+      "W",
+      "K"
+     ],
+     "lines": 3,
+     "doc": "half-width in ln for the mean of K cells of one sample around 1; beyond it the cells move together by more than the person's sixth allows [DERIVED (GUM k = 2; the person share 1/6)] (record eq:SHARED_OFFSET_HALFWIDTH)",
+     "constants": [
+      "PERSON_SHARE",
+      "W"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
      "function": "STRAY_DOMAIN",
      "name": "STRAY_DOMAIN",
-     "line": 162,
-     "end": 164,
+     "line": 168,
+     "end": 170,
      "args": [
       "X",
       "L",
@@ -11596,6 +11617,26 @@
       "LND_LEVEL",
       "L_STAR",
       "Q_CELL"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "WITHIN_PERSON_HALFWIDTH",
+     "name": "WITHIN_PERSON_HALFWIDTH",
+     "line": 171,
+     "end": 173,
+     "args": [
+      "SE",
+      "W",
+      "K"
+     ],
+     "lines": 3,
+     "doc": "half-width in ln for a reading against the same person's own (K other cells of one sample, or K = 1 earlier sample); the person's sixth cancels [DERIVED (GUM k = 2; the person share 1/6)] (record eq:WITHIN_PERSON_HALFWIDTH)",
+     "constants": [
+      "PERSON_SHARE",
+      "W"
      ],
      "data_files": [],
      "traced_calls": {}
@@ -12016,6 +12057,75 @@
      "data_files": [
       "percell_ref_v3.npz"
      ],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_within_person.py",
+   "lines": 93,
+   "functions": [
+    {
+     "file": "stage_within_person.py",
+     "function": "_ln_reading",
+     "name": "_ln_reading",
+     "line": 27,
+     "end": 32,
+     "args": [
+      "row",
+      "side"
+     ],
+     "lines": 6,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_within_person.py",
+     "function": "within_sample",
+     "name": "within_sample",
+     "line": 34,
+     "end": 61,
+     "args": [
+      "each_cell"
+     ],
+     "lines": 28,
+     "doc": "each_cell: the per-cell record (bundle key each_cell, status OK). Returns, per side, each cell against the person's other cells and the shared-offset check.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_within_person.py",
+     "function": "change",
+     "name": "change",
+     "line": 63,
+     "end": 88,
+     "args": [
+      "earlier",
+      "later"
+     ],
+     "lines": 26,
+     "doc": "Two bundles of one person (earlier, later), each made by the one button. The whole-sample maintenance error rate (C01) and each cell's scores, later against earlier, half-width WITHIN_PERSON_HALFWIDTH(se, W, 1). Returns the within-person change record (I01).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_within_person.py",
+     "function": "change.whole",
+     "name": "whole",
+     "line": 66,
+     "end": 69,
+     "args": [
+      "b"
+     ],
+     "lines": 4,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
      "traced_calls": {}
     }
    ],
@@ -16984,6 +17094,6 @@
    "first_entered": null
   }
  ],
- "n_files": 56,
- "n_functions": 883
+ "n_files": 57,
+ "n_functions": 889
 }

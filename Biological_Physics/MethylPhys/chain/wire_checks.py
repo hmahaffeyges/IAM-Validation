@@ -826,6 +826,38 @@ CHECKS["W_CLOCK_V3"] = W_CLOCK_V3
 CHECKS["W_LAWREF_MAIN"] = W_LAWREF_MAIN
 
 
+def W_PERSON():
+    """P7 (2026-12-10): the within-person readings on synthetic persons. Bars written before the run (register ### P7 plan):
+    each person: a person offset ~ N(0, PERSON_SHARE W^2) shared by K = 4 cells, each cell its own N(0, (1 - PERSON_SHARE) W^2) and metering
+    N(0, se^2) with se = 0.011 (held side, W = SD_PERSON_LN_HELD). 4,000 persons, seed 7.
+    (a) false 'departs' calls, cell against own cells, no plant: between 0.02 and 0.08 (nominal two-sided k = 2: 0.0455);
+    (b) one cell planted at +2 x its own half-width: called 'departs above' in at least 0.90;
+    (c) false 'shared offset' calls, no plant: between 0.02 and 0.08;
+    (d) all four cells shifted together by 2 x the shared half-width: called in at least 0.90; and the per-cell 'departs' rate under that shift
+        stays within (a)'s bar (a whole-sample shift is not read as one organ);
+    (e) the half-width with the 1/6 is narrower than without it."""
+    import numpy as np, stage_within_person as WP, stage_law_constants as LC
+    rng = np.random.default_rng(7); W = LC.SD_PERSON_LN_HELD; se = 0.011; K = 4; N = 4000; ps = LC.PERSON_SHARE
+    def rec(x):
+        return dict(status="OK", cells={f"c{j}": dict(held=dict(status="OK", A_cell=float(np.exp(x[j])), A_se=float(se * np.exp(x[j])))) for j in range(K)})
+    hw1 = float(LC.WITHIN_PERSON_HALFWIDTH(np.hypot(se, se * np.sqrt(K - 1) / (K - 1)), W, K - 1)); hw0 = float(LC.SHARED_OFFSET_HALFWIDTH(se / np.sqrt(K), W, K))
+    fa = fb = fc = fd = fdc = 0
+    for _ in range(N):
+        x = rng.normal(0, np.sqrt(ps) * W) + rng.normal(0, np.sqrt(1 - ps) * W, K) + rng.normal(0, se, K)
+        r = WP.within_sample(rec(x))["held"]; fa += sum(v["state"] != "with the person's own cells" for v in r["cells"].values()) / K
+        fc += r["shared_offset"]["state"].startswith("shared offset beyond")
+        y = x.copy(); y[0] += 2 * hw1; rb = WP.within_sample(rec(y))["held"]; fb += rb["cells"]["c0"]["state"] == "departs above the person's own cells"
+        z = x + 2 * hw0; rd = WP.within_sample(rec(z))["held"]; fd += rd["shared_offset"]["state"].startswith("shared offset beyond")
+        fdc += sum(v["state"] != "with the person's own cells" for v in rd["cells"].values()) / K
+    a, b, c, d, dc = fa / N, fb / N, fc / N, fd / N, fdc / N
+    full = 2 * np.sqrt(se ** 2 + se ** 2 / (K - 1) + W ** 2 * (1 + 1 / (K - 1)))
+    ok = (0.02 <= a <= 0.08) and b >= 0.90 and (0.02 <= c <= 0.08) and d >= 0.90 and (0.02 <= dc <= 0.08) and hw1 < full
+    return ok, dict(false_cell=round(a, 4), planted_cell_called=round(b, 4), false_shared=round(c, 4), shared_called=round(d, 4), cells_under_shared_shift=round(dc, 4),
+                    half_width_cell=round(hw1, 4), half_width_without_sixth=round(float(full), 4), half_width_shared=round(hw0, 4))
+CHECKS["W_PERSON"] = W_PERSON
+
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

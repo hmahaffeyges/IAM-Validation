@@ -625,6 +625,14 @@ def _law_sphere(a, cnt, o):
             _LPR.attach(o["each_cell"])
         except Exception as e: o["each_cell"]["law_fingerprint_reference"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # <<< FINGERPRINTS <<<
+    # >>> WITHIN-PERSON (P7, 2026-12-10): each cell against the person's own other cells, and the shared-offset check (the derived person share 1/6) >>>
+    if isinstance(o.get("each_cell"), dict) and o["each_cell"].get("status") == "OK":
+        try:
+            import stage_within_person as _WP
+            print("Within the person: each cell against the person's own other cells (the person's sixth cancels), and whether all cells moved together", flush=True)
+            o["each_cell"]["within_person"] = _WP.within_sample(o["each_cell"])
+        except Exception as e: o["each_cell"]["within_person"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    # <<< WITHIN-PERSON <<<
     # ==== HELD-BARE-ENTROPY wiring (2026-12-10; begin): methylation entropy and stray writing at never-marked islands on the atlas v3, the whole-sample
     # maintenance error rate in a mixture, the restore balance of the unmethylated record, the retention energy map. The readings these replace leave the bundle.
     try:

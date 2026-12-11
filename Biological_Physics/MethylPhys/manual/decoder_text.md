@@ -4405,6 +4405,12 @@ Generated from IAM-Web eq:EPS_LAB (never edited here). EPS_LAB(EPS) = ATLAS_TERM
 
 `EPS_LAB(EPS) = ATLAS_TERM_LAW * EPS` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
+### stage_law_constants.py::WITHIN_PERSON_HALFWIDTH
+Generated from IAM-Web eq:WITHIN_PERSON_HALFWIDTH: 2 sqrt(SE^2 + (1 - PERSON_SHARE) W^2 (1 + 1/K)), the k = 2 half-width in ln of a reading against the same person's own (K other cells of one sample, or K = 1 earlier sample). The person's sixth cancels; the five sixths that belong to each cell and library remain.
+
+### stage_law_constants.py::SHARED_OFFSET_HALFWIDTH
+Generated from IAM-Web eq:SHARED_OFFSET_HALFWIDTH: 2 sqrt(SE^2 + PERSON_SHARE W^2 + (1 - PERSON_SHARE) W^2 / K), the k = 2 half-width in ln of the mean of a sample's K cells around 1: the person's sixth is shared by all cells and does not average away; each cell's own five sixths does.
+
 ### stage_law_sphere.py::pileup_mask
 
 A unit read deeper than PILEUP_X (10) times the sample's median calls per unit is a depth pile-up, usually a repeat where reads from many places stack, and is left out of every pooled hold reading and the hold alarm (edit 218). A chain rule, not physics. Before this the whole-sample and per-job hold pooled only units with at least 200 held chances, which at atlas depth were mostly pile-ups (held error 0.079 on the known-answer library), so a healthy library read 1.73 times its own line. With pile-ups out the same library reads 0.04253, against IAM-A's 0.042375 over the whole genome; 5 and 20 times the median give the same to 0.0001. The whole-sample and per-job records also carry the halves (the angle between the two strands' levels over its counting floor).
@@ -5605,4 +5611,16 @@ Least-squares projection of one map onto the tilt basis (a constant and the dipo
 
 ### stage_globe_v3.py::minkowski.comps
 The number of connected regions among the selected pixels on one ring of neighbours (for the Minkowski connectivity count).
+
+### stage_within_person.py::_ln_reading
+One cell's per-cell score in ln with its error in ln (held: A_cell and A_se; unmethylated: B_cell and B_se), or None when the cell has no score on that side.
+
+### stage_within_person.py::within_sample
+Within one sample, on each side: every cell against the mean of the person's other cells (ln), with WITHIN_PERSON_HALFWIDTH(se, W, K) from the law module, and the mean of all cells against 1 with SHARED_OFFSET_HALFWIDTH. Why: the derived person share 1/6 (PERSON_SHARE) is an offset the person carries across all their cell types; against the person's own cells it cancels, so an organ is read only against what is its own; when all cells move together beyond the sixth, the cause is the sample (laboratory, handling) or the whole person, not one organ. Each cell's record also prints the half-width without the sixth, so the gain is visible. Tested by W_PERSON.
+
+### stage_within_person.py::change
+Two bundles of one person (earlier, later): the whole-sample maintenance error rate and each cell found in both, later minus earlier in ln, against WITHIN_PERSON_HALFWIDTH with K = 1 (the person's sixth cancels between two samples of the same person). Run from the command line with the two bundles the button wrote. This is the within-person change reading (database row I01).
+
+### stage_within_person.py::change.whole
+The whole-sample maintenance error rate of one bundle (development.law_sphere.whole: hold_vs_law and its error) in ln, or None when the bundle has none.
 

@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **56 Python files** holding **883 functions** (nested ones included); 883 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **57 Python files** holding **889 functions** (nested ones included); 889 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,152 | 27 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,160 | 27 | 11 | 10 |
 | `stage_0_intake.py` | 1,310 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -122,10 +122,11 @@ Read from the code at build time: the one command can load **56 Python files** h
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
 | `stage_law_sphere.py` | 686 | 41 | 0 | 0 |
 | `stage_law_expect.py` | 191 | 7 | 0 | 0 |
-| `stage_law_constants.py` | 169 | 21 | 0 | 0 |
+| `stage_law_constants.py` | 178 | 23 | 0 | 0 |
 | `stage_bare_side.py` | 195 | 10 | 0 | 0 |
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 96 | 9 | 0 | 0 |
+| `stage_within_person.py` | 93 | 4 | 0 | 0 |
 | `stage_lawprint.py` | 170 | 8 | 0 | 0 |
 | `stage_globe_v3.py` | 381 | 23 | 0 | 0 |
 | `stage_fragments.py` | 586 | 29 | 0 | 0 |
@@ -1548,7 +1549,7 @@ truncated IDAT: each must stop with a named reason, never a traceback. Release c
 
 The islands meter on atlas v3's never-marked islands (unchanged) and the epiTOC2 clock CpGs from stage_entropy_law.clock_cpgs (decision D15), both as CpG numbers; the older atlas's probe key is no longer read.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 814 (43 lines) · arguments: pat · calls: not called on the traced runs · files named: `_v1.npz`, `pyarrow.parquet`, `units.npz`
+*Code:* `MethylPhys_Interface/run_sample.py` line 822 (43 lines) · arguments: pat · calls: not called on the traced runs · files named: `_v1.npz`, `pyarrow.parquet`, `units.npz`
 
 ### `run_sample.py::_bio_root`
 
@@ -1651,7 +1652,7 @@ unless both designs were mapped, reads Met-A against CELL in IAM-Atlas v2.1 (`st
 
 Decision D3: the Deconvolver's tools receive the islands meter's counts when the laboratory correction ran. Decision D8: after identification by address, apply_set_aside zeroes the set-aside CpGs in the per-CpG counter and the pixel counts are rebuilt from it, so the Law Sphere, the Locator, the Globe, methylation entropy and the bare side read without them; the record is written to bundle key set_aside and handed to the atlas-layer readings.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 547 (176 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_globe_v3.npz`, `_where_places.csv`, `positions.npz`, `s unused_islands_v1.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 547 (184 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_globe_v3.npz`, `_where_places.csv`, `positions.npz`, `s unused_islands_v1.json`
 
 ### `run_sample.py::_genome_globe`
 
@@ -1660,7 +1661,7 @@ autosomes (`stage_q2_globe.count_pat_regions`) and draws the sample against its 
 against that second file (`pair_globe`, named by `--prior-name`). Written under bundle `development.genome_globe`; with `--explorer-spec`,
 the Globe Explorer file. In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It draws for mixtures too, each region against the sample's own prediction from its loose share (edit 211).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 724 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 732 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
 
 ### `run_sample.py::_build`
 
@@ -1676,13 +1677,13 @@ Runs the development readings named by `--dev-*` flags (direction, trace cell, f
 B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each writes its own record under `bundle["development"]`,
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 752 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 760 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
 ### `run_sample.py::main`
 
 Decision D2: on sequencing, Stage D21 identifies on the law-level reference (law_reference_v3) when the atlas layout is available; cell_shares.reference_levels records which reference was read and why. Decision D13: the Q0.7 filter and its mixed-specimen branch are gone; the mixed-specimen record no longer names a shape check. Decision D14: the copy structure and the library floor run only with --dev-seq-copies / --dev-library-floor (also the floor of .beta inputs). Decision D15: the density standardization lines are gone. Decision D18: the atlas-in-mix entropy ratio and clustering readings, their skies, the older globe and information sphere, the territories, the region globe and the residual sky run only with --dev-old-readings or their own development options; the button's bundle no longer carries their keys. Decision D17: on arrays the Globe and methylation entropy are recorded as WITHHELD until the array chunk.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 872 (1278 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 880 (1278 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.json`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_bundle.json`
 
 ## The planted checks (registered in `wire_checks.py`)
 
@@ -1693,7 +1694,7 @@ Decision D2: on sequencing, Stage D21 identifies on the law-level reference (law
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1525 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1533 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1701,13 +1702,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1290 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1298 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2036 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2044 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -6202,7 +6203,7 @@ law(**inputs) returns every derived quantity of IAM's Law for the cell from the 
 
 The law module's table of LAW FUNCTIONS, generated from IAM-Web's formula nodes by lawdb (never typed by hand): each row is a name, its parameters (a sample's own quantities) and the law's expression in the module's derived constants. EPS_DOMAIN(X, LS) = 1/(1 + exp(E_HOLD - Q_CELL (1 - LS) ln(X / L_STAR))), the held error the law expects at a firm unit of domain looseness X in a sample of loose share LS (eq:EPS_DOMAIN; used by stage_law_expect, edit 370). LND_SHIFT(L, LREF) = ln((1 - LREF)/(1 - L)), the rise of the writer's selection step ln D with the sample's own loose share, coefficient 1 from one coin budget over the held share (eq:LND_SHIFT; derived, F664; used by stage_bare_side's score, edit 373). Each function is also exposed as a module-level callable of the same name; physics_audit re-evaluates every row against IAM-Web.
 
-*Code:* `stage_law_constants.py` line 53 (24 lines) · arguments: none · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`, `CEILING_EPS`, `DEDW_2M`, `DE_DC`, `DG_ATP`, `DRIVE_COEF`, `EPS_LAW`, `E_HOLD`, `FLOOR`, `G_OVER_F`, `INPUTS`, `KAPPA_POOLED`, `KOIDE_FLOOR`, `KOIDE_SUDDEN`, `K_B`, `LND_LEVEL`, `L_STAR`, `M`, `N_A`, `N_TYPICAL`, `PHI`, `PHI_COMPACT`, `PUMP_CEILING`, `Q_CELL`, `SD_PERSON_LND_BARE`, `SD_PERSON_LN_HELD`, `T_CELL`, `W`
+*Code:* `stage_law_constants.py` line 54 (25 lines) · arguments: none · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`, `CEILING_EPS`, `DEDW_2M`, `DE_DC`, `DG_ATP`, `DRIVE_COEF`, `EPS_LAW`, `E_HOLD`, `FLOOR`, `G_OVER_F`, `INPUTS`, `KAPPA_POOLED`, `KOIDE_FLOOR`, `KOIDE_SUDDEN`, `K_B`, `LND_LEVEL`, `L_STAR`, `M`, `N_A`, `N_TYPICAL`, `PERSON_SHARE`, `PHI`, `PHI_COMPACT`, `PUMP_CEILING`, `Q_CELL`, `SD_PERSON_LND_BARE`, `SD_PERSON_LN_HELD`, `T_CELL`, `W`
 
 ### `stage_law_constants.py::EPS_DOMAIN`
 
@@ -6210,7 +6211,7 @@ Generated from IAM-Web eq:EPS_DOMAIN (never edited here). EPS_DOMAIN(X, LS) = 1 
 
 `EPS_DOMAIN(X, LS) = 1 / (1 + exp(E_HOLD - Q_CELL * (1 - LS) * log(X / L_STAR)))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 114 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 117 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::LND_SHIFT`
 
@@ -6218,7 +6219,7 @@ Generated from IAM-Web eq:LND_SHIFT (never edited here). LND_SHIFT(L, LREF) = ln
 
 `LND_SHIFT(L, LREF) = log((1 - LREF) / (1 - L))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 138 (3 lines) · arguments: L, LREF · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 141 (3 lines) · arguments: L, LREF · calls: not called on the traced runs
 
 ### `stage_law_constants.py::NB_BARE`
 
@@ -6226,7 +6227,7 @@ Generated from IAM-Web eq:NB_BARE (never edited here). NB_BARE(KAPPA, L) = KAPPA
 
 `NB_BARE(KAPPA, L) = KAPPA * Q_CELL * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 144 (3 lines) · arguments: KAPPA, L · calls: not called on the traced runs · constants read: `Q_CELL`
+*Code:* `stage_law_constants.py` line 147 (3 lines) · arguments: KAPPA, L · calls: not called on the traced runs · constants read: `Q_CELL`
 
 ### `stage_law_constants.py::LND_DOMAIN`
 
@@ -6234,7 +6235,7 @@ Generated from IAM-Web eq:LND_DOMAIN (never edited here). LND_DOMAIN(X, L, KAPPA
 
 `LND_DOMAIN(X, L, KAPPA) = LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - log(X / L_STAR))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 132 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 135 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::STRAY_DOMAIN`
 
@@ -6242,7 +6243,7 @@ Generated from IAM-Web eq:STRAY_DOMAIN (never edited here). STRAY_DOMAIN(X, L, K
 
 `STRAY_DOMAIN(X, L, KAPPA) = 1 / (1 + exp(LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - log(X / L_STAR))))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 162 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 168 (3 lines) · arguments: X, L, KAPPA · calls: not called on the traced runs · constants read: `LND_LEVEL`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::LND_LAW`
 
@@ -6250,7 +6251,7 @@ Generated from IAM-Web eq:LND_LAW (never edited here). LND_LAW(NB, L, LREF) = LN
 
 `LND_LAW(NB, L, LREF) = LND_LEVEL + NB + log((1 - LREF) / (1 - L))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 135 (3 lines) · arguments: NB, L, LREF · calls: not called on the traced runs · constants read: `LND_LEVEL`
+*Code:* `stage_law_constants.py` line 138 (3 lines) · arguments: NB, L, LREF · calls: not called on the traced runs · constants read: `LND_LEVEL`
 
 ### `stage_law_constants.py::A_CONTROL_FREE`
 
@@ -6258,7 +6259,7 @@ Generated from IAM-Web eq:A_CONTROL_FREE (never edited here). A_CONTROL_FREE(RAT
 
 `A_CONTROL_FREE(RATE, EPS) = RATE / (ATLAS_TERM_LAW * EPS)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 105 (3 lines) · arguments: RATE, EPS · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`
+*Code:* `stage_law_constants.py` line 108 (3 lines) · arguments: RATE, EPS · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`
 
 ### `stage_law_constants.py::COINS_OF_PUSH`
 
@@ -6266,7 +6267,7 @@ Generated from IAM-Web eq:COINS_OF_PUSH (never edited here). COINS_OF_PUSH(X) = 
 
 `COINS_OF_PUSH(X) = X / M` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 108 (3 lines) · arguments: X · calls: not called on the traced runs · constants read: `M`
+*Code:* `stage_law_constants.py` line 111 (3 lines) · arguments: X · calls: not called on the traced runs · constants read: `M`
 
 ### `stage_law_constants.py::DRIVE_SLOPE`
 
@@ -6274,7 +6275,7 @@ Generated from IAM-Web eq:DRIVE_SLOPE (never edited here). DRIVE_SLOPE(L) = -DRI
 
 `DRIVE_SLOPE(L) = -DRIVE_COEF * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 111 (3 lines) · arguments: L · calls: not called on the traced runs · constants read: `DRIVE_COEF`
+*Code:* `stage_law_constants.py` line 114 (3 lines) · arguments: L · calls: not called on the traced runs · constants read: `DRIVE_COEF`
 
 ### `stage_law_constants.py::E_DOMAIN`
 
@@ -6282,7 +6283,7 @@ Generated from IAM-Web eq:E_DOMAIN (never edited here). E_DOMAIN(X, LS) = E_HOLD
 
 `E_DOMAIN(X, LS) = E_HOLD - Q_CELL * (1 - LS) * log(X / L_STAR)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 120 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 123 (3 lines) · arguments: X, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `L_STAR`, `Q_CELL`
 
 ### `stage_law_constants.py::E_OF_EPS`
 
@@ -6290,7 +6291,7 @@ Generated from IAM-Web eq:E_OF_EPS (never edited here). E_OF_EPS(EPS) = ln((1 - 
 
 `E_OF_EPS(EPS) = log((1 - EPS) / EPS)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 123 (3 lines) · arguments: EPS · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 126 (3 lines) · arguments: EPS · calls: not called on the traced runs
 
 ### `stage_law_constants.py::KAPPA_OF`
 
@@ -6298,7 +6299,7 @@ Generated from IAM-Web eq:KAPPA_OF (never edited here). KAPPA_OF(E, T) = (1 - E)
 
 `KAPPA_OF(E, T) = (1 - E) + T` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 126 (3 lines) · arguments: E, T · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 129 (3 lines) · arguments: E, T · calls: not called on the traced runs
 
 ### `stage_law_constants.py::LND_AT_LSTAR`
 
@@ -6306,7 +6307,7 @@ Generated from IAM-Web eq:LND_AT_LSTAR (never edited here). LND_AT_LSTAR(A, NB) 
 
 `LND_AT_LSTAR(A, NB) = A - NB * log(L_STAR)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 129 (3 lines) · arguments: A, NB · calls: not called on the traced runs · constants read: `L_STAR`
+*Code:* `stage_law_constants.py` line 132 (3 lines) · arguments: A, NB · calls: not called on the traced runs · constants read: `L_STAR`
 
 ### `stage_law_constants.py::LSTAR_OF_E0`
 
@@ -6314,7 +6315,7 @@ Generated from IAM-Web eq:LSTAR_OF_E0 (never edited here). LSTAR_OF_E0(E0, LS) =
 
 `LSTAR_OF_E0(E0, LS) = exp((E0 - E_HOLD) / (Q_CELL * (1 - LS)))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 141 (3 lines) · arguments: E0, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `Q_CELL`
+*Code:* `stage_law_constants.py` line 144 (3 lines) · arguments: E0, LS · calls: not called on the traced runs · constants read: `E_HOLD`, `Q_CELL`
 
 ### `stage_law_constants.py::N_HELD`
 
@@ -6322,7 +6323,7 @@ Generated from IAM-Web eq:N_HELD (never edited here). N_HELD(L) = Q_CELL (1 - L)
 
 `N_HELD(L) = Q_CELL * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 147 (3 lines) · arguments: L · calls: not called on the traced runs · constants read: `Q_CELL`
+*Code:* `stage_law_constants.py` line 150 (3 lines) · arguments: L · calls: not called on the traced runs · constants read: `Q_CELL`
 
 ### `stage_law_constants.py::ODDS_OF_PUSH`
 
@@ -6330,7 +6331,7 @@ Generated from IAM-Web eq:ODDS_OF_PUSH (never edited here). ODDS_OF_PUSH(X) = (X
 
 `ODDS_OF_PUSH(X) = (X / 2) / (1 - (1 - exp(-X)) / X)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 150 (3 lines) · arguments: X · calls: not called on the traced runs
+*Code:* `stage_law_constants.py` line 153 (3 lines) · arguments: X · calls: not called on the traced runs
 
 ### `stage_law_constants.py::PHI_OF_ODDS`
 
@@ -6338,7 +6339,7 @@ Generated from IAM-Web eq:PHI_OF_ODDS (never edited here). PHI_OF_ODDS(ODDS) = l
 
 `PHI_OF_ODDS(ODDS) = log(ODDS) / M` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 156 (3 lines) · arguments: ODDS · calls: not called on the traced runs · constants read: `M`
+*Code:* `stage_law_constants.py` line 159 (3 lines) · arguments: ODDS · calls: not called on the traced runs · constants read: `M`
 
 ### `stage_law_constants.py::Q_BARE`
 
@@ -6346,7 +6347,7 @@ Generated from IAM-Web eq:Q_BARE (never edited here). Q_BARE = (1 + exp(-LND_LEV
 
 `Q_BARE(NB) = (1 + exp(-LND_LEVEL - NB)) / 3` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 159 (3 lines) · arguments: NB · calls: not called on the traced runs · constants read: `LND_LEVEL`
+*Code:* `stage_law_constants.py` line 162 (3 lines) · arguments: NB · calls: not called on the traced runs · constants read: `LND_LEVEL`
 
 ### `stage_law_constants.py::OPERATING_HALFWIDTH`
 
@@ -6354,7 +6355,7 @@ Generated from IAM-Web eq:OPERATING_HALFWIDTH (never edited here). OPERATING_HAL
 
 `OPERATING_HALFWIDTH(SE, W) = 2 * exp(0.5 * log(SE ** 2 + W ** 2))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 153 (3 lines) · arguments: SE, W · calls: not called on the traced runs · constants read: `W`
+*Code:* `stage_law_constants.py` line 156 (3 lines) · arguments: SE, W · calls: not called on the traced runs · constants read: `W`
 
 ### `stage_law_constants.py::EPS_LAB`
 
@@ -6362,7 +6363,19 @@ Generated from IAM-Web eq:EPS_LAB (never edited here). EPS_LAB(EPS) = ATLAS_TERM
 
 `EPS_LAB(EPS) = ATLAS_TERM_LAW * EPS` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
-*Code:* `stage_law_constants.py` line 117 (3 lines) · arguments: EPS · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`
+*Code:* `stage_law_constants.py` line 120 (3 lines) · arguments: EPS · calls: not called on the traced runs · constants read: `ATLAS_TERM_LAW`
+
+### `stage_law_constants.py::WITHIN_PERSON_HALFWIDTH`
+
+Generated from IAM-Web eq:WITHIN_PERSON_HALFWIDTH: 2 sqrt(SE^2 + (1 - PERSON_SHARE) W^2 (1 + 1/K)), the k = 2 half-width in ln of a reading against the same person's own (K other cells of one sample, or K = 1 earlier sample). The person's sixth cancels; the five sixths that belong to each cell and library remain.
+
+*Code:* `stage_law_constants.py` line 171 (3 lines) · arguments: SE, W, K · calls: not called on the traced runs · constants read: `PERSON_SHARE`, `W`
+
+### `stage_law_constants.py::SHARED_OFFSET_HALFWIDTH`
+
+Generated from IAM-Web eq:SHARED_OFFSET_HALFWIDTH: 2 sqrt(SE^2 + PERSON_SHARE W^2 + (1 - PERSON_SHARE) W^2 / K), the k = 2 half-width in ln of the mean of a sample's K cells around 1: the person's sixth is shared by all cells and does not average away; each cell's own five sixths does.
+
+*Code:* `stage_law_constants.py` line 165 (3 lines) · arguments: SE, W, K · calls: not called on the traced runs · constants read: `PERSON_SHARE`, `W`
 
 ### `stage_law_sphere.py::pileup_mask`
 
@@ -7160,19 +7173,19 @@ Edit 246: the same correction for one molecule-counted gain rate.
 
 Edit 246: the islands meter and clock counts, counted once and reused by the IAM-A step; the clock's gain rate is also given on the atlas's conversion scale (gain_err_on_atlas_scale).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 858 (12 lines) · arguments: a · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 866 (12 lines) · arguments: a · calls: not called on the traced runs
 
 ### `run_sample.py::main._short`
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2115 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2123 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354; author: the calibration must reach anything that uses the atlas). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2116 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2124 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -7863,7 +7876,7 @@ Where an atlas file is on disk: FOLDER/<relative path>, or for a tier-1 layer FO
 
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1630 (3 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1638 (3 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::_maintenance_block`
 
@@ -8494,6 +8507,30 @@ Least-squares projection of one map onto the tilt basis (a constant and the dipo
 The number of connected regions among the selected pixels on one ring of neighbours (for the Minkowski connectivity count).
 
 *Code:* `stage_globe_v3.py` line 228 (3 lines) · arguments: sel · calls: not called on the traced runs
+
+### `stage_within_person.py::_ln_reading`
+
+One cell's per-cell score in ln with its error in ln (held: A_cell and A_se; unmethylated: B_cell and B_se), or None when the cell has no score on that side.
+
+*Code:* `stage_within_person.py` line 27 (6 lines) · arguments: row, side · calls: not called on the traced runs
+
+### `stage_within_person.py::within_sample`
+
+Within one sample, on each side: every cell against the mean of the person's other cells (ln), with WITHIN_PERSON_HALFWIDTH(se, W, K) from the law module, and the mean of all cells against 1 with SHARED_OFFSET_HALFWIDTH. Why: the derived person share 1/6 (PERSON_SHARE) is an offset the person carries across all their cell types; against the person's own cells it cancels, so an organ is read only against what is its own; when all cells move together beyond the sixth, the cause is the sample (laboratory, handling) or the whole person, not one organ. Each cell's record also prints the half-width without the sixth, so the gain is visible. Tested by W_PERSON.
+
+*Code:* `stage_within_person.py` line 34 (28 lines) · arguments: each_cell · calls: not called on the traced runs
+
+### `stage_within_person.py::change`
+
+Two bundles of one person (earlier, later): the whole-sample maintenance error rate and each cell found in both, later minus earlier in ln, against WITHIN_PERSON_HALFWIDTH with K = 1 (the person's sixth cancels between two samples of the same person). Run from the command line with the two bundles the button wrote. This is the within-person change reading (database row I01).
+
+*Code:* `stage_within_person.py` line 63 (26 lines) · arguments: earlier, later · calls: not called on the traced runs
+
+### `stage_within_person.py::change.whole`
+
+The whole-sample maintenance error rate of one bundle (development.law_sphere.whole: hold_vs_law and its error) in ln, or None when the bundle has none.
+
+*Code:* `stage_within_person.py` line 66 (4 lines) · arguments: b · calls: not called on the traced runs
 
 ## How the references are split and loaded
 
