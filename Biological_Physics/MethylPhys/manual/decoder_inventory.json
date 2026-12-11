@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2132,
+   "lines": 2152,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -302,13 +302,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 547,
-     "end": 711,
+     "end": 722,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 165,
+     "lines": 176,
      "doc": "Edit 205 (DEV-SPHERE-01): IAM's Law Sphere. Each sequencing-sphere unit read from the sample's molecules by IAM-A's own rule and set against the law's expected point in the sample's own cell shares (stage_law_sphere.reading). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -323,8 +323,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 713,
-     "end": 738,
+     "line": 724,
+     "end": 749,
      "args": [
       "a",
       "cnt",
@@ -340,8 +340,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 741,
-     "end": 799,
+     "line": 752,
+     "end": 810,
      "args": [
       "a",
       "o",
@@ -361,20 +361,17 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 803,
-     "end": 846,
+     "line": 814,
+     "end": 856,
      "args": [
       "pat"
      ],
-     "lines": 44,
+     "lines": 43,
      "doc": "Register T1 and C3 (PHY-093, PHY-094), in every sequencing reading: the held and absent sides counted by Stage Q2's own rules (count_pat_sites) at the islands territory (each library's own meter) and at the epiTOC2 clock CpGs with 25 CpGs either side. Recorded beside IAM-A; it never changes a reading. Returns {set: count} or {set: {\"error\": ...}}.",
      "constants": [],
      "data_files": [
-      "Runtime Matrices/Clock_Sites/epitoc2_sites.csv",
       "_v1.npz",
-      "epitoc2_sites.csv",
       "pyarrow.parquet",
-      "sites_sequencing_key.parquet",
       "units.npz"
      ],
      "traced_calls": {}
@@ -383,8 +380,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 848,
-     "end": 859,
+     "line": 858,
+     "end": 869,
      "args": [
       "a"
      ],
@@ -398,10 +395,10 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 862,
-     "end": 2129,
+     "line": 872,
+     "end": 2149,
      "args": [],
-     "lines": 1268,
+     "lines": 1278,
      "doc": "",
      "constants": [
       "BIO",
@@ -433,8 +430,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1278,
-     "end": 1282,
+     "line": 1290,
+     "end": 1294,
      "args": [
       "r"
      ],
@@ -450,8 +447,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1513,
-     "end": 1520,
+     "line": 1525,
+     "end": 1532,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -463,8 +460,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1618,
-     "end": 1620,
+     "line": 1630,
+     "end": 1632,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -476,8 +473,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2016,
-     "end": 2017,
+     "line": 2036,
+     "end": 2037,
      "args": [
       "b",
       "it",
@@ -493,8 +490,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2095,
-     "end": 2095,
+     "line": 2115,
+     "end": 2115,
      "args": [
       "v"
      ],
@@ -508,8 +505,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2096,
-     "end": 2104,
+     "line": 2116,
+     "end": 2124,
      "args": [
       "x",
       "depth"
@@ -3974,7 +3971,7 @@
   },
   {
    "file": "stage_v4.py",
-   "lines": 204,
+   "lines": 196,
    "functions": [
     {
      "file": "stage_v4.py",
@@ -4101,21 +4098,19 @@
      "function": "stage_q2",
      "name": "stage_q2",
      "line": 110,
-     "end": 141,
+     "end": 133,
      "args": [
       "rec",
       "cell",
       "chemistry",
       "source"
      ],
-     "lines": 32,
+     "lines": 24,
      "doc": "",
      "constants": [
       "CD8_TYPES"
      ],
-     "data_files": [
-      "Runtime Matrices/IAM_A_SelfRef/shape_reference_v1.json"
-     ],
+     "data_files": [],
      "traced_calls": {
       "bam": 1
      }
@@ -4124,8 +4119,8 @@
      "file": "stage_v4.py",
      "function": "_compress",
      "name": "_compress",
-     "line": 149,
-     "end": 151,
+     "line": 141,
+     "end": 143,
      "args": [
       "v"
      ],
@@ -4141,8 +4136,8 @@
      "file": "stage_v4.py",
      "function": "nest_pix2ang",
      "name": "nest_pix2ang",
-     "line": 152,
-     "end": 161,
+     "line": 144,
+     "end": 153,
      "args": [
       "nside",
       "ipix"
@@ -4162,8 +4157,8 @@
      "file": "stage_v4.py",
      "function": "cscore_sky",
      "name": "cscore_sky",
-     "line": 163,
-     "end": 200,
+     "line": 155,
+     "end": 192,
      "args": [
       "z",
       "out_png",
@@ -4183,8 +4178,8 @@
      "file": "stage_v4.py",
      "function": "png_data_uri",
      "name": "png_data_uri",
-     "line": 202,
-     "end": 203,
+     "line": 194,
+     "end": 195,
      "args": [
       "path"
      ],
@@ -4360,7 +4355,7 @@
   },
   {
    "file": "stage_q2_selfref.py",
-   "lines": 722,
+   "lines": 696,
    "functions": [
     {
      "file": "stage_q2_selfref.py",
@@ -5218,29 +5213,10 @@
     },
     {
      "file": "stage_q2_selfref.py",
-     "function": "density_standardized",
-     "name": "density_standardized",
-     "line": 624,
-     "end": 644,
-     "args": [
-      "rec",
-      "version"
-     ],
-     "lines": 21,
-     "doc": "Held error reweighted to STANDARD_DENSITY_MIX from the count's held_by_density (only present when the read was made with positions): sum over bins of share x (losses / opportunities), over the bins the sample covers, divided by their share. A_std = that held error over the measured line's prediction at the sample's own loose share; A_derived_std the same on the derived line. Returns {} without hel",
-     "constants": [
-      "DENSITY_MIN_COVER",
-      "STANDARD_DENSITY_MIX"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "stage_q2_selfref.py",
      "function": "build_shape_reference",
      "name": "build_shape_reference",
-     "line": 651,
-     "end": 658,
+     "line": 625,
+     "end": 632,
      "args": [
       "records"
      ],
@@ -5256,8 +5232,8 @@
      "file": "stage_q2_selfref.py",
      "function": "shape_reference",
      "name": "shape_reference",
-     "line": 661,
-     "end": 666,
+     "line": 635,
+     "end": 640,
      "args": [
       "version"
      ],
@@ -5276,8 +5252,8 @@
      "file": "stage_q2_selfref.py",
      "function": "shape_check",
      "name": "shape_check",
-     "line": 667,
-     "end": 680,
+     "line": 641,
+     "end": 654,
      "args": [
       "rec",
       "cell",
@@ -5298,8 +5274,8 @@
      "file": "stage_q2_selfref.py",
      "function": "reading",
      "name": "reading",
-     "line": 683,
-     "end": 686,
+     "line": 657,
+     "end": 660,
      "args": [
       "rec",
       "version"
@@ -5316,8 +5292,8 @@
      "file": "stage_q2_selfref.py",
      "function": "build_band",
      "name": "build_band",
-     "line": 687,
-     "end": 692,
+     "line": 661,
+     "end": 666,
      "args": [
       "healthy",
       "version"
@@ -5332,8 +5308,8 @@
      "file": "stage_q2_selfref.py",
      "function": "band",
      "name": "band",
-     "line": 697,
-     "end": 698,
+     "line": 671,
+     "end": 672,
      "args": [
       "version"
      ],
@@ -5351,8 +5327,8 @@
      "file": "stage_q2_selfref.py",
      "function": "commissioned_files_ok",
      "name": "commissioned_files_ok",
-     "line": 702,
-     "end": 709,
+     "line": 676,
+     "end": 683,
      "args": [],
      "lines": 8,
      "doc": "True when the line, band and shape reference the chain loads are byte-for-byte the files IAM-A was commissioned on (payload checksums in IAMA_COMMISSIONING['files']); otherwise (False, which file differs). The commissioned label is given only when this is True.",
@@ -5367,8 +5343,8 @@
      "file": "stage_q2_selfref.py",
      "function": "grand_verdict",
      "name": "grand_verdict",
-     "line": 710,
-     "end": 721,
+     "line": 684,
+     "end": 695,
      "args": [
       "records",
       "version",
@@ -6569,14 +6545,14 @@
   },
   {
    "file": "sky_statistics.py",
-   "lines": 108,
+   "lines": 112,
    "functions": [
     {
      "file": "sky_statistics.py",
      "function": "bandpowers",
      "name": "bandpowers",
-     "line": 30,
-     "end": 32,
+     "line": 34,
+     "end": 36,
      "args": [
       "cl",
       "bands"
@@ -6593,8 +6569,8 @@
      "file": "sky_statistics.py",
      "function": "apodised_mask",
      "name": "apodised_mask",
-     "line": 35,
-     "end": 54,
+     "line": 39,
+     "end": 58,
      "args": [
       "good",
       "apod_deg",
@@ -6610,8 +6586,8 @@
      "file": "sky_statistics.py",
      "function": "_weights",
      "name": "_weights",
-     "line": 57,
-     "end": 61,
+     "line": 61,
+     "end": 65,
      "args": [
       "good",
       "apod_deg",
@@ -6629,8 +6605,8 @@
      "file": "sky_statistics.py",
      "function": "masked_spectrum",
      "name": "masked_spectrum",
-     "line": 64,
-     "end": 76,
+     "line": 68,
+     "end": 80,
      "args": [
       "pix",
       "lmax",
@@ -6650,8 +6626,8 @@
      "file": "sky_statistics.py",
      "function": "shuffled_null",
      "name": "shuffled_null",
-     "line": 79,
-     "end": 94,
+     "line": 83,
+     "end": 98,
      "args": [
       "pix",
       "n_perm",
@@ -6675,8 +6651,8 @@
      "file": "sky_statistics.py",
      "function": "sky_spectrum_record",
      "name": "sky_spectrum_record",
-     "line": 97,
-     "end": 107,
+     "line": 101,
+     "end": 111,
      "args": [
       "pix",
       "n_perm",
@@ -6699,7 +6675,7 @@
   },
   {
    "file": "stage_q0_intake.py",
-   "lines": 212,
+   "lines": 208,
    "functions": [
     {
      "file": "stage_q0_intake.py",
@@ -6810,7 +6786,7 @@
      "function": "intake",
      "name": "intake",
      "line": 130,
-     "end": 188,
+     "end": 184,
      "args": [
       "path",
       "specimen",
@@ -6818,10 +6794,9 @@
       "alignment_qc",
       "selfref_cells"
      ],
-     "lines": 59,
+     "lines": 55,
      "doc": "Stage Q0 on one .pat(.gz). alignment_qc: dict (or JSON path) from the alignment step with 'conversion_rate' and/or 'duplicate_fraction'; None = not measured here. Returns {stage, checks:[...], decision, refusal_code?, refusal?, measured}.",
      "constants": [
-      "ACCEPTED",
       "AUTOSOMES",
       "GEO_BUILD",
       "MIN_CALLS",
@@ -6854,8 +6829,8 @@
      "file": "stage_q0_intake.py",
      "function": "sex_reading",
      "name": "sex_reading",
-     "line": 195,
-     "end": 211,
+     "line": 191,
+     "end": 207,
      "args": [
       "per_chrom",
       "declared",
@@ -10335,7 +10310,7 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 707,
+   "lines": 686,
    "functions": [
     {
      "file": "stage_law_sphere.py",
@@ -10775,12 +10750,9 @@
      "lines": 9,
      "doc": "Edit 207: the sample's per-unit molecule counts on the sphere's units, with its shares and loose share, so any card can be read again in seconds without the molecule file (count once, evaluate many).",
      "constants": [
-      "COUNT_KEYS",
-      "REF_DIR"
+      "COUNT_KEYS"
      ],
-     "data_files": [
-      "unused_islands_v1.json"
-     ],
+     "data_files": [],
      "traced_calls": {}
     },
     {
@@ -10962,35 +10934,10 @@
     },
     {
      "file": "stage_law_sphere.py",
-     "function": "unused_islands",
-     "name": "unused_islands",
-     "line": 535,
-     "end": 555,
-     "args": [
-      "C",
-      "shares",
-      "conv",
-      "q_ref"
-     ],
-     "lines": 21,
-     "doc": "Stray writing at the islands written in no healthy cell type (unused_islands_v1.json, measured from the IAM Sequencing Atlas). Every methylated call there is a stray. Returns the sample's pooled rate, the law's stray level as read (writer 1/(1 + D) after the eraser's clean-up, plus conversion failure) and the atlas's healthy level in the sample's own cell shares, each as a ratio with z from counti",
-     "constants": [
-      "CONV_DEFAULT",
-      "D_SELECT",
-      "ERASER_CLEAN",
-      "REF_DIR"
-     ],
-     "data_files": [
-      "unused_islands_v1.json"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "stage_law_sphere.py",
      "function": "count_pat_cpg",
      "name": "count_pat_cpg",
-     "line": 560,
-     "end": 562,
+     "line": 539,
+     "end": 541,
      "args": [
       "lines",
       "n_cpg"
@@ -11005,8 +10952,8 @@
      "file": "stage_law_sphere.py",
      "function": "to_units",
      "name": "to_units",
-     "line": 564,
-     "end": 567,
+     "line": 543,
+     "end": 546,
      "args": [
       "Ccpg",
       "umap"
@@ -11021,8 +10968,8 @@
      "file": "stage_law_sphere.py",
      "function": "_norm",
      "name": "_norm",
-     "line": 569,
-     "end": 570,
+     "line": 548,
+     "end": 549,
      "args": [
       "c"
      ],
@@ -11036,8 +10983,8 @@
      "file": "stage_law_sphere.py",
      "function": "match_cells",
      "name": "match_cells",
-     "line": 572,
-     "end": 579,
+     "line": 551,
+     "end": 558,
      "args": [
       "shares",
       "cells"
@@ -11052,8 +10999,8 @@
      "file": "stage_law_sphere.py",
      "function": "expect_v3",
      "name": "expect_v3",
-     "line": 581,
-     "end": 643,
+     "line": 560,
+     "end": 622,
      "args": [
       "Ccpg",
       "umap",
@@ -11073,8 +11020,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3",
      "name": "reading_v3",
-     "line": 645,
-     "end": 706,
+     "line": 624,
+     "end": 685,
      "args": [
       "C",
       "X",
@@ -11094,8 +11041,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3.summ",
      "name": "summ",
-     "line": 672,
-     "end": 698,
+     "line": 651,
+     "end": 677,
      "args": [
       "m"
      ],
@@ -12225,14 +12172,14 @@
   },
   {
    "file": "stage_globe_v3.py",
-   "lines": 377,
+   "lines": 381,
    "functions": [
     {
      "file": "stage_globe_v3.py",
      "function": "genome_rank",
      "name": "genome_rank",
-     "line": 57,
-     "end": 62,
+     "line": 61,
+     "end": 66,
      "args": [
       "umap",
       "nU"
@@ -12247,8 +12194,8 @@
      "file": "stage_globe_v3.py",
      "function": "_bb_cdf",
      "name": "_bb_cdf",
-     "line": 65,
-     "end": 74,
+     "line": 69,
+     "end": 78,
      "args": [
       "x",
       "n",
@@ -12265,8 +12212,8 @@
      "file": "stage_globe_v3.py",
      "function": "null_p_left",
      "name": "null_p_left",
-     "line": 77,
-     "end": 90,
+     "line": 81,
+     "end": 94,
      "args": [
       "x",
       "n",
@@ -12285,8 +12232,8 @@
      "file": "stage_globe_v3.py",
      "function": "departures",
      "name": "departures",
-     "line": 93,
-     "end": 108,
+     "line": 97,
+     "end": 112,
      "args": [
       "C",
       "X",
@@ -12304,8 +12251,8 @@
      "file": "stage_globe_v3.py",
      "function": "paint",
      "name": "paint",
-     "line": 111,
-     "end": 116,
+     "line": 115,
+     "end": 120,
      "args": [
       "z",
       "rank",
@@ -12323,8 +12270,8 @@
      "file": "stage_globe_v3.py",
      "function": "_ring",
      "name": "_ring",
-     "line": 119,
-     "end": 121,
+     "line": 123,
+     "end": 125,
      "args": [
       "m"
      ],
@@ -12338,8 +12285,8 @@
      "file": "stage_globe_v3.py",
      "function": "block_shuffle",
      "name": "block_shuffle",
-     "line": 124,
-     "end": 130,
+     "line": 128,
+     "end": 134,
      "args": [
       "order_chrom",
       "run",
@@ -12358,8 +12305,8 @@
      "file": "stage_globe_v3.py",
      "function": "_c_ratio",
      "name": "_c_ratio",
-     "line": 133,
-     "end": 137,
+     "line": 137,
+     "end": 141,
      "args": [
       "zs",
       "L"
@@ -12374,8 +12321,8 @@
      "file": "stage_globe_v3.py",
      "function": "clustering",
      "name": "clustering",
-     "line": 140,
-     "end": 154,
+     "line": 144,
+     "end": 158,
      "args": [
       "zs",
       "chrom",
@@ -12397,8 +12344,8 @@
      "file": "stage_globe_v3.py",
      "function": "overdispersion",
      "name": "overdispersion",
-     "line": 157,
-     "end": 173,
+     "line": 161,
+     "end": 177,
      "args": [
       "C",
       "X",
@@ -12414,8 +12361,8 @@
      "file": "stage_globe_v3.py",
      "function": "spectrum",
      "name": "spectrum",
-     "line": 176,
-     "end": 194,
+     "line": 180,
+     "end": 198,
      "args": [
       "sky_nest",
       "rank",
@@ -12437,8 +12384,8 @@
      "file": "stage_globe_v3.py",
      "function": "tilt",
      "name": "tilt",
-     "line": 197,
-     "end": 213,
+     "line": 201,
+     "end": 217,
      "args": [
       "sky_nest",
       "nside",
@@ -12458,8 +12405,8 @@
      "file": "stage_globe_v3.py",
      "function": "tilt.proj",
      "name": "proj",
-     "line": 204,
-     "end": 204,
+     "line": 208,
+     "end": 208,
      "args": [
       "y"
      ],
@@ -12473,8 +12420,8 @@
      "file": "stage_globe_v3.py",
      "function": "minkowski",
      "name": "minkowski",
-     "line": 216,
-     "end": 231,
+     "line": 220,
+     "end": 235,
      "args": [
       "ring",
       "nu"
@@ -12491,8 +12438,8 @@
      "file": "stage_globe_v3.py",
      "function": "minkowski.comps",
      "name": "comps",
-     "line": 224,
-     "end": 226,
+     "line": 228,
+     "end": 230,
      "args": [
       "sel"
      ],
@@ -12506,8 +12453,8 @@
      "file": "stage_globe_v3.py",
      "function": "morphology",
      "name": "morphology",
-     "line": 234,
-     "end": 247,
+     "line": 238,
+     "end": 251,
      "args": [
       "sky_nest",
       "rng"
@@ -12525,8 +12472,8 @@
      "file": "stage_globe_v3.py",
      "function": "_H",
      "name": "_H",
-     "line": 250,
-     "end": 251,
+     "line": 254,
+     "end": 255,
      "args": [
       "p"
      ],
@@ -12540,8 +12487,8 @@
      "file": "stage_globe_v3.py",
      "function": "entropy",
      "name": "entropy",
-     "line": 254,
-     "end": 263,
+     "line": 258,
+     "end": 267,
      "args": [
       "D",
       "X",
@@ -12557,8 +12504,8 @@
      "file": "stage_globe_v3.py",
      "function": "_territory_names",
      "name": "_territory_names",
-     "line": 266,
-     "end": 275,
+     "line": 270,
+     "end": 279,
      "args": [],
      "lines": 10,
      "doc": "",
@@ -12572,8 +12519,8 @@
      "file": "stage_globe_v3.py",
      "function": "territories",
      "name": "territories",
-     "line": 278,
-     "end": 291,
+     "line": 282,
+     "end": 295,
      "args": [
       "rec",
       "names"
@@ -12588,8 +12535,8 @@
      "file": "stage_globe_v3.py",
      "function": "pair",
      "name": "pair",
-     "line": 294,
-     "end": 309,
+     "line": 298,
+     "end": 313,
      "args": [
       "Ca",
       "Cb",
@@ -12609,8 +12556,8 @@
      "file": "stage_globe_v3.py",
      "function": "read",
      "name": "read",
-     "line": 312,
-     "end": 364,
+     "line": 316,
+     "end": 368,
      "args": [
       "C",
       "X",
@@ -12639,8 +12586,8 @@
      "file": "stage_globe_v3.py",
      "function": "retire_old",
      "name": "retire_old",
-     "line": 367,
-     "end": 376,
+     "line": 371,
+     "end": 380,
      "args": [
       "o",
       "globe"
@@ -12660,14 +12607,14 @@
   },
   {
    "file": "stage_fragments.py",
-   "lines": 594,
+   "lines": 586,
    "functions": [
     {
      "file": "stage_fragments.py",
      "function": "_na",
      "name": "_na",
-     "line": 65,
-     "end": 66,
+     "line": 64,
+     "end": 65,
      "args": [
       "key",
       "reason"
@@ -12684,8 +12631,8 @@
      "file": "stage_fragments.py",
      "function": "_r",
      "name": "_r",
-     "line": 69,
-     "end": 70,
+     "line": 68,
+     "end": 69,
      "args": [
       "v",
       "n"
@@ -12700,8 +12647,8 @@
      "file": "stage_fragments.py",
      "function": "windows",
      "name": "windows",
-     "line": 74,
-     "end": 78,
+     "line": 73,
+     "end": 77,
      "args": [
       "pos",
       "half"
@@ -12718,14 +12665,16 @@
      "file": "stage_fragments.py",
      "function": "window_summary",
      "name": "window_summary",
-     "line": 81,
-     "end": 97,
+     "line": 80,
+     "end": 106,
      "args": [
       "pos_by_chrom",
-      "markers_by_chrom"
+      "markers_by_chrom",
+      "published",
+      "column"
      ],
-     "lines": 17,
-     "doc": "CpGs per fragment window over every CpG given, and, at the Deconvolver's marker CpGs (row numbers into each chromosome's positions), how many other markers share a marker's window.",
+     "lines": 27,
+     "doc": "CpGs per fragment window over every CpG given, and, at the Deconvolver's marker CpGs (row numbers into each chromosome's positions), how many other markers share a marker's window. Decision D20 (2026-12-10): when the atlas v3 sites layer carries its published fragment-window column (published: {chromosome: the column's value per CpG, in the order of pos_by_chrom}; column: its name), the reading is",
      "constants": [
       "FRAGMENT_HALF_BP",
       "NAMES"
@@ -12735,10 +12684,25 @@
     },
     {
      "file": "stage_fragments.py",
+     "function": "published_window_column",
+     "name": "published_window_column",
+     "line": 109,
+     "end": 115,
+     "args": [
+      "names"
+     ],
+     "lines": 7,
+     "doc": "Decision D20: the atlas v3 sites layer's fragment-window column, found by its name (the first column whose name holds 'frag' or 'window'); None when the layer carries none.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
      "function": "fragments_from_bam",
      "name": "fragments_from_bam",
-     "line": 101,
-     "end": 116,
+     "line": 119,
+     "end": 134,
      "args": [
       "path",
       "mapq_min",
@@ -12758,8 +12722,8 @@
      "file": "stage_fragments.py",
      "function": "_classes",
      "name": "_classes",
-     "line": 119,
-     "end": 120,
+     "line": 137,
+     "end": 138,
      "args": [
       "l"
      ],
@@ -12776,8 +12740,8 @@
      "file": "stage_fragments.py",
      "function": "_ratio",
      "name": "_ratio",
-     "line": 123,
-     "end": 125,
+     "line": 141,
+     "end": 143,
      "args": [
       "s",
       "l"
@@ -12792,8 +12756,8 @@
      "file": "stage_fragments.py",
      "function": "size_profile",
      "name": "size_profile",
-     "line": 129,
-     "end": 158,
+     "line": 147,
+     "end": 176,
      "args": [
       "fr",
       "x_at"
@@ -12814,8 +12778,8 @@
      "file": "stage_fragments.py",
      "function": "footprint",
      "name": "footprint",
-     "line": 162,
-     "end": 188,
+     "line": 180,
+     "end": 206,
      "args": [
       "fr",
       "sites"
@@ -12834,8 +12798,8 @@
      "file": "stage_fragments.py",
      "function": "_circ_sd",
      "name": "_circ_sd",
-     "line": 192,
-     "end": 194,
+     "line": 210,
+     "end": 212,
      "args": [
       "l"
      ],
@@ -12851,8 +12815,8 @@
      "file": "stage_fragments.py",
      "function": "_sharp",
      "name": "_sharp",
-     "line": 197,
-     "end": 204,
+     "line": 215,
+     "end": 222,
      "args": [
       "l"
      ],
@@ -12868,8 +12832,8 @@
      "file": "stage_fragments.py",
      "function": "sharpness",
      "name": "sharpness",
-     "line": 207,
-     "end": 228,
+     "line": 225,
+     "end": 246,
      "args": [
       "fr",
       "x_at"
@@ -12889,8 +12853,8 @@
      "file": "stage_fragments.py",
      "function": "discordance",
      "name": "discordance",
-     "line": 232,
-     "end": 248,
+     "line": 250,
+     "end": 266,
      "args": [
       "fp",
       "deconv_rows",
@@ -12907,28 +12871,10 @@
     },
     {
      "file": "stage_fragments.py",
-     "function": "density_on_law",
-     "name": "density_on_law",
-     "line": 252,
-     "end": 279,
-     "args": [
-      "cnt",
-      "cf"
-     ],
-     "lines": 28,
-     "doc": "The maintenance error rate on IAM's Law, re-weighted to one fixed CpG-density mix. The Q2 counter's held error per molecule-density bin (held_by_density: [isolated losses, chances], only with --q2-positions) is averaged with the standard mix's shares (measured once, stage_q2_selfref.STANDARD_DENSITY_MIX) over the bins the sample covers; the factor standardized / raw (same counter, same molecules) ",
-     "constants": [
-      "NAMES"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "stage_fragments.py",
      "function": "tables_from_arrays",
      "name": "tables_from_arrays",
-     "line": 283,
-     "end": 298,
+     "line": 270,
+     "end": 285,
      "args": [
       "cpg",
       "cls",
@@ -12948,8 +12894,8 @@
      "file": "stage_fragments.py",
      "function": "merge_tables",
      "name": "merge_tables",
-     "line": 301,
-     "end": 307,
+     "line": 288,
+     "end": 294,
      "args": [
       "parts",
       "n_cpg"
@@ -12964,8 +12910,8 @@
      "file": "stage_fragments.py",
      "function": "atlas_tables",
      "name": "atlas_tables",
-     "line": 310,
-     "end": 328,
+     "line": 297,
+     "end": 321,
      "args": [
       "present",
       "params",
@@ -12973,20 +12919,22 @@
       "chroms",
       "allbare"
      ],
-     "lines": 19,
+     "lines": 25,
      "doc": "The site tables from the atlas v3 (tier1 cls of every cell, x250 of the present cells), one chromosome at a time, autosomes only (sex chromosomes carry single-copy and inactivated alleles), with each chromosome's CpG positions and first CpG number for the fragment windows. None without the atlas or when no present cell is an atlas cell.",
      "constants": [
       "AUTOSOMES"
      ],
-     "data_files": [],
+     "data_files": [
+      "import pyarrow.parquet"
+     ],
      "traced_calls": {}
     },
     {
      "file": "stage_fragments.py",
      "function": "_no_run_prob",
      "name": "_no_run_prob",
-     "line": 332,
-     "end": 337,
+     "line": 325,
+     "end": 330,
      "args": [
       "Q"
      ],
@@ -13000,8 +12948,8 @@
      "file": "stage_fragments.py",
      "function": "_law_states",
      "name": "_law_states",
-     "line": 340,
-     "end": 346,
+     "line": 333,
+     "end": 339,
      "args": [
       "L"
      ],
@@ -13015,8 +12963,8 @@
      "file": "stage_fragments.py",
      "function": "uxm_on_law",
      "name": "uxm_on_law",
-     "line": 349,
-     "end": 362,
+     "line": 342,
+     "end": 355,
      "args": [
       "nk",
       "L",
@@ -13034,8 +12982,8 @@
      "file": "stage_fragments.py",
      "function": "pat_pass",
      "name": "pat_pass",
-     "line": 365,
-     "end": 457,
+     "line": 358,
+     "end": 450,
      "args": [
       "lines",
       "shares",
@@ -13066,8 +13014,8 @@
      "file": "stage_fragments.py",
      "function": "pat_pass.flush",
      "name": "flush",
-     "line": 385,
-     "end": 389,
+     "line": 378,
+     "end": 382,
      "args": [],
      "lines": 5,
      "doc": "",
@@ -13079,8 +13027,8 @@
      "file": "stage_fragments.py",
      "function": "_lineage_groups",
      "name": "_lineage_groups",
-     "line": 460,
-     "end": 468,
+     "line": 453,
+     "end": 461,
      "args": [],
      "lines": 9,
      "doc": "The chain's sibling groups, read from stage_0_intake.py's LINEAGE and FAMILY tables as literals (one source; importing that module would also load the intake gate's thresholds): blood cells by lineage, other atlas cells by tissue family, as stage_0_intake.lineage_group.",
@@ -13094,8 +13042,8 @@
      "file": "stage_fragments.py",
      "function": "_identify",
      "name": "_identify",
-     "line": 471,
-     "end": 502,
+     "line": 464,
+     "end": 495,
      "args": [
       "mols",
       "MU",
@@ -13115,8 +13063,8 @@
      "file": "stage_fragments.py",
      "function": "_shares",
      "name": "_shares",
-     "line": 506,
-     "end": 508,
+     "line": 499,
+     "end": 501,
      "args": [
       "o"
      ],
@@ -13130,8 +13078,8 @@
      "file": "stage_fragments.py",
      "function": "_x_lookup",
      "name": "_x_lookup",
-     "line": 511,
-     "end": 517,
+     "line": 504,
+     "end": 510,
      "args": [
       "pos",
       "xw"
@@ -13146,8 +13094,8 @@
      "file": "stage_fragments.py",
      "function": "_x_lookup.f",
      "name": "f",
-     "line": 513,
-     "end": 516,
+     "line": 506,
+     "end": 509,
      "args": [
       "c",
       "m"
@@ -13162,8 +13110,8 @@
      "file": "stage_fragments.py",
      "function": "atlas_fragment_maps",
      "name": "atlas_fragment_maps",
-     "line": 520,
-     "end": 540,
+     "line": 513,
+     "end": 533,
      "args": [
       "weights",
       "r",
@@ -13182,14 +13130,14 @@
      "file": "stage_fragments.py",
      "function": "channel",
      "name": "channel",
-     "line": 543,
-     "end": 593,
+     "line": 536,
+     "end": 585,
      "args": [
       "a",
       "o",
       "cnt"
      ],
-     "lines": 51,
+     "lines": 50,
      "doc": "Every fragment-family reading for one run, written to the bundle at o['fragment_channel']. a: the run's arguments (pat, bam, fragment_bam, assembly); o: the bundle so far (cell_shares, development.law_sphere.control_free, iam_a.count); cnt: the Q2 count.",
      "constants": [
       "BAM_NO_PATTERNS",
@@ -13205,7 +13153,7 @@
   },
   {
    "file": "stage_entropy_law.py",
-   "lines": 295,
+   "lines": 326,
    "functions": [
     {
      "file": "stage_entropy_law.py",
@@ -13397,12 +13345,12 @@
      "function": "mixture_maintenance",
      "name": "mixture_maintenance",
      "line": 227,
-     "end": 248,
+     "end": 249,
      "args": [
       "whole",
       "each_cell"
      ],
-     "lines": 22,
+     "lines": 23,
      "doc": "C18: the whole-sample maintenance error rate in a mixture, read from the Law Sphere on the atlas v3 (stage_law_sphere.reading_v3 'whole'): the pooled held error over the law's held error in the sample's own shares, on the atlas laboratory's term (A_CONTROL_FREE), with its counting standard error, the operating range OPERATING_HALFWIDTH(se, SD_PERSON_LN_HELD) (k = 2) and its state. A summary line: ",
      "constants": [],
      "data_files": [],
@@ -13412,8 +13360,8 @@
      "file": "stage_entropy_law.py",
      "function": "restore_balance",
      "name": "restore_balance",
-     "line": 251,
-     "end": 261,
+     "line": 252,
+     "end": 262,
      "args": [
       "score"
      ],
@@ -13427,8 +13375,8 @@
      "file": "stage_entropy_law.py",
      "function": "retention_map",
      "name": "retention_map",
-     "line": 264,
-     "end": 287,
+     "line": 265,
+     "end": 288,
      "args": [
       "C",
       "X",
@@ -13444,8 +13392,8 @@
      "file": "stage_entropy_law.py",
      "function": "retire_old",
      "name": "retire_old",
-     "line": 290,
-     "end": 294,
+     "line": 291,
+     "end": 295,
      "args": [
       "o"
      ],
@@ -13456,13 +13404,54 @@
      ],
      "data_files": [],
      "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "clock_cpgs",
+     "name": "clock_cpgs",
+     "line": 301,
+     "end": 310,
+     "args": [
+      "path"
+     ],
+     "lines": 10,
+     "doc": "Decision D15 (2026-12-10): the epiTOC2 mitotic-clock CpGs (Teschendorff 2020) keyed by CpG number, the hg19 CpG index the .pat files and Atlas_IAMCell_v3 share (its 'cpg'), from Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv. No older atlas is read at run time. Returns (CpG numbers, what) or ([], the reason).",
+     "constants": [
+      "CLOCK_V3"
+     ],
+     "data_files": [
+      "Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv",
+      "from Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_entropy_law.py",
+     "function": "build_clock_key",
+     "name": "build_clock_key",
+     "line": 313,
+     "end": 325,
+     "args": [
+      "probe_csv",
+      "key_parquet",
+      "out"
+     ],
+     "lines": 13,
+     "doc": "Decision D15: written once, off the button. The clock's probe list (epitoc2_sites.csv: probe, delta, beta0) keyed by CpG number from a probe-to-CpG table (columns probe, chrom_hg19, pos_hg19, loyfer_cpg_index: the hg19 CpG index the atlas v3 'cpg' uses). Writes probe, delta, beta0, chrom, pos_hg19, cpg; a probe without a CpG number keeps an empty cpg. Returns the counts.",
+     "constants": [
+      "CLOCK_V3"
+     ],
+     "data_files": [
+      "epitoc2_sites.csv"
+     ],
+     "traced_calls": {}
     }
    ],
    "first_entered": null
   },
   {
    "file": "stage_atlas_layers.py",
-   "lines": 216,
+   "lines": 301,
    "functions": [
     {
      "file": "stage_atlas_layers.py",
@@ -13536,15 +13525,16 @@
      "function": "constitutive_background",
      "name": "constitutive_background",
      "line": 74,
-     "end": 95,
+     "end": 110,
      "args": [
       "Ccpg",
       "r",
       "mk",
-      "aside"
+      "aside",
+      "shares"
      ],
-     "lines": 22,
-     "doc": "Maintenance error rate at the CpGs every classed atlas cell holds, against the law's held error (A_CONTROL_FREE with EPS_LAW).",
+     "lines": 37,
+     "doc": "Maintenance error rate at the CpGs every classed atlas cell holds (all-held), against the law's held error at EACH of those CpGs (decision D7, AT24): EPS_DOMAIN at the CpG's own domain looseness x (atlas v3 x250) and each present cell's own loose share L (tier0 dictionary), mixed in the sample's cell shares and weighted by the sample's own held opportunities; never the law's flat held error (cell ",
      "constants": [],
      "data_files": [
       "percell_ref_v3.npz"
@@ -13555,8 +13545,8 @@
      "file": "stage_atlas_layers.py",
      "function": "identifier_stack",
      "name": "identifier_stack",
-     "line": 98,
-     "end": 132,
+     "line": 113,
+     "end": 147,
      "args": [
       "Ccpg",
       "r",
@@ -13577,8 +13567,8 @@
      "file": "stage_atlas_layers.py",
      "function": "sum_factor",
      "name": "sum_factor",
-     "line": 135,
-     "end": 142,
+     "line": 150,
+     "end": 157,
      "args": [
       "rho",
       "n"
@@ -13591,10 +13581,78 @@
     },
     {
      "file": "stage_atlas_layers.py",
+     "function": "rho_at",
+     "name": "rho_at",
+     "line": 160,
+     "end": 168,
+     "args": [
+      "rho",
+      "lags"
+     ],
+     "lines": 9,
+     "doc": "Decision D9 (AT08): the person-difference correlation at CpG lags `lags` from a cell's measured correlation by lag (tier0 dictionary person_covariance_by_lag), by the rule sum_factor uses: between measured lags the nearer measured lag below; below the first measured lag 0. Lags beyond the last measured lag are not read here (the caller keeps only pairs inside the measured range).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "correlated_chi2_var",
+     "name": "correlated_chi2_var",
+     "line": 171,
+     "end": 189,
+     "args": [
+      "cpg",
+      "S",
+      "f",
+      "v",
+      "rho"
+     ],
+     "lines": 19,
+     "doc": "Decision D9 (AT08): the variance factor of a chi-square summed over markers whose person differences correlate along the genome. cpg: the markers' CpG numbers (genomic order); S: each cell's person spread per marker (markers x cells); f: the shares; v: each marker's total variance; rho: per cell its correlation by lag ({} when not measured). Two markers closer than the largest measured lag share c",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "apply_set_aside",
+     "name": "apply_set_aside",
+     "line": 192,
+     "end": 206,
+     "args": [
+      "Ccpg",
+      "r"
+     ],
+     "lines": 15,
+     "doc": "Decision D8 (2026-12-10): the sex chromosomes, chrM and allelic candidates leave every per-CpG law reading (Law Sphere, Locator, each cell), as the atlas-layer readings already do: a 1/2 from an allele is not the coin flip. The sample's calls on each mask bit are recorded first (set_aside_calls), then every count array of the per-CpG counter is set to 0 at the set-aside CpGs, in place (the identif",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "_x_at",
+     "name": "_x_at",
+     "line": 209,
+     "end": 223,
+     "args": [
+      "cpgs",
+      "cells",
+      "r"
+     ],
+     "lines": 15,
+     "doc": "Decision D7: the domain looseness x (x250 / 250) of the named cells at the given CpG numbers, from the atlas v3 x250 layer (every chromosome the manifest lists). A CpG without a value takes x = 1 (the law reference's convention); their number is returned.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
      "function": "person_covariance",
      "name": "person_covariance",
-     "line": 145,
-     "end": 154,
+     "line": 226,
+     "end": 235,
      "args": [
       "r",
       "cells",
@@ -13610,8 +13668,8 @@
      "file": "stage_atlas_layers.py",
      "function": "noise_source",
      "name": "noise_source",
-     "line": 157,
-     "end": 167,
+     "line": 238,
+     "end": 248,
      "args": [
       "r",
       "cells"
@@ -13628,8 +13686,8 @@
      "file": "stage_atlas_layers.py",
      "function": "lab_split",
      "name": "lab_split",
-     "line": 170,
-     "end": 191,
+     "line": 251,
+     "end": 272,
      "args": [
       "r",
       "where",
@@ -13647,8 +13705,8 @@
      "file": "stage_atlas_layers.py",
      "function": "read",
      "name": "read",
-     "line": 194,
-     "end": 215,
+     "line": 275,
+     "end": 300,
      "args": [
       "Ccpg",
       "r",
@@ -13656,9 +13714,10 @@
       "where",
       "block",
       "n_units",
-      "cpg_mask"
+      "cpg_mask",
+      "set_aside"
      ],
-     "lines": 22,
+     "lines": 26,
      "doc": "The atlas-layers readings for one sample (bundle key atlas_layers). Ccpg: the per-CpG counts (stage_law_sphere.count_pat_cpg).",
      "constants": [],
      "data_files": [],
@@ -16372,14 +16431,14 @@
   },
   {
    "file": "stage_deconv_tools.py",
-   "lines": 463,
+   "lines": 539,
    "functions": [
     {
      "file": "stage_deconv_tools.py",
      "function": "load_v3",
      "name": "load_v3",
-     "line": 49,
-     "end": 57,
+     "line": 53,
+     "end": 61,
      "args": [
       "path"
      ],
@@ -16393,8 +16452,8 @@
      "file": "stage_deconv_tools.py",
      "function": "counts_at",
      "name": "counts_at",
-     "line": 60,
-     "end": 66,
+     "line": 64,
+     "end": 70,
      "args": [
       "Ccpg",
       "cpg"
@@ -16409,8 +16468,8 @@
      "file": "stage_deconv_tools.py",
      "function": "_var",
      "name": "_var",
-     "line": 69,
-     "end": 74,
+     "line": 73,
+     "end": 78,
      "args": [
       "p",
       "n",
@@ -16428,8 +16487,8 @@
      "file": "stage_deconv_tools.py",
      "function": "_gls_op",
      "name": "_gls_op",
-     "line": 77,
-     "end": 81,
+     "line": 81,
+     "end": 85,
      "args": [
       "A",
       "w"
@@ -16444,8 +16503,8 @@
      "file": "stage_deconv_tools.py",
      "function": "fit_v3",
      "name": "fit_v3",
-     "line": 84,
-     "end": 105,
+     "line": 88,
+     "end": 115,
      "args": [
       "y",
       "n",
@@ -16454,11 +16513,38 @@
       "phi",
       "w",
       "iters",
-      "cov"
+      "cov",
+      "line"
+     ],
+     "lines": 28,
+     "doc": "Shares and the platform calibration line together: level_read = a + b (A f). Weights fixed before the data are read (the model at equal shares), so the shares are linear in the levels and unbiased; a and b by weighted least squares on every marker (no marker is identity-blind on this reference), alternated with the shares to convergence. Returns f, a, b, the share covariance (sandwich, the model's",
+     "constants": [
+      "LINE_APPLIED"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
+     "function": "platform_meter",
+     "name": "platform_meter",
+     "line": 118,
+     "end": 139,
+     "args": [
+      "y",
+      "n",
+      "A",
+      "S",
+      "phi",
+      "fit",
+      "nb"
      ],
      "lines": 22,
-     "doc": "Shares and the platform calibration line together: level_read = a + b (A f). Weights fixed before the data are read (the model at equal shares), so the shares are linear in the levels and unbiased; a and b by weighted least squares on every marker (no marker is identity-blind on this reference), alternated with the shares to convergence. Returns f, a, b, the share covariance (sandwich, the model's",
-     "constants": [],
+     "doc": "Decision D3 (2026-12-10): the platform calibration line read as a METER beside the laboratory correction, never applied. With the shares fixed at the fit (made on the laboratory-corrected levels), the levels are regressed on the mixture's reference level, level = a + b x (A f), with the fit's own fixed weights. Its uncertainty is the larger of the joint model (sandwich at the fitted point) and the",
+     "constants": [
+      "K_COVER",
+      "NB_V3"
+     ],
      "data_files": [],
      "traced_calls": {}
     },
@@ -16466,8 +16552,8 @@
      "file": "stage_deconv_tools.py",
      "function": "jackknife_v3",
      "name": "jackknife_v3",
-     "line": 108,
-     "end": 116,
+     "line": 142,
+     "end": 150,
      "args": [
       "y",
       "n",
@@ -16489,8 +16575,8 @@
      "file": "stage_deconv_tools.py",
      "function": "share_u",
      "name": "share_u",
-     "line": 119,
-     "end": 123,
+     "line": 153,
+     "end": 157,
      "args": [
       "fit",
       "Cj",
@@ -16506,8 +16592,8 @@
      "file": "stage_deconv_tools.py",
      "function": "lineages_v3",
      "name": "lineages_v3",
-     "line": 126,
-     "end": 134,
+     "line": 160,
+     "end": 168,
      "args": [
       "cov",
       "cells"
@@ -16524,8 +16610,8 @@
      "file": "stage_deconv_tools.py",
      "function": "lineages_v3.find",
      "name": "find",
-     "line": 130,
-     "end": 132,
+     "line": 164,
+     "end": 166,
      "args": [
       "i"
      ],
@@ -16539,8 +16625,8 @@
      "file": "stage_deconv_tools.py",
      "function": "look_elsewhere",
      "name": "look_elsewhere",
-     "line": 137,
-     "end": 143,
+     "line": 171,
+     "end": 177,
      "args": [
       "f",
       "se",
@@ -16558,8 +16644,8 @@
      "file": "stage_deconv_tools.py",
      "function": "_trunc_normal",
      "name": "_trunc_normal",
-     "line": 146,
-     "end": 150,
+     "line": 180,
+     "end": 184,
      "args": [
       "mu",
       "sd",
@@ -16577,8 +16663,8 @@
      "file": "stage_deconv_tools.py",
      "function": "sample_simplex",
      "name": "sample_simplex",
-     "line": 153,
-     "end": 167,
+     "line": 187,
+     "end": 201,
      "args": [
       "Hf",
       "bf",
@@ -16598,8 +16684,8 @@
      "file": "stage_deconv_tools.py",
      "function": "ilc_v3",
      "name": "ilc_v3",
-     "line": 170,
-     "end": 179,
+     "line": 204,
+     "end": 213,
      "args": [
       "k",
       "sib",
@@ -16621,8 +16707,8 @@
      "file": "stage_deconv_tools.py",
      "function": "stack_z",
      "name": "stack_z",
-     "line": 182,
-     "end": 191,
+     "line": 216,
+     "end": 225,
      "args": [
       "k",
       "y",
@@ -16644,18 +16730,23 @@
      "file": "stage_deconv_tools.py",
      "function": "gof_v3",
      "name": "gof_v3",
-     "line": 194,
-     "end": 201,
+     "line": 228,
+     "end": 245,
      "args": [
       "y",
       "p",
       "v",
       "A",
-      "fit"
+      "fit",
+      "S",
+      "cpg",
+      "rho"
      ],
-     "lines": 8,
-     "doc": "Goodness of fit: chi-square of the standardized residual per degree of freedom, split into the part some re-weighting of the atlas cells could explain (its projection on the cells' span and the offset) and the part no atlas cell explains (orthogonal: a cell missing from the atlas, or the person's own departure).",
-     "constants": [],
+     "lines": 18,
+     "doc": "Goodness of fit: chi-square of the standardized residual per degree of freedom, split into the part some re-weighting of the atlas cells could explain (its projection on the cells' span and the offset) and the part no atlas cell explains (orthogonal: a cell missing from the atlas, or the person's own departure). Its null width (k = 2) carries the genome covariance of person differences (decision D",
+     "constants": [
+      "K_COVER"
+     ],
      "data_files": [],
      "traced_calls": {}
     },
@@ -16663,8 +16754,8 @@
      "file": "stage_deconv_tools.py",
      "function": "unknown_states",
      "name": "unknown_states",
-     "line": 204,
-     "end": 209,
+     "line": 248,
+     "end": 253,
      "args": [
       "x",
       "L",
@@ -16680,8 +16771,8 @@
      "file": "stage_deconv_tools.py",
      "function": "unknown_column",
      "name": "unknown_column",
-     "line": 212,
-     "end": 222,
+     "line": 256,
+     "end": 266,
      "args": [
       "A",
       "U",
@@ -16697,8 +16788,8 @@
      "file": "stage_deconv_tools.py",
      "function": "catch_all",
      "name": "catch_all",
-     "line": 225,
-     "end": 233,
+     "line": 269,
+     "end": 277,
      "args": [
       "y",
       "n",
@@ -16720,8 +16811,8 @@
      "file": "stage_deconv_tools.py",
      "function": "_norm_name",
      "name": "_norm_name",
-     "line": 236,
-     "end": 237,
+     "line": 280,
+     "end": 281,
      "args": [
       "c"
      ],
@@ -16735,13 +16826,13 @@
      "file": "stage_deconv_tools.py",
      "function": "marker_layout",
      "name": "marker_layout",
-     "line": 240,
-     "end": 274,
+     "line": 284,
+     "end": 319,
      "args": [
       "R",
       "r"
      ],
-     "lines": 35,
+     "lines": 36,
      "doc": "The atlas v3 layout at the marker CpGs, read from IAMCELL_ATLAS (every file checked against its manifest): each cell's class (cls: 0 unclassed, 1 held, 2 bare, 3 loose), domain looseness x (x250 / 250) and brilliance at 10 calls (brill10), plus each cell's L and kappa from tier0/dictionary.json (measured by role). Only the row groups that hold a marker are read, one layer and one chromosome at a t",
      "constants": [
       "_LAYOUT"
@@ -16757,8 +16848,8 @@
      "file": "stage_deconv_tools.py",
      "function": "law_reference",
      "name": "law_reference",
-     "line": 277,
-     "end": 293,
+     "line": 322,
+     "end": 338,
      "args": [
       "A",
       "lay"
@@ -16771,10 +16862,26 @@
     },
     {
      "file": "stage_deconv_tools.py",
+     "function": "law_reference_v3",
+     "name": "law_reference_v3",
+     "line": 341,
+     "end": 360,
+     "args": [
+      "dsr",
+      "layout"
+     ],
+     "lines": 20,
+     "doc": "Decision D2 (W_LAWREF met, 2026-12-10): the main Deconvolver's identification reference on IAM's Law. dsr: the v3 reference as Stage D21 reads it (stage_seq_atlas.deconv_reference_v3: R with the mu and sd tables, and the marker ids). Each cell's level at a marker becomes the law's level where the atlas layout classes it held or unmethylated (law_reference: the held level of EPS_DOMAIN at the marke",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_deconv_tools.py",
      "function": "_brill_weights",
      "name": "_brill_weights",
-     "line": 296,
-     "end": 300,
+     "line": 363,
+     "end": 367,
      "args": [
       "lay",
       "k",
@@ -16790,8 +16897,8 @@
      "file": "stage_deconv_tools.py",
      "function": "read_origin",
      "name": "read_origin",
-     "line": 303,
-     "end": 344,
+     "line": 370,
+     "end": 411,
      "args": [
       "lines",
       "R",
@@ -16799,7 +16906,7 @@
       "max_iter"
      ],
      "lines": 42,
-     "doc": "Read-level cell of origin (fragment-level deconvolution; credit: the read-level methods of the field). Every molecule that covers marker CpGs is scored under each cell's level read through the sample's own platform line (a + b mu); identical molecules are pooled. The molecules' shares by EM (the cells' shares as the starting point); each molecule's posterior gives the cell it most likely came from",
+     "doc": "Read-level cell of origin (fragment-level deconvolution; credit: the read-level methods of the field). Every molecule that covers marker CpGs is scored under each cell's level read at its reference level (the laboratory correction is already on the sample's levels; the platform line is a meter, never applied: D3); identical molecules are pooled. The molecules' shares by EM (the cells' shares as th",
      "constants": [
       "READ_GUARD",
       "READ_MIN_CPG"
@@ -16811,8 +16918,8 @@
      "file": "stage_deconv_tools.py",
      "function": "_peak_rss_mb",
      "name": "_peak_rss_mb",
-     "line": 347,
-     "end": 348,
+     "line": 414,
+     "end": 415,
      "args": [],
      "lines": 2,
      "doc": "",
@@ -16824,8 +16931,8 @@
      "file": "stage_deconv_tools.py",
      "function": "measure_phi",
      "name": "measure_phi",
-     "line": 351,
-     "end": 371,
+     "line": 418,
+     "end": 438,
      "args": [
       "C",
       "units",
@@ -16843,8 +16950,8 @@
      "file": "stage_deconv_tools.py",
      "function": "read",
      "name": "read",
-     "line": 373,
-     "end": 462,
+     "line": 440,
+     "end": 538,
      "args": [
       "Ccpg",
       "route",
@@ -16854,14 +16961,17 @@
       "ref",
       "layout",
       "sweeps",
-      "seed"
+      "seed",
+      "site_counts",
+      "lab_ref"
      ],
-     "lines": 90,
+     "lines": 99,
      "doc": "Every Deconvolver tool on one sequenced sample, on Atlas_IAMCell_v3. Ccpg: the chain's per-CpG counts (stage_law_sphere.count_pat_cpg: meth/calls in two read halves); route: the intake's route (recorded); C_units: the sample's pixel counts, used only to measure its copy overdispersion when the marker CpGs alone are too thin; loose_share: the sample's own loose share (the unknown cell's layout); li",
      "constants": [
       "BH_Q",
       "DEV_LABEL",
       "K_COVER",
+      "LAW_REFERENCE_MAIN",
       "LINEAGE_RHO",
       "PHI"
      ],
@@ -16875,5 +16985,5 @@
   }
  ],
  "n_files": 56,
- "n_functions": 877
+ "n_functions": 883
 }

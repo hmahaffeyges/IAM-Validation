@@ -231,10 +231,11 @@ def mixture_maintenance(whole, each_cell=None):
     maintenance score on the law (each_cell) is listed beside it and is the answer."""
     w = whole or {}
     if w.get("hold_vs_law") is None or not w.get("hold_vs_law_se"):
-        return dict(status="NOT_READ", reason="the Law Sphere on the atlas v3 gave no pooled held error (no cell shares, or no held-error chances)")
+        return dict(status="NOT_READ", reason="the Law Sphere on the atlas v3 gave no maintenance reading: " + str(w.get("hold_vs_law_status") or "no cell shares, or no held-error chances"))
     A = float(w["hold_vs_law"]); se_ln = float(w["hold_vs_law_se"]) / A; hw = float(LC.OPERATING_HALFWIDTH(se_ln, LC.SD_PERSON_LN_HELD)); lnA = math.log(A)
     state = "inside the operating range" if abs(lnA) <= hw else ("exceedance above" if lnA > 0 else "exceedance below")
-    ep = float(w["law_held_err"]); cells = []
+    ep = float(w["law_held_err"]) if w.get("law_held_err") is not None else float(w["held_losses_expected"]) / max(float(w["held_chances"]), 1e-12)   # F702: the exact expectation's own rate
+    cells = []
     for c, v in ((each_cell or {}).get("cells") or {}).items():
         h = (v or {}).get("held") or {}
         cells.append(dict(cell=c, maintenance_error_rate=h.get("A_cell"), se=h.get("A_se")))
@@ -292,3 +293,33 @@ def retire_old(o):
     gone = [k for k in RETIRED if k in o]
     for k in gone: o.pop(k, None)
     return gone
+
+
+CLOCK_V3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Clock_Sites", "epitoc2_sites_v3.csv")
+
+
+def clock_cpgs(path=None):
+    """Decision D15 (2026-12-10): the epiTOC2 mitotic-clock CpGs (Teschendorff 2020) keyed by CpG number, the hg19 CpG index the .pat files and
+    Atlas_IAMCell_v3 share (its 'cpg'), from Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv. No older atlas is read at run time. Returns
+    (CpG numbers, what) or ([], the reason)."""
+    import csv
+    p = path or CLOCK_V3
+    if not os.path.exists(p): return [], "not counted: Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv is missing (build it with build_clock_key)"
+    rows = [r for r in csv.DictReader(l for l in open(p, encoding="utf-8") if not l.startswith("#")) if (r.get("cpg") or "").strip()]
+    return sorted({int(r["cpg"]) for r in rows}), (f"the epiTOC2 mitotic-clock CpGs ({len(rows)} of the clock's probes, keyed by CpG number; "
+                                                  "Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv; register C3)")
+
+
+def build_clock_key(probe_csv, key_parquet, out=None):
+    """Decision D15: written once, off the button. The clock's probe list (epitoc2_sites.csv: probe, delta, beta0) keyed by CpG number from a
+    probe-to-CpG table (columns probe, chrom_hg19, pos_hg19, loyfer_cpg_index: the hg19 CpG index the atlas v3 'cpg' uses). Writes probe,
+    delta, beta0, chrom, pos_hg19, cpg; a probe without a CpG number keeps an empty cpg. Returns the counts."""
+    import pandas as pd
+    P = pd.read_csv(probe_csv, comment="#"); K = pd.read_parquet(key_parquet).drop_duplicates("probe").set_index("probe")
+    P["chrom"] = P.probe.map(K["chrom_hg19"]); P["pos_hg19"] = P.probe.map(K["pos_hg19"]).astype("Int64"); P["cpg"] = P.probe.map(K["loyfer_cpg_index"]).astype("Int64")
+    o = out or CLOCK_V3
+    with open(o, "w", encoding="utf-8") as fh:
+        fh.write("# The 163 epiTOC2 mitotic-clock CpGs (Teschendorff 2020, Genome Medicine 12:56) keyed by CpG number: the hg19 CpG index shared by the\n"
+                 "# .pat files and Atlas_IAMCell_v3 ('cpg'). Built once by stage_entropy_law.build_clock_key from epitoc2_sites.csv (decision D15, 2026-12-10).\n")
+        P[["probe", "delta", "beta0", "chrom", "pos_hg19", "cpg"]].to_csv(fh, index=False)
+    return dict(probes=int(len(P)), keyed=int(P["cpg"].notna().sum()), out=o)

@@ -533,11 +533,10 @@ def W_WINDOW(seed=23, n_windows=60, pix_per_window=20, n_plant=10, mols_per_wind
 CHECKS["W_WINDOW"] = W_WINDOW
 
 # ===== BEGIN FRAGMENT FAMILY CHECKS (wiring 2026-12-10; wire_checks_fragments.py) =====
-from wire_checks_fragments import W_FRAG_WINDOWS, W_FRAG_BAM, W_FRAG_PAT, W_FRAG_DENSITY
+from wire_checks_fragments import W_FRAG_WINDOWS, W_FRAG_BAM, W_FRAG_PAT
 CHECKS["W_FRAG_WINDOWS"] = W_FRAG_WINDOWS
 CHECKS["W_FRAG_BAM"] = W_FRAG_BAM
 CHECKS["W_FRAG_PAT"] = W_FRAG_PAT
-CHECKS["W_FRAG_DENSITY"] = W_FRAG_DENSITY
 # ===== END FRAGMENT FAMILY CHECKS =====
 
 def W_LAWPRINT(seed=23):
@@ -636,6 +635,8 @@ def _WAL_atlas(n):
     mask = np.zeros(n, np.uint8); mask[5000:6000] = 8; mask[9500:9700] = 1; mask[10000:10500] = 32     # allelic in the all-held set; chrX among X's identifiers
     pd.DataFrame(dict(cpg=np.arange(1, n + 1), pos=np.arange(1, n + 1) * 9, mask=mask)).to_parquet(f"{d}/tier1/sites/sites_chr1.parquet", row_group_size=5000)
     np.savez_compressed(f"{d}/tier0/percell_ref_v3.npz", allheld=np.arange(1, 6001, dtype=np.int64), allbare=np.arange(12001, 12501, dtype=np.int64))
+    os.makedirs(f"{d}/tier1/x250"); xr = np.random.default_rng(7)   # decision D7: each cell's domain looseness (x250) at every CpG
+    pd.DataFrame(dict(cpg=np.arange(1, n + 1), pos=np.arange(1, n + 1) * 9, X=xr.uniform(10, 250, n).astype(np.float32), Y=xr.uniform(10, 250, n).astype(np.float32))).to_parquet(f"{d}/tier1/x250/x250_chr1.parquet")
     iX = np.arange(7001, 9701); held = iX <= 8000
     lX = np.where(held, 0.95, 0.03); oX = np.where(held, 0.05, 0.85)
     iY = np.arange(10001, 11001); lY = np.full(len(iY), 0.9); oY = np.full(len(iY), 0.1)
@@ -652,7 +653,16 @@ def _WAL_atlas(n):
         for fn in files:
             p = os.path.join(root, fn); rows.append(dict(file=os.path.relpath(p, d), bytes=os.path.getsize(p), sha256=hashlib.sha256(open(p, "rb").read()).hexdigest()))
     import pandas as _pd; _pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
-    return d, dict(iX=iX, lX=lX, oX=oX, iY=iY, lY=lY, oY=oY)
+    return d, dict(iX=iX, lX=lX, oX=oX, iY=iY, lY=lY, oY=oY, x250=pd.read_parquet(f"{d}/tier1/x250/x250_chr1.parquet"))
+
+
+def _WAL_eps(P, shares=(("X", 0.05, 0.2), ("Y", 0.01, 0.3))):
+    """Decision D7: the law's held error at CpGs 1-6000 (the all-held set), EPS_DOMAIN at each CpG's own looseness and each cell's loose share
+    (the synthetic dictionary's L), mixed in the read's shares."""
+    import stage_law_constants as LC
+    X = P["x250"].iloc[:6000]; w = np.array([s for _, s, _ in shares]); w = w / w.sum(); e = np.zeros(6000)
+    for (c, _, L), wk in zip(shares, w): e += wk * np.asarray(LC.EPS_DOMAIN(np.clip(X[c].to_numpy(float) / 250.0, 1e-3, 1.0), L), float)
+    return e
 
 
 def _WAL_sample(n, P, seed, held_factor=1.0, fX=0.05):
@@ -661,7 +671,7 @@ def _WAL_sample(n, P, seed, held_factor=1.0, fX=0.05):
     import stage_law_constants as LC
     rng = np.random.default_rng(seed); Z = lambda: np.zeros(n + 2)
     C = dict(err=Z(), opp=Z(), meth_a=Z(), calls_a=Z(), meth_b=Z(), calls_b=Z())
-    C["opp"][1:6001] = 50; C["err"][1:6001] = rng.binomial(50, held_factor * LC.EPS_LAB(LC.EPS_LAW), 6000)
+    C["opp"][1:6001] = 50; C["err"][1:6001] = rng.binomial(50, held_factor * LC.EPS_LAB(_WAL_eps(P)), 6000)   # decision D7: the law at each CpG
     C["err"][5001:6001] = 50                                                    # allelic-candidate CpGs: must be left out
     for idx, l, o, f in ((P["iX"], P["lX"], P["oX"], fX), (P["iY"], P["lY"], P["oY"], 0.0)):
         p = o + f * (l - o); k = rng.binomial(30, p)
@@ -683,7 +693,7 @@ def W_ATLAS_LAYERS(seeds=10):
     where = {"loss": {"places": [{"unit": 5}, {"unit": 37}]}, "gain": {"places": [{"unit": 99}]}}
     for s in range(1, seeds + 1):
         o1 = AL.read(_WAL_sample(n, P, s), r=d, shares={"X": 0.05, "Y": 0.01}, where=where, block=50, n_units=100)
-        o13 = AL.read(_WAL_sample(n, P, 1000 + s, held_factor=1.3), r=d, where=where, block=50, n_units=100)
+        o13 = AL.read(_WAL_sample(n, P, 1000 + s, held_factor=1.3), r=d, shares={"X": 0.05, "Y": 0.01}, where=where, block=50, n_units=100)
         cb = o1["constitutive_background"]; A1.append(cb["reading"]); aside.append(cb["cpgs_set_aside"])
         A13.append(o13["constitutive_background"]["reading"]); ex13.append(bool(o13["constitutive_background"]["exceedance"]))
         st = o1["identifier_stack"]["cells"]; fX.append(st["X"]["stacked_share"]); seX.append(st["X"]["stacked_share_se"])
@@ -802,6 +812,19 @@ def W_EXACT(seeds=10):
 # ===== END EXACT-EXPECTATION CHECK =====
 
 CHECKS["W_EXACT"] = W_EXACT
+
+# ===== family-decisions wiring (2026-12-10, decisions D2-D20): planted checks in wire_checks_lawref.py and wire_checks_decisions.py =====
+from wire_checks_lawref import W_LAWREF
+CHECKS["W_LAWREF"] = W_LAWREF
+from wire_checks_decisions import W_PLATFORM_METER, W_SET_ASIDE, W_GOF_COV, W_RETIRED, W_FRAG_PUBLISHED, W_CLOCK_V3, W_LAWREF_MAIN
+CHECKS["W_PLATFORM_METER"] = W_PLATFORM_METER
+CHECKS["W_SET_ASIDE"] = W_SET_ASIDE
+CHECKS["W_GOF_COV"] = W_GOF_COV
+CHECKS["W_RETIRED"] = W_RETIRED
+CHECKS["W_FRAG_PUBLISHED"] = W_FRAG_PUBLISHED
+CHECKS["W_CLOCK_V3"] = W_CLOCK_V3
+CHECKS["W_LAWREF_MAIN"] = W_LAWREF_MAIN
+
 
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0

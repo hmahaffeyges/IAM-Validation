@@ -118,22 +118,14 @@ def stage_q2(rec, cell, chemistry="whole-genome bisulfite", source=None):
                                "at least one held run (6 or more CpG calls, at least 80 % methylated) and one tile of 2,000 CpGs with 200 calls", "stage_q2_selfref (fixed counting rules)",
                                "the file holds no molecules IAM-A can count, so there is neither a held error nor a loose share", "check that the file is whole-genome bisulfite of the right build (hg19 CpG index) and not a small region")
         return out
-    s = Q2.shape_check(rec, cell); out["shape_check"] = s
-    if not s["read"]:   # edit 272: read anyway; the shape is printed beside A, never a stop
-        out["shape_flag"] = s["reason"].replace("not read: ", "") + "; IAM-A is read and the self-reference line is used beyond the range of shapes it was measured on"
-        out["explained_shape"] = _ex("sample shape (Stage Q2)", "read, flagged", f"lowest tenth of tiles {s.get('tile_p10')}" if s.get("tile_p10") is not None else s["reason"],
-                               f"healthy at least {s['limit']:.4f} (the lowest healthy {cell} minus the margin {s['margin']:.4f})" if s.get("limit") is not None else "a healthy shape reference for this cell type",
-                               "Runtime Matrices/IAM_A_SelfRef/shape_reference_v1.json (healthy samples of GSE186458; the margin is computed from them, never typed)",
-                               "the sample's spread of methylation across the genome is outside what healthy samples of its type show (or the type has no shape reference); A is read and flagged",
-                               "read A beside its shape; a sample far from healthy is expected to sit outside the healthy shape")
+    # decision D13 (2026-12-10): the sample-shape check is retired (it rested on a reference-sample shape; the law needs no chain cell)
     r = Q2.reading(rec); A = float(r["A"])
     _d = Q2.derived_reading(rec)   # 2026-11-16: A on the derived line, beside A on the measured line
     if _d: out.update({k: (round(float(x), 6) if isinstance(x, float) else x) for k, x in _d.items()})
     out.update(A=round(A, 4), predicted=round(r["predicted"], 6), held_err=round(r["held_err"], 6), loose_share=round(r["loose_share"], 4),
                state="Normal" if B["lo"] <= A <= B["hi"] else ("above Normal" if A > B["hi"] else "below Normal"))
     out["counting"] = counting_error(rec, A, B)   # 2026-10-22 (finding F38): the reading's own counting error; recorded, never a gate
-    _ds = Q2.density_standardized(rec)   # edit 341 (development): IAM-A at the standard CpG-density mix, only when the read had positions
-    if _ds: out["density_standardized"] = {k: (round(float(x), 6) if isinstance(x, float) else x) for k, x in _ds.items()}
+    # decision D15 (2026-12-10): the CpG-density standardization (control-built weights) is retired
     _cok, _cbad = Q2.commissioned_files_ok()
     if cell in CD8_TYPES and chemistry == "whole-genome bisulfite" and _cok: out["commissioning"] = Q2.IAMA_COMMISSIONING
     elif cell in CD8_TYPES and chemistry == "whole-genome bisulfite": out["development"] = f"DEVELOPMENT - the commissioned files have changed ({', '.join(_cbad)}): not the commissioned reading"

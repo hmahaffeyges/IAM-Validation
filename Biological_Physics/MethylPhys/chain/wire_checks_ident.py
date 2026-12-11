@@ -4,7 +4,7 @@ Atlas_IAMCell_v3 (stage_deconv_tools). Each check builds a synthetic input with 
 (Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet, 74 cell types, 6,646 marker CpGs) or a small synthetic reference, runs the
 wired functions and judges the result by the check's own counting uncertainty, k = 2 (the agreed bar). Registered in wire_checks.CHECKS;
 also runnable alone:  python3 wire_checks_ident.py [W_IDENT_SHARES ...]
-W_IDENT_SHARES   shares and the platform line: planted mixtures read back unbiased; share +/- 2 u (the larger of block jackknife and joint model) covers at its stated
+W_IDENT_SHARES   shares and the platform line (a meter since decision D3): planted mixtures read back unbiased; share +/- 2 u (the larger of block jackknife and joint model) covers at its stated
                  rate; the planted offset and gain read back; Benjamini-Hochberg keeps the false-discovery share at or below 5 %; the
                  matched filter is unbiased for planted cells; the stacked signal of absent cells has mean 0 (judged on one mean per mixture).
 W_IDENT_READ     the whole stage on one planted sample with a synthetic atlas layout (classes, looseness, brilliance, L, kappa), data drawn
@@ -52,7 +52,7 @@ def _mix(rng, K, lo=2, hi=6):
     f = np.zeros(K); f[pick] = w; return f, pick
 
 
-def W_IDENT_SHARES(n_mix=50, depth=12, a=0.004, b=0.98, seed=101):
+def W_IDENT_SHARES(n_mix=50, depth=12, a=0.0, b=1.0, seed=101):
     import stage_deconv_tools as DT
     R = _ref()
     if R is None: return False, dict(reason="deconv_reference_v3.parquet missing")
@@ -69,7 +69,7 @@ def W_IDENT_SHARES(n_mix=50, depth=12, a=0.004, b=0.98, seed=101):
             absent.append(abs(fit["f"][j]) <= 2 * se[j]); zmix.append(DT.stack_z(j, y, nn, A, S, 1.0, fit["w"], fit["v"]))
         zs.append(float(np.mean(zmix))); zmix.clear()   # one mean per mixture: the absent cells of one sample share its residual
         pres = called & (fit["f"] - 2 * se > 0); calls += int(pres.sum()); falses += int((pres & (f == 0)).sum())
-        aa.append((fit["a"] - a) / max(ab_se[0], 1e-12)); bb.append((fit["b"] - b) / max(ab_se[1], 1e-12))
+        pm = DT.platform_meter(y, nn, A, S, 1.0, fit); aa.append((pm["a"] - a) / max(pm["a_se"], 1e-12)); bb.append((pm["b"] - b) / max(pm["b_se"], 1e-12))   # decision D3: the meter
     bias, fb, zs, aa, bb = map(np.array, (bias, fb, zs, aa, bb)); N = len(bias); se_b = bias.std(ddof=1) / math.sqrt(N); se_f = fb.std(ddof=1) / math.sqrt(N)
     c_cov, c_abs = float(np.mean(cov)), float(np.mean(absent)); se_c = math.sqrt(P_IN * (1 - P_IN) / N); se_a = math.sqrt(P_IN * (1 - P_IN) / len(absent))
     fdp = falses / max(calls, 1); se_fdp = math.sqrt(0.05 * 0.95 / max(calls, 1))
@@ -98,7 +98,7 @@ def W_IDENT_READ(seed=202, depth=15):
     rng = np.random.default_rng(seed); K = len(R["cells"]); lay = _layout(R, rng); AL, used, pooled = DT.law_reference(R["A"], lay)
     planted = {"hepatocyte": 0.55, "granulocytes": 0.30, "cortical neurons": 0.15}; f = np.zeros(K)
     for c_, v in planted.items(): f[R["cells"].index(c_)] = v
-    RL = dict(R, A=AL); c = _draw(RL, f, depth, rng, a=0.003, b=0.99); G = _genome(R, c)
+    RL = dict(R, A=AL); c = _draw(RL, f, depth, rng, a=0.0, b=1.0); G = _genome(R, c)
     out = DT.read(G, route="cell-free", loose_share=0.2, ref=R, layout=lay, sweeps=120, seed=1)
     need = {"status", "label", "reference", "markers_read", "overdispersion", "instrument", "goodness_of_fit", "cells", "lineages", "present",
             "unknown_cell", "law_channel", "read_origin", "peak_memory_mb", "secs"}

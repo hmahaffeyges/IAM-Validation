@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage: THE FRAGMENT FAMILY (wiring 2026-12-10, information-sphere branch). Instrument database rows AT15, AT17, AT28, B12, B14, B22, B23,
-B24, B25, B28, C15, K15 and K21. Identify by the address, score by the performance: where and how the DNA was cut (its ends and its length)
+B24, B25, B28, C15 and K21 (K15, the CpG-density standardization, retired 2026-12-10: decision D15). Identify by the address, score by the performance: where and how the DNA was cut (its ends and its length)
 is address, read with established nucleosome geometry; every score on IAM's Law comes from the law module (stage_law_constants), nothing
 typed, nothing fitted, no control samples.
 
@@ -48,7 +48,6 @@ NAMES = dict(
     F2="nucleosome footprint at each cell's unmethylated runs (cfDNA coverage dip; window protection, Snyder et al. 2016; Griffin, Doebley et al. 2022)",
     F3="nucleosome positioning sharpness by domain looseness (fragment-end phase about the 10.4 bp helical repeat; fuzziness, NucleoATAC, Schep et al. 2015)",
     F4="fragmentomics versus methylation discordance per cell (two independent meters on one sample; cross-calibration of independent experiments, as for CMB maps)",
-    density="maintenance error rate at the standard CpG-density mix (direct standardization, demography and epidemiology; gases quoted at standard temperature and pressure)",
     background="all-bare-site background: written calls and fully written molecules at CpGs every atlas cell keeps unmethylated, beside IAM's Law's stray level",
     assignment="read-level cell-of-origin assignment (each molecule's posterior over the cells present; UXM fragment-level deconvolution, Loyfer et al. 2023)",
     siblings="sibling-pair marker classes (each molecule classed between two lineage siblings at the markers that separate them most)",
@@ -78,23 +77,42 @@ def windows(pos, half=FRAGMENT_HALF_BP):
     return np.searchsorted(p, p - half, "left"), np.searchsorted(p, p + half, "right")
 
 
-def window_summary(pos_by_chrom, markers_by_chrom=None):
+def window_summary(pos_by_chrom, markers_by_chrom=None, published=None, column=None):
     """CpGs per fragment window over every CpG given, and, at the Deconvolver's marker CpGs (row numbers into each chromosome's positions),
-    how many other markers share a marker's window."""
-    n = []; other = []
+    how many other markers share a marker's window. Decision D20 (2026-12-10): when the atlas v3 sites layer carries its published
+    fragment-window column (published: {chromosome: the column's value per CpG, in the order of pos_by_chrom}; column: its name), the
+    reading is the published column, and the recomputation from the positions is kept as its check (the share of CpGs where the two agree)."""
+    n = []; other = []; pub = []
     for c, p in pos_by_chrom.items():
         lo, hi = windows(p); n.append(hi - lo)
+        if published is not None and c in published: pub.append(np.asarray(published[c], float))
+        else: pub.append(np.full(len(p), np.nan))
         mk = (markers_by_chrom or {}).get(c)
         if mk is not None and len(mk):
             pm = np.asarray(p, np.int64)[np.asarray(mk, np.int64)]; lo2, hi2 = windows(pm); other.append(hi2 - lo2 - 1)
     if not n: return _na("windows", "no CpG positions")
-    n = np.concatenate(n)
-    out = dict(name=NAMES["windows"], status="OK", window_bp=2 * FRAGMENT_HALF_BP + 1, cpgs=int(len(n)),
-               cpgs_per_window=dict(mean=_r(n.mean(), 4), p10=int(np.percentile(n, 10)), median=int(np.median(n)), p90=int(np.percentile(n, 90))))
+    n = np.concatenate(n); P = np.concatenate(pub); ok = np.isfinite(P)
+    src = n.astype(float); source = "recomputed from the atlas v3 positions (the sites layer carries no fragment-window column)"
+    out = dict(name=NAMES["windows"], status="OK", window_bp=2 * FRAGMENT_HALF_BP + 1, cpgs=int(len(n)))
+    if ok.any():
+        src = P[ok]; source = f"the atlas v3 sites layer's published column '{column}'"
+        out["recomputation_check"] = dict(cpgs_compared=int(ok.sum()), agree_share=_r(float((P[ok] == n[ok]).mean()), 6),
+                                          recomputed_mean=_r(float(n[ok].mean()), 4), published_mean=_r(float(P[ok].mean()), 4),
+                                          rule="the CpGs within +-83 bp of each CpG, from the positions (windows); kept as the published column's check")
+    out.update(source=source, cpgs_per_window=dict(mean=_r(float(src.mean()), 4), p10=int(np.percentile(src, 10)), median=int(np.median(src)), p90=int(np.percentile(src, 90))))
     if other:
         o_ = np.concatenate(other)
         out["markers"] = dict(markers=int(len(o_)), share_with_another_marker_in_window=_r((o_ > 0).mean(), 4), mean_other_markers_in_window=_r(o_.mean(), 4))
     return out
+
+
+def published_window_column(names):
+    """Decision D20: the atlas v3 sites layer's fragment-window column, found by its name (the first column whose name holds 'frag' or
+    'window'); None when the layer carries none."""
+    for c in names:
+        k = str(c).lower()
+        if k not in ("cpg", "pos") and ("frag" in k or "window" in k): return c
+    return None
 
 
 # ---------------------------------------------------------------- the fragment ends (BAM)
@@ -248,37 +266,6 @@ def discordance(fp, deconv_rows, k=K_COUNT):
                 note="a cell missing from one instrument's reference gives a discordance that is not a bias of either instrument")
 
 
-# ---------------------------------------------------------------- K15: CpG-density standardization on the law
-def density_on_law(cnt, cf):
-    """The maintenance error rate on IAM's Law, re-weighted to one fixed CpG-density mix. The Q2 counter's held error per molecule-density
-    bin (held_by_density: [isolated losses, chances], only with --q2-positions) is averaged with the standard mix's shares (measured once,
-    stage_q2_selfref.STANDARD_DENSITY_MIX) over the bins the sample covers; the factor standardized / raw (same counter, same molecules) is a
-    pure composition factor and multiplies the control-free reading (development.law_sphere.control_free). The law's expected held error is
-    unchanged: only the sample's composition is re-weighted. State from the law module's OPERATING_HALFWIDTH (k = 2)."""
-    import stage_q2_selfref as Q2
-    H = (cnt or {}).get("held_by_density")
-    if not H: return _na("density", "needs the CpG positions (--q2-positions): they give each molecule's CpG density")
-    if not cf or cf.get("status") != "OK" or cf.get("A_control_free") is None or not (cf.get("law") or {}).get("A_law_errors"):
-        return _na("density", "the control-free maintenance error rate was not read on this sample")
-    W = Q2.STANDARD_DENSITY_MIX["share"]; E = Q2.STANDARD_DENSITY_MIX["edges"]; num = den = var = iso = opp = 0.0; used = []
-    for b in range(len(W)):
-        v = H.get(f"{E[b]}-{E[b + 1]}")
-        if not v or not v[1]: continue
-        r = v[0] / v[1]; num += W[b] * r; den += W[b]; var += W[b] ** 2 * r / v[1]; used.append(b); iso += v[0]; opp += v[1]
-    out = dict(name=NAMES["density"], mix_version=Q2.STANDARD_DENSITY_MIX["version"], mix_source=Q2.STANDARD_DENSITY_MIX["source"], cover=_r(den, 4), bins_used=used,
-               mix_basis="measured by role: one fixed composition, set once from the atlas libraries")
-    if den < Q2.DENSITY_MIN_COVER or iso <= 0 or num <= 0:
-        out.update(status="NOT_ASSESSABLE", reason=f"the sample's density bins cover {den:.3f} of the standard mix (at least {Q2.DENSITY_MIN_COVER} needed) or carry no losses"); return out
-    he = num / den; se_he = math.sqrt(var) / den; raw = iso / opp; fac = he / raw
-    A = float(cf["A_control_free"]); n_err = float(cf["law"]["A_law_errors"]); se_ln = math.sqrt((se_he / he) ** 2 + 1 / n_err)
-    hw = float(LC.OPERATING_HALFWIDTH(se_ln, LC.SD_PERSON_LN_HELD)); As = A * fac; lnA = math.log(As)
-    state = "inside the operating range" if abs(lnA) <= hw else ("exceedance above" if lnA > 0 else "exceedance below")
-    out.update(status="OK", maintenance_error_rate_std=_r(As, 4), maintenance_error_rate_std_se=_r(As * se_ln, 4), state=state, operating_halfwidth_ln=_r(hw, 5),
-               composition_factor=_r(fac, 5), held_err_std=_r(he, 7), held_err_raw_binned=_r(raw, 7), maintenance_error_rate=_r(A, 4),
-               what="1 = IAM's Law at this sample's own layout, at the standard CpG-density mix; right of 1 = more held errors than the law gives")
-    return out
-
-
 # ---------------------------------------------------------------- the atlas site tables for the per-molecule readings
 def tables_from_arrays(cpg, cls, x250, present_rows, params, cells, allbare=None):
     """One chromosome, compact. cpg (N,) 1-based CpG numbers; cls (C, N) atlas classes of every cell (1 held, 2 bare); x250 (G, N) domain
@@ -313,7 +300,7 @@ def atlas_tables(present, params, r=None, chroms=AUTOSOMES, allbare=None):
     windows. None without the atlas or when no present cell is an atlas cell."""
     import stage_iamcell_atlas as V3
     if V3.root(r) is None: return None
-    parts = []; pos = {}; first = {}; n_cpg = 0; cells = None; pr = []
+    parts = []; pos = {}; first = {}; n_cpg = 0; cells = None; pr = []; pub = {}; pcol = None   # decision D20: the sites layer's published fragment-window column, when present
     for c in chroms:
         try: C = V3.layer("cls", c, r=r)
         except (AssertionError, FileNotFoundError, KeyError, ValueError): continue
@@ -322,9 +309,15 @@ def atlas_tables(present, params, r=None, chroms=AUTOSOMES, allbare=None):
         if not pr: return None
         X = V3.layer("x250", c, [cells[i] for i in pr], r=r)
         parts.append(tables_from_arrays(C["cpg"].to_numpy(), C[cells].to_numpy().T, X[[cells[i] for i in pr]].to_numpy().T, pr, params, cells, allbare))
+        try:   # decision D20: the published column read when the sites layer carries it; the recomputation stays as its check
+            import pyarrow.parquet as _pq
+            _col = published_window_column(_pq.ParquetFile(V3.checked(V3.root(r), f"tier1/sites/sites_{c}.parquet")).schema_arrow.names)
+            if _col is not None:
+                _S = V3.layer("sites", c, [_col], r=r); pub[c] = _S.set_index("cpg")[_col].reindex(C["cpg"].to_numpy()).to_numpy(np.float64); pcol = _col; del _S
+        except (AssertionError, FileNotFoundError, KeyError, ValueError): pass
         pos[c] = C["pos"].to_numpy(np.int64); first[c] = int(C["cpg"].iloc[0]); n_cpg = max(n_cpg, int(C["cpg"].max())); del C, X
     if not parts: return None
-    T = merge_tables(parts, n_cpg); T.update(cells=[cells[i] for i in pr], pos=pos, cpg_first=first)
+    T = merge_tables(parts, n_cpg); T.update(cells=[cells[i] for i in pr], pos=pos, cpg_first=first, published_windows=pub or None, published_window_column=pcol)
     return T
 
 
@@ -546,8 +539,7 @@ def channel(a, o, cnt=None):
     out = dict(stage="fragments", label="the fragment family: fragment ends and lengths (address) and per-molecule readings on IAM's Law (performance)",
                route="pat" if getattr(a, "pat", None) else ("bam" if getattr(a, "bam", None) else None))
     shares, rows = _shares(o)
-    cf = ((o.get("development") or {}).get("law_sphere") or {}).get("control_free") or {}
-    out["density_standardized"] = density_on_law(cnt or {}, cf)
+    # decision D15 (2026-12-10): the CpG-density standardization (control-built weights) is retired
     fb = getattr(a, "fragment_bam", None) or getattr(a, "bam", None); out["fragment_source"] = os.path.basename(fb) if fb else None
     if not fb:
         for k in ("F1", "F2", "F3", "F4"): out[k] = _na(k, PAT_NO_ENDS)
@@ -580,7 +572,7 @@ def channel(a, o, cnt=None):
                 for c, p in T["pos"].items():
                     a0 = T["cpg_first"][c]; k = np.sort(idx[(idx >= a0) & (idx < a0 + len(p))] - a0)
                     if len(k): mk[c] = k
-            out["windows"] = window_summary(T["pos"], mk)
+            out["windows"] = window_summary(T["pos"], mk, published=T.get("published_windows"), column=T.get("published_window_column"))
         else: out["windows"] = _na("windows", NO_SHARES if not shares else NO_ATLAS)
         with op(a.pat) as fh: out.update(pat_pass(fh, sh, T, dref, L))
     else:

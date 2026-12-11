@@ -34,6 +34,10 @@ Readings (each against the law's own expectation, with its null):
   territories      each territory (job) of the atlas v3 read on the Law Sphere: its maintenance error rate beyond its operating limit
   pair             two samples of one person (--prior-pat): pixel by pixel difference in departing share, Benjamini-Hochberg 5 %
 """
+import os as _os, tempfile as _tf
+for _k in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "ASTROPY_CONFIG_DIR", "ASTROPY_CACHE_DIR"):   # 2026-12-10: the sky-map library's settings go to a temporary folder,
+    _os.environ.setdefault(_k, _os.path.join(_tf.gettempdir(), "iamcell_" + _k.lower()))   # never the user's home (refused on locked-down machines)
+    _os.makedirs(_os.environ[_k], exist_ok=True)
 import os, numpy as np
 import stage_law_constants as LC   # IAM's Law: every law number and law function by name
 

@@ -18,6 +18,10 @@ footprint edge to 1 at a distance apod_deg inside it (apodised_mask), so the sha
 its neighbours, and divides the pseudo-C_l by w2 = mean(weight^2). The hard mask's equivalent normalisation is f_sky (w2 of a 0/1
 mask); it is not applied, so that every existing hard-mask number reproduces. Ratios to a null cancel either normalisation.
 """
+import os as _os, tempfile as _tf
+for _k in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "ASTROPY_CONFIG_DIR", "ASTROPY_CACHE_DIR"):   # 2026-12-10: the sky-map library's settings go to a temporary folder,
+    _os.environ.setdefault(_k, _os.path.join(_tf.gettempdir(), "iamcell_" + _k.lower()))   # never the user's home (refused on locked-down machines)
+    _os.makedirs(_os.environ[_k], exist_ok=True)
 import numpy as np
 
 NSIDE, LMAX, NPERM = 128, 255, 20

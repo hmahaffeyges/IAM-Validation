@@ -12,12 +12,12 @@ Q0.3 conversion  bisulfite conversion rate from the alignment record (lambda spi
 Q0.4 coverage    whole genome: molecules on every autosome -> QUARANTINE_NOT_WHOLE_GENOME (opportunities recorded; Stage Q keeps its minimum)
 Q0.5 read length share of molecules with >= 6 CpG calls (Stage Q's qualifying length) -> QUARANTINE_SHORT_READS
 Q0.6 duplicates  duplicate fraction from the alignment record (marked by Sambamba 0.6.5, as in the healthy atlas GSE186458), when one is given -> QUARANTINE_DUPLICATES
-Q0.7 specimen    purified cells of a type with a healthy shape reference (Stage Q2; a frozen position P for the retired Stage Q) -> SPECIMEN_REFUSED
+Q0.7 specimen    retired 2026-12-10 (decision D13): it rested on a reference-sample shape; the law needs no chain cell, so no specimen is refused here
 Q0.8 gate        proceed, or stop at the first refusal; every value recorded.
 
 Limits for Q0.3-Q0.6 are set from healthy files (the edge of their own range), written in a dated note before any test file is read
 (Q0_LIMITS below). Until a limit is set its check records the value with "limit not set" and does not stop the file. Q0.1, Q0.2, the
-autosome rule of Q0.4 and Q0.7 are rules, not limits, and stop the file now. Nothing is fitted."""
+autosome rule of Q0.4 are rules, not limits, and stop the file now. Nothing is fitted."""
 import os, json, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -151,11 +151,7 @@ def intake(path, specimen, cell="neutrophils", alignment_qc=None, selfref_cells=
                                     "Q0.3 conversion": "too much DNA was left unconverted, so unmethylated sites read as methylated"}.get(step, "the file failed an intake rule"),
                                     what_to_do={"Q0.1 readable": "download the file again", "Q0.2 build": "use the hg19 .pat file of the same sample: GEO usually holds both, named .hg19. and .hg38.; or let the chain fetch the right one: run_sample.py --geo-pat GSM... (Decoder: genome builds)", "Q0.4 whole genome": "give the whole-genome file",
                                     "Q0.7 specimen": "check --seq-cell", "Q0.3 conversion": "re-run the bisulfite conversion"}.get(step, "read the rule and correct the input"))
-    if selfref_cells is not None:   # chain v4, Stage Q2: the self-reference reads any purified cell type with a healthy shape reference
-        chk("Q0.7 specimen", str(cell).strip().lower() in selfref_cells, cell, "a purified cell type with a healthy shape reference (Stage Q2)", "SPECIMEN_REFUSED")
-    else:
-        sp = ACCEPTED.get(str(specimen or "").strip().lower())
-        chk("Q0.7 specimen", sp == cell, specimen, f"purified {cell} only (a position P exists for {cell})", "SPECIMEN_REFUSED")
+    # decision D13 (2026-12-10): the specimen gate (Q0.7) is retired; selfref_cells and specimen are recorded by the caller, never a refusal here
     S = scan_pat(path); rec["measured"] = {k: v for k, v in S.items() if k != "per_chrom_molecules"}
     rec["measured"]["per_chrom_molecules"] = S["per_chrom_molecules"]
     chk("Q0.1 readable", S.get("complete") and not S.get("error") and S["bad_lines"] == 0 and S["lines"] > 0,

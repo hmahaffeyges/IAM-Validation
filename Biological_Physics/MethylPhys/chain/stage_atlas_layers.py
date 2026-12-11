@@ -71,8 +71,12 @@ def set_aside_calls(Ccpg, mk, bits):
     return dict(calls_total=int(calls.sum()), by_bit=out)
 
 
-def constitutive_background(Ccpg, r, mk=None, aside=0):
-    """Maintenance error rate at the CpGs every classed atlas cell holds, against the law's held error (A_CONTROL_FREE with EPS_LAW)."""
+def constitutive_background(Ccpg, r, mk=None, aside=0, shares=None):
+    """Maintenance error rate at the CpGs every classed atlas cell holds (all-held), against the law's held error at EACH of those CpGs
+    (decision D7, AT24): EPS_DOMAIN at the CpG's own domain looseness x (atlas v3 x250) and each present cell's own loose share L (tier0
+    dictionary), mixed in the sample's cell shares and weighted by the sample's own held opportunities; never the law's flat held error
+    (cell types differ by layout only). Reading = A_CONTROL_FREE(the sample's held error, that law held error), on the atlas laboratory's
+    term; no control samples."""
     Z = np.load(V3.tier0("percell_ref_v3.npz", r=r)); ah = np.asarray(Z["allheld"], np.int64)
     err = np.asarray(Ccpg["err"], float); opp = np.asarray(Ccpg["opp"], float); n = len(opp) - 2
     ah = ah[(ah >= 1) & (ah <= n)]; n_all = int(len(ah)); left_out = 0
@@ -80,13 +84,24 @@ def constitutive_background(Ccpg, r, mk=None, aside=0):
         keep = (mk[ah] & aside) == 0; left_out = int((~keep).sum()); ah = ah[keep]
     E, O = float(err[ah].sum()), float(opp[ah].sum()); covered = int((opp[ah] > 0).sum())
     out = dict(label="maintenance error rate at the constitutively methylated background (CpGs every classed atlas cell holds)",
-               reference="the law's held error on the atlas laboratory's term (A_CONTROL_FREE with EPS_LAW); no control samples",
-               cpgs=n_all, cpgs_set_aside=left_out, cpgs_covered=covered, held_errors=int(E), held_opportunities=int(O),
-               law_held_error_as_read=float(LC.EPS_LAB(LC.EPS_LAW)))
+               reference=("the law's held error at each all-held CpG (EPS_DOMAIN at the CpG's own looseness and each present cell's own loose share), "
+                          "mixed in the sample's cell shares, on the atlas laboratory's term (A_CONTROL_FREE); no control samples"),
+               cpgs=n_all, cpgs_set_aside=left_out, cpgs_covered=covered, held_errors=int(E), held_opportunities=int(O))
     if O <= 0: out.update(status="NOT_ASSESSABLE", reason="no held opportunity at the constitutively methylated background"); return out
+    D = _dictionary(r)["cells"]; by = {str(c).strip().lower(): c for c in D}; f = {}
+    for c, v in (shares or {}).items():
+        k = by.get(str(c).strip().lower())
+        if k is not None and v and float(v) > 0 and (D.get(k) or {}).get("L") is not None: f[k] = f.get(k, 0.0) + float(v)
+    if not f:
+        out.update(status="NOT_ASSESSABLE", reason="the law's held error at each CpG needs the sample's cell shares on atlas v3 cells with their own loose share L"); return out
+    cells = sorted(f); w = np.array([f[c] for c in cells]); w = w / w.sum()
+    use = ah[opp[ah] > 0]; X, miss = _x_at(use, cells, r); eps = np.zeros(len(use))
+    for k, c in enumerate(cells): eps += w[k] * np.asarray(LC.EPS_DOMAIN(X[:, k], float(D[c]["L"])), float)
+    o_ = opp[use]; eps_law = float((o_ * eps).sum() / o_.sum())
     h = E / O; se_h = float(np.sqrt(max(h * (1 - h), 0.0) / O))
-    A = float(LC.A_CONTROL_FREE(h, LC.EPS_LAW)); se = float(LC.A_CONTROL_FREE(se_h, LC.EPS_LAW))
-    out.update(status="OK", maintenance_error_rate=h, rate_se=se_h, reading=round(A, 4), reading_se=round(se, 4))
+    A = float(LC.A_CONTROL_FREE(h, eps_law)); se = float(LC.A_CONTROL_FREE(se_h, eps_law))
+    out.update(status="OK", maintenance_error_rate=h, rate_se=se_h, reading=round(A, 4), reading_se=round(se, 4), law_held_error=eps_law,
+               law_held_error_as_read=float(LC.EPS_LAB(eps_law)), cells={c: round(float(x), 5) for c, x in zip(cells, w)}, looseness_missing=int(miss))
     if A > 0:
         hw = float(LC.OPERATING_HALFWIDTH(se / A, LC.SD_PERSON_LN_HELD)); lnA = float(np.log(A))
         out.update(operating_halfwidth_ln=round(hw, 4), operating_range=[round(float(np.exp(-hw)), 4), round(float(np.exp(hw)), 4)],
@@ -142,6 +157,72 @@ def sum_factor(rho, n):
     return float(1 + 2 * np.sum((1 - k / n) * r))
 
 
+def rho_at(rho, lags):
+    """Decision D9 (AT08): the person-difference correlation at CpG lags `lags` from a cell's measured correlation by lag (tier0 dictionary
+    person_covariance_by_lag), by the rule sum_factor uses: between measured lags the nearer measured lag below; below the first measured lag 0.
+    Lags beyond the last measured lag are not read here (the caller keeps only pairs inside the measured range)."""
+    ls = sorted(int(x) for x in (rho or {}))
+    k = np.asarray(lags, np.int64)
+    if not ls: return np.zeros(len(k))
+    j = np.searchsorted(ls, k, side="right") - 1; val = np.array([float(rho[str(x)]) for x in ls])
+    return np.where(j >= 0, val[np.clip(j, 0, len(ls) - 1)], 0.0)
+
+
+def correlated_chi2_var(cpg, S, f, v, rho):
+    """Decision D9 (AT08): the variance factor of a chi-square summed over markers whose person differences correlate along the genome.
+    cpg: the markers' CpG numbers (genomic order); S: each cell's person spread per marker (markers x cells); f: the shares; v: each marker's
+    total variance; rho: per cell its correlation by lag ({} when not measured). Two markers closer than the largest measured lag share
+    c_ij = sum_g f_g^2 S_ig S_jg rho_g(lag); their standardized residuals correlate R_ij = c_ij / sqrt(v_i v_j), and var(chi2) = 2 sum_ij R_ij^2.
+    Returns (sum_ij R_ij^2, number of correlated pairs); sum_ij R_ij^2 = N when no pair correlates."""
+    cpg = np.asarray(cpg, np.int64); N = len(cpg); f2 = np.asarray(f, float) ** 2; v = np.asarray(v, float)
+    reach = max([max(int(x) for x in r) for r in rho if r] or [0])
+    if reach <= 0 or N < 2: return float(N), 0
+    i_all, j_all = [], []
+    for d in range(1, N):
+        gap = cpg[d:] - cpg[:-d]; ok = (gap > 0) & (gap <= reach)
+        if not ok.any(): break
+        i_all.append(np.nonzero(ok)[0]); j_all.append(np.nonzero(ok)[0] + d)
+    if not i_all: return float(N), 0
+    I = np.concatenate(i_all); J = np.concatenate(j_all); lag = cpg[J] - cpg[I]; c = np.zeros(len(I))
+    for g, r in enumerate(rho):
+        if r and f2[g] > 0: c += f2[g] * S[I, g] * S[J, g] * rho_at(r, lag)
+    R = c / np.sqrt(v[I] * v[J]); return float(N + 2.0 * (R ** 2).sum()), int(len(I))
+
+
+def apply_set_aside(Ccpg, r=None):
+    """Decision D8 (2026-12-10): the sex chromosomes, chrM and allelic candidates leave every per-CpG law reading (Law Sphere, Locator, each
+    cell), as the atlas-layer readings already do: a 1/2 from an allele is not the coin flip. The sample's calls on each mask bit are recorded
+    first (set_aside_calls), then every count array of the per-CpG counter is set to 0 at the set-aside CpGs, in place (the identification by
+    address has already read them). Returns the record; key '_mask' carries the per-CpG mask bits for the atlas-layer readings."""
+    r = V3.root(r)
+    if r is None: return dict(status="NOT_AVAILABLE", applied=False, reason="atlas v3 not available (set IAMCELL_ATLAS): the set-aside CpGs cannot be named, nothing was left out")
+    n = len(Ccpg["opp"]) - 2; bits, aside = mask_bits(r); mk, _ = mask_index(r, n)
+    rec = dict(status="OK", applied=True, set_aside_from_readings=[bits[b] for b in sorted(bits) if b & aside], **set_aside_calls(Ccpg, mk, bits))
+    sel = (mk & aside) > 0
+    for k in list(Ccpg):
+        a = Ccpg[k]
+        if isinstance(a, np.ndarray) and a.shape[0] == len(sel): a[sel] = 0
+    rec["cpgs_left_out"] = int(sel.sum()); rec["_mask"] = mk
+    return rec
+
+
+def _x_at(cpgs, cells, r):
+    """Decision D7: the domain looseness x (x250 / 250) of the named cells at the given CpG numbers, from the atlas v3 x250 layer (every
+    chromosome the manifest lists). A CpG without a value takes x = 1 (the law reference's convention); their number is returned."""
+    cpgs = np.asarray(cpgs, np.int64); X = np.full((len(cpgs), len(cells)), np.nan)
+    if not len(cpgs): return X, 0
+    o = np.argsort(cpgs); cs = cpgs[o]
+    for rel in sorted(f for f in V3.manifest(r) if f.startswith("tier1/x250/")):
+        ch = rel.split("/")[-1][len("x250_"):-len(".parquet")]
+        T = V3.layer("x250", ch, list(cells), r=r); cp = T["cpg"].to_numpy(np.int64)
+        if not len(cp): continue
+        so = np.argsort(cp); cp = cp[so]; j = np.clip(np.searchsorted(cp, cs), 0, len(cp) - 1); hit = cp[j] == cs
+        for k, c in enumerate(cells):
+            if c in T.columns: X[o[hit], k] = T[c].to_numpy(np.float64)[so][j[hit]]
+    miss = int(np.isnan(X).any(1).sum())
+    return np.clip(np.nan_to_num(X / 250.0, nan=1.0), 1e-3, 1.0), miss
+
+
 def person_covariance(r, cells=None, block=None):
     D = _dictionary(r)["cells"]; out = {}
     for c, v in D.items():
@@ -191,21 +272,25 @@ def lab_split(r, where=None, n_units=None):
     return out
 
 
-def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_mask=None):
+def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_mask=None, set_aside=None):
     """The atlas-layers readings for one sample (bundle key atlas_layers). Ccpg: the per-CpG counts (stage_law_sphere.count_pat_cpg)."""
     r = V3.root(r)
     if r is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)")
     out = dict(status="OK", atlas="Atlas_IAMCell v3")
     n = len(Ccpg["opp"]) - 2; mk = None; aside = 0
     try:
-        bits, aside = mask_bits(r); mk, chroms = (cpg_mask, None) if cpg_mask is not None else mask_index(r, n)
-        out["set_aside"] = dict(status="OK", set_aside_from_readings=[bits[b] for b in sorted(bits) if b & aside], **set_aside_calls(Ccpg, mk, bits))
+        bits, aside = mask_bits(r)
+        if isinstance(set_aside, dict) and set_aside.get("_mask") is not None:   # decision D8: counted before the per-CpG law readings left these CpGs out
+            mk = set_aside["_mask"]; out["set_aside"] = {k: v for k, v in set_aside.items() if k != "_mask"}
+        else:
+            mk, chroms = (cpg_mask, None) if cpg_mask is not None else mask_index(r, n)
+            out["set_aside"] = dict(status="OK", set_aside_from_readings=[bits[b] for b in sorted(bits) if b & aside], **set_aside_calls(Ccpg, mk, bits))
     except Exception as e: out["set_aside"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200]); mk = None
     named = None
     if shares:
         D = _dictionary(r)["cells"]; by = {str(c).strip().lower(): c for c in D}
         named = sorted({by[str(c).strip().lower()] for c, v in shares.items() if v and str(c).strip().lower() in by}) or None
-    for key, fn in (("constitutive_background", lambda: constitutive_background(Ccpg, r, mk, aside)),
+    for key, fn in (("constitutive_background", lambda: constitutive_background(Ccpg, r, mk, aside, shares=shares)),
                     ("identifier_stack", lambda: identifier_stack(Ccpg, r, mk, aside)),
                     ("person_covariance", lambda: person_covariance(r, named, block)),
                     ("noise_source", lambda: noise_source(r, named)),

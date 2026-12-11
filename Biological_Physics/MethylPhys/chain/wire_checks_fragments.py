@@ -9,7 +9,6 @@ W_FRAG_PAT      planted molecules (.pat lines) from three cells at their shares,
                 recover the planted shares; unwritten runs at all-held CpGs planted at the law's per-call loss read 1, at 1.6 x the loss exceed; the
                 all-bare background planted at a known rate is recovered over the law's stray level; the law U/X/M shares recover planted states;
                 the old cut-off U/X/M keys leave the bundle.
-W_FRAG_DENSITY  the CpG-density standardization on the law against a hand computation; low cover and missing positions are not read.
 """
 import os, sys, json, hashlib, tempfile, types
 import numpy as np
@@ -212,25 +211,7 @@ def W_FRAG_PAT(seed=23, n_held=60000, n_bare=40000, n_mark=6000, bg_rate=0.003, 
     return okA and okS and okR and okB and okU and okC and not bad_words, info
 
 
-def W_FRAG_DENSITY():
-    import stage_fragments as SF, stage_q2_selfref as Q2, stage_law_constants as LC
-    E = Q2.STANDARD_DENSITY_MIX["edges"]; W = Q2.STANDARD_DENSITY_MIX["share"]
-    rates = [0.02, 0.025, 0.03, 0.035, 0.04, 0.045, 0.05, 0.06, 0.07]; opp = [1000, 8000, 30000, 60000, 80000, 120000, 40000, 20000, 3000]
-    H = {f"{E[b]}-{E[b + 1]}": [rates[b] * opp[b], opp[b]] for b in range(9)}
-    cf = dict(status="OK", A_control_free=1.2, law=dict(A_law_errors=5000))
-    hs = sum(w * r for w, r in zip(W, rates)) / sum(W); raw = sum(r * o for r, o in zip(rates, opp)) / sum(opp); want = 1.2 * hs / raw
-    out = SF.density_on_law(dict(held_by_density=H), cf)
-    ok1 = out["status"] == "OK" and abs(out["maintenance_error_rate_std"] - round(want, 4)) < 1e-9 and abs(out["composition_factor"] - round(hs / raw, 5)) < 1e-9
-    hw = float(LC.OPERATING_HALFWIDTH(float(np.sqrt(sum(w * w * r / o for w, r, o in zip(W, rates, opp)) / sum(W) ** 2 / hs ** 2 + 1 / 5000)), LC.SD_PERSON_LN_HELD))
-    ok1 = ok1 and abs(out["operating_halfwidth_ln"] - round(hw, 5)) < 1e-9
-    H2 = {k: v for k, v in H.items() if not k.startswith(("5-", "6-"))}; out2 = SF.density_on_law(dict(held_by_density=H2), cf)
-    out3 = SF.density_on_law({}, cf); out4 = SF.density_on_law(dict(held_by_density=H), {})
-    ok2 = out2["status"] == "NOT_ASSESSABLE" and out3["status"] == "NOT_AVAILABLE" and "--q2-positions" in out3["reason"] and out4["status"] == "NOT_AVAILABLE"
-    return ok1 and ok2, dict(read=out["maintenance_error_rate_std"], hand=round(want, 4), factor=out["composition_factor"], state=out["state"],
-                             low_cover=out2.get("reason"), no_positions=out3["reason"], no_control_free=out4["reason"])
-
-
-FRAGMENT_CHECKS = dict(W_FRAG_WINDOWS=W_FRAG_WINDOWS, W_FRAG_BAM=W_FRAG_BAM, W_FRAG_PAT=W_FRAG_PAT, W_FRAG_DENSITY=W_FRAG_DENSITY)
+FRAGMENT_CHECKS = dict(W_FRAG_WINDOWS=W_FRAG_WINDOWS, W_FRAG_BAM=W_FRAG_BAM, W_FRAG_PAT=W_FRAG_PAT)
 
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(FRAGMENT_CHECKS); bad = 0

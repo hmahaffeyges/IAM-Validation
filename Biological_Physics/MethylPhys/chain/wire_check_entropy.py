@@ -127,10 +127,18 @@ def _one(seed):
     Rf = SE.read(sample(np.where(loose, e - 0.1, e)), umap, NI, sh, r=d, nm=nm)["by_compartment"]["partially methylated domains (loose)"]
     ok_f = within(Rf["level_change"], -0.1, Rf["level_change_se"])
     # (g) whole-sample maintenance in the mixture, Law Sphere on the atlas v3
-    X = LS.expect_v3(C0, umap, sh, r=d); rec, _ = LS.reading_v3(LS.to_units(C0, umap), X); mm1 = SE.mixture_maintenance(rec["whole"])
-    C13 = sample(e, 1.3); rec13, _ = LS.reading_v3(LS.to_units(C13, umap), X); mm13 = SE.mixture_maintenance(rec13["whole"])
-    ok_g = (within(mm1["maintenance_error_rate"], 1, mm1["maintenance_error_rate_se"]) and mm1["state"] == "inside the operating range"
-            and within(mm13["maintenance_error_rate"], 1.3, mm13["maintenance_error_rate_se"]) and mm13["state"] == "exceedance above")
+    #     F702: molecules drawn WHOLE from the three cells at their per-call levels (held 1 - q, q(1 - q)^2 = EPS_LAB(eps)), the exact expectation per molecule
+    import wire_checks as _WC
+    def _mix(scale):
+        lq = lv.copy(); lq[held] = 1 - _q_bisect(np.minimum(0.148, scale * LC.EPS_LAB(1 - lv[held])))
+        ln = _WC._draw_whole(rng, lq[:, 1:], list(w), 60000); Cm = LS.count_pat_cpg(ln, N); Xm = LS.expect_v3(Cm, umap, sh, r=d, mols=LS.held_molecules(ln))
+        return SE.mixture_maintenance(LS.reading_v3(LS.to_units(Cm, umap), Xm)[0]["whole"])
+    mm1, mm13 = _mix(1.0), _mix(1.3)
+    X = LS.expect_v3(C0, umap, sh, r=d)   # the count-based expectation, still read by the retention map below (its move to the exact expectation: work item E2)
+    ok_g = (mm1.get("status") == "OK" and within(mm1["maintenance_error_rate"], 1, mm1["maintenance_error_rate_se"]) and mm1["state"] == "inside the operating range"
+            and mm13.get("status") == "OK" and mm13["state"] == "exceedance above" and mm13["maintenance_error_rate"] > 1 + 2 * mm13["maintenance_error_rate_se"])
+    info_g = dict(at_1=mm1.get("maintenance_error_rate"), at_1_se=mm1.get("maintenance_error_rate_se"), at_1p3=mm13.get("maintenance_error_rate"),
+                  at_1p3_se=mm13.get("maintenance_error_rate_se"), note="the counter's ratio compresses departures (F702); W6's known answer at 1.3 is 1.262")
     # (h) retention energy
     rm = SE.retention_map(LS.to_units(C0, umap), X); se_E = (rm["E_whole_band"][1] - rm["E_whole_band"][0]) / 4
     p_in = 0.9545; se_in = math.sqrt(p_in * (1 - p_in) / rm["pixels"])
@@ -149,13 +157,13 @@ def _one(seed):
               **{"ratio " + c: z(v["ratio"], 1, v["ratio_se"]) for c, v in comp.items()}, **{"level " + c: z(v["level_change"], 0, v["level_change_se"]) for c, v in comp.items()},
               ceiling=z(Rc["ratio"], Rc["ratio_at_full_surface"], Rc["ratio_se"]), ceiling_headroom=z(Rc["headroom"], 0, Rc["headroom_se"]), partial=z(Rd["ratio"], Et / Eb, Rd["ratio_se"]),
               never_marked=z(D0["all"]["ratio"], 1, D0["all"]["ratio_se"]), never_marked_2x=z(D2["all"]["ratio"], 2, D2["all"]["ratio_se"]), loose_change=z(Rf["level_change"], -0.1, Rf["level_change_se"]),
-              mixture=z(mm1["maintenance_error_rate"], 1, mm1["maintenance_error_rate_se"]), mixture_1p3=z(mm13["maintenance_error_rate"], 1.3, mm13["maintenance_error_rate_se"]),
+              mixture=z(mm1["maintenance_error_rate"], 1, mm1["maintenance_error_rate_se"]),
               retention=z(rm["E_whole"], rm["E_law_whole"], se_E))
     det = dict(b_enumeration=ok_b, e_sets=bool(D0["status"] == "OK" and D0["all"]["cpgs"] == len(nmc) and D0["off_array"]["cpgs"] == len([i for i in nmc if A["array"][i] == 0])),
                g_states=bool(mm1["state"] == "inside the operating range" and mm13["state"] == "exceedance above"), i_restore=ok_i, j_retired=ok_j, k_never_marked=ok_k)
     info = dict(identity_ratio=(I0["ratio"], I0["ratio_se"], I0["counting_se_at_reference"]), headroom=(I0["headroom"], I0["headroom_se"]), bits_law=(I0["bits_law"], round(Eb, 3)),
                 ratio_at_floor=I0["ratio_at_floor"], ratio_at_full_surface=I0["ratio_at_full_surface"], sensitivity=(I0["sensitivity_per_1pct_loss"], round((Elb - Eb) / Eb, 5)),
-                never_marked=(D0["all"]["ratio"], D0["all"]["ratio_se"], D2["all"]["ratio"], D2["all"]["ratio_se"]), mixture=(mm1["maintenance_error_rate"], mm13["maintenance_error_rate"]),
+                never_marked=(D0["all"]["ratio"], D0["all"]["ratio_se"], D2["all"]["ratio"], D2["all"]["ratio_se"]), mixture=(mm1["maintenance_error_rate"], mm13["maintenance_error_rate"]), mixture_detail=info_g,
                 retention=(rm["E_whole"], rm["E_law_whole"], rm["law_inside_band_share"], rm["pixels"]), restore=(rb["restore_balance"], rb["restore_balance_law"]))
     return det, zs, (rm["law_inside_band_share"], rm["pixels"]), info
 

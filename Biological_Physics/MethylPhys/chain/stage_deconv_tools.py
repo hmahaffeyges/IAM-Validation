@@ -43,6 +43,10 @@ LINEAGE_RHO = -0.5   # reporting convention: two cells share a lineage when the 
 READ_MIN_CPG = 3     # a molecule judged against the full surface (coin flip) needs at least this many marker CpGs
 READ_GUARD = 1e-4    # numerical guard only: a molecule's likelihood under a cell is never exactly 0
 NB_V3 = 50           # contiguous blocks of marker CpGs (genomic order) in the block jackknife
+LINE_APPLIED = False   # decision D3 (2026-12-10): ONE correction on the levels, the chain's laboratory correction (stage_conv_corr), made before
+                       # the fit; the platform line (a + b x level) is a meter printed beside it (platform_meter), never applied a second time
+LAW_REFERENCE_MAIN = True   # decision D2 (2026-12-10): the law-level reference is the main Deconvolver's identification reference (law_reference_v3),
+                            # set by the planted check W_LAWREF (wire_checks_lawref.py), met against the measured-level reference
 _LAYOUT = {}         # the atlas layout at the marker CpGs (cls, x, brilliance), read once per process
 
 
@@ -81,14 +85,20 @@ def _gls_op(A, w):
     return P @ Hm, c1 / s1, Hm
 
 
-def fit_v3(y, n, A, S, phi, w=None, iters=60, cov=True):
+def fit_v3(y, n, A, S, phi, w=None, iters=60, cov=True, line=None):
     """Shares and the platform calibration line together: level_read = a + b (A f). Weights fixed before the data are read (the model at equal
     shares), so the shares are linear in the levels and unbiased; a and b by weighted least squares on every marker (no marker is identity-blind
     on this reference), alternated with the shares to convergence. Returns f, a, b, the share covariance (sandwich, the model's variance at the
-    fitted point) and the pieces the other tools need."""
+    fitted point) and the pieces the other tools need. Decision D3: by default (LINE_APPLIED False) the line is NOT applied; the shares come
+    from the laboratory-corrected levels directly (a = 0, b = 1), and the line is read beside them by platform_meter."""
     K = A.shape[1]
     if w is None: f0 = np.full(K, 1.0 / K); w = 1.0 / _var(A @ f0, n, f0, S, phi)
     L, c0, Hm = _gls_op(A, w); a, b = 0.0, 1.0
+    if not (LINE_APPLIED if line is None else line):   # decision D3: the shares on the laboratory-corrected levels; the line is metered, never applied
+        z = y; f = L @ z + c0; p = A @ f; v = _var(p, n, f, S, phi)
+        if not cov: return dict(f=f, a=0.0, b=1.0, w=w, v=v, L=L, c0=c0, z=z, p=p, line_applied=False)
+        return dict(f=f, a=0.0, b=1.0, w=w, v=v, L=L, c0=c0, cov=(L * v[None, :]) @ L.T, cov_ab=np.zeros((2, 2)), z=z, p=p,
+                    raw_sum=float((Hm @ z).sum()), line_applied=False)
     for _ in range(iters):
         f = L @ ((y - a) / b) + c0; x = A @ f; X = np.column_stack([np.ones_like(x), x])
         ab = np.linalg.solve(X.T @ (X * w[:, None]), X.T @ (w * y)); done = abs(ab[0] - a) < 1e-10 and abs(ab[1] - b) < 1e-10
@@ -103,6 +113,30 @@ def fit_v3(y, n, A, S, phi, w=None, iters=60, cov=True):
     J[K, :K] = -b * (Wa @ one); J[K + 1, :K] = Wa @ r - b * (Wa @ x); J[K, K] = -(w.sum()); J[K, K + 1] = J[K + 1, K] = -(w @ x); J[K + 1, K + 1] = -(w @ (x * x))
     Gy = np.vstack([-L / b, w[None, :], (w * x)[None, :]]); D = -np.linalg.solve(J, Gy); full = (D * v[None, :]) @ D.T
     return dict(f=f, a=a, b=b, w=w, v=v, L=L, c0=c0, cov=full[:K, :K], cov_ab=full[K:, K:], z=z, p=p, raw_sum=float((Hm @ z).sum()))
+
+
+def platform_meter(y, n, A, S, phi, fit, nb=NB_V3):
+    """Decision D3 (2026-12-10): the platform calibration line read as a METER beside the laboratory correction, never applied. With the shares
+    fixed at the fit (made on the laboratory-corrected levels), the levels are regressed on the mixture's reference level, level = a + b x (A f),
+    with the fit's own fixed weights. Its uncertainty is the larger of the joint model (sandwich at the fitted point) and the block jackknife
+    over contiguous marker blocks (GUM: the larger of Type A and Type B when they measure the same thing, as decision D4). On the atlas's
+    scale the line reads a = 0 and b = 1 within k = 2; a departure says the laboratory correction left a residual line, recorded, never
+    removed a second time."""
+    x = A @ fit["f"]; w = fit["w"]; X = np.column_stack([np.ones_like(x), x]); G = X.T @ (X * w[:, None])
+    ab = np.linalg.solve(G, X.T @ (w * y)); Gi = np.linalg.inv(G); p = X @ ab; v = _var(p, n, fit["f"], S, phi)
+    cov = Gi @ ((X * (w * w * v)[:, None]).T @ X) @ Gi; se_m = np.sqrt(np.clip(np.diag(cov), 0, None))
+    N = len(y); e = np.linspace(0, N, nb + 1).astype(int); J = []
+    for k in range(nb):
+        keep = np.ones(N, bool); keep[e[k]:e[k + 1]] = False; Xk = X[keep]; wk = w[keep]
+        J.append(np.linalg.solve(Xk.T @ (Xk * wk[:, None]), Xk.T @ (wk * y[keep])))
+    J = np.array(J); se_j = np.sqrt((nb - 1) / nb * ((J - J.mean(0)) ** 2).sum(0)); se = np.maximum(se_m, se_j)
+    a, b = float(ab[0]), float(ab[1])
+    return dict(a=round(a, 6), b=round(b, 6), a_se=round(float(se[0]), 6), b_se=round(float(se[1]), 6),
+                on_the_atlas_scale=bool(abs(a) <= K_COVER * se[0] and abs(b - 1.0) <= K_COVER * se[1]), applied=False,
+                name="platform calibration line (offset and gain), a meter beside the laboratory correction",
+                note=("level = a + b x the mixture's reference level, read with the shares fixed; ONE correction acts on the levels (the laboratory "
+                      "correction, before the fit); this line is printed beside it and never applied (decision D3)"),
+                uncertainty="the larger of the joint model and the block jackknife (k = 2 for on_the_atlas_scale)")
 
 
 def jackknife_v3(y, n, A, S, phi, w, nb=NB_V3):
@@ -191,14 +225,24 @@ def stack_z(k, y, n, A, S, phi, w, v, wk=None):
     den = float(np.sqrt((c ** 2 * v).sum())); return float((c * (y - po)).sum() / den) if den > 0 else None
 
 
-def gof_v3(y, p, v, A, fit):
+def gof_v3(y, p, v, A, fit, S=None, cpg=None, rho=None):
     """Goodness of fit: chi-square of the standardized residual per degree of freedom, split into the part some re-weighting of the atlas cells
     could explain (its projection on the cells' span and the offset) and the part no atlas cell explains (orthogonal: a cell missing from the
-    atlas, or the person's own departure)."""
+    atlas, or the person's own departure). Its null width (k = 2) carries the genome covariance of person differences (decision D9, AT08):
+    markers closer than the largest measured lag share person variance, sum_g f_g^2 S_ig S_jg rho_g(lag) (stage_atlas_layers.
+    correlated_chi2_var), so var(chi2) = 2 sum_ij R_ij^2; without the atlas layout's correlation by lag the markers are taken as independent
+    (var(chi2) = 2 N) and the record says so."""
     r = (y - p) / np.sqrt(v); N, K = A.shape; X = np.column_stack([A * fit["b"], np.ones(N)]) / np.sqrt(v)[:, None]
     beta = np.linalg.lstsq(X, r, rcond=None)[0]; rs = X @ beta; chi = float((r ** 2).sum()); cs = float((rs ** 2).sum()); dof = max(N - K - 1, 1)
-    return dict(chi2_red=round(chi / dof, 4), chi2_span=round(cs, 3), chi2_orthogonal=round(chi - cs, 3), dof=int(dof),
-                out4_share=round(float((np.abs(r) > 4).mean()), 6), name="goodness of fit (reduced chi-square, residual null test)")
+    s2, pairs, basis = float(N), 0, "markers taken as independent (no correlation by lag in the atlas layout)"
+    if S is not None and cpg is not None and rho is not None and any(rho):
+        import stage_atlas_layers as AL
+        s2, pairs = AL.correlated_chi2_var(cpg, S, fit["f"], v, rho); basis = "genome covariance of person differences (atlas v3 correlation by lag, AT08)"
+    hw = K_COVER * float(np.sqrt(2.0 * s2)) / dof; red = chi / dof
+    return dict(chi2_red=round(red, 4), chi2_span=round(cs, 3), chi2_orthogonal=round(chi - cs, 3), dof=int(dof),
+                out4_share=round(float((np.abs(r) > 4).mean()), 6), name="goodness of fit (reduced chi-square, residual null test)",
+                null_halfwidth_k2=round(hw, 4), null_state=("within the null (k = 2)" if abs(red - 1.0) <= hw else ("above the null" if red > 1.0 else "below the null")),
+                correlated_pairs=int(pairs), null_basis=basis)
 
 
 def unknown_states(x, L, kappa):
@@ -269,7 +313,8 @@ def marker_layout(R, r=None):
     D = json.load(open(V3.tier0("dictionary.json", r=root)))["cells"]
     Lg = np.array([float((D.get(c) or {}).get("L")) if (c and (D.get(c) or {}).get("L") is not None) else np.nan for c in cols])
     kg = np.array([float((D.get(c) or {}).get("kappa")) if (c and (D.get(c) or {}).get("kappa") is not None) else np.nan for c in cols])
-    lay = dict(cls=out["cls"], x=np.clip(out["x250"] / 250.0, 1e-3, 1.0), brill=out["brill10"], L=Lg, kappa=kg,
+    rho = [((D.get(c) or {}).get("person_covariance_by_lag") or {}) if c else {} for c in cols]   # decision D9: each cell's correlation by lag (AT08)
+    lay = dict(cls=out["cls"], x=np.clip(out["x250"] / 250.0, 1e-3, 1.0), brill=out["brill10"], L=Lg, kappa=kg, rho=rho,
                source="Atlas_IAMCell_v3 tier1 cls, x250, brill10 at the marker CpGs; tier0/dictionary.json", unmatched=[c for c, a in zip(R["cells"], cols) if a is None])
     _LAYOUT[key] = lay; return lay
 
@@ -293,6 +338,28 @@ def law_reference(A, lay):
     return AL, used, pooled
 
 
+def law_reference_v3(dsr, layout=None):
+    """Decision D2 (W_LAWREF met, 2026-12-10): the main Deconvolver's identification reference on IAM's Law. dsr: the v3 reference as Stage D21
+    reads it (stage_seq_atlas.deconv_reference_v3: R with the mu and sd tables, and the marker ids). Each cell's level at a marker becomes the
+    law's level where the atlas layout classes it held or unmethylated (law_reference: the held level of EPS_DOMAIN at the marker's looseness
+    and the cell's loose share, the stray level STRAY_DOMAIN), its measured level where loose or unclassed (layout, measured by role); the
+    person spread sd is unchanged. Returns ((R_law, markers), record); (dsr, record with the reason) when the atlas layout is not available."""
+    import pandas as pd
+    R0, M = dsr; Rv = load_v3()
+    lay = layout if layout is not None else (marker_layout(Rv) if Rv is not None else None)
+    if Rv is None or lay is None or not np.isfinite(np.asarray(lay["L"], float)).any():
+        return dsr, dict(reference="measured levels", reason="the atlas v3 layout at the markers is not available (IAMCELL_ATLAS): the measured-level reference is read, labelled")
+    AL, used, pooled = law_reference(Rv["A"], lay)
+    T = pd.DataFrame(AL, index=[int(c) for c in Rv["cpg"]], columns=list(Rv["cells"]))
+    mu = R0["mu"].copy(); vals = T.reindex([int(float(k)) for k in mu.index])[list(mu.columns)].to_numpy()
+    mu.loc[:, :] = np.where(np.isfinite(vals), vals, mu.to_numpy())
+    noL = [c for c, L in zip(Rv["cells"], np.asarray(lay["L"], float)) if not np.isfinite(L)]
+    rec = dict(reference="IAM's Law (held and unmethylated levels from M and each cell's layout; loose and unclassed levels measured, as layout)",
+               law_levels_used=int(used.sum()), cells_on_the_law=int(used.any(0).sum()), kappa_pooled_cells=[Rv["cells"][g] for g in pooled],
+               cells_without_their_own_L=noL, decided_by="W_LAWREF (wire_checks_lawref.py), decision D2")
+    return (dict(R0, mu=mu, reference="law"), M), rec
+
+
 def _brill_weights(lay, k, N):
     """Cell k's brilliance at each marker as a weight (mean 1 over markers with a value; 0 where the atlas gives none). None without the layout."""
     if lay is None or lay.get("brill") is None: return None
@@ -302,7 +369,7 @@ def _brill_weights(lay, k, N):
 
 def read_origin(lines, R, fit, max_iter=200):
     """Read-level cell of origin (fragment-level deconvolution; credit: the read-level methods of the field). Every molecule that covers marker
-    CpGs is scored under each cell's level read through the sample's own platform line (a + b mu); identical molecules are pooled. The
+    CpGs is scored under each cell's level read at its reference level (the laboratory correction is already on the sample's levels; the platform line is a meter, never applied: D3); identical molecules are pooled. The
     molecules' shares by EM (the cells' shares as the starting point); each molecule's posterior gives the cell it most likely came from and
     the split between lineage siblings on one fragment. Molecules with at least READ_MIN_CPG marker CpGs that every atlas cell explains worse
     than the full surface (every CpG a coin flip) are counted as unlike any atlas cell."""
@@ -370,12 +437,14 @@ def measure_phi(C, units=None, min_calls=10):
         ratio = new
     return dict(phi=max(ratio, 1.0), phi_raw=round(ratio, 4), measured=True, units=int(keep.sum()), min_calls=int(min_calls), note="measured from the sample's two read halves")
 
-def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=None, ref=None, layout=None, sweeps=400, seed=0):
+def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=None, ref=None, layout=None, sweeps=400, seed=0, site_counts=None, lab_ref=None):
     """Every Deconvolver tool on one sequenced sample, on Atlas_IAMCell_v3. Ccpg: the chain's per-CpG counts (stage_law_sphere.count_pat_cpg:
     meth/calls in two read halves); route: the intake's route (recorded); C_units: the sample's pixel counts, used only to measure its copy
     overdispersion when the marker CpGs alone are too thin; loose_share: the sample's own loose share (the unknown cell's layout); lines: the
     sample's molecule lines (read-level origin; None skips it); ref / layout: a reference and atlas layout given directly (planted checks);
-    by default the chain's v3 reference and the atlas at IAMCELL_ATLAS."""
+    by default the chain's v3 reference and the atlas at IAMCELL_ATLAS. site_counts / lab_ref (decision D3): the islands meter's counts and the
+    laboratory correction's reference; when given, the sample's levels are put on the atlas's scale by the chain's ONE laboratory correction
+    (stage_conv_corr.apply_levels, unclipped) before the fit, and the platform line is metered beside it, never applied."""
     t0 = time.time(); R = ref or load_v3()
     if R is None: return dict(status="NOT_AVAILABLE", label=DEV_LABEL, reason="Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing")
     if Ccpg is None: return dict(status="NOT_RUN", label=DEV_LABEL, reason="needs the sample's per-CpG counts (a sequencing molecule file)")
@@ -385,8 +454,15 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
     if PH["phi"] is None and C_units is not None: PH = measure_phi(C_units); basis = "the sample's pixels' two read halves (the marker CpGs alone too thin)"
     PH["basis"] = basis if PH["phi"] is not None else "not measured: the counting floor used"; ph = PH["phi"] if PH["phi"] is not None else PHI
     A, S = R["A"][ok], R["S"][ok]; y = m[ok] / n[ok]; nn = n[ok]; cpg = R["cpg"][ok]
+    labrec = dict(applied=False, reason="no islands-meter counts given: the levels are read as counted")
+    if site_counts is not None:   # decision D3: ONE correction on the levels, the chain's laboratory correction, before the fit
+        import stage_conv_corr as CC
+        y, labrec = CC.apply_levels(y, site_counts, lab_ref if lab_ref is not None else CC.load_ref(), clip=False); y = np.asarray(y, float)
     lay = layout if layout is not None else marker_layout(R)
     layk = None if lay is None else {k: (v[ok] if isinstance(v, np.ndarray) and v.ndim == 2 else v) for k, v in lay.items()}
+    A_meas = A; ref_levels = "measured levels (the atlas v3 layout is not available: no law-level reference)"
+    if LAW_REFERENCE_MAIN and layk is not None and np.isfinite(np.asarray(layk["L"], float)).any():   # decision D2: identify on the law-level reference
+        A = law_reference(A_meas, layk)[0]; ref_levels = "IAM's Law (held and unmethylated levels from M and each cell's layout; loose and unclassed measured, as layout)"
     fit = fit_v3(y, nn, A, S, ph); f, a, b, v = fit["f"], fit["a"], fit["b"], fit["v"]
     Cj, ab_jk = jackknife_v3(y, nn, A, S, ph, fit["w"]); se, se_j, se_m, ab_se = share_u(fit, Cj, ab_jk)
     qv, called = look_elsewhere(f, se); grp, _ = lineages_v3(fit["cov"], T)
@@ -399,7 +475,7 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
         fo = fit_v3(y, nn, A[:, sup], S[:, sup], ph); vo = 1.0 / fo["v"]; As = A[:, sup]
         Son = sample_simplex(fo["b"] ** 2 * (As.T @ (As * vo[:, None])), fo["b"] * (As.T @ (vo * (y - fo["a"]))), np.clip(fo["f"], 1e-6, None),
                              n_sweeps=sweeps, burn=sweeps // 4, thin=3, seed=seed)
-    gof = gof_v3(y, fit["p"], v, A, fit)
+    gof = gof_v3(y, fit["p"], v, A, fit, S=S, cpg=cpg, rho=(layk or {}).get("rho"))   # decision D9: the null width with the genome covariance
     cells = []
     for k, t in enumerate(T):
         sib = [j for j in range(nC) if grp[j] == grp[k]]; wk = _brill_weights(layk, k, len(y))
@@ -422,10 +498,8 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
             lin[g] = dict(members=[T[j] for j in sib], share=round(float(f[sib].sum()), 5), se=round(float(np.sqrt(max(Cj[np.ix_(sib, sib)].sum(), 0.0))), 5))
     out = dict(status="OK", label=DEV_LABEL, reference=f"Atlas_IAMCell_v3 ({R['version']}, {nC} cell types, {len(R['cpg'])} marker CpGs)", route=route,
                markers_read=int(ok.sum()), markers=int(len(R["cpg"])), overdispersion=PH,
-               instrument=dict(a=round(a, 5), b=round(b, 5), a_se=round(float(ab_se[0]), 5), b_se=round(float(ab_se[1]), 5),
-                               name="platform calibration line (offset and gain; a null channel, as in CMB null tests)",
-                               note="level read = a + b x reference level, fitted with the shares over every marker CpG (no marker on this reference is identity-blind)"),
-               raw_sum=round(fit["raw_sum"], 5), goodness_of_fit=gof, cells=cells, lineages=sorted(lin.values(), key=lambda r: -r["share"]),
+               instrument=platform_meter(y, nn, A, S, ph, fit), laboratory_correction=labrec,   # decision D3: the line metered, never applied
+               raw_sum=round(fit["raw_sum"], 5), reference_levels=ref_levels, goodness_of_fit=gof, cells=cells, lineages=sorted(lin.values(), key=lambda r: -r["share"]),
                lineage_rule=f"cells whose share errors correlate at or below {LINEAGE_RHO} on this sample's counts (the reference's weak directions)",
                present=[r["cell"] for r in cells if r["present"] and r["called_after_look_elsewhere"]],
                detection_rule=f"present: share - {K_COVER} u > 0 (u the larger of the block jackknife and the joint model) and kept by Benjamini-Hochberg at q <= {BH_Q} over all {nC} cells",
@@ -445,18 +519,20 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
     else: out["unknown_cell"] = dict(status="NOT_RUN", reason="needs the sample's loose share or the atlas dictionary's L")
     if layk is not None and np.isfinite(layk["L"]).any():
         try:
-            AL, used, pooled = law_reference(A, layk); fl = fit_v3(y, nn, AL, S, ph)
+            AL, used, pooled = law_reference(A_meas, layk); fl = fit_v3(y, nn, AL, S, ph)
+            fm = fl if A is A_meas else fit_v3(y, nn, A_meas, S, ph)   # decision D2: the measured levels read beside, labelled
             out["law_channel"] = dict(status="OK", name="methylation-level deconvolution with physics-based reference channels",
                                       shares={T[g]: round(float(fl["f"][g]), 5) for g in np.argsort(-fl["f"])[:12]},
                                       share_se_model={T[g]: round(float(np.sqrt(max(fl["cov"][g, g], 0))), 5) for g in np.argsort(-fl["f"])[:12]},
-                                      chi2_red_law=gof_v3(y, fl["p"], fl["v"], AL, fl)["chi2_red"], chi2_red_measured=gof["chi2_red"],
-                                      instrument=dict(a=round(fl["a"], 5), b=round(fl["b"], 5)), law_levels_used=int(used.sum()),
+                                      chi2_red_law=gof_v3(y, fl["p"], fl["v"], AL, fl)["chi2_red"], chi2_red_measured=gof_v3(y, fm["p"], fm["v"], A_meas, fm)["chi2_red"],
+                                      shares_measured_reference={T[g]: round(float(fm["f"][g]), 5) for g in np.argsort(-fm["f"])[:12]},
+                                      law_levels_used=int(used.sum()), role=("the main Deconvolver's identification reference (W_LAWREF met; decision D2)" if LAW_REFERENCE_MAIN else "beside the measured-level reference, labelled (W_LAWREF not met)"),
                                       cells_on_the_law=int((used.any(0)).sum()), kappa_pooled_cells=[T[g] for g in pooled],
                                       rule="held: 1 - q with q(1 - q)^2 = T eps(x, L); bare: 1/(1 + D(x, L, kappa)); loose or unclassed: the measured atlas level (layout, by role)")
         except Exception as e: out["law_channel"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     else: out["law_channel"] = dict(status="NOT_AVAILABLE", reason="needs the atlas v3 layout at the markers (cls, x250) and the dictionary's L (IAMCELL_ATLAS)")
     if lines is not None:
-        try: out["read_origin"] = read_origin(lines, R, fit)
+        try: out["read_origin"] = read_origin(lines, (dict(R, A=law_reference(R["A"], lay)[0]) if A is not A_meas else R), fit)   # decision D2: the same reference
         except Exception as e: out["read_origin"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     else: out["read_origin"] = dict(status="NOT_RUN", reason="no molecule lines given")
     out.update(peak_memory_mb=_peak_rss_mb(), secs=round(time.time() - t0, 1)); return out
