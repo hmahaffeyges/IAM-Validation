@@ -9784,7 +9784,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 
 | Folder | Files | Size | Split into parts | Tables and how they hold cell types | Read by | Readers that read selected columns |
 |---|---|---|---|---|---|---|
-| `chain/Runtime Matrices/Atlas_Law_Calibration` | 2 | 19 kB | no | no tables | `stage_atlas_layers.py` | `stage_atlas_layers.py` |
+| `chain/Runtime Matrices/Atlas_Law_Calibration` | 3 | 29 kB | no | no tables | `stage_atlas_layers.py` | `stage_atlas_layers.py` |
 | `chain/Runtime Matrices/Atlas_V21` | 4 | 3.0 MB | no | no tables | `MethylPhys_Interface/report_globe_v4.py`, `stage_array_law.py`, `stage_metaa_atlas.py`, `stage_q2_globe.py` | `MethylPhys_Interface/report_globe_v4.py`, `stage_array_law.py`, `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Bare_Side` | 2 | 10 kB | no | no tables | none found by name | none |
 | `chain/Runtime Matrices/CScore_Limits` | 2 | 1 kB | no | no tables | `stage_metaa_atlas.py` | `stage_metaa_atlas.py` |
@@ -9825,7 +9825,7 @@ Every folder under `chain/Runtime Matrices`, with its README in full and its fil
 
 Generated from IAM-Web's database. Each atlas column's residual against the law after the atlas laboratory's own terms (held error 1.128, level at held places 1.046), its flag and candidate causes. Read by run_sample.py and attached to every reading that names an atlas cell; nothing is rescaled. Rules and method: the Decoder, run_sample.py::main.
 
-Files: `README.md`, `atlas_law_calibration_v1.json`
+Files: `README.md`, `atlas_law_calibration_v1.json`, `atlas_law_calibration_v3.json`
 
 ### Atlas_V21
 

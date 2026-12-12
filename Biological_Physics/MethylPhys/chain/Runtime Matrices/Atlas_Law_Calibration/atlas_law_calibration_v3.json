@@ -1,0 +1,513 @@
+{
+ "version": "v3 (Atlas_IAMCell_v3; decision K17, 2026-12-11)",
+ "laboratory_terms": {
+  "ATLAS_TERM_LAW": 0.9271
+ },
+ "_rule": "a column is off the law when its median maintenance reading (over the law module's laboratory term) lies more than 2 u from 1 on the ln scale, u from its libraries and the person width SD_PERSON_LN_HELD (k = 2)",
+ "columns": {
+  "adipocytes": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.972,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "aorta endothelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9764,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "b cells": {
+   "on_the_law": false,
+   "held": {
+    "residual": 0.9404,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "bladder epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0329,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "breast basal epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.961,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "breast luminal epithelium": {
+   "on_the_law": false,
+   "held": {
+    "residual": 0.9425,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "cardiomyocyte": {
+   "on_the_law": false,
+   "held": {
+    "residual": 1.0613,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "cd4 t cells": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0194,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "cd8 t cells": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9934,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "colon enteroendocrine": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.986,
+    "u_ln": 0.0399,
+    "n_libraries": 1
+   },
+   "level_held_places": null
+  },
+  "colon epithelium": {
+   "on_the_law": false,
+   "held": {
+    "residual": 0.92,
+    "u_ln": 0.0399,
+    "n_libraries": 1
+   },
+   "level_held_places": null
+  },
+  "colon fibroblasts": {
+   "on_the_law": false,
+   "held": {
+    "residual": 0.9048,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "colon macrophages": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9594,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "cortical neurons": {
+   "on_the_law": false,
+   "held": {
+    "residual": 0.8699,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "effector memory cd8 t cells": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9385,
+    "u_ln": 0.0399,
+    "n_libraries": 1
+   },
+   "level_held_places": null
+  },
+  "endometrium epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9747,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "erythrocyte progenitors": {
+   "on_the_law": false,
+   "held": {
+    "residual": 0.6816,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "fallopien tubes epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9969,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "gastric antrum endocrine": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0071,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "gastric body epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9944,
+    "u_ln": 0.0399,
+    "n_libraries": 1
+   },
+   "level_held_places": null
+  },
+  "gastric fundus epithelium": {
+   "on_the_law": false,
+   "held": {
+    "residual": 1.0632,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "granulocytes": {
+   "on_the_law": false,
+   "held": {
+    "residual": 1.0621,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "heart fibroblasts": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9775,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "hepatocyte": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0163,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "kidney glomerular endothelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0247,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "kidney glomerular epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9915,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "kidney tubular endothelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0519,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "kidney tubular epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0087,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "lung alveolar endothelium": {
+   "on_the_law": false,
+   "held": {
+    "residual": 0.9333,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "lung alveolar epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0043,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "lung alveolar macrophages": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.01,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "lung bronchus epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0419,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "lung interstitial macrophages": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0163,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "memory b cells": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9628,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "monocytes": {
+   "on_the_law": false,
+   "held": {
+    "residual": 1.0829,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "naive cd4 t cells": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0211,
+    "u_ln": 0.0399,
+    "n_libraries": 1
+   },
+   "level_held_places": null
+  },
+  "naive cd8 t cells": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0008,
+    "u_ln": 0.0399,
+    "n_libraries": 1
+   },
+   "level_held_places": null
+  },
+  "nk cells": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9782,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "oligodendrocytes": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0417,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "pancreas endothelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9668,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "pancreatic acinar": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9741,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "pancreatic alpha": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0369,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "pancreatic beta": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0504,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "pancreatic delta": {
+   "on_the_law": false,
+   "held": {
+    "residual": 1.0631,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "pancreatic duct": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0467,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "prostate epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9782,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "smooth muscle": {
+   "on_the_law": false,
+   "held": {
+    "residual": 0.9082,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "striated muscle": {
+   "on_the_law": false,
+   "held": {
+    "residual": 0.9429,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "t central memory cd4": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0477,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "t effector cell cd8": {
+   "on_the_law": true,
+   "held": {
+    "residual": 0.9994,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "t effector memory cd4": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0124,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "thyroid epithelium": {
+   "on_the_law": false,
+   "held": {
+    "residual": 1.0792,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "tongue epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0357,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "tonsil palatine epithelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0273,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  },
+  "tonsil pharyngeal epithelium": {
+   "on_the_law": false,
+   "held": {
+    "residual": 0.9141,
+    "u_ln": 0.0283,
+    "n_libraries": 2
+   },
+   "level_held_places": null
+  },
+  "vascular saphenous endothelium": {
+   "on_the_law": true,
+   "held": {
+    "residual": 1.0357,
+    "u_ln": 0.0267,
+    "n_libraries": 3
+   },
+   "level_held_places": null
+  }
+ }
+}
