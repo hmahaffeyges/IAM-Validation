@@ -56,7 +56,7 @@ def W_IDENT_SHARES(n_mix=50, depth=12, a=0.0, b=1.0, seed=101):
     import stage_deconv_tools as DT
     R = _ref()
     if R is None: return False, dict(reason="deconv_reference_v3.parquet missing")
-    K = len(R["cells"]); rng = np.random.default_rng(seed); bias, cov, absent, fb, aa, bb, zs, zmix = [], [], [], [], [], [], [], []; calls = falses = 0
+    K = len(R["cells"]); rng = np.random.default_rng(seed); bias, cov, absent, fb, aa, bb, zs, zmix = [], [], [], [], [], [], [], []; calls = falses = 0; miss = []
     for _ in range(n_mix):
         f, pick = _mix(rng, K); c = _draw(R, f, depth, rng, a=a, b=b); m = c["meth_a"] + c["meth_b"]; n = (c["calls_a"] + c["calls_b"]).astype(float); ok = n > 0
         y = m[ok] / n[ok]; A, S, nn = R["A"][ok], R["S"][ok], n[ok]; fit = DT.fit_v3(y, nn, A, S, 1.0)
@@ -73,6 +73,7 @@ def W_IDENT_SHARES(n_mix=50, depth=12, a=0.0, b=1.0, seed=101):
         zs.append(float(np.mean(zmix))); zmix.clear()   # one mean per mixture: the absent cells of one sample share its residual
         pres = called & (fit["f"] - 2 * se > 0); calls += int(pres.sum()); falses += int((pres & (f == 0)).sum())
         _fm = fit if len(sup) < 2 else dict(fit, f=np.where(np.isin(np.arange(K), sup), fr, 0.0), w=DT.fit_v3(y, nn, A[:, sup], S[:, sup], 1.0)["w"])
+        miss.append(int(sum(1 for j in pick if j not in sup)))   # present cells the refit left out (diagnosis of the meter's offset)
         pm = DT.platform_meter(y, nn, A, S, 1.0, _fm); aa.append((pm["a"] - a) / max(pm["a_se"], 1e-12)); bb.append((pm["b"] - b) / max(pm["b_se"], 1e-12))   # decision D3: the meter
     bias, fb, zs, aa, bb = map(np.array, (bias, fb, zs, aa, bb)); N = len(bias); se_b = bias.std(ddof=1) / math.sqrt(N); se_f = fb.std(ddof=1) / math.sqrt(N)
     c_cov, c_abs = float(np.mean(cov)), float(np.mean(absent)); se_c = math.sqrt(P_IN * (1 - P_IN) / N); se_a = math.sqrt(P_IN * (1 - P_IN) / len(absent))
@@ -83,6 +84,7 @@ def W_IDENT_SHARES(n_mix=50, depth=12, a=0.0, b=1.0, seed=101):
                   false_discovery=fdp <= 0.05 + 2 * se_fdp, filter_bias=abs(fb.mean()) <= 2 * se_f, stack_null=abs(zs.mean()) <= 2 * zs.std(ddof=1) / math.sqrt(len(zs)))
     return all(checks.values()), dict(checks=checks, planted=N, bias=round(float(bias.mean()), 5), bias_se=round(float(se_b), 5), coverage=round(c_cov, 3),
                                       absent_coverage=round(c_abs, 3), expected=round(P_IN, 3), coverage_se=round(se_c, 3), offset_z_mean=round(float(aa.mean()), 3),
+                                      meter_by_missed={k_: dict(mixtures=int((np.array(miss) == 0).sum() if k_ == 'none_missed' else (np.array(miss) > 0).sum()), offset_z=round(float(aa[(np.array(miss) == 0) if k_ == 'none_missed' else (np.array(miss) > 0)].mean()), 3) if ((np.array(miss) == 0) if k_ == 'none_missed' else (np.array(miss) > 0)).any() else None, gain_z=round(float(bb[(np.array(miss) == 0) if k_ == 'none_missed' else (np.array(miss) > 0)].mean()), 3) if ((np.array(miss) == 0) if k_ == 'none_missed' else (np.array(miss) > 0)).any() else None) for k_ in ('none_missed', 'some_missed')},
                                       gain_z_mean=round(float(bb.mean()), 3), calls=calls, false_calls=falses, filter_bias=round(float(fb.mean()), 5),
                                       filter_bias_se=round(float(se_f), 5), stack_null_mean=round(float(zs.mean()), 3), stack_null_sd=round(float(zs.std(ddof=1)), 3))
 
