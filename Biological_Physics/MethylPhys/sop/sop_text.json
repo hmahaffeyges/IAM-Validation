@@ -122,6 +122,11 @@
    "text": "Title: Arrays: the expected state after the ARRAY-LAW test\nText: Every array reading (the address map, the distance, entropy, clustering, the angle to the law, the derived physics) takes its expected state from one function, stage_array_law.expected_state. Until the ARRAY-LAW record exists (doors/data/ARRAY_LAW_01/array_law_result_v1.json), the expected state is IAM-Atlas v2.1 in the sample's own cell shares, and each record says so. When the record exists, each platform, probe design and side whose verdict from the agreed bar is CONSISTENT and stamped reads the law's level on the array scale (the cell's layout from Atlas_IAMCell_v3, the law module, the test's transfer); every other site keeps IAM-Atlas v2.1. Each bundle record reports the expected state used and how many sites were on the law."
   },
   {
+   "key": "deconv_called",
+   "title": "The Deconvolver: called cells and their intervals",
+   "text": "The Deconvolver reports each cell's share after calling which cells are present: a cell is called when its share is clearly above zero (Benjamini-Hochberg, q = 0.05, and at least twice its uncertainty). Called cells are refitted alone, so the shares of the cells present are not diluted by small slivers given to absent ones. Each interval includes the uncertainty of which cells are present. A cell not called reads 0, and its interval shows how large it could be. The bundle lists the called cells and also keeps the all-cell fit for comparison."
+  },
+  {
    "key": "arrays_1",
    "title": "`array_law_round3_test`",
    "text": "Title: The ARRAY-LAW test (running it)\nText: Put branch_working_2026-12-11.diff, ARRAY_LAW_PATCH_2026-12-11.py and arraylaw_test.py in the bucket folder arraylaw/inputs, check today's prices, and launch four units with arraylaw_job.sh (EPIC:II with the layout, EPIC:I, 450K:II, 450K:I; n2-standard-4, four hours). Each machine stores every finished piece in arraylaw/out at once and skips what is already there when relaunched. When the four unit files are in, run arraylaw_verdict.py with private/agreed_bar.py; it writes the record the switch reads. Copy array_layout_v3.parquet beside the record. No verdict word is written by hand."

@@ -329,10 +329,62 @@ def deconvolve_v3(beta, R, M, counts=None, boot=None, seed=None):
     c = None
     if counts is not None:
         c = pd.Series(counts, dtype="float64"); c.index = c.index.astype(str)
-    kw = {}
-    if boot is not None: kw["boot"] = boot
-    if seed is not None: kw["seed"] = seed
-    return D21.deconvolve(y, R, [str(m) for m in M], counts=c, **kw)
+    return deconvolve_called(y, R, [str(m) for m in M], counts=c, boot=D21.BOOT if boot is None else boot, seed=D21.SEED if seed is None else seed)
+
+
+def _bh_called(p, q=0.05):
+    """Benjamini-Hochberg at q on one-sided p-values: True for the cells called present."""
+    p = np.asarray(p); n = len(p); o = np.argsort(p); ok = p[o] <= q * np.arange(1, n + 1) / n
+    k = int(np.max(np.nonzero(ok)[0]) + 1) if ok.any() else 0; called = np.zeros(n, bool); called[o[:k]] = True; return called
+
+
+def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02):
+    """The Deconvolver's sequencing solver (register DECONV-SOLVER OPTION E RESULT, 2026-12-11; W5's bars met: pure 74/74, absent-cell intervals
+    contain 0 in 100 %, planted shares inside 94.7 %, no share below 0, sum 1).
+    1. Main's signed-off fit: weighted non-negative least squares on every cell (stage_deconv_v21._solve), normalized; its interval from resampled
+       refits (marker sites resampled, each cell's profile redrawn from the reference's person spread), re-centered on the point.
+    2. Cells called present: Benjamini-Hochberg q <= 0.05 on z = f / se and f >= 2 se (se from step 1's interval), as main's toolkit calls them.
+    3. The called cells refitted alone and normalized: absent cells no longer take a sliver each from the present ones (that sliver made present
+       shares read about 0.009 low).
+    4. The interval from bootstrapping the WHOLE procedure (fit, calling and refit in every replicate; a cell not called in a replicate counts 0
+       there), re-centered on the point and floored at 0, so the uncertainty of which cells are present enters every share's interval."""
+    import stage_deconv_v21 as D21
+    from scipy.stats import norm
+    cells = list(R["cells"]); K = len(cells)
+    y = pd.Series(beta).reindex(M).astype(float); m = y.notna().values; sites = np.array(M)[m]
+    nn = None if counts is None else pd.Series(counts).reindex(M).astype(float).values[m]
+    A = R["mu"].loc[sites].values.astype(float); S = R["sd"].loc[sites].values.astype(float); yy = y.values[m]
+    full = R.get("spread", "mean_only") == "full"; lab_w = 0.0 if full else lab_sd
+    norm1 = lambda g: g / g.sum() if g.sum() > 0 else g
+    f = D21._solve(yy, A, S, lab_w, n=nn); tot = float(f.sum()); sh = norm1(f); rng = np.random.default_rng(seed); B = [sh]
+    for _ in range(boot):
+        i = rng.integers(0, len(yy), len(yy)); Ai = A[i]
+        if full: Ai = np.clip(Ai + rng.normal(0, 1, Ai.shape) * S[i], 0, 1)
+        B.append(norm1(D21._solve(yy[i], Ai, S[i], lab_w, n=None if nn is None else nn[i])))
+    B = np.array(B); med = np.median(B, 0)
+    lo = np.maximum(sh + (np.percentile(B, 2.5, 0) - med), 0.0); hi = np.maximum(sh + (np.percentile(B, 97.5, 0) - med), 0.0)
+    se = np.maximum((hi - lo) / (2 * 1.96), 1e-9)
+    def call(fa): return _bh_called(1 - norm.cdf(fa / se)) & (fa >= 2 * se)
+    def refit(yv, Av, Sv, nv, sel):
+        out = np.zeros(K); sup = np.flatnonzero(sel)
+        if len(sup) == 0: return out
+        g = D21._solve(yv, Av[:, sup], Sv[:, sup], lab_w, n=nv); out[sup] = norm1(g); return out
+    c0 = call(sh); point = refit(yy, A, S, nn, c0) if c0.any() else sh.copy()
+    if boot <= 0:   # the point estimate only (as main's boot = 0)
+        return dict(shares={c: float(v) for c, v in zip(cells, point)}, raw_sum=tot, interval_95={c: [float(v), float(v)] for c, v in zip(cells, point)},
+                    all_cell_fit={c: float(v) for c, v in zip(cells, sh)}, called=[cells[k] for k in np.flatnonzero(c0)], sites_used=int(m.sum()), boot=0,
+                    share_sum=float(point.sum()), min_share=float(point.min()), solver="called-cell refit (point only)")
+    rng2 = np.random.default_rng(seed + 2); Bs = []
+    for _ in range(boot):
+        i = rng2.integers(0, len(yy), len(yy)); Ai = A[i]; Si = S[i]; ni = None if nn is None else nn[i]
+        if full: Ai = np.clip(Ai + rng2.normal(0, 1, Ai.shape) * Si, 0, 1)
+        fa = norm1(D21._solve(yy[i], Ai, Si, lab_w, n=ni)); ci = call(fa); Bs.append(refit(yy[i], Ai, Si, ni, ci) if ci.any() else fa)
+    Bs = np.array(Bs); mB = np.median(Bs, 0)
+    l2 = np.maximum(point + np.percentile(Bs, 2.5, 0) - mB, 0.0); h2 = np.maximum(point + np.percentile(Bs, 97.5, 0) - mB, 0.0)
+    return dict(shares={c: float(v) for c, v in zip(cells, point)}, raw_sum=tot, interval_95={c: [float(a), float(b)] for c, a, b in zip(cells, l2, h2)},
+                all_cell_fit={c: float(v) for c, v in zip(cells, sh)}, called=[cells[k] for k in np.flatnonzero(c0)], sites_used=int(m.sum()),
+                lab_sd=R.get("lab_sd", lab_sd), spread=R.get("spread", "mean_only"), boot=boot, share_sum=float(point.sum()), min_share=float(point.min()),
+                solver="called-cell refit with whole-procedure bootstrap (option E)")
 
 DECONV_DROP = ()   # 2026-11-03 (run_sample.py --dev-deconv-drop; development, diagnosis only): cells held out of the Deconvolver's sequencing reference
 
