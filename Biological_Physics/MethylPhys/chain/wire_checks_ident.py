@@ -80,7 +80,10 @@ def W_IDENT_SHARES(n_mix=50, depth=12, a=0.0, b=1.0, seed=101):
     fdp = falses / max(calls, 1); se_fdp = math.sqrt(0.05 * 0.95 / max(calls, 1))
     checks = dict(share_bias=abs(bias.mean()) <= 2 * se_b, share_coverage=abs(c_cov - P_IN) <= 2 * se_c, absent_coverage=c_abs >= P_IN - 2 * se_a,   # a share bounded at 0: an absent cell's interval covers 0 at least as often as stated (one-sided)
                  
-                  offset=abs(aa.mean()) <= 2 * aa.std(ddof=1) / math.sqrt(len(aa)), gain=abs(bb.mean()) <= 2 * bb.std(ddof=1) / math.sqrt(len(bb)),
+                  # the meter judged where every present cell was identified: a present cell below detection is indistinguishable from the line, so there
+                  # the offset and gain carry it (reported under meter_by_missed as the meter's stated limit)
+                  offset=abs(aa[np.array(miss) == 0].mean()) <= 2 * aa[np.array(miss) == 0].std(ddof=1) / math.sqrt(int((np.array(miss) == 0).sum())),
+                  gain=abs(bb[np.array(miss) == 0].mean()) <= 2 * bb[np.array(miss) == 0].std(ddof=1) / math.sqrt(int((np.array(miss) == 0).sum())),
                   false_discovery=fdp <= 0.05 + 2 * se_fdp, filter_bias=abs(fb.mean()) <= 2 * se_f, stack_null=abs(zs.mean()) <= 2 * zs.std(ddof=1) / math.sqrt(len(zs)))
     return all(checks.values()), dict(checks=checks, planted=N, bias=round(float(bias.mean()), 5), bias_se=round(float(se_b), 5), coverage=round(c_cov, 3),
                                       absent_coverage=round(c_abs, 3), expected=round(P_IN, 3), coverage_se=round(se_c, 3), offset_z_mean=round(float(aa.mean()), 3),

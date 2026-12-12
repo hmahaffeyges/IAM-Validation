@@ -3179,6 +3179,8 @@ platform_meter(y, n, A, S, phi, fit, nb=NB_V3). New, decision D3. The platform c
 
 The meter regresses the levels on the mixture level that the headline shares give: on a sequenced sample whose Deconvolver calls two or more cells, the refit on the called cells alone; otherwise the all-cell fit. Reading the line against the all-cell fit, whose small shares on absent cells take share from the present ones, made the meter read a gain above 1 and an offset below 0 that belonged to the fit, not to the laboratory.
 
+Its limit: a present cell below the Deconvolver's detection is not in the refit, and its signal enters the line. On synthetic mixtures at 12 calls per marker, with every present cell identified the meter reads offset and gain within 0.12 standard errors of the truth; in mixtures where a cell of about 3 % went undetected it read about 1.1 standard errors high in offset and 1.4 low in gain. A flagged line on a sample with small shares near the detection limit is read with that in mind.
+
 *Code:* `stage_deconv_tools.py` line 122 (22 lines) · arguments: y, n, A, S, phi, fit, nb · calls: not called on the traced runs · constants read: `K_COVER`, `NB_V3`
 
 ### `stage_deconv_tools.py::law_reference_v3`
