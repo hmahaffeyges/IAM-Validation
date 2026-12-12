@@ -99,7 +99,7 @@ def _draw_whole(rng, level, shares, n_mol, lmin=6, lmax=12, dot=0.03):
 def _W2_one(seed=3):
     """One seed of W2. Two cells X, Y (shares 1/2) on 400 X-held runs (Y bare there) and 400 X-bare runs (Y held), 5 CpGs each, 3 loose CpGs
     between runs, then 8,000 all-bare CpGs (the meter counted well below the bare score's own error); molecules of 6-12 calls drawn WHOLE across runs, gaps and all-bare CpGs, each from one cell at its
-    per-call level at every CpG (held 1 - q, q(1 - q)^2 = EPS_DOMAIN(x, L_c); bare STRAY_DOMAIN(x, L_c, kappa_c); loose the atlas level 0.5), in a
+    per-call level at every CpG (held 1 - q, q = EPS_DOMAIN(x, L_c); bare STRAY_DOMAIN(x, L_c, kappa_c); loose the atlas level 0.5), in a
     laboratory of term 1. X's held score A (fitted per-call loss over the law's per-call loss) and bare score B (meter = the excess over the law
     at the all-bare CpGs, 0 here up to counting) should read 1."""
     import stage_percell_law as S, stage_law_constants as LC
@@ -310,7 +310,7 @@ def W6(seed=17):
     by molecule, 1.26 on these 6-10-call molecules: the qualifying rule compresses a departure), state 'exceedance above'; (e) the block keeps the raw counts and carries none of the retired keys; a Stage Q0 stop is not
     read; (f) the run summary line (sequencing and array branches, read and not read) carries no retired word.
     F702: the maintenance error rate is read on molecules (each unit 10 CpGs; 20 molecules of 6-10 calls per firm unit, one in ten reaching
-    into the bare unit beside it and so left out), drawn whole at the law's per-call loss q, q(1 - q)^2 = EPS_DOMAIN(x, L), in a laboratory of
+    into the bare unit beside it and so left out), drawn whole at the law's per-call loss q, q = EPS_DOMAIN(x, L), in a laboratory of
     term 1; the counts above still give the layout (x, firm units) and the bare side."""
     import re, pandas as pd, stage_law_constants as LC, stage_law_expect as LE, stage_bare_side as BS, stage_law_sphere as LS
     sys.path.insert(0, os.path.join(HERE, "MethylPhys_Interface")); import run_sample as RS
@@ -388,7 +388,7 @@ def W_LOCATOR(seed=17, n_plant=100, phi_true=1.6, half_depth=4, excess_over_limi
     """The Locator on the law (Locator wiring 2026-12-10). A synthetic atlas v3 of 3 cells on 240,000 CpGs (4,800 pixels of 50 CpGs): per pixel and
     cell a class, held (p 0.6) or unmethylated, with the law module's levels at a domain looseness x drawn per pixel and cell (held 1 - EPS_DOMAIN(x, L),
     unmethylated STRAY_DOMAIN(x, L, KAPPA_POOLED), L = 0.2). The sample: shares 0.2 / 0.3 / 0.5; per CpG and read half Poisson(half_depth) calls; per
-    pixel and half the methylated calls beta-binomial at the law's per-call level (held CpGs at 1 - q, q(1 - q)^2 = T eps, solved here by bisection),
+    pixel and half the methylated calls beta-binomial at the law's per-call level (held CpGs at 1 - q, q = T eps per site),
     with copy overdispersion phi_true, after ONE person-to-person shift per side drawn from the law module's widths (SD_PERSON_LN_HELD in ln of a
     held pixel's unmethylated share, SD_PERSON_LND_BARE in ln D).
     (a) `copies` unplanted copies (each its own person and counts): the share of side-copies with any place called <= q + 2 SE (the false discovery
@@ -471,7 +471,7 @@ def W_WINDOW(seed=23, n_windows=60, pix_per_window=20, n_plant=10, mols_per_wind
     v3 of 2 cells (shares 0.4 / 0.6) on 60,000 CpGs (1,200 pixels of 50; 60 windows of 20 pixels), every CpG held in both cells at the law module's
     level 1 - EPS_DOMAIN(x, L) with its own domain looseness x per cell (log-uniform 0.02 to 5, L = 0.2), so the held error differs from site to
     site and from cell to cell. Molecules: 3,000 per window, each from one cell by the shares, 10 to 30 consecutive CpGs with about 8 % uncalled,
-    every call lost independently at that cell's per-call loss q (q(1 - q)^2 = T eps, solved here by bisection).
+    every call lost independently at that cell's per-call loss q (q = T eps per site).
     (d) the stage's per-site q (site_q_v3) equals the law's, solved independently (largest difference <= 1e-6);
     (a) `copies` unplanted copies (each its own molecules): each kind's reading pooled over the copies (coupling; runs of 2, 3, 4 or more; sum
     observed / sum expected) within 2 standard errors of 1 (SE = 1 / sqrt(sum expected), counting);
@@ -680,7 +680,7 @@ def _WAL_sample(n, P, seed, held_factor=1.0, fX=0.05):
 
 def _WAL_mols(P, seed, held_factor=1.0, n_mol=60000, w=(5 / 6, 1 / 6)):
     """A4 (2026-12-11): molecules drawn WHOLE over CpGs 1-6000 of the W_ATLAS_LAYERS atlas from X or Y by the read's shares (0.05 : 0.01), each
-    call at its cell's per-call loss q, q(1 - q)^2 = held_factor x EPS_DOMAIN(x_c, L_c) (bisection, _q_of_eps); the allelic-candidate CpGs
+    call at its cell's per-call loss q, q = held_factor x EPS_DOMAIN(x_c, L_c) per site (_q_of_eps); the allelic-candidate CpGs
     5001-6000 at a coin flip (must be left out). Returns (qualifying molecules, the known answer over the molecules lying wholly in CpGs 1-5000)."""
     import stage_law_constants as LC, stage_law_sphere as LS
     X = P["x250"].iloc[:6000]; eps = np.vstack([np.asarray(LC.EPS_DOMAIN(np.clip(X[c].to_numpy(float) / 250.0, 1e-3, 1.0), L), float) for c, L in (("X", 0.2), ("Y", 0.3))])
@@ -751,7 +751,7 @@ def _W_EXACT_one(seed=23):
     (a) Law Sphere: a synthetic atlas v3 of 3 cells on 8,000 CpGs (50-CpG pixels), each cell's class (held, bare, loose) in runs of 1-8 CpGs drawn
         independently, so molecules cross classes; law levels from the law module (held 1 - eps, eps = EPS_DOMAIN(x, L); bare STRAY_DOMAIN; loose
         0.55-0.85). 60,000 molecules of 6-12 calls drawn WHOLE (one cell by the shares 0.6/0.3/0.1, every call at that cell's per-call level:
-        held 1 - q with q(1 - q)^2 = eps, else the law level). Whole-sample hold_vs_law within 2 SE of 1; the old per-CpG form (the counter's rate
+        held 1 - q with q = eps, else the law level). Whole-sample hold_vs_law within 2 SE of 1; the old per-CpG form (the counter's rate
         over the opportunity-weighted eps of the holding cells) beside it.
     (b) control-free: one layout of 2,400 units of 10 CpGs in three blocks of fixed domain looseness (0.08, 0.15, 0.25), firm units in pairs (20
         CpGs) between a bare and a loose unit, loose share 0.20; molecules of 6-14 calls drawn whole along the CpGs (firm calls at the law's per-call
@@ -962,7 +962,7 @@ def _WDOM_atlas():
 
 
 def _WDOM_draw(P, seed, n_mol, loose_factor=1.0, bare_factor=1.0, c_f=0.01, w=(0.6, 0.4)):
-    """Molecules drawn WHOLE (_draw_whole) from X or Y by share, every call at its cell's level: held 1 - q, q(1 - q)^2 = EPS_DOMAIN(x_c, L_c)
+    """Molecules drawn WHOLE (_draw_whole) from X or Y by share, every call at its cell's level: held 1 - q, q = EPS_DOMAIN(x_c, L_c)
     (solved here by bisection, _q_of_eps), with loose_factor x the held error at X's own loose-domain CpGs for X's molecules; bare
     STRAY_DOMAIN(x_c, L_c, kappa_c), times bare_factor at the bare-run CpGs only (the all-bare CpGs stay at the law's level), plus conversion
     false marks c_f on the unmarked calls. Returns (lines, q_true, q_law) with

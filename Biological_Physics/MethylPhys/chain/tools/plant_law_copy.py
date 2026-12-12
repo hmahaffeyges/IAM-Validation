@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """plant_law_copy.py - the planted-copy generator (the forward model's molecule route): the sample's OWN molecules (same lines, first CpG,
 call positions, copy counts), every call redrawn at the law's expected per-call level of the sample's own mixture. Written independently of the
-chain: it reads the atlas v3 layers itself and solves the per-call loss q of q(1 - q)^2 = T eps by bisection (the chain uses Newton in
-stage_law_sphere.loss_of_eps).
+chain: it reads the atlas v3 layers itself; the per-call loss at a held CpG is the law's held error per site, q = T eps (register PER-SITE
+HELD ERROR; the chain's stage_law_sphere.loss_of_eps states the same through the law function PER_CALL_LOSS).
 Each molecule first draws its cell of origin c from the run's shares (development.law_sphere.shares_used; cells with share >= 0.001, renormalised),
 then every call on it is drawn at that cell's law level lev_c,i = 1 - q(T (1 - law_level)) where the cell holds the CpG (cls == 1), else
 law_level: molecules are drawn whole, as in real data (drawing every call from the mixture's average scatters lone losses through held runs).
@@ -18,10 +18,8 @@ sh = LSr.get("shares_used") or {}
 assert sh, "the run's Law Sphere record has no shares_used"
 cols = sorted(c for c in sh if sh[c] >= 0.001); w = np.array([sh[c] for c in cols], float); w = w / w.sum()
 def qbis(e):
-    lo = np.zeros_like(e); hi = np.full_like(e, 1 / 3)
-    for _ in range(60):
-        m = (lo + hi) / 2; f = m * (1 - m) ** 2 - e; lo = np.where(f < 0, m, lo); hi = np.where(f < 0, hi, m)
-    return (lo + hi) / 2
+    """the per-call loss at a held CpG: the law's held error per site, q = T eps, capped at the coin flip 1/2."""
+    return np.clip(np.asarray(e, float), 0.0, 0.5)
 M = {r["file"]: r for r in csv.DictReader(open(os.path.join(A, "manifest.csv")))}
 chroms = sorted(k.split("/")[-1][len("law_level_"):-8] for k in M if k.startswith("tier1/law_level/"))
 N = max(int(float(r["cpg_last"])) for k, r in M.items() if k.startswith("tier1/law_level/") and r.get("cpg_last"))
