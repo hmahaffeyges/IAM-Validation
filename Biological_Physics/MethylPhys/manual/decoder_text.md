@@ -5214,6 +5214,8 @@ The law's expected point for one sample from the IAMCell atlas v3, in the sample
  The law's expected LEVEL at a held CpG is 1 - q, where q = EPS_LAB(eps) = T eps (loss_of_eps; T the laboratory's term, which enters on held molecules where it is measured; unmethylated and loose CpGs carry no term): eps is the book's steady-state maintenance error (isolated losses on methylated molecules, both neighbors marked, over interior opportunities), q the per-call loss that produces it. The atlas law_level layer holds 1 - eps at held CpGs, so this function converts it when reading.
  F702 (2026-12-10): given the sample's qualifying molecules (mols, from held_molecules), it also builds X["exact"]: per pixel, the counter's observed isolated losses and their EXACT expectation on those molecules (expect_molecules), each molecule keyed to the pixel of its first call as the counter keys it. Each call is read at each share cell's per-call level at its CpG: held 1 - q with q = eps (no laboratory term), bare and loose the law level; cells with share >= EXACT_MIN_SHARE (0.005) enter, renormalised (X["exact_cells"]). Molecules are taken with the chromosome that holds their first call, so the atlas layers are read once.
 
+Read by origin (2026-12-12): beside each molecule's exact expectation, its log-likelihood under the called cells' mixture is formed from the same per-call levels; origin_weights turns it into the molecule's weight.
+
 ### stage_law_sphere.py::reading_v3.summ
 The summary over a set of pixels used by reading_v3: pooled angle and alarm; the observed hold (the counter's rate at the pixels' interior CpGs) with kicks, phi and coins per restore; the maintenance error rate pooled on the molecules (exact_ratio: observed over exact expected, on the laboratory's term) with its counting standard error, the losses counted and expected, chances, molecules and the expectation's step; the halves; pile-up pixels left out. Without the molecules' expectation it says so (hold_vs_law_status) and prints no maintenance error rate.
 
@@ -5237,6 +5239,8 @@ Added (F702). The counter's expected isolated losses on each qualifying molecule
 
 ### stage_law_sphere.py::exact_sums
 Added (F702). Per key (a Law Sphere pixel, or one key for a whole reading) the sums the reading needs: isolated losses and chances (interior calls) on every molecule; on the molecules carrying an expectation, the chances, the expected losses, and the pieces of the counting variance (sum w iso^2, w iso E, w E^2) and of the expectation's sampling error (sum w^2 E^2, w^2 E c, w^2 c^2).
+
+With origin weights r (read by origin), each molecule counts at w x r: the whole-sample maintenance error rate is read on the molecules the called cells explain; writing no called cell gives is reported apart.
 
 ### stage_law_sphere.py::exact_ratio
 Added (F702). The pooled reading over a set of keys: observed rate (isolated losses / chances, every molecule), exact expected rate (expected losses / chances, on the molecules with an expectation), their ratio and its counting standard error, from the molecules' own residuals sum w (iso - R E)^2 (scaled to all molecules); with EXACT_STEP > 1 the ratio estimator's sampling error of the expectation is added in quadrature. Returns None when nothing is expected.
@@ -6298,6 +6302,9 @@ consistent). The earlier summary's undefined name is removed.
 
 Decision 2026-12-11: Read the held-versus-lost balance beside its law value in the same record; both come from the counter's exact read. A missing balance means the
 sample's molecules were not available to the exact read.
+
+### stage_law_sphere.py::origin_weights
+Read by origin (2026-12-12). Each qualifying molecule's weight of coming from a called cell: the called cells' mixture likelihood of its calls (each cell at its per-call levels, in its share) against the full surface, every call at a coin flip, the law's upper fixed point. The unnamed share is fitted by EM over the molecules. On a planted set (5 % unnamed, half loose, half held where the called cells are bare) it fitted 0.051; called-cell molecules kept weight 0.995, loose unnamed molecules 0.11, held-where-bare unnamed molecules 0. The weights enter the whole-sample count; the unnamed share and molecules are reported (origin), never dropped from the record.
 
 ### stage_law_constants.py::BALANCE_OF_EPS
 BALANCE_OF_EPS(EPS) = (1 + EPS/(1 - EPS))/3, the held-versus-lost balance of a steady-state maintenance error (lost/held = EPS/(1 - EPS)). DERIVED (identity):

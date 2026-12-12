@@ -86,6 +86,26 @@ def exact_step(n):
     """The step the expectation is read at for n qualifying molecules: EXACT_STEP, raised to ceil(n / EXACT_MAX_MOLECULES) for very deep libraries."""
     return max(int(EXACT_STEP), -(-int(n) // int(EXACT_MAX_MOLECULES)))
 
+def origin_weights(Lmix, length, w, iters=50):
+    """Read by origin (decision 2026-12-12): each qualifying molecule's weight of coming from a called cell. The called cells' mixture
+    log-likelihood of its calls (Lmix, at their per-call levels in their shares) against the full surface, every call at a coin flip (the law's
+    upper fixed point): writing no called cell gives, an unnamed cell's (a tumor's). The unnamed share u is fitted by EM over the molecules;
+    r = (1 - u) e^Lmix / ((1 - u) e^Lmix + u e^Lsurf). A molecule with no called-cell level keeps weight 1. Returns r, the unnamed share and the
+    unnamed molecules (count-weighted)."""
+    lev_c = LC.CEILING_EPS; length = np.asarray(length, float); Ls = length * np.log(lev_c)
+    ok = np.isfinite(Lmix); u = 0.01; r = np.ones(len(length))
+    if ok.any():
+        d = Lmix[ok] - Ls[ok]; ww = w[ok]
+        for _ in range(iters):
+            z = np.clip(np.log(u) - np.log(1 - u) - d, -700, 700); ru = 1.0 / (1.0 + np.exp(-z))
+            u_n = float(np.clip((ww * ru).sum() / ww.sum(), 1e-6, 0.5))
+            if abs(u_n - u) < 1e-9: u = u_n; break
+            u = u_n
+        z = np.clip(np.log(u) - np.log(1 - u) - d, -700, 700); r[ok] = 1.0 - 1.0 / (1.0 + np.exp(-z))
+    return dict(r=r, unnamed_share=round(u, 6), unnamed_molecules=float((w * (1 - r)).sum()), molecules=float(w.sum()),
+                rule="each qualifying molecule weighted by its posterior of coming from a called cell against the full surface (coin flip per call); the unnamed share fitted by EM")
+
+
 def expect_molecules(length, loss, share, step=None):
     """The counter's expected isolated losses on each qualifying molecule (F702). length: calls per molecule; loss: (sum(length), C) per-call
     losses of the C share cells at each call (NaN where a cell has no level: the molecule's mean over that cell's other calls, else 0.5, as
@@ -108,11 +128,12 @@ def expect_molecules(length, loss, share, step=None):
             with np.errstate(invalid="ignore", divide="ignore"): E[b] = np.where(Pq > 0, Sq / Pq, np.nan)
     return E
 
-def exact_sums(mols, E, key, nK, step=1):
+def exact_sums(mols, E, key, nK, step=1, r=None):
     """Per key (pixel) the counter's sums on the qualifying molecules: obs (isolated losses) and ch (chances = interior calls) on every
     molecule; on the molecules carrying an expectation: chS, eS, and the pieces of the counting variance of any pooled ratio (oo, oe, ee =
     sum w iso^2, w iso E, w E^2) and of the expectation's sampling error when the step is above 1 (e2, ec2, c2 = sum w^2 E^2, w^2 E c, w^2 c^2)."""
     w = np.asarray(mols["w"], float); iso = np.asarray(mols["iso"], float); c = np.asarray(mols["length"], float) - 2; k = np.asarray(key, np.int64)
+    if r is not None: w = w * np.clip(np.nan_to_num(np.asarray(r, float), nan=1.0), 0.0, 1.0)   # read by origin: each molecule at its weight of coming from a called cell
     ok = (k >= 0) & (k < nK); s = ok & np.isfinite(E); Ez = np.where(s, E, 0.0); kk = np.where(ok, k, 0); B = lambda v, m: np.bincount(kk[m], v[m], nK)
     return dict(step=int(step), obs=B(w * iso, ok), ch=B(w * c, ok), molecules=B(w, ok), chS=B(w * c, s), eS=B(w * Ez, s), moleculesS=B(w, s),
                 oo=B(w * iso * iso, s), oe=B(w * iso * Ez, s), ee=B(w * Ez * Ez, s), e2=B(w * w * Ez * Ez, s), ec2=B(w * w * Ez * c, s), c2=B(w * w * c * c, s))
@@ -448,7 +469,8 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
     ex_cols = [c for c in cols if s[c] >= EXACT_MIN_SHARE]; jx = [cols.index(c) for c in ex_cols]   # F702: the cells the exact expectation mixes
     if mols is not None:
         Mlen = np.asarray(mols["length"], np.int64); Mst = np.cumsum(Mlen) - Mlen; Mfirst = np.asarray(mols["first"], np.int64); Mpos = np.asarray(mols["pos"], np.int64)
-        Eexact = np.full(len(Mlen), np.nan); xstep = exact_step(len(Mlen))   # every molecule, or every k-th for very deep libraries (EXACT_MAX_MOLECULES)
+        Eexact = np.full(len(Mlen), np.nan); xstep = exact_step(len(Mlen))
+        Lmix = np.full(len(Mlen), np.nan); Mlost = np.asarray(mols["lost"], np.float64)   # read by origin (2026-12-12): each molecule's log-likelihood under the called cells   # every molecule, or every k-th for very deep libraries (EXACT_MAX_MOLECULES)
     for ch in chroms:
         L = V3.layer("law_level", ch, cols, r=r); K = V3.layer("cls", ch, cols, r=r); Mm = V3.layer("m", ch, cols, r=r); Nn = V3.layer("n", ch, cols, r=r)
         S = V3.layer("sites", ch, ["territory"], r=r)
@@ -478,6 +500,10 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
                 lvx = np.where(hit[:, None], lv[row][:, jx], np.nan); hx = hit[:, None] & (cl[row][:, jx] == 1) & np.isfinite(lvx)
                 qx = 1 - lvx; qx[hx] = loss_of_eps(qx[hx])   # held: the per-call loss whose isolated losses are the law's eps (the layer holds 1 - eps); no laboratory term
                 Eexact[mi] = expect_molecules(ln, qx, [s[c] for c in ex_cols], step=xstep)
+                qf = np.clip(np.where(np.isfinite(qx), qx, 0.5), 1e-9, 1 - 1e-9); yl = Mlost[ci][:, None]; st_ = np.cumsum(ln) - ln
+                LLc = np.add.reduceat(yl * np.log(qf) + (1 - yl) * np.log(1 - qf), st_, 0)
+                sw = np.array([s[c] for c in ex_cols], float); sw = sw / sw.sum(); mx = LLc.max(1)
+                Lmix[mi] = mx + np.log((np.exp(LLc - mx[:, None]) * sw).sum(1))
         Cu[u[ok_i]] = chroms.index(ch)   # Sphere-Globe wiring 2026-12-10
     with np.errstate(invalid="ignore", divide="ignore"):
         X = dict(e=np.where(Wc > 0, Ec / Wc, np.nan), a=np.where(Wn > 0, Ac / Wn, np.nan), eps=np.where(Wo > 0, Ho / Wo, np.nan),
@@ -485,7 +511,8 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
     X.update(status="OK", shares_used={c: round(v, 4) for c, v in s.items()}, unmatched=miss, chromosomes=chroms)
     if mols is not None:   # F702: per pixel, the counter's observed and exactly expected isolated losses, each molecule at its first call's pixel
         key = np.where((Mfirst >= 1) & (Mfirst < len(umap) - 1), umap[np.clip(Mfirst, 0, len(umap) - 1)], -1)
-        X["exact"] = exact_sums(mols, Eexact, key, nU, step=xstep); X["exact_cells"] = {c: round(s[c], 4) for c in ex_cols}
+        X["origin"] = origin_weights(Lmix, Mlen, np.asarray(mols["w"], float))
+        X["exact"] = exact_sums(mols, Eexact, key, nU, step=xstep, r=X["origin"].pop("r")); X["exact_cells"] = {c: round(s[c], 4) for c in ex_cols}
     return X
 
 def reading_v3(C, X, conv=None):
@@ -533,6 +560,7 @@ def reading_v3(C, X, conv=None):
             r.update(hold_vs_law=round(float(LC.A_CONTROL_FREE(rx["rate_obs"], rx["rate_exp"])), 4), hold_vs_law_se=round(float(LC.A_CONTROL_FREE(rx["raw_se"], 1.0)), 4),
                      hold_vs_law_raw=round(rx["raw"], 4), lab_term=LC.ATLAS_TERM_LAW, held_losses_counted=round(rx["obs"], 3), held_losses_expected=round(rx["exp"], 3),
                      held_chances=round(rx["ch"], 1), held_molecules=round(rx["molecules"], 1), expectation_molecules=round(rx["molecules_with_expectation"], 1), expectation_step=rx["step"])
+            if isinstance(X.get("origin"), dict): r["origin"] = X["origin"]   # read by origin: the unnamed share and molecules set apart
         elif XS is None: r["hold_vs_law_status"] = "not read: the counter's exact expectation needs the sample's qualifying molecules (held_molecules)"
         mv = m & okHv & ~pile
         if mv.any(): r.update(halves=round(float(np.sqrt(np.nanmean(_theta(ba[mv], bb[mv]) ** 2)) / np.sqrt(np.nanmean(hfl[mv] ** 2))), 3), halves_units=int(mv.sum()))
