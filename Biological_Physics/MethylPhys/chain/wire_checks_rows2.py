@@ -87,13 +87,13 @@ def W_LABEL():
     return ok, dict(specimen=spec, claimed=claimed, other=other, a=a["agrees"], b=b["agrees"], b_note=b["note"][:160], c=c_["agrees"], d=d["agrees"])
 
 
-def W_TIMING():
+def W_TIMING(seed0=1):
     """C17. stage_q2_selfref.count_pat_timing: early, mid and late thirds at per-call loss 0.03, 0.045, 0.06: (a) each third's held_err meets
     its exact expectation under the qualifying rule; (b) late above early by more than t x the combined SE."""
     import stage_q2_selfref as Q2, wire_checks_counter as WC
     q = {"early": 0.03, "mid": 0.045, "late": 0.06}; starts, labels, span = [1, 20001, 40001], [1, 2, 3], 20000
     res = {k: [] for k in q}
-    for s in range(1, R + 1):
+    for s in range(seed0, seed0 + R):
         g = np.random.default_rng(s); lines = []
         for j, k in enumerate(("early", "mid", "late")):
             lines += WC._lines(g, 8000, (lambda qq: (lambda L: np.full(L, qq)))(q[k]), start0=starts[j], span=span)
