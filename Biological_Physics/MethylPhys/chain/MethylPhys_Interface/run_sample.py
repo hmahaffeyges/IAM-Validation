@@ -56,6 +56,15 @@ def _bio_root(start=None):
 HERE=os.path.dirname(os.path.abspath(__file__)); ENG=os.path.dirname(HERE); BIO=_bio_root()
 for d in (ENG, HERE): sys.path.insert(0,d)
 
+def _conv_of(o):
+    """The bisulfite non-conversion rate measured where no cell writes, when this input carries it: non-CpG cytosines, else the lambda spike-in,
+    else the plastid (2026-12-12; the false-mark meter's only source). None on a .pat file."""
+    c = ((o.get("iam_a") or o.get("maintenance") or {}).get("count") or {})
+    for v in (c.get("conv_fail"), c.get("conv_fail_lambda"), (o.get("temperature") or {}).get("conv_fail")):
+        if isinstance(v, (int, float)) and v == v: return float(v)
+    return None
+
+
 def _maintenance_block(o):
     """Wiring 2026-12-09 (### WIRE-MAINT): the maintenance block o['iam_a'] carries ONE maintenance reading, the control-free maintenance error rate
     on IAM's Law (stage_law_expect.read, stored by the Law Sphere at development.law_sphere.control_free), with its counting standard error and the
@@ -599,7 +608,7 @@ def _law_sphere(a, cnt, o):
             print("Set aside from the law readings: " + (", ".join(_sa.get("set_aside_from_readings") or []) + f" ({_sa.get('cpgs_left_out')} CpGs)" if _sa.get("applied") else str(_sa.get("reason"))), flush=True)
         except Exception as e: o["set_aside"] = dict(status="ERROR", applied=False, reason=f"{type(e).__name__}: {e}"[:200])
     # ===== end SET-ASIDE =====
-    _src = "Stage D21 (the Deconvolver's weighted non-negative least squares on Atlas_IAMCell_v3): the one set of shares every law-referenced stage reads"
+    _src = "the Deconvolver (weighted non-negative least squares on Atlas_IAMCell_v3, the called cells refitted): the one set of shares every law-referenced stage reads"
     # restored 2026-12-11 (audit against main): ONE set of shares feeds every stage. Without Stage D21's shares the share-dependent readings do not run
     # (as on main); the Deconvolver's development tools are never a second source of shares.
     try: _HM = __import__("stage_prefetch").get("held_molecules", lambda: LS.held_molecules(op(a.pat)))   # F702: the counter's qualifying molecules, for its exact expectation
@@ -630,7 +639,7 @@ def _law_sphere(a, cnt, o):
             import stage_percell_law as _PL
             print("Each cell on IAM's Law: maintenance error rate and de novo rate at each cell's unique runs (atlas v3)", flush=True)
             _det = [x["cell"] for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("interval_95") or [0])[0] > 0]   # restored 2026-12-11: only cells the Deconvolver detects (95 % interval above 0); none detected = none scored
-            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det)   # F702: the meter is formed inside (excess over the law at the all-bare CpGs)
+            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det, conv=_conv_of(o))   # 2026-12-12: the meter is the conversion check only
             o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
         except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # >>> FINGERPRINTS (wiring 2026-12-10): the law fingerprint of each found cell against its atlas type's (cell-type consistency check) >>>
@@ -711,7 +720,7 @@ def _law_sphere(a, cnt, o):
         try:
             import stage_atlas_layers as _AL
             print("The atlas layers: maintenance error rate at the constitutively methylated background, identifiers stacked with brilliance weights, person covariance, noise source, set-aside sites, laboratory-split map, library purity rule, loose and firm domains at l* = 1/e, bare runs", flush=True)
-            o["atlas_layers"] = _AL.read(_Ccpg, shares=sh, where=o.get("where"), block=ref.get("block"), n_units=len(C["opp"]), set_aside=_sa, mols=_HM)   # decision D8; A4: the counter's qualifying molecules
+            o["atlas_layers"] = _AL.read(_Ccpg, shares=sh, where=o.get("where"), block=ref.get("block"), n_units=len(C["opp"]), set_aside=_sa, mols=_HM, conv=_conv_of(o))   # decision D8; A4: the counter's qualifying molecules
         except Exception as e: o["atlas_layers"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     else: o["atlas_layers"] = dict(status="NOT_RUN", reason="needs the sample's per-CpG counts (--pat)")
     # ===== end ATLAS-LAYERS =====

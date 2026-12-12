@@ -97,26 +97,40 @@ def gather(lines, ref):
             k -= 1
     return out, ab
 
-def em_cell(mols, pX_of, Pothers, w_o, held):
-    """EM over one cell's molecules: mols list of (cols, y, w); Pothers[o, col]; returns pi, rate, se."""
-    n = sum(len(c) * w for c, _, w in mols)
+def em_cell(mols, pX_of, Pothers, w_o, held, surface=True):
+    """EM over one cell's molecules, each read by origin (decision 2026-12-12): mols list of (cols, y, w); Pothers[o, col]. Three components:
+      X        the cell, every call at its own fitted rate (held: loss rate; bare: mark rate);
+      others   the other called cells at their law levels, in their Deconvolver shares;
+      surface  writing no called cell gives: every call at a coin flip, the law's full surface (the gauge's right end). A molecule from a cell the
+               atlas does not name (a tumor's, in a loose stretch) is read here, kept and counted, never taken as the cell's losses.
+    Returns pi (the cell's share of the molecules), pi_surface, rate, se. surface=False gives the two-component fit."""
     if not mols: return None
     lB = []; K = []; N = []; W = []
     for cols, y, w in mols:
         po = Pothers[:, cols]; lb = (y * np.log(po) + (1 - y) * np.log(1 - po)).sum(1)
         mx = lb.max(); lB.append(mx + np.log((w_o * np.exp(lb - mx)).sum())); K.append(int(y.sum())); N.append(len(y)); W.append(w)
-    lB, K, N, W = map(np.array, (lB, K, N, W)); U = N - K
-    pi, th = 0.5, (0.05 if held else 0.02)
+    lB, K, N, W = map(np.array, (lB, K, N, W)); U = N - K; lev_c = LC.CEILING_EPS   # the full surface's level per call
+    lC = K * np.log(lev_c) + U * np.log(1 - lev_c)
+    pi, pc, th = 0.5, (0.02 if surface else 0.0), (0.05 if held else 0.02)
     for _ in range(EM_ITER):
         p = (1 - th) if held else th
         lX = K * np.log(max(p, 1e-9)) + U * np.log(max(1 - p, 1e-9))
-        a = np.log(max(pi, 1e-12)) + lX; b = np.log(max(1 - pi, 1e-12)) + lB; m = np.maximum(a, b); r = np.exp(a - m) / (np.exp(a - m) + np.exp(b - m))
-        pi_n = float((W * r).sum() / W.sum()); num = (W * r * (U if held else K)).sum(); den = (W * r * N).sum()
+        a = np.log(max(pi, 1e-12)) + lX; b = np.log(max(1 - pi - pc, 1e-12)) + lB; c = (np.log(max(pc, 1e-12)) + lC) if surface else np.full(len(lX), -np.inf)
+        m = np.maximum(np.maximum(a, b), c); ea, eb, ec = np.exp(a - m), np.exp(b - m), np.exp(c - m); z = ea + eb + ec
+        r, rc = ea / z, ec / z
+        pi_n = float((W * r).sum() / W.sum()); pc_n = float((W * rc).sum() / W.sum()) if surface else 0.0
+        num = (W * r * (U if held else K)).sum(); den = (W * r * N).sum()
         th_n = float(np.clip(num / den, 1e-6, 1 - 1e-6)) if den > 0 else th
-        if abs(pi_n - pi) < EM_TOL and abs(th_n - th) < EM_TOL: pi, th = pi_n, th_n; break
-        pi, th = pi_n, th_n
-    eff = (W * r * N).sum(); se = float(np.sqrt(th * (1 - th) / eff)) if eff > 0 else None
-    return dict(pi=pi, rate=th, se=se, molecules=int(W.sum()), calls=int((W * N).sum()), effective_calls=float(eff))
+        if abs(pi_n - pi) < EM_TOL and abs(th_n - th) < EM_TOL and abs(pc_n - pc) < EM_TOL: pi, pc, th = pi_n, pc_n, th_n; break
+        pi, pc, th = pi_n, pc_n, th_n
+    eff = (W * r * N).sum(); se_count = float(np.sqrt(th * (1 - th) / eff)) if eff > 0 else None
+    # the unnamed-cell term: an unnamed cell that writes where this cell alone writes, at a similar level, cannot be told from it molecule by molecule;
+    # its share there is taken as the share the full surface finds, relative to the cell's, and the rate's uncertainty carries it (in quadrature)
+    se_unnamed = float(th * pc / max(pi, 1e-9)) if surface else 0.0
+    se = float(np.sqrt(se_count ** 2 + se_unnamed ** 2)) if se_count is not None else None
+    return dict(pi=pi, pi_surface=pc, rate=th, se=se, se_counting=se_count, se_unnamed=se_unnamed, molecules=int(W.sum()), calls=int((W * N).sum()), effective_calls=float(eff),
+                surface_molecules=float((W * rc).sum()))
+
 
 def meter_excess(ab, ref, shares, params, r=None):
     """The meter the de novo score removes (F702): the sample's mark rate at the all-bare CpGs (every classed cell keeps them bare) in EXCESS of
@@ -147,7 +161,18 @@ def meter_excess(ab, ref, shares, params, r=None):
     return dict(meter=max(0.0, obs - law), status="OK", mark_rate=round(obs, 7), law_stray=round(law, 7), excess=round(obs - law, 7), sites=int(ok.sum()), calls=float(n_i[ok].sum()),
                 cells=cells, cells_without_L=noL, what="the sample's mark rate at the all-bare CpGs less the law's own strays there (floored at 0): the laboratory's false marks")
 
-def read(lines, shares, ref=None, classed_L=None, detected=None, r=None):
+def meter_conversion(conv=None):
+    """The laboratory's false-mark rate removed from the de novo scores (decision 2026-12-12, read by origin): the bisulfite non-conversion rate
+    measured where no cell writes, at non-CpG cytosines or on an unmethylated spike-in (conv_fail, conv_fail_lambda). Marks at CpG islands are
+    never subtracted: they may be an unnamed cell's writing (a tumor's), which the chain must keep. A .pat file carries no non-CpG calls, so on it
+    nothing is removed and the reason is stated."""
+    if conv is None or not (conv == conv) or conv < 0:
+        return dict(meter=0.0, status="NOT_MEASURED", reason="no non-CpG or spike-in calls in this input (a .pat file carries none): nothing removed; "
+                    "marks at islands are never subtracted (they may be an unnamed cell's writing)")
+    return dict(meter=float(conv), status="OK", source="non-CpG or spike-in non-conversion (conv_fail)", what="the laboratory's false marks: conversion failure where no cell writes")
+
+
+def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=None):
     """lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); r: the atlas v3 folder (default IAMCELL_ATLAS);
     the meter is formed here (meter_excess: the all-bare CpGs' mark rate in excess of the law's strays);
     detected: the cells the Deconvolver detects (interval excludes 0); only these are scored, the others stay in the background (None = all)."""
@@ -159,7 +184,11 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None):
     unmatched = sorted(k for k, v in _low.items() if v > 0 and k not in {c.strip().lower() for c in cells})
     present = [c for c in cells if shares.get(c, 0) > 0]; res = {}
     _det = None if detected is None else {str(x).strip().lower() for x in detected}
-    mt = meter_excess(ab, ref, {c: shares[c] for c in present}, params, r=r); meter = mt["meter"]   # F702: the excess over the law at the all-bare CpGs
+    mt = meter_conversion(conv); meter = mt["meter"]   # 2026-12-12: the conversion check only
+    try: isl = meter_excess(ab, ref, {c: shares[c] for c in present}, params, r=r)   # the islands' excess over the law: a reading, never subtracted
+    except Exception as e: isl = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    isl = {("island_excess" if k == "meter" else k): v for k, v in isl.items() if k not in ("what",)}; isl["what"] = ("the sample's mark rate at the CpGs every called cell keeps bare, less the law's strays there: "
+                                                                                                "writing no called cell gives (an unnamed cell, or conversion failure); kept, never subtracted")
     not_detected = sorted(c for c in present if _det is not None and c.strip().lower() not in _det)
     for c in present:
         if c in not_detected: continue
@@ -187,5 +216,5 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None):
         res[c] = row
     sf = dict(written_calls_per_million=round(1e6 * ab["meth"] / ab["calls"], 2) if ab["calls"] else None, calls=ab["calls"],
               fully_written_molecules_per_million=round(1e6 * ab["full"] / ab["mols"], 2) if ab["mols"] else None, molecules=ab["mols"])
-    return dict(status="OK", label="each cell on IAM's Law at its unique runs (atlas v3)", score_first=sf, cells=res, meter=mt, unmatched_cells=unmatched, not_detected=not_detected, scored_only="cells the Deconvolver detects (share interval excludes 0)",
+    return dict(status="OK", label="each cell on IAM's Law at its unique runs (atlas v3)", score_first=sf, cells=res, meter=mt, island_excess=isl, unmatched_cells=unmatched, not_detected=not_detected, scored_only="cells the Deconvolver detects (share interval excludes 0)",
                 reference=dict(unique_runs=int(len(ref["run_lo"])), cpgs=int(len(ref["cpg"])), all_bare=int(len(ref["allbare"]))))

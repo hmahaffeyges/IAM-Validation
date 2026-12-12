@@ -1187,9 +1187,9 @@ def W_PERCELL_NO_L(seed=7):
     with _lab(1.0): out = S.read(lines, {"X": 0.5, "Y": 0.5}, ref=ref, r=d)
     y = out["cells"]["Y"]; xx = out["cells"]["X"]
     ok_d = y.get("status") == "NOT_ASSESSABLE" and "no loose share L" in y.get("reason", "") and xx["held"].get("status") == "OK" and xx["bare"].get("status") == "OK"
-    ok_e = out["meter"].get("cells") == ["X"] and out["meter"].get("cells_without_L") == ["Y"]
+    ok_e = out["island_excess"].get("cells") == ["X"] and out["island_excess"].get("cells_without_L") == ["Y"] and out["meter"].get("meter") == 0.0   # 2026-12-12: island excess read, never subtracted
     info = dict(Y_params=P["Y"], X_params=P["X"], no_typed_L=ok_b, measured_levels_for_Y=ok_c, Y_row=y, X_held=xx["held"].get("A_cell"), X_bare=xx["bare"].get("B_cell"),
-                meter_cells=out["meter"].get("cells"), meter_without_L=out["meter"].get("cells_without_L"))
+                meter_cells=out["island_excess"].get("cells"), meter_without_L=out["island_excess"].get("cells_without_L"))
     return ok_a and ok_b and ok_c and ok_d and ok_e, info
 
 
@@ -1566,6 +1566,40 @@ for _k, _f in (("W_END_DAMAGE", W_END_DAMAGE), ("W_DISPERSION", W_DISPERSION), (
 
 from wire_checks_rows2 import W_COVERAGE, W_HALVES, W_LABEL, W_TIMING, W_NAMES_BLIND   # rows A03, A10, B09, C17, G08, G09 (2026-12-12; register 'ROW CHECKS 2 plan')
 for _k, _f in (("W_COVERAGE", W_COVERAGE), ("W_HALVES", W_HALVES), ("W_LABEL", W_LABEL), ("W_TIMING", W_TIMING), ("W_NAMES_BLIND", W_NAMES_BLIND)): CHECKS[_k] = _f
+
+
+
+
+def W_PERCELL_ORIGIN(seed=11, reps=40):
+    """Read by origin (2026-12-12): a cell X (share 0.15) at its unique held runs (others bare), with an unnamed cell (share 0.05) whose molecules
+    are loose (level 1/2), held or bare in equal parts. The cell's loss rate must come back at its planted value with the full-surface component
+    (mean within 2 SE over the replicates; each replicate's 2-SE interval covering the truth at >= 0.85), and the plain two-component fit is shown
+    beside it. Without an unnamed cell the full-surface fit must equal the plain fit's reading (no bias added)."""
+    import stage_percell_law as S
+    rng = np.random.default_rng(seed); th = 0.03; stray = 0.01; L = 8
+    def draw(n_mol, f_unk):
+        mols = []
+        for _ in range(n_mol):
+            u = rng.random(); cols = np.arange(L)
+            if u < 0.15: p = 1 - th
+            elif u < 0.15 + f_unk: p = [0.5, 1 - 0.01, stray][rng.integers(3)]
+            else: p = stray
+            mols.append((cols, (rng.random(L) < p).astype(np.int8), 1))
+        return mols
+    Po = np.full((1, L), stray); w_o = np.array([1.0])
+    R = {"surface": [], "plain": [], "cover": [], "null_diff": [], "su": []}
+    for k in range(reps):
+        m = draw(4000, 0.05)
+        a = S.em_cell(m, None, Po, w_o, True, surface=True); b = S.em_cell(m, None, Po, w_o, True, surface=False)
+        R["surface"].append(a["rate"]); R["plain"].append(b["rate"]); R["su"].append(a["se_unnamed"]); R["cover"].append(abs(a["rate"] - th) <= 2 * a["se"])
+        if k < 10:
+            m0 = draw(4000, 0.0); a0 = S.em_cell(m0, None, Po, w_o, True, surface=True); b0 = S.em_cell(m0, None, Po, w_o, True, surface=False)
+            R["null_diff"].append(abs(a0["rate"] - b0["rate"]) / b0["se"])
+    s = np.array(R["surface"]); sem = s.std(ddof=1) / np.sqrt(len(s))
+    ok_a = abs(s.mean() - th) <= 2 * float(np.sqrt(sem ** 2 + np.mean(R["su"]) ** 2)); ok_b = float(np.mean(R["cover"])) >= 0.85; ok_c = max(R["null_diff"]) <= 0.5   # the unnamed-cell term in the mean's bar
+    return ok_a and ok_b and ok_c, dict(planted=th, surface_mean=round(float(s.mean()), 5), surface_sem=round(float(sem), 5), plain_mean=round(float(np.mean(R["plain"])), 5),
+                                        coverage=round(float(np.mean(R["cover"])), 3), se_unnamed_mean=round(float(np.mean(R["su"])), 5), null_max_diff_in_se=round(float(max(R["null_diff"])), 3))
+CHECKS["W_PERCELL_ORIGIN"] = W_PERCELL_ORIGIN
 
 
 if __name__ == "__main__":

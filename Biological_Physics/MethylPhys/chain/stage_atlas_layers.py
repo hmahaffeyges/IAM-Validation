@@ -425,7 +425,7 @@ def bare_runs_of(cls_row, min_cpgs=RUN_MIN_CPGS):
     return [(int(idx[x]), int(idx[y - 1])) for x, y in zip(a, b) if y - x >= min_cpgs]
 
 
-def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None):
+def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=None):
     """AT11 and AT12 on the sample, from the atlas v3 layout of its present cells (tier1 x250, cls, law_level; tier0 percell_ref_v3.npz).
     loose_firm_domains  EACH present cell on its OWN layout (A5, wiring 2026-12-11): the cell's loose domains are stretches where its own domain
                         looseness x_c > L_STAR = 1/e spanning >= DOMAIN_MIN_BP, its firm domains x_c < L_STAR likewise; in each kind, at the
@@ -500,7 +500,9 @@ def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None):
                 runs=R["runs"], cpgs=R["cpgs"], methylated_calls=int(R["M"]), calls=int(R["N"]))
     try:
         ab = np.sort(np.asarray(np.load(V3.tier0("percell_ref_v3.npz", r=r))["allbare"], np.int64)); ab = ab[(ab >= 1) & (ab <= n)]
-        mt = PL.meter_excess(dict(site_calls=calls[ab], site_meth=meth[ab]), dict(allbare=ab), f, PL.cell_params(cells, r=r), r=r)
+        isl = PL.meter_excess(dict(site_calls=calls[ab], site_meth=meth[ab]), dict(allbare=ab), f, PL.cell_params(cells, r=r), r=r)
+        runs["island_excess"] = {("island_excess" if k == "meter" else k): v for k, v in isl.items() if k != "what"}   # a reading, never subtracted
+        mt = PL.meter_conversion(conv)   # 2026-12-12: only the conversion check is removed
     except Exception as e: mt = dict(meter=0.0, status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     runs["meter"] = mt
     if R["N"] > 0 and R["MN"] > 0:
@@ -532,7 +534,7 @@ def published_tables(r=None, tables=PUBLISHED_TABLES, rows=False):
     return (rec, frames) if rows else rec
 
 
-def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_mask=None, set_aside=None, mols=None):
+def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_mask=None, set_aside=None, mols=None, conv=None):
     """The atlas-layers readings for one sample (bundle key atlas_layers). Ccpg: the per-CpG counts (stage_law_sphere.count_pat_cpg); mols: the
     counter's qualifying molecules (stage_law_sphere.held_molecules) for the readings on the counter's exact expectation (A4, 2026-12-11)."""
     r = V3.root(r)
@@ -560,7 +562,7 @@ def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_ma
                     ("published_tables", lambda: published_tables(r))):   # A6 (2026-12-11): columns of the published domain and run tables
         try: out[key] = fn()
         except Exception as e: out[key] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    try: out["loose_firm_domains"], out["bare_runs"] = domains_and_runs(Ccpg, r, mk, aside, shares=shares, mols=mols)   # AT11, AT12 (wiring 2026-12-11; A4, A5, A8)
+    try: out["loose_firm_domains"], out["bare_runs"] = domains_and_runs(Ccpg, r, mk, aside, shares=shares, mols=mols, conv=conv)   # AT11, AT12 (wiring 2026-12-11; A4, A5, A8)
     except Exception as e: out["loose_firm_domains"] = out["bare_runs"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     return out
 

@@ -30,7 +30,9 @@ def P(t, st="body"):
 def _img(path, w=7.0):
     if not path or not os.path.exists(path): return None
     from PIL import Image as PI
-    W, H = PI.open(path).size; return Image(path, width=w * inch, height=w * inch * H / W)
+    W, H = PI.open(path).size; h = w * inch * H / W; hmax = 8.6 * inch   # a figure never taller than the page frame (a tall figure is scaled down whole)
+    if h > hmax: w = w * hmax / h; h = hmax
+    return Image(path, width=w * inch, height=h)
 
 def _head(o, sid, when, view):
     return [P(f"IAM chain v4 · run {o.get('run_id')} · {when} · {view} view", "meta"), P(f"Sample report: {sid}", "h1"),

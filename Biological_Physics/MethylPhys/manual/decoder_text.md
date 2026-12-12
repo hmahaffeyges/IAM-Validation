@@ -3306,6 +3306,8 @@ A paragraph for the PDF, keeping only the tags the PDF library understands.
 ### report_pdf_v4.py::_img
 A figure scaled to a width, or nothing if missing.
 
+A figure is never taller than the page frame: a tall figure is scaled down whole (the shares figure once listed every atlas cell and stopped the PDF build).
+
 ### report_pdf_v4.py::_head
 The PDF's heading block, with the research-use line and how to read the commissioning status.
 
@@ -4660,6 +4662,8 @@ The tools' report section: reference and markers read, the platform calibration 
 ### report_v4.py::law_rows
 **Shares.** The report never prints a negative share or an interval below zero. When the bundle carries the Deconvolver's posterior, the 5-95 % posterior is printed. Otherwise the fitted share is clipped at zero and marked 'bounded at zero'. The released chain fits by weighted non-negative least squares, whose shares are never negative and sum to one. A bundle made by a sign-unconstrained fit shows a bounded sum above 100 %, and the report flags it rather than renormalising.
 
+Cell composition (2026-12-12): the detected cells are the Deconvolver's called cells (cell_shares.cells_called), with their shares and whole-procedure bootstrap intervals from the refit on the called cells; the sentences about a sign-unconstrained fit are removed (the solver is main's weighted non-negative fit).
+
 ### report_v4.py::lab_term
 **Laboratory term.** Each maintenance reading was made with one laboratory term. The report prints the term the bundle used beside the law module's current term. When they differ, re-run the sample through the one button to read it on the current term; the report does not re-scale stored readings.
 
@@ -5439,13 +5443,20 @@ gather(lines, ref): reads the sample's molecule lines once; for each unique run,
 ### stage_percell_law.py::em_cell
 em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Bern(y; p_X) + (1 - pi) sum_o w_o prod Bern(y; p_o,i), fitted by EM for the cell's local share pi and its own per-CALL rate (held: the per-call loss theta, p_X = 1 - theta; bare: the stray rate q); standard error sqrt(r(1 - r)/n_eff) from the effective calls. Its calls are those of each molecule at the run's CpGs, the same CpGs the law's denominator is averaged over.
 
+Read by origin (2026-12-12). Three components: the cell at its own fitted rate; the other called cells at their law levels in their Deconvolver shares; and the full surface, every call at a coin flip (the law's upper fixed point), for writing no called cell gives. A molecule from a cell the atlas does not name (a tumor's, in a loose stretch) is read there and counted (pi_surface, surface_molecules), never taken as the cell's losses. The rate's uncertainty carries an unnamed-cell term, rate x pi_surface / pi, in quadrature with counting: an unnamed cell that writes exactly where this cell alone writes cannot be told from it molecule by molecule. Planted check W_PERCELL_ORIGIN: a 5 % unnamed cell (loose, held and bare in equal parts) moved the plain fit's loss rate from 0.030 to 0.051; with the full surface it reads 0.028, covered at 0.975 with the unnamed-cell term; with no unnamed cell the reading is unchanged.
+
 ### stage_percell_law.py::read
 read(lines, shares, ref, classed_L, detected, r): per called cell, held A_cell = A_CONTROL_FREE(theta_cell, mean_i q_law,i) (theta the fitted per-call loss at the cell's held runs; q_law the law's per-call loss, q = EPS_DOMAIN(x, L), averaged over the same CpGs and calls; F702) and bare B_cell = (q_cell - meter) / mean stray_law over its run CpGs, the meter from meter_excess; each with its standard error, local share and molecules; NOT_ASSESSABLE under 30 molecules at the cell's runs (counting). 1 is the law's reference point; right of 1 is more writing, the cell still itself. Recorded beside A: loss_cell, loss_law and eps_law. Plus score_first (written calls and fully written molecules per million at the all-bare CpGs) and the meter's record.
  Called by the one button (work_list 2a): after IAM's Law Sphere, with the Deconvolver's shares. Cell names are matched without regard to case (both come from the atlas v3 dictionary); shares the reference does not carry are listed as unmatched_cells. Written to the bundle as each_cell.
  Detection (2026-12-10): only cells the Deconvolver detects (share interval excludes 0) are scored; every present cell still enters the others' background; undetected cells are listed in not_detected.
 
+The meter is meter_conversion (conv, from the run's non-CpG count); the islands' excess over the law at the CpGs every called cell keeps bare is reported as island_excess, a reading, never subtracted.
+
 ### stage_percell_law.py::meter_excess
 Added (F702). The meter the de novo score removes: the sample's mark rate at the all-bare CpGs (every classed cell keeps them bare) in EXCESS of the law's own strays there, floored at 0: meter = max(0, sum_i m_i / sum_i n_i - sum_i n_i sum_c s_c STRAY_DOMAIN(x_c,i, L_c, kappa_c) / sum_i n_i), with n_i, m_i the sample's calls and marks at each all-bare CpG, s_c the present cells' shares renormalised, x_c,i from the atlas v3 x250 layer at those CpGs, L_c and kappa_c each cell's own (cell_params). It removes the laboratory's false marks (conversion failure), never the law's own strays: the islands meter it replaces removed both, so a planted cardiomyocyte read a de novo rate of 0.19. Without calls at all-bare CpGs or without the atlas it removes nothing and says why (status NOT_MEASURED). The floor at 0 gives a small upward bias of the meter (and downward of the de novo rate) when the excess is within counting of 0.
+
+### stage_percell_law.py::meter_conversion
+The laboratory's false-mark rate removed from the de novo scores: bisulfite non-conversion measured where no cell writes (non-CpG cytosines, else an unmethylated spike-in, else the plastid), from the run's own count. Marks at CpG islands are never subtracted: they may be an unnamed cell's writing, a tumor's. A .pat file carries no non-CpG calls, so on it nothing is removed and the reason is stated.
 
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 
@@ -5511,6 +5522,9 @@ Added. Builds the run's one summary line. For sequencing it gives the main cell,
 
 ### run_sample.py::_public_names
 Writes every bundle section under the name of what it reads. The renames come from PUBLIC_NAMES, following IAM-Web's reading families: iam_a_intake becomes sequencing_intake, iam_a (the molecule counter's block of conversion, T>C, held error, clock, timing and loose share) becomes maintenance, and on arrays met_a becomes entropy_ratio_array and met_a_cscore becomes departure_clustering_array. Sections keep their order. The step runs once, after the report is built from the run's record and before the readings are gathered, so the IAMRCell readings file's chain keys use the public names. Inside the run the older working names stay. Returns the renames made; a second pass changes nothing.
+
+### run_sample.py::_conv_of
+The bisulfite non-conversion rate measured where no cell writes, when the input carries it: non-CpG cytosines (count.conv_fail), else the lambda spike-in, else the plastid. None on a .pat file.
 
 ### stage_atlas_layers.py::mask_bits
 Reads `tier0/dictionary.json` key `mask_bits` ({bit: name}). Returns the map and the bits set aside from autosomal readings: those named chrX, chrY, chrM and allelic candidate. No law pieces.
@@ -5579,6 +5593,8 @@ domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None) -> (loose_firm_domains,
 Loose and highly methylated domains: the sample's domain looseness x = Σ f_c x_c (x_c = x250 / 250); loose domains are stretches with x > L_STAR = 1/e spanning at least DOMAIN_MIN_BP (100 kb), highly methylated domains x < L_STAR likewise (long form 1f.40: the field's PMDs and HMDs, the boundary the law's own constant). In each kind, at the CpGs every present cell holds: the sample's steady-state maintenance errors over held opportunities (the chain's molecule rule, as the constitutive background) against the law's steady-state maintenance error Σ f_c EPS_DOMAIN(x_c, L_c) weighted by opportunities; reading = A_CONTROL_FREE (atlas laboratory's term), counting error, OPERATING_HALFWIDTH with SD_PERSON_LN_HELD, exceedance. The law expects looser domains to hold less, so both kinds read 1 on the law. Output under `atlas_layers.loose_firm_domains.loose` and `.firm`: `domains`, `cpgs_in_domains`, `held_cpgs_read`, `held_errors`, `held_opportunities`, `maintenance_error_rate`, `law_held_error`, `reading`, `reading_se`, `operating_halfwidth_ln`, `exceedance`.
 Unmethylated runs: runs of >= 3 CpGs bare in every present cell (bare_runs_of on the mixture's classes); the sample's methylated calls over calls there against the atlas's law level at those CpGs (STRAY_DOMAIN at each cell's layout) mixed in the shares; reading = observed / law, 1 the law's stray writing, right of 1 more writing. The islands meter is not removed here (as the entropy stage reads strays). Output under `atlas_layers.bare_runs`: `runs`, `cpgs`, `methylated_calls`, `calls`, `stray_rate`, `law_stray_rate`, `reading`, `reading_se`. Runs unique to one cell are read per cell by stage_percell_law (bundle key each_cell).
 Law pieces: L_STAR, EPS_DOMAIN, A_CONTROL_FREE, OPERATING_HALFWIDTH, SD_PERSON_LN_HELD (all from stage_law_constants).
+
+The bare runs' stray reading removes only the conversion meter (conv); the islands' excess is reported beside it as island_excess and never subtracted.
 
 ### stage_atlas_layers.py::_mol_chunks
 Yields the counter's qualifying molecules in blocks of MOL_CHUNK (first molecule, last + 1, calls per molecule, each call's CpG number), so a deep library is never expanded call by call at once. Memory only; no physics.

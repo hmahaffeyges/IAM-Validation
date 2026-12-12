@@ -729,21 +729,15 @@ def law_rows(o, sid=None):
         add(("p", f"Tool: {words(cs.get('tool'))}. Read on {words(str(cs.get('reference')).replace('Atlas_IAMCell_v3', 'Atlas_IAMCell v3'))} "
                   f"({_n(cs.get('markers_measured'))} of {_n(cs.get('markers'))} markers read; cell_shares.markers_measured). Interval: {words(cs.get('interval'))}; coverage factor k = {_n(cs.get('coverage_factor'))}. "
                   f"Status: {words((cs.get('commissioning') or {}).get('status', NIB)).lower()}; {words((cs.get('commissioning') or {}).get('note', ''))}."))
-        add(("note", "The fit that produced this bundle is least squares with the shares summing to one but not constrained in sign, so a point share can fall below 0 and an interval can reach below 0. "
-                     "This departs from the released chain's weighted non-negative least squares and is being returned to it. Until then every share is printed bounded: the Deconvolver's bounded posterior interval where the bundle has it "
-                     "(development.deconv_tools.cells: interval_05, interval_med, interval_95); otherwise the share and its interval's lower end clipped at 0, marked 'bounded at zero'. "
-                     "No negative share and no lower limit below 0 is printed."))
-        dtc = bget(o, "development.deconv_tools.cells") or {}
-        if isinstance(dtc, list): dtc = {x.get("cell"): x for x in dtc if isinstance(x, dict)}
+        # 2026-12-12: the headline shares are the Deconvolver's own record: main's weighted non-negative fit, the cells called present (cell_shares.cells_called),
+        # the called cells refitted, intervals from bootstrapping the whole procedure. No share is negative by construction.
+        called = set(cs.get("cells_called") or [])
         def bnd(c):
-            t = dtc.get(c["cell"]) if isinstance(dtc, dict) else None
-            if isinstance(t, dict) and t.get("interval_05") is not None and t.get("interval_95") is not None:
-                return dict(cell=c["cell"], share=max(t.get("interval_med", c["share"]), 0.0), lo=max(t["interval_05"], 0.0), hi=max(t["interval_95"], 0.0), basis="5-95 % posterior, bounded at 0 (development.deconv_tools)", u=c.get("standard_uncertainty"))
             lo, hi = c.get("interval_95") or (c["share"], c["share"])
             return dict(cell=c["cell"], share=max(c["share"], 0.0), lo=max(lo, 0.0), hi=max(hi, 0.0), u=c.get("standard_uncertainty"),
-                        basis="bounded at zero" if (c["share"] < 0 or lo < 0) else "fit \u00b1 2u, k = 2 (cell_shares.cells)")
+                        basis="the called cells refitted; whole-procedure bootstrap 95 % (cell_shares.cells)")
         BC = [bnd(c) for c in cells]
-        det = [c for c in BC if c["lo"] > 0]; rest = [c for c in BC if c not in det]
+        det = [c for c in BC if c["cell"] in called] if called else [c for c in BC if c["lo"] > 0]; rest = [c for c in BC if c not in det]
         det.sort(key=lambda c: -c["share"]); rest.sort(key=lambda c: -c["share"])
         stk = bget(o, "atlas_layers.identifier_stack.cells") or {}
         fp = base + "_shares.png"
@@ -755,16 +749,13 @@ def law_rows(o, sid=None):
             rows.append([cname(c["cell"]), f"{100 * c['share']:.2f} %", f"{100 * c['u']:.2f} %" if c.get("u") is not None else NIB, f"{100 * c['lo']:.2f} to {100 * c['hi']:.2f} %", c["basis"],
                          (f"{100 * s_['stacked_share']:.2f} \u00b1 {100 * s_['stacked_share_se']:.2f} % ({_n(s_.get('identifiers_covered'))} identifiers)" if s_.get("stacked_share") is not None else NIB)])
         add(("table", ["Detected cell", "Share", "u", "Interval (bounded)", "Basis", "Brilliance-weighted stacked signal (a test statistic, not a share)"], rows, [1.6, 0.65, 0.55, 1.2, 1.25, 1.85]))
-        add(("note", "Keys: cell_shares.cells[].share, .standard_uncertainty, .interval_95 (bounded as stated); development.deconv_tools.cells (bounded posterior, when present: " + ("present" if dtc else NIB) + "); "
-                     "atlas_layers.identifier_stack.cells[].stacked_share and .stacked_share_se. A cell is 'detected' when its bounded interval excludes 0."))
+        add(("note", "Keys: cell_shares.cells[].share, .standard_uncertainty, .interval_95; cell_shares.cells_called; "
+                     "atlas_layers.identifier_stack.cells[].stacked_share and .stacked_share_se. A cell is detected when the Deconvolver calls it present (cell_shares.cells_called: Benjamini-Hochberg 5 % and a share of at least 2 standard errors)."))
         pos = [c for c in rest if c["share"] > 0]; zer = [c for c in rest if c["share"] <= 0]
-        add(("p", "<b>Cells not detected</b> (bounded interval includes 0): " + "; ".join(f"{cname(c['cell'])} {100 * c['share']:.2f} % (0 to {100 * c['hi']:.2f} %)" for c in pos)
+        add(("p", "<b>Cells not detected</b> (not called present): " + "; ".join(f"{cname(c['cell'])} {100 * c['share']:.2f} % (0 to {100 * c['hi']:.2f} %)" for c in pos)
                   + (f". Printed as 0 % (bounded at zero; the fit gave a share below 0): " + ", ".join(cname(c["cell"]) for c in zer) if zer else "") + "."))
-        traw = sum(c["share"] for c in cells); tb = sum(c["share"] for c in BC); tdet = sum(c["share"] for c in det)
-        add(("p", f"<b>Sums.</b> The bundle's {len(cells)} fitted shares sum to {100 * traw:.2f} % (cell_shares.raw_sum {_n(cs.get('raw_sum'))}), {sum(1 for c in cells if c['share'] < 0)} of them below 0; "
-                  f"printed bounded at zero they sum to {100 * tb:.2f} %; the detected cells alone sum to {100 * tdet:.2f} %. The shares are not renormalised here."))
-        if abs(tb - 1) > 0.005: add(("flag", f"The printed (bounded) shares sum to {100 * tb:.2f} %, not 100 %: the sign-unconstrained fit put {100 * (tb - traw):.2f} points below 0, which bounding removes. "
-                                              "The released chain's non-negative fit does not allow this; the solver is being returned to it."))
+        tdet = sum(c["share"] for c in det)
+        add(("p", f"<b>Sums.</b> The detected cells' shares sum to {100 * tdet:.2f} % (the called cells are refitted alone)."))
         su = bget(o, "development.law_sphere.shares_used") or bget(o, "methylation_entropy.shares_used") or {}
         if su:
             byc = {c["cell"]: c["share"] for c in cells}; dif = sorted(((abs(su.get(c, 0) - byc.get(c, 0)), c) for c in set(su) | set(byc)), reverse=True)
