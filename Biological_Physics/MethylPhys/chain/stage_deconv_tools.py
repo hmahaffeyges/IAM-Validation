@@ -479,6 +479,8 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
         fo = fit_v3(y, nn, A[:, sup], S[:, sup], ph); vo = 1.0 / fo["v"]; As = A[:, sup]
         Son = sample_simplex(fo["b"] ** 2 * (As.T @ (As * vo[:, None])), fo["b"] * (As.T @ (vo * (y - fo["a"]))), np.clip(fo["f"], 1e-6, None),
                              n_sweeps=sweeps, burn=sweeps // 4, thin=3, seed=seed)
+    fm = fit   # the platform meter reads the line against the mixture level the headline shares give: the refit on the called cells when it exists
+    if Son is not None: _ff = np.zeros(nC); _ff[sup] = fo["f"]; fm = dict(fit, f=_ff, w=fo["w"])
     gof = gof_v3(y, fit["p"], v, A, fit, S=S, cpg=cpg, rho=(layk or {}).get("rho"))   # decision D9: the null width with the genome covariance
     cells = []
     for k, t in enumerate(T):
@@ -505,7 +507,7 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
             lin[g] = dict(members=[T[j] for j in sib], share=round(float(f[sib].sum()), 5), se=round(float(np.sqrt(max(Cj[np.ix_(sib, sib)].sum(), 0.0))), 5))
     out = dict(status="OK", label=DEV_LABEL, reference=f"Atlas_IAMCell_v3 ({R['version']}, {nC} cell types, {len(R['cpg'])} marker CpGs)", route=route,
                markers_read=int(ok.sum()), markers=int(len(R["cpg"])), overdispersion=PH,
-               instrument=platform_meter(y, nn, A, S, ph, fit), laboratory_correction=labrec,   # decision D3: the line metered, never applied
+               instrument=platform_meter(y, nn, A, S, ph, fm), laboratory_correction=labrec,   # decision D3: the line metered, never applied
                raw_sum=round(fit["raw_sum"], 5), reference_levels=ref_levels, goodness_of_fit=gof, cells=cells, lineages=sorted(lin.values(), key=lambda r: -r["share"]),
                lineage_rule=f"cells whose share errors correlate at or below {LINEAGE_RHO} on this sample's counts (the reference's weak directions)",
                present=[r["cell"] for r in cells if r["present"] and r["called_after_look_elsewhere"]],

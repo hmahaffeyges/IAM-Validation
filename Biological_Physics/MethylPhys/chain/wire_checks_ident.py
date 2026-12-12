@@ -62,14 +62,17 @@ def W_IDENT_SHARES(n_mix=50, depth=12, a=0.0, b=1.0, seed=101):
         y = m[ok] / n[ok]; A, S, nn = R["A"][ok], R["S"][ok], n[ok]; fit = DT.fit_v3(y, nn, A, S, 1.0)
         Cj, ab_jk = DT.jackknife_v3(y, nn, A, S, 1.0, fit["w"]); se, _sj, _sm, ab_se = DT.share_u(fit, Cj, ab_jk); qv, called = DT.look_elsewhere(fit["f"], se)
         grp, _ = DT.lineages_v3(fit["cov"], R["cells"])
+        fr = fit["f"].copy(); sup = [k for k in range(K) if qv is not None and called[k] and fit["f"][k] - DT.K_COVER * se[k] > 0]   # the shares the bundle reports:
+        if len(sup) >= 2: fr[sup] = DT.fit_v3(y, nn, A[:, sup], S[:, sup], 1.0)["f"]                                               # a called cell's from the refit on the called cells
         for j in pick:
-            bias.append(f[j] - fit["f"][j]); cov.append(abs(f[j] - fit["f"][j]) <= 2 * se[j])
+            bias.append(f[j] - fr[j]); cov.append(abs(f[j] - fr[j]) <= 2 * se[j])
             sib = [i for i in range(K) if grp[i] == grp[j]]; e, s = DT.ilc_v3(j, sib, fit["z"], A, fit["f"], fit["v"], fit["b"], np.ones(len(y)), fit["L"]); fb.append(f[j] - e)
         for j in rng.choice(np.setdiff1d(np.arange(K), pick), 4, replace=False):
             absent.append(abs(fit["f"][j]) <= 2 * se[j]); zmix.append(DT.stack_z(j, y, nn, A, S, 1.0, fit["w"], fit["v"]))
         zs.append(float(np.mean(zmix))); zmix.clear()   # one mean per mixture: the absent cells of one sample share its residual
         pres = called & (fit["f"] - 2 * se > 0); calls += int(pres.sum()); falses += int((pres & (f == 0)).sum())
-        pm = DT.platform_meter(y, nn, A, S, 1.0, fit); aa.append((pm["a"] - a) / max(pm["a_se"], 1e-12)); bb.append((pm["b"] - b) / max(pm["b_se"], 1e-12))   # decision D3: the meter
+        _fm = fit if len(sup) < 2 else dict(fit, f=np.where(np.isin(np.arange(K), sup), fr, 0.0), w=DT.fit_v3(y, nn, A[:, sup], S[:, sup], 1.0)["w"])
+        pm = DT.platform_meter(y, nn, A, S, 1.0, _fm); aa.append((pm["a"] - a) / max(pm["a_se"], 1e-12)); bb.append((pm["b"] - b) / max(pm["b_se"], 1e-12))   # decision D3: the meter
     bias, fb, zs, aa, bb = map(np.array, (bias, fb, zs, aa, bb)); N = len(bias); se_b = bias.std(ddof=1) / math.sqrt(N); se_f = fb.std(ddof=1) / math.sqrt(N)
     c_cov, c_abs = float(np.mean(cov)), float(np.mean(absent)); se_c = math.sqrt(P_IN * (1 - P_IN) / N); se_a = math.sqrt(P_IN * (1 - P_IN) / len(absent))
     fdp = falses / max(calls, 1); se_fdp = math.sqrt(0.05 * 0.95 / max(calls, 1))
