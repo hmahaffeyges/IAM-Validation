@@ -3,7 +3,7 @@
 
 Across many plasmas, the atlas cell types fixed (the Deconvolver's v3 reference, 74 types), ONE extra column u is solved jointly:
     beta_s = sum_g f_sg mu_g + f_su u_s,   u_s,i = the law's level, in plasma s, of the state z_i of marker i,
-and each marker's state z_i is one of IAM's Law's three states, shared by every plasma: held (1 - q, q(1 - q)^2 = T eps(x, L)), bare (the stray
+and each marker's state z_i is one of IAM's Law's three states, shared by every plasma: held (1 - q, q = T eps(x, L)), bare (the stray
 level 1/(1 + D)) or the coin flip (the full surface). The profile is therefore not a free level per marker: it is a choice among three levels
 the law fixes, so the series learns only which state the missing cell keeps at each marker. Levels from stage_deconv_tools.unknown_states
 (law pieces EPS_DOMAIN, EPS_LAB, STRAY_DOMAIN, CEILING_EPS; nothing typed).

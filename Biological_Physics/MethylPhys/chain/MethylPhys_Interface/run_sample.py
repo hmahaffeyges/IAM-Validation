@@ -998,7 +998,7 @@ def main():
     ap.add_argument("--no-lab-correction", action="store_true", help="development: read without the laboratory correction from the sample's own reads (edit 246)")
     ap.add_argument("--globe-blocks-out", default=None, metavar="OUT.npz", help="development (edit 310): save the Globe's score per fixed block of 10 neighboring sites of the frozen layout (mean standardized site score, sites measured), so each block's own healthy spread can be measured across healthy libraries; changes no reading")
     ap.add_argument("--q2-counts-out", default=None, metavar="OUT.json.gz", help="edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint; edit 337 (state v2): also the error pass's molecules by (calls, marked) for the islands meter's inversion, and with --q2-positions coupling, loss runs, dispersion, the meter's gains and the tile pass's loose share by molecule CpG density (stored only; no reading changes)")
-    ap.add_argument("--q2-positions", default=None, metavar="POS.npz", help="edit 332 (development): hg19 CpG positions; Stage Q2 also tallies held error by molecule CpG density (held_by_density); edit 341: IAM-A is then also read at the standard CpG-density mix v1 (iam_a.density_standardized: held_err_std, A_std, A_derived_std), beside A, development")
+    ap.add_argument("--q2-positions", default=None, metavar="POS.npz", help="development: hg19 CpG positions; the maintenance counter also tallies the steady-state maintenance error by molecule CpG density (held_by_density)")
     ap.add_argument("--law-counts-out", default=None, metavar="OUT.npz", help="with the Law Sphere: save the sample's per-unit molecule counts and its shares (the shares are what --build law-sphere-sweep/-fit take, with --pat)")
     ap.add_argument("--law-counts", default=None, metavar="FILE.npz", help="with --build law-sphere-sweep or law-sphere-fit: the run's saved counts (its shares), with --pat")
     ap.add_argument("--law-vary", default=None, metavar="KEY=LO:HI:N", help="with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range (ATLAS_TERM_LAW, the laboratory term; or share with --law-vary-cell)")
@@ -1072,6 +1072,15 @@ def main():
                     "a reading that cannot run is recorded with its reason under bundle['full_chain'] (2026-10-29; the replays use it)")
     ap.add_argument("--atlas-v2", default=os.environ.get("CPG_ATLAS_V2_PARQUET"), help="atlas v2 parquet for the atlas-based development flags (not stored in the repository)")
     ap.add_argument("--sesame-rscript", default=os.environ.get("METHYLPHYS_SESAME_RSCRIPT"), help="Rscript of an environment with Bioconductor sesame (--dev-epic-v2)")
+    # >>> WIRE_ROWS (2026-12-12): inputs of the Law Sphere's input layers (V01 dyad triple, V03 copy-timing lag, V05 methyl-donor pressure);
+    # each is a measured input of the sample, read beside the readings; no score is moved by them
+    ap.add_argument("--hairpin-pairs", default=None, metavar="CSV", help="V01: double-stranded (hairpin-linked) pairs at held CpGs, columns nM, nH, nU (both, one, no strand marked) and optional x (looseness); without it the dyad triple is NOT_AVAILABLE")
+    ap.add_argument("--nascent", default=None, metavar="CSV", help="V03: a pulse-labelled nascent-strand time course at held CpGs, columns hours, meth, calls, x (each row's CpG looseness); without it the copy-timing lag is NOT_AVAILABLE")
+    ap.add_argument("--cycle-hours", type=float, default=None, help="V03: the measured cell-cycle time in hours (an input, by role); without it the lag's share of held loss is not read")
+    ap.add_argument("--cycle-hours-se", type=float, default=None, help="V03: the standard uncertainty of --cycle-hours")
+    ap.add_argument("--donor-ratio", type=float, default=None, help="V05: the measured SAM/SAH ratio of the sample's tissue (an input, by role); without it the donor pressure is NOT_AVAILABLE")
+    ap.add_argument("--donor-ratio-se", type=float, default=None, help="V05: the standard uncertainty of --donor-ratio")
+    # <<< WIRE_ROWS
     a=ap.parse_args()
     if getattr(a, "q2_counts_out", None): os.environ["IAM_Q2_COUNTS_OUT"] = os.path.abspath(a.q2_counts_out)   # edit 332: set before the side-by-side passes fork
     if getattr(a, "q2_positions", None): os.environ["IAM_Q2_POSITIONS"] = os.path.abspath(a.q2_positions)
@@ -2106,6 +2115,31 @@ def main():
             o["fragment_channel"] = _SF.channel(a, o, locals().get("_cnt"))
         except Exception as _e_sf: o["fragment_channel"] = dict(stage="fragments", status="ERROR", reason=f"{type(_e_sf).__name__}: {_e_sf}"[:300])
     # ===== END FRAGMENT FAMILY =====
+    # >>> WIRE_ROWS (2026-12-12): the Law Sphere's input layers on every sample (stage_sphere_inputs; rows V01, V03, V04, V05), under
+    # bundle sphere_inputs; an input layer is printed beside the readings and moves no score; a layer without its measured input is written
+    # NOT_AVAILABLE with its reason, never left out. (V02, the restore balance by region, waits on the per-site held-error decision.)
+    try:
+        import stage_sphere_inputs as _SIw, pandas as _pdw
+        _Lw = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share")
+        if _Lw is None: _Lw = (o.get("bare_side") or {}).get("L")
+        _siw = dict(label="input layers of the Law Sphere: measured inputs read beside the readings; no score is moved by them", loose_share=_Lw)
+        if getattr(a, "hairpin_pairs", None):
+            _hp = _pdw.read_csv(a.hairpin_pairs)
+            _siw["dyad_triple"] = _SIw.dyad_triple(_hp["nM"].to_numpy(), _hp["nH"].to_numpy(), _hp["nU"].to_numpy(),
+                                                   x=(_hp["x"].to_numpy() if "x" in _hp and _Lw is not None else None), L=_Lw)
+        else: _siw["dyad_triple"] = dict(status="NOT_AVAILABLE", reason="no double-stranded pairs given (--hairpin-pairs; ordinary bisulfite reads carry one strand of a molecule)")
+        if getattr(a, "nascent", None):
+            _nc = _pdw.read_csv(a.nascent); _g = _nc.groupby("hours")[["meth", "calls"]].sum().sort_index()
+            _siw["copy_lag"] = (_SIw.copy_lag(_g.index.to_numpy(float), _g["meth"].to_numpy(float), _g["calls"].to_numpy(float), x=_nc["x"].to_numpy(float), L=_Lw,
+                                              weights=_nc["calls"].to_numpy(float), cycle_hours=getattr(a, "cycle_hours", None), cycle_hours_se=getattr(a, "cycle_hours_se", None))
+                                if _Lw is not None else dict(status="NOT_RUN", reason="the law's mature level needs the sample's loose share L (the maintenance count did not run)"))
+        else: _siw["copy_lag"] = _SIw.copy_lag(None, None, None)
+        _cw = [x_["cell"] for x_ in ((o.get("cell_shares") or {}).get("cells") or []) if (x_.get("interval_95") or [0])[0] > 0]
+        _siw["coin_by_type"] = _SIw.coin_by_type(_cw) if _cw else dict(status="NOT_RUN", reason="no cell detected by the Deconvolver (95 % interval above 0)")
+        _siw["donor_pressure"] = _SIw.donor_pressure(getattr(a, "donor_ratio", None), getattr(a, "donor_ratio_se", None))
+        o["sphere_inputs"] = _siw
+    except Exception as _e_si: o["sphere_inputs"] = dict(status="ERROR", reason=f"{type(_e_si).__name__}: {_e_si}"[:300])
+    # <<< WIRE_ROWS
     o["run_id"] = _assign_run_id(led)
     o["versions"] = _versions(ENG)   # every frozen input and chain module, with a short hash, so runs months apart are poolable
     typed = sid; hid = _hash_id(sid)

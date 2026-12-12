@@ -165,12 +165,9 @@ def W3(seed=5):
         for f in fs:
             q = os.path.join(root, f); rel = os.path.relpath(q, d); rows.append(dict(file=rel, bytes=os.path.getsize(q), sha256=hashlib.sha256(open(q, "rb").read()).hexdigest()))
     pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
-    # WIRE-SPHERE amendment 1: the per-call level at a held CpG is 1 - q, q(1 - q)^2 = eps; solved here INDEPENDENTLY of the chain (bisection)
+    # the per-call level at a held CpG is 1 - q with q = eps, the law's held error per site (stated here independently of the chain)
     def _q_bisect(eps):
-        lo = np.zeros_like(eps); hi = np.full_like(eps, 1 / 3)
-        for _ in range(60):
-            mid = (lo + hi) / 2; f = mid * (1 - mid) ** 2 - eps; lo = np.where(f < 0, mid, lo); hi = np.where(f < 0, hi, mid)
-        return (lo + hi) / 2
+        return np.clip(np.asarray(eps, float), 0.0, 1.0)
     import stage_law_constants as _LC0; lvq = lvl.copy(); hm = cls == 1; lvq[hm] = 1 - _q_bisect(_LC0.EPS_LAB(1 - lvl[hm]))   # amendment 2
     w = np.array([0.2, 0.3, 0.5]); e_true = w @ lvq
     lines = []
@@ -417,11 +414,8 @@ def W_LOCATOR(seed=17, n_plant=100, phi_true=1.6, half_depth=4, excess_over_limi
         for f in fs:
             q_ = os.path.join(root, f); rows.append(dict(file=os.path.relpath(q_, d), bytes=os.path.getsize(q_), sha256=hashlib.sha256(open(q_, "rb").read()).hexdigest()))
     pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
-    def _q_bisect(eps):   # the per-call loss q with q(1 - q)^2 = eps, solved independently of the chain
-        lo = np.zeros_like(eps); hi = np.full_like(eps, 1 / 3)
-        for _ in range(60):
-            mid = (lo + hi) / 2; f_ = mid * (1 - mid) ** 2 - eps; lo = np.where(f_ < 0, mid, lo); hi = np.where(f_ < 0, hi, mid)
-        return (lo + hi) / 2
+    def _q_bisect(eps):
+        return np.clip(np.asarray(eps, float), 0.0, 1.0)   # the per-call loss is the law's held error per site, q = eps
     lvq_u = np.where(cls_u == 1, 1 - _q_bisect(LC.EPS_LAB(1 - lvl_u)), lvl_u); e_law = w @ lvq_u   # the law's expected per-call level per pixel
     held_side = e_law > LC.CEILING_EPS
     def person():   # one person: one shift per side from the law module's widths
@@ -496,10 +490,7 @@ def W_WINDOW(seed=23, n_windows=60, pix_per_window=20, n_plant=10, mols_per_wind
             q_ = os.path.join(root, f); rows.append(dict(file=os.path.relpath(q_, d), bytes=os.path.getsize(q_), sha256=hashlib.sha256(open(q_, "rb").read()).hexdigest()))
     pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
     def _q_bisect(eps):
-        lo = np.zeros_like(eps); hi = np.full_like(eps, 1 / 3)
-        for _ in range(60):
-            mid = (lo + hi) / 2; f_ = mid * (1 - mid) ** 2 - eps; lo = np.where(f_ < 0, mid, lo); hi = np.where(f_ < 0, hi, mid)
-        return (lo + hi) / 2
+        return np.clip(np.asarray(eps, float), 0.0, 1.0)   # the per-call loss is the law's held error per site, q = eps
     qc = _q_bisect(LC.EPS_LAB(1 - lvl)); q_law = w @ qc                       # per cell, and the law's mix over the cells holding each CpG
     q_stage, qrec = WS.site_q_v3(sh, N, r=d); ok_d = qrec["status"] == "OK" and float(np.max(np.abs(q_stage[1:N + 1] - q_law))) <= 1e-6
     umap = LS.unit_map(np.zeros(0, np.int64), np.zeros(0, np.int64), B, N); win = np.arange(nU) // pix_per_window
@@ -1469,6 +1460,11 @@ def W_METERS():
                 ok &= bool(good); out[f"{tag}_{name}"] = dict(read=None if val is None else round(float(val), 6), planted=p, se=round(float(se), 6), n=int(n), ok=bool(good))
     return ok, out
 CHECKS["W_METERS"] = W_METERS
+
+# >>> WIRE_ROWS (2026-12-12): rows V03, D09, J03, T10 and the one button's input layers (wire_checks_rows.py; bars in each docstring)
+from wire_checks_rows import ROWS_CHECKS
+CHECKS.update(ROWS_CHECKS)
+# <<< WIRE_ROWS
 
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0

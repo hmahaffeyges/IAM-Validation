@@ -25,7 +25,7 @@ Three pieces, each against an expected state that is stated in the record; no co
                                  sequencing_term_v1.json, sequencing = a + b x array) inverted, and the adopted bounded transfer
                                  (doors/data/DEV_ATLAS_V21_01/transfer_bounded_v21.json, monotone piecewise linear, array -> sequencing) inverted on
                                  its rising part; a level beyond the curve's top or on its flat end is flagged as not resolvable on arrays.
-                                 law_levels_on_array(x, L, kappa, held) builds the law's held level 1 - q (q(1 - q)^2 = the atlas laboratory's
+                                 law_levels_on_array(x, L, kappa, held) builds the law's held level 1 - q (q = the atlas laboratory's
                                  held error EPS_LAB(EPS_DOMAIN(x, L)), stage_law_sphere.loss_of_eps) and the stray level STRAY_DOMAIN(x, L, kappa)
                                  and carries both. BUILT, NOT YET A READING: whether the array readings use these levels is decided by a test with
                                  its bars written first; nothing in the one button calls them.
@@ -277,14 +277,14 @@ def law_to_array(levels, term=None, curve=None):
 
 def law_levels_on_array(x, L, kappa, held, term=None, curve=None):
     """The law's level at each site from its domain looseness x, the cell's loose share L and response kappa: held sites 1 - q with
-    q(1 - q)^2 = EPS_LAB(EPS_DOMAIN(x, L)) (the atlas laboratory's held error, stage_law_sphere.loss_of_eps: the level the sequencing atlas
+    q = EPS_LAB(EPS_DOMAIN(x, L)) (the atlas laboratory's held error, stage_law_sphere.loss_of_eps: the level the sequencing atlas
     reads), unmethylated sites STRAY_DOMAIN(x, L, kappa); then law_to_array. Returns dict(sequencing, linear, curve, flags, status)."""
     import stage_law_sphere as LS
     x = np.asarray(x, float); held = np.asarray(held, bool)
     eps = np.asarray(LC.EPS_LAB(np.asarray(LC.EPS_DOMAIN(x, L), float)), float)
     lv = np.where(held, 1 - np.asarray(LS.loss_of_eps(eps), float), np.asarray(LC.STRAY_DOMAIN(x, L, kappa), float))
     out = law_to_array(lv, term=term, curve=curve); out["sequencing"] = lv
-    out["rule"] = "held: 1 - q, q(1 - q)^2 = EPS_LAB(EPS_DOMAIN(x, L)); unmethylated: STRAY_DOMAIN(x, L, kappa); then the array transfer, both ways"
+    out["rule"] = "held: 1 - q, q = EPS_LAB(EPS_DOMAIN(x, L)); unmethylated: STRAY_DOMAIN(x, L, kappa); then the array transfer, both ways"
     return out
 
 
@@ -372,7 +372,7 @@ def to_sequencing(beta, transfer, form):
 
 def law_level_sequencing(x, L, kappa, cls, route="built"):
     """The law's level per site on the sequencing scale (the atlas laboratory), from the law module and the cell's layout only.
-    route 'built' (per site):  held 1 - q, q(1 - q)^2 = EPS_LAB(EPS_DOMAIN(x, L)) (stage_law_sphere.loss_of_eps); unmethylated STRAY_DOMAIN(x, L, kappa).
+    route 'built' (per site):  held 1 - q, q = EPS_LAB(EPS_DOMAIN(x, L)) (stage_law_sphere.loss_of_eps); unmethylated STRAY_DOMAIN(x, L, kappa).
     route 'record' (per cell): held 1 - EPS_LAB(EPS_LAW); unmethylated 1 / (1 + D), ln D = LND_LAW(NB_BARE(kappa, L), L, L_ref) at the cell's
                                own layout (L = L_ref, so LND_SHIFT = 0 for a purified cell).
     Sites of any other class read NaN."""

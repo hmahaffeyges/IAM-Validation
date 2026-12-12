@@ -25,7 +25,7 @@ def loss_of_eps(eps):
     return np.clip(np.asarray(LC.PER_CALL_LOSS(np.asarray(eps, float)), float), 0.0, 1.0)
 # ===== F702 (2026-12-10; register ### EXACT plan): the held-error counter's EXACT expectation on the sample's own molecules. The counter
 # (the held-error counter's rule above) counts isolated losses only on molecules that qualify (>= QUAL_MIN_CALLS calls, >= QUAL_MIN_METH marked); a per-CpG
-# law level q(1 - q)^2 cannot carry that selection nor the mixing of whole molecules from different cells (planted copy: 1.254 per-CpG,
+# law level cannot carry that selection nor the mixing of whole molecules from different cells (planted copy: 1.254 per-CpG,
 # 1.011 exact). Each qualifying molecule's expectation is a walk over its own calls at each share cell's per-call level, conditioned on
 # qualifying and mixed over cells by share x P(qualify | cell). The laboratory term is NOT inside: the reading divides by it (A_CONTROL_FREE). =====
 EXACT_MIN_SHARE = 0.005   # share cells below this are left out of the molecule mixture and the rest renormalised (F702 diagnostic; counting cost, not physics)
@@ -432,7 +432,7 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
        the territory most of its CpGs carry.
        mols (held_molecules, F702): X["exact"] per pixel, the held-error counter's observed isolated losses and their EXACT expectation on the
        sample's own qualifying molecules (expect_molecules: each share cell with share >= EXACT_MIN_SHARE at its per-call level, held 1 - q with
-       q(1 - q)^2 = eps and NO laboratory term, bare and loose the law level; conditioned on qualifying; mixed by share x P(qualify | cell)),
+       q = eps and NO laboratory term, bare and loose the law level; conditioned on qualifying; mixed by share x P(qualify | cell)),
        each molecule keyed to the pixel of its first call as the counter keys it."""
     import stage_iamcell_atlas as V3
     r = V3.root(r)
@@ -455,9 +455,9 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
         i = L["cpg"].to_numpy(np.int64); ok_i = (i >= 1) & (i < len(umap) - 1)
         lv = L[cols].to_numpy(np.float64); cl = K[cols].to_numpy(np.int64); mm = Mm[cols].to_numpy(np.float64); nn = Nn[cols].to_numpy(np.float64)
         # WIRE-SPHERE amendment 1: the atlas layer holds 1 - eps at held CpGs (eps = the book's isolated-loss rate); the expected LEVEL there is
-        # 1 - q with q(1 - q)^2 = eps (loss_of_eps, the chain's conversion); the held error itself (ep below) stays eps
+        # 1 - q with q = eps (loss_of_eps, the chain's conversion); the held error itself (ep below) stays eps
         hl = (cl == 1) & np.isfinite(lv)
-        # amendment 2: the laboratory's term enters where it is measured (held molecules): per-call loss q from q(1 - q)^2 = T eps
+        # amendment 2: the laboratory's term enters where it is measured (held molecules): per-call loss q from q = T eps
         lvq = lv.copy(); lvq[hl] = 1 - loss_of_eps(LC.EPS_LAB(1 - lv[hl]))
         e = lvq @ w; okE = np.isfinite(lvq).all(1) & ok_i
         with np.errstate(invalid="ignore", divide="ignore"): lvm = np.where(nn > 0, mm / nn, np.nan)

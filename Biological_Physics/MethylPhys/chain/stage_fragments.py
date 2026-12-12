@@ -279,7 +279,7 @@ def tables_from_arrays(cpg, cls, x250, present_rows, params, cells, allbare=None
     """One chromosome, compact. cpg (N,) 1-based CpG numbers; cls (C, N) atlas classes of every cell (1 held, 2 bare); x250 (G, N) domain
     looseness x 250 of the PRESENT cells (rows aligned with present_rows, indices into cells); params {cell: {L, kappa}}. Returns the CpG
     numbers of the all-held and all-bare CpGs and, per present cell, the law's per-call unwritten probability at all-held CpGs, PH
-    (q with q(1 - q)^2 = T eps, eps = EPS_DOMAIN(x, L): framework section 4), and the law's stray level at all-bare CpGs, PB
+    (q with q = T eps, eps = EPS_DOMAIN(x, L): framework section 4), and the law's stray level at all-bare CpGs, PB
     (STRAY_DOMAIN(x, L, kappa)). allbare: the atlas's own all-bare list (percell_ref_v3) when given, else every cell classed bare."""
     import stage_law_sphere as LS
     cpg = np.asarray(cpg, np.int64); cls = np.asarray(cls)
@@ -340,7 +340,7 @@ def _no_run_prob(Q):
 
 def _law_states(L):
     """The three law states' per-call written probability at the reference point (x = l*) and the sample's loose share L: held 1 - q
-    (q(1 - q)^2 = T eps, eps = EPS_DOMAIN(l*, L)), bare STRAY_DOMAIN(l*, L, KAPPA_POOLED), the coin flip CEILING_EPS (the full surface)."""
+    (q = T eps, eps = EPS_DOMAIN(l*, L)), bare STRAY_DOMAIN(l*, L, KAPPA_POOLED), the coin flip CEILING_EPS (the full surface)."""
     import stage_law_sphere as LS
     lstar = float(LC.L_STAR); q0 = float(LS.loss_of_eps(LC.EPS_LAB(LC.EPS_DOMAIN(lstar, L))))
     kp = float(LC.KAPPA_POOLED); s0 = float(LC.STRAY_DOMAIN(lstar, L, kp)); coin = float(LC.CEILING_EPS)
@@ -474,7 +474,7 @@ def pat_pass(lines, shares, T=None, dref=None, L=None, min_calls=None, sib_marke
                                 observed_per_million=_r(1e6 * ro / rm, 3), law_expected_per_million=_r(1e6 * rx / rm, 3), ratio=_r(ro / rx, 4),
                                 ratio_se=_r(math.sqrt(max(ro, 1.0)) / rx, 4),
                                 state=("within counting (k = 2)" if abs(ro - rx) <= band else ("exceedance above" if ro > rx else "exceedance below")),
-                                law="per call q with q(1 - q)^2 = T eps(x, L) for each present cell (framework section 4), x the cell's own domain looseness; mixed by the Deconvolver's shares",
+                                law="per call q with q = T eps(x, L) for each present cell (framework section 4), x the cell's own domain looseness; mixed by the Deconvolver's shares",
                                 scope="autosomes; all-held = every atlas cell classed held (allelic and imprinted sites are not classed held)")
     if bg["calls"] == 0: out["background"] = _na("background", "no calls at all-bare CpGs")
     else:

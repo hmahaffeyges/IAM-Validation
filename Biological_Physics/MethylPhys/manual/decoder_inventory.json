@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2206,
+   "lines": 2240,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -396,9 +396,9 @@
      "function": "main",
      "name": "main",
      "line": 880,
-     "end": 2203,
+     "end": 2237,
      "args": [],
-     "lines": 1324,
+     "lines": 1358,
      "doc": "",
      "constants": [
       "BIO",
@@ -430,8 +430,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1296,
-     "end": 1300,
+     "line": 1305,
+     "end": 1309,
      "args": [
       "r"
      ],
@@ -447,8 +447,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1531,
-     "end": 1538,
+     "line": 1540,
+     "end": 1547,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -460,8 +460,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1636,
-     "end": 1638,
+     "line": 1645,
+     "end": 1647,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -473,8 +473,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2066,
-     "end": 2067,
+     "line": 2075,
+     "end": 2076,
      "args": [
       "b",
       "it",
@@ -490,8 +490,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2165,
-     "end": 2165,
+     "line": 2199,
+     "end": 2199,
      "args": [
       "v"
      ],
@@ -505,8 +505,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2166,
-     "end": 2174,
+     "line": 2200,
+     "end": 2208,
      "args": [
       "x",
       "depth"
@@ -11674,7 +11674,7 @@
       "umap"
      ],
      "lines": 29,
-     "doc": "A_law = the counter's isolated losses / their EXACT expectation under IAM's Law (F702), on the sample's qualifying molecules that lie wholly in the firm units read (each call's unit firm, at the sample's own domain looseness x and loose share L). The law's per-call loss at each call is q with q(1 - q)^2 = eps_law(x_unit, L) (stage_law_sphere.loss_of_eps; no laboratory term); the expectation condit",
+     "doc": "A_law = the counter's isolated losses / their EXACT expectation under IAM's Law (F702), on the sample's qualifying molecules that lie wholly in the firm units read (each call's unit firm, at the sample's own domain looseness x and loose share L). The law's per-call loss at each call is q with q = eps_law(x_unit, L) (stage_law_sphere.loss_of_eps; no laboratory term); the expectation conditions on t",
      "constants": [
       "L_STAR",
       "X_RANGE"
@@ -12844,6 +12844,229 @@
    "first_entered": null
   },
   {
+   "file": "stage_neighbor_protection.py",
+   "lines": 121,
+   "functions": [
+    {
+     "file": "stage_neighbor_protection.py",
+     "function": "unit_classes",
+     "name": "unit_classes",
+     "line": 27,
+     "end": 32,
+     "args": [
+      "held",
+      "unm",
+      "loose"
+     ],
+     "lines": 6,
+     "doc": "Per unit: 'held' when held CpGs are the majority of its classified CpGs, 'unm' when unmethylated CpGs are, else 'loose' (or none).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_neighbor_protection.py",
+     "function": "distance_to_held",
+     "name": "distance_to_held",
+     "line": 35,
+     "end": 46,
+     "args": [
+      "cls"
+     ],
+     "lines": 12,
+     "doc": "Units from each unit to the nearest held unit (either side, in unit order); a held unit is 0; none in reach: a large number.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_neighbor_protection.py",
+     "function": "window_looseness",
+     "name": "window_looseness",
+     "line": 49,
+     "end": 55,
+     "args": [
+      "held",
+      "unm",
+      "loose",
+      "reach"
+     ],
+     "lines": 7,
+     "doc": "The bare side's counted domain looseness per unit: loose CpGs over classified CpGs within +/- reach units, the unit itself left out (stage_bare_side.read, xwin).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_neighbor_protection.py",
+     "function": "_fit",
+     "name": "_fit",
+     "line": 58,
+     "end": 73,
+     "args": [
+      "S",
+      "O"
+     ],
+     "lines": 16,
+     "doc": "s(d) = a + c exp(-d / lam) on per-distance sums S (strays) and O (opportunities), d = 1..DMAX; weights O / s (counting); lam profiled. Returns dict(s_inf=a, b=c/a, lam=lam) or None.",
+     "constants": [
+      "LAM_GRID"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_neighbor_protection.py",
+     "function": "_sums",
+     "name": "_sums",
+     "line": 76,
+     "end": 79,
+     "args": [
+      "d",
+      "strays",
+      "opp",
+      "units",
+      "dmax"
+     ],
+     "lines": 4,
+     "doc": "Per-distance sums over the given units (d = 1..dmax).",
+     "constants": [
+      "DMAX"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_neighbor_protection.py",
+     "function": "law_expected",
+     "name": "law_expected",
+     "line": 82,
+     "end": 86,
+     "args": [
+      "x",
+      "opp",
+      "L",
+      "kappa",
+      "meter"
+     ],
+     "lines": 5,
+     "doc": "The law's expected strays per unit: opportunities x (STRAY_DOMAIN(x, L, kappa) + meter).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_neighbor_protection.py",
+     "function": "falloff",
+     "name": "falloff",
+     "line": 89,
+     "end": 91,
+     "args": [
+      "d",
+      "strays",
+      "opp",
+      "units"
+     ],
+     "lines": 3,
+     "doc": "The research reading: the fitted fall-off of the stray rate with distance from held territory.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_neighbor_protection.py",
+     "function": "read",
+     "name": "read",
+     "line": 94,
+     "end": 120,
+     "args": [
+      "held",
+      "unm",
+      "loose",
+      "strays",
+      "opp",
+      "L",
+      "kappa",
+      "meter",
+      "blocks",
+      "boot",
+      "seed",
+      "reach"
+     ],
+     "lines": 27,
+     "doc": "Both curves on one sample, fitted the same way, and their difference with its uncertainty (bootstrap over blocks of units). held, unm, loose: classified CpGs per unit; strays, opp: marked calls and calls at unmethylated CpGs per unit; L the sample's loose share; kappa the cell's bare-side response; meter the sample's non-conversion background (per call).",
+     "constants": [
+      "DMAX",
+      "K_COVER"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_cross_calibration.py",
+   "lines": 72,
+   "functions": [
+    {
+     "file": "stage_cross_calibration.py",
+     "function": "_stats",
+     "name": "_stats",
+     "line": 24,
+     "end": 27,
+     "args": [
+      "dl",
+      "ml"
+     ],
+     "lines": 4,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_cross_calibration.py",
+     "function": "bland_altman",
+     "name": "bland_altman",
+     "line": 30,
+     "end": 55,
+     "args": [
+      "a",
+      "b",
+      "groups",
+      "boot",
+      "seed",
+      "log"
+     ],
+     "lines": 26,
+     "doc": "a, b: the two routes' readings of the same libraries (positive, on the law's scale); groups: the resampling unit of each library (cell type), default each library its own group. Returns the agreement record.",
+     "constants": [
+      "K_COVER",
+      "Z95"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_cross_calibration.py",
+     "function": "main",
+     "name": "main",
+     "line": 58,
+     "end": 67,
+     "args": [
+      "argv"
+     ],
+     "lines": 10,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
    "file": "stage_array_law.py",
    "lines": 638,
    "functions": [
@@ -13175,7 +13398,7 @@
       "curve"
      ],
      "lines": 11,
-     "doc": "The law's level at each site from its domain looseness x, the cell's loose share L and response kappa: held sites 1 - q with q(1 - q)^2 = EPS_LAB(EPS_DOMAIN(x, L)) (the atlas laboratory's held error, stage_law_sphere.loss_of_eps: the level the sequencing atlas reads), unmethylated sites STRAY_DOMAIN(x, L, kappa); then law_to_array. Returns dict(sequencing, linear, curve, flags, status).",
+     "doc": "The law's level at each site from its domain looseness x, the cell's loose share L and response kappa: held sites 1 - q with q = EPS_LAB(EPS_DOMAIN(x, L)) (the atlas laboratory's held error, stage_law_sphere.loss_of_eps: the level the sequencing atlas reads), unmethylated sites STRAY_DOMAIN(x, L, kappa); then law_to_array. Returns dict(sequencing, linear, curve, flags, status).",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -13326,7 +13549,7 @@
       "route"
      ],
      "lines": 16,
-     "doc": "The law's level per site on the sequencing scale (the atlas laboratory), from the law module and the cell's layout only. route 'built' (per site):  held 1 - q, q(1 - q)^2 = EPS_LAB(EPS_DOMAIN(x, L)) (stage_law_sphere.loss_of_eps); unmethylated STRAY_DOMAIN(x, L, kappa). route 'record' (per cell): held 1 - EPS_LAB(EPS_LAW); unmethylated 1 / (1 + D), ln D = LND_LAW(NB_BARE(kappa, L), L, L_ref) at th",
+     "doc": "The law's level per site on the sequencing scale (the atlas laboratory), from the law module and the cell's layout only. route 'built' (per site):  held 1 - q, q = EPS_LAB(EPS_DOMAIN(x, L)) (stage_law_sphere.loss_of_eps); unmethylated STRAY_DOMAIN(x, L, kappa). route 'record' (per cell): held 1 - EPS_LAB(EPS_LAW); unmethylated 1 / (1 + D), ln D = LND_LAW(NB_BARE(kappa, L), L, L_ref) at the cell's ",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -14705,7 +14928,7 @@
       "L"
      ],
      "lines": 7,
-     "doc": "The three law states' per-call written probability at the reference point (x = l*) and the sample's loose share L: held 1 - q (q(1 - q)^2 = T eps, eps = EPS_DOMAIN(l*, L)), bare STRAY_DOMAIN(l*, L, KAPPA_POOLED), the coin flip CEILING_EPS (the full surface).",
+     "doc": "The three law states' per-call written probability at the reference point (x = l*) and the sample's loose share L: held 1 - q (q = T eps, eps = EPS_DOMAIN(l*, L)), bare STRAY_DOMAIN(l*, L, KAPPA_POOLED), the coin flip CEILING_EPS (the full surface).",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -15424,7 +15647,7 @@
       "mols"
      ],
      "lines": 36,
-     "doc": "Maintenance error rate at the CpGs every classed atlas cell holds (all-held; tier0/percell_ref_v3.npz), read on the counter's EXACT expectation (F702; A4, wiring 2026-12-11): the sample's qualifying molecules (stage_law_sphere.held_molecules) lying wholly in the all-held CpGs; each call at each present cell's per-call loss q, q(1 - q)^2 = EPS_DOMAIN(x, L) at the CpG's own domain looseness x (atlas",
+     "doc": "Maintenance error rate at the CpGs every classed atlas cell holds (all-held; tier0/percell_ref_v3.npz), read on the counter's EXACT expectation (F702; A4, wiring 2026-12-11): the sample's qualifying molecules (stage_law_sphere.held_molecules) lying wholly in the all-held CpGs; each call at each present cell's per-call loss q, q = EPS_DOMAIN(x, L) at the CpG's own domain looseness x (atlas v3 x250)",
      "constants": [],
      "data_files": [
       "percell_ref_v3.npz",
@@ -18965,7 +19188,7 @@
       "kappa"
      ],
      "lines": 6,
-     "doc": "The catch-all cell's three law states at each marker (IAM's Law, nothing fitted): held, 1 - q with q(1 - q)^2 = T eps(x, L) (the laboratory's term on held molecules); bare, the stray level 1/(1 + D(x, L, kappa)); loose, the coin flip (the full surface).",
+     "doc": "The catch-all cell's three law states at each marker (IAM's Law, nothing fitted): held, 1 - q with q = T eps(x, L) (the laboratory's term on held molecules); bare, the stray level 1/(1 + D(x, L, kappa)); loose, the coin flip (the full surface).",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -19058,7 +19281,7 @@
       "lay"
      ],
      "lines": 17,
-     "doc": "Physics-based reference channels: each cell's level at a marker from IAM's Law where its class is held (1 - q, q(1 - q)^2 = T eps(x, L)) or bare (1/(1 + D(x, L, kappa))); its measured atlas level where loose or unclassed (layout, measured by role). A cell without its own L keeps its measured levels; one without its own kappa takes KAPPA_POOLED (law module) on the bare side, flagged.",
+     "doc": "Physics-based reference channels: each cell's level at a marker from IAM's Law where its class is held (1 - q, q = T eps(x, L)) or bare (1/(1 + D(x, L, kappa))); its measured atlas level where loose or unclassed (layout, measured by role). A cell without its own L keeps its measured levels; one without its own kappa takes KAPPA_POOLED (law module) on the bare side, flagged.",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -19807,7 +20030,7 @@
       "eps"
      ],
      "lines": 4,
-     "doc": "Per-call loss q with q(1 - q)^2 = eps (the chain's stage_law_sphere.loss_of_eps).",
+     "doc": "Per-call loss q with q = eps (the chain's stage_law_sphere.loss_of_eps).",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -19922,14 +20145,14 @@
   },
   {
    "file": "stage_sphere_inputs.py",
-   "lines": 120,
+   "lines": 207,
    "functions": [
     {
      "file": "stage_sphere_inputs.py",
      "function": "_r",
      "name": "_r",
-     "line": 29,
-     "end": 30,
+     "line": 33,
+     "end": 34,
      "args": [
       "v",
       "n"
@@ -19944,8 +20167,8 @@
      "file": "stage_sphere_inputs.py",
      "function": "dyad_triple",
      "name": "dyad_triple",
-     "line": 34,
-     "end": 58,
+     "line": 38,
+     "end": 62,
      "args": [
       "nM",
       "nH",
@@ -19966,8 +20189,8 @@
      "file": "stage_sphere_inputs.py",
      "function": "push_of_odds",
      "name": "push_of_odds",
-     "line": 62,
-     "end": 72,
+     "line": 66,
+     "end": 76,
      "args": [
       "odds",
       "lo",
@@ -19983,8 +20206,8 @@
      "file": "stage_sphere_inputs.py",
      "function": "restore_balance",
      "name": "restore_balance",
-     "line": 75,
-     "end": 91,
+     "line": 79,
+     "end": 95,
      "args": [
       "regions",
       "L",
@@ -20002,8 +20225,8 @@
      "file": "stage_sphere_inputs.py",
      "function": "coin_by_type",
      "name": "coin_by_type",
-     "line": 95,
-     "end": 107,
+     "line": 99,
+     "end": 111,
      "args": [
       "cells",
       "table"
@@ -20018,8 +20241,8 @@
      "file": "stage_sphere_inputs.py",
      "function": "donor_pressure",
      "name": "donor_pressure",
-     "line": 111,
-     "end": 119,
+     "line": 115,
+     "end": 123,
      "args": [
       "ratio",
       "ratio_se"
@@ -20029,11 +20252,103 @@
      "constants": [],
      "data_files": [],
      "traced_calls": {}
+    },
+    {
+     "file": "stage_sphere_inputs.py",
+     "function": "_lag_curve",
+     "name": "_lag_curve",
+     "line": 127,
+     "end": 129,
+     "args": [
+      "t",
+      "P",
+      "tau"
+     ],
+     "lines": 3,
+     "doc": "The nascent strand's marked share t hours after its copy: P (1 - exp(-t / tau)), P the law's mature per-call level.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_sphere_inputs.py",
+     "function": "_lag_fit",
+     "name": "_lag_fit",
+     "line": 132,
+     "end": 146,
+     "args": [
+      "t",
+      "m",
+      "n",
+      "P"
+     ],
+     "lines": 15,
+     "doc": "Maximum-likelihood restore time tau (hours) of binomial counts m of n at times t under the curve with the plateau P fixed; its standard error from the expected information. Returns (tau, se) or (None, None) when the counts do not bound it.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_sphere_inputs.py",
+     "function": "_lag_fit.nll",
+     "name": "nll",
+     "line": 138,
+     "end": 139,
+     "args": [
+      "lt"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_sphere_inputs.py",
+     "function": "lag_loss",
+     "name": "lag_loss",
+     "line": 149,
+     "end": 155,
+     "args": [
+      "P",
+      "tau",
+      "cycle_hours"
+     ],
+     "lines": 7,
+     "doc": "The time-averaged unrestored share of all strands in a dividing population: half the strands are new after each copy (semi-conservative copying) and each new strand is restored along the measured curve; cells sit uniformly in time since their last copy over one cycle:     u = (1/2) (1/T_c) integral_0^T_c P exp(-t / tau) dt = (1/2) P (tau / T_c) (1 - exp(-T_c / tau)). No division (cycle_hours None ",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_sphere_inputs.py",
+     "function": "copy_lag",
+     "name": "copy_lag",
+     "line": 158,
+     "end": 206,
+     "args": [
+      "times",
+      "meth",
+      "calls",
+      "x",
+      "L",
+      "eps_law",
+      "weights",
+      "cycle_hours",
+      "cycle_hours_se"
+     ],
+     "lines": 49,
+     "doc": "V03, the copy-timing lag layer. Nascent-strand counts at held CpGs at times after the copy (hours; a pulse-labelled time course such as Repli-BS): `meth` marked calls of `calls` per time point, pooled over the held CpGs read. The mature level is the LAW'S: the per-call level 1 - q at each CpG, q = T eps(x, L) (EPS_DOMAIN, EPS_LAB; stage_law_sphere.loss_of_eps), averaged over the CpGs (weights). On",
+     "constants": [
+      "K_COVER"
+     ],
+     "data_files": [],
+     "traced_calls": {}
     }
    ],
    "first_entered": null
   }
  ],
- "n_files": 64,
- "n_functions": 1048
+ "n_files": 66,
+ "n_functions": 1064
 }

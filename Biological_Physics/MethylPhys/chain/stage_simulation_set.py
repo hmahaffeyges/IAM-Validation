@@ -7,7 +7,7 @@ departures from the law's reference point, and counting noise by drawing whole m
 one command (run_sample.py --pat) reads it exactly as it reads a sample. The answer key travels beside it.
 
 Per cell c and CpG i (class from the atlas layout: 1 held, 2 bare, 3 loose):
-    held  per-call written probability 1 - q', q' = min(h_c e^(d_c) q, 1/3),   q(1 - q)^2 = T eps(x, L_c)  (EPS_DOMAIN, EPS_LAB)
+    held  per-call written probability 1 - q', q' = min(h_c e^(d_c) q, 1/3),   q = T eps(x, L_c)  (EPS_DOMAIN, EPS_LAB)
     bare  per-call written probability 1/(1 + D e^(b_c)),                        1/(1 + D) = STRAY_DOMAIN(x, L_c, kappa_c)
     loose the atlas's own level when given, else the coin flip CEILING_EPS
 h_c the planted held departure (1 = on the law), d_c ~ N(0, SD_PERSON_LN_HELD) the person's held offset, b_c ~ N(0, SD_PERSON_LND_BARE) the
@@ -21,7 +21,7 @@ import numpy as np
 
 
 def _q_of_eps(eps):
-    """Per-call loss q with q(1 - q)^2 = eps (the chain's stage_law_sphere.loss_of_eps)."""
+    """Per-call loss q with q = eps (the chain's stage_law_sphere.loss_of_eps)."""
     import stage_law_sphere as LS
     return np.asarray(LS.loss_of_eps(eps), float)
 

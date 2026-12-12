@@ -2,7 +2,7 @@
 
 Every expected level comes from the atlas v3 law layer (law_level: the law's level per CpG and cell, from M and the cell's layout) mixed in the
 sample's own cell shares, with the laboratory's term entering at held CpGs exactly as the Law Sphere's expected point does (stage_law_sphere.
-expect_v3: per-call loss q with q(1 - q)^2 = T eps). Nothing is read from control samples, an older atlas or a fitted line.
+expect_v3: per-call loss q = T eps (the per-site held error)). Nothing is read from control samples, an older atlas or a fitted line.
 
   never_marked_islands(isl_first, isl_last, r)   CpG islands unmethylated (class 2) in EVERY atlas v3 cell type, per CpG and per island
                                                  pixel: the islands meter's set (library false-call floor) and the stray-writing set.
@@ -137,7 +137,7 @@ def read(Ccpg, umap, n_islands, shares, r=None, meter=None, nm=None):
     """The entropy readings and the stray writing at never-marked islands, on the law, per CpG of the atlas v3.
     Ccpg: the sample's per-CpG counts (stage_law_sphere.count_pat_cpg: meth_a, calls_a, meth_b, calls_b); umap: CpG -> pixel (islands first);
     n_islands: the number of island pixels; shares: the Deconvolver's shares; meter: the sample's islands meter (reported beside, not removed).
-    Per CpG i: e_i = sum_c s_c level_c,i (held CpGs at the per-call level 1 - q, q(1 - q)^2 = EPS_LAB(1 - law_level), as the Law Sphere);
+    Per CpG i: e_i = sum_c s_c level_c,i (held CpGs at the per-call level 1 - q, q = EPS_LAB(1 - law_level), as the Law Sphere);
     H_i = h2(k_i / n_i) read; the law's expected entropy E_i = E[h2(k/n_i)] at e_i (exact binomial sum at the CpG's own calls n_i); the same at
     the full surface (CEILING_EPS) and, at identity CpGs, at the lower fixed point (FLOOR; the entropy is symmetric in p and 1 - p).
     ratio = sum H / sum E (1 = the law; right of 1 = more writing toward the full surface); headroom = (sum E_full - sum H) / (sum E_full - sum E)

@@ -21,10 +21,7 @@ RETIRED = ("healthy", "iam-a", "met-a", "c-score", "koide")
 
 
 def _q_bisect(eps):
-    eps = np.asarray(eps, float); lo = np.zeros_like(eps); hi = np.full_like(eps, 1 / 3)
-    for _ in range(60):
-        mid = (lo + hi) / 2; f_ = mid * (1 - mid) ** 2 - eps; lo = np.where(f_ < 0, mid, lo); hi = np.where(f_ < 0, hi, mid)
-    return (lo + hi) / 2
+    return np.clip(np.asarray(eps, float), 0.0, 1.0)   # the per-call loss is the law's held error per site, q = eps
 
 
 def _manifest(d, extra=None):

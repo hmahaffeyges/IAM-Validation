@@ -5,7 +5,7 @@ hold, the slow-write rule at x = 2M), Q_cell (the cell's Koide number) and l* = 
 read against its laboratory's term (the atlas laboratory's on this reading: ATLAS_TERM_LAW, measured by role, F653). Edit 370 (2026-12-08).
 F702 (2026-12-10): 'measured' and 'expected' are the held-error counter's isolated losses on the sample's qualifying molecules that lie wholly in
 the firm units read, and the counter's EXACT expectation on those same molecules (stage_law_sphere.expect_molecules: each call at the law's
-per-call loss q, q(1 - q)^2 = eps_law(x, L) of its unit, NO laboratory term; conditioned on the molecule qualifying). The reading divides by
+per-call loss q, q = eps_law(x, L) of its unit, NO laboratory term; conditioned on the molecule qualifying). The reading divides by
 the laboratory's term through A_CONTROL_FREE(observed rate, exact expected rate).
 Input: the Law Sphere's per-unit counts, its reference units, the sample's loose share, its qualifying molecules (held_molecules) and the pixel map. Firm units: reference units with level >= 0.85 at
 >= MIN_CALLS calls, pile-ups out.
@@ -85,7 +85,7 @@ def eps_law(x, L):
 def law_read(u, x, o, e, L, mols=None, umap=None):
     """A_law = the counter's isolated losses / their EXACT expectation under IAM's Law (F702), on the sample's qualifying molecules that lie
     wholly in the firm units read (each call's unit firm, at the sample's own domain looseness x and loose share L). The law's per-call loss at
-    each call is q with q(1 - q)^2 = eps_law(x_unit, L) (stage_law_sphere.loss_of_eps; no laboratory term); the expectation conditions on the
+    each call is q with q = eps_law(x_unit, L) (stage_law_sphere.loss_of_eps; no laboratory term); the expectation conditions on the
     molecule qualifying (stage_law_sphere.expect_molecules). A_law over the units with x in the derivation's range; A_law_all_units over all
     firm units. Each with its counts (errors, chances, expected count, molecules) and its counting standard error."""
     if len(u) == 0 or o.sum() <= 0: return dict(status="NOT_RUN", reason="no firm units")

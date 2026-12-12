@@ -7,7 +7,7 @@ B18  Sporadic de novo errors versus coordinated blocks. At a CpG every atlas cel
      number of written calls j among a molecule's k all-bare calls follows a Poisson-binomial law: the capacity-outage form (each call a unit
      with its own outage probability; the table built one unit at a time). A molecule whose j lies beyond the 1e-3 upper tail of that law,
      mixed over the present cells by the Deconvolver's shares, is a coordinated written block. The same at all-held CpGs for losses (the law's
-     per-call loss q, q(1 - q)^2 = T eps(x, L)): an unwritten block. Each count is read against its EXACT law expectation, the sum over molecules
+     per-call loss q, q = T eps(x, L)): an unwritten block. Each count is read against its EXACT law expectation, the sum over molecules
      of the tail probability at the molecule's own cut, so the zero comes from the law, not from a control sample.
 B15  Score first, identify after. Stage 1 flags the molecules B18 calls blocks in either direction (the same rule, so its false-flag rate is the
      law's exact expectation); stage 2 names the flagged molecules' cell from their marker calls with the Deconvolver's v3 levels (the same
@@ -138,7 +138,7 @@ def second_pass(lines, shares, T, dref=None, background=None, tail=TAIL, min_cal
             ll = y @ lm[rows] + (1 - y) @ l1[rows] + lpf; ll -= ll.max(); P = np.exp(ll); P /= P.sum()
             fl["flagged_mk"] += w; fl["assigned"] += w * P; fl["maxpost"].append(float(P.max()))
     law_b = "per call 1/(1 + D) = STRAY_DOMAIN(x, L, kappa) of each present cell, plus the sample's own background b per call; Poisson-binomial count, mixed by shares"
-    law_h = "per call q with q(1 - q)^2 = T eps(x, L) (EPS_DOMAIN, EPS_LAB) of each present cell; Poisson-binomial count of losses, mixed by shares"
+    law_h = "per call q with q = T eps(x, L) (EPS_DOMAIN, EPS_LAB) of each present cell; Poisson-binomial count of losses, mixed by shares"
     out = dict(blocks=dict(name=NAMES["blocks"], status="OK" if (bare.tested or held.tested) else "NOT_AVAILABLE", tail=tail, min_calls=min_calls,
                            background_per_call=_r(b, 8), background_source=b_src, written_blocks_at_all_bare=bare.summary("all-bare", law_b),
                            unwritten_blocks_at_all_held=held.summary("all-held", law_h),

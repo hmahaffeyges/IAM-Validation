@@ -250,7 +250,7 @@ def gof_v3(y, p, v, A, fit, S=None, cpg=None, rho=None):
 
 
 def unknown_states(x, L, kappa):
-    """The catch-all cell's three law states at each marker (IAM's Law, nothing fitted): held, 1 - q with q(1 - q)^2 = T eps(x, L) (the
+    """The catch-all cell's three law states at each marker (IAM's Law, nothing fitted): held, 1 - q with q = T eps(x, L) (the
     laboratory's term on held molecules); bare, the stray level 1/(1 + D(x, L, kappa)); loose, the coin flip (the full surface)."""
     import stage_law_sphere as LS
     held = 1.0 - LS.loss_of_eps(LC.EPS_LAB(LC.EPS_DOMAIN(x, L))); bare = np.asarray(LC.STRAY_DOMAIN(x, L, kappa), float)
@@ -324,7 +324,7 @@ def marker_layout(R, r=None):
 
 
 def law_reference(A, lay):
-    """Physics-based reference channels: each cell's level at a marker from IAM's Law where its class is held (1 - q, q(1 - q)^2 = T eps(x, L))
+    """Physics-based reference channels: each cell's level at a marker from IAM's Law where its class is held (1 - q, q = T eps(x, L))
     or bare (1/(1 + D(x, L, kappa))); its measured atlas level where loose or unclassed (layout, measured by role). A cell without its own L
     keeps its measured levels; one without its own kappa takes KAPPA_POOLED (law module) on the bare side, flagged."""
     import stage_law_sphere as LS
@@ -535,7 +535,7 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
                                       shares_measured_reference={T[g]: round(float(fm["f"][g]), 5) for g in np.argsort(-fm["f"])[:12]},
                                       law_levels_used=int(used.sum()), role=("the main Deconvolver's identification reference (W_LAWREF met; decision D2)" if LAW_REFERENCE_MAIN else "beside the measured-level reference, labelled (W_LAWREF not met)"),
                                       cells_on_the_law=int((used.any(0)).sum()), kappa_pooled_cells=[T[g] for g in pooled],
-                                      rule="held: 1 - q with q(1 - q)^2 = T eps(x, L); bare: 1/(1 + D(x, L, kappa)); loose or unclassed: the measured atlas level (layout, by role)")
+                                      rule="held: 1 - q with q = T eps(x, L); bare: 1/(1 + D(x, L, kappa)); loose or unclassed: the measured atlas level (layout, by role)")
         except Exception as e: out["law_channel"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     else: out["law_channel"] = dict(status="NOT_AVAILABLE", reason="needs the atlas v3 layout at the markers (cls, x250) and the dictionary's L (IAMCELL_ATLAS)")
     if lines is not None:

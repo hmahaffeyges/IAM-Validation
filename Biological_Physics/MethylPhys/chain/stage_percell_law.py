@@ -6,11 +6,11 @@ so its score does not come out of unmixing (F656) and every molecule is weighed 
 THE MODEL, per present cell X, over the molecules that overlap X's unique runs (calls y at CpGs i of the run):
   P(y) = pi_X prod_i Bern(y_i; p_X) + (1 - pi_X) sum_o w_o prod_i Bern(y_i; p_o,i)
   p_X: held run, 1 - eps_X (X's own held error, fitted); bare run, q_X (X's own stray rate, fitted).
-  p_o,i: every OTHER present cell's level at CpG i FROM THE LAW where its class is held (1 - q, q(1 - q)^2 = T eps(x_o,i, L_o)) or bare (1/(1 + D_o,i)),
+  p_o,i: every OTHER present cell's level at CpG i FROM THE LAW where its class is held (1 - q, q = T eps(x_o,i, L_o)) or bare (1/(1 + D_o,i)),
          its measured atlas level where loose or unclassed (layout, measured by role); w_o its Deconvolver share among the others.
   EM for (pi_X, eps_X or q_X); the standard error of the rate from the observed information.
 THE SCORES (1 = the law's reference point; right of 1 = more writing):
-  held  A_X = theta_X / (T mean_i q(x_X,i, L_X)): theta_X the fitted per-CALL loss, q the law's per-call loss, q(1 - q)^2 = eps(x, L) = EPS_DOMAIN
+  held  A_X = theta_X / (T mean_i q(x_X,i, L_X)): theta_X the fitted per-CALL loss, q the law's per-call loss, q = eps(x, L) = EPS_DOMAIN
         (stage_law_sphere.loss_of_eps; F702: like with like), T = ATLAS_TERM_LAW (laboratory, by role) applied through A_CONTROL_FREE
   bare  B_X = (q_X - meter) / mean_i 1/(1 + D_X,i),  ln D_X,i = LND_LEVEL + n_b - n_b ln(x_X,i / l*),  n_b = kappa_X Q_CELL (1 - L_X)
         meter = the sample's mark rate at the all-bare CpGs in EXCESS of the law's own strays there (meter_excess, F702), floored at 0

@@ -155,7 +155,7 @@ def _exact_cells(shares, D):
 def constitutive_background(Ccpg, r, mk=None, aside=0, shares=None, mols=None):
     """Maintenance error rate at the CpGs every classed atlas cell holds (all-held; tier0/percell_ref_v3.npz), read on the counter's EXACT
     expectation (F702; A4, wiring 2026-12-11): the sample's qualifying molecules (stage_law_sphere.held_molecules) lying wholly in the all-held
-    CpGs; each call at each present cell's per-call loss q, q(1 - q)^2 = EPS_DOMAIN(x, L) at the CpG's own domain looseness x (atlas v3 x250) and
+    CpGs; each call at each present cell's per-call loss q, q = EPS_DOMAIN(x, L) at the CpG's own domain looseness x (atlas v3 x250) and
     the cell's own loose share L (tier0 dictionary), mixed over cells by share x P(qualify) (stage_law_sphere.expect_molecules); observed isolated
     losses over that expectation, on the atlas laboratory's term (A_CONTROL_FREE). Cell types differ by layout only; no control samples. The
     per-CpG form (held errors over held opportunities against the mixed held error) is gone from the output: on mixtures it read off 1 (W_EXACT)."""
@@ -396,7 +396,7 @@ def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None):
                         looseness x_c > L_STAR = 1/e spanning >= DOMAIN_MIN_BP, its firm domains x_c < L_STAR likewise; in each kind, at the
                         CpGs the cell holds (cls 1), the sample's qualifying molecules lying wholly there are read on the counter's EXACT
                         expectation (F702; A4): each call at each present cell's per-call level from the atlas law level (held: q with
-                        q(1 - q)^2 = the layer's held error, stage_law_sphere.loss_of_eps; otherwise 1 - level), mixed by share x P(qualify)
+                        q = the layer's held error, stage_law_sphere.loss_of_eps; otherwise 1 - level), mixed by share x P(qualify)
                         (stage_law_sphere.expect_molecules); reading = A_CONTROL_FREE(observed rate, exact expected rate), its counting
                         error, operating half-width and exceedance. The cell is read at its own share: the expectation mixes every present
                         cell at its share; the law expects looser domains to hold less, so both kinds read 1 at the reference point.

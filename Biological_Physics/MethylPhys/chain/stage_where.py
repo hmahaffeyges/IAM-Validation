@@ -5,7 +5,7 @@ unit tables as the source of the expectation).
 Places: the pixels of IAM's Law Sphere (each UCSC hg19 CpG island one pixel; outside islands, each block of 50 consecutive CpGs one pixel), the same
 pixels the Law Sphere reads on the atlas v3: the sample's per-CpG counts summed into pixels (stage_law_sphere.to_units).
 Expected point: the law's expected per-call level e at each pixel in the sample's own cell shares (stage_law_sphere.expect_v3: each share cell's
-atlas v3 law level, held CpGs at 1 - q with q(1 - q)^2 = T eps, weighted by the sample's own calls at each CpG). No control samples enter.
+atlas v3 law level, held CpGs at 1 - q with q = T eps, weighted by the sample's own calls at each CpG). No control samples enter.
 Sides, from the expected point (the coin flip, the law's upper fixed point CEILING_EPS, divides them):
   loss  held pixels (expected point above the coin flip, with a held error defined): more unmethylated calls than the law's point expects
   gain  unmethylated pixels (expected point below the coin flip): more methylated calls than the law's point expects
