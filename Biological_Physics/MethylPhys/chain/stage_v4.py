@@ -52,7 +52,13 @@ def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None):
                                "stage_v4.MIN_MARKER_SHARE (operational, not measured)", "too few of the sites that tell the six blood cells apart were measured to solve the shares",
                                "check Stage 1 detection (probes at background are removed); a complete EPIC v1 array measures nearly all of them", provisional=True)
         return rec
-    d = D21.deconvolve(b, R, M, counts=counts); com = set(D21.DECONV_V21_COMMISSIONING["cells"]) if list(panel) == list(D21.BLOOD6) else set()   # commissioned on the six-cell panel only
+    if seqref is not None:   # Atlas_IAMCell v3: the sequencing solver (option E: main's fit, cells called present, refit, whole-procedure intervals)
+        import stage_seq_atlas as _SQv3; d = _SQv3.deconvolve_v3(b, R, M, counts=counts)
+        rec.update(solver="main's weighted non-negative fit, cells called present (Benjamini-Hochberg 5 %, share >= 2 SE), the called cells refitted; "
+                          "intervals from bootstrapping the whole procedure", cells_called=d.get("called"), all_cell_fit=d.get("all_cell_fit"))
+    else:
+        d = D21.deconvolve(b, R, M, counts=counts)
+    com = set(D21.DECONV_V21_COMMISSIONING["cells"]) if list(panel) == list(D21.BLOOD6) else set()   # commissioned on the six-cell panel only
     if counts is not None: rec["noise_weighting"] = "each site weighted by its read count's counting noise, from the model (development, --dev-seq-noise-weight)"
     rec["cells"] = [{"cell": c, "share": round(d["shares"][c], 4), "interval_95": [round(x, 4) for x in d["interval_95"][c]],
                      "resampled_median": round((d.get("resampled_median") or {}).get(c, float("nan")), 4),
