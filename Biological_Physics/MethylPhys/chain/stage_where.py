@@ -56,8 +56,35 @@ def _bb_sf(x, n, s, phi):
     bb = n >= 2
     if bb.any():
         rho = np.clip((phi - 1.0) / (n[bb] - 1.0), 1e-12, 1 - 1e-9); c = 1.0 / rho - 1.0
-        out[bb] = betabinom.sf(x[bb] - 1, n[bb], s[bb] * c, (1 - s[bb]) * c)
+        ib = np.nonzero(bb)[0]; small = n[ib] <= BB_DIRECT_MAX
+        if small.any(): j = ib[small]; out[j] = betabinom.sf(x[j] - 1, n[j], s[j] * c[small], (1 - s[j]) * c[small])
+        for k_, j in enumerate(ib[~small]):
+            cj = c[~small][k_]; out[j] = _bb_upper(x[j], n[j], s[j] * cj, (1 - s[j]) * cj)
     return out
+
+
+BB_DIRECT_MAX = 2000   # above this many calls the tail is summed directly in log space (_bb_upper); below it scipy's betabinom.sf
+
+
+def _bb_upper(x, n, a, b):
+    """P(X >= x) for X beta-binomial(n, a, b), exact to machine precision: the probabilities are summed in log space over the smaller tail, in
+    blocks, until a block adds less than 1e-17 of the running sum. Same value as scipy's betabinom.sf; scipy sums its tail one term at a time."""
+    from scipy.special import betaln, gammaln
+    x, n = int(max(0, np.ceil(x))), int(n)
+    if x <= 0: return 1.0
+    if x > n: return 0.0
+    lc = gammaln(n + 1) - betaln(a, b)
+    lp = lambda k: lc - gammaln(k + 1) - gammaln(n - k + 1) + betaln(k + a, n - k + b)
+    mean = n * a / (a + b); upper = x > mean   # sum the tail that does not contain the mean, then take the complement if needed
+    lo, step, tot = (x if upper else x - 1), 4096, 0.0
+    while True:
+        ks = np.arange(lo, min(n, lo + step - 1) + 1) if upper else np.arange(max(0, lo - step + 1), lo + 1)[::-1]
+        if not len(ks): break
+        l = lp(ks.astype(float)); tot += float(np.exp(l).sum()); last = float(np.exp(l[-1]))   # terms fall away from the mean, so the block's last is its smallest
+        if last < 1e-17 * max(tot, 1e-300) or (upper and ks[-1] >= n) or (not upper and ks[-1] <= 0): break
+        lo = (ks[-1] + 1) if upper else (ks[-1] - 1)
+    tot = min(max(tot, 0.0), 1.0)
+    return tot if upper else 1.0 - tot
 
 
 def _shift(s, width, t, side):
@@ -116,9 +143,15 @@ def detection_limit(n, s, phi, width, side, cut):
     the expected count."""
     if not len(n): return dict(median_calls=None, median_expected=None, count_needed=None, times_expected=None)
     nm, sm = float(np.median(n)), float(np.median(s)); em = nm * sm
-    xs = np.arange(int(np.floor(em)), int(nm) + 1, dtype=float); pk = null_p(xs, np.full(len(xs), nm), np.full(len(xs), sm), phi, width, side); ok = np.nonzero(pk <= cut)[0]
-    if not len(ok): return dict(median_calls=round(nm, 1), median_expected=round(em, 3), count_needed=None, times_expected=None)
-    return dict(median_calls=round(nm, 1), median_expected=round(em, 3), count_needed=int(xs[ok[0]]), times_expected=round(float(xs[ok[0]] / max(em, 1e-12)), 2))
+    pf = lambda x_: float(null_p(np.array([float(x_)]), np.array([nm]), np.array([sm]), phi, width, side)[0])
+    lo, hi = int(np.floor(em)), int(nm)   # the tail p falls with the count, so the smallest passing count is found by bisection (same answer as a full scan)
+    if pf(hi) > cut: return dict(median_calls=round(nm, 1), median_expected=round(em, 3), count_needed=None, times_expected=None)
+    if pf(lo) <= cut: hi = lo
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if pf(mid) <= cut: hi = mid
+        else: lo = mid
+    return dict(median_calls=round(nm, 1), median_expected=round(em, 3), count_needed=int(hi), times_expected=round(float(hi / max(em, 1e-12)), 2))
 
 
 def read(C, X, phi=None):

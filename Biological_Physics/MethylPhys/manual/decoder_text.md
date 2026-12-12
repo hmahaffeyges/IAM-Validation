@@ -5062,6 +5062,8 @@ Benjamini and Hochberg (1995) at the 5 % false discovery rate. This function is 
 ### stage_where.py::detection_limit
 At the median calls and median expected share of the tested pixels, finds the smallest departing count whose p passes the sample's cut. It reports that count as a multiple of the expected count. Because this is a median pixel, a departure exactly at the limit is named about half the time.
 
+The smallest passing count is found by bisection between the expected count and the median calls (the tail p falls monotonically with the count), the same answer as scanning every count, in about twenty evaluations instead of up to millions.
+
 ### stage_where.py::read
 The Locator's reading. It takes the pixel counts C (stage_law_sphere.to_units), the law's expected point X (stage_law_sphere.expect_v3) and phi. For each side it gives:
 - the pixels tested and the places called (Benjamini-Hochberg 5 %);
@@ -5118,6 +5120,8 @@ Takes the sample's copy overdispersion either as the record from the Deconvolver
 ### stage_where.py::_bb_sf
 Gives the probability of at least x departing calls out of n at an expected share s, with variance phi times the binomial variance (beta-binomial). With phi at 1, or a pixel with fewer than 2 calls, it is the plain binomial.
 
+Above BB_DIRECT_MAX calls (2,000) the beta-binomial tail is summed directly in log space by _bb_upper; at or below it, scipy's betabinom.sf. Grouped places carry up to millions of calls, where scipy's generic tail (one term at a time, then 1 - cdf) was both slow and inaccurate below about 1e-11.
+
 ### stage_where.py::_shift
 Moves an expected share by t person-to-person widths. On the loss side the move is in ln of a held pixel's unmethylated share; on the gain side it is in ln D, the log odds of an unmethylated pixel. The widths come in as values from the law module (SD_PERSON_LN_HELD, SD_PERSON_LND_BARE).
 
@@ -5129,6 +5133,9 @@ Gives a place's reading in ln: its departure from the law's point toward the ful
 
 ### stage_where.py::pixel_sides
 Returns, for each pixel, the calls, the methylated calls, the law's expected level e and the two sides. A pixel is tested when its expected point is finite, it has at least the Law Sphere's MIN_CALLS calls, and it is not a depth pile-up (the Law Sphere's pileup_mask). The coin flip divides the sides; it is the law's upper fixed point, CEILING_EPS. A held pixel has e above the coin flip and a steady-state maintenance error defined; it counts unmethylated calls against the share 1 - e. An unmethylated pixel has e below the coin flip; it counts methylated calls against the share e.
+
+### stage_where.py::_bb_upper
+P(X >= x) for a beta-binomial on n calls, summed in log space over the tail that does not contain the mean, in blocks of 4,096 terms, until a term falls below 1e-17 of the running sum; the complement is taken for a lower tail. Checked against a 50-digit computation: it agrees to about ten significant figures, including tails near 1e-24 that scipy's generic sf returns as 0.
 
 ### Atlas route on sequenced samples (edit 280)
 Sequenced samples are read against the IAM Sequencing Atlas only: which cells are present, their shares, every level reading and every healthy range. IAM-Atlas v2.1 is the array atlas, built on array sites and the array scale. Two tests decided this. The presence test (six in-silico mixtures of real healthy molecules through the one button, finding F307): the Sequencing Atlas read granulocytes 0.59-0.64 of a planted 0.60, T cells 0.22-0.25 of 0.25, monocytes 0.05-0.11 of 0.08, NK 0.05-0.07 of 0.07, with no false presence, also at plasma depth; v2.1 on the same samples read monocytes and NK at 0 and lung macrophages at 0.26-0.36 in every blood mixture. The agreement test (51 reads of 17 never-used healthy libraries, F301): a sequenced sample's level on v2.1's scale differs from the Sequencing Atlas by an amount that depends on the cell type (about 2-3 % for cardiomyocytes, up to 23 % for cortical neurons), so no single conversion makes v2.1 a healthy ruler for sequencing. The v2.1 side reading and the v2.1 level fallback remain as the development option --dev-v21-presence for later tests. Cells only v2.1 holds (marrow progenitors, eosinophils, basophils, some T and NK subsets) have no open sequenced data of their own; the report says so under 'What we could not test, and why'.

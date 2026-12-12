@@ -4497,7 +4497,7 @@
   },
   {
    "file": "stage_v4.py",
-   "lines": 191,
+   "lines": 197,
    "functions": [
     {
      "file": "stage_v4.py",
@@ -4541,7 +4541,7 @@
      "function": "stage_d21",
      "name": "stage_d21",
      "line": 34,
-     "end": 64,
+     "end": 70,
      "args": [
       "beta",
       "panel",
@@ -4549,7 +4549,7 @@
       "seqref",
       "counts"
      ],
-     "lines": 31,
+     "lines": 37,
      "doc": "",
      "constants": [
       "MIN_MARKER_SHARE",
@@ -4565,8 +4565,8 @@
      "file": "stage_v4.py",
      "function": "stage_d21_provisional",
      "name": "stage_d21_provisional",
-     "line": 66,
-     "end": 78,
+     "line": 72,
+     "end": 84,
      "args": [
       "beta",
       "panel",
@@ -4585,8 +4585,8 @@
      "file": "stage_v4.py",
      "function": "count_sequencing",
      "name": "count_sequencing",
-     "line": 81,
-     "end": 90,
+     "line": 87,
+     "end": 96,
      "args": [
       "pat",
       "bam",
@@ -4606,8 +4606,8 @@
      "file": "stage_v4.py",
      "function": "counting_error",
      "name": "counting_error",
-     "line": 92,
-     "end": 103,
+     "line": 98,
+     "end": 109,
      "args": [
       "rec",
       "A",
@@ -4623,8 +4623,8 @@
      "file": "stage_v4.py",
      "function": "stage_q2",
      "name": "stage_q2",
-     "line": 105,
-     "end": 128,
+     "line": 111,
+     "end": 134,
      "args": [
       "rec",
       "cell",
@@ -4645,8 +4645,8 @@
      "file": "stage_v4.py",
      "function": "_compress",
      "name": "_compress",
-     "line": 136,
-     "end": 138,
+     "line": 142,
+     "end": 144,
      "args": [
       "v"
      ],
@@ -4662,8 +4662,8 @@
      "file": "stage_v4.py",
      "function": "nest_pix2ang",
      "name": "nest_pix2ang",
-     "line": 139,
-     "end": 148,
+     "line": 145,
+     "end": 154,
      "args": [
       "nside",
       "ipix"
@@ -4683,8 +4683,8 @@
      "file": "stage_v4.py",
      "function": "cscore_sky",
      "name": "cscore_sky",
-     "line": 150,
-     "end": 187,
+     "line": 156,
+     "end": 193,
      "args": [
       "z",
       "out_png",
@@ -4704,8 +4704,8 @@
      "file": "stage_v4.py",
      "function": "png_data_uri",
      "name": "png_data_uri",
-     "line": 189,
-     "end": 190,
+     "line": 195,
+     "end": 196,
      "args": [
       "path"
      ],
@@ -16321,7 +16321,7 @@
   },
   {
    "file": "stage_where.py",
-   "lines": 228,
+   "lines": 261,
    "functions": [
     {
      "file": "stage_where.py",
@@ -16343,15 +16343,35 @@
      "function": "_bb_sf",
      "name": "_bb_sf",
      "line": 50,
-     "end": 60,
+     "end": 63,
      "args": [
       "x",
       "n",
       "s",
       "phi"
      ],
-     "lines": 11,
+     "lines": 14,
      "doc": "P(X >= x), X beta-binomial on n calls at share s with variance phi x n s (1 - s) (binomial where phi <= 1 or n < 2).",
+     "constants": [
+      "BB_DIRECT_MAX"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where.py",
+     "function": "_bb_upper",
+     "name": "_bb_upper",
+     "line": 69,
+     "end": 87,
+     "args": [
+      "x",
+      "n",
+      "a",
+      "b"
+     ],
+     "lines": 19,
+     "doc": "P(X >= x) for X beta-binomial(n, a, b), exact to machine precision: the probabilities are summed in log space over the smaller tail, in blocks, until a block adds less than 1e-17 of the running sum. Same value as scipy's betabinom.sf; scipy sums its tail one term at a time.",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -16360,8 +16380,8 @@
      "file": "stage_where.py",
      "function": "_shift",
      "name": "_shift",
-     "line": 63,
-     "end": 66,
+     "line": 90,
+     "end": 93,
      "args": [
       "s",
       "width",
@@ -16378,8 +16398,8 @@
      "file": "stage_where.py",
      "function": "null_p",
      "name": "null_p",
-     "line": 69,
-     "end": 81,
+     "line": 96,
+     "end": 108,
      "args": [
       "x",
       "n",
@@ -16401,8 +16421,8 @@
      "file": "stage_where.py",
      "function": "bh",
      "name": "bh",
-     "line": 84,
-     "end": 90,
+     "line": 111,
+     "end": 117,
      "args": [
       "p",
       "q"
@@ -16419,8 +16439,8 @@
      "file": "stage_where.py",
      "function": "reading_ln",
      "name": "reading_ln",
-     "line": 93,
-     "end": 99,
+     "line": 120,
+     "end": 126,
      "args": [
       "x",
       "n",
@@ -16438,8 +16458,8 @@
      "file": "stage_where.py",
      "function": "pixel_sides",
      "name": "pixel_sides",
-     "line": 102,
-     "end": 111,
+     "line": 129,
+     "end": 138,
      "args": [
       "C",
       "X"
@@ -16454,8 +16474,8 @@
      "file": "stage_where.py",
      "function": "detection_limit",
      "name": "detection_limit",
-     "line": 114,
-     "end": 121,
+     "line": 141,
+     "end": 154,
      "args": [
       "n",
       "s",
@@ -16464,7 +16484,7 @@
       "side",
       "cut"
      ],
-     "lines": 8,
+     "lines": 14,
      "doc": "At the median calls and median expected share of the tested pixels: the smallest departing count whose p passes the cut, and that count over the expected count.",
      "constants": [],
      "data_files": [],
@@ -16474,8 +16494,8 @@
      "file": "stage_where.py",
      "function": "read",
      "name": "read",
-     "line": 124,
-     "end": 144,
+     "line": 157,
+     "end": 177,
      "args": [
       "C",
       "X",
@@ -16495,8 +16515,8 @@
      "file": "stage_where.py",
      "function": "name",
      "name": "name",
-     "line": 147,
-     "end": 162,
+     "line": 180,
+     "end": 195,
      "args": [
       "out"
      ],
@@ -16516,8 +16536,8 @@
      "file": "stage_where.py",
      "function": "run",
      "name": "run",
-     "line": 165,
-     "end": 179,
+     "line": 198,
+     "end": 212,
      "args": [
       "C",
       "X",
@@ -16537,8 +16557,8 @@
      "file": "stage_where.py",
      "function": "variant_check",
      "name": "variant_check",
-     "line": 185,
-     "end": 227,
+     "line": 218,
+     "end": 260,
      "args": [
       "pat_path",
       "out",
@@ -18893,7 +18913,7 @@
   },
   {
    "file": "stage_deconv_tools.py",
-   "lines": 546,
+   "lines": 549,
    "functions": [
     {
      "file": "stage_deconv_tools.py",
@@ -19268,7 +19288,7 @@
      "function": "catch_all",
      "name": "catch_all",
      "line": 273,
-     "end": 281,
+     "end": 282,
      "args": [
       "y",
       "n",
@@ -19276,9 +19296,10 @@
       "S",
       "phi",
       "ucol",
-      "w0"
+      "w0",
+      "keep"
      ],
-     "lines": 9,
+     "lines": 10,
      "doc": "The unknown cell (reference-free catch-all column): one more column beside the 74, its level from IAM's Law (unknown_column), solved with the shares and the platform line in the same unbiased fixed-weight fit (sum of all shares 1). Its person spread is taken as the atlas cells' median at each marker. Interval share +/- k u from the joint model; detected when the interval excludes 0.",
      "constants": [
       "K_COVER"
@@ -19290,8 +19311,8 @@
      "file": "stage_deconv_tools.py",
      "function": "_norm_name",
      "name": "_norm_name",
-     "line": 284,
-     "end": 285,
+     "line": 285,
+     "end": 286,
      "args": [
       "c"
      ],
@@ -19305,8 +19326,8 @@
      "file": "stage_deconv_tools.py",
      "function": "marker_layout",
      "name": "marker_layout",
-     "line": 288,
-     "end": 323,
+     "line": 289,
+     "end": 324,
      "args": [
       "R",
       "r"
@@ -19327,8 +19348,8 @@
      "file": "stage_deconv_tools.py",
      "function": "law_reference",
      "name": "law_reference",
-     "line": 326,
-     "end": 342,
+     "line": 327,
+     "end": 343,
      "args": [
       "A",
       "lay"
@@ -19343,8 +19364,8 @@
      "file": "stage_deconv_tools.py",
      "function": "law_reference_v3",
      "name": "law_reference_v3",
-     "line": 345,
-     "end": 364,
+     "line": 346,
+     "end": 365,
      "args": [
       "dsr",
       "layout"
@@ -19359,8 +19380,8 @@
      "file": "stage_deconv_tools.py",
      "function": "_brill_weights",
      "name": "_brill_weights",
-     "line": 367,
-     "end": 371,
+     "line": 368,
+     "end": 372,
      "args": [
       "lay",
       "k",
@@ -19376,8 +19397,8 @@
      "file": "stage_deconv_tools.py",
      "function": "read_origin",
      "name": "read_origin",
-     "line": 374,
-     "end": 415,
+     "line": 375,
+     "end": 416,
      "args": [
       "lines",
       "R",
@@ -19397,8 +19418,8 @@
      "file": "stage_deconv_tools.py",
      "function": "_peak_rss_mb",
      "name": "_peak_rss_mb",
-     "line": 418,
-     "end": 419,
+     "line": 419,
+     "end": 420,
      "args": [],
      "lines": 2,
      "doc": "",
@@ -19410,8 +19431,8 @@
      "file": "stage_deconv_tools.py",
      "function": "measure_phi",
      "name": "measure_phi",
-     "line": 422,
-     "end": 442,
+     "line": 423,
+     "end": 443,
      "args": [
       "C",
       "units",
@@ -19429,8 +19450,8 @@
      "file": "stage_deconv_tools.py",
      "function": "read",
      "name": "read",
-     "line": 444,
-     "end": 545,
+     "line": 445,
+     "end": 548,
      "args": [
       "Ccpg",
       "route",
@@ -19444,7 +19465,7 @@
       "site_counts",
       "lab_ref"
      ],
-     "lines": 102,
+     "lines": 104,
      "doc": "Every Deconvolver tool on one sequenced sample, on Atlas_IAMCell_v3. Ccpg: the chain's per-CpG counts (stage_law_sphere.count_pat_cpg: meth/calls in two read halves); route: the intake's route (recorded); C_units: the sample's pixel counts, used only to measure its copy overdispersion when the marker CpGs alone are too thin; loose_share: the sample's own loose share (the unknown cell's layout); li",
      "constants": [
       "BH_Q",
@@ -19797,7 +19818,7 @@
   },
   {
    "file": "stage_joint_unknown.py",
-   "lines": 126,
+   "lines": 127,
    "functions": [
     {
      "file": "stage_joint_unknown.py",
@@ -19906,7 +19927,7 @@
      "function": "read",
      "name": "read",
      "line": 86,
-     "end": 120,
+     "end": 121,
      "args": [
       "Y",
       "Nn",
@@ -19918,7 +19939,7 @@
       "groups",
       "seed"
      ],
-     "lines": 35,
+     "lines": 36,
      "doc": "The B10 reading over a series of plasmas: the column's states and levels, each plasma's unknown share with its 95 % interval, the profile's stability, and the cross-validated detection against its derived null.",
      "constants": [
       "BOOT",
@@ -19933,8 +19954,8 @@
      "file": "stage_joint_unknown.py",
      "function": "public",
      "name": "public",
-     "line": 123,
-     "end": 125,
+     "line": 124,
+     "end": 126,
      "args": [
       "rec"
      ],
@@ -20403,5 +20424,5 @@
   }
  ],
  "n_files": 66,
- "n_functions": 1067
+ "n_functions": 1068
 }

@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **66 Python files** holding **1067 functions** (nested ones included); 1067 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **66 Python files** holding **1068 functions** (nested ones included); 1068 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -97,7 +97,7 @@ Read from the code at build time: the one command can load **66 Python files** h
 | `MethylPhys_Interface/report_v3.py` | 298 | 9 | 9 | 9 |
 | `MethylPhys_Interface/report_figs_v4.py` | 249 | 13 | 6 | 2 |
 | `dev_stages.py` | 402 | 30 | 1 | 0 |
-| `stage_v4.py` | 191 | 11 | 4 | 2 |
+| `stage_v4.py` | 197 | 11 | 4 | 2 |
 | `stage_deconv_v21.py` | 221 | 7 | 4 | 0 |
 | `stage_q2_selfref.py` | 696 | 57 | 0 | 11 |
 | `stage_atlas_commission.py` | 62 | 8 | 1 | 0 |
@@ -137,7 +137,7 @@ Read from the code at build time: the one command can load **66 Python files** h
 | `stage_atlas_layers.py` | 624 | 31 | 0 | 0 |
 | `stage_percell_law.py` | 192 | 7 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
-| `stage_where.py` | 228 | 12 | 0 | 0 |
+| `stage_where.py` | 261 | 13 | 0 | 0 |
 | `stage_where_groups.py` | 77 | 4 | 0 | 0 |
 | `stage_where_shape.py` | 240 | 15 | 0 | 0 |
 | `stage_prefetch.py` | 67 | 12 | 0 | 0 |
@@ -146,10 +146,10 @@ Read from the code at build time: the one command can load **66 Python files** h
 | `MethylPhys_Interface/run_series.py` | 199 | 7 | 0 | 0 |
 | `MethylPhys_Interface/run_draw.py` | 91 | 5 | 0 | 0 |
 | `stage_seq_atlas.py` | 1,102 | 60 | 0 | 0 |
-| `stage_deconv_tools.py` | 546 | 29 | 0 | 0 |
+| `stage_deconv_tools.py` | 549 | 29 | 0 | 0 |
 | `stage_blocks.py` | 163 | 9 | 0 | 0 |
 | `stage_report_safeguards.py` | 94 | 9 | 0 | 0 |
-| `stage_joint_unknown.py` | 126 | 7 | 0 | 0 |
+| `stage_joint_unknown.py` | 127 | 7 | 0 | 0 |
 | `build_lab_split.py` | 95 | 6 | 0 | 0 |
 | `stage_simulation_set.py` | 94 | 6 | 0 | 0 |
 | `stage_sphere_inputs.py` | 207 | 11 | 0 | 0 |
@@ -2833,13 +2833,13 @@ Restored to the signed-off math (2026-12-11): The Deconvolver's share stage. For
 
 Solver by reference (2026-12-12). A sequenced sample read on Atlas_IAMCell v3 goes to stage_seq_atlas.deconvolve_v3, the sequencing solver. It starts from main's weighted non-negative fit on every cell, calls the cells present (Benjamini-Hochberg 5 % and a share of at least 2 standard errors), and refits the called cells alone. Each interval comes from bootstrapping the whole procedure. The record names the solver, the cells called and the all-cell fit. An array sample read on IAM-Atlas v2.1 keeps main's solver unchanged. Before this date the v3 case called main's solver directly, so the called-cell refit never reached the one button.
 
-*Code:* `stage_v4.py` line 34 (31 lines) · arguments: beta, panel, sequencing, seqref, counts · calls: array run 1 · constants read: `MIN_MARKER_SHARE`, `SEQ_READ_MARKERS`, `_REF`
+*Code:* `stage_v4.py` line 34 (37 lines) · arguments: beta, panel, sequencing, seqref, counts · calls: array run 1 · constants read: `MIN_MARKER_SHARE`, `SEQ_READ_MARKERS`, `_REF`
 
 ### `stage_v4.py::count_sequencing`
 
 Counts a `.pat` file (gzipped or plain) on the hg19 tiles, or an aligned BAM against its reference FASTA, with Stage Q2's one counter.
 
-*Code:* `stage_v4.py` line 81 (10 lines) · arguments: pat, bam, ref_fasta, workers, assembly · calls: bam run 1
+*Code:* `stage_v4.py` line 87 (10 lines) · arguments: pat, bam, ref_fasta, workers, assembly · calls: bam run 1
 
 ### `stage_v4.py::counting_error`
 
@@ -2849,13 +2849,13 @@ from counting alone, and that range's width as a share of the Normal band's widt
 changes A or its state, so a shallow sample, plasma included, is read and says itself how much of the band its counting uses. For example, at a steady-state maintenance error of 0.02: ten million chances use 3 % of the band's width, one million
 9 %, a hundred thousand 30 %, ten thousand 94 % (`stage_v4.counting_error` on those counts).
 
-*Code:* `stage_v4.py` line 92 (12 lines) · arguments: rec, A, B · calls: not called on the traced runs
+*Code:* `stage_v4.py` line 98 (12 lines) · arguments: rec, A, B · calls: not called on the traced runs
 
 ### `stage_v4.py::stage_q2`
 
 As before, without the sample-shape check (decision D13) and without the CpG-density standardization (decision D15).
 
-*Code:* `stage_v4.py` line 105 (24 lines) · arguments: rec, cell, chemistry, source · calls: bam run 1 · constants read: `CD8_TYPES`
+*Code:* `stage_v4.py` line 111 (24 lines) · arguments: rec, cell, chemistry, source · calls: bam run 1 · constants read: `CD8_TYPES`
 
 ### `stage_q2_selfref.py::_runs_expected`
 
@@ -2884,26 +2884,26 @@ firm tiles read the line at loose share 0 and loose tiles at loose share 1. Deve
 
 Takes every other bit of an integer: the step of the HEALPix algorithm that splits a NESTED pixel index into its x and y coordinates.
 
-*Code:* `stage_v4.py` line 136 (3 lines) · arguments: v · calls: array run 6
+*Code:* `stage_v4.py` line 142 (3 lines) · arguments: v · calls: array run 6
 
 ### `stage_v4.py::nest_pix2ang`
 
 HEALPix NESTED pixel centers to colatitude and longitude.
 
-*Code:* `stage_v4.py` line 139 (10 lines) · arguments: nside, ipix · calls: array run 3 · constants read: `JPLL`, `JRLL`
+*Code:* `stage_v4.py` line 145 (10 lines) · arguments: nside, ipix · calls: array run 3 · constants read: `JPLL`, `JRLL`
 
 ### `stage_v4.py::cscore_sky`
 
 Draws the C-Score's departures on the sphere in a Mollweide view and returns a summary (NSIDE, sites, pixels drawn, the share of
 departures beyond 3). Without a departure map it draws nothing and says why.
 
-*Code:* `stage_v4.py` line 150 (38 lines) · arguments: z, out_png, title, vlim, readings · calls: array run 1
+*Code:* `stage_v4.py` line 156 (38 lines) · arguments: z, out_png, title, vlim, readings · calls: array run 1
 
 ### `stage_v4.py::png_data_uri`
 
 Embeds a figure in the HTML report as a data URI.
 
-*Code:* `stage_v4.py` line 189 (2 lines) · arguments: path · calls: not called on the traced runs
+*Code:* `stage_v4.py` line 195 (2 lines) · arguments: path · calls: not called on the traced runs
 
 ## 7. The IAM-Deconvolver: `stage_deconv_v21.py`
 
@@ -3019,7 +3019,7 @@ measure_phi(C): Edit 379 (2026-12-08; calibration K24 beside map 2; F679). The s
 
  Edit 380a (2026-12-09; full-inventory spider): no typed value remains. When fewer than 200 units have 10 calls in each read half, phi is measured at 5, then 3, then 2 calls per half; only if that still fails is the counting floor phi = 1 (binomial, exact) used, and the record says measured = False with the reason. The old fixed 1.5 is gone. The bundle's phi record carries measured, min_calls and units.
 
-*Code:* `stage_deconv_tools.py` line 422 (21 lines) · arguments: C, units, min_calls · calls: not called on the traced runs · constants read: `PHI`
+*Code:* `stage_deconv_tools.py` line 423 (21 lines) · arguments: C, units, min_calls · calls: not called on the traced runs · constants read: `PHI`
 
 ### `stage_deconv_tools.py::_trunc_normal`
 
@@ -3035,7 +3035,7 @@ The platform meter (instrument) is read against the refit on the called cells wh
 
 The matched filter for each cell takes the other cells out at the shares the bundle reports (the refit on the called cells when it exists), not at the all-cell fit's shares.
 
-*Code:* `stage_deconv_tools.py` line 444 (102 lines) · arguments: Ccpg, route, C_units, loose_share, lines, ref, layout, sweeps, seed, site_counts, lab_ref · calls: not called on the traced runs · constants read: `BH_Q`, `DEV_LABEL`, `K_COVER`, `LAW_REFERENCE_MAIN`, `LINEAGE_RHO`, `PHI` · files named: `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`
+*Code:* `stage_deconv_tools.py` line 445 (104 lines) · arguments: Ccpg, route, C_units, loose_share, lines, ref, layout, sweeps, seed, site_counts, lab_ref · calls: not called on the traced runs · constants read: `BH_Q`, `DEV_LABEL`, `K_COVER`, `LAW_REFERENCE_MAIN`, `LINEAGE_RHO`, `PHI` · files named: `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`
 
 ### `stage_deconv_tools.py::load_v3`
 
@@ -3129,37 +3129,37 @@ The unknown cell type (reference-free catch-all column): one more column beside 
 
 With keep (the called cells), the unknown cell is fitted beside the called cells alone, the same basis as the headline shares; the one button passes them. Fitted beside all 74 cells, the absent cells' small shares took share from the unknown column and its share read low.
 
-*Code:* `stage_deconv_tools.py` line 273 (9 lines) · arguments: y, n, A, S, phi, ucol, w0 · calls: not called on the traced runs · constants read: `K_COVER`
+*Code:* `stage_deconv_tools.py` line 273 (10 lines) · arguments: y, n, A, S, phi, ucol, w0, keep · calls: not called on the traced runs · constants read: `K_COVER`
 
 ### `stage_deconv_tools.py::marker_layout`
 
 Unchanged reading of the atlas v3 layout at the markers (cls, x250, brill10; L and kappa from tier0/dictionary.json), plus, decision D9, each cell's person_covariance_by_lag from the dictionary as lay["rho"] ({} for a cell without donor halves). Measured by role.
 
-*Code:* `stage_deconv_tools.py` line 288 (36 lines) · arguments: R, r · calls: not called on the traced runs · constants read: `_LAYOUT` · files named: `dictionary.json`, `pyarrow.parquet`, `tier0/dictionary.json`
+*Code:* `stage_deconv_tools.py` line 289 (36 lines) · arguments: R, r · calls: not called on the traced runs · constants read: `_LAYOUT` · files named: `dictionary.json`, `pyarrow.parquet`, `tier0/dictionary.json`
 
 ### `stage_deconv_tools.py::law_reference`
 
 Physics-based reference channels: each cell's level at a marker from IAM's Law where its class is held (1 - q, q = T eps(x, L); LC.EPS_DOMAIN, LC.EPS_LAB) or bare (LC.STRAY_DOMAIN(x, L, kappa)); its measured atlas level where loose or unclassed (layout, measured by role). A cell without its own L keeps its measured levels; one without its own kappa takes LC.KAPPA_POOLED on the unmethylated side, flagged. Output: the law reference, which entries are on the law, which cells took the pooled kappa.
 
-*Code:* `stage_deconv_tools.py` line 326 (17 lines) · arguments: A, lay · calls: not called on the traced runs
+*Code:* `stage_deconv_tools.py` line 327 (17 lines) · arguments: A, lay · calls: not called on the traced runs
 
 ### `stage_deconv_tools.py::_brill_weights`
 
 A cell's brilliance at each marker as a weight, scaled to mean 1 over markers with a value; 0 where the atlas gives none; None without the layout.
 
-*Code:* `stage_deconv_tools.py` line 367 (5 lines) · arguments: lay, k, N · calls: not called on the traced runs
+*Code:* `stage_deconv_tools.py` line 368 (5 lines) · arguments: lay, k, N · calls: not called on the traced runs
 
 ### `stage_deconv_tools.py::read_origin`
 
 Unchanged in method. Since decision D3 the fit's a = 0 and b = 1, so each molecule is scored at its cells' reference levels: the laboratory correction is already on the sample's levels and the platform line is a meter, never applied.
 
-*Code:* `stage_deconv_tools.py` line 374 (42 lines) · arguments: lines, R, fit, max_iter · calls: not called on the traced runs · constants read: `READ_GUARD`, `READ_MIN_CPG`
+*Code:* `stage_deconv_tools.py` line 375 (42 lines) · arguments: lines, R, fit, max_iter · calls: not called on the traced runs · constants read: `READ_GUARD`, `READ_MIN_CPG`
 
 ### `stage_deconv_tools.py::_peak_rss_mb`
 
 The process's peak resident memory in MB (written into the output as peak_memory_mb, so every Google run reports it).
 
-*Code:* `stage_deconv_tools.py` line 418 (2 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `stage_deconv_tools.py` line 419 (2 lines) · arguments: none · calls: not called on the traced runs
 
 ### `stage_deconv_tools.py::lineages_v3.find`
 
@@ -3171,7 +3171,7 @@ Union-find root lookup used to group cells into lineages.
 
 A cell name in one comparable form (lower case, words only), so names from the shares and the atlas match.
 
-*Code:* `stage_deconv_tools.py` line 284 (2 lines) · arguments: c · calls: not called on the traced runs
+*Code:* `stage_deconv_tools.py` line 285 (2 lines) · arguments: c · calls: not called on the traced runs
 
 ### `stage_deconv_tools.py::platform_meter`
 
@@ -3187,7 +3187,7 @@ Its limit: a present cell below the Deconvolver's detection is not in the refit,
 
 law_reference_v3(dsr, layout=None). New, decision D2. The main Deconvolver's identification reference on IAM's Law, adopted because the planted check W_LAWREF met its bar (law coverage of planted shares 0.600 against 0.352 for the measured-level reference; zero shares detected 4.6 % against 7.5 %). dsr is the v3 reference as Stage D21 reads it (stage_seq_atlas.deconv_reference_v3). Each cell's level at a marker becomes the law's level where the atlas layout classes it held (1 - q with q = T EPS_DOMAIN(x, L), through law_reference) or unmethylated (STRAY_DOMAIN(x, L, kappa); KAPPA_POOLED for a cell without its own kappa, flagged); its measured level where loose or unclassed (layout, measured by role); the person spread is unchanged. Without the atlas layout (IAMCELL_ATLAS not set) the measured-level reference is returned with the reason. Law pieces: EPS_DOMAIN, EPS_LAB, STRAY_DOMAIN, KAPPA_POOLED (through law_reference). Output: ((R_law, markers), record: reference, law_levels_used, cells_on_the_law, kappa_pooled_cells, cells_without_their_own_L, decided_by).
 
-*Code:* `stage_deconv_tools.py` line 345 (20 lines) · arguments: dsr, layout · calls: not called on the traced runs
+*Code:* `stage_deconv_tools.py` line 346 (20 lines) · arguments: dsr, layout · calls: not called on the traced runs
 
 ### `stage_deconv_tools.py::fit_v3._V`
 
@@ -6728,7 +6728,7 @@ The atlas reference with provisional columns added, as a copy; IAM-Atlas v2.1 it
 
 A second deconvolution with provisional columns beside IAM-Atlas v2.1, recorded as cell_shares_provisional and flagged; the atlas's own shares are unchanged (development, plan 40.18). If it fails (for example on a constructed file with almost no methylation profile), run_sample.py records it under cell_shares_provisional with its reason and the run goes on (2026-11-15, PHY-093 synthetic); it is a development reading and never stops a count.
 
-*Code:* `stage_v4.py` line 66 (13 lines) · arguments: beta, panel, cells, sequencing · calls: not called on the traced runs · constants read: `_REF`
+*Code:* `stage_v4.py` line 72 (13 lines) · arguments: beta, panel, cells, sequencing · calls: not called on the traced runs · constants read: `_REF`
 
 ### `stage_provisional.py::column_v2`
 
@@ -7464,13 +7464,15 @@ Walks the whole bundle (nested records and lists, to depth 8, the reference bloc
 
 Benjamini and Hochberg (1995) at the 5 % false discovery rate. This function is unchanged.
 
-*Code:* `stage_where.py` line 84 (7 lines) · arguments: p, q · calls: not called on the traced runs · constants read: `FDR`
+*Code:* `stage_where.py` line 111 (7 lines) · arguments: p, q · calls: not called on the traced runs · constants read: `FDR`
 
 ### `stage_where.py::detection_limit`
 
 At the median calls and median expected share of the tested pixels, finds the smallest departing count whose p passes the sample's cut. It reports that count as a multiple of the expected count. Because this is a median pixel, a departure exactly at the limit is named about half the time.
 
-*Code:* `stage_where.py` line 114 (8 lines) · arguments: n, s, phi, width, side, cut · calls: not called on the traced runs
+The smallest passing count is found by bisection between the expected count and the median calls (the tail p falls monotonically with the count), the same answer as scanning every count, in about twenty evaluations instead of up to millions.
+
+*Code:* `stage_where.py` line 141 (14 lines) · arguments: n, s, phi, width, side, cut · calls: not called on the traced runs
 
 ### `stage_where.py::read`
 
@@ -7483,20 +7485,20 @@ The Locator's reading. It takes the pixel counts C (stage_law_sphere.to_units), 
 
 When the atlas v3 is not available, the reading says so and nothing else runs.
 
-*Code:* `stage_where.py` line 124 (21 lines) · arguments: C, X, phi · calls: not called on the traced runs · constants read: `FDR`, `K_COVER`, `SIDES`
+*Code:* `stage_where.py` line 157 (21 lines) · arguments: C, X, phi · calls: not called on the traced runs · constants read: `FDR`, `K_COVER`, `SIDES`
 
 ### `stage_where.py::name`
 
 Names each called place from the gene library (where_units_v2.parquet; layout only). The library's unit ids are the pixel ids. The logic is unchanged, except that a missing library file now gives a printed note instead of an error.
 Changed 2026-12-11: `NAME_COLS` reads both gene relations the gene library carries, NCBI RefSeq (UCSC refGene) and UCSC known genes (knownGene with kgXref symbols): nearest gene, relation (promoter, body, intergenic), TSS distance, promoter genes and body genes from each (`*_refseq`, `*_known`). Planted check W_WHERE_NAMES.
 
-*Code:* `stage_where.py` line 147 (16 lines) · arguments: out · calls: not called on the traced runs · constants read: `NAME_COLS`, `POSITIONS`, `REF_DIR` · files named: `import pyarrow.parquet`
+*Code:* `stage_where.py` line 180 (16 lines) · arguments: out · calls: not called on the traced runs · constants read: `NAME_COLS`, `POSITIONS`, `REF_DIR` · files named: `import pyarrow.parquet`
 
 ### `stage_where.py::run`
 
 The Locator in the one button. It reads and names the places, writes the full place list beside the report and keeps the top 300 per side in the bundle. The bundle's reference record now names the law's expected point, the null and the atlas. The old record named rates, a null file, 57 types and 156 libraries.
 
-*Code:* `stage_where.py` line 165 (15 lines) · arguments: C, X, phi, places_csv · calls: not called on the traced runs · constants read: `POSITIONS`, `TOP_IN_BUNDLE`
+*Code:* `stage_where.py` line 198 (15 lines) · arguments: C, X, phi, places_csv · calls: not called on the traced runs · constants read: `POSITIONS`, `TOP_IN_BUNDLE`
 
 ### `stage_q0_intake.py::sex_reading`
 
@@ -7553,7 +7555,7 @@ Edit 276 (finding F302): puts a healthy expectation built from the atlas onto th
 
 Not changed. It still marks a probable genetic variant at a CpG from the sample's own molecules at each named place.
 
-*Code:* `stage_where.py` line 185 (43 lines) · arguments: pat_path, out, isl_first, isl_last, block, min_calls, min_meth · calls: not called on the traced runs · constants read: `VARIANT_TOP`, `VARIANT_T_MIN`
+*Code:* `stage_where.py` line 218 (43 lines) · arguments: pat_path, out, isl_first, isl_last, block, min_calls, min_meth · calls: not called on the traced runs · constants read: `VARIANT_TOP`, `VARIANT_T_MIN`
 
 ### `stage_where.py::_phi_of`
 
@@ -7565,34 +7567,42 @@ Takes the sample's copy overdispersion either as the record from the Deconvolver
 
 Gives the probability of at least x departing calls out of n at an expected share s, with variance phi times the binomial variance (beta-binomial). With phi at 1, or a pixel with fewer than 2 calls, it is the plain binomial.
 
-*Code:* `stage_where.py` line 50 (11 lines) · arguments: x, n, s, phi · calls: not called on the traced runs
+Above BB_DIRECT_MAX calls (2,000) the beta-binomial tail is summed directly in log space by _bb_upper; at or below it, scipy's betabinom.sf. Grouped places carry up to millions of calls, where scipy's generic tail (one term at a time, then 1 - cdf) was both slow and inaccurate below about 1e-11.
+
+*Code:* `stage_where.py` line 50 (14 lines) · arguments: x, n, s, phi · calls: not called on the traced runs · constants read: `BB_DIRECT_MAX`
 
 ### `stage_where.py::_shift`
 
 Moves an expected share by t person-to-person widths. On the loss side the move is in ln of a held pixel's unmethylated share; on the gain side it is in ln D, the log odds of an unmethylated pixel. The widths come in as values from the law module (SD_PERSON_LN_HELD, SD_PERSON_LND_BARE).
 
-*Code:* `stage_where.py` line 63 (4 lines) · arguments: s, width, t, side · calls: not called on the traced runs
+*Code:* `stage_where.py` line 90 (4 lines) · arguments: s, width, t, side · calls: not called on the traced runs
 
 ### `stage_where.py::null_p`
 
 Computes the upper-tail p of a pixel's departing calls. It mixes the counting tail (_bb_sf) over the person-to-person width with 9 Gauss-Hermite nodes. A normal approximation screens first. Pixels with z below 0.5 keep the normal tail, because a p of 0.3 or more can never reach a Benjamini-Hochberg cut. Every other pixel is computed exactly. On 592,067 pixels the reading takes about 1 s.
 
-*Code:* `stage_where.py` line 69 (13 lines) · arguments: x, n, s, phi, width, side · calls: not called on the traced runs · constants read: `GH_NODES`, `SCREEN_Z`
+*Code:* `stage_where.py` line 96 (13 lines) · arguments: x, n, s, phi, width, side · calls: not called on the traced runs · constants read: `GH_NODES`, `SCREEN_Z`
 
 ### `stage_where.py::reading_ln`
 
 Gives a place's reading in ln: its departure from the law's point toward the full surface. On the loss side the reading is ln(observed unmethylated share / expected). On the gain side it is ln D expected minus ln D observed. The function also returns the reading's counting standard error at the law's point, including phi. A place's operating half-width is the law module's OPERATING_HALFWIDTH of this error and the person width (k = 2). A reading beyond that half-width is an exceedance.
 
-*Code:* `stage_where.py` line 93 (7 lines) · arguments: x, n, s, phi, side · calls: not called on the traced runs
+*Code:* `stage_where.py` line 120 (7 lines) · arguments: x, n, s, phi, side · calls: not called on the traced runs
 
 ### `stage_where.py::pixel_sides`
 
 Returns, for each pixel, the calls, the methylated calls, the law's expected level e and the two sides. A pixel is tested when its expected point is finite, it has at least the Law Sphere's MIN_CALLS calls, and it is not a depth pile-up (the Law Sphere's pileup_mask). The coin flip divides the sides; it is the law's upper fixed point, CEILING_EPS. A held pixel has e above the coin flip and a steady-state maintenance error defined; it counts unmethylated calls against the share 1 - e. An unmethylated pixel has e below the coin flip; it counts methylated calls against the share e.
 
+*Code:* `stage_where.py` line 129 (10 lines) · arguments: C, X · calls: not called on the traced runs
+
+### `stage_where.py::_bb_upper`
+
+P(X >= x) for a beta-binomial on n calls, summed in log space over the tail that does not contain the mean, in blocks of 4,096 terms, until a term falls below 1e-17 of the running sum; the complement is taken for a lower tail. Checked against a 50-digit computation: it agrees to about ten significant figures, including tails near 1e-24 that scipy's generic sf returns as 0.
+
 ### Atlas route on sequenced samples (edit 280)
 Sequenced samples are read against the IAM Sequencing Atlas only: which cells are present, their shares, every level reading and every healthy range. IAM-Atlas v2.1 is the array atlas, built on array sites and the array scale. Two tests decided this. The presence test (six in-silico mixtures of real healthy molecules through the one button, finding F307): the Sequencing Atlas read granulocytes 0.59-0.64 of a planted 0.60, T cells 0.22-0.25 of 0.25, monocytes 0.05-0.11 of 0.08, NK 0.05-0.07 of 0.07, with no false presence, also at plasma depth; v2.1 on the same samples read monocytes and NK at 0 and lung macrophages at 0.26-0.36 in every blood mixture. The agreement test (51 reads of 17 never-used healthy libraries, F301): a sequenced sample's level on v2.1's scale differs from the Sequencing Atlas by an amount that depends on the cell type (about 2-3 % for cardiomyocytes, up to 23 % for cortical neurons), so no single conversion makes v2.1 a healthy ruler for sequencing. The v2.1 side reading and the v2.1 level fallback remain as the development option --dev-v21-presence for later tests. Cells only v2.1 holds (marrow progenitors, eosinophils, basophils, some T and NK subsets) have no open sequenced data of their own; the report says so under 'What we could not test, and why'.
 
-*Code:* `stage_where.py` line 102 (10 lines) · arguments: C, X · calls: not called on the traced runs
+*Code:* `stage_where.py` line 69 (19 lines) · arguments: x, n, a, b · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::swap_dir`
 
@@ -9414,13 +9424,13 @@ read(Y, Nn, A, S, U, cells, boot, groups, seed). The instrument database row "jo
 
 Cross-validated detection: the residual with the learned column is weighed with the same weights as the residual without it, so the drop is the plain chi-square drop whose null mean is 1/2. Recomputing the weights with the added column had lowered the second residual by itself and read an unknown in plasmas that had none.
 
-*Code:* `stage_joint_unknown.py` line 86 (35 lines) · arguments: Y, Nn, A, S, U, cells, boot, groups, seed · calls: not called on the traced runs · constants read: `BOOT`, `GROUPS`, `K_COVER`, `STATES`
+*Code:* `stage_joint_unknown.py` line 86 (36 lines) · arguments: Y, Nn, A, S, U, cells, boot, groups, seed · calls: not called on the traced runs · constants read: `BOOT`, `GROUPS`, `K_COVER`, `STATES`
 
 ### `stage_joint_unknown.py::public`
 
 The reading without its arrays, for a bundle or a JSON record.
 
-*Code:* `stage_joint_unknown.py` line 123 (3 lines) · arguments: rec · calls: not called on the traced runs
+*Code:* `stage_joint_unknown.py` line 124 (3 lines) · arguments: rec · calls: not called on the traced runs
 
 ### `build_lab_split.py::_pool`
 
