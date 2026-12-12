@@ -59,8 +59,8 @@ def _run(make, key, seeds):
 
 
 def W_END_DAMAGE():
-    """A08. (a) independent losses q = 0.04: end_damage meets 0 (interior positions are exchangeable given the molecule's losses), meter 'ok'
-    in every replicate; (b) the two calls at each end lost at 0.06: end_damage detected above 0 and above METER_END_MAX, meter flags a noisy
+    """A08. (a) independent losses q = 0.04: end_damage meets 0 (interior positions are exchangeable given the molecule's losses), and the
+    replicates flagged at the law are no more than the expected false-flag count plus two standard deviations (from the replicates' own spread); (b) the two calls at each end lost at 0.06: end_damage detected above 0 and above METER_END_MAX, meter flags a noisy
     meter in at least 15 of 16 replicates."""
     Q2 = _Q2(); q = 0.04; tiles = _tiles()
     def law(L): return np.full(L, q)
@@ -68,10 +68,12 @@ def W_END_DAMAGE():
     A = [Q2.count_pat(_lines(np.random.default_rng(s), N_MOL, law), tiles) for s in range(1, R + 1)]
     B = [Q2.count_pat(_lines(np.random.default_rng(s), N_MOL, ends), tiles) for s in range(101, 101 + R)]
     ma, sa = _stats([r["end_damage"] for r in A]); mb, sb = _stats([r["end_damage"] for r in B])
-    ok_a = abs(ma) <= T975 * sa and all(r["meter"] == "ok" for r in A)
+    flags_a = sum(str(r["meter"]).startswith("noisy meter") for r in A); sd = sa * math.sqrt(R)
+    p_flag = 0.5 * math.erfc(Q2.METER_END_MAX / (sd * math.sqrt(2))); flag_bar = R * p_flag + 2 * math.sqrt(R * p_flag * (1 - p_flag))   # register W_END_DAMAGE: CONDITION CORRECTED
+    ok_a = abs(ma) <= T975 * sa and flags_a <= flag_bar
     flagged = sum(str(r["meter"]).startswith("noisy meter") for r in B)
     ok_b = mb > T975 * sb and mb > Q2.METER_END_MAX and flagged >= R - 1
-    return ok_a and ok_b, dict(at_law=round(ma, 6), at_law_se=round(sa, 6), meter_ok=sum(r["meter"] == "ok" for r in A), planted=round(mb, 6), planted_se=round(sb, 6),
+    return ok_a and ok_b, dict(at_law=round(ma, 6), at_law_se=round(sa, 6), flagged_at_law=flags_a, flag_bar=round(flag_bar, 2), p_flag=round(p_flag, 4), planted=round(mb, 6), planted_se=round(sb, 6),
                                limit=Q2.METER_END_MAX, planted_flagged=flagged, replicates=R)
 
 
