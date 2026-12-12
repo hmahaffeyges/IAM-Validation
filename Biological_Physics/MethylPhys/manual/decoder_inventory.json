@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2240,
+   "lines": 2250,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -396,9 +396,9 @@
      "function": "main",
      "name": "main",
      "line": 880,
-     "end": 2237,
+     "end": 2247,
      "args": [],
-     "lines": 1358,
+     "lines": 1368,
      "doc": "",
      "constants": [
       "BIO",
@@ -430,8 +430,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1305,
-     "end": 1309,
+     "line": 1315,
+     "end": 1319,
      "args": [
       "r"
      ],
@@ -447,8 +447,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1540,
-     "end": 1547,
+     "line": 1550,
+     "end": 1557,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -460,8 +460,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1645,
-     "end": 1647,
+     "line": 1655,
+     "end": 1657,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -473,8 +473,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2075,
-     "end": 2076,
+     "line": 2085,
+     "end": 2086,
      "args": [
       "b",
       "it",
@@ -490,8 +490,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2199,
-     "end": 2199,
+     "line": 2209,
+     "end": 2209,
      "args": [
       "v"
      ],
@@ -505,8 +505,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2200,
-     "end": 2208,
+     "line": 2210,
+     "end": 2218,
      "args": [
       "x",
       "depth"
@@ -12614,7 +12614,7 @@
   },
   {
    "file": "stage_iamcell_atlas.py",
-   "lines": 96,
+   "lines": 112,
    "functions": [
     {
      "file": "stage_iamcell_atlas.py",
@@ -12703,13 +12703,31 @@
      "file": "stage_iamcell_atlas.py",
      "function": "door",
      "name": "door",
-     "line": 64,
-     "end": 74,
+     "line": 68,
+     "end": 81,
      "args": [
       "r"
      ],
-     "lines": 11,
+     "lines": 14,
      "doc": "The reference door's v3 block: every manifest file present with the right size (sha256 is checked as each file is read).",
+     "constants": [
+      "BUILD_MARKERS",
+      "FETCH_COMMAND"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamcell_atlas.py",
+     "function": "archive_of",
+     "name": "archive_of",
+     "line": 84,
+     "end": 90,
+     "args": [
+      "rel"
+     ],
+     "lines": 7,
+     "doc": "The published archive that carries a manifest file: tier0/... in Atlas_IAMCell_v3_tier0.tar, tier1/<layer>/... in Atlas_IAMCell_v3_tier1_<layer>.tar, top-level files (README.md) in the record itself.",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -12718,8 +12736,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "cells",
      "name": "cells",
-     "line": 77,
-     "end": 79,
+     "line": 93,
+     "end": 95,
      "args": [
       "r"
      ],
@@ -12736,8 +12754,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "layer",
      "name": "layer",
-     "line": 82,
-     "end": 90,
+     "line": 98,
+     "end": 106,
      "args": [
       "name",
       "chrom",
@@ -12757,8 +12775,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "tier0",
      "name": "tier0",
-     "line": 93,
-     "end": 95,
+     "line": 109,
+     "end": 111,
      "args": [
       "rel",
       "r"
@@ -20350,5 +20368,5 @@
   }
  ],
  "n_files": 66,
- "n_functions": 1064
+ "n_functions": 1065
 }

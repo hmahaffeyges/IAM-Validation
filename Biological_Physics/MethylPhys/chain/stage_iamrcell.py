@@ -1,7 +1,7 @@
 """IAMRCell: one section of the bundle that gathers every reading the instrument makes, in the field's words (edit 375, 2026-12-08; author: 'We use more
 simple and organized and already familiar language ... The actual scoring and multi-point readings will be in the front with minimal explaining').
 Nothing is computed here: each reading's value is taken from where the chain already computed it. The list of readings (field name, IAMRCell name,
-units, basis, the law's healthy value, the bundle path) is Runtime Matrices/IAMRCell/readings_v1.json, generated from IAM-Web (table mr_readings) by
+units, basis, the value the law expects (the reference), the bundle path) is Runtime Matrices/IAMRCell/readings_v1.json, generated from IAM-Web (table mr_readings) by
 private/board/mrcelldb.py; nothing here is typed by hand. The law's ATP band (stage_law_constants.BAND) is printed with the gauge.
 A reading whose path is absent in this sample is listed with status 'not in this sample' (never dropped silently). One maintenance reading only:
 C01 (IAM-A control-free on the law derived from M, edit 370); the fitted line (C03) is not gathered (RULE 0)."""
@@ -47,7 +47,7 @@ def assemble(o, platform=None):
     plat = platform or ("sequencing" if (o.get("sequencing_values") or o.get("iam_a_intake")) else ("array" if o.get("array_type") else "sequencing"))
     try:
         import stage_law_constants as LC
-        gauge = dict(M=LC.M, floor=LC.FLOOR, healthy_hold_kT=LC.E_HOLD, eps_law=LC.EPS_LAW, Q_cell=LC.Q_CELL, l_star=LC.L_STAR,
+        gauge = dict(M=LC.M, floor=LC.FLOOR, reference_hold_kT=LC.E_HOLD, eps_law=LC.EPS_LAW, Q_cell=LC.Q_CELL, l_star=LC.L_STAR,
                      atp_band=dict(DG_ATP_J_per_mol=list(LC.DG_ATP_BAND), values={k: [float(f"{a:.6g}"), float(f"{b:.6g}")] for k, (a, b) in LC.BAND.items()}))
     except Exception as e: gauge = dict(status="NOT_RUN", reason=f"{type(e).__name__}: {str(e)[:120]}")
     o = dict(o, iamrcell=dict(gauge=gauge))   # the gauge is gathered like any reading (H10)
@@ -59,7 +59,7 @@ def assemble(o, platform=None):
         for p in _paths(r.get("chain_key")):
             v = _get(o, p)
             if v is not None: vals[p] = _small(v)
-        row = dict(id=r["id"], reading=r["field_name"], name=r["sphere_name"], units=r["units"], healthy_by_the_law=r["healthy"], basis=r["basis"])
+        row = dict(id=r["id"], reading=r["field_name"], name=r["sphere_name"], units=r["units"], reference_by_the_law=r.get("reference", ""), basis=r["basis"])
         if vals: row["value"] = vals; n_in += 1
         else: row["status"] = "not in this sample" if _paths(r.get("chain_key")) else "study level or to build"; n_out += 1
         fam.setdefault(r["family"], []).append(row)

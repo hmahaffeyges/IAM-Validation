@@ -1466,6 +1466,34 @@ from wire_checks_rows import ROWS_CHECKS
 CHECKS.update(ROWS_CHECKS)
 # <<< WIRE_ROWS
 
+def W_ATLAS_DOOR():
+    """FIN-A2 (2026-12-12): the atlas door on planted copies. Bars written before the run: (a) a complete copy reads 'checked' with no missing
+    archive; (b) one tier-1 layer removed reads 'partial copy' and names exactly that archive, with the fetch command; (c) build markers
+    (chrdone/) absent do not make a copy partial; (d) a file of the wrong size reads 'refused' (ok False)."""
+    import tempfile, csv, shutil, stage_iamcell_atlas as V3
+    d = tempfile.mkdtemp(); F = {"README.md": b"r", "tier0/dictionary.json": b"{}", "tier1/m/m_chr1.parquet": b"m1", "tier1/x250/x250_chr1.parquet": b"x1",
+                                 "chrdone/chr1.json": b"{}"}
+    with open(os.path.join(d, "manifest.csv"), "w", newline="") as f:
+        wr = csv.writer(f); wr.writerow(["file", "bytes", "sha256", "rows", "row_groups", "cpg_first", "cpg_last"])
+        for k, v in F.items(): wr.writerow([k, len(v), "", "", "", "", ""])
+    def put(skip=()):
+        for k, v in F.items():
+            p = os.path.join(d, k)
+            if k in skip:
+                if os.path.exists(p): os.remove(p)
+                continue
+            os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "wb").write(v)
+    put(skip=("chrdone/chr1.json",)); A = V3.door(d)
+    put(skip=("chrdone/chr1.json", "tier1/x250/x250_chr1.parquet")); B = V3.door(d)
+    put(skip=("chrdone/chr1.json",)); open(os.path.join(d, "tier1/m/m_chr1.parquet"), "wb").write(b"wrong size"); C = V3.door(d)
+    shutil.rmtree(d)
+    ok = (A["state"] == "checked" and not A["missing_archives"] and B["state"] == "partial copy" and B["missing_archives"] == ["Atlas_IAMCell_v3_tier1_x250.tar"]
+          and bool(B["fetch"]) and C["ok"] is False and C["state"] == "refused")
+    return ok, dict(complete=A["state"], one_layer_removed=B["state"], named=B["missing_archives"], markers_absent_counted=A["missing"], wrong_size=C["state"])
+CHECKS["W_ATLAS_DOOR"] = W_ATLAS_DOOR
+
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

@@ -61,6 +61,10 @@ def checked(r, rel, M=None):
     return p
 
 
+FETCH_COMMAND = "python3 Biological_Physics/MethylPhys/atlas/tools/fetch_atlas_v3.py ATLAS_FOLDER   (then set IAMCELL_ATLAS=ATLAS_FOLDER)"
+BUILD_MARKERS = ("chrdone/",)   # the atlas build's per-chromosome progress markers: listed in the manifest, carried by no published archive, read by no stage
+
+
 def door(r=None):
     """The reference door's v3 block: every manifest file present with the right size (sha256 is checked as each file is read)."""
     r = root(r)
@@ -68,10 +72,22 @@ def door(r=None):
     M = manifest(r); missing, wrong = [], []
     for rel, v in M.items():
         p = _where(r, rel)
+        if rel.startswith(BUILD_MARKERS): continue   # build progress markers: not data, read by no stage
         if not os.path.exists(p): missing.append(rel)
         elif os.path.getsize(p) != v["bytes"]: wrong.append(rel)
+    arch = sorted({archive_of(x) for x in missing})
     return dict(ok=not wrong, atlas="Atlas_IAMCell v3", folder=r, files=len(M), missing=len(missing), wrong_size=wrong[:20],
+                missing_archives=arch, fetch=FETCH_COMMAND if arch else None,
                 state="checked" if not (missing or wrong) else ("partial copy" if not wrong else "refused"))
+
+
+def archive_of(rel):
+    """The published archive that carries a manifest file: tier0/... in Atlas_IAMCell_v3_tier0.tar, tier1/<layer>/... in
+    Atlas_IAMCell_v3_tier1_<layer>.tar, top-level files (README.md) in the record itself."""
+    parts = rel.split("/")
+    if parts[0] == "tier0": return "Atlas_IAMCell_v3_tier0.tar"
+    if parts[0] == "tier1" and len(parts) > 2: return f"Atlas_IAMCell_v3_tier1_{parts[1]}.tar"
+    return "the record's top-level files"
 
 
 def cells(r=None):

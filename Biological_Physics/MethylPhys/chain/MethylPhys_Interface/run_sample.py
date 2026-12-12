@@ -956,6 +956,7 @@ def main():
     ap.add_argument("--pat", default=None, help="chain v4 Stage Q2 (IAM-A against the sample's own reference); with --dev-iama-position the retired v3 Stage Q: a wgbstools .pat / .pat.gz file; read with the loyfer_pat_v1 extractor (stage_q_iam_a.pat_site_table)")
     ap.add_argument("--dev-allow-partial-genome", action="store_true", help="development: skip the genome-coverage intake check (a synthetic that reads part of a genome on purpose); every reading is flagged")
     ap.add_argument("--dev-v21-cells", default=None, metavar="CELLS", help="DEVELOPMENT (edit 268): on sequencing, read these cells (comma-separated; underscores for spaces) on IAM-Atlas v2.1 in sequencing units even where the IAM Sequencing Atlas holds them: the agreement test before the v2.1 fallback is trusted")
+    ap.add_argument("--dev-allow-partial-atlas", action="store_true", help="DEVELOPMENT: read a sequenced sample on a partial Atlas_IAMCell v3 copy (planted checks on part of the genome only); the bundle records it")
     ap.add_argument("--dev-v21-presence", action="store_true", help="DEVELOPMENT (edit 280): on sequencing, also read which cells are present against IAM-Atlas v2.1 and let cells only v2.1 holds take v2.1 levels. Off by default: on sequenced samples v2.1 misreads blood (presence test, finding and is not a healthy ruler (agreement test, F301); the IAM Sequencing Atlas is the only reference")
     ap.add_argument("--dev-v21-conv", default=None, choices=("linear", "bounded", "none"), help="DEVELOPMENT (edit 269): how an IAM-Atlas v2.1 level is put in sequencing units for Met-A and the readings built on it: linear (default), bounded (the adopted transfer) or none")
     ap.add_argument("--alignment-qc", default=None, help="Stage Q0: JSON from the alignment step with conversion_rate and/or duplicate_fraction")
@@ -1101,6 +1102,15 @@ def main():
             print("  REFERENCE_REFUSED - an atlas file does not match its published checksum: " + "; ".join(_rdc["refused"][:5]), flush=True)
             if a.bundle: json.dump({"status": "REFERENCE_REFUSED", "id": a.id, "reference": _rdc, "command": ["run_sample.py"] + sys.argv[1:]}, open(a.bundle, "w"), indent=1, default=str)
             sys.exit(7)
+    if not getattr(a, "build", None) and any(getattr(a, _k, None) for _k in ("pat", "geo_pat", "bam", "site_table", "dev_seq_beta")):   # FIN-A2 (2026-12-12): a sequenced sample needs the whole Atlas_IAMCell v3
+        _v3d = (_rdc.get("atlas_v3") or {})
+        if _v3d.get("state") != "checked" and not getattr(a, "dev_allow_partial_atlas", False):
+            _why = ("IAMCELL_ATLAS is not set to an unpacked Atlas_IAMCell v3" if _v3d.get("ok") is None else
+                    f"{_v3d.get('missing', 0)} atlas files missing, in: " + ", ".join(_v3d.get("missing_archives") or []))
+            print("  ATLAS_INCOMPLETE - a sequenced sample is read on the whole Atlas_IAMCell v3 (10.5281/zenodo.25001829): " + _why +
+                  ". Fetch it with: " + str(_v3d.get("fetch") or __import__("stage_iamcell_atlas").FETCH_COMMAND), flush=True)
+            if a.bundle: json.dump({"status": "ATLAS_INCOMPLETE", "id": a.id, "atlas_v3": _v3d, "command": ["run_sample.py"] + sys.argv[1:]}, open(a.bundle, "w"), indent=1, default=str)
+            sys.exit(8)
     if any(getattr(a, _k, None) for _k in ("pat", "geo_pat", "bam", "site_table", "dev_seq_beta")) and (getattr(a, "slide_ref_A", None) or getattr(a, "slide_ref_table", None) or getattr(a, "iama_ref_table", None)):   # edit 242
         print("REFUSED: a sequenced sample is referenced to the IAM Sequencing Atlas, with the laboratory part from its own reads (the 2026-11-07 rule); "
               "same-run healthy references (--slide-ref-A, --slide-ref-table, --iama-ref-table) are an array option and are not used on sequencing", flush=True); sys.exit(3)

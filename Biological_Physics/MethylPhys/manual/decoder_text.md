@@ -1341,6 +1341,8 @@ Every key written here is added to `full_chain.not_run` with its reason. A failu
 
 Two marked blocks. The arguments block adds the measured inputs of the Law Sphere's input layers: --hairpin-pairs (V01), --nascent, --cycle-hours, --cycle-hours-se (V03), --donor-ratio, --donor-ratio-se (V05). The bundle block, after the fragment family and before the run record is assembled, writes bundle sphere_inputs on every sample: the dyad triple (V01, from double-stranded pairs, else NOT_AVAILABLE), the copy-timing lag (V03, from a nascent-strand table pooled by hour, else NOT_AVAILABLE), the coin size of each cell the Deconvolver detects (V04, 95 % interval above 0; NOT_RUN when none), and the methyl-donor pressure (V05, from a measured SAM/SAH ratio, else NOT_AVAILABLE). The loose share is the maintenance count's (else the unmethylated side's). No score is moved by these layers.
 
+Before any reading of a sequenced sample (a .pat, .bam, GEO molecule file, site table or development beta file), the one button requires the whole Atlas_IAMCell v3. If IAMCELL_ATLAS is not set, or the door reports a partial copy, the run stops with exit code 8 and status ATLAS_INCOMPLETE. It names the missing archives and prints the fetch command, so no sequenced sample is read on part of the atlas. Array samples are read on IAM-Atlas v2.1, which ships in the repository, and are not stopped by this check. Development option --dev-allow-partial-atlas lets planted checks on part of the genome run anyway, and the bundle records that it was used.
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
@@ -5452,7 +5454,9 @@ The sha256 of one file, read in 4 MB pieces.
 The full path of one atlas file after its check: present, listed in the manifest, the right size, and (once per run) the right sha256. A file that fails raises an error naming the file and the reason, and nothing is read from it. Planted check (wiring edit): a one-bit change in a law-level file is refused.
 
 ### stage_iamcell_atlas.py::door
-The reference door's block for v3: the folder, the number of files, how many are missing (a partial copy, e.g. tier 0 only, is allowed and named) and any with the wrong size (refused). Called by reference_door.check, so every one-button run records which atlas it read.
+The reference door's check for Atlas_IAMCell v3: every file in the atlas's manifest must be present with its recorded size (each file's sha256 is checked when a stage reads it). Files under `chrdone/` (`BUILD_MARKERS`) are the atlas build's per-chromosome progress markers. They are listed in the manifest, but no published archive carries them and no stage reads them, so their absence does not make a copy partial. Returns ok (no file of the wrong size), the number of files, the number missing, any files of the wrong size, and the state: checked, partial copy (data files missing) or refused (a file of the wrong size).
+
+When data files are missing, the door names the archives that carry them (archive_of) and gives the fetch command (FETCH_COMMAND): The command printed whenever the atlas is missing or incomplete: `python3 Biological_Physics/MethylPhys/atlas/tools/fetch_atlas_v3.py ATLAS_FOLDER`, then set IAMCELL_ATLAS to that folder.
 
 ### stage_iamcell_atlas.py::cells
 The atlas's 74 cell names, which are the column names of every tier-1 layer, from tier0/dictionary.json.
@@ -5465,6 +5469,9 @@ The checked path of one tier-0 file (the dictionary, the per-cell reference perc
 
 ### stage_iamcell_atlas.py::_where
 Where an atlas file is on disk: FOLDER/<relative path>, or for a tier-1 layer FOLDER/<layer>/<file>, because the published layer archives unpack without the tier1 folder. The file found is checked against the manifest the same way in either place (wire_checks W1 reads both).
+
+### stage_iamcell_atlas.py::archive_of
+Names the published archive that carries a given manifest file of Atlas_IAMCell v3: files under tier0/ come in Atlas_IAMCell_v3_tier0.tar, and files under tier1/<layer>/ come in Atlas_IAMCell_v3_tier1_<layer>.tar. The door uses it to tell the user exactly which archives a partial copy is missing.
 
 ### run_sample.py::main._cnt_v3
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).

@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **66 Python files** holding **1064 functions** (nested ones included); 1064 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **66 Python files** holding **1065 functions** (nested ones included); 1065 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,240 | 27 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,250 | 27 | 11 | 10 |
 | `stage_0_intake.py` | 1,322 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -125,7 +125,7 @@ Read from the code at build time: the one command can load **66 Python files** h
 | `stage_law_constants.py` | 203 | 31 | 0 | 0 |
 | `stage_bare_side.py` | 218 | 12 | 0 | 0 |
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
-| `stage_iamcell_atlas.py` | 96 | 9 | 0 | 0 |
+| `stage_iamcell_atlas.py` | 112 | 10 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
 | `stage_neighbor_protection.py` | 121 | 8 | 0 | 0 |
 | `stage_cross_calibration.py` | 72 | 3 | 0 | 0 |
@@ -156,7 +156,7 @@ Read from the code at build time: the one command can load **66 Python files** h
 
 ## The one command's options
 
-Read from `run_sample.py`'s own option definitions at build time: **153 options**. Without `--commissioned-only` the full development chain runs on every sample (each development reading flagged); the last column says whether that default turns the option on. A push is refused when an option has no description.
+Read from `run_sample.py`'s own option definitions at build time: **154 options**. Without `--commissioned-only` the full development chain runs on every sample (each development reading flagged); the last column says whether that default turns the option on. A push is refused when an option has no description.
 
 | option | default | on in the default chain | what it does |
 |---|---|---|---|
@@ -189,6 +189,7 @@ Read from `run_sample.py`'s own option definitions at build time: **153 options*
 | `--covariates` | none |  | a JSON object of covariates, merged with any --covariate flags |
 | `--cycle-hours` | None |  | V03: the measured cell-cycle time in hours (an input, by role); without it the lag's share of held loss is not read |
 | `--cycle-hours-se` | None |  | V03: the standard uncertainty of --cycle-hours |
+| `--dev-allow-partial-atlas` | off |  | DEVELOPMENT: read a sequenced sample on a partial Atlas_IAMCell v3 copy (planted checks on part of the genome only); the bundle records it |
 | `--dev-allow-partial-genome` | off |  | development: skip the genome-coverage intake check (a synthetic that reads part of a genome on purpose); every reading is flagged |
 | `--dev-count-genome` | 'hg19' |  | --dev-count-only: the genome the .pat was made on (recorded) |
 | `--dev-count-only` | off |  | DEVELOPMENT (to-do 14): with --pat, record Stage Q2's count (held error and opportunities) even where Stage Q0 refuses an IAM-A reading, flagged; for tests on samples without a healthy reference (cell lines, mouse) |
@@ -1711,14 +1712,16 @@ Every key written here is added to `full_chain.not_run` with its reason. A failu
 
 Two marked blocks. The arguments block adds the measured inputs of the Law Sphere's input layers: --hairpin-pairs (V01), --nascent, --cycle-hours, --cycle-hours-se (V03), --donor-ratio, --donor-ratio-se (V05). The bundle block, after the fragment family and before the run record is assembled, writes bundle sphere_inputs on every sample: the dyad triple (V01, from double-stranded pairs, else NOT_AVAILABLE), the copy-timing lag (V03, from a nascent-strand table pooled by hour, else NOT_AVAILABLE), the coin size of each cell the Deconvolver detects (V04, 95 % interval above 0; NOT_RUN when none), and the methyl-donor pressure (V05, from a measured SAM/SAH ratio, else NOT_AVAILABLE). The loose share is the maintenance count's (else the unmethylated side's). No score is moved by these layers.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 880 (1358 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`, `_bundle.json`
+Before any reading of a sequenced sample (a .pat, .bam, GEO molecule file, site table or development beta file), the one button requires the whole Atlas_IAMCell v3. If IAMCELL_ATLAS is not set, or the door reports a partial copy, the run stops with exit code 8 and status ATLAS_INCOMPLETE. It names the missing archives and prints the fetch command, so no sequenced sample is read on part of the atlas. Array samples are read on IAM-Atlas v2.1, which ships in the repository, and are not stopped by this check. Development option --dev-allow-partial-atlas lets planted checks on part of the genome run anyway, and the bundle records that it was used.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 880 (1368 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`, `_bundle.json`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1540 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1550 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1726,13 +1729,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1305 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1315 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2075 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2085 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -7431,13 +7434,13 @@ Edit 246: the islands meter and clock counts, counted once and reused by the IAM
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2199 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2209 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2200 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2210 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -8178,27 +8181,29 @@ The full path of one atlas file after its check: present, listed in the manifest
 
 ### `stage_iamcell_atlas.py::door`
 
-The reference door's block for v3: the folder, the number of files, how many are missing (a partial copy, e.g. tier 0 only, is allowed and named) and any with the wrong size (refused). Called by reference_door.check, so every one-button run records which atlas it read.
+The reference door's check for Atlas_IAMCell v3: every file in the atlas's manifest must be present with its recorded size (each file's sha256 is checked when a stage reads it). Files under `chrdone/` (`BUILD_MARKERS`) are the atlas build's per-chromosome progress markers. They are listed in the manifest, but no published archive carries them and no stage reads them, so their absence does not make a copy partial. Returns ok (no file of the wrong size), the number of files, the number missing, any files of the wrong size, and the state: checked, partial copy (data files missing) or refused (a file of the wrong size).
 
-*Code:* `stage_iamcell_atlas.py` line 64 (11 lines) · arguments: r · calls: not called on the traced runs
+When data files are missing, the door names the archives that carry them (archive_of) and gives the fetch command (FETCH_COMMAND): The command printed whenever the atlas is missing or incomplete: `python3 Biological_Physics/MethylPhys/atlas/tools/fetch_atlas_v3.py ATLAS_FOLDER`, then set IAMCELL_ATLAS to that folder.
+
+*Code:* `stage_iamcell_atlas.py` line 68 (14 lines) · arguments: r · calls: not called on the traced runs · constants read: `BUILD_MARKERS`, `FETCH_COMMAND`
 
 ### `stage_iamcell_atlas.py::cells`
 
 The atlas's 74 cell names, which are the column names of every tier-1 layer, from tier0/dictionary.json.
 
-*Code:* `stage_iamcell_atlas.py` line 77 (3 lines) · arguments: r · calls: not called on the traced runs · files named: `from tier0/dictionary.json`, `tier0/dictionary.json`
+*Code:* `stage_iamcell_atlas.py` line 93 (3 lines) · arguments: r · calls: not called on the traced runs · files named: `from tier0/dictionary.json`, `tier0/dictionary.json`
 
 ### `stage_iamcell_atlas.py::layer`
 
 One layer on one chromosome as a table (cpg, pos and the cells asked for). With a CpG index range, only the row groups holding it are read (row groups of 250,000 CpGs), so a stage that needs a region never loads a whole chromosome.
 
-*Code:* `stage_iamcell_atlas.py` line 82 (9 lines) · arguments: name, chrom, cols, r, cpg_range · calls: not called on the traced runs · files named: `import pyarrow.parquet`
+*Code:* `stage_iamcell_atlas.py` line 98 (9 lines) · arguments: name, chrom, cols, r, cpg_range · calls: not called on the traced runs · files named: `import pyarrow.parquet`
 
 ### `stage_iamcell_atlas.py::tier0`
 
 The checked path of one tier-0 file (the dictionary, the per-cell reference percell_ref_v3.npz, runs, loose domains, the Law Sphere's unit tables, the laboratory-split map).
 
-*Code:* `stage_iamcell_atlas.py` line 93 (3 lines) · arguments: rel, r · calls: not called on the traced runs · files named: `percell_ref_v3.npz`
+*Code:* `stage_iamcell_atlas.py` line 109 (3 lines) · arguments: rel, r · calls: not called on the traced runs · files named: `percell_ref_v3.npz`
 
 ### `stage_iamcell_atlas.py::_where`
 
@@ -8206,11 +8211,17 @@ Where an atlas file is on disk: FOLDER/<relative path>, or for a tier-1 layer FO
 
 *Code:* `stage_iamcell_atlas.py` line 44 (7 lines) · arguments: r, rel · calls: not called on the traced runs
 
+### `stage_iamcell_atlas.py::archive_of`
+
+Names the published archive that carries a given manifest file of Atlas_IAMCell v3: files under tier0/ come in Atlas_IAMCell_v3_tier0.tar, and files under tier1/<layer>/ come in Atlas_IAMCell_v3_tier1_<layer>.tar. The door uses it to tell the user exactly which archives a partial copy is missing.
+
+*Code:* `stage_iamcell_atlas.py` line 84 (7 lines) · arguments: rel · calls: not called on the traced runs
+
 ### `run_sample.py::main._cnt_v3`
 
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1645 (3 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1655 (3 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::_maintenance_block`
 
@@ -8465,7 +8476,7 @@ Reads the footprint shares and the Deconvolver's `cell_shares` rows. For the cel
 ### `stage_fragments.py::tables_from_arrays`
 
 Works on one chromosome: its atlas classes for every cell, and the domain looseness x250 of the cells present. All-held CpGs are those every cell holds. All-bare CpGs come from the atlas's own list (`percell_ref_v3.allbare`), or else are those every cell keeps bare. For each present cell it gives two levels:
-- the per-call unwritten probability at all-held CpGs, q with q(1 − q)² = T ε and ε = `EPS_DOMAIN`(x, L), through `EPS_LAB` and `stage_law_sphere.loss_of_eps` (framework section 4);
+- the per-call unwritten probability at all-held CpGs, q = T ε (per site) and ε = `EPS_DOMAIN`(x, L), through `EPS_LAB` and `stage_law_sphere.loss_of_eps` (framework section 4);
 - the stray level at all-bare CpGs, `STRAY_DOMAIN`(x, L, κ).
 
 L and κ are each cell's own values from the atlas dictionary, measured by role; a cell without its own κ takes `KAPPA_POOLED`, flagged by `stage_percell_law.cell_params`. Output: held and bare CpG numbers with their PH and PB arrays (float32).
@@ -8493,7 +8504,7 @@ A three-state recursion (0, 1 or 2 trailing unwritten calls), vectorized over mo
 ### `stage_fragments.py::_law_states`
 
 The three law states' per-call written probability at the reference point x = l* and the sample's loose share L:
-- held: 1 − q, with q(1 − q)² = T·`EPS_DOMAIN`(`L_STAR`, L);
+- held: 1 − q, with q = T·`EPS_DOMAIN`(`L_STAR`, L) (per site);
 - bare: `STRAY_DOMAIN`(`L_STAR`, L, `KAPPA_POOLED`);
 - coin flip: `CEILING_EPS`, the full surface.
 
@@ -9733,7 +9744,7 @@ The command line of row T10: reads a table of paired readings (two columns and a
 
 ## How the references are split and loaded
 
-Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 1,076.2 MB; `atlas/` holds 437.6 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
+Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 1,076.2 MB; `atlas/` holds 437.7 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
 
 | Folder | Files | Size | Split into parts | Tables and how they hold cell types | Read by | Readers that read selected columns |
 |---|---|---|---|---|---|---|
@@ -9749,7 +9760,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Directional Panel` | 2 | 28 kB | no | no tables | none found by name | none |
 | `chain/Runtime Matrices/Gauge` | 1 | 5 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py` | none |
 | `chain/Runtime Matrices/IAMCell_v3` | 2 | 2.7 MB | no | `deconv_reference_v3.parquet`: 6,646 rows, 149 columns, one column per cell type and field (74 cell types) | `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `stage_deconv_tools.py`, `stage_fragments.py`, `stage_seq_atlas.py`, `wire_checks.py` and 2 more | `MethylPhys_Interface/run_sample.py`, `stage_deconv_tools.py`, `stage_fragments.py`, `stage_seq_atlas.py`, `wire_checks.py` |
-| `chain/Runtime Matrices/IAMRCell` | 1 | 46 kB | no | no tables | `stage_iamrcell.py` | none |
+| `chain/Runtime Matrices/IAMRCell` | 1 | 53 kB | no | no tables | `stage_iamrcell.py` | none |
 | `chain/Runtime Matrices/IAM_A_Positions` | 3 | 4 kB | no | no tables | `MethylPhys_Interface/run_sample.py`, `stage_q0_intake.py`, `stage_q2_selfref.py`, `stage_q_iam_a.py`, `stage_where_shape.py` | `MethylPhys_Interface/run_sample.py`, `stage_q_iam_a.py` |
 | `chain/Runtime Matrices/IAM_A_SelfRef` | 8 | 0.1 MB | no | no tables | `stage_metaa_atlas.py`, `stage_q2_selfref.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Info_Sphere` | 1 | 2.7 MB | no | no tables | `stage_info_sphere.py` | none |
@@ -9765,6 +9776,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Stage_T` | 2 | 26.3 MB | no | no tables | `dev_stages.py`, `release_check_v3.py`, `stage_metaa_atlas.py`, `stage_t_selftare.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Variant_Mask` | 3 | 3.1 MB | no | no tables | `stage_q2_selfref.py` | none |
 | `chain/Runtime Matrices/Where` | 30 | 244.6 MB | no | `where_regions_v1.parquet`: 28,218 rows, 9 columns, columns not named by cell type and field; `where_regions_v2.parquet`: 28,218 rows, 20 columns, columns not named by cell type and field; `where_units_v1.parquet`: 592,067 rows, 10 columns, columns not named by cell type and field; `where_units_v2.parquet`: 592,067 rows, 21 columns, columns not named by cell type and field | `stage_where.py`, `stage_where_groups.py` | `stage_where.py` |
+| `atlas/tools` | 8 | 68 kB | no | no tables | `MethylPhys_Interface/reference_globes.py`, `MethylPhys_Interface/report_globe_v4.py`, `MethylPhys_Interface/report_v4.py`, `preflight.py`, `stage_iamcell_atlas.py`, `stage_seq_atlas.py` and 1 more | `MethylPhys_Interface/report_globe_v4.py`, `stage_iamcell_atlas.py`, `stage_seq_atlas.py` |
 | `atlas/v2.1` | 25 | 437.6 MB | `donor_sd_part*.parquet` (3 parts, split by cell types), `mu_hi_part*.parquet` (3 parts, split by cell types), `mu_lo_part*.parquet` (3 parts, split by cell types), `mu_part*.parquet` (3 parts, split by cell types) | `donor_sd_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); `mu_hi_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); `mu_lo_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); `mu_part*.parquet`: 813,951 rows, 27 columns, one column per cell type, the cell types split across the parts (79 cell types); and 3 more tables | `MethylPhys_Interface/reference_globes.py`, `MethylPhys_Interface/report_globe_v4.py`, `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `release_check_v4.py`, `stage_0_intake.py` and 7 more | `MethylPhys_Interface/report_globe_v4.py`, `MethylPhys_Interface/run_sample.py`, `stage_array_law.py`, `stage_metaa_atlas.py`, `stage_seq_values.py` |
 
 ## Reference folders and how each was built
