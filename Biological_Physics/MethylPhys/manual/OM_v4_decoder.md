@@ -87,7 +87,7 @@ Read from the code at build time: the one command can load **66 Python files** h
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,250 | 27 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,249 | 27 | 11 | 10 |
 | `stage_0_intake.py` | 1,322 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -133,7 +133,7 @@ Read from the code at build time: the one command can load **66 Python files** h
 | `stage_lawprint.py` | 171 | 8 | 0 | 0 |
 | `stage_globe_v3.py` | 415 | 25 | 0 | 0 |
 | `stage_fragments.py` | 634 | 32 | 0 | 0 |
-| `stage_entropy_law.py` | 326 | 16 | 0 | 0 |
+| `stage_entropy_law.py` | 330 | 16 | 0 | 0 |
 | `stage_atlas_layers.py` | 624 | 31 | 0 | 0 |
 | `stage_percell_law.py` | 192 | 7 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
@@ -197,7 +197,7 @@ Read from `run_sample.py`'s own option definitions at build time: **154 options*
 | `--dev-count-tiles` | None |  | DEVELOPMENT (DEV-ERASE-01 graded maintenance test, 2026-10-25): with --dev-count-only, also write the held error tile by tile (2,000 consecutive CpGs per tile, two independent halves of the molecules) |
 | `--dev-curve-cal` | off |  | DEVELOPMENT (2026-11-08, DEV-METAA-HEALTHY-01): arrays only; each probe design's response curve measured on this array's own calibrators (sites where every cell found holds the same atlas level, never islands or domains) and mapped onto IAM-Atlas v2.1 before the cell shares (stage_t_selftare.curve_cal) |
 | `--dev-deconv-drop` | None |  | DEVELOPMENT, diagnosis only: hold these cells out of the Deconvolver's sequencing reference (the IAM Sequencing Atlas), so their share goes to the cells that remain; flagged in the bundle |
-| `--dev-deconv-ref` | None | yes | DEVELOPMENT, diagnosis only: read a sequenced sample's cell shares against this Deconvolver reference instead of the committed one (e.g. one built with --build-with-mk); flagged in the bundle |
+| `--dev-deconv-ref` | None |  | DEVELOPMENT, diagnosis only: read a sequenced sample's cell shares against this Deconvolver reference instead of the committed one (e.g. one built with --build-with-mk); flagged in the bundle |
 | `--dev-floor-class` | off |  | DEVELOPMENT (2026-11-07): the islands read with the sample's and the reference's floors each counted at the islands read, where the sample's own mix expects them unmarked, both at the higher (stage_metaa_atlas.FLOOR_CLASS) |
 | `--dev-floor-equal` | off |  | DEVELOPMENT: read a sequenced sample and its reference at a common library floor (the higher of the two) |
 | `--dev-genome-globe` | off |  | DEVELOPMENT - not commissioned (DEV-IAMA-GLOBE-01): with --pat, the whole-genome globe (methylation level, held error and the change against the sample's own prediction; with --prior-pat, against an earlier reading too) |
@@ -220,7 +220,7 @@ Read from `run_sample.py`'s own option definitions at build time: **154 options*
 | `--dev-plant-ends` | None |  | TESTS ONLY (2026-11-10, the self-calibration synthetic): on a .pat input, at each molecule's outermost call a C read T with probability END_CT and a T read C with END_TC, and at every call a C read T with ALL_CT (stage_seq_values.plant_ends); a PLANTED banner |
 | `--dev-plant-territory` | None |  | TESTS ONLY: a constructed gain at islands or loss in domains, planted by the chain |
 | `--dev-pred-raw` | off | yes | development (2026-11-07): the healthy prediction of an array on its own values, not on the atlas ruler's |
-| `--dev-provisional` | None | yes | DEVELOPMENT (plan 40.18): with the full atlas panel, a second deconvolution with provisional columns (stage_provisional) beside IAM-Atlas v2.1, recorded as cell_shares_provisional and flagged; the atlas's own shares are unchanged |
+| `--dev-provisional` | None |  | DEVELOPMENT (plan 40.18): with the full atlas panel, a second deconvolution with provisional columns (stage_provisional) beside IAM-Atlas v2.1, recorded as cell_shares_provisional and flagged; the atlas's own shares are unchanged |
 | `--dev-ruler` | off | yes | DEVELOPMENT (plan 0.2): put the array on IAM-Atlas v2.1's scale (stage_t_selftare.ruler_map) before the whole-sample Met-A and the territories. Off until the many-level ruler passes (the two-anchor line overcorrects: healthy 1.113 untared, 0.938 on it) |
 | `--dev-selftare-ii` | off |  | no-op alias, kept so recorded commands still run: self-tare II (DEV-SELFTARE-02) is Stage T step 1 since 2026-10-04 and always runs (bundle tare.selftare_ii); the flag only copies that record to bundle['development']['selftare_ii'] and changes nothing else |
 | `--dev-seq-atlas-dir` | None |  | DEVELOPMENT (2026-11-09): on sequencing, read against a rebuilt IAM Sequencing Atlas in DIR (DIR/array_sites/ for the in-mix readings, DIR/deconv_reference_v1.parquet for the Deconvolver) instead of the committed one; e.g. the atlas counted with the molecules' end calls left out, for samples read with --dev-seq-trim-ends; the bundle names it and the reference door records it as not door-checked |
@@ -1388,6 +1388,8 @@ The bundle carries this table as `reference_rule`, and each atlas-referenced rea
 reads (no same-run healthy tare)". The word "untared" in older bundles, and the optional same-run tare in the code, are left from the array method
 this rule retired; on sequencing neither applies, and "untared" never meant a missing step. Group-A alone compares groups.
 
+The bundle's reference block lists the atlases read under reference_atlases, with the rule that the atlases are the only reference in every instrument: no reading is tared with other samples.
+
 *Code:* `reference_door.py` line 77 (16 lines) · arguments: o · calls: not called on the traced runs
 
 ### `reference_door.py::_v3_files`
@@ -1714,14 +1716,16 @@ Two marked blocks. The arguments block adds the measured inputs of the Law Spher
 
 Before any reading of a sequenced sample (a .pat, .bam, GEO molecule file, site table or development beta file), the one button requires the whole Atlas_IAMCell v3. If IAMCELL_ATLAS is not set, or the door reports a partial copy, the run stops with exit code 8 and status ATLAS_INCOMPLETE. It names the missing archives and prints the fetch command, so no sequenced sample is read on part of the atlas. Array samples are read on IAM-Atlas v2.1, which ships in the repository, and are not stopped by this check. Development option --dev-allow-partial-atlas lets planted checks on part of the genome run anyway, and the bundle records that it was used.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 880 (1368 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`, `_bundle.json`
+Sequencing defaults (FIN-B8, 2026-12-12): the one button no longer sets an older Deconvolver reference file or a provisional megakaryocyte column for sequenced samples. Atlas_IAMCell v3 identifies every sequenced sample and holds megakaryocytes.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 880 (1367 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`, `_bundle.json`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1550 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1549 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1729,13 +1733,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1315 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1314 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2085 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2084 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -7434,13 +7438,13 @@ Edit 246: the islands meter and clock counts, counted once and reused by the IAM
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2209 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2208 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2210 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2209 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -8221,7 +8225,7 @@ Names the published archive that carries a given manifest file of Atlas_IAMCell 
 
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1655 (3 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1654 (3 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::_maintenance_block`
 
@@ -8737,31 +8741,31 @@ Rounds a number for the bundle (None stays None).
 
 Reads a level p. Returns the binary entropy in bits, -p log2 p - (1 - p) log2(1 - p) (Shannon 1948), 0 at p = 0 and 1. Information theory, not a law piece.
 
-*Code:* `stage_entropy_law.py` line 36 (6 lines) · arguments: p · calls: not called on the traced runs
+*Code:* `stage_entropy_law.py` line 40 (6 lines) · arguments: p · calls: not called on the traced runs
 
 ### `stage_entropy_law.py::expected_h`
 
 Reads each CpG's calls n and one or more levels p. Returns, per CpG, the expected entropy of the read level k/n when k of n calls are methylated at level p (exact binomial sum over k) and its variance. This puts the law's reference entropy at the sample's own depth, so a shallow library is never mistaken for an ordered one.
 
-*Code:* `stage_entropy_law.py` line 44 (15 lines) · arguments: n, levels · calls: not called on the traced runs · constants read: `CHUNK`
+*Code:* `stage_entropy_law.py` line 48 (15 lines) · arguments: n, levels · calls: not called on the traced runs · constants read: `CHUNK`
 
 ### `stage_entropy_law.py::never_marked_islands`
 
 Reads the atlas v3 class layer (tier1 cls, every cell column) and the pixel map's island bounds. Returns the island CpGs classed unmethylated (class 2) in every atlas v3 cell type, and the island pixels whose every CpG is. Law pieces: none (address only). Output keys: cpg, units, never_marked_cpgs, never_marked_islands, rule, source. Cached per process.
 
-*Code:* `stage_entropy_law.py` line 73 (23 lines) · arguments: isl_first, isl_last, r · calls: not called on the traced runs · constants read: `_NM`
+*Code:* `stage_entropy_law.py` line 77 (23 lines) · arguments: isl_first, isl_last, r · calls: not called on the traced runs · constants read: `_NM`
 
 ### `stage_entropy_law.py::meter_units`
 
 Reads the same set. Returns the island pixels for the unmethylated side's meter; raises when the atlas v3 is absent (never falls back to an older atlas).
 
-*Code:* `stage_entropy_law.py` line 98 (6 lines) · arguments: isl_first, isl_last, r · calls: not called on the traced runs
+*Code:* `stage_entropy_law.py` line 102 (6 lines) · arguments: isl_first, isl_last, r · calls: not called on the traced runs
 
 ### `stage_entropy_law.py::read`
 
 Reads the sample's per-CpG counts, the pixel map, the Deconvolver's shares and the atlas v3 layers law_level, cls (and sites for the 'array' column). Per CpG: the law's expected level e in the sample's shares (held CpGs at the per-call level 1 - q with q = EPS_LAB(1 - law level), exactly as the Law Sphere's expected point); the read entropy h2(k/n); the law's expected entropy at the CpG's calls; the same at the full surface (CEILING_EPS) and at the lower fixed point (FLOOR, identity CpGs); after a 1 % loss at held CpGs. Law pieces: EPS_LAB, CEILING_EPS, FLOOR (pass-through) and the atlas law level (EPS_DOMAIN / STRAY_DOMAIN per cell layout). Output keys (bundle methylation_entropy): identity {ratio, ratio_se, counting_se_at_reference, headroom, headroom_se, ratio_at_full_surface, ratio_at_floor, sensitivity_per_1pct_loss, level, level_law, level_change, level_change_se, bits_read, bits_law, bits_full_surface, cpgs, pixels, calls}; by_compartment (held identity, unmethylated identity, CpG islands, partially methylated domains (loose), rest; same keys, floor only at identity sets); each_cell (CpGs where the cell's class differs from every other found cell's); gauge; law; rules; replaced; retired_from_bundle. Bundle never_marked_islands: all and off_array {level, level_law, ratio, ratio_se, cpgs, pixels, calls}, meter_beside. Standard errors: ratio-estimator residuals summed per pixel; at the reference point they equal the counting error (planted check), away from it they include site-to-site variation and are conservative.
 
-*Code:* `stage_entropy_law.py` line 136 (89 lines) · arguments: Ccpg, umap, n_islands, shares, r, meter, nm · calls: not called on the traced runs · constants read: `LABEL`, `LOSS_STEP`, `MAJORITY`, `MIN_CALLS`, `REPLACED_BY`
+*Code:* `stage_entropy_law.py` line 140 (89 lines) · arguments: Ccpg, umap, n_islands, shares, r, meter, nm · calls: not called on the traced runs · constants read: `LABEL`, `LOSS_STEP`, `MAJORITY`, `MIN_CALLS`, `REPLACED_BY`
 
 ### `stage_entropy_law.py::mixture_maintenance`
 
@@ -8769,67 +8773,69 @@ Reads the Law Sphere's whole-sample record on the atlas v3 (development.law_sphe
 
 **Change 2026-12-10 (F702).** The law's steady-state maintenance error it reports beside the reading is taken from the counter's exact expectation (held_losses_expected over held_chances), because the per-CpG steady-state maintenance error the Law Sphere used to return is no longer the expectation the reading divides by. When the Law Sphere gives no maintenance reading, the reason it gives is passed through unchanged (for example, that the exact expectation needs the sample's qualifying molecules). Why: a summary that silently fell back to a per-CpG number would compare a reading with an expectation it was not built against.
 
-*Code:* `stage_entropy_law.py` line 227 (23 lines) · arguments: whole, each_cell · calls: not called on the traced runs
+*Code:* `stage_entropy_law.py` line 231 (23 lines) · arguments: whole, each_cell · calls: not called on the traced runs
 
 ### `stage_entropy_law.py::restore_balance`
 
 Reads the bare-side score. Law pieces: Q_BARE at the sample's own n_b and at the law's n_b, PUMP_CEILING. Output key bare_side.score.restore_balance {restore_balance, restore_balance_law, pump_ceiling, n_b_sample, n_b_law}.
 
-*Code:* `stage_entropy_law.py` line 252 (11 lines) · arguments: score · calls: not called on the traced runs
+*Code:* `stage_entropy_law.py` line 256 (11 lines) · arguments: score · calls: not called on the traced runs
 
 ### `stage_entropy_law.py::retention_map`
 
 Reads the pixel counts (err, opp, calls) and the law's expected point X (eps per pixel). Per pixel with at least MIN_OPP chances: E = E_OF_EPS(steady-state maintenance error), its counting band (k = 2), and the law's E_OF_EPS(EPS_LAB(law eps)). Output key development.law_sphere.retention_energy {E_whole, E_whole_band, E_law_whole, E_hold, E_pixels_p10_p50_p90, law_inside_band_share, below_law_share, above_law_share, map_file}; the map NAME_retention_energy.csv.gz (unit, E, E_lo, E_hi, E_law, chances).
 
-*Code:* `stage_entropy_law.py` line 265 (24 lines) · arguments: C, X, path · calls: not called on the traced runs
+*Code:* `stage_entropy_law.py` line 269 (24 lines) · arguments: C, X, path · calls: not called on the traced runs
 
 ### `stage_entropy_law.py::retire_old`
 
 Removes met_a_whole, regions, met_a_each_cell (and its allsites, specific, selftare variants), met_a_tare and iam_a_mix from a sequencing bundle; returns the names (recorded in methylation_entropy.retired_from_bundle).
 
-*Code:* `stage_entropy_law.py` line 291 (5 lines) · arguments: o · calls: not called on the traced runs · constants read: `RETIRED`
+FIN-B8 (2026-12-12): on a sequenced sample, five more sections leave the bundle, because they have no instrument row and the shares on Atlas_IAMCell v3 replace them (74 cell types, megakaryocytes included): cell_shares_v21, cell_shares_v21_unconverted, v21_levels, megakaryocyte_stand_in, cell_shares_provisional. REPLACED_BY names the reading that replaces each.
+
+*Code:* `stage_entropy_law.py` line 295 (5 lines) · arguments: o · calls: not called on the traced runs · constants read: `RETIRED`
 
 ### `stage_entropy_law.py::_island_of`
 
 The CpG-island id of each CpG index (minus one outside every island), from the pixel map's island bounds.
 
-*Code:* `stage_entropy_law.py` line 61 (5 lines) · arguments: i, isl_first, isl_last · calls: not called on the traced runs
+*Code:* `stage_entropy_law.py` line 65 (5 lines) · arguments: i, isl_first, isl_last · calls: not called on the traced runs
 
 ### `stage_entropy_law.py::_chroms`
 
 The chromosomes the atlas v3 carries, read from its manifest's class layer files.
 
-*Code:* `stage_entropy_law.py` line 68 (3 lines) · arguments: r · calls: not called on the traced runs
+*Code:* `stage_entropy_law.py` line 72 (3 lines) · arguments: r · calls: not called on the traced runs
 
 ### `stage_entropy_law.py::_Set.__init__`
 
 Starts the running sums of one site set for the entropy reading (observed and law entropy, variance, the ceiling and floor terms, counts).
 
-*Code:* `stage_entropy_law.py` line 109 (2 lines) · arguments: self, floor · calls: not called on the traced runs
+*Code:* `stage_entropy_law.py` line 113 (2 lines) · arguments: self, floor · calls: not called on the traced runs
 
 ### `stage_entropy_law.py::_Set.add`
 
 Adds the CpGs of one block that belong to the set to its running sums.
 
-*Code:* `stage_entropy_law.py` line 112 (7 lines) · arguments: self, m, u, H, E, V, Emax, Efl, Eloss, k, n, e · calls: not called on the traced runs
+*Code:* `stage_entropy_law.py` line 116 (7 lines) · arguments: self, m, u, H, E, V, Emax, Efl, Eloss, k, n, e · calls: not called on the traced runs
 
 ### `stage_entropy_law.py::_Set.result`
 
 The set's entropy reading: observed entropy over the law's expected entropy, with its standard error from the per-unit sums, and the headroom to the upper fixed point; 'not read' when no CpG had two or more calls.
 
-*Code:* `stage_entropy_law.py` line 120 (14 lines) · arguments: self · calls: not called on the traced runs
+*Code:* `stage_entropy_law.py` line 124 (14 lines) · arguments: self · calls: not called on the traced runs
 
 ### `stage_entropy_law.py::clock_cpgs`
 
 clock_cpgs(path=None). New, decision D15. The epiTOC2 mitotic-clock CpGs (Teschendorff 2020) keyed by CpG number, the hg19 CpG index the .pat files and Atlas_IAMCell_v3 share, from Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv. No older atlas is read at run time. 87 of the clock's 163 probes carry a CpG number (the same 87 CpGs the earlier keying gave). Returns (CpG numbers, what) or ([], the reason).
 
-*Code:* `stage_entropy_law.py` line 301 (10 lines) · arguments: path · calls: not called on the traced runs · constants read: `CLOCK_V3` · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv`, `from Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv`
+*Code:* `stage_entropy_law.py` line 305 (10 lines) · arguments: path · calls: not called on the traced runs · constants read: `CLOCK_V3` · files named: `Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv`, `from Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv`
 
 ### `stage_entropy_law.py::build_clock_key`
 
 build_clock_key(probe_csv, key_parquet, out=None). New, decision D15, written once and off the button. Keys the clock's probe list by CpG number from a probe-to-CpG table (probe, chrom_hg19, pos_hg19, loyfer_cpg_index) and writes probe, delta, beta0, chrom, pos_hg19, cpg.
 
-*Code:* `stage_entropy_law.py` line 313 (13 lines) · arguments: probe_csv, key_parquet, out · calls: not called on the traced runs · constants read: `CLOCK_V3` · files named: `epitoc2_sites.csv`
+*Code:* `stage_entropy_law.py` line 317 (13 lines) · arguments: probe_csv, key_parquet, out · calls: not called on the traced runs · constants read: `CLOCK_V3` · files named: `epitoc2_sites.csv`
 
 ### `stage_globe_v3.py::genome_rank`
 

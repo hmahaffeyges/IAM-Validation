@@ -88,8 +88,8 @@ def record(o):
         w = (((o or {}).get(k) or {}).get("whole_genome") or {}) if isinstance((o or {}).get(k), dict) else {}
         if "calibrated" in str(w.get("limit_rule", "")): cal.append(dict(reading=k + " whole genome", term=w["limit_rule"], on="spent healthy 450K bloods (DEV_CSCORE_LIMIT_01); being replaced by a term from the atlases"))
     r = check()
-    return dict(healthy_reference=r["atlases"], checked=r["ok"], files_checked=r["files_checked"], refused=r["refused"], atlas_v3=r.get("atlas_v3"), tares=tares, calibrated_terms=cal,
-                rule="the atlases are the only healthy reference (Decoder: 'The atlases are the only healthy reference, in every instrument')")
+    return dict(reference_atlases=r["atlases"], checked=r["ok"], files_checked=r["files_checked"], refused=r["refused"], atlas_v3=r.get("atlas_v3"), tares=tares, calibrated_terms=cal,
+                rule="the atlases are the only reference, in every instrument: no reading is tared with other samples")
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["build"]: print("reference_door: manifest of", build(), "Seq_Atlas files"); sys.exit(0)

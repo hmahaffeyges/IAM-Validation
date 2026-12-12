@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2250,
+   "lines": 2249,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -396,9 +396,9 @@
      "function": "main",
      "name": "main",
      "line": 880,
-     "end": 2247,
+     "end": 2246,
      "args": [],
-     "lines": 1368,
+     "lines": 1367,
      "doc": "",
      "constants": [
       "BIO",
@@ -430,8 +430,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1315,
-     "end": 1319,
+     "line": 1314,
+     "end": 1318,
      "args": [
       "r"
      ],
@@ -447,8 +447,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1550,
-     "end": 1557,
+     "line": 1549,
+     "end": 1556,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -460,8 +460,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1655,
-     "end": 1657,
+     "line": 1654,
+     "end": 1656,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -473,8 +473,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2085,
-     "end": 2086,
+     "line": 2084,
+     "end": 2085,
      "args": [
       "b",
       "it",
@@ -490,8 +490,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2209,
-     "end": 2209,
+     "line": 2208,
+     "end": 2208,
      "args": [
       "v"
      ],
@@ -505,8 +505,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2210,
-     "end": 2218,
+     "line": 2209,
+     "end": 2217,
      "args": [
       "x",
       "depth"
@@ -15182,14 +15182,14 @@
   },
   {
    "file": "stage_entropy_law.py",
-   "lines": 326,
+   "lines": 330,
    "functions": [
     {
      "file": "stage_entropy_law.py",
      "function": "h2",
      "name": "h2",
-     "line": 36,
-     "end": 41,
+     "line": 40,
+     "end": 45,
      "args": [
       "p"
      ],
@@ -15203,8 +15203,8 @@
      "file": "stage_entropy_law.py",
      "function": "expected_h",
      "name": "expected_h",
-     "line": 44,
-     "end": 58,
+     "line": 48,
+     "end": 62,
      "args": [
       "n",
       "levels"
@@ -15221,8 +15221,8 @@
      "file": "stage_entropy_law.py",
      "function": "_island_of",
      "name": "_island_of",
-     "line": 61,
-     "end": 65,
+     "line": 65,
+     "end": 69,
      "args": [
       "i",
       "isl_first",
@@ -15238,8 +15238,8 @@
      "file": "stage_entropy_law.py",
      "function": "_chroms",
      "name": "_chroms",
-     "line": 68,
-     "end": 70,
+     "line": 72,
+     "end": 74,
      "args": [
       "r"
      ],
@@ -15253,8 +15253,8 @@
      "file": "stage_entropy_law.py",
      "function": "never_marked_islands",
      "name": "never_marked_islands",
-     "line": 73,
-     "end": 95,
+     "line": 77,
+     "end": 99,
      "args": [
       "isl_first",
       "isl_last",
@@ -15272,8 +15272,8 @@
      "file": "stage_entropy_law.py",
      "function": "meter_units",
      "name": "meter_units",
-     "line": 98,
-     "end": 103,
+     "line": 102,
+     "end": 107,
      "args": [
       "isl_first",
       "isl_last",
@@ -15289,8 +15289,8 @@
      "file": "stage_entropy_law.py",
      "function": "_Set.__init__",
      "name": "__init__",
-     "line": 109,
-     "end": 110,
+     "line": 113,
+     "end": 114,
      "args": [
       "self",
       "floor"
@@ -15305,8 +15305,8 @@
      "file": "stage_entropy_law.py",
      "function": "_Set.add",
      "name": "add",
-     "line": 112,
-     "end": 118,
+     "line": 116,
+     "end": 122,
      "args": [
       "self",
       "m",
@@ -15331,8 +15331,8 @@
      "file": "stage_entropy_law.py",
      "function": "_Set.result",
      "name": "result",
-     "line": 120,
-     "end": 133,
+     "line": 124,
+     "end": 137,
      "args": [
       "self"
      ],
@@ -15346,8 +15346,8 @@
      "file": "stage_entropy_law.py",
      "function": "read",
      "name": "read",
-     "line": 136,
-     "end": 224,
+     "line": 140,
+     "end": 228,
      "args": [
       "Ccpg",
       "umap",
@@ -15373,8 +15373,8 @@
      "file": "stage_entropy_law.py",
      "function": "mixture_maintenance",
      "name": "mixture_maintenance",
-     "line": 227,
-     "end": 249,
+     "line": 231,
+     "end": 253,
      "args": [
       "whole",
       "each_cell"
@@ -15389,8 +15389,8 @@
      "file": "stage_entropy_law.py",
      "function": "restore_balance",
      "name": "restore_balance",
-     "line": 252,
-     "end": 262,
+     "line": 256,
+     "end": 266,
      "args": [
       "score"
      ],
@@ -15404,8 +15404,8 @@
      "file": "stage_entropy_law.py",
      "function": "retention_map",
      "name": "retention_map",
-     "line": 265,
-     "end": 288,
+     "line": 269,
+     "end": 292,
      "args": [
       "C",
       "X",
@@ -15421,8 +15421,8 @@
      "file": "stage_entropy_law.py",
      "function": "retire_old",
      "name": "retire_old",
-     "line": 291,
-     "end": 295,
+     "line": 295,
+     "end": 299,
      "args": [
       "o"
      ],
@@ -15438,8 +15438,8 @@
      "file": "stage_entropy_law.py",
      "function": "clock_cpgs",
      "name": "clock_cpgs",
-     "line": 301,
-     "end": 310,
+     "line": 305,
+     "end": 314,
      "args": [
       "path"
      ],
@@ -15458,8 +15458,8 @@
      "file": "stage_entropy_law.py",
      "function": "build_clock_key",
      "name": "build_clock_key",
-     "line": 313,
-     "end": 325,
+     "line": 317,
+     "end": 329,
      "args": [
       "probe_csv",
       "key_parquet",

@@ -1134,11 +1134,10 @@ def main():
         if not a.dev_seq_ref: a.dev_seq_ref = "auto"
         if not a.dev_seq_level: a.dev_seq_level = "donors"
         a.dev_terr_counted = True   # decision D14 (2026-12-10): the copy structure stays development, off the button (--dev-seq-copies), until rebased on the law's stray level
-        if not a.dev_deconv_ref and not getattr(a, "dev_seq_atlas_dir", None): a.dev_deconv_ref = "deconv_reference_mk_dev.parquet"   # 2026-11-09: a rebuilt atlas (--dev-seq-atlas-dir) holds no megakaryocyte column; read without it, as the bundle says   # the megakaryocyte column in the sequencing Deconvolver (platelet test met; healthy plasmas 25 of 34)
-        on += ["sequencing: the IAM Sequencing Atlas as ruler (seq_ref auto), the donors' levels, the counted island expectation, the megakaryocyte column (each on sequencing input only)"]
+        # FIN-B8 (2026-12-12): no default --dev-deconv-ref: a sequenced sample is identified on Atlas_IAMCell_v3 (74 types, megakaryocytes included)
+        on += ["sequencing: identified on Atlas_IAMCell_v3 (74 cell types), the counted island expectation (sequencing input only)"]
         # stay off: the common and class library floors (failed their own tests), the measured middle (held until its spent test), --dev-curve-cal (until its synthetic)
-        if not a.dev_provisional: a.dev_provisional = "megakaryocytes"
-        on.append("provisional megakaryocytes" + ("" if (a.cell_panel or "blood") != "blood" else " (runs with --cell-panel atlas; not with the six-cell blood panel)"))
+        # FIN-B8 (2026-12-12): the provisional megakaryocyte column is off the button; Atlas_IAMCell_v3 holds megakaryocytes
         # decision D18: the whole-genome region globe is off the button (--dev-genome-globe); the Globe on Atlas_IAMCell v3 replaces it   # edit 209: a --geo-pat file is fetched after this check
         if a.pat or getattr(a, "geo_pat", None): a.dev_law_sphere = True; on.append("law_sphere")   # edits 205, 209
         if not a.sesame_rscript: skip["epic_v2"] = "EPIC v2 arrays only; needs --sesame-rscript"

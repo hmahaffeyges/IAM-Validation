@@ -1069,6 +1069,8 @@ The bundle carries this table as `reference_rule`, and each atlas-referenced rea
 reads (no same-run healthy tare)". The word "untared" in older bundles, and the optional same-run tare in the code, are left from the array method
 this rule retired; on sequencing neither applies, and "untared" never meant a missing step. Group-A alone compares groups.
 
+The bundle's reference block lists the atlases read under reference_atlases, with the rule that the atlases are the only reference in every instrument: no reading is tared with other samples.
+
 ### reference_door.py::_v3_files
 The files in Runtime Matrices/IAMCell_v3 (the references the chain builds from Atlas_IAMCell_v3, the Deconvolver's first): each must be listed with its size and sha256 in reference_manifest.json under iamcell_v3, or the door refuses the run.
 
@@ -1342,6 +1344,8 @@ Every key written here is added to `full_chain.not_run` with its reason. A failu
 Two marked blocks. The arguments block adds the measured inputs of the Law Sphere's input layers: --hairpin-pairs (V01), --nascent, --cycle-hours, --cycle-hours-se (V03), --donor-ratio, --donor-ratio-se (V05). The bundle block, after the fragment family and before the run record is assembled, writes bundle sphere_inputs on every sample: the dyad triple (V01, from double-stranded pairs, else NOT_AVAILABLE), the copy-timing lag (V03, from a nascent-strand table pooled by hour, else NOT_AVAILABLE), the coin size of each cell the Deconvolver detects (V04, 95 % interval above 0; NOT_RUN when none), and the methyl-donor pressure (V05, from a measured SAM/SAH ratio, else NOT_AVAILABLE). The loose share is the maintenance count's (else the unmethylated side's). No score is moved by these layers.
 
 Before any reading of a sequenced sample (a .pat, .bam, GEO molecule file, site table or development beta file), the one button requires the whole Atlas_IAMCell v3. If IAMCELL_ATLAS is not set, or the door reports a partial copy, the run stops with exit code 8 and status ATLAS_INCOMPLETE. It names the missing archives and prints the fetch command, so no sequenced sample is read on part of the atlas. Array samples are read on IAM-Atlas v2.1, which ships in the repository, and are not stopped by this check. Development option --dev-allow-partial-atlas lets planted checks on part of the genome run anyway, and the bundle records that it was used.
+
+Sequencing defaults (FIN-B8, 2026-12-12): the one button no longer sets an older Deconvolver reference file or a provisional megakaryocyte column for sequenced samples. Atlas_IAMCell v3 identifies every sequenced sample and holds megakaryocytes.
 
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
@@ -5795,6 +5799,8 @@ Reads the pixel counts (err, opp, calls) and the law's expected point X (eps per
 
 ### stage_entropy_law.py::retire_old
 Removes met_a_whole, regions, met_a_each_cell (and its allsites, specific, selftare variants), met_a_tare and iam_a_mix from a sequencing bundle; returns the names (recorded in methylation_entropy.retired_from_bundle).
+
+FIN-B8 (2026-12-12): on a sequenced sample, five more sections leave the bundle, because they have no instrument row and the shares on Atlas_IAMCell v3 replace them (74 cell types, megakaryocytes included): cell_shares_v21, cell_shares_v21_unconverted, v21_levels, megakaryocyte_stand_in, cell_shares_provisional. REPLACED_BY names the reading that replaces each.
 
 ### stage_entropy_law.py::_island_of
 The CpG-island id of each CpG index (minus one outside every island), from the pixel map's island bounds.

@@ -27,9 +27,13 @@ MAJORITY = 0.5         # a CpG belongs to a loose domain when cells holding more
 CHUNK = 4_000_000      # largest probability table built at once (memory guard)
 LABEL = "normalized methylation entropy on IAM's Law (atlas v3, per CpG, at the sample's own depth)"
 RETIRED = ("met_a_whole", "territories", "met_a_each_cell", "met_a_each_cell_allsites", "met_a_each_cell_specific", "met_a_each_cell_selftare",
-           "met_a_tare", "iam_a_mix")
+           "met_a_tare", "iam_a_mix",
+           # FIN-B8 (2026-12-12): sequencing sections with no instrument row; the shares on Atlas_IAMCell_v3 (74 types, megakaryocytes included) replace them
+           "cell_shares_v21", "cell_shares_v21_unconverted", "v21_levels", "megakaryocyte_stand_in", "cell_shares_provisional")
 REPLACED_BY = dict(met_a_whole="methylation_entropy.identity", territories="methylation_entropy.by_compartment",
-                   met_a_each_cell="methylation_entropy.each_cell", iam_a_mix="maintenance_in_mixture")
+                   met_a_each_cell="methylation_entropy.each_cell", iam_a_mix="maintenance_in_mixture",
+                   cell_shares_v21="cell_shares (Atlas_IAMCell_v3)", cell_shares_v21_unconverted="cell_shares (Atlas_IAMCell_v3)", v21_levels="cell_shares (Atlas_IAMCell_v3)",
+                   megakaryocyte_stand_in="cell_shares (Atlas_IAMCell_v3 holds megakaryocytes)", cell_shares_provisional="cell_shares (Atlas_IAMCell_v3 holds megakaryocytes)")
 _NM = {}
 
 
