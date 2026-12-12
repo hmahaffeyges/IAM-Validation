@@ -1406,6 +1406,68 @@ from wire_checks_build12 import BUILD12_CHECKS
 CHECKS.update(BUILD12_CHECKS)
 # ===== end BUILD12 checks =====
 
+
+def W_SEX():
+    """Sample sex first (2026-12-11). Bars written before the run: (a) synthetic per-chromosome molecule counts of a male (chrX 0.5, chrY 0.25 of the
+    autosomes' density, Poisson at 30 molecules per 1,000 CpG positions) read M and a female (chrX 1.0, chrY 0.02) read F, in 200 of 200 draws each;
+    (b) a male declared F reads DISAGREES; (c) no record sex reads NO SEX GIVEN; (d) 'sample_sex' is the first key of the bundle and 'sex_reading' is gone."""
+    import stage_q0_intake as Q0
+    R = Q0._ranges(); rng = np.random.default_rng(5)
+    if R is None: return False, dict(reason="no chromosome ranges")
+    n = {c: R[c][1] - R[c][0] + 1 for c in R}
+    def draw(x, y):
+        return {c: int(rng.poisson(0.03 * n[c] * (x if c == "chrX" else y if c == "chrY" else 1.0))) for c in n if c != "chrM"}
+    m_ok = sum(Q0.sex_reading(draw(0.5, 0.25))["read_sex"] == "M" for _ in range(200)); f_ok = sum(Q0.sex_reading(draw(1.0, 0.02))["read_sex"] == "F" for _ in range(200))
+    o = Q0.sex_first({"each_cell": {}, "sex_reading": Q0.sex_reading(draw(0.5, 0.25), "F")}); o2 = Q0.sex_first({"sex_reading": Q0.sex_reading(draw(1.0, 0.02))})
+    ok = m_ok == 200 and f_ok == 200 and o["sample_sex"]["agreement"] == "DISAGREES" and o2["sample_sex"]["agreement"] == "NO SEX GIVEN" \
+         and list(o)[0] == "sample_sex" and "sex_reading" not in o
+    return ok, dict(male_read_M=m_ok, female_read_F=f_ok, mislabeled=o["sample_sex"]["agreement"], undeclared=o2["sample_sex"]["agreement"], first_key=list(o)[0])
+CHECKS["W_SEX"] = W_SEX
+
+def _meters_bam(d, p_nc, e_tc, p_lam, seed):
+    """A planted alignment file: chr1 (20 kb random) and a lambda contig (3 kb); 100 bp top-strand reads (bwa-meth YD:Z:f), quality 30.
+    Genome: CpG C read as C with probability 0.8 (methylation), non-CpG C read as C with p_nc (non-conversion), reference T read as C with e_tc
+    (T>C miscall). Lambda: every C read as C with p_lam (no methylation there). Returns (bam, fasta)."""
+    import pysam, os
+    rng = np.random.default_rng(seed); B = "ACGT"
+    g = "".join(rng.choice(list(B), 20000)); lam = "".join(rng.choice(list(B), 3000))
+    fa = os.path.join(d, "ref.fa"); open(fa, "w").write(f">chr1\n{g}\n>lambda\n{lam}\n"); pysam.faidx(fa)
+    hdr = {"HD": {"VN": "1.6", "SO": "coordinate"}, "SQ": [{"SN": "chr1", "LN": len(g)}, {"SN": "lambda", "LN": len(lam)}]}
+    raw = os.path.join(d, "raw.bam"); bam = os.path.join(d, "s.bam")
+    with pysam.AlignmentFile(raw, "wb", header=hdr) as out:
+        for tid, ref, n, pc in ((0, g, 24000, None), (1, lam, 4000, p_lam)):
+            for k in range(n):
+                st = int(rng.integers(1, len(ref) - 102)); r = list(ref[st:st + 100])
+                for j, b in enumerate(r):
+                    if b == "C":
+                        cpg = st + j + 1 < len(ref) and ref[st + j + 1] == "G"
+                        keep = (rng.random() < pc) if pc is not None else (rng.random() < (0.8 if cpg else p_nc))
+                        r[j] = "C" if keep else "T"
+                    elif b == "T" and pc is None and rng.random() < e_tc: r[j] = "C"
+                a = pysam.AlignedSegment(); a.query_name = f"r{tid}_{k}"; a.query_sequence = "".join(r); a.flag = 0; a.reference_id = tid
+                a.reference_start = st; a.mapping_quality = 60; a.cigarstring = "100M"; a.query_qualities = pysam.qualitystring_to_array("?" * 100)
+                a.set_tag("YD", "f"); out.write(a)
+    pysam.sort("-o", bam, raw); pysam.index(bam); return bam, fa
+
+def W_METERS():
+    """Planted checks of the bisulfite non-conversion meter (CpH; lambda spike-in) and the T>C miscall meter (CK1, 2026-12-11), through the counter's
+    own aligned-read path (count_bam_region, combine_bam, lambda_meter). Bars written before the run: (a) planted non-conversion 0.005, T>C 0.002 and
+    lambda 0.004 each read within 2 binomial SE of the planted rate (SE from the meter's own denominators); (b) with nothing planted each reads 0 within
+    2 SE (here exactly 0: no other source of a C)."""
+    import tempfile, stage_q2_selfref as Q2
+    out = {}; ok = True
+    for tag, (pn, et, pl) in (("planted", (0.005, 0.002, 0.004)), ("none", (0.0, 0.0, 0.0))):
+        with tempfile.TemporaryDirectory() as d:
+            bam, fa = _meters_bam(d, pn, et, pl, 17)
+            part = Q2.count_bam_region((bam, fa, "chr1", 0, 20000)); R = Q2.combine_bam([part], "planted")
+            ex = R.get("extra", R); lam = Q2.lambda_meter(bam, fa)
+            nc_t, tc_n, cy = part["nc_t"], part["tc_n"], lam["cytosines"]
+            for name, val, p, n in (("non_conversion", ex["conv_fail"], pn, nc_t), ("t_to_c", ex["tc_err"], et, tc_n), ("lambda", lam["conv_fail_lambda"], pl, cy)):
+                se = max(np.sqrt(max(p, 1.0 / max(n, 1)) * (1 - p) / max(n, 1)), 1e-12); good = val is not None and abs(val - p) <= 2 * se
+                ok &= bool(good); out[f"{tag}_{name}"] = dict(read=None if val is None else round(float(val), 6), planted=p, se=round(float(se), 6), n=int(n), ok=bool(good))
+    return ok, out
+CHECKS["W_METERS"] = W_METERS
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

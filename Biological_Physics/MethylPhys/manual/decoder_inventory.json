@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2186,
+   "lines": 2190,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -396,9 +396,9 @@
      "function": "main",
      "name": "main",
      "line": 880,
-     "end": 2183,
+     "end": 2187,
      "args": [],
-     "lines": 1304,
+     "lines": 1308,
      "doc": "",
      "constants": [
       "BIO",
@@ -2272,7 +2272,7 @@
   },
   {
    "file": "MethylPhys_Interface/report_v4.py",
-   "lines": 603,
+   "lines": 1061,
    "functions": [
     {
      "file": "MethylPhys_Interface/report_v4.py",
@@ -2984,8 +2984,8 @@
     },
     {
      "file": "MethylPhys_Interface/report_v4.py",
-     "function": "build",
-     "name": "build",
+     "function": "build_v4_retired",
+     "name": "build_v4_retired",
      "line": 570,
      "end": 602,
      "args": [
@@ -2999,6 +2999,431 @@
       "CSS",
       "E",
       "_SEQ"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "words",
+     "name": "words",
+     "line": 619,
+     "end": 623,
+     "args": [
+      "t"
+     ],
+     "lines": 5,
+     "doc": "Bundle text printed in the report, in the instrument database's names (retired names and 'healthy' replaced).",
+     "constants": [
+      "_SWAP"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "bget",
+     "name": "bget",
+     "line": 624,
+     "end": 630,
+     "args": [
+      "o",
+      "path"
+     ],
+     "lines": 7,
+     "doc": "A dotted bundle key, or None.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "_n",
+     "name": "_n",
+     "line": 631,
+     "end": 638,
+     "args": [
+      "v",
+      "d"
+     ],
+     "lines": 8,
+     "doc": "",
+     "constants": [
+      "NIB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "_u",
+     "name": "_u",
+     "line": 639,
+     "end": 639,
+     "args": [
+      "u"
+     ],
+     "lines": 1,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "_pm",
+     "name": "_pm",
+     "line": 640,
+     "end": 640,
+     "args": [
+      "v",
+      "u",
+      "d"
+     ],
+     "lines": 1,
+     "doc": "",
+     "constants": [
+      "NIB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "_sci_t",
+     "name": "_sci_t",
+     "line": 641,
+     "end": 641,
+     "args": [
+      "v"
+     ],
+     "lines": 1,
+     "doc": "",
+     "constants": [
+      "NIB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "cname",
+     "name": "cname",
+     "line": 643,
+     "end": 643,
+     "args": [
+      "c"
+     ],
+     "lines": 1,
+     "doc": "",
+     "constants": [
+      "CELLNAME"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "lab_term",
+     "name": "lab_term",
+     "line": 647,
+     "end": 652,
+     "args": [
+      "o"
+     ],
+     "lines": 6,
+     "doc": "The laboratory term the bundle's readings were made with (iam_a.laboratory_term, else the Law Sphere's lab_term); the law module's when the bundle has none.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "ends_held",
+     "name": "ends_held",
+     "line": 653,
+     "end": 655,
+     "args": [
+      "eps"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [
+      "_TLAB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "ends_rate",
+     "name": "ends_rate",
+     "line": 656,
+     "end": 657,
+     "args": [
+      "q_law"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "ends_odds",
+     "name": "ends_odds",
+     "line": 658,
+     "end": 659,
+     "args": [
+      "d_law"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "band_of",
+     "name": "band_of",
+     "line": 660,
+     "end": 662,
+     "args": [
+      "v",
+      "u",
+      "width"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "_rng",
+     "name": "_rng",
+     "line": 663,
+     "end": 666,
+     "args": [
+      "band"
+     ],
+     "lines": 4,
+     "doc": "",
+     "constants": [
+      "NIB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "state_of",
+     "name": "state_of",
+     "line": 667,
+     "end": 672,
+     "args": [
+      "v",
+      "band"
+     ],
+     "lines": 6,
+     "doc": "",
+     "constants": [
+      "NIB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "position",
+     "name": "position",
+     "line": 673,
+     "end": 678,
+     "args": [
+      "v",
+      "fl",
+      "cl"
+     ],
+     "lines": 6,
+     "doc": "How far along its half of the gauge the reading sits (log scale): + toward the ceiling, - toward the floor.",
+     "constants": [
+      "NIB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "_gitrev",
+     "name": "_gitrev",
+     "line": 680,
+     "end": 684,
+     "args": [],
+     "lines": 5,
+     "doc": "",
+     "constants": [
+      "HERE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "law_rows",
+     "name": "law_rows",
+     "line": 686,
+     "end": 978,
+     "args": [
+      "o",
+      "sid"
+     ],
+     "lines": 293,
+     "doc": "Section 1-7 blocks of the report. Each block: ('h2', text) ('p', text) ('note', text) ('flag', text) ('table', header, rows, widths) ('img', path, width_in).",
+     "constants": [
+      "NIB",
+      "_TLAB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "law_rows.bnd",
+     "name": "bnd",
+     "line": 738,
+     "end": 744,
+     "args": [
+      "c"
+     ],
+     "lines": 7,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "law_rows._rd",
+     "name": "_rd",
+     "line": 920,
+     "end": 921,
+     "args": [
+      "s"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "law_text",
+     "name": "law_text",
+     "line": 980,
+     "end": 986,
+     "args": [
+      "K"
+     ],
+     "lines": 7,
+     "doc": "All printed words of the blocks (for the word scans).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "word_scan",
+     "name": "word_scan",
+     "line": 989,
+     "end": 998,
+     "args": [
+      "text"
+     ],
+     "lines": 10,
+     "doc": "Refuse retired names, 'healthy', the claim words (report_v3.CLAIM_SCAN) and the gauge misreadings (cell_gauge_marks_v1.json 'forbidden').",
+     "constants": [
+      "RETIRED"
+     ],
+     "data_files": [
+      "cell_gauge_marks_v1.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "_html_blocks",
+     "name": "_html_blocks",
+     "line": 1000,
+     "end": 1011,
+     "args": [
+      "K"
+     ],
+     "lines": 12,
+     "doc": "",
+     "constants": [
+      "E"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "plain_rows",
+     "name": "plain_rows",
+     "line": 1013,
+     "end": 1030,
+     "args": [
+      "o",
+      "sid"
+     ],
+     "lines": 18,
+     "doc": "The one-page plain summary: the sample, its sex, the detected cells and where each sits on the law's gauge.",
+     "constants": [
+      "NIB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "plain_rows.one",
+     "name": "one",
+     "line": 1024,
+     "end": 1026,
+     "args": [
+      "v",
+      "band",
+      "side"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [
+      "NIB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_v4.py",
+     "function": "build",
+     "name": "build",
+     "line": 1032,
+     "end": 1060,
+     "args": [
+      "o",
+      "out",
+      "sid"
+     ],
+     "lines": 29,
+     "doc": "The one-button report: <out> (HTML) and <out>_researcher.pdf, <out>_plain.pdf, from the same blocks. Refuses retired words.",
+     "constants": [
+      "CSS",
+      "E",
+      "NIB"
      ],
      "data_files": [],
      "traced_calls": {
@@ -3216,7 +3641,7 @@
   },
   {
    "file": "MethylPhys_Interface/report_figs_v4.py",
-   "lines": 159,
+   "lines": 249,
    "functions": [
     {
      "file": "MethylPhys_Interface/report_figs_v4.py",
@@ -3395,6 +3820,90 @@
      ],
      "lines": 5,
      "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_figs_v4.py",
+     "function": "law_pos",
+     "name": "law_pos",
+     "line": 167,
+     "end": 172,
+     "args": [
+      "v",
+      "floor",
+      "ceiling"
+     ],
+     "lines": 6,
+     "doc": "Gauge position in [0, 1]: floor -> 0, 1 -> 0.5, ceiling -> 1 (each half logarithmic).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_figs_v4.py",
+     "function": "_short",
+     "name": "_short",
+     "line": 174,
+     "end": 175,
+     "args": [
+      "v"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_figs_v4.py",
+     "function": "law_gauge_png",
+     "name": "law_gauge_png",
+     "line": 177,
+     "end": 222,
+     "args": [
+      "out",
+      "rows",
+      "title",
+      "zoom"
+     ],
+     "lines": 46,
+     "doc": "rows: dicts with name, value, u (standard uncertainty or None), band ((lo, hi) or None), floor, ceiling. Returns out.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_figs_v4.py",
+     "function": "shares_png",
+     "name": "shares_png",
+     "line": 224,
+     "end": 234,
+     "args": [
+      "out",
+      "cells",
+      "title"
+     ],
+     "lines": 11,
+     "doc": "The Deconvolver's shares of the detected cells with their intervals, lower bound held at 0 (a share cannot be negative).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_figs_v4.py",
+     "function": "places_png",
+     "name": "places_png",
+     "line": 236,
+     "end": 248,
+     "args": [
+      "out",
+      "places",
+      "title"
+     ],
+     "lines": 13,
+     "doc": "Locator places by chromosome: one dot per place in the bundle, loss (held marks lost) and gain (stray marks written).",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -5534,7 +6043,7 @@
   },
   {
    "file": "MethylPhys_Interface/report_pdf_v4.py",
-   "lines": 123,
+   "lines": 166,
    "functions": [
     {
      "file": "MethylPhys_Interface/report_pdf_v4.py",
@@ -5689,6 +6198,95 @@
       "array": 2,
       "bam": 2
      }
+    },
+    {
+     "file": "MethylPhys_Interface/report_pdf_v4.py",
+     "function": "_cellp",
+     "name": "_cellp",
+     "line": 129,
+     "end": 131,
+     "args": [
+      "x",
+      "st"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [
+      "S"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_pdf_v4.py",
+     "function": "blocks_to_flowables",
+     "name": "blocks_to_flowables",
+     "line": 132,
+     "end": 147,
+     "args": [
+      "K",
+      "width_in"
+     ],
+     "lines": 16,
+     "doc": "report_v4 blocks -> reportlab flowables (one renderer for the one-button report and the researcher report).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_pdf_v4.py",
+     "function": "build_law_pdfs",
+     "name": "build_law_pdfs",
+     "line": 149,
+     "end": 165,
+     "args": [
+      "K",
+      "KP",
+      "out",
+      "sid",
+      "head"
+     ],
+     "lines": 17,
+     "doc": "",
+     "constants": [
+      "SUB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_pdf_v4.py",
+     "function": "build_law_pdfs.foot",
+     "name": "foot",
+     "line": 151,
+     "end": 153,
+     "args": [
+      "c",
+      "d"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [
+      "SUB"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/report_pdf_v4.py",
+     "function": "build_law_pdfs.doc",
+     "name": "doc",
+     "line": 154,
+     "end": 156,
+     "args": [
+      "path",
+      "story"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
     }
    ],
    "first_entered": {
@@ -6675,7 +7273,7 @@
   },
   {
    "file": "stage_q0_intake.py",
-   "lines": 209,
+   "lines": 225,
    "functions": [
     {
      "file": "stage_q0_intake.py",
@@ -6840,6 +7438,23 @@
      "doc": "The sample's sex read from its own molecules: chrX and chrY molecules per CpG, each over the autosomes' (Stage Q0's per-chromosome counts). Male: chrY at least SEX_RULE male y_min and chrX at most x_max; female: chrY at most y_max and chrX at least x_min; otherwise unclear (mixed donors, loss of chrY, an extra X). A declared sex that disagrees with a male or female reading is a mismatch, flagged a",
      "constants": [
       "AUTOSOMES",
+      "SEX_RULE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_q0_intake.py",
+     "function": "sex_first",
+     "name": "sex_first",
+     "line": 211,
+     "end": 224,
+     "args": [
+      "o"
+     ],
+     "lines": 14,
+     "doc": "The bundle with 'sample_sex' as its FIRST block (2026-12-11): the sex read from the sample's own molecules, what it was read from, the sex given in the sample record, and whether they agree. Read before anything else is reported; the sex chromosomes and allelic sites then leave every per-CpG law reading on every sample (a 1/2 there is X inactivation or an allele, not a coin flip). Returns a new di",
+     "constants": [
       "SEX_RULE"
      ],
      "data_files": [],
@@ -11125,7 +11740,7 @@
   },
   {
    "file": "stage_law_constants.py",
-   "lines": 182,
+   "lines": 200,
    "functions": [
     {
      "file": "stage_law_constants.py",
@@ -11181,7 +11796,7 @@
       "EPS"
      ],
      "lines": 3,
-     "doc": "a held error read against the law's held error, on the atlas laboratory's term [DERIVED reading with a MEASURED BY ROLE calibration (F653)] (record eq:A_CONTROL_FREE)",
+     "doc": "a steady-state maintenance error read against the law's steady-state maintenance error, on the atlas laboratory's term [DERIVED reading with a MEASURED BY ROLE calibration (F653)] (record eq:A_CONTROL_FREE)",
      "constants": [
       "ATLAS_TERM_LAW"
      ],
@@ -11198,7 +11813,7 @@
       "EPS"
      ],
      "lines": 3,
-     "doc": "the held-versus-lost balance of a held error EPS (lost/held = EPS/(1 - EPS)); equals Q_CELL at EPS_LAW. DERIVED (identity; decision F07, 2026-12-11) [DERIVED (identity; decision F07, 2026-12-11)] (record eq:BALANCE_OF_EPS)",
+     "doc": "the held-versus-lost balance of a steady-state maintenance error EPS (lost/held = EPS/(1 - EPS)); equals Q_CELL at EPS_LAW. DERIVED (identity; decision F07, 2026-12-11) [DERIVED (identity; decision F07, 2026-12-11)] (record eq:BALANCE_OF_EPS)",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -11248,7 +11863,7 @@
       "LS"
      ],
      "lines": 3,
-     "doc": "a firm site's held error at its domain's looseness X in a cell of loose share LS, from M alone [DERIVED (A8 answered F475/F477; the amount Q_cell (1 - L) F501/F504; l* = 1/e F532; author agreed 2026-12-07)] (record eq:EPS_DOMAIN)",
+     "doc": "a firm site's steady-state maintenance error at its domain's looseness X in a cell of loose share LS, from M alone [DERIVED (A8 answered F475/F477; the amount Q_cell (1 - L) F501/F504; l* = 1/e F532)] (record eq:EPS_DOMAIN)",
      "constants": [
       "E_HOLD",
       "L_STAR",
@@ -11267,7 +11882,7 @@
       "EPS"
      ],
      "lines": 3,
-     "doc": "the law's held error as the atlas laboratory's counter reads it at the reference point (the laboratory's term enters on held molecules, where it is measured) [DERIVED x MEASURED BY ROLE (the law's held error as the atlas laboratory reads it)] (record eq:EPS_LAB)",
+     "doc": "the law's steady-state maintenance error as the atlas laboratory's counter reads it at the reference point (the laboratory's term enters on held molecules, where it is measured) [DERIVED x MEASURED BY ROLE (the law's held error as the atlas laboratory reads it)] (record eq:EPS_LAB)",
      "constants": [
       "ATLAS_TERM_LAW"
      ],
@@ -11304,8 +11919,112 @@
       "EPS"
      ],
      "lines": 3,
-     "doc": "the energy held per mark, in kT, for a held error EPS (Boltzmann's two-state odds) [DERIVED (Boltzmann's odds; the same form as E_HOLD at EPS_LAW)] (record eq:E_OF_EPS)",
+     "doc": "the energy held per mark, in kT, for a steady-state maintenance error EPS (Boltzmann's two-state odds) [DERIVED (Boltzmann's odds; the same form as E_HOLD at EPS_LAW)] (record eq:E_OF_EPS)",
      "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "GAUGE_HIGH_HELD",
+     "name": "GAUGE_HIGH_HELD",
+     "line": 133,
+     "end": 135,
+     "args": [
+      "T",
+      "EPS"
+     ],
+     "lines": 3,
+     "doc": "a maintenance reading's ceiling mark: a coin flip read through the reading's own formula [DERIVED (the gauge's fixed points through the reading's formula)] (record eq:GAUGE_HIGH_HELD)",
+     "constants": [
+      "CEILING_EPS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "GAUGE_HIGH_ODDS",
+     "name": "GAUGE_HIGH_ODDS",
+     "line": 136,
+     "end": 138,
+     "args": [
+      "D"
+     ],
+     "lines": 3,
+     "doc": "an odds reading's ceiling mark (reading = D_law / D) [DERIVED (the gauge's fixed points through the reading's formula)] (record eq:GAUGE_HIGH_ODDS)",
+     "constants": [
+      "CEILING_EPS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "GAUGE_HIGH_RATE",
+     "name": "GAUGE_HIGH_RATE",
+     "line": 139,
+     "end": 141,
+     "args": [
+      "Q"
+     ],
+     "lines": 3,
+     "doc": "a rate reading's ceiling mark (reading = rate / the law's rate Q) [DERIVED (the gauge's fixed points through the reading's formula)] (record eq:GAUGE_HIGH_RATE)",
+     "constants": [
+      "CEILING_EPS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "GAUGE_LOW_HELD",
+     "name": "GAUGE_LOW_HELD",
+     "line": 142,
+     "end": 144,
+     "args": [
+      "T",
+      "EPS"
+     ],
+     "lines": 3,
+     "doc": "a maintenance reading's floor mark: the law's floor read through the reading's own formula (rate over laboratory term x the law's held error) [DERIVED (the gauge's fixed points through the reading's formula)] (record eq:GAUGE_LOW_HELD)",
+     "constants": [
+      "FLOOR"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "GAUGE_LOW_ODDS",
+     "name": "GAUGE_LOW_ODDS",
+     "line": 145,
+     "end": 147,
+     "args": [
+      "D"
+     ],
+     "lines": 3,
+     "doc": "an odds reading's floor mark (reading = D_law / D, D = (1 - q)/q) [DERIVED (the gauge's fixed points through the reading's formula)] (record eq:GAUGE_LOW_ODDS)",
+     "constants": [
+      "FLOOR"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "GAUGE_LOW_RATE",
+     "name": "GAUGE_LOW_RATE",
+     "line": 148,
+     "end": 150,
+     "args": [
+      "Q"
+     ],
+     "lines": 3,
+     "doc": "a rate reading's floor mark (reading = rate / the law's rate Q) [DERIVED (the gauge's fixed points through the reading's formula)] (record eq:GAUGE_LOW_RATE)",
+     "constants": [
+      "FLOOR"
+     ],
      "data_files": [],
      "traced_calls": {}
     },
@@ -11313,14 +12032,14 @@
      "file": "stage_law_constants.py",
      "function": "KAPPA_OF",
      "name": "KAPPA_OF",
-     "line": 133,
-     "end": 135,
+     "line": 151,
+     "end": 153,
      "args": [
       "E",
       "T"
      ],
      "lines": 3,
-     "doc": "the bare side's response from the eraser share E and the traffic power T (link 3, eq:kappa_form) [DERIVED (link 3; F588-F590)] (record eq:KAPPA_OF)",
+     "doc": "the unmethylated side's response from active demethylation (TET) share E and the traffic power T (link 3, eq:kappa_form) [DERIVED (link 3; F588-F590)] (record eq:KAPPA_OF)",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -11329,8 +12048,8 @@
      "file": "stage_law_constants.py",
      "function": "LND_AT_LSTAR",
      "name": "LND_AT_LSTAR",
-     "line": 136,
-     "end": 138,
+     "line": 154,
+     "end": 156,
      "args": [
       "A",
       "NB"
@@ -11347,15 +12066,15 @@
      "file": "stage_law_constants.py",
      "function": "LND_DOMAIN",
      "name": "LND_DOMAIN",
-     "line": 139,
-     "end": 141,
+     "line": 157,
+     "end": 159,
      "args": [
       "X",
       "L",
       "KAPPA"
      ],
      "lines": 3,
-     "doc": "the law's writer's selection step ln D at a bare site whose domain looseness is X, in a cell of loose share L and response kappa [DERIVED (level F601, F616; links 2-3; l* = 1/e F532)] (record eq:LND_DOMAIN)",
+     "doc": "the law's writer's selection step ln D at a unmethylated site whose domain looseness is X, in a cell of loose share L and response kappa [DERIVED (level F601, F616; links 2-3; l* = 1/e F532)] (record eq:LND_DOMAIN)",
      "constants": [
       "LND_LEVEL",
       "L_STAR",
@@ -11368,15 +12087,15 @@
      "file": "stage_law_constants.py",
      "function": "LND_LAW",
      "name": "LND_LAW",
-     "line": 142,
-     "end": 144,
+     "line": 160,
+     "end": 162,
      "args": [
       "NB",
       "L",
       "LREF"
      ],
      "lines": 3,
-     "doc": "the law's ln D for one sample read through l* = 1/e, from its own bare amount NB, its loose share L and the cell's layout loose share LREF [DERIVED (level F601, F616; slope coefficient 1 F664; author agreed 2026-12-07 and 2026-12-08)] (record eq:LND_LAW)",
+     "doc": "the law's ln D for one sample read through l* = 1/e, from its own bare amount NB, its loose share L and the cell's layout loose share LREF [DERIVED (level F601, F616; slope coefficient 1 F664)] (record eq:LND_LAW)",
      "constants": [
       "LND_LEVEL"
      ],
@@ -11387,14 +12106,14 @@
      "file": "stage_law_constants.py",
      "function": "LND_SHIFT",
      "name": "LND_SHIFT",
-     "line": 145,
-     "end": 147,
+     "line": 163,
+     "end": 165,
      "args": [
       "L",
       "LREF"
      ],
      "lines": 3,
-     "doc": "the rise of the writer's selection step ln D with the sample's own loose share L from its cell type's layout loose share LREF; one coin budget over the held share, coefficient 1 from the law [DERIVED (the one-coin budget over the held share, c = 1: F606 form, F634 centred; the missing third is contamination, F663-F664 PURITYLIMIT met as written; author agreed 2026-12-08)] (record eq:LND_SHIFT)",
+     "doc": "the rise of the writer's selection step ln D with the sample's own loose share L from its cell type's layout loose share LREF; one coin budget over the held share, coefficient 1 from the law [DERIVED (the one-coin budget over the held share, c = 1: F606 form, F634 centered; the missing third is contamination, F663-F664 PURITYLIMIT met as written)] (record eq:LND_SHIFT)",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -11403,8 +12122,8 @@
      "file": "stage_law_constants.py",
      "function": "LSTAR_OF_E0",
      "name": "LSTAR_OF_E0",
-     "line": 148,
-     "end": 150,
+     "line": 166,
+     "end": 168,
      "args": [
       "E0",
       "LS"
@@ -11422,14 +12141,14 @@
      "file": "stage_law_constants.py",
      "function": "NB_BARE",
      "name": "NB_BARE",
-     "line": 151,
-     "end": 153,
+     "line": 169,
+     "end": 171,
      "args": [
       "KAPPA",
       "L"
      ],
      "lines": 3,
-     "doc": "the bare side's amount, kappa times the held side's (link 3) [DERIVED (link 3, kappa = (1 - e) + t; F588-F590, F598; author agreed 2026-12-07)] (record eq:NB_BARE)",
+     "doc": "the unmethylated side's amount, kappa times the methylated side's (link 3) [DERIVED (link 3, kappa = (1 - e) + t; F588-F590, F598)] (record eq:NB_BARE)",
      "constants": [
       "Q_CELL"
      ],
@@ -11440,13 +12159,13 @@
      "file": "stage_law_constants.py",
      "function": "N_HELD",
      "name": "N_HELD",
-     "line": 154,
-     "end": 156,
+     "line": 172,
+     "end": 174,
      "args": [
       "L"
      ],
      "lines": 3,
-     "doc": "the held side's amount at loose share L (link 1d) [DERIVED (F501, F504)] (record eq:N_HELD)",
+     "doc": "the methylated side's amount at loose share L (link 1d) [DERIVED (F501, F504)] (record eq:N_HELD)",
      "constants": [
       "Q_CELL"
      ],
@@ -11457,8 +12176,8 @@
      "file": "stage_law_constants.py",
      "function": "ODDS_OF_PUSH",
      "name": "ODDS_OF_PUSH",
-     "line": 157,
-     "end": 159,
+     "line": 175,
+     "end": 177,
      "args": [
       "X"
      ],
@@ -11472,8 +12191,8 @@
      "file": "stage_law_constants.py",
      "function": "OPERATING_HALFWIDTH",
      "name": "OPERATING_HALFWIDTH",
-     "line": 160,
-     "end": 162,
+     "line": 178,
+     "end": 180,
      "args": [
       "SE",
       "W"
@@ -11490,8 +12209,8 @@
      "file": "stage_law_constants.py",
      "function": "PHI_OF_ODDS",
      "name": "PHI_OF_ODDS",
-     "line": 163,
-     "end": 165,
+     "line": 181,
+     "end": 183,
      "args": [
       "ODDS"
      ],
@@ -11507,8 +12226,8 @@
      "file": "stage_law_constants.py",
      "function": "Q_BARE",
      "name": "Q_BARE",
-     "line": 166,
-     "end": 168,
+     "line": 184,
+     "end": 186,
      "args": [
       "NB"
      ],
@@ -11524,8 +12243,8 @@
      "file": "stage_law_constants.py",
      "function": "SHARED_OFFSET_HALFWIDTH",
      "name": "SHARED_OFFSET_HALFWIDTH",
-     "line": 169,
-     "end": 171,
+     "line": 187,
+     "end": 189,
      "args": [
       "SE",
       "W",
@@ -11544,15 +12263,15 @@
      "file": "stage_law_constants.py",
      "function": "STRAY_DOMAIN",
      "name": "STRAY_DOMAIN",
-     "line": 172,
-     "end": 174,
+     "line": 190,
+     "end": 192,
      "args": [
       "X",
       "L",
       "KAPPA"
      ],
      "lines": 3,
-     "doc": "the law's reference level at a bare site (the stray level) [DERIVED (as LND_DOMAIN)] (record eq:STRAY_DOMAIN)",
+     "doc": "the law's reference level at a unmethylated site (the stray level) [DERIVED (as LND_DOMAIN)] (record eq:STRAY_DOMAIN)",
      "constants": [
       "LND_LEVEL",
       "L_STAR",
@@ -11565,8 +12284,8 @@
      "file": "stage_law_constants.py",
      "function": "WITHIN_PERSON_HALFWIDTH",
      "name": "WITHIN_PERSON_HALFWIDTH",
-     "line": 175,
-     "end": 177,
+     "line": 193,
+     "end": 195,
      "args": [
       "SE",
       "W",
@@ -19194,5 +19913,5 @@
   }
  ],
  "n_files": 64,
- "n_functions": 999
+ "n_functions": 1041
 }

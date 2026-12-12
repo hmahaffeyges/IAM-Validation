@@ -156,3 +156,93 @@ def changes_sky_png(out, z, cell, atlas_dir, nest_pix2ang, readings="", thr=None
     fig.savefig(out, dpi=200, bbox_inches="tight"); plt.close(fig)
     return {"drawn": True, "png": os.path.abspath(out), "cell": cell, "nside": nside, "order": "NESTED", "threshold": thr,
             "blocks_changed": nblk_ch, "blocks": nd, "block": _B, "line": round(line, 3), "rule": "blocks of 10 sites beyond the 5 % family-wise line (the globe's rule)", "atlas": "IAM-Atlas v2.1"}
+
+
+# ===== The law's gauge (IAMCell report, 2026-12-11) =====
+# Left end the floor, the least writing a cell can run on; 1, the law's reference point, in the middle; right end the ceiling, every identity
+# site at a coin flip. Each half of the bar is on its own logarithmic scale (floor to 1, 1 to the ceiling), so the floor, 1 and the ceiling
+# always stand at the left end, the middle and the right end. A second panel magnifies the neighbourhood of 1 (linear) with the operating
+# range and the reading's k = 2 interval. Every end is passed in by the caller from the law module; nothing is typed here.
+import textwrap
+def law_pos(v, floor, ceiling):
+    """Gauge position in [0, 1]: floor -> 0, 1 -> 0.5, ceiling -> 1 (each half logarithmic)."""
+    if v is None or not np.isfinite(v): return None
+    if v <= floor: return 0.0
+    if v >= ceiling: return 1.0
+    return 0.5 * (1 - np.log(v) / np.log(floor)) if v < 1 else 0.5 + 0.5 * np.log(v) / np.log(ceiling)
+
+def _short(v):
+    return sci(v) if (v != 0 and (abs(v) < 1e-3 or abs(v) >= 1e4)) else f"{v:.3g}"
+
+def law_gauge_png(out, rows, title="", zoom=None):
+    """rows: dicts with name, value, u (standard uncertainty or None), band ((lo, hi) or None), floor, ceiling. Returns out."""
+    n = len(rows); h_row = 0.62
+    fig = plt.figure(figsize=(7.4, 0.55 + h_row * n), facecolor="white")
+    top = 1 - 0.42 / (0.55 + h_row * n); bot = 0.13 / (0.55 + h_row * n)
+    axL = fig.add_axes([0.255, bot, 0.475, top - bot]); axR = fig.add_axes([0.765, bot, 0.215, top - bot])
+    for ax in (axL, axR): ax.set_ylim(n - 0.35, -0.75); ax.axis("off")
+    axL.set_xlim(-0.02, 1.02)
+    vals = [(r["value"], r.get("u") or 0.0) for r in rows if r.get("value") is not None]
+    if zoom is None:
+        lo = min([0.5] + [v - 2 * u for v, u in vals] + [r["band"][0] for r in rows if r.get("band")])
+        hi = max([1.5] + [v + 2 * u for v, u in vals] + [r["band"][1] for r in rows if r.get("band")])
+        lo = max(0.0, np.floor(lo * 4) / 4); hi = min(np.ceil(hi * 4) / 4, 4.0)
+    else: lo, hi = zoom
+    axR.set_xlim(lo - 0.02 * (hi - lo), hi + 0.02 * (hi - lo))
+    xs = np.linspace(0, 1, 400)
+    for i, r in enumerate(rows):
+        fl, cl, v, u, band = r["floor"], r["ceiling"], r.get("value"), r.get("u"), r.get("band")
+        g = np.where(xs < 0.5, 0.5 * xs / 0.5, 0.5 + 0.5 * (xs - 0.5) / 0.5)[None, :]
+        axL.imshow(g, extent=(0, 1, i + 0.18, i - 0.18), aspect="auto", cmap="RdBu_r", vmin=-0.15, vmax=1.15, alpha=0.38, zorder=0)
+        axL.add_patch(Rectangle((0, i - 0.18), 1, 0.36, fc="none", ec="#9aa3b2", lw=0.7, zorder=3))
+        axL.plot([0.5, 0.5], [i - 0.24, i + 0.24], color="#1f6b43", lw=1.0, zorder=3)
+        if band:
+            b0, b1 = law_pos(band[0], fl, cl), law_pos(band[1], fl, cl); axL.add_patch(Rectangle((b0, i - 0.18), max(b1 - b0, 0.004), 0.36, fc=NORM, alpha=0.45, lw=0, zorder=1))
+        axL.text(0.0, i + 0.24, sci(fl), ha="left", va="top", fontsize=5.6, color=SUB); axL.text(0.5, i + 0.24, "1", ha="center", va="top", fontsize=5.6, color="#1f6b43")
+        axL.text(1.0, i + 0.24, f"{cl:.4g}", ha="right", va="top", fontsize=5.6, color=SUB)
+        fig.text(0.015, 1 - (0.42 + h_row * (i + 0.5) - 0.05) / (0.55 + h_row * n), "\n".join(textwrap.wrap(r["name"], 34)), ha="left", va="center", fontsize=6.4, color=INK, linespacing=1.1)
+        axR.add_patch(Rectangle((lo, i - 0.18), hi - lo, 0.36, fc=BAR, ec="#9aa3b2", lw=0.7, zorder=0))
+        if band: axR.add_patch(Rectangle((max(band[0], lo), i - 0.18), min(band[1], hi) - max(band[0], lo), 0.36, fc=NORM, alpha=0.45, lw=0, zorder=1))
+        if lo <= 1 <= hi: axR.plot([1, 1], [i - 0.24, i + 0.24], color="#1f6b43", lw=1.0, zorder=2)
+        if v is None:
+            axL.text(0.5, i - 0.26, "no reading", ha="center", va="bottom", fontsize=6, color=SUB); continue
+        p = law_pos(v, fl, cl); axL.plot([p, p], [i - 0.26, i + 0.26], color=INK, lw=2.0, zorder=4, solid_capstyle="butt")
+        if u:
+            p0, p1 = law_pos(max(v - 2 * u, fl), fl, cl), law_pos(min(v + 2 * u, cl), fl, cl); axL.plot([p0, p1], [i, i], color=INK, lw=0.9, zorder=4)
+        lab = f"{v:.3f}" if abs(v) < 100 else f"{v:.3g}"
+        axL.text(min(max(p, 0.03), 0.97), i - 0.27, lab, ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=INK)
+        vz = min(max(v, lo), hi); axR.plot([vz, vz], [i - 0.26, i + 0.26], color=INK, lw=2.0, zorder=4, solid_capstyle="butt")
+        if u: axR.plot([max(v - 2 * u, lo), min(v + 2 * u, hi)], [i, i], color=INK, lw=0.9, zorder=4)
+        if v > hi: axR.annotate("", xy=(hi, i), xytext=(hi - 0.08 * (hi - lo), i), arrowprops=dict(arrowstyle="->", color=INK, lw=0.8))
+        if v < lo: axR.annotate("", xy=(lo, i), xytext=(lo + 0.08 * (hi - lo), i), arrowprops=dict(arrowstyle="->", color=INK, lw=0.8))
+    for t in np.arange(np.ceil(lo * 2) / 2, hi + 1e-9, 0.5): axR.text(t, n - 0.45, f"{t:g}", ha="center", va="top", fontsize=5.6, color=SUB)
+    fig.text(0.255, 1 - 0.10 / (0.55 + h_row * n), title, ha="left", va="top", fontsize=7.6, color=INK, fontweight="bold")
+    fig.text(0.255, 1 - 0.27 / (0.55 + h_row * n), "floor  \u2190 less writing      1 = the law's reference point      more writing \u2192  ceiling", ha="left", va="top", fontsize=5.8, color=SUB)
+    fig.text(0.765, 1 - 0.27 / (0.55 + h_row * n), f"near 1, magnified ({lo:g} to {hi:g})", ha="left", va="top", fontsize=5.8, color=SUB)
+    fig.savefig(out, dpi=200, facecolor="white"); plt.close(fig); return out
+
+def shares_png(out, cells, title=""):
+    """The Deconvolver's shares of the detected cells with their intervals, lower bound held at 0 (a share cannot be negative)."""
+    n = len(cells); fig, ax = plt.subplots(figsize=(7.0, 0.5 + 0.24 * n)); fig.subplots_adjust(left=0.30, right=0.97, top=1 - 0.32 / (0.5 + 0.24 * n), bottom=0.5 / (0.5 + 0.24 * n) * 0.8)
+    for i, c in enumerate(cells):
+        lo, hi = max(c["lo"], 0.0), c["hi"]
+        ax.barh(i, c["share"], color="#7d9cc9", height=0.6); ax.plot([lo, hi], [i, i], color=INK, lw=1.0)
+        ax.text(hi + 0.01, i, f"{100 * c['share']:.1f} %", va="center", fontsize=6.5, color=INK)
+    ax.set_yticks(range(n)); ax.set_yticklabels([c["cell"] for c in cells], fontsize=6.8); ax.invert_yaxis()
+    ax.set_xlim(0, min(1.12, max(c["hi"] for c in cells) + 0.12)); ax.tick_params(axis="x", labelsize=6.5); ax.set_xlabel("share of the sample's DNA", fontsize=7)
+    for s in ("top", "right"): ax.spines[s].set_visible(False)
+    ax.set_title(title, fontsize=7.5, loc="left"); fig.savefig(out, dpi=200, facecolor="white"); plt.close(fig); return out
+
+def places_png(out, places, title=""):
+    """Locator places by chromosome: one dot per place in the bundle, loss (held marks lost) and gain (stray marks written)."""
+    chrs = [f"chr{i}" for i in range(1, 23)] + ["chrX", "chrY"]
+    fig, ax = plt.subplots(figsize=(7.2, 2.3)); fig.subplots_adjust(left=0.07, right=0.99, top=0.86, bottom=0.2)
+    for side, col, dy in (("loss", "#c0504d", -0.15), ("gain", "#2f6db3", 0.15)):
+        xs_, ys_ = [], []
+        for p in places.get(side, []):
+            if p.get("chr") in chrs and p.get("start") is not None: xs_.append(chrs.index(p["chr"]) + dy); ys_.append(p["start"] / 1e6)
+        ax.scatter(xs_, ys_, s=4, color=col, alpha=0.7, lw=0, label=f"{side} ({len(xs_)} places in the bundle)")
+    ax.set_xticks(range(len(chrs))); ax.set_xticklabels([c[3:] for c in chrs], fontsize=6); ax.set_ylabel("position (Mb, hg19)", fontsize=7)
+    ax.tick_params(axis="y", labelsize=6); ax.legend(fontsize=6, loc="upper right", frameon=False)
+    for s in ("top", "right"): ax.spines[s].set_visible(False)
+    ax.set_title(title, fontsize=7.5, loc="left"); fig.savefig(out, dpi=200, facecolor="white"); plt.close(fig); return out

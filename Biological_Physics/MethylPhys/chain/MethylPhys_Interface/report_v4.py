@@ -567,7 +567,7 @@ def _deconv_tools_sec(o):
           "commissioned Deconvolver above; the cells present here are " + E(", ".join(cellname(c) for c in d.get("present") or []) or "none above their errors") + ".</p>")
     return h
 
-def build(o, out, sid):
+def build_v4_retired(o, out, sid):   # the retired v4 report: off the button since 2026-12-11; build() below is the IAMCell report
     _SEQ[0] = _is_seq(o)   # edit 235: sequencing explanations
     G, GP = o.pop("_globe_html", "") or "", o.pop("_globe_prose", "") or ""   # taken out first: the technical record must not print the globe's data
     tech = os.path.splitext(out)[0] + "_v3record.tmp.html"
@@ -600,3 +600,461 @@ def build(o, out, sid):
         pdfs = RP.build_pdfs(o, F, out, sid, when)
     except Exception as e: pdfs = {"error": f"{type(e).__name__}: {e}"[:200]}
     return {**r, "out": out, "bytes": len(H), "pdfs": pdfs}
+
+
+# ===== IAMCell one-button report (2026-12-11): the cell's writing on IAM's Law =====
+# The report reads WRITING on the cell's surface. Left end the floor 1/(1 + e^M), the least writing a cell can run on; 1, the law's reference
+# point, in the middle; right of 1 more writing toward the full surface; right end the ceiling, every identity site at a coin flip. Every
+# fixed point comes from stage_law_constants (LC); every printed number is read from the bundle (its key is printed beside it) or computed
+# from a bundle value by a named law-module function. A reading the bundle lacks is printed as 'not in this bundle', never dropped.
+NIB = "not in this bundle"
+RETIRED = re.compile(r"(?i)\b(IAM-A|Met-A|C-?Scores?|Group-A|IAM chain v4|chain v4|healthy|needlets?|Koide)\b")
+_SWAP = ((r"(?i)needlet internal linear combination \(NILC\)", "constrained internal linear combination in site space (ILC)"),
+         (r"(?i)needlet internal linear combination", "constrained internal linear combination in site space"), (r"(?i)needlet[- ]style", "constrained ILC"),
+         (r"(?i)\bneedlets?\b", "constrained ILC"), (r"\bNILC\b", "constrained ILC"),(r"\bMet-A[ -]C-?[Ss]core", "clustering of departures"), (r"\bIAM-A C-?[Ss]core", "clustering of maintenance departures"),
+         (r"\bC-?[Ss]cores?\b", "clustering of departures"), (r"\bMet-A\b", "methylation entropy"), (r"\bIAM-A\b", "maintenance error rate"),
+         (r"\bGroup-A\b", "group shift"), (r",?\s*\b(?:finding |register )?F\d{3,4}\b", ""), (r",?\s*--dev-[\w-]+", ""), (r"\(\s*\)", ""), (r"IAM chain v4", "the chain"), (r"chain v4", "the chain"), (r"\bhealthy\b", "reference"), (r"\bHealthy\b", "Reference"),
+         (r"\bHEALTHY\b", "REFERENCE"), (r"\bpercentile\b", "quantile"),
+         (r"(?i)\bKoide's (?:number|balance|relation|Q)\b", "the restore balance"), (r"(?i)\bKoide (?:balance|number|Q)\b", "restore balance"), (r"\bKoide\b", "restore balance"))
+def words(t):
+    """Bundle text printed in the report, in the instrument database's names (retired names and 'healthy' replaced)."""
+    t = "" if t is None else str(t)
+    for a, b in _SWAP: t = re.sub(a, b, t)
+    return t
+def bget(o, path):
+    """A dotted bundle key, or None."""
+    x = o
+    for p in path.split("."):
+        if isinstance(x, dict) and p in x: x = x[p]
+        else: return None
+    return x
+def _n(v, d=4):
+    if v is None: return NIB
+    if isinstance(v, bool): return "yes" if v else "no"
+    if isinstance(v, (int,)) and not isinstance(v, bool): return f"{v:,}"
+    if isinstance(v, float):
+        if v != 0 and (abs(v) < 1e-3 or abs(v) >= 1e5): return f"{v:.3e}"
+        return f"{v:.{d}g}" if abs(v) >= 1 else f"{v:.{d}f}".rstrip("0").rstrip(".") if v != 0 else "0"
+    return words(v)
+def _u(u): return "0" if u == 0 else (f"{u:.2g}" if 1e-3 <= abs(u) < 1e4 else f"{u:.1e}")
+def _pm(v, u, d=4): return NIB if v is None else (_n(v, d) + (f" \u00b1 {_u(u)}" if u is not None else ""))
+def _sci_t(v): return NIB if v is None else (f"{v:.3e}" if (v != 0 and abs(v) < 1e-3) else f"{v:.4g}")
+CELLNAME = {"cd4 t cells": "CD4 T cells", "cd8 t cells": "CD8 T cells", "nk cells": "NK cells", "b cells": "B cells", "memory b cells": "memory B cells", "naive cd8 t cells": "naive CD8 T cells", "t central memory cd4": "central memory CD4 T cells"}
+def cname(c): return CELLNAME.get(str(c), str(c))
+
+# --- the gauge's ends, each from the reading's own formula evaluated at the law's floor and at a coin flip (LC.FLOOR, LC.CEILING_EPS) ---
+_TLAB = [None]
+def lab_term(o):
+    """The laboratory term the bundle's readings were made with (iam_a.laboratory_term, else the Law Sphere's lab_term); the law module's when the bundle has none."""
+    for k in ("iam_a.laboratory_term", "maintenance_in_mixture.laboratory_term", "development.law_sphere.whole.lab_term"):
+        v = bget(o, k)
+        if isinstance(v, (int, float)): return float(v), k
+    return float(LC.ATLAS_TERM_LAW), "law module ATLAS_TERM_LAW"
+def ends_held(eps):      # A = rate / (laboratory term x law's held error), as A_CONTROL_FREE, with the term the reading itself used
+    t = _TLAB[0] or LC.ATLAS_TERM_LAW
+    return LC.GAUGE_LOW_HELD(t, eps), LC.GAUGE_HIGH_HELD(t, eps)
+def ends_rate(q_law):    # reading = rate / the law's rate (stray level or held error as read)
+    return LC.GAUGE_LOW_RATE(q_law), LC.GAUGE_HIGH_RATE(q_law)
+def ends_odds(d_law):    # reading = D_law / D, D = (1 - q)/q
+    return LC.GAUGE_LOW_ODDS(d_law), LC.GAUGE_HIGH_ODDS(d_law)
+def band_of(v, u, width):   # the normal operating range around 1: LC.OPERATING_HALFWIDTH (k = 2) on the reading's ln uncertainty and the person width
+    if v is None or u is None or v <= 0: return None, None
+    h = LC.OPERATING_HALFWIDTH(u / v, width); return (math.exp(-h), math.exp(h)), h
+def _rng(band):
+    if not band: return NIB
+    f = lambda x: f"{x:.3f}" if 1e-3 <= x < 1e3 else f"{x:.2e}"
+    return f"{f(band[0])} to {f(band[1])}"
+def state_of(v, band):
+    if v is None: return NIB
+    if band is None: return "no operating range in this bundle"
+    if v > band[1]: return "exceedance right of 1 (more writing)"
+    if v < band[0]: return "exceedance left of 1 (less writing)"
+    return "inside the operating range"
+def position(v, fl, cl):
+    """How far along its half of the gauge the reading sits (log scale): + toward the ceiling, - toward the floor."""
+    if v is None or v <= 0: return NIB
+    if v > cl: return f"beyond the ceiling ({v / cl:.2f} x the ceiling): the rate is past a coin flip; check the cell's identity at these runs"
+    if v < fl: return "below the floor"
+    return f"{100 * math.log(v) / math.log(cl):+.1f} % of the way to the ceiling" if v >= 1 else f"{100 * math.log(v) / math.log(fl):.1f} % of the way to the floor"
+
+def _gitrev():
+    try:
+        import subprocess
+        return subprocess.run(["git", "-C", HERE, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10).stdout.strip() or "not recorded"
+    except Exception: return "not recorded"
+
+def law_rows(o, sid=None):
+    """Section 1-7 blocks of the report. Each block: ('h2', text) ('p', text) ('note', text) ('flag', text) ('table', header, rows, widths) ('img', path, width_in)."""
+    K = []; add = K.append; SC = []   # SC: every score on the gauge, kept for the researcher report's first page (o["_law_scores"])
+    _TLAB[0], tkey = lab_term(o)
+    base = o.get("_fig_base") or "report"
+    # ---- 1. sample and sex ----
+    v = o.get("versions") or {}
+    add(("h2", "1. The sample and its sex"))
+    add(("table", ["", "Value", "Bundle key"], [
+        ["Sample", words(sid if sid is not None else o.get("sample_id")), "sample_id (as typed by the operator)"], ["Run", words(o.get("run_id")), "run_id"],
+        ["Chain that read it", f"commit {v.get('chain_commit') or NIB}" + (" (uncommitted changes)" if v.get("chain_dirty") else ""), "versions.chain_commit"],
+        ["Read at", words(v.get("run_timestamp_utc") or NIB), "versions.run_timestamp_utc"],
+        ["Specimen", words(o.get("specimen") or NIB), "specimen"],
+        ["Platform", words(bget(o, "iamrcell.platform") or o.get("array_type") or NIB), "iamrcell.platform"],
+        ["Molecule file", words(bget(o, "sequencing_values.source") or NIB), "sequencing_values.source"],
+        ["Molecule lines counted", _n(bget(o, "sequencing_values.lines_counted")), "sequencing_values.lines_counted"],
+        ["Cell shares read on", words(str(bget(o, "cell_shares.reference") or NIB).replace("Atlas_IAMCell_v3", "Atlas_IAMCell v3")), "cell_shares.reference"],
+        ["Report module", f"commit {_gitrev()}", "(the report's own repository state)"],
+        ["Laboratory term the readings used", f"{_TLAB[0]:g}", tkey], ["Laboratory term in the law module now", f"{LC.ATLAS_TERM_LAW:g}", "stage_law_constants.ATLAS_TERM_LAW"]], [1.6, 3.4, 2.1]))
+    t_module = float(LC.ATLAS_TERM_LAW)
+    if abs(_TLAB[0] - t_module) > 1e-9:
+        add(("flag", f"The readings in this bundle were made with laboratory term {_TLAB[0]:g} ({tkey}); the law module now carries {LC.ATLAS_TERM_LAW:g}. Every maintenance reading is printed as the bundle has it; re-run the sample to read it on the current term."))
+    sx = o.get("sex_reading")
+    if isinstance(sx, dict) and sx.get("read_sex"):
+        dec = sx.get("declared_sex"); rs = {"M": "male", "F": "female"}.get(sx["read_sex"], sx["read_sex"])
+        add(("table", ["Sex", "Value", "Bundle key"], [
+            ["Read from the molecules", rs, "sex_reading.read_sex"], ["chrX reads ratio", _n(sx.get("x_ratio")), "sex_reading.x_ratio"],
+            ["chrY reads ratio", _n(sx.get("y_ratio")), "sex_reading.y_ratio"], ["Declared in the record", words(dec) if dec else "not declared", "sex_reading.declared_sex"],
+            ["Check", words(sx.get("check")), "sex_reading.check"],
+            ["Rule", words(json.dumps(sx.get("rule", {}).get("male"))) + " male; " + words(json.dumps(sx.get("rule", {}).get("female"))) + " female; " + words(sx.get("rule", {}).get("measured_on")), "sex_reading.rule"]], [1.6, 3.4, 2.1]))
+        if dec and str(dec)[:1].upper() != str(sx["read_sex"])[:1].upper():
+            add(("flag", f"FLAG: the sex read from the molecules ({rs}) disagrees with the record ({words(dec)})."))
+    else: add(("p", "<b>Sex:</b> not read (no sex reading in this bundle)."))
+    lc = o.get("label_check") or {}
+    add(("p", f"<b>Label check</b> (label_check): specimen '{words(lc.get('specimen') or NIB)}'; cell named by the record: {words(lc.get('claimed_cell') or 'none')}; "
+              f"the chain's main cell: {cname(lc.get('chain_cell') or NIB)}; agrees: {_n(lc.get('agrees')) if lc.get('agrees') is not None else 'not applicable'}. {words(lc.get('note') or '')}"))
+    if o.get("banner"): add(("flag", words(o["banner"])))
+    # ---- 2. cell composition ----
+    cs = o.get("cell_shares") or {}
+    add(("h2", "2. Cell composition (the Deconvolver)"))
+    cells = cs.get("cells") or []
+    if not cells: add(("p", f"Cell shares: {NIB}."))
+    else:
+        add(("p", f"Tool: {words(cs.get('tool'))}. Read on {words(str(cs.get('reference')).replace('Atlas_IAMCell_v3', 'Atlas_IAMCell v3'))} "
+                  f"({_n(cs.get('markers_measured'))} of {_n(cs.get('markers'))} markers read; cell_shares.markers_measured). Interval: {words(cs.get('interval'))}; coverage factor k = {_n(cs.get('coverage_factor'))}. "
+                  f"Status: {words((cs.get('commissioning') or {}).get('status', NIB)).lower()}; {words((cs.get('commissioning') or {}).get('note', ''))}."))
+        add(("note", "The fit that produced this bundle is least squares with the shares summing to one but not constrained in sign, so a point share can fall below 0 and an interval can reach below 0. "
+                     "This departs from the released chain's weighted non-negative least squares and is being returned to it. Until then every share is printed bounded: the Deconvolver's bounded posterior interval where the bundle has it "
+                     "(development.deconv_tools.cells: interval_05, interval_med, interval_95); otherwise the share and its interval's lower end clipped at 0, marked 'bounded at zero'. "
+                     "No negative share and no lower limit below 0 is printed."))
+        dtc = bget(o, "development.deconv_tools.cells") or {}
+        if isinstance(dtc, list): dtc = {x.get("cell"): x for x in dtc if isinstance(x, dict)}
+        def bnd(c):
+            t = dtc.get(c["cell"]) if isinstance(dtc, dict) else None
+            if isinstance(t, dict) and t.get("interval_05") is not None and t.get("interval_95") is not None:
+                return dict(cell=c["cell"], share=max(t.get("interval_med", c["share"]), 0.0), lo=max(t["interval_05"], 0.0), hi=max(t["interval_95"], 0.0), basis="5-95 % posterior, bounded at 0 (development.deconv_tools)", u=c.get("standard_uncertainty"))
+            lo, hi = c.get("interval_95") or (c["share"], c["share"])
+            return dict(cell=c["cell"], share=max(c["share"], 0.0), lo=max(lo, 0.0), hi=max(hi, 0.0), u=c.get("standard_uncertainty"),
+                        basis="bounded at zero" if (c["share"] < 0 or lo < 0) else "fit \u00b1 2u, k = 2 (cell_shares.cells)")
+        BC = [bnd(c) for c in cells]
+        det = [c for c in BC if c["lo"] > 0]; rest = [c for c in BC if c not in det]
+        det.sort(key=lambda c: -c["share"]); rest.sort(key=lambda c: -c["share"])
+        stk = bget(o, "atlas_layers.identifier_stack.cells") or {}
+        fp = base + "_shares.png"
+        try: RF.shares_png(fp, [dict(cell=cname(c["cell"]), share=c["share"], lo=c["lo"], hi=c["hi"]) for c in det], title="Detected cells: share and its bounded interval"); add(("img", fp, 6.6))
+        except Exception as e: add(("note", f"shares figure not drawn: {type(e).__name__}"))
+        rows = []
+        for c in det:
+            s_ = stk.get(c["cell"]) or {}
+            rows.append([cname(c["cell"]), f"{100 * c['share']:.2f} %", f"{100 * c['u']:.2f} %" if c.get("u") is not None else NIB, f"{100 * c['lo']:.2f} to {100 * c['hi']:.2f} %", c["basis"],
+                         (f"{100 * s_['stacked_share']:.2f} \u00b1 {100 * s_['stacked_share_se']:.2f} % ({_n(s_.get('identifiers_covered'))} identifiers)" if s_.get("stacked_share") is not None else NIB)])
+        add(("table", ["Detected cell", "Share", "u", "Interval (bounded)", "Basis", "Brilliance-weighted stacked signal (a test statistic, not a share)"], rows, [1.6, 0.65, 0.55, 1.2, 1.25, 1.85]))
+        add(("note", "Keys: cell_shares.cells[].share, .standard_uncertainty, .interval_95 (bounded as stated); development.deconv_tools.cells (bounded posterior, when present: " + ("present" if dtc else NIB) + "); "
+                     "atlas_layers.identifier_stack.cells[].stacked_share and .stacked_share_se. A cell is 'detected' when its bounded interval excludes 0."))
+        pos = [c for c in rest if c["share"] > 0]; zer = [c for c in rest if c["share"] <= 0]
+        add(("p", "<b>Cells not detected</b> (bounded interval includes 0): " + "; ".join(f"{cname(c['cell'])} {100 * c['share']:.2f} % (0 to {100 * c['hi']:.2f} %)" for c in pos)
+                  + (f". Printed as 0 % (bounded at zero; the fit gave a share below 0): " + ", ".join(cname(c["cell"]) for c in zer) if zer else "") + "."))
+        traw = sum(c["share"] for c in cells); tb = sum(c["share"] for c in BC); tdet = sum(c["share"] for c in det)
+        add(("p", f"<b>Sums.</b> The bundle's {len(cells)} fitted shares sum to {100 * traw:.2f} % (cell_shares.raw_sum {_n(cs.get('raw_sum'))}), {sum(1 for c in cells if c['share'] < 0)} of them below 0; "
+                  f"printed bounded at zero they sum to {100 * tb:.2f} %; the detected cells alone sum to {100 * tdet:.2f} %. The shares are not renormalised here."))
+        if abs(tb - 1) > 0.005: add(("flag", f"The printed (bounded) shares sum to {100 * tb:.2f} %, not 100 %: the sign-unconstrained fit put {100 * (tb - traw):.2f} points below 0, which bounding removes. "
+                                              "The released chain's non-negative fit does not allow this; the solver is being returned to it."))
+        su = bget(o, "development.law_sphere.shares_used") or bget(o, "methylation_entropy.shares_used") or {}
+        if su:
+            byc = {c["cell"]: c["share"] for c in cells}; dif = sorted(((abs(su.get(c, 0) - byc.get(c, 0)), c) for c in set(su) | set(byc)), reverse=True)
+            src = words(bget(o, "development.law_sphere.shares_source") or NIB)
+            add(("p", f"<b>Shares the law-referenced stages used</b> (development.law_sphere.shares_used, from {src}; the same shares in methylation_entropy, globe and where): "
+                      + "; ".join(f"{cname(c)} {100 * su[c]:.1f} %" for c in sorted(su, key=lambda c: -su[c])[:6]) + f"; {len(su)} cells, sum {100 * sum(su.values()):.2f} %."))
+            if dif and dif[0][0] > 0.02:
+                add(("flag", f"The law's expected point in sections 4 and 5 was set with shares that differ from the composition above by up to {100 * dif[0][0]:.1f} points "
+                             f"({cname(dif[0][1])}: {100 * su.get(dif[0][1], 0):.1f} % against {100 * byc.get(dif[0][1], 0):.1f} %). Both are printed as the bundle has them."))
+        mx = o.get("mixture_check") or {}
+        if mx.get("groups"):
+            add(("p", f"<b>Mixture check</b> (mixture_check): {words(mx.get('rule'))} Groups: " + "; ".join(f"{words(g['group'])} {100 * g['share']:.1f} %" for g in mx["groups"])
+                      + f" (sum {100 * sum(g['share'] for g in mx['groups']):.1f} %: each group adds its cells' shares, so the groups need not sum to 100 %). Mixed: {_n(mx.get('mixed'))}."))
+    add(("p", f"<b>Birth marks covered:</b> {NIB}."))
+    for k in ("cell_shares_v21", "megakaryocyte_stand_in"):
+        x = o.get(k)
+        if isinstance(x, dict) and x.get("status"): add(("note", f"{k}: {words(x.get('status')).lower()}: {words(x.get('reason'))}"))
+    if isinstance(o.get("cell_shares_provisional"), dict): add(("note", "cell_shares_provisional: " + words(o["cell_shares_provisional"].get("flag")) + " (not printed as shares)."))
+    # ---- 3. each cell on the law ----
+    ec = o.get("each_cell") or {}
+    add(("h2", "3. Each cell on IAM's Law"))
+    ce = ec.get("cells") or {}
+    if not ce: add(("p", f"Per-cell maintenance and de novo scores: {NIB}" + (f" ({words(ec.get('reason'))})" if ec.get("reason") else "") + "."))
+    else:
+        add(("p", f"{words(ec.get('label'))[:1].upper()}{words(ec.get('label'))[1:]}. Scored: {words(ec.get('scored_only'))}. Maintenance (held side): the cell's maintenance error rate at methylated CpGs over the law's at the cell's own layout, "
+                  f"on the laboratory term (LC.A_CONTROL_FREE). De novo (bare side): the cell's stray-writing rate at unmethylated CpGs over the law's stray level; the bundle's value is (q_cell - meter)/q_law, the islands meter taken off first. "
+                  f"1 = the law's reference point. Operating range: LC.OPERATING_HALFWIDTH (k = 2) on the cell's own uncertainty and the person-to-person width "
+                  f"({LC.SD_PERSON_LN_HELD} held, {LC.SD_PERSON_LND_BARE} unmethylated; law module). Floor and ceiling: the reading's formula at the law's floor {LC.FLOOR:.3e} and at a coin flip {LC.CEILING_EPS}."))
+        order = sorted(ce, key=lambda c: -(ce[c].get("share") or 0)); gh, gb, rows, rows2 = [], [], [], []
+        for c in order:
+            x = ce[c]; h = x.get("held") or {}; b = x.get("bare") or {}
+            A, Au = h.get("A_cell"), h.get("A_se"); Bv, Bu = b.get("B_cell"), b.get("B_se")
+            if A is not None and h.get("eps_law"):
+                fl, cl = ends_held(h["eps_law"]); band, hw = band_of(A, Au, LC.SD_PERSON_LN_HELD)
+                gh.append(dict(name=f"{cname(c)} ({100 * x.get('share', 0):.1f} %)", value=A, u=Au, band=band, floor=fl, ceiling=cl))
+                rows.append([cname(c), "maintenance", _pm(A, Au), _rng(band), state_of(A, band), _sci_t(fl), _sci_t(cl), position(A, fl, cl)])
+                SC.append(dict(where=cname(c), reading="Maintenance error rate on the law", key=f"each_cell.cells.{c}.held.A_cell", value=A, u=Au, band=band, state=state_of(A, band), floor=fl, ceiling=cl))
+            else: rows.append([cname(c), "maintenance", (f"not assessable: {words(h.get('reason') or h.get('status'))}" if h.get("status") else NIB), "", "", "", "", ""])
+            if Bv is not None and b.get("q_law"):
+                fl, cl = ends_rate(b["q_law"]); band, hw = band_of(Bv, Bu, LC.SD_PERSON_LND_BARE)
+                gb.append(dict(name=f"{cname(c)} ({100 * x.get('share', 0):.1f} %)", value=Bv, u=Bu, band=band, floor=fl, ceiling=cl))
+                rows.append([cname(c), "de novo", _pm(Bv, Bu), _rng(band), state_of(Bv, band), _sci_t(fl), _sci_t(cl), position(Bv, fl, cl)])
+                SC.append(dict(where=cname(c), reading="De novo methylation rate on the law", key=f"each_cell.cells.{c}.bare.B_cell", value=Bv, u=Bu, band=band, state=state_of(Bv, band), floor=fl, ceiling=cl))
+            else: rows.append([cname(c), "de novo", (f"not assessable: {words(b.get('reason') or b.get('status'))}" if b.get("status") else NIB), "", "", "", "", ""])
+            lf = x.get("law_fingerprint") or {}
+            nm = ((lf.get("named_by_law") or {}).get("nearest") or [{}])[0]
+            rows2.append([cname(c), _n(h.get("molecules")), _n(b.get("molecules")), words((lf.get("held") or {}).get("state", NIB)), words((lf.get("bare") or {}).get("state", NIB)),
+                          _n(lf.get("consistent_with_type")) if lf.get("consistent_with_type") is not None else NIB,
+                          (f"{cname(nm.get('cell'))} (distance {_n(nm.get('joint_distance'))})" if nm.get("cell") else NIB)])
+        for nm_, g in (("maintenance", gh), ("denovo", gb)):
+            if g:
+                fp = base + f"_cells_{nm_}.png"
+                try: RF.law_gauge_png(fp, g, title=("Maintenance error rate on the law, each detected cell" if nm_ == "maintenance" else "De novo methylation rate on the law, each detected cell")); add(("img", fp, 7.0))
+                except Exception as e: add(("note", f"gauge not drawn: {type(e).__name__}: {e}"[:160]))
+        add(("note", "The gauges show the cells with a reading; a cell with too few molecules at its unique runs is listed in the table as not assessable."))
+        add(("table", ["Cell", "Reading", "Value \u00b1 u", "Operating range", "State", "Floor", "Ceiling", "Gauge position"], rows, [1.15, 0.75, 0.85, 0.85, 1.25, 0.65, 0.55, 0.95]))
+        add(("note", "Keys: each_cell.cells[cell].held.A_cell, .A_se, .eps_law (maintenance); each_cell.cells[cell].bare.B_cell, .B_se, .q_law (de novo). Operating range, floor, ceiling and position are computed from those keys by the law module (LC.OPERATING_HALFWIDTH, LC.A_CONTROL_FREE, LC.FLOOR, LC.CEILING_EPS)."))
+        add(("table", ["Cell", "Molecules (held)", "Molecules (de novo)", "Held side vs its atlas type", "Unmethylated side vs its atlas type", "Consistent with type", "Nearest type by the law"], rows2, [1.1, 0.65, 0.7, 1.35, 1.35, 0.7, 1.15]))
+        add(("note", "Keys: each_cell.cells[cell].held.molecules, .bare.molecules, .law_fingerprint.held.state, .law_fingerprint.bare.state, .law_fingerprint.consistent_with_type, .law_fingerprint.named_by_law.nearest[0]."))
+        me = bget(o, "methylation_entropy.each_cell") or {}
+        r3 = [[cname(c), f"{100 * (x.get('share') or 0):.2f} %", _pm(x.get("ratio"), x.get("ratio_se")), _sci_t(x.get("ratio_at_floor")), _sci_t(x.get("ratio_at_full_surface")), _n(x.get("cpgs"))]
+              for c, x in sorted(me.items(), key=lambda kv: -(kv[1].get("share") or 0)) if isinstance(x, dict) and x.get("ratio") is not None]
+        if r3:
+            add(("p", "<b>Methylation entropy at each cell's own identity CpGs</b> (normalized methylation entropy over the law's, at the sample's depth; methylation_entropy.each_cell). Operating range: " + NIB + "."))
+            add(("table", ["Cell", "Share used by this stage", "Entropy over the law's \u00b1 u", "Floor", "Ceiling (full surface)", "CpGs"], r3, [1.6, 0.7, 1.4, 1.0, 1.3, 0.9]))
+        if ec.get("not_detected"): add(("p", "<b>Not scored</b> (each_cell.not_detected): " + ", ".join(cname(c) for c in ec["not_detected"]) + "."))
+    add(("p", f"<b>Within-person readings</b> (each cell against the same person's other cells): {NIB}. <b>Shared offset</b> (the cells moving together): {NIB}."))
+    # ---- 4. whole-sample readings ----
+    add(("h2", "4. Whole-sample readings on the gauge"))
+    add(("p", "A whole-sample score is a summary line; each cell's own reading (section 3) is the answer."))
+    W_ = []
+    ia = o.get("iam_a") or {}
+    if ia.get("maintenance_error_rate") is not None and ia.get("law_expected_held_error"):
+        fl, cl = ends_held(ia["law_expected_held_error"]); W_.append(("Maintenance error rate on the law", "iam_a.maintenance_error_rate", ia["maintenance_error_rate"], ia.get("maintenance_error_rate_se"), ia.get("operating_range"), fl, cl, ia.get("state"), (ia.get("floor"), ia.get("ceiling"))))
+    mm = o.get("maintenance_in_mixture") or {}
+    if mm.get("maintenance_error_rate") is not None and mm.get("law_held_error"):
+        fl, cl = ends_held(mm["law_held_error"]); W_.append(("Maintenance error rate in the mixture", "maintenance_in_mixture.maintenance_error_rate", mm["maintenance_error_rate"], mm.get("maintenance_error_rate_se"), mm.get("operating_range"), fl, cl, mm.get("state"), (mm.get("floor"), mm.get("ceiling"))))
+    bs = bget(o, "bare_side.score") or {}
+    if bs.get("bare_score") is not None and bs.get("D_law"):
+        fl, cl = ends_odds(bs["D_law"]); W_.append(("De novo methylation rate on the law", "bare_side.score.bare_score", bs["bare_score"], bs.get("bare_score_se"), bs.get("operating_range"), fl, cl, bs.get("state"), (None, None)))
+    mi = bget(o, "methylation_entropy.identity") or {}
+    if mi.get("ratio") is not None: W_.append(("Methylation entropy at identity CpGs", "methylation_entropy.identity.ratio", mi["ratio"], mi.get("ratio_se"), None, mi.get("ratio_at_floor"), mi.get("ratio_at_full_surface"), None, (None, None)))
+    for comp, x in (bget(o, "methylation_entropy.by_compartment") or {}).items():
+        if isinstance(x, dict) and x.get("ratio") is not None and x.get("ratio_at_floor"):
+            W_.append((f"Methylation entropy, {words(comp)}", f"methylation_entropy.by_compartment.{comp}.ratio", x["ratio"], x.get("ratio_se"), None, x["ratio_at_floor"], x.get("ratio_at_full_surface"), None, (None, None)))
+    nmi = o.get("never_marked_islands") or {}
+    for part, nm_ in (("all", "Stray methylation at never-marked CpG islands"), ("off_array", "Stray methylation at never-marked islands no array probe reads")):
+        x = nmi.get(part) or {}
+        if x.get("ratio") is not None and x.get("level_law"):
+            fl, cl = ends_rate(x["level_law"]); W_.append((nm_, f"never_marked_islands.{part}.ratio", x["ratio"], x.get("ratio_se"), None, fl, cl, None, (None, None)))
+    cb = bget(o, "atlas_layers.constitutive_background") or {}
+    if cb.get("reading") is not None and cb.get("law_held_error_as_read"):
+        fl, cl = ends_rate(cb["law_held_error_as_read"]); W_.append(("Maintenance error at the constitutive background", "atlas_layers.constitutive_background.reading", cb["reading"], cb.get("reading_se"), cb.get("operating_range"), fl, cl, cb.get("exceedance"), (None, None)))
+    if W_:
+        gr, rows = [], []
+        for nm_, key, val, u, rng, fl, cl, st, given in W_:
+            band = tuple(rng) if rng else None
+            gr.append(dict(name=nm_.strip(), value=val, u=u, band=band, floor=fl, ceiling=cl))
+            chk = ""
+            if given[0] is not None and given[1] is not None:
+                ok = abs(given[0] / fl - 1) < 1e-3 and abs(given[1] / cl - 1) < 1e-3; chk = " (= bundle)" if ok else f" (bundle: {_sci_t(given[0])} / {_sci_t(given[1])})"
+            SC.append(dict(where="whole sample", reading=nm_.strip(), key=key, value=val, u=u, band=band, state=words(st) if st else state_of(val, band), floor=fl, ceiling=cl))
+            rows.append([nm_.strip() + f"\n{key}", _pm(val, u), f"{band[0]:.4f} to {band[1]:.4f}" if band else NIB, words(st) if st else state_of(val, band), _sci_t(fl), _sci_t(cl) + chk, position(val, fl, cl)])
+        fp = base + "_whole.png"
+        try: RF.law_gauge_png(fp, gr, title="Whole-sample readings on the law's gauge"); add(("img", fp, 7.0))
+        except Exception as e: add(("note", f"gauge not drawn: {type(e).__name__}: {e}"[:160]))
+        add(("table", ["Reading (bundle key)", "Value \u00b1 u", "Operating range", "State", "Floor", "Ceiling", "Gauge position"], rows, [1.9, 0.85, 0.95, 1.2, 0.65, 0.75, 0.95]))
+        add(("note", "Floor and ceiling are each reading's formula evaluated at the law's floor (LC.FLOOR) and at a coin flip (LC.CEILING_EPS): maintenance readings with LC.A_CONTROL_FREE on the "
+                     "law's held error at the sample's layout (iam_a.law_expected_held_error, maintenance_in_mixture.law_held_error); the de novo reading D_law/D with bare_side.score.D_law; island and "
+                     "background readings over their law level (never_marked_islands.*.level_law, atlas_layers.constitutive_background.law_held_error_as_read); entropy ends as the bundle gives them "
+                     "(methylation_entropy.*.ratio_at_floor, .ratio_at_full_surface). '(= bundle)': the bundle's own floor and ceiling agree with the law module's."))
+    else: add(("p", f"Whole-sample readings: {NIB}."))
+    ws = bget(o, "where_shape.whole") or {}
+    if ws:
+        add(("p", "<b>Co-methylation and loss runs</b> (where_shape.whole; observed over the law's independence; fixed ends are not defined for these counts):"))
+        add(("table", ["Reading", "Observed", "Expected", "Observed / expected", "Operating half-width (ln)", "Exceedance"],
+             [[words(k).replace("_", " "), _n(x.get("observed")), _n(x.get("expected")), _pm(x.get("reading"), x.get("reading_se_at_law")), _n(x.get("operating_halfwidth_ln")), _n(x.get("exceedance"))]
+              for k, x in ws.items() if isinstance(x, dict)], [1.5, 0.9, 0.9, 1.3, 1.3, 0.9]))
+    lw = bget(o, "development.law_sphere.whole") or {}; rb = bs.get("restore_balance") or {}
+    lr = [["Retention energy per methylated CpG (kT)", _n(lw.get("kicks_held")), f"{LC.E_HOLD:.4f} (LC.E_HOLD)", "development.law_sphere.whole.kicks_held"],
+          ["Share of each ATP kept as hold", _n(lw.get("phi")), f"{LC.PHI:.4f} (LC.PHI)", "development.law_sphere.whole.phi"],
+          ["ATP per restore", _n(lw.get("coins_per_restore")), f"{float(LC.COINS_OF_PUSH(LC.W)):.4g} (the law: COINS_OF_PUSH at the paid hold W)", "development.law_sphere.whole.coins_per_restore"],
+          ["State fidelity to the law (cos\u00b2)", _n(lw.get("fidelity_law")), "1", "development.law_sphere.whole.fidelity_law"],
+          ["Bhattacharyya coefficient (power factor)", _n(lw.get("power_factor")), "1", "development.law_sphere.whole.power_factor"],
+          ["Angle to the law (rms, rad)", _n(lw.get("angle_law_rms")), f"counting floor {_n(lw.get('floor_rms'))}", "development.law_sphere.whole.angle_law_rms"],
+          ["Restore balance of the unmethylated record, (1 + 1/D)/3 at l* = 1/e", _n(rb.get("restore_balance")), f"{_n(rb.get('restore_balance_law'))} (bundle's law value); pump ceiling {LC.PUMP_CEILING:.4f}", "bare_side.score.restore_balance"]]
+    add(("p", "<b>The law's fixed marks beside this sample</b>:")); add(("table", ["Reading", "This sample", "The law", "Bundle key"], lr, [2.4, 0.9, 1.9, 1.9]))
+    # ---- 5. where ----
+    add(("h2", "5. Where: Locator places and the Globe"))
+    wh = o.get("where") or {}
+    if wh:
+        rows = []
+        for side in ("loss", "gain"):
+            x = wh.get(side) or {}; dl = x.get("detection_limit") or {}
+            rows.append([side, _n(x.get("tested")), _n(x.get("called")), _n(x.get("called_beyond_operating_limit")), _n(x.get("observed_over_expected")),
+                         f"{_n(dl.get('count_needed'))} calls ({_n(dl.get('times_expected'))} x expected)", _n(x.get("array_blind_called")), _n(x.get("places_in_bundle") or len(x.get("places") or []))])
+        add(("p", f"Places tested against the law's expected point in the sample's own shares, false discovery rate {_n(wh.get('fdr'))} (where.fdr). Loss: {words((wh.get('loss') or {}).get('meaning'))}. Gain: {words((wh.get('gain') or {}).get('meaning'))}."))
+        add(("table", ["Side", "Tested", "Called", "Beyond operating limit", "Observed / expected", "Detection limit", "Array-blind called", "Places in bundle"], rows, [0.5, 0.75, 0.6, 0.85, 0.8, 1.45, 0.8, 0.75]))
+        add(("note", "Keys: where.loss.* and where.gain.* (tested, called, called_beyond_operating_limit, observed_over_expected, detection_limit, array_blind_called, places_in_bundle)."))
+        fp = base + "_places.png"
+        try: RF.places_png(fp, {s: (wh.get(s) or {}).get("places") or [] for s in ("loss", "gain")}, title="Locator places by chromosome (the places carried in the bundle)"); add(("img", fp, 6.8))
+        except Exception as e: add(("note", f"places figure not drawn: {type(e).__name__}"))
+        top = []
+        for side in ("loss", "gain"):
+            for p in sorted((wh.get(side) or {}).get("places") or [], key=lambda p: p.get("q", 1))[:8]:
+                top.append([side, f"{p.get('chr')}:{_n(p.get('start'))}-{_n(p.get('end'))}", f"{words(p.get('kind'))}, {_n(p.get('cpgs'))} CpGs", f"{words(p.get('nearest_gene_refseq'))} ({words(p.get('relation_refseq'))})",
+                            words(p.get("cpg_context")), "no" if p.get("array_visible") is False else "yes", _n(p.get("times_expected")), f"{p.get('q', float('nan')):.1e}"])
+        add(("table", ["Side", "Place (hg19)", "Unit", "Nearest gene", "CpG context", "Array sees it", "x expected", "q"], top, [0.45, 1.6, 0.95, 1.4, 0.7, 0.55, 0.6, 0.6]))
+        add(("note", "Keys: where.loss.places[] and where.gain.places[] (chr, start, end, kind, cpgs, nearest_gene_refseq, relation_refseq, cpg_context, array_visible, times_expected, q); the eight lowest q per side. The full list is the bundle's places file (where.places_file)."))
+    else: add(("p", f"Locator places: {NIB}."))
+    wj = o.get("where_judged") or {}
+    if wj.get("readers"):
+        def _rd(s):
+            a = str(s).split("|"); return words(" ".join(x.replace("_", " ") for x in a if x not in ("default",)))
+        add(("p", f"<b>Calls judged</b> (where_judged): {words(wj.get('rule'))}; main cell {cname(wj.get('cell'))}."))
+        add(("table", ["Reader", "Called", "Beyond operating limit", "False places expected at most", "Label"],
+             [[_rd(r.get("reader")), _n(r.get("called")), _n(r.get("beyond_operating_limit")), _n(r.get("false_places_expected_at_most")), words(r.get("label"))] for r in wj["readers"]], [2.4, 0.7, 1.0, 1.3, 1.6]))
+    g = o.get("globe") or {}
+    if g.get("status") == "OK":
+        bc = g.get("blocks_changed_by") or {}; el = g.get("epimutation_load") or {}; tl = g.get("tilt") or {}
+        add(("p", f"<b>The Globe</b> on {words(g.get('atlas'))} (globe.atlas): {words(g.get('reference'))}; {words(g.get('orientation'))}. Blocks read {_n(g.get('blocks'))}; changed {_n(g.get('blocks_changed'))} "
+                  f"(right {_n((bc.get('right') or {}).get('called'))}, left {_n((bc.get('left') or {}).get('called'))}; on X and Y {_n(g.get('blocks_changed_on_XY'))}). Epimutation load (share of pixels beyond the three-sigma tail): "
+                  f"right {_n(el.get('right'))}, left {_n(el.get('left'))}, against the law's null of at most {_n(el.get('law_null_each_direction_at_most'))} each way. Large-scale tilt: monopole {_n(tl.get('monopole'))} "
+                  f"(null sd {_n(tl.get('monopole_null_sd'))}), dipole {_n(tl.get('dipole_amplitude'))} (null max {_n(tl.get('dipole_null_max'))}). Overdispersion {_n((g.get('overdispersion') or {}).get('phi'))} (globe.overdispersion.phi)."))
+        add(("p", f"<b>Globe picture:</b> {NIB} (the block map is the separate file {words(g.get('map_file'))})."))
+    else: add(("p", f"The Globe: {NIB}" + (f" ({words(g.get('reason'))})" if g.get("reason") else "") + "."))
+    # ---- 6. quality and uncertainty ----
+    add(("h2", "6. Quality and uncertainty"))
+    sv = o.get("sequencing_values") or {}; lc2 = o.get("lab_correction") or {}; cnt = bget(o, "iam_a.count") or {}
+    ab = bget(o, "iamrcell.gauge.atp_band") or {}; abv = ab.get("values") or {}; ra = bget(o, "reference.atlas_v3") or {}
+    q = [["Sites read / atlas sites", f"{_n(sv.get('sites_with_value'))} / {_n(sv.get('atlas_sites'))}", "sequencing_values.sites_with_value, .atlas_sites"],
+         ["Calls per site (median; p10)", f"{_n(sv.get('calls_per_site_median'))}; {_n(sv.get('calls_per_site_p10'))}", "sequencing_values.calls_per_site_median, _p10"],
+         ["Genome coverage (median chromosome share)", _n((sv.get("genome_coverage") or {}).get("median_share")), "sequencing_values.genome_coverage.median_share"],
+         ["Laboratory correction (non-conversion)", (f"applied: sample {_n(lc2.get('q_sample'))} \u00b1 {_n(lc2.get('q_sample_se'), 2)}, atlas {_n(lc2.get('q_atlas'))} ({_n(lc2.get('q_atlas_libraries'))} libraries), shift {_n(lc2.get('shift'))}" if lc2.get("applied") else NIB), "lab_correction.*"],
+         ["Laboratory term (calibration to the law)", f"{_n(ia.get('laboratory_term'))} (law module {LC.ATLAS_TERM_LAW}, measured by role)", "iam_a.laboratory_term"],
+         ["Islands meter (false calls at never-marked islands)", _n(nmi.get("meter_beside")), "never_marked_islands.meter_beside"],
+         ["Read-end damage", _n(cnt.get("end_damage")), "iam_a.count.end_damage"],
+         ["Copies (mean; false-call rate)", f"{_n(bget(o, 'development.copies.mean_copies'))}; {_n(bget(o, 'development.copies.false_call_rate'))}", "development.copies"],
+         ["Split-half reproducibility", _n(lw.get("halves")), "development.law_sphere.whole.halves"],
+         ["Overdispersion between read halves", _n((g.get("overdispersion") or {}).get("phi")), "globe.overdispersion.phi"],
+         ["ATP band: M", f"{_n((abv.get('M') or [None, None])[0])} to {_n((abv.get('M') or [None, None])[1])} (law module M = {LC.M:.4f})", "iamrcell.gauge.atp_band.values.M"],
+         ["ATP band: floor", f"{_sci_t((abv.get('FLOOR') or [None, None])[0])} to {_sci_t((abv.get('FLOOR') or [None, None])[1])} (law module {LC.FLOOR:.3e})", "iamrcell.gauge.atp_band.values.FLOOR"],
+         ["Reference files checked", f"{_n(bget(o, 'reference.files_checked'))}; refused {len(bget(o, 'reference.refused') or [])}", "reference.files_checked, .refused"],
+         ["Atlas copy at read time", f"{words(ra.get('state') or NIB)}: {_n(ra.get('files'))} files, {_n(ra.get('missing'))} missing", "reference.atlas_v3"]]
+    add(("table", ["Quantity", "This sample", "Bundle key"], q, [2.3, 2.9, 1.9]))
+    if ra.get("missing"): add(("flag", f"The atlas copy the chain read was a {words(ra.get('state'))} ({_n(ra.get('missing'))} files missing; reference.atlas_v3): readings that need a missing file did not run (see section 7)."))
+    add(("p", "<b>Uncertainty (GUM).</b> Each reading's standard uncertainty u is its counting uncertainty from the sample's own calls, as the bundle gives it. The normal operating range "
+              f"around 1 combines u (as ln) with the person-to-person width measured once (held side {LC.SD_PERSON_LN_HELD}, unmethylated side {LC.SD_PERSON_LND_BARE}; law module) at coverage "
+              "factor k = 2 (LC.OPERATING_HALFWIDTH). The gauge's ends carry the ATP band above (the measured in-cell range of the free energy of ATP). A reading beyond an operating limit is an "
+              "exceedance to monitor and re-check, not a medical finding."))
+    fr = o.get("fragment_channel") or {}
+    if fr: add(("note", f"Fragment channel: {words(fr.get('status')).lower()}: {words(fr.get('reason'))}"))
+    for f in o.get("red_flags") or []: add(("note", f"{words(f.get('level'))} {words(f.get('code'))}: {words(f.get('text'))}"))
+    for s in o.get("safeguards") or []:
+        d = words(s.get("detail")); d = "" if re.search(CLAIM_SCAN, d, re.I) else f" ({d})"   # the claim scan's own detail names the words it scans for
+        add(("note", f"Safeguard, {words(s.get('check'))}: {words(s.get('result'))}{d}"))
+    # ---- 7. what was not assessed ----
+    add(("h2", "7. What was not assessed"))
+    fam = bget(o, "iamrcell.families") or {}
+    na = [[words(f), words(r.get("reading")), words(r.get("status"))] for f, lst in fam.items() for r in lst if r.get("status")]
+    if na: add(("table", ["Family", "Reading", "Status"], na, [1.8, 3.9, 1.4])); add(("note", f"From iamrcell.families (readings {words(bget(o, 'iamrcell.readings_version'))}): every reading with a status; {_n(bget(o, 'iamrcell.not_gathered'))} not gathered for this sample."))
+    else: add(("p", f"The readings index (iamrcell): {NIB}."))
+    st = []
+    for k, x in list(o.items()) + [(f"development.{k2}", x2) for k2, x2 in (o.get("development") or {}).items()]:
+        if isinstance(x, dict) and str(x.get("status", "")).upper() in ("NOT_RUN", "NOT_READ", "ERROR", "REFUSED", "SKIPPED"):
+            st.append([k, words(x.get("status")).lower(), words(x.get("reason") or x.get("refusal") or "")[:400]])
+    if st: add(("table", ["Stage (bundle key)", "Status", "Reason"], st, [1.8, 0.8, 4.5]))
+    add(("p", f"Printed above as '{NIB}': birth marks covered, within-person readings, shared offset, the bounded posterior interval of the shares, the Globe picture" + ("" if ce else ", per-cell scores") + "."))
+    add(("note", "Research use only; not a diagnostic test. The operating range is an observation from limited reference data, like a laboratory's reference interval."))
+    o["_law_scores"] = SC
+    return K
+
+def law_text(K):
+    """All printed words of the blocks (for the word scans)."""
+    out = []
+    for b in K:
+        if b[0] in ("h2", "p", "note", "flag"): out.append(b[1])
+        elif b[0] == "table": out += [str(x) for x in b[1]] + [str(c) for r in b[2] for c in r]
+    return re.sub(r"<[^>]+>", " ", "\n".join(out))
+
+GAUGE_WORDS = None
+def word_scan(text):
+    """Refuse retired names, 'healthy', the claim words (report_v3.CLAIM_SCAN) and the gauge misreadings (cell_gauge_marks_v1.json 'forbidden')."""
+    hits = [m.group(0) for m in RETIRED.finditer(text)] + [m.group(0) for m in re.finditer(CLAIM_SCAN, text, re.I)]
+    for nm, rule in (_marks().get("forbidden") or {}).items():
+        if nm.startswith("_"): continue
+        for m in re.finditer(rule["pattern"], text):
+            ctx = text[max(0, m.start() - rule["window"]): m.end() + rule["window"]]
+            if re.search(rule["near"], ctx) and not re.search(r"(?i)\b(not|never|no longer|retired|wrong)\s+\S*\s*$", text[max(0, m.start() - 40): m.start()]):
+                if not (rule.get("unless_before") and re.search(rule["unless_before"], text[max(0, m.start() - rule["window"]): m.start()])): hits.append(f"{nm}: {m.group(0)}")
+    return hits
+
+def _html_blocks(K):
+    h = []
+    for b in K:
+        if b[0] == "h2": h.append(f"<h2>{E(b[1])}</h2>")
+        elif b[0] in ("p", "note", "flag"):
+            t = b[1] if re.fullmatch(r"(?s)(?:[^<]|<(?:/?b|/?i|br/?)>)*", b[1]) else E(b[1])
+            h.append(f"<p class='{'note' if b[0] == 'note' else 'flag' if b[0] == 'flag' else 'p'}'>{t}</p>")
+        elif b[0] == "table":
+            h.append("<table><tr>" + "".join(f"<th>{E(str(x))}</th>" for x in b[1]) + "</tr>" + "".join("<tr>" + "".join(f"<td>{E(str(c)).replace(chr(10), '<br>')}</td>" for c in r) + "</tr>" for r in b[2]) + "</table>")
+        elif b[0] == "img":
+            u = _uri(b[1]); h.append(f"<img src='{u}' style='max-width:100%'>" if u else "")
+    return "\n".join(h)
+
+def plain_rows(o, sid=None):
+    """The one-page plain summary: the sample, its sex, the detected cells and where each sits on the law's gauge."""
+    K = []; ce = bget(o, "each_cell.cells") or {}; sx = o.get("sex_reading") or {}
+    K.append(("p", f"Sample {words(sid if sid is not None else o.get('sample_id'))}, {words(o.get('specimen') or '')}; read by chain commit {words(bget(o, 'versions.chain_commit') or NIB)}. Sex read from the DNA: "
+                   f"{ {'M': 'male', 'F': 'female'}.get(sx.get('read_sex'), 'not read') }" + (f" (record: {words(sx.get('declared_sex'))})" if sx.get("declared_sex") else " (not declared in the record)") + "."))
+    K.append(("p", "Each reading is placed on IAM's Law: 1 is the law's reference point; to the left is less writing on the cell's DNA, toward the floor (the least writing a cell can run on); "
+                   "to the right is more writing, toward the ceiling (every identity site at a coin flip). The green band is the normal operating range."))
+    rows = []
+    for c in sorted(ce, key=lambda c: -(ce[c].get("share") or 0)):
+        x = ce[c]; h = x.get("held") or {}; b = x.get("bare") or {}
+        bh, _ = band_of(h.get("A_cell"), h.get("A_se"), LC.SD_PERSON_LN_HELD); bb, _ = band_of(b.get("B_cell"), b.get("B_se"), LC.SD_PERSON_LND_BARE)
+        def one(v, band, side):
+            if v is None: return "not assessable (too few molecules)" if side.get("status") else NIB
+            return f"{_n(v, 3)}: {state_of(v, band)}"
+        rows.append([cname(c), f"{100 * (x.get('share') or 0):.1f} %", one(h.get("A_cell"), bh, h), one(b.get("B_cell"), bb, b)])
+    if rows: K.append(("table", ["Cell found", "Share", "Maintenance (keeping marks)", "De novo (new marks)"], rows, [1.7, 0.7, 2.35, 2.35]))
+    else: K.append(("p", f"Per-cell readings: {NIB}."))
+    return K
+
+def build(o, out, sid):
+    """The one-button report: <out> (HTML) and <out>_researcher.pdf, <out>_plain.pdf, from the same blocks. Refuses retired words."""
+    o.pop("_globe_html", None); o.pop("_globe_prose", None)
+    o["_fig_base"] = os.path.splitext(os.path.abspath(out))[0]
+    when = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    K = law_rows(o, sid); KP = plain_rows(o, sid); o.pop("_fig_base", None); o.pop("_law_scores", None)
+    head = (f"IAMCell sample report \u00b7 sample {words(sid)} \u00b7 run {words(o.get('run_id'))} \u00b7 chain commit {words(bget(o, 'versions.chain_commit') or NIB)} \u00b7 built {when}")
+    text = head + "\n" + law_text(K) + "\n" + law_text(KP)
+    hits = word_scan(text)
+    if hits: raise ValueError("report_v4: the report would print words it may not print: " + "; ".join(sorted(set(hits)))[:400])
+    H = (f"<html><head><meta charset='utf-8'><title>IAMCell sample report - {E(words(sid))}</title>{CSS}</head><body>"
+         f"<p class='meta'>{E(head)}</p><h1>IAMCell sample report: {E(words(sid))}</h1>"
+         "<p class='note'><b>Research use only. Not a diagnostic test.</b> Every reading is placed on IAM's Law: the floor at the left, 1 (the law's reference point) in the middle, "
+         "the ceiling (every identity site at a coin flip) at the right.</p>" + _html_blocks(K) + "<h2>Plain summary</h2>" + _html_blocks(KP) + "</body></html>")
+    hh = re.sub(r"<[^>]+>", " ", re.sub(r"src='data:[^']+'", "", H)); hits = word_scan(hh)
+    if hits: raise ValueError("report_v4: the HTML would print words it may not print: " + "; ".join(sorted(set(hits)))[:400])
+    open(out, "w", encoding="utf-8").write(H)
+    try:
+        import report_pdf_v4 as RP
+        pdfs = RP.build_law_pdfs(K, KP, out, sid, head)
+    except Exception as e: pdfs = {"error": f"{type(e).__name__}: {e}"[:300]}
+    try:   # the printed PDFs are scanned too (their fixed text is written by report_pdf_v4)
+        import pypdfium2 as _pdm
+        for k_, p_ in pdfs.items():
+            if k_ in ("researcher", "plain"):
+                d_ = _pdm.PdfDocument(p_); h_ = word_scan(" ".join(d_[i].get_textpage().get_text_range() for i in range(len(d_))))
+                if h_: raise ValueError(f"report_v4: the {k_} PDF prints words it may not print: " + "; ".join(sorted(set(h_)))[:300])
+    except ImportError: pass
+    return {"out": out, "bytes": len(H), "pdfs": pdfs, "blocks": len(K)}

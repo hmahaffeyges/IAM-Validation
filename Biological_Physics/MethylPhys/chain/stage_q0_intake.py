@@ -206,3 +206,19 @@ def sex_reading(per_chrom, declared=None, age=None):
     dc = str(declared or "").strip().upper()[:1] or None
     rec["check"] = "NOT_DECLARED" if not dc else ("UNCLEAR" if not s else ("PASS" if dc == s else "MISMATCH"))
     return rec
+
+
+def sex_first(o):
+    """The bundle with 'sample_sex' as its FIRST block (2026-12-11): the sex read from the sample's own molecules, what it was read from, the sex
+    given in the sample record, and whether they agree. Read before anything else is reported; the sex chromosomes and allelic sites then leave
+    every per-CpG law reading on every sample (a 1/2 there is X inactivation or an allele, not a coin flip). Returns a new dict, same keys after it."""
+    r = o.get("sex_reading") or {}
+    chk = r.get("check")
+    block = dict(read=r.get("read_sex"), read_from=(dict(chrX_over_autosomes=r.get("x_ratio"), chrY_over_autosomes=r.get("y_ratio"), rule=SEX_RULE) if r.get("read_sex") else None),
+                 given_in_record=r.get("declared_sex"),
+                 agreement={"PASS": "AGREES", "MISMATCH": "DISAGREES", "NOT_DECLARED": "NO SEX GIVEN", "UNCLEAR": "READ UNCLEAR", "NOT_READ": "NOT READ"}.get(chk, "NOT READ"),
+                 reason=r.get("reason"),
+                 then="the sex chromosomes, chrM and allelic sites leave every per-CpG law reading")
+    out = {"sample_sex": block}
+    out.update({k: v for k, v in o.items() if k not in ("sample_sex", "sex_reading")})
+    return out

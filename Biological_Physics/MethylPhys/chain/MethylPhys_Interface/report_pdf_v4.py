@@ -120,3 +120,46 @@ def build_pdfs(o, F, out, sid, when):
                                "colored points are ordinary; colored patches mean the changes are bunched together along the genome.")])]
     res["plain"] = doc(base + "_plain.pdf", st)
     return res
+
+
+# ===== IAMCell report PDFs (2026-12-11): researcher and plain, from report_v4's blocks =====
+S.update({k: ParagraphStyle(k, **{"fontName": "DV", **v}) for k, v in dict(
+    cell=dict(fontSize=7.2, leading=9.0, textColor=INK), cellh=dict(fontSize=7.2, leading=9.0, textColor=INK, fontName="DVB"),
+    key=dict(fontSize=6.4, leading=8.0, textColor=SUB)).items()})
+def _cellp(x, st="cell"):
+    t = html.escape(str(x)).replace("\n", "<br/>")
+    return Paragraph(t, S[st])
+def blocks_to_flowables(K, width_in=7.3):
+    """report_v4 blocks -> reportlab flowables (one renderer for the one-button report and the researcher report)."""
+    out = []
+    for b in K:
+        if b[0] == "h2": out.append(P(html.escape(b[1]), "h2"))
+        elif b[0] == "p": out.append(P(b[1], "body")); out.append(Spacer(1, 3))
+        elif b[0] == "note": out.append(P(html.escape(b[1]) if "<" not in b[1] else b[1], "small")); out.append(Spacer(1, 3))
+        elif b[0] == "flag": out.append(P(html.escape(b[1]), "flag")); out.append(Spacer(1, 4))
+        elif b[0] == "table":
+            ws = list(b[3]); sc = width_in / sum(ws); ws = [w * sc for w in ws]
+            rows = [[_cellp(x, "cellh") for x in b[1]]] + [[_cellp(c) for c in r] for r in b[2]]
+            if len(rows) > 1 or b[1]: out.append(_tbl(rows, ws)); out.append(Spacer(1, 4))
+        elif b[0] == "img":
+            i = _img(b[1], min(b[2], width_in))
+            if i: out.append(i); out.append(Spacer(1, 3))
+    return out
+
+def build_law_pdfs(K, KP, out, sid, head):
+    base = os.path.splitext(os.path.abspath(out))[0]; res = {}
+    def foot(c, d):
+        c.saveState(); c.setFont("DV", 7); c.setFillColor(SUB)
+        c.drawString(0.6 * inch, 0.35 * inch, f"IAMCell sample report \u00b7 {sid} \u00b7 research use only, not a diagnostic test"); c.drawRightString(letter[0] - 0.6 * inch, 0.35 * inch, f"page {d.page}"); c.restoreState()
+    def doc(path, story):
+        SimpleDocTemplate(path, pagesize=letter, leftMargin=0.6 * inch, rightMargin=0.6 * inch, topMargin=0.55 * inch, bottomMargin=0.6 * inch,
+                          title=f"IAMCell sample report {sid}", author="IAMCell").build(story, onFirstPage=foot, onLaterPages=foot); return path
+    top = [P(html.escape(head), "meta"), P(f"IAMCell sample report: {html.escape(str(sid))}", "h1"),
+           P("The cell's writing on IAM's Law, read on one sample", "sub"), Spacer(1, 4),
+           P("<b>Research use only. Not a diagnostic test.</b> Every reading is placed on IAM's Law: the floor (the least writing a cell can run on) at the left, "
+             "1 (the law's reference point) in the middle, the ceiling (every identity site at a coin flip) at the right. Each number carries the bundle key it was read from.", "note"), Spacer(1, 6)]
+    res["researcher"] = doc(base + "_researcher.pdf", top + blocks_to_flowables(K))
+    res["plain"] = doc(base + "_plain.pdf", [P(html.escape(head), "meta"), P(f"Sample summary: {html.escape(str(sid))}", "h1"), Spacer(1, 4)] + blocks_to_flowables(KP)
+                       + [Spacer(1, 6), P("<b>Research use only. Not a diagnostic test.</b> A reading outside its operating range is an exceedance to monitor and re-check; it is not a medical finding. "
+                                          "The full readings, with their uncertainties and the bundle keys, are in the researcher report.", "note")])
+    return res
