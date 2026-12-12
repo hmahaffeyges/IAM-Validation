@@ -8464,3 +8464,119 @@ Also open:
 - the array law layers;
 - purified methylomes for the cell types missing from both atlases;
 - answers on how the field shares its work, on methylation entropy and epimutation load, and on the names for the information-geometry and the restore balance methods.
+
+### 2026-12-11 · Day summary
+**Set out:** The day opened with the remaining tools being wired on the information-sphere branch (OW-PLASMA-PER-CELL) and the laboratory term being re-measured through the counter's exact expectation. The aims were:
+
+- fix every failing planted check by its cause, with no bar moved;
+- settle the four releases of the public package and their READMEs, with what is new to the field highlighted;
+- compare the branch with the signed-off chain on main;
+- give every sub-agent the same math and the same context as the lead;
+- then finish building and wiring the whole chain before any known-answer run.
+
+The 12-10 day log was written and published first (DAYLOG), as the gate requires.
+
+**Ran, and how each came out:** The laboratory term through the exact expectation read 0.9114 (95 % 0.9024 to 0.9183). Later, while fixing the suddenness check, we noticed that this term matched the law's two-neighbor factor. The per-call loss is the maintenance error per site itself, so the atlas laboratory's term is 1. The plan entries were written before the runs, and a binned test across regions was launched. That test could not decide by its own rule; this is recorded in the register, and its machines were stopped.
+
+The Deconvolver's five failing checks failed together. Interval calibration on Google (40 mixtures, each read 50 times) found the cause: the present cells' shares read low because the small shares of absent cells were normalized away. A refit on the called cells alone, with a bootstrap of the whole procedure, met every bar written first. It was built beside main's solver, which was not changed. Late in the day the full check run showed it had not reached the one button. The button's sequencing path went through stage_d21, which called main's solver directly, so the refit had no caller. This was written in the register before the fix, and stage_d21 now sends the v3 case to the refit.
+
+Comparing the branch with main showed that the v3 sequencing solver, introduced on 12-10, no longer forbade negative shares. That is why a report had shown shares above 100 % and intervals below zero.
+
+The full check run read 76 checks, and 69 passed. Of the others:
+
+- two were fixed and passed on rerun: the entropy check's plant moved to the per-site form, and the planted-copy tool;
+- two trace to the solver path above;
+- W_DOMAINS missed by a small margin in one domain;
+- W_LAWREF ran out of time;
+- the array route check (W_ARRAY_LAWTEST) failed for the transfer-curve reason below.
+
+The known-answer harness got three fixes:
+
+- the truth on the counter's own rule, per site;
+- molecules keyed as the chain keys them;
+- noise at measured values: copy overdispersion φ = 2.0456 from read halves, and array noise from the array atlas's posterior spread.
+
+A chromosome-21 canary found four more problems:
+
+- per-cell truth taken against the mixture;
+- a mismatch in the judge's rule;
+- jobs mounting only part of the atlas;
+- negative shares in the identifier stack.
+
+All four were fixed. The atlas door now names any missing archive (W_ATLAS_DOOR); the identifier stack reads against the sample's own present cells (W_STACK_MIX).
+
+For the array transfer, eight established estimators were tried on curve-shaped plants. With the true curve the reading is 0, so the comparison is right and only the curve estimate is biased. None met the bar as written, so nothing was committed and no bar was moved.
+
+**Successes:**
+
+- The nine core values of the law in the realignment file agree exactly with the chain's law module: M, the floor, g/f, the maintenance error, E_hold, φ, Q_cell, l* and the ceiling.
+- The called-cell refit met every bar.
+- The four releases were named: the atlases, the Reference Scale, the Deconvolution Suite and the Fidelity Suite. The side-by-side table, IAMCell beside current practice, is printed first in the READMEs, the database and the SOP. The release folders were pushed to the IAMCell repository.
+- The equations-of-state study document was generated from the law module.
+- A plain-language guide for everyone was written.
+- The two-route cross-calibration's coverage was fixed with the GUM coverage factor (Student t). Retired section names left the bundle (W_PUBLIC_NAMES). The rows wiring was committed (fbeb8cd).
+
+**Learned:**
+
+- The signed-off math on main is the reference. A departure on the branch stands only if it is an agreed derivation recorded in the register.
+- The per-call loss is the per-site maintenance error.
+- Copying matters little beside holding, erasing and writing.
+- A literature search placed each method as new to methylation or new in form.
+
+Method review for the day: before any wiring change, compare the function with its signed-off version on main and name the register entry that allows the departure.
+
+**Errors (the agent's own), and what caught each:**
+
+- I first decided to correct instrument rows to match new branch code. The author's question about why published math would change caught it, and the decision was reversed in the register.
+- Decoder blocks were deleted or overwritten while keys were filtered, and the one button's main entry was overwritten by a loader. The one-source check caught each, and each was restored from a backup.
+- I treated failing checks as recorded results. The author caught it, and each failure was diagnosed by cause.
+- I said the known-answer test could run before every row was built and wired. The author caught it, and the order was set: build and wire, then synthetic, then real data.
+- British spelling had reached the public documents. The author caught it, and a spelling guard now blocks it.
+- I proposed an array data test before the merge and removing instruments that fail. The author caught it: fix first, remove only if it cannot be fixed.
+- Only half of the per-site machines were launched at first. The machine check caught it.
+- Several long reads came back as previews and were taken as read. Re-reading in short pieces caught it.
+
+**The author's instructions and corrections:** In order through the day:
+
+- Mention what the Locator can do in the releases, and highlight what is new to the field, the methods from cosmic-microwave-background analysis among them.
+- Name no other work by association: only where an equation coincides or where it helps a reader place IAMCell.
+- The signed-off chain is the reference; the problems came from the new wiring.
+- The first outreach goes to a group in our own country that already works on methylation measurement and its reproducibility.
+- Sub-agents must have the same math and context as the lead.
+- Present the physics as the equations of state of a continuously paid, dynamic record, with full derivations, as an informational power grid.
+- Build and wire everything before the known-answer run, then synthetic data, then real data; get all of it done, including the rows still to build and the decisions owed.
+- Fix the failing checks.
+- American spelling only; no author language or quotes in any public document; enforce rules with code blockers.
+- Field terms where the field has them; our own terms explained, with a glossary.
+- No more than two sub-agents; work efficiently.
+- A guide for family and friends; a short README section on what this could mean for the field.
+- Make sure researchers get the full atlas, and let anyone run the whole chain from the repository with one button, without loading the atlas on their own laptop.
+
+**Path changes:**
+
+- The signed-off math is the reference for the branch.
+- The per-site maintenance error replaces the per-call form throughout.
+- The called-cell refit is on the one button's path.
+- Every sub-agent's task carries the context pack.
+- Outreach is planned first to NIST, the FDA-led SEQC2 EpiQC study and BLOODPAC.
+- A finish-the-chain plan is in the work list: A, the atlas and the one button run in the cloud from the repository; B, build; C, checks; D, synthetic; E, real data, held until D passes.
+
+**Data:** The 12-11 backup is in iCloud and Google with one fingerprint (9daaa53e…): 14,923 files in the archive and 36,831 rows in the manifest. The commissioning item now points at US reference data: the EpiQC methylation data on the seven Genome in a Bottle cell lines, and NIST's candidate cfDNA methylation reference materials.
+
+**Machines:** All of the day's machine runs were on Google, on 4-CPU machines, the only type offered:
+
+- the interval calibration and the three owed checks;
+- the per-site machines, in two halves;
+- the binned test across regions;
+- the streamed full check run;
+- the one button on the full atlas;
+- the chromosome-21 and whole-genome synthetic canaries.
+
+**Open at turnover:**
+
+- the Deconvolver checks rerun on the refit's path;
+- W_DOMAINS and W_LAWREF;
+- the array transfer, with a smoothed deconvolution tuned by leaving cells out;
+- the one-button workflow in the cloud;
+- the remaining rows to build and the decisions owed;
+- then the whole-chain known-answer run, and only after it, real data.

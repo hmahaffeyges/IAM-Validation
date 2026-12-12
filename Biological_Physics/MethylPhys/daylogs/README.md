@@ -4,6 +4,7 @@ _One per day, generated from `CANON/daylogs/` by `CANON/daylog.py`. Each is what
 
 | date | the day |
 |---|---|
+| [2026-12-11](2026-12-11.md) | The signed-off math made the reference; the per-site maintenance error found; the Deconvolver's failures diagnosed and the called-cell refit put on the button's path; four releases named; the finish-the-chain plan |
 | [2026-12-10](2026-12-10.md) | The six tool families merged and checked on the branch; the planted copy's cause found and the counter's exact expectation wired; the person share wired; four releases named; the laboratory term re-measured on Google |
 | [2026-12-09](2026-12-09.md) | Atlas_IAMCell v3 published on Zenodo; the derivations complete and the field named; the single-source design adopted; atlas v3 and the law wired into the chain on the branch |
 | [2026-12-08](2026-12-08.md) | D's slope derived and in the chain; the atlas rebuilt at one CpG per pixel for 74 cell types; the counter's bend found; the field named information thermodynamics of the methylome |

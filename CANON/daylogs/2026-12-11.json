@@ -1,0 +1,45 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-11",
+ "title": "The signed-off math made the reference; the per-site maintenance error found; the Deconvolver's failures diagnosed and the called-cell refit put on the button's path; four releases named; the finish-the-chain plan",
+ "set_out": "Wire the remaining tools on the branch and fix every failing check by its cause; settle the four releases; check the branch against the signed-off chain on main; give every sub-agent the same math and context",
+ "open_at_turnover": "The Deconvolver checks on the refit's path; W_DOMAINS and W_LAWREF; the array transfer; the one-button workflow in the cloud; the remaining rows to build and decisions owed; then the whole-chain known-answer run, then real data",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "entries": [
+    {
+     "title": "Laboratory term through the counter's exact expectation",
+     "what": "Laboratory term through the counter's exact expectation",
+     "status": "development",
+     "outcome": "0.9114 (95 % 0.9024 to 0.9183) on the atlas laboratory's libraries; later in the day superseded by the per-site maintenance error, under which the atlas laboratory's term is 1",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Deconvolver interval calibration",
+     "what": "Deconvolver interval calibration",
+     "status": "development",
+     "outcome": "present shares read low because absent cells' small shares were normalized away; the called-cell refit with a whole-procedure bootstrap met every bar written first",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Branch against the signed-off chain on main",
+     "what": "Branch against the signed-off chain on main",
+     "status": "development",
+     "outcome": "the v3 sequencing solver had lost non-negativity on 12-10; the signed-off math was made the reference and every departure sorted into agreed and not agreed",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    }
+   ],
+   "heading": "Ran, and how each came out"
+  }
+ ]
+}
