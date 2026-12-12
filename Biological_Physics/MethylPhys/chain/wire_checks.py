@@ -979,7 +979,7 @@ def _WDOM_draw(P, seed, n_mol, loose_factor=1.0, bare_factor=1.0, c_f=0.01, w=(0
     return lines, pad(np.where(bare, 1 - level, q_true)), pad(np.where(bare, 1 - level, q_law))
 
 
-def W_DOMAINS(seeds=10, n_mol=100000):
+def W_DOMAINS(seeds=10, n_mol=100000, seed0=1):
     """Loose and firm domains of EACH present cell on its own layout (A5), read on the counter's exact expectation (A4), and bare runs with the
     islands meter's excess removed (A8): stage_atlas_layers.domains_and_runs. Bars (a)-(g) in the second results note."""
     import stage_atlas_layers as AL, stage_law_sphere as LS, stage_law_constants as LC
@@ -993,7 +993,7 @@ def W_DOMAINS(seeds=10, n_mol=100000):
             sets[(c, kind)] = np.r_[False, mem & (P["cls"][j] == 1), False]
     R1 = {k: [] for k in sets}; R15 = {k: [] for k in sets}; K15 = {k: [] for k in sets}; ex1 = []; ex15 = []; B1, B2, B1raw = [], [], []
     with _lab(1.0):
-        for s in range(1, seeds + 1):
+        for s in range(seed0, seed0 + seeds):
             for factor, R in ((1.0, R1), (1.5, R15)):
                 lines, qt, ql = _WDOM_draw(P, 1000 * s + int(10 * factor), n_mol, loose_factor=factor)
                 mols = LS.held_molecules(lines); C = LS.count_pat_cpg(lines, n)

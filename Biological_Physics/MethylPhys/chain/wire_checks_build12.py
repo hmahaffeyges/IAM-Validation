@@ -227,10 +227,10 @@ def _simset_one(seed, person_noise, held_X=1.3, shares=(0.6, 0.4)):
     return dict(A=[c["X"]["held"]["A_cell"], c["Y"]["held"]["A_cell"]], B=[c["X"]["bare"]["B_cell"], c["Y"]["bare"]["B_cell"]], key=key, shares=list(f))
 
 
-def W_SIMSET(seeds=10):
+def W_SIMSET(seeds=10, seed0=1):
     res = {}
     for arm, pn in (("law", False), ("person", True)):
-        R = [_simset_one(s, pn) for s in range(1, seeds + 1)]
+        R = [_simset_one(s, pn) for s in range(seed0, seed0 + seeds)]
         tA = np.array([r["key"]["effective_held"] for r in R]); tB = np.array([r["key"]["effective_bare"] for r in R])
         dA = np.array([r["A"] for r in R]) - tA; dB = np.array([r["B"] for r in R]) - tB; dS = np.array([r["shares"] for r in R]) - np.array([r["key"]["shares"] for r in R])
         sem = lambda v: v.std(0, ddof=1) / math.sqrt(len(v))
