@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **66 Python files** holding **1065 functions** (nested ones included); 1065 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **66 Python files** holding **1066 functions** (nested ones included); 1066 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -134,7 +134,7 @@ Read from the code at build time: the one command can load **66 Python files** h
 | `stage_globe_v3.py` | 415 | 25 | 0 | 0 |
 | `stage_fragments.py` | 634 | 32 | 0 | 0 |
 | `stage_entropy_law.py` | 326 | 16 | 0 | 0 |
-| `stage_atlas_layers.py` | 589 | 30 | 0 | 0 |
+| `stage_atlas_layers.py` | 624 | 31 | 0 | 0 |
 | `stage_percell_law.py` | 192 | 7 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 228 | 12 | 0 | 0 |
@@ -8266,13 +8266,15 @@ Per cell X it computes the matched filter f = Σ w·sgn(l−o)·(k − n·o) / �
 Output keys under `atlas_layers.identifier_stack.cells[X]`: `stacked_share`, `stacked_share_se`, `stacked_share_over_se`, `S_X` (Σ w·k, the row's weighted written calls), `S_X_without_cell` (Σ w·n·o), `identifiers`, `identifiers_covered`, `calls`; also `identifiers_left_out`. No law constant enters: the law appears only through the layer law_level.
 Credit: signal stacking (galaxy and CMB stacking), the matched filter, and marker effect size (Loyfer et al. 2023).
 
-*Code:* `stage_atlas_layers.py` line 193 (35 lines) · arguments: Ccpg, r, mk, aside, cells, table · calls: not called on the traced runs · files named: `identifiers_stable.parquet`
+Background (FIN-B7, 2026-12-12). At each identifier of cell X, the expected level without X is what this sample's other cells give there: their law levels weighted by the Deconvolver's shares, renormalized without X (the same reference the Deconvolver's stack_z uses). The atlas's others_mean, an unweighted mean over every other cell type, is used only where that cannot be formed, and the record counts identifiers on each (identifiers_on_the_sample_background, identifiers_on_others_mean). On a mixture whose background is not that mean, the old reference read an absent cell at -0.33; the planted check W_STACK_MIX reads it at 0.
+
+*Code:* `stage_atlas_layers.py` line 209 (54 lines) · arguments: Ccpg, r, mk, aside, cells, table, shares · calls: not called on the traced runs · files named: `identifiers_stable.parquet`
 
 ### `stage_atlas_layers.py::sum_factor`
 
 Pure function. Takes {lag: correlation} and n, and returns 1 + 2 Σ_{k<n} (1 − k/n) ρ(k). This is the person variance of a sum over n consecutive CpGs divided by n times the per-CpG person variance. Between measured lags, ρ takes the value at the nearer measured lag below. Beyond the last lag (100 CpGs) it keeps the value at 100.
 
-*Code:* `stage_atlas_layers.py` line 230 (8 lines) · arguments: rho, n · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 265 (8 lines) · arguments: rho, n · calls: not called on the traced runs
 
 ### `stage_atlas_layers.py::person_covariance`
 
@@ -8280,26 +8282,26 @@ Reads `tier0/dictionary.json`, `cells[*].person_covariance_by_lag`, with lags 1,
 Output under `atlas_layers.person_covariance.cells[X]`: `correlation_by_lag`, and `sum_factor_at_pixel` at the chain's block size (`pixel_cpgs`). Cells without donor halves have `measured` = False.
 Credit: CMB noise covariance. Note: the tier-1 layers c1 and c2 are NOT this covariance. c1 is the counting part of the donor-half difference d1, [pA(1−pA)/(nA−1) + pB(1−pB)/(nB−1)]/4. c2 is the exact hypergeometric counting variance of the read-half difference d2, Var(pA−pB)/4.
 
-*Code:* `stage_atlas_layers.py` line 306 (10 lines) · arguments: r, cells, block · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 341 (10 lines) · arguments: r, cells, block · calls: not called on the traced runs
 
 ### `stage_atlas_layers.py::noise_source`
 
 Changed (2026-12-11): the libraries whose donor halves decide a cell's person-variance source are those purity_rule keeps. Output gains `purity_rule`. A cell whose second half is impure now reads "borrowed".
 
-*Code:* `stage_atlas_layers.py` line 318 (11 lines) · arguments: r, cells · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 353 (11 lines) · arguments: r, cells · calls: not called on the traced runs
 
 ### `stage_atlas_layers.py::lab_split`
 
 Reads `tier0/labsplit/labsplit_summary.json`: per cell type `units_ok, mean_z2, mean_z2_held, mean_z2_bare, share_abs_z_gt3, median_d_held, median_d_bare, KA5_held_ln_ratio`, plus `block_mean_z2`, which is not carried. It also reads `tier0/labsplit/labsplit_<cell>.npz` array `z` (per Law Sphere unit, 592,067 units) and the Locator's called places (`o["where"][loss|gain].places[*].unit`).
 Output under `atlas_layers.lab_split`: `cell_types` (the summary), `places.rows[*] = {side, unit, z: {cell type: z at the unit}}`. When the map's unit count differs from the sample's pixel count, the output is `places.status` = NOT_ALIGNED. Measured by role: it calibrates the laboratory term.
 
-*Code:* `stage_atlas_layers.py` line 331 (22 lines) · arguments: r, where, n_units · calls: not called on the traced runs · files named: `labsplit/labsplit_summary.json`
+*Code:* `stage_atlas_layers.py` line 366 (22 lines) · arguments: r, where, n_units · calls: not called on the traced runs · files named: `labsplit/labsplit_summary.json`
 
 ### `stage_atlas_layers.py::read`
 
 Changed (2026-12-11): adds `purity_rule`, `loose_firm_domains` and `bare_runs` to bundle key `atlas_layers`.
 
-*Code:* `stage_atlas_layers.py` line 500 (31 lines) · arguments: Ccpg, r, shares, where, block, n_units, cpg_mask, set_aside, mols · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 535 (31 lines) · arguments: Ccpg, r, shares, where, block, n_units, cpg_mask, set_aside, mols · calls: not called on the traced runs
 
 ### `stage_atlas_layers.py::_dictionary`
 
@@ -8311,43 +8313,43 @@ Reads the atlas v3 dictionary (one entry per cell) through the manifest-checked 
 
 rho_at(rho, lags). New, decision D9. The person-difference correlation of one cell at CpG lags, from its measured correlation by lag, by sum_factor's rule: between measured lags the nearer measured lag below; below the first measured lag 0. Measured by role.
 
-*Code:* `stage_atlas_layers.py` line 240 (9 lines) · arguments: rho, lags · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 275 (9 lines) · arguments: rho, lags · calls: not called on the traced runs
 
 ### `stage_atlas_layers.py::correlated_chi2_var`
 
 correlated_chi2_var(cpg, S, f, v, rho). New, decision D9. sum_ij R_ij^2 for a chi-square summed over markers whose person differences correlate along the genome: for every pair closer than the largest measured lag, c_ij = sum_g f_g^2 S_ig S_jg rho_g(lag) and R_ij = c_ij / sqrt(v_i v_j). Pairs farther apart than the largest measured lag are taken as uncorrelated (the correlation is measured only out to that lag). Returns (sum_ij R_ij^2, pairs); N when nothing correlates.
 
-*Code:* `stage_atlas_layers.py` line 251 (19 lines) · arguments: cpg, S, f, v, rho · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 286 (19 lines) · arguments: cpg, S, f, v, rho · calls: not called on the traced runs
 
 ### `stage_atlas_layers.py::apply_set_aside`
 
 apply_set_aside(Ccpg, r=None). New, decision D8. The sex chromosomes, chrM and allelic candidates leave every per-CpG law reading (Law Sphere, Locator, Globe, entropy, unmethylated side), as the atlas-layer readings already did: a 1/2 from an allele is not the coin flip. The sample's calls on each mask bit are recorded first (set_aside_calls); then every count array of the per-CpG counter is set to 0 at the set-aside CpGs, in place, after identification by address has read them. Without atlas v3 nothing is changed and the record says why. Output: status, applied, set_aside_from_readings, calls_total, by_bit, cpgs_left_out, and _mask (the per-CpG mask bits, for the atlas-layer readings; not written to the bundle).
 
-*Code:* `stage_atlas_layers.py` line 272 (15 lines) · arguments: Ccpg, r · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 307 (15 lines) · arguments: Ccpg, r · calls: not called on the traced runs
 
 ### `stage_atlas_layers.py::_x_at`
 
 _x_at(cpgs, cells, r). New, decision D7. The domain looseness x (x250 / 250) of the named cells at the given CpG numbers, from the atlas v3 x250 layer, every chromosome the manifest lists. A CpG without a value takes x = 1 (the law reference's convention) and is counted.
 
-*Code:* `stage_atlas_layers.py` line 289 (15 lines) · arguments: cpgs, cells, r · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 324 (15 lines) · arguments: cpgs, cells, r · calls: not called on the traced runs
 
 ### `stage_atlas_layers.py::purity_rule`
 
 purity_rule(r, table=None) -> (kept libraries, record). Reads `tier0/libraries.csv` through the atlas manifest (or a given DataFrame). Keeps the libraries with use = 1 and purity >= PURITY_MIN; names every library left out (below the bar or with no purity). When the table has no purity column the rule cannot be checked: status NOT_CHECKED, applied False, the libraries are kept and the record says so (the atlas v3 build itself removed libraries below 0.85, its README). Output under `atlas_layers.purity_rule`: `rule`, `bar`, `status`, `applied`, `libraries_listed`, `libraries_kept`, `libraries_left_out`, `left_out` (library, cell, purity). Used by noise_source and stage_lawprint.type_points.
 
-*Code:* `stage_atlas_layers.py` line 355 (16 lines) · arguments: r, table · calls: not called on the traced runs · constants read: `PURITY_MIN` · files named: `libraries.csv`, `tier0/libraries.csv`
+*Code:* `stage_atlas_layers.py` line 390 (16 lines) · arguments: r, table · calls: not called on the traced runs · constants read: `PURITY_MIN` · files named: `libraries.csv`, `tier0/libraries.csv`
 
 ### `stage_atlas_layers.py::_stretches`
 
 Pure function. The maximal runs of consecutive True in a genome-ordered flag whose span pos[last] - pos[first] is at least min_bp; returns (first, last) index pairs.
 
-*Code:* `stage_atlas_layers.py` line 377 (4 lines) · arguments: flag, pos, min_bp · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 412 (4 lines) · arguments: flag, pos, min_bp · calls: not called on the traced runs
 
 ### `stage_atlas_layers.py::bare_runs_of`
 
 Pure function. Unmethylated runs along one genome-ordered class vector (0 unclassed, 1 held, 2 bare, 3 loose): the bare CpGs between two held or loose CpGs form one run when there are at least RUN_MIN_CPGS (3) of them; unclassed CpGs inside a run are bridged, never at its ends; a held or loose CpG always ends a run (long form 1f.41).
 
-*Code:* `stage_atlas_layers.py` line 383 (8 lines) · arguments: cls_row, min_cpgs · calls: not called on the traced runs · constants read: `RUN_MIN_CPGS`
+*Code:* `stage_atlas_layers.py` line 418 (8 lines) · arguments: cls_row, min_cpgs · calls: not called on the traced runs · constants read: `RUN_MIN_CPGS`
 
 ### `stage_atlas_layers.py::domains_and_runs`
 
@@ -8356,7 +8358,7 @@ Loose and highly methylated domains: the sample's domain looseness x = Σ f_c x_
 Unmethylated runs: runs of >= 3 CpGs bare in every present cell (bare_runs_of on the mixture's classes); the sample's methylated calls over calls there against the atlas's law level at those CpGs (STRAY_DOMAIN at each cell's layout) mixed in the shares; reading = observed / law, 1 the law's stray writing, right of 1 more writing. The islands meter is not removed here (as the entropy stage reads strays). Output under `atlas_layers.bare_runs`: `runs`, `cpgs`, `methylated_calls`, `calls`, `stray_rate`, `law_stray_rate`, `reading`, `reading_se`. Runs unique to one cell are read per cell by stage_percell_law (bundle key each_cell).
 Law pieces: L_STAR, EPS_DOMAIN, A_CONTROL_FREE, OPERATING_HALFWIDTH, SD_PERSON_LN_HELD (all from stage_law_constants).
 
-*Code:* `stage_atlas_layers.py` line 393 (83 lines) · arguments: Ccpg, r, mk, aside, shares, mols · calls: not called on the traced runs · constants read: `DOMAIN_MIN_BP`, `RUN_MIN_CPGS` · files named: `percell_ref_v3.npz`, `tier0 percell_ref_v3.npz`
+*Code:* `stage_atlas_layers.py` line 428 (83 lines) · arguments: Ccpg, r, mk, aside, shares, mols · calls: not called on the traced runs · constants read: `DOMAIN_MIN_BP`, `RUN_MIN_CPGS` · files named: `percell_ref_v3.npz`, `tier0 percell_ref_v3.npz`
 
 ### `stage_atlas_layers.py::_mol_chunks`
 
@@ -8398,7 +8400,7 @@ The present cells matched to the atlas v3 dictionary (share above 0), their shar
 
 Reads the published atlas tables (the release's tier0 tables named in PUBLISHED_TABLES) and returns their row counts, or the rows when asked, so the chain reads the atlas exactly as released rather than a local copy.
 
-*Code:* `stage_atlas_layers.py` line 481 (17 lines) · arguments: r, tables, rows · calls: not called on the traced runs · constants read: `PUBLISHED_TABLES` · files named: `import pyarrow.parquet`
+*Code:* `stage_atlas_layers.py` line 516 (17 lines) · arguments: r, tables, rows · calls: not called on the traced runs · constants read: `PUBLISHED_TABLES` · files named: `import pyarrow.parquet`
 
 ### `stage_atlas_layers.py::column_calibration_build`
 
@@ -8410,26 +8412,32 @@ detection 0.984 against the analytic 0.983; the fixed 0.90-1.10 band flagged 0.1
 Decision 2026-12-11: Once per atlas release: run jobs/owed_k17_columns.py on the per-library exact reads, copy atlas_law_calibration_v3.json into
 Runtime Matrices/Atlas_Law_Calibration/, add it to the reference manifest, re-run the release check and one sample through the one button.
 
-*Code:* `stage_atlas_layers.py` line 564 (17 lines) · arguments: per_library, out · calls: not called on the traced runs · constants read: `CAL_V3`
+*Code:* `stage_atlas_layers.py` line 599 (17 lines) · arguments: per_library, out · calls: not called on the traced runs · constants read: `CAL_V3`
 
 ### `stage_atlas_layers.py::column_calibration`
 
 The calibration the one button attaches to every record naming an atlas cell: the atlas v3 file when built, else the earlier atlas's v1 file
 labeled as such.
 
-*Code:* `stage_atlas_layers.py` line 582 (7 lines) · arguments: path · calls: not called on the traced runs · constants read: `CAL_V1`, `CAL_V3`
+*Code:* `stage_atlas_layers.py` line 617 (7 lines) · arguments: path · calls: not called on the traced runs · constants read: `CAL_V1`, `CAL_V3`
 
 ### `stage_atlas_layers.py::_u_median`
 
 The median of the per-unit values over units with at least one call; the robust center used by the atlas column calibration flag.
 
-*Code:* `stage_atlas_layers.py` line 560 (3 lines) · arguments: n, width, draws, seed · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 595 (3 lines) · arguments: n, width, draws, seed · calls: not called on the traced runs
 
 ### `stage_atlas_layers.py::ensure_keys`
 
 `ensure_keys(o, why)`. Keys that `read()` wrote are kept exactly as written. When `atlas_layers` is absent (an array sample, or a sample without its molecules as a .pat file), it is written as `dict(status="NOT_RUN", reason=why)` and each of the three keys is written NOT_RUN with the same reason. When `atlas_layers` is present but did not reach a key (the atlas is not available, or a stage error), that key is written NOT_RUN with the stage's own status and reason. Returns `{"atlas_layers.<key>": reason}` for the keys it wrote. It computes nothing and changes no reading.
 
-*Code:* `stage_atlas_layers.py` line 539 (15 lines) · arguments: o, why · calls: not called on the traced runs · constants read: `ROW_KEYS`
+*Code:* `stage_atlas_layers.py` line 574 (15 lines) · arguments: o, why · calls: not called on the traced runs · constants read: `ROW_KEYS`
+
+### `stage_atlas_layers.py::_levels_at`
+
+Reads the law level of each named cell at given CpG numbers from the atlas's law_level layer. It opens only the chromosome files whose manifest CpG range meets the CpGs asked for, and returns one row per CpG and one column per cell. The identifier stack uses it to form each identifier's background from the cells present in the sample.
+
+*Code:* `stage_atlas_layers.py` line 193 (14 lines) · arguments: r, cpgs, cells · calls: not called on the traced runs
 
 ### `stage_fragments.py::windows`
 

@@ -15480,7 +15480,7 @@
   },
   {
    "file": "stage_atlas_layers.py",
-   "lines": 589,
+   "lines": 624,
    "functions": [
     {
      "file": "stage_atlas_layers.py",
@@ -15675,19 +15675,37 @@
     },
     {
      "file": "stage_atlas_layers.py",
+     "function": "_levels_at",
+     "name": "_levels_at",
+     "line": 193,
+     "end": 206,
+     "args": [
+      "r",
+      "cpgs",
+      "cells"
+     ],
+     "lines": 14,
+     "doc": "The law level of each named cell at the given CpG numbers (tier1/law_level, every chromosome file whose manifest range meets them): a DataFrame indexed by CpG, one column per cell; CpGs no file carries are absent.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
      "function": "identifier_stack",
      "name": "identifier_stack",
-     "line": 193,
-     "end": 227,
+     "line": 209,
+     "end": 262,
      "args": [
       "Ccpg",
       "r",
       "mk",
       "aside",
       "cells",
-      "table"
+      "table",
+      "shares"
      ],
-     "lines": 35,
+     "lines": 54,
      "doc": "Signal stacking with brilliance weights over each cell's stable identifiers (the matched filter in the module text).",
      "constants": [],
      "data_files": [
@@ -15699,8 +15717,8 @@
      "file": "stage_atlas_layers.py",
      "function": "sum_factor",
      "name": "sum_factor",
-     "line": 230,
-     "end": 237,
+     "line": 265,
+     "end": 272,
      "args": [
       "rho",
       "n"
@@ -15715,8 +15733,8 @@
      "file": "stage_atlas_layers.py",
      "function": "rho_at",
      "name": "rho_at",
-     "line": 240,
-     "end": 248,
+     "line": 275,
+     "end": 283,
      "args": [
       "rho",
       "lags"
@@ -15731,8 +15749,8 @@
      "file": "stage_atlas_layers.py",
      "function": "correlated_chi2_var",
      "name": "correlated_chi2_var",
-     "line": 251,
-     "end": 269,
+     "line": 286,
+     "end": 304,
      "args": [
       "cpg",
       "S",
@@ -15750,8 +15768,8 @@
      "file": "stage_atlas_layers.py",
      "function": "apply_set_aside",
      "name": "apply_set_aside",
-     "line": 272,
-     "end": 286,
+     "line": 307,
+     "end": 321,
      "args": [
       "Ccpg",
       "r"
@@ -15766,8 +15784,8 @@
      "file": "stage_atlas_layers.py",
      "function": "_x_at",
      "name": "_x_at",
-     "line": 289,
-     "end": 303,
+     "line": 324,
+     "end": 338,
      "args": [
       "cpgs",
       "cells",
@@ -15783,8 +15801,8 @@
      "file": "stage_atlas_layers.py",
      "function": "person_covariance",
      "name": "person_covariance",
-     "line": 306,
-     "end": 315,
+     "line": 341,
+     "end": 350,
      "args": [
       "r",
       "cells",
@@ -15800,8 +15818,8 @@
      "file": "stage_atlas_layers.py",
      "function": "noise_source",
      "name": "noise_source",
-     "line": 318,
-     "end": 328,
+     "line": 353,
+     "end": 363,
      "args": [
       "r",
       "cells"
@@ -15816,8 +15834,8 @@
      "file": "stage_atlas_layers.py",
      "function": "lab_split",
      "name": "lab_split",
-     "line": 331,
-     "end": 352,
+     "line": 366,
+     "end": 387,
      "args": [
       "r",
       "where",
@@ -15835,8 +15853,8 @@
      "file": "stage_atlas_layers.py",
      "function": "purity_rule",
      "name": "purity_rule",
-     "line": 355,
-     "end": 370,
+     "line": 390,
+     "end": 405,
      "args": [
       "r",
       "table"
@@ -15856,8 +15874,8 @@
      "file": "stage_atlas_layers.py",
      "function": "_stretches",
      "name": "_stretches",
-     "line": 377,
-     "end": 380,
+     "line": 412,
+     "end": 415,
      "args": [
       "flag",
       "pos",
@@ -15873,8 +15891,8 @@
      "file": "stage_atlas_layers.py",
      "function": "bare_runs_of",
      "name": "bare_runs_of",
-     "line": 383,
-     "end": 390,
+     "line": 418,
+     "end": 425,
      "args": [
       "cls_row",
       "min_cpgs"
@@ -15891,8 +15909,8 @@
      "file": "stage_atlas_layers.py",
      "function": "domains_and_runs",
      "name": "domains_and_runs",
-     "line": 393,
-     "end": 475,
+     "line": 428,
+     "end": 510,
      "args": [
       "Ccpg",
       "r",
@@ -15917,8 +15935,8 @@
      "file": "stage_atlas_layers.py",
      "function": "published_tables",
      "name": "published_tables",
-     "line": 481,
-     "end": 497,
+     "line": 516,
+     "end": 532,
      "args": [
       "r",
       "tables",
@@ -15938,8 +15956,8 @@
      "file": "stage_atlas_layers.py",
      "function": "read",
      "name": "read",
-     "line": 500,
-     "end": 530,
+     "line": 535,
+     "end": 565,
      "args": [
       "Ccpg",
       "r",
@@ -15961,8 +15979,8 @@
      "file": "stage_atlas_layers.py",
      "function": "ensure_keys",
      "name": "ensure_keys",
-     "line": 539,
-     "end": 553,
+     "line": 574,
+     "end": 588,
      "args": [
       "o",
       "why"
@@ -15979,8 +15997,8 @@
      "file": "stage_atlas_layers.py",
      "function": "_u_median",
      "name": "_u_median",
-     "line": 560,
-     "end": 562,
+     "line": 595,
+     "end": 597,
      "args": [
       "n",
       "width",
@@ -15997,8 +16015,8 @@
      "file": "stage_atlas_layers.py",
      "function": "column_calibration_build",
      "name": "column_calibration_build",
-     "line": 564,
-     "end": 580,
+     "line": 599,
+     "end": 615,
      "args": [
       "per_library",
       "out"
@@ -16015,8 +16033,8 @@
      "file": "stage_atlas_layers.py",
      "function": "column_calibration",
      "name": "column_calibration",
-     "line": 582,
-     "end": 588,
+     "line": 617,
+     "end": 623,
      "args": [
       "path"
      ],
@@ -20368,5 +20386,5 @@
   }
  ],
  "n_files": 66,
- "n_functions": 1065
+ "n_functions": 1066
 }

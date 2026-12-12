@@ -1494,6 +1494,52 @@ CHECKS["W_ATLAS_DOOR"] = W_ATLAS_DOOR
 
 
 
+def W_STACK_MIX(seeds=20, first=301):
+    """FIN-B7 (2026-12-12): the identifier stack in a real mixture. A synthetic atlas of three cells, B (the sample's background, share 0.95),
+    X (present, 0.05) and Y (absent), 600 identifiers each for X and Y, with others_mean set to the unweighted mean of a wider panel and so NOT
+    the sample's background (as in a real atlas of 74 types). The sample is drawn from the true mixture: each identifier's level is
+    sum over cells of share x law level, 30 calls. Bars written before the run (seed test, k = 2 on the mean over 20 seeds): (a) X's stacked share
+    within 2 standard errors of 0.05; (b) Y's within 2 standard errors of 0; (c) every identifier read on the sample's own background.
+    Recorded beside them (no bar): Y's mean on the old others_mean background, the size of the mismatch the fix removes."""
+    import pandas as pd, csv, shutil, stage_atlas_layers as AL
+    n, nid = 6000, 600; rng0 = np.random.default_rng(5); cells = ["B", "X", "Y"]
+    d = tempfile.mkdtemp(); os.makedirs(f"{d}/tier0"); os.makedirs(f"{d}/tier1/law_level")
+    json.dump({"cells": {c: {"L": 0.2, "kappa": 0.6} for c in cells}}, open(f"{d}/tier0/dictionary.json", "w"))
+    L = {c: rng0.choice([0.96, 0.04], n, p=[0.6, 0.4]) for c in cells}
+    iX = np.arange(1, nid + 1); iY = np.arange(nid + 1, 2 * nid + 1)
+    L["X"][iX - 1] = np.where(np.arange(nid) < nid // 2, 0.96, 0.04); L["B"][iX - 1] = 1 - L["X"][iX - 1]; L["Y"][iX - 1] = L["B"][iX - 1]
+    L["Y"][iY - 1] = np.where(np.arange(nid) < nid // 2, 0.96, 0.04); L["B"][iY - 1] = 1 - L["Y"][iY - 1]; L["X"][iY - 1] = L["B"][iY - 1]
+    cpg = np.arange(1, n + 1)
+    pd.DataFrame(dict(cpg=cpg, pos=cpg * 9, **{c: L[c].astype(np.float32) for c in cells})).to_parquet(f"{d}/tier1/law_level/law_level_chr1.parquet")
+    om = lambda idx, own: np.clip(0.5 * (1 - L[own][idx - 1]) + 0.5 * rng0.uniform(0.3, 0.7, len(idx)), 0, 1)   # a wider panel's mean, not B
+    I = pd.DataFrame(dict(cpg=np.r_[iX, iY], cell=["X"] * nid + ["Y"] * nid, cls=np.r_[np.where(L["X"][iX - 1] > 0.5, 1, 2), np.where(L["Y"][iY - 1] > 0.5, 1, 2)].astype(np.int8),
+                          law_level=np.r_[L["X"][iX - 1], L["Y"][iY - 1]].astype(np.float32), others_mean=np.r_[om(iX, "X"), om(iY, "Y")].astype(np.float32),
+                          brill10=rng0.uniform(1, 3, 2 * nid).astype(np.float32)))
+    I.to_parquet(f"{d}/tier0/identifiers_stable.parquet")
+    rows = []
+    for root, _, fs in os.walk(d):
+        for f in fs:
+            q = os.path.join(root, f); rel = os.path.relpath(q, d)
+            rows.append(dict(file=rel, bytes=os.path.getsize(q), sha256=hashlib.sha256(open(q, "rb").read()).hexdigest(), rows="", row_groups="",
+                             cpg_first=1 if rel.startswith("tier1/") else "", cpg_last=n if rel.startswith("tier1/") else ""))
+    pd.DataFrame(rows).to_csv(f"{d}/manifest.csv", index=False)
+    sh = {"B": 0.95, "X": 0.05, "Y": 0.0}; lev = sum(sh[c] * L[c] for c in cells)
+    fX, fY, fYold, onbg, tot = [], [], [], [], []
+    for sd in range(first, first + seeds):
+        rng = np.random.default_rng(sd); Z = lambda: np.zeros(n + 2); C = dict(err=Z(), opp=Z(), meth_a=Z(), calls_a=Z(), meth_b=Z(), calls_b=Z())
+        k = rng.binomial(30, lev); C["calls_a"][1:n + 1] = 15; C["calls_b"][1:n + 1] = 15; C["meth_a"][1:n + 1] = k // 2; C["meth_b"][1:n + 1] = k - k // 2
+        new = AL.identifier_stack(C, d, shares={"B": 0.95, "X": 0.05}); old = AL.identifier_stack(C, d)
+        fX.append(new["cells"]["X"]["stacked_share"]); fY.append(new["cells"]["Y"]["stacked_share"]); fYold.append(old["cells"]["Y"]["stacked_share"])
+        onbg.append(new["identifiers_on_the_sample_background"]); tot.append(new["identifiers_on_the_sample_background"] + new["identifiers_on_others_mean"])
+    shutil.rmtree(d)
+    fX, fY, fYold = map(np.asarray, (fX, fY, fYold)); sem = lambda v: float(v.std(ddof=1) / np.sqrt(len(v)))
+    ok = abs(fX.mean() - 0.05) <= 2 * sem(fX) and abs(fY.mean()) <= 2 * sem(fY) and all(a == b for a, b in zip(onbg, tot))
+    return ok, dict(X_mean=round(float(fX.mean()), 5), X_sem=round(sem(fX), 5), Y_mean=round(float(fY.mean()), 5), Y_sem=round(sem(fY), 5),
+                    on_sample_background=f"{min(onbg)}/{max(tot)}", Y_mean_on_old_others_mean=round(float(fYold.mean()), 5))
+CHECKS["W_STACK_MIX"] = W_STACK_MIX
+
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

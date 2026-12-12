@@ -5500,6 +5500,8 @@ Per cell X it computes the matched filter f = Σ w·sgn(l−o)·(k − n·o) / �
 Output keys under `atlas_layers.identifier_stack.cells[X]`: `stacked_share`, `stacked_share_se`, `stacked_share_over_se`, `S_X` (Σ w·k, the row's weighted written calls), `S_X_without_cell` (Σ w·n·o), `identifiers`, `identifiers_covered`, `calls`; also `identifiers_left_out`. No law constant enters: the law appears only through the layer law_level.
 Credit: signal stacking (galaxy and CMB stacking), the matched filter, and marker effect size (Loyfer et al. 2023).
 
+Background (FIN-B7, 2026-12-12). At each identifier of cell X, the expected level without X is what this sample's other cells give there: their law levels weighted by the Deconvolver's shares, renormalized without X (the same reference the Deconvolver's stack_z uses). The atlas's others_mean, an unweighted mean over every other cell type, is used only where that cannot be formed, and the record counts identifiers on each (identifiers_on_the_sample_background, identifiers_on_others_mean). On a mixture whose background is not that mean, the old reference read an absent cell at -0.33; the planted check W_STACK_MIX reads it at 0.
+
 ### stage_atlas_layers.py::sum_factor
 Pure function. Takes {lag: correlation} and n, and returns 1 + 2 Σ_{k<n} (1 − k/n) ρ(k). This is the person variance of a sum over n consecutive CpGs divided by n times the per-CpG person variance. Between measured lags, ρ takes the value at the nearer measured lag below. Beyond the last lag (100 CpGs) it keeps the value at 100.
 
@@ -5587,6 +5589,9 @@ The median of the per-unit values over units with at least one call; the robust 
 
 ### stage_atlas_layers.py::ensure_keys
 `ensure_keys(o, why)`. Keys that `read()` wrote are kept exactly as written. When `atlas_layers` is absent (an array sample, or a sample without its molecules as a .pat file), it is written as `dict(status="NOT_RUN", reason=why)` and each of the three keys is written NOT_RUN with the same reason. When `atlas_layers` is present but did not reach a key (the atlas is not available, or a stage error), that key is written NOT_RUN with the stage's own status and reason. Returns `{"atlas_layers.<key>": reason}` for the keys it wrote. It computes nothing and changes no reading.
+
+### stage_atlas_layers.py::_levels_at
+Reads the law level of each named cell at given CpG numbers from the atlas's law_level layer. It opens only the chromosome files whose manifest CpG range meets the CpGs asked for, and returns one row per CpG and one column per cell. The identifier stack uses it to form each identifier's background from the cells present in the sample.
 
 ### stage_fragments.py::windows
 Reads one chromosome's sorted CpG positions (bp). For each CpG it returns the first and one-past-last index of the CpGs within ±83 bp (FRAGMENT_BP 167 // 2), i.e. the CpGs one 167 bp cell-free fragment centered on it can carry together. Geometry only (chromatosome, Lo et al. 2010; Snyder et al. 2016); no law piece. Output: two index arrays.

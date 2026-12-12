@@ -190,7 +190,23 @@ def constitutive_background(Ccpg, r, mk=None, aside=0, shares=None, mols=None):
     return out
 
 
-def identifier_stack(Ccpg, r, mk=None, aside=0, cells=None, table=None):
+def _levels_at(r, cpgs, cells):
+    """The law level of each named cell at the given CpG numbers (tier1/law_level, every chromosome file whose manifest range meets them):
+    a DataFrame indexed by CpG, one column per cell; CpGs no file carries are absent."""
+    import pandas as pd
+    M = V3.manifest(r); cpgs = np.unique(np.asarray(cpgs, np.int64)); parts = []
+    for rel, v in M.items():
+        if not (rel.startswith("tier1/law_level/") and rel.endswith(".parquet")): continue
+        chrom = rel.rsplit("/", 1)[-1][len("law_level_"):-len(".parquet")]
+        lo, hi = (int(v["cpg_first"]), int(v["cpg_last"])) if v.get("cpg_first") and v.get("cpg_last") else (None, None)
+        want = cpgs if lo is None else cpgs[(cpgs >= lo) & (cpgs <= hi)]
+        if not len(want): continue
+        T = V3.layer("law_level", chrom, cols=list(cells), r=r, cpg_range=None if lo is None else (int(want.min()), int(want.max())))
+        parts.append(T[T["cpg"].isin(want)].set_index("cpg")[list(cells)])
+    return pd.concat(parts) if parts else pd.DataFrame(columns=list(cells))
+
+
+def identifier_stack(Ccpg, r, mk=None, aside=0, cells=None, table=None, shares=None):
     """Signal stacking with brilliance weights over each cell's stable identifiers (the matched filter in the module text)."""
     import pandas as pd
     I = table if table is not None else pd.read_parquet(V3.tier0("identifiers_stable.parquet", r=r),
@@ -205,7 +221,24 @@ def identifier_stack(Ccpg, r, mk=None, aside=0, cells=None, table=None):
     if cells is not None:
         want = {str(c).strip().lower() for c in cells}; ok &= np.array([str(c).strip().lower() in want for c in cell])
     i, l, o, w, cell = i[ok], l[ok], o[ok], w[ok], cell[ok]
-    k = meth[i]; nn = calls[i]; g = l - o; sg = np.sign(g)
+    # FIN-B7 (2026-12-12): the background at each identifier is what THIS sample's other cells give there: the share-weighted law level of the
+    # present cells other than the identifier's own cell (the Deconvolver's shares, renormalised without that cell), as stack_z (B19) reads
+    # against the sample without the cell. The atlas's others_mean (an unweighted mean over every other cell type) is used only where that
+    # cannot be formed (no shares, no law_level layer, or no other present cell with a law level there), and the record says how many.
+    bg_from = np.zeros(len(i), bool)
+    if shares:
+        f, _ = _exact_cells(shares, _dictionary(r)["cells"])
+        if f:
+            try:
+                Lv = _levels_at(r, i, list(f)).reindex(i)
+                S = np.array([f[c] for c in Lv.columns]); A = Lv.to_numpy(float)
+                own = np.array([[str(cn) == str(cc) for cc in Lv.columns] for cn in cell]).reshape(len(i), len(Lv.columns))
+                Wt = np.where(np.isfinite(A) & ~own, S[None, :], 0.0); num = (np.where(Wt > 0, A, 0.0) * Wt).sum(1); den = Wt.sum(1)
+                bg = np.where(den > 0, num / np.where(den > 0, den, 1.0), np.nan); use = np.isfinite(bg)
+                o = np.where(use, bg, o); bg_from = use
+            except (AssertionError, OSError, KeyError, ValueError): pass
+    k = meth[i]; nn = calls[i]; g = l - o; keep = g != 0
+    i, l, o, w, cell, k, nn, g, bg_from = i[keep], l[keep], o[keep], w[keep], cell[keep], k[keep], nn[keep], g[keep], bg_from[keep]; sg = np.sign(g)
     D = pd.DataFrame(dict(cell=cell, num=w * sg * (k - nn * o), den=w * nn * np.abs(g), S=w * k, S0=w * nn * o, cov=(nn > 0).astype(np.int64),
                           calls=nn, one=1, w=w, g=g, o=o, nn=nn))
     G = D.groupby("cell")[["num", "den", "S", "S0", "cov", "calls", "one"]].sum()
@@ -223,7 +256,9 @@ def identifier_stack(Ccpg, r, mk=None, aside=0, cells=None, table=None):
         else: rec.update(stacked_share=None, reason="no call at this cell's identifiers")
         res[str(c)] = rec
     return dict(status="OK", label="each cell's identifiers stacked with brilliance weights (matched filter; signal stacking as in galaxy and CMB stacking)",
-                weights="brill10 (the atlas's stacking weight)", reference="the law's level for the cell (law_level) against the other cells' mean (others_mean, measured layout)",
+                weights="brill10 (the atlas's stacking weight)",
+                reference="the law's level for the cell (law_level) against this sample's other cells: their law levels weighted by the Deconvolver's shares (the atlas's unweighted mean of every other cell type, others_mean, only where that cannot be formed)",
+                identifiers_on_the_sample_background=int(bg_from.sum()), identifiers_on_others_mean=int((~bg_from).sum()),
                 identifiers_left_out=int((~ok).sum()), left_out_because="outside the sample's CpG range, no law level or mean, zero weight, or on a set-aside mask bit", cells=res)
 
 
@@ -517,7 +552,7 @@ def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_ma
         D = _dictionary(r)["cells"]; by = {str(c).strip().lower(): c for c in D}
         named = sorted({by[str(c).strip().lower()] for c, v in shares.items() if v and str(c).strip().lower() in by}) or None
     for key, fn in (("constitutive_background", lambda: constitutive_background(Ccpg, r, mk, aside, shares=shares, mols=mols)),
-                    ("identifier_stack", lambda: identifier_stack(Ccpg, r, mk, aside)),
+                    ("identifier_stack", lambda: identifier_stack(Ccpg, r, mk, aside, shares=shares)),
                     ("person_covariance", lambda: person_covariance(r, named, block)),
                     ("noise_source", lambda: noise_source(r, named)),
                     ("lab_split", lambda: lab_split(r, where, n_units)),
