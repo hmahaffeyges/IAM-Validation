@@ -1560,6 +1560,10 @@ CHECKS["W_PUBLIC_NAMES"] = W_PUBLIC_NAMES
 
 
 
+from wire_checks_counter import W_END_DAMAGE, W_DISPERSION, W_COUPLING, W_TILE_LINE   # rows A08, C10, C11, C13 (2026-12-12; register 'COUNTER ROW CHECKS plan')
+for _k, _f in (("W_END_DAMAGE", W_END_DAMAGE), ("W_DISPERSION", W_DISPERSION), ("W_COUPLING", W_COUPLING), ("W_TILE_LINE", W_TILE_LINE)): CHECKS[_k] = _f
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:
