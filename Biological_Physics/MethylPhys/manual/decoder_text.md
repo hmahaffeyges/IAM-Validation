@@ -5064,6 +5064,8 @@ At the median calls and median expected share of the tested pixels, finds the sm
 
 The smallest passing count is found by bisection between the expected count and the median calls (the tail p falls monotonically with the count), the same answer as scanning every count, in about twenty evaluations instead of up to millions.
 
+A count whose tail is not a number (a non-integer median call count, where the binomial is undefined) never passes, as in the full scan it replaced; on integer counts the bisection returns the scan's count exactly (checked on every call of W_LOCATOR).
+
 ### stage_where.py::read
 The Locator's reading. It takes the pixel counts C (stage_law_sphere.to_units), the law's expected point X (stage_law_sphere.expect_v3) and phi. For each side it gives:
 - the pixels tested and the places called (Benjamini-Hochberg 5 %);

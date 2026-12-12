@@ -145,11 +145,12 @@ def detection_limit(n, s, phi, width, side, cut):
     nm, sm = float(np.median(n)), float(np.median(s)); em = nm * sm
     pf = lambda x_: float(null_p(np.array([float(x_)]), np.array([nm]), np.array([sm]), phi, width, side)[0])
     lo, hi = int(np.floor(em)), int(nm)   # the tail p falls with the count, so the smallest passing count is found by bisection (same answer as a full scan)
-    if pf(hi) > cut: return dict(median_calls=round(nm, 1), median_expected=round(em, 3), count_needed=None, times_expected=None)
-    if pf(lo) <= cut: hi = lo
+    passes = lambda x_: bool(pf(x_) <= cut)   # NaN (a non-integer call count) never passes, as in a full scan
+    if not passes(hi): return dict(median_calls=round(nm, 1), median_expected=round(em, 3), count_needed=None, times_expected=None)
+    if passes(lo): hi = lo
     while hi - lo > 1:
         mid = (lo + hi) // 2
-        if pf(mid) <= cut: hi = mid
+        if passes(mid): hi = mid
         else: lo = mid
     return dict(median_calls=round(nm, 1), median_expected=round(em, 3), count_needed=int(hi), times_expected=round(float(hi / max(em, 1e-12)), 2))
 

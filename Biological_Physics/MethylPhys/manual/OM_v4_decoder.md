@@ -7472,6 +7472,8 @@ At the median calls and median expected share of the tested pixels, finds the sm
 
 The smallest passing count is found by bisection between the expected count and the median calls (the tail p falls monotonically with the count), the same answer as scanning every count, in about twenty evaluations instead of up to millions.
 
+A count whose tail is not a number (a non-integer median call count, where the binomial is undefined) never passes, as in the full scan it replaced; on integer counts the bisection returns the scan's count exactly (checked on every call of W_LOCATOR).
+
 *Code:* `stage_where.py` line 141 (14 lines) · arguments: n, s, phi, width, side, cut · calls: not called on the traced runs
 
 ### `stage_where.py::read`
