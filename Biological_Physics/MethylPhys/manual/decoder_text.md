@@ -1347,6 +1347,8 @@ Before any reading of a sequenced sample (a .pat, .bam, GEO molecule file, site 
 
 Sequencing defaults (FIN-B8, 2026-12-12): the one button no longer sets an older Deconvolver reference file or a provisional megakaryocyte column for sequenced samples. Atlas_IAMCell v3 identifies every sequenced sample and holds megakaryocytes.
 
+Former development and testing tools: the one button carries switches named --dev-... that were built to develop or test instruments. They are kept and available, and the one button does not use them unless one is typed on the command line; the SOP section 'Former development and testing tools' lists each with what it was for. The switches the one button sets itself are listed there too.
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
