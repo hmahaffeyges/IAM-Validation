@@ -5604,7 +5604,7 @@ Reads the footprint shares and the Deconvolver's `cell_shares` rows. For the cel
 
 ### stage_fragments.py::tables_from_arrays
 Works on one chromosome: its atlas classes for every cell, and the domain looseness x250 of the cells present. All-held CpGs are those every cell holds. All-bare CpGs come from the atlas's own list (`percell_ref_v3.allbare`), or else are those every cell keeps bare. For each present cell it gives two levels:
-- the per-call unwritten probability at all-held CpGs, q with q(1 − q)² = T ε and ε = `EPS_DOMAIN`(x, L), through `EPS_LAB` and `stage_law_sphere.loss_of_eps` (framework section 4);
+- the per-call unwritten probability at all-held CpGs, q = T ε (per site) and ε = `EPS_DOMAIN`(x, L), through `EPS_LAB` and `stage_law_sphere.loss_of_eps` (framework section 4);
 - the stray level at all-bare CpGs, `STRAY_DOMAIN`(x, L, κ).
 
 L and κ are each cell's own values from the atlas dictionary, measured by role; a cell without its own κ takes `KAPPA_POOLED`, flagged by `stage_percell_law.cell_params`. Output: held and bare CpG numbers with their PH and PB arrays (float32).
@@ -5620,7 +5620,7 @@ A three-state recursion (0, 1 or 2 trailing unwritten calls), vectorized over mo
 
 ### stage_fragments.py::_law_states
 The three law states' per-call written probability at the reference point x = l* and the sample's loose share L:
-- held: 1 − q, with q(1 − q)² = T·`EPS_DOMAIN`(`L_STAR`, L);
+- held: 1 − q, with q = T·`EPS_DOMAIN`(`L_STAR`, L) (per site);
 - bare: `STRAY_DOMAIN`(`L_STAR`, L, `KAPPA_POOLED`);
 - coin flip: `CEILING_EPS`, the full surface.
 
