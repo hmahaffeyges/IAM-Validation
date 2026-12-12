@@ -270,10 +270,11 @@ def unknown_column(A, U, cls=None):
     return col, dict(held=int((st == 0).sum()), bare=int((st == 1).sum()), loose=int((st == 2).sum()))
 
 
-def catch_all(y, n, A, S, phi, ucol, w0=None):
+def catch_all(y, n, A, S, phi, ucol, w0=None, keep=None):
     """The unknown cell (reference-free catch-all column): one more column beside the 74, its level from IAM's Law (unknown_column), solved with
     the shares and the platform line in the same unbiased fixed-weight fit (sum of all shares 1). Its person spread is taken as the atlas cells'
     median at each marker. Interval share +/- k u from the joint model; detected when the interval excludes 0."""
+    if keep is not None and len(keep) >= 2: A = A[:, keep]; S = S[:, keep]   # the unknown fitted with the called cells alone (option E, as the headline shares)
     Au = np.column_stack([A, ucol]); Su = np.column_stack([S, np.median(S, 1)]); r = fit_v3(y, n, Au, Su, phi, w=w0)
     K = A.shape[1]; fu = float(r["f"][K]); u = float(np.sqrt(max(r["cov"][K, K], 0.0)))
     return dict(share=round(fu, 5), u=round(u, 5), interval=[round(fu - K_COVER * u, 5), round(fu + K_COVER * u, 5)], detected=bool(fu - K_COVER * u > 0),
@@ -485,7 +486,7 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
     cells = []
     for k, t in enumerate(T):
         sib = [j for j in range(nC) if grp[j] == grp[k]]; wk = _brill_weights(layk, k, len(y))
-        e_f, s_f = ilc_v3(k, sib, fit["z"], A, f, v, b, wk if wk is not None else np.ones(len(y)), fit["L"])
+        e_f, s_f = ilc_v3(k, sib, fit["z"], A, fm["f"], v, b, wk if wk is not None else np.ones(len(y)), fit["L"])
         lsh = float(f[sib].sum()); lse = float(np.sqrt(max(Cj[np.ix_(sib, sib)].sum(), 0.0)))
         sz = stack_z(k, y, nn, A, S, ph, fit["w"], v, wk); Sk = Son[:, sup.index(k)] if (Son is not None and k in sup) else Sm[:, k]
         _rf = Son is not None and k in sup   # restored 2026-12-11 (main, EDIT358 safeguard): a CALLED cell's headline share from the refit on the called cells only;
@@ -519,7 +520,7 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
         xu = np.where(np.isfinite(xu), xu, LC.L_STAR)
         try:
             ucol, states = unknown_column(A, unknown_states(xu, Lu, LC.KAPPA_POOLED), None if layk is None else layk["cls"])
-            out["unknown_cell"] = dict(catch_all(y, nn, A, S, ph, ucol), majority_states=states, loose_share_used=round(Lu, 4),
+            out["unknown_cell"] = dict(catch_all(y, nn, A, S, ph, ucol, keep=sup), majority_states=states, loose_share_used=round(Lu, 4),
                 loose_share_source="the sample's own" if loose_share is not None else "median of the atlas cells' L (the sample's own not given)",
                 looseness=("median over the atlas cells at each marker" if layk is not None else "l* = 1/e at every marker (atlas layout not available)"),
                 state_source=("the atlas layout's majority class" if layk is not None else "the reference levels against the coin flip (atlas layout not available)"),

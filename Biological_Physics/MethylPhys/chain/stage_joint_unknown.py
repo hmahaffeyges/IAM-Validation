@@ -104,8 +104,9 @@ def read(Y, Nn, A, S, U, cells, boot=BOOT, groups=GROUPS, seed=0):
         tr, te = np.nonzero(grp != g)[0], np.nonzero(grp == g)[0]
         st_g, _, _, _ = solve(Y[tr], Nn[tr], A, S, U[tr], st0=st); agree += (st_g == st)
         for s in te:
-            ok = Nn[s] > 0; f0 = _solve(Y[s, ok], A[ok], S[ok], Nn[s, ok]); r0, _ = _rss(Y[s, ok], A[ok], S[ok], Nn[s, ok], f0)
-            Au = np.column_stack([A, U[s][np.arange(nM), st_g]]); f1 = _solve(Y[s, ok], Au[ok], Su[ok], Nn[s, ok]); r1, _ = _rss(Y[s, ok], Au[ok], Su[ok], Nn[s, ok], f1)
+            ok = Nn[s] > 0; f0 = _solve(Y[s, ok], A[ok], S[ok], Nn[s, ok]); r0, _v0 = _rss(Y[s, ok], A[ok], S[ok], Nn[s, ok], f0)
+            Au = np.column_stack([A, U[s][np.arange(nM), st_g]]); f1 = _solve(Y[s, ok], Au[ok], Su[ok], Nn[s, ok])
+            r1 = float(((Y[s, ok] - Au[ok] @ f1) ** 2 / _v0).sum())   # the same weights as r0 (the model without the column), so the drop is the plain chi-square drop
             dof = max(int(ok.sum()) - int((f0 > 0).sum()), 1); T.append((r0 - r1) / (r0 / dof))
     T = np.array(T); Tm = float(T.mean()); Tse = math.sqrt(1.25 / len(T)); resolved = agree == groups
     level = np.median(U[:, np.arange(nM), st], 0)

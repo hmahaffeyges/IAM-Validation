@@ -3033,6 +3033,8 @@ read(Ccpg, ..., site_counts=None, lab_ref=None). Every tool on one sequenced sam
 
 The platform meter (instrument) is read against the refit on the called cells when the refit exists, the same fit that gives the called cells' headline shares.
 
+The matched filter for each cell takes the other cells out at the shares the bundle reports (the refit on the called cells when it exists), not at the all-cell fit's shares.
+
 *Code:* `stage_deconv_tools.py` line 444 (102 lines) · arguments: Ccpg, route, C_units, loose_share, lines, ref, layout, sweeps, seed, site_counts, lab_ref · calls: not called on the traced runs · constants read: `BH_Q`, `DEV_LABEL`, `K_COVER`, `LAW_REFERENCE_MAIN`, `LINEAGE_RHO`, `PHI` · files named: `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`
 
 ### `stage_deconv_tools.py::load_v3`
@@ -3124,6 +3126,8 @@ The unknown cell's level at each marker: the law's level of the state most atlas
 ### `stage_deconv_tools.py::catch_all`
 
 The unknown cell type (reference-free catch-all column): one more column beside the 74, solved with the shares and the platform line in the same unbiased fixed-weight fit (sum of all 75 shares = 1). Its person spread = the atlas cells' median at each marker. Interval share +/- 2u from the joint model; detected when it excludes 0. Output keys: share, u, interval, detected.
+
+With keep (the called cells), the unknown cell is fitted beside the called cells alone, the same basis as the headline shares; the one button passes them. Fitted beside all 74 cells, the absent cells' small shares took share from the unknown column and its share read low.
 
 *Code:* `stage_deconv_tools.py` line 273 (9 lines) · arguments: y, n, A, S, phi, ucol, w0 · calls: not called on the traced runs · constants read: `K_COVER`
 
@@ -9405,6 +9409,8 @@ solve(Y, Nn, A, S, U, st0, max_iter). Alternates shares and states from the majo
 ### `stage_joint_unknown.py::read`
 
 read(Y, Nn, A, S, U, cells, boot, groups, seed). The instrument database row "joint unknown component". Across many plasmas, the 74 atlas types fixed, one extra column solved jointly, each of its markers constrained to one of the law's three states (levels from stage_deconv_tools.unknown_states: EPS_DOMAIN, EPS_LAB, STRAY_DOMAIN, CEILING_EPS). Outputs: the states (counts), each plasma's unknown share with its 95 % marker-bootstrap interval (the Deconvolver's interval rule; the column's states held fixed), the profile's stability (a marker is resolved when every delete-a-group refit gives it the same state), and cross-validated detection: on held-out plasmas, the drop in weighted residual from adding the column learned on the others, scaled by the plasma's own residual per degree of freedom, has mean 1/2 and variance 5/4 when no cell is missing (one non-negative coefficient); detected above 1/2 + 2 standard errors. A series tool, run over stored plasmas by the job script; it cannot run inside the one-sample button. Credit: CelFiE, MeDeCom and RefFreeCellMix learn unknown components jointly; the constraint to the law's three states is this stage's own. Development; its planted check did not meet two of its bars (see the results note).
+
+Cross-validated detection: the residual with the learned column is weighed with the same weights as the residual without it, so the drop is the plain chi-square drop whose null mean is 1/2. Recomputing the weights with the added column had lowered the second residual by itself and read an unknown in plasmas that had none.
 
 *Code:* `stage_joint_unknown.py` line 86 (35 lines) · arguments: Y, Nn, A, S, U, cells, boot, groups, seed · calls: not called on the traced runs · constants read: `BOOT`, `GROUPS`, `K_COVER`, `STATES`
 

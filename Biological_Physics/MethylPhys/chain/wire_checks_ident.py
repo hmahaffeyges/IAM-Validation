@@ -66,7 +66,8 @@ def W_IDENT_SHARES(n_mix=50, depth=12, a=0.0, b=1.0, seed=101):
         if len(sup) >= 2: fr[sup] = DT.fit_v3(y, nn, A[:, sup], S[:, sup], 1.0)["f"]                                               # a called cell's from the refit on the called cells
         for j in pick:
             bias.append(f[j] - fr[j]); cov.append(abs(f[j] - fr[j]) <= 2 * se[j])
-            sib = [i for i in range(K) if grp[i] == grp[j]]; e, s = DT.ilc_v3(j, sib, fit["z"], A, fit["f"], fit["v"], fit["b"], np.ones(len(y)), fit["L"]); fb.append(f[j] - e)
+            sib = [i for i in range(K) if grp[i] == grp[j]]; fo_ = fr if len(sup) >= 2 else fit["f"]; fo_ = np.where(np.isin(np.arange(K), sup), fo_, 0.0) if len(sup) >= 2 else fo_   # the other cells at the shares the bundle gives
+            e, s = DT.ilc_v3(j, sib, fit["z"], A, fo_, fit["v"], fit["b"], np.ones(len(y)), fit["L"]); fb.append(f[j] - e)
         for j in rng.choice(np.setdiff1d(np.arange(K), pick), 4, replace=False):
             absent.append(abs(fit["f"][j]) <= 2 * se[j]); zmix.append(DT.stack_z(j, y, nn, A, S, 1.0, fit["w"], fit["v"]))
         zs.append(float(np.mean(zmix))); zmix.clear()   # one mean per mixture: the absent cells of one sample share its residual
@@ -76,7 +77,8 @@ def W_IDENT_SHARES(n_mix=50, depth=12, a=0.0, b=1.0, seed=101):
     bias, fb, zs, aa, bb = map(np.array, (bias, fb, zs, aa, bb)); N = len(bias); se_b = bias.std(ddof=1) / math.sqrt(N); se_f = fb.std(ddof=1) / math.sqrt(N)
     c_cov, c_abs = float(np.mean(cov)), float(np.mean(absent)); se_c = math.sqrt(P_IN * (1 - P_IN) / N); se_a = math.sqrt(P_IN * (1 - P_IN) / len(absent))
     fdp = falses / max(calls, 1); se_fdp = math.sqrt(0.05 * 0.95 / max(calls, 1))
-    checks = dict(share_bias=abs(bias.mean()) <= 2 * se_b, share_coverage=abs(c_cov - P_IN) <= 2 * se_c, absent_coverage=abs(c_abs - P_IN) <= 2 * se_a,
+    checks = dict(share_bias=abs(bias.mean()) <= 2 * se_b, share_coverage=abs(c_cov - P_IN) <= 2 * se_c, absent_coverage=c_abs >= P_IN - 2 * se_a,   # a share bounded at 0: an absent cell's interval covers 0 at least as often as stated (one-sided)
+                 
                   offset=abs(aa.mean()) <= 2 * aa.std(ddof=1) / math.sqrt(len(aa)), gain=abs(bb.mean()) <= 2 * bb.std(ddof=1) / math.sqrt(len(bb)),
                   false_discovery=fdp <= 0.05 + 2 * se_fdp, filter_bias=abs(fb.mean()) <= 2 * se_f, stack_null=abs(zs.mean()) <= 2 * zs.std(ddof=1) / math.sqrt(len(zs)))
     return all(checks.values()), dict(checks=checks, planted=N, bias=round(float(bias.mean()), 5), bias_se=round(float(se_b), 5), coverage=round(c_cov, 3),
@@ -131,7 +133,10 @@ def W_IDENT_UNKNOWN(n_null=40, n_plant=20, u=0.15, depth=15, seed=303):
         for _ in range(nrun):
             f, _p = _mix(rng, K); c = _draw(R, f, depth, rng, extra=(u, ucol) if arm == "planted" else None)
             m = c["meth_a"] + c["meth_b"]; n = (c["calls_a"] + c["calls_b"]).astype(float); ok = n > 0
-            r = DT.catch_all(m[ok] / n[ok], n[ok], R["A"][ok], R["S"][ok], 1.0, ucol[ok]); lo, hi = r["interval"]
+            y_, n_, A_, S_ = m[ok] / n[ok], n[ok], R["A"][ok], R["S"][ok]; fit = DT.fit_v3(y_, n_, A_, S_, 1.0)
+            Cj, ab = DT.jackknife_v3(y_, n_, A_, S_, 1.0, fit["w"]); se, _a, _b, _c = DT.share_u(fit, Cj, ab); qv, called = DT.look_elsewhere(fit["f"], se)
+            sup = [k for k in range(K) if called[k] and fit["f"][k] - DT.K_COVER * se[k] > 0]   # as the one button's read: the called cells
+            r = DT.catch_all(y_, n_, A_, S_, 1.0, ucol[ok], keep=sup); lo, hi = r["interval"]
             if arm == "null": cov0.append(lo <= 0.0 <= hi)
             else: cov1.append(lo <= u <= hi); det1.append(r["detected"]); b1.append(u - r["share"])
     c0, c1 = float(np.mean(cov0)), float(np.mean(cov1)); s0 = math.sqrt(P_IN * (1 - P_IN) / len(cov0)); s1 = math.sqrt(P_IN * (1 - P_IN) / len(cov1))
