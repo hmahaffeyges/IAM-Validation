@@ -1406,6 +1406,11 @@ from wire_checks_build12 import BUILD12_CHECKS
 CHECKS.update(BUILD12_CHECKS)
 # ===== end BUILD12 checks =====
 
+# >>> WIRE_ARRAY_ATLAS (2026-12-12): the six array and atlas-layer rows on the one button (wire_checks_array_atlas.py)
+from wire_checks_array_atlas import W_WIRE_ARRAY_ATLAS
+CHECKS["W_WIRE_ARRAY_ATLAS"] = W_WIRE_ARRAY_ATLAS
+# <<< WIRE_ARRAY_ATLAS
+
 
 def W_SEX():
     """Sample sex first (2026-12-11). Bars written before the run: (a) synthetic per-chromosome molecule counts of a male (chrX 0.5, chrY 0.25 of the

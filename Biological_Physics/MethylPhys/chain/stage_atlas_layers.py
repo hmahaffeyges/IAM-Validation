@@ -530,6 +530,29 @@ def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_ma
     return out
 
 
+# ===== WIRE_ARRAY_ATLAS (2026-12-12): the atlas-layer rows' bundle keys on every sample =====
+ROW_KEYS = (("purity_rule", "library purity rule for coefficients"),
+            ("loose_firm_domains", "loose and firm domains at l* = 1/e"),
+            ("bare_runs", "bare runs shared by every present cell"))
+
+
+def ensure_keys(o, why):
+    """The library purity rule, the loose and firm domains and the bare runs write their keys under the bundle key atlas_layers on every
+    sample. Keys read() wrote are kept exactly as written. When atlas_layers is absent (an array sample, a sample without its molecules as
+    a .pat file) it is written status NOT_RUN with the reason `why`, and each of the three keys NOT_RUN with the same reason; when
+    atlas_layers is present but did not reach a key (the atlas not available, or a stage error), that key is written NOT_RUN with the
+    stage's own status and reason. Returns {"atlas_layers.<key>": reason} for the keys written here."""
+    al = o.get("atlas_layers"); done = {}
+    if not isinstance(al, dict):
+        al = o["atlas_layers"] = dict(status="NOT_RUN", reason=str(why)); own = str(why)
+    else:
+        own = "the atlas layers did not reach this reading (" + str(al.get("status")) + (": " + str(al.get("reason")) if al.get("reason") else "") + ")"
+    for key, name in ROW_KEYS:
+        if key not in al:
+            al[key] = dict(stage=name, status="NOT_RUN", reason=own); done["atlas_layers." + key] = own
+    return done
+
+
 # ===== K17 (decision 2026-12-11): the atlas column calibration on Atlas_IAMCell_v3, the law module's one laboratory term, the k = 2 rule =====
 CAL_V1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Atlas_Law_Calibration", "atlas_law_calibration_v1.json")
 CAL_V3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Atlas_Law_Calibration", "atlas_law_calibration_v3.json")

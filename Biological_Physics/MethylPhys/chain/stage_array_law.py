@@ -611,6 +611,25 @@ def clustering_core(z, rank, chrom, seed=None):
     return GL.clustering(z[o], np.asarray(chrom)[o], np.random.default_rng(GL.SEED if seed is None else seed))
 
 
+# ------------------------------------------------------------------ the array rows' bundle keys on every sample (WIRE_ARRAY_ATLAS, 2026-12-12)
+ROW_KEYS = (("array_globe", "array address map"),
+            ("array_distance", "Fisher-Rao angle from the expected state (arrays)"),
+            ("array_law_projection", "angle to the law's predicted state (arrays)"))
+
+
+def ensure_keys(o, why):
+    """The array address map, the Fisher-Rao angle from the expected state and the angle to the law's predicted state write their bundle keys
+    (ROW_KEYS) on every sample. A key the array route wrote is kept exactly as written; a key absent from the bundle (a sequenced sample, or
+    an array the chain refused before its cell shares) is written status NOT_RUN with the reason `why`, so no reading is left out silently.
+    The angle to the law's predicted state stays NOT_RUN on arrays until the ARRAY-LAW test's record exists (array_law_projection).
+    Returns {key: reason} for the keys written here."""
+    done = {}
+    for key, name in ROW_KEYS:
+        if key not in o:
+            o[key] = dict(stage=name, status="NOT_RUN", reason=str(why)); done[key] = str(why)
+    return done
+
+
 def assessable(v21_cells, v3_cells):
     """The ARRAY-LAW cell list: IAM-Atlas v2.1 cell types with a same-named Atlas_IAMCell_v3 type (assessed), and the rest, each reported
     NOT ASSESSABLE (no v3 counterpart; no near-name is substituted)."""

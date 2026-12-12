@@ -1327,9 +1327,17 @@ B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each w
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
 
 ### run_sample.py::main
-Decision D2: on sequencing, Stage D21 identifies on the law-level reference (law_reference_v3) when the atlas layout is available; cell_shares.reference_levels records which reference was read and why. Decision D13: the Q0.7 filter and its mixed-specimen branch are gone; the mixed-specimen record no longer names a shape check. Decision D14: the copy structure and the library floor run only with --dev-seq-copies / --dev-library-floor (also the floor of .beta inputs). Decision D15: the density standardization lines are gone. Decision D18: the atlas-in-mix entropy ratio and clustering readings, their skies, the older globe and information sphere, the regions, the region globe and the residual sky run only with --dev-old-readings or their own development options; the button's bundle no longer carries their keys. Decision D17: on arrays the Globe and methylation entropy are recorded as WITHHELD until the array chunk.
+The marked block `WIRE_ARRAY_ATLAS` runs just before `full_chain` is attached to the bundle, on every sample, and calls both `ensure_keys`.
 
-Changed 2026-12-11: `--build law-sphere-sweep` and `law-sphere-fit` run the v3 reading on the sample's own molecules (`stage_law_sphere.sweep_v3`, `fit_v3`): they need `--pat`, `--law-counts` (the run's saved counts, for its shares) and `--law-vary KEY=LO:HI:N` with KEY `ATLAS_TERM_LAW` or `share` (with `--law-vary-cell`); the same set-aside as the run is applied.
+- Reason given for the array keys:
+  - on a sample read by sequencing (`--pat`, `--bam`, `--site-table` or sequencing values): "an array reading: this sample was read by sequencing";
+  - on an array refused before its cell shares: "the chain refused this array before its cell shares (<refusal code>)";
+  - otherwise: "needs the array's values and the Deconvolver's cell shares".
+- Reason given for the atlas-layer keys:
+  - without a .pat file: "a sequencing reading: needs the sample's molecules as a .pat file";
+  - with a .pat file whose Law Sphere stage did not run: "the Law Sphere stage, which reads the atlas layers, did not run on this sample (it runs in the full chain)".
+
+Every key written here is added to `full_chain.not_run` with its reason. A failure inside the block is recorded as `array_atlas_keys` (status ERROR) and stops nothing. The six readings themselves are called where they already were: `stage_array_law.array_globe`, `array_distance` and `array_law_projection` on the array route (after the Deconvolver's shares); `stage_atlas_layers.read` inside the Law Sphere stage on every .pat sample, which writes `purity_rule`, `loose_firm_domains` and `bare_runs`.
 
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
@@ -5559,6 +5567,9 @@ labeled as such.
 ### stage_atlas_layers.py::_u_median
 The median of the per-unit values over units with at least one call; the robust center used by the atlas column calibration flag.
 
+### stage_atlas_layers.py::ensure_keys
+`ensure_keys(o, why)`. Keys that `read()` wrote are kept exactly as written. When `atlas_layers` is absent (an array sample, or a sample without its molecules as a .pat file), it is written as `dict(status="NOT_RUN", reason=why)` and each of the three keys is written NOT_RUN with the same reason. When `atlas_layers` is present but did not reach a key (the atlas is not available, or a stage error), that key is written NOT_RUN with the stage's own status and reason. Returns `{"atlas_layers.<key>": reason}` for the keys it wrote. It computes nothing and changes no reading.
+
 ### stage_fragments.py::windows
 Reads one chromosome's sorted CpG positions (bp). For each CpG it returns the first and one-past-last index of the CpGs within ±83 bp (FRAGMENT_BP 167 // 2), i.e. the CpGs one 167 bp cell-free fragment centered on it can carry together. Geometry only (chromatosome, Lo et al. 2010; Snyder et al. 2016); no law piece. Output: two index arrays.
 
@@ -6021,6 +6032,9 @@ Decision 2026-12-11: On arrays, array_visibility gives how many CpG numbers this
 
 ### stage_array_law.py::exact_reference_angle2
 The reference angle squared at each array site, exact: the mean of the Fisher-Rao (Bhattacharyya) angle squared between the level and its expected state, over the reference spread of the level (a Beta with mean the expected level e and standard deviation the reference width w; 64 quantile points). The first-order form w^2/(4e(1-e)) holds only for small angles and overstates the angle near 0 and 1, so a sample exactly on the law read 0.97 instead of 1; with the exact form it reads 1 (planted check 1.004 +- 0.012). Used by distance_core for the array distance, globe and projection.
+
+### stage_array_law.py::ensure_keys
+`ensure_keys(o, why)`. For each key in ROW_KEYS: a record the array route wrote is kept exactly as written (same object, no field changed); a key absent from the bundle is written as `dict(stage=<name>, status="NOT_RUN", reason=why)`. A key is absent on a sequenced sample, and on an array the chain refused before its cell shares. Returns `{key: reason}` for the keys it wrote, which the one button lists under `full_chain.not_run`. It computes nothing and changes no reading. The angle to the law's predicted state still comes from `array_law_projection`, and that function stays NOT_RUN on arrays until the ARRAY-LAW test's record (`doors/data/ARRAY_LAW_01/array_law_result_v1.json`) exists and switches a probe design and side onto the law.
 
 ### stage_blocks.py::_na
 Returns a NOT_AVAILABLE record for the blocks or the anomalous-molecule reading, with the reason in words (no atlas tables, no shares, or a BAM-only run whose counter keeps tallies, not molecule patterns).

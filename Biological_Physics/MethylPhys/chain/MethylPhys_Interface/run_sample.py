@@ -2123,6 +2123,22 @@ def main():
     if _gf: o["geo_fetch"] = _gf
     m = o.get("met_a") or {}; t = o.get("tare") or {}; q_ = o.get("iam_a") or {}
     print(_summary_line(o, sid, bool(getattr(a, "pat", None) or getattr(a, "counts", None) or o.get("sequencing_values"))))   # wiring 2026-12-09 (### WIRE-MAINT): the summary line prints the maintenance error rate
+    # >>> WIRE_ARRAY_ATLAS (2026-12-12): the array address map, the Fisher-Rao angle from the expected state and the angle to the law's predicted
+    # state (array route, stage_array_law), and the library purity rule, the loose and firm domains and the bare runs (atlas layers, sequencing
+    # route, stage_atlas_layers.read) write their bundle keys on every sample; a reading that cannot run on this sample is written NOT_RUN with
+    # its reason and listed under full_chain, never left out silently (each module's ensure_keys; keys the stages wrote are kept as written)
+    try:
+        import stage_array_law as _AWk, stage_atlas_layers as _ALk
+        _sqk = bool(seq or getattr(a, "_seqv", None))
+        _wak = ("an array reading: this sample was read by sequencing" if _sqk else
+                (f"the chain refused this array before its cell shares ({o.get('refusal_code')})" if (locals().get("beta") is not None and o.get("refusal")) else
+                 "needs the array's values and the Deconvolver's cell shares"))
+        _wsk = ("a sequencing reading: needs the sample's molecules as a .pat file" if not getattr(a, "pat", None) else
+                "the Law Sphere stage, which reads the atlas layers, did not run on this sample (it runs in the full chain)")
+        _kk = dict(_AWk.ensure_keys(o, _wak), **_ALk.ensure_keys(o, _wsk))
+        if a._full_chain is not None and _kk: a._full_chain.setdefault("not_run", {}).update(_kk)
+    except Exception as _ek: o["array_atlas_keys"] = dict(status="ERROR", reason=f"{type(_ek).__name__}: {_ek}"[:200])
+    # <<< WIRE_ARRAY_ATLAS
     if a._full_chain: o["full_chain"] = a._full_chain
     if getattr(a, "_copies", None): o.setdefault("development", {})["copies"] = a._copies
     if getattr(a, "_seqc", None) is not None and getattr(a, "betas", None) and getattr(a, "dev_library_floor", False):   # decision D14: off the button;   # 2026-10-29 (plan 35.30): the library floor of every sequenced sample, flagged

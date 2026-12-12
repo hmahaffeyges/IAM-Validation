@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2190,
+   "lines": 2206,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -396,9 +396,9 @@
      "function": "main",
      "name": "main",
      "line": 880,
-     "end": 2187,
+     "end": 2203,
      "args": [],
-     "lines": 1308,
+     "lines": 1324,
      "doc": "",
      "constants": [
       "BIO",
@@ -490,8 +490,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2149,
-     "end": 2149,
+     "line": 2165,
+     "end": 2165,
      "args": [
       "v"
      ],
@@ -505,8 +505,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2150,
-     "end": 2158,
+     "line": 2166,
+     "end": 2174,
      "args": [
       "x",
       "depth"
@@ -12830,7 +12830,7 @@
   },
   {
    "file": "stage_array_law.py",
-   "lines": 619,
+   "lines": 638,
    "functions": [
     {
      "file": "stage_array_law.py",
@@ -13671,10 +13671,28 @@
     },
     {
      "file": "stage_array_law.py",
+     "function": "ensure_keys",
+     "name": "ensure_keys",
+     "line": 620,
+     "end": 630,
+     "args": [
+      "o",
+      "why"
+     ],
+     "lines": 11,
+     "doc": "The array address map, the Fisher-Rao angle from the expected state and the angle to the law's predicted state write their bundle keys (ROW_KEYS) on every sample. A key the array route wrote is kept exactly as written; a key absent from the bundle (a sequenced sample, or an array the chain refused before its cell shares) is written status NOT_RUN with the reason `why`, so no reading is left out si",
+     "constants": [
+      "ROW_KEYS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_array_law.py",
      "function": "assessable",
      "name": "assessable",
-     "line": 614,
-     "end": 618,
+     "line": 633,
+     "end": 637,
      "args": [
       "v21_cells",
       "v3_cells"
@@ -15206,7 +15224,7 @@
   },
   {
    "file": "stage_atlas_layers.py",
-   "lines": 566,
+   "lines": 589,
    "functions": [
     {
      "file": "stage_atlas_layers.py",
@@ -15685,10 +15703,28 @@
     },
     {
      "file": "stage_atlas_layers.py",
+     "function": "ensure_keys",
+     "name": "ensure_keys",
+     "line": 539,
+     "end": 553,
+     "args": [
+      "o",
+      "why"
+     ],
+     "lines": 15,
+     "doc": "The library purity rule, the loose and firm domains and the bare runs write their keys under the bundle key atlas_layers on every sample. Keys read() wrote are kept exactly as written. When atlas_layers is absent (an array sample, a sample without its molecules as a .pat file) it is written status NOT_RUN with the reason `why`, and each of the three keys NOT_RUN with the same reason; when atlas_la",
+     "constants": [
+      "ROW_KEYS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
      "function": "_u_median",
      "name": "_u_median",
-     "line": 537,
-     "end": 539,
+     "line": 560,
+     "end": 562,
      "args": [
       "n",
       "width",
@@ -15705,8 +15741,8 @@
      "file": "stage_atlas_layers.py",
      "function": "column_calibration_build",
      "name": "column_calibration_build",
-     "line": 541,
-     "end": 557,
+     "line": 564,
+     "end": 580,
      "args": [
       "per_library",
       "out"
@@ -15723,8 +15759,8 @@
      "file": "stage_atlas_layers.py",
      "function": "column_calibration",
      "name": "column_calibration",
-     "line": 559,
-     "end": 565,
+     "line": 582,
+     "end": 588,
      "args": [
       "path"
      ],
@@ -19913,5 +19949,5 @@
   }
  ],
  "n_files": 64,
- "n_functions": 1041
+ "n_functions": 1043
 }

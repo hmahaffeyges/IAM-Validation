@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **64 Python files** holding **1041 functions** (nested ones included); 1041 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **64 Python files** holding **1043 functions** (nested ones included); 1043 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,190 | 27 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,206 | 27 | 11 | 10 |
 | `stage_0_intake.py` | 1,322 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -127,12 +127,12 @@ Read from the code at build time: the one command can load **64 Python files** h
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 96 | 9 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
-| `stage_array_law.py` | 619 | 45 | 0 | 0 |
+| `stage_array_law.py` | 638 | 46 | 0 | 0 |
 | `stage_lawprint.py` | 171 | 8 | 0 | 0 |
 | `stage_globe_v3.py` | 415 | 25 | 0 | 0 |
 | `stage_fragments.py` | 634 | 32 | 0 | 0 |
 | `stage_entropy_law.py` | 326 | 16 | 0 | 0 |
-| `stage_atlas_layers.py` | 566 | 29 | 0 | 0 |
+| `stage_atlas_layers.py` | 589 | 30 | 0 | 0 |
 | `stage_percell_law.py` | 192 | 7 | 0 | 0 |
 | `stage_conv_corr.py` | 65 | 6 | 0 | 0 |
 | `stage_where.py` | 228 | 12 | 0 | 0 |
@@ -1689,11 +1689,19 @@ labeled DEVELOPMENT, and an error in one is caught and recorded. None of them ch
 
 ### `run_sample.py::main`
 
-Decision D2: on sequencing, Stage D21 identifies on the law-level reference (law_reference_v3) when the atlas layout is available; cell_shares.reference_levels records which reference was read and why. Decision D13: the Q0.7 filter and its mixed-specimen branch are gone; the mixed-specimen record no longer names a shape check. Decision D14: the copy structure and the library floor run only with --dev-seq-copies / --dev-library-floor (also the floor of .beta inputs). Decision D15: the density standardization lines are gone. Decision D18: the atlas-in-mix entropy ratio and clustering readings, their skies, the older globe and information sphere, the regions, the region globe and the residual sky run only with --dev-old-readings or their own development options; the button's bundle no longer carries their keys. Decision D17: on arrays the Globe and methylation entropy are recorded as WITHHELD until the array chunk.
+The marked block `WIRE_ARRAY_ATLAS` runs just before `full_chain` is attached to the bundle, on every sample, and calls both `ensure_keys`.
 
-Changed 2026-12-11: `--build law-sphere-sweep` and `law-sphere-fit` run the v3 reading on the sample's own molecules (`stage_law_sphere.sweep_v3`, `fit_v3`): they need `--pat`, `--law-counts` (the run's saved counts, for its shares) and `--law-vary KEY=LO:HI:N` with KEY `ATLAS_TERM_LAW` or `share` (with `--law-vary-cell`); the same set-aside as the run is applied.
+- Reason given for the array keys:
+  - on a sample read by sequencing (`--pat`, `--bam`, `--site-table` or sequencing values): "an array reading: this sample was read by sequencing";
+  - on an array refused before its cell shares: "the chain refused this array before its cell shares (<refusal code>)";
+  - otherwise: "needs the array's values and the Deconvolver's cell shares".
+- Reason given for the atlas-layer keys:
+  - without a .pat file: "a sequencing reading: needs the sample's molecules as a .pat file";
+  - with a .pat file whose Law Sphere stage did not run: "the Law Sphere stage, which reads the atlas layers, did not run on this sample (it runs in the full chain)".
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 880 (1308 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`, `_bundle.json`
+Every key written here is added to `full_chain.not_run` with its reason. A failure inside the block is recorded as `array_atlas_keys` (status ERROR) and stops nothing. The six readings themselves are called where they already were: `stage_array_law.array_globe`, `array_distance` and `array_law_projection` on the array route (after the Deconvolver's shares); `stage_atlas_layers.read` inside the Law Sphere stage on every .pat sample, which writes `purity_rule`, `loose_firm_domains` and `bare_runs`.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 880 (1324 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`, `_bundle.json`
 
 ### `run_sample.py::main._panel`
 
@@ -7413,13 +7421,13 @@ Edit 246: the islands meter and clock counts, counted once and reused by the IAM
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2149 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2165 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2150 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2166 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -8360,20 +8368,26 @@ detection 0.984 against the analytic 0.983; the fixed 0.90-1.10 band flagged 0.1
 Decision 2026-12-11: Once per atlas release: run jobs/owed_k17_columns.py on the per-library exact reads, copy atlas_law_calibration_v3.json into
 Runtime Matrices/Atlas_Law_Calibration/, add it to the reference manifest, re-run the release check and one sample through the one button.
 
-*Code:* `stage_atlas_layers.py` line 541 (17 lines) · arguments: per_library, out · calls: not called on the traced runs · constants read: `CAL_V3`
+*Code:* `stage_atlas_layers.py` line 564 (17 lines) · arguments: per_library, out · calls: not called on the traced runs · constants read: `CAL_V3`
 
 ### `stage_atlas_layers.py::column_calibration`
 
 The calibration the one button attaches to every record naming an atlas cell: the atlas v3 file when built, else the earlier atlas's v1 file
 labeled as such.
 
-*Code:* `stage_atlas_layers.py` line 559 (7 lines) · arguments: path · calls: not called on the traced runs · constants read: `CAL_V1`, `CAL_V3`
+*Code:* `stage_atlas_layers.py` line 582 (7 lines) · arguments: path · calls: not called on the traced runs · constants read: `CAL_V1`, `CAL_V3`
 
 ### `stage_atlas_layers.py::_u_median`
 
 The median of the per-unit values over units with at least one call; the robust center used by the atlas column calibration flag.
 
-*Code:* `stage_atlas_layers.py` line 537 (3 lines) · arguments: n, width, draws, seed · calls: not called on the traced runs
+*Code:* `stage_atlas_layers.py` line 560 (3 lines) · arguments: n, width, draws, seed · calls: not called on the traced runs
+
+### `stage_atlas_layers.py::ensure_keys`
+
+`ensure_keys(o, why)`. Keys that `read()` wrote are kept exactly as written. When `atlas_layers` is absent (an array sample, or a sample without its molecules as a .pat file), it is written as `dict(status="NOT_RUN", reason=why)` and each of the three keys is written NOT_RUN with the same reason. When `atlas_layers` is present but did not reach a key (the atlas is not available, or a stage error), that key is written NOT_RUN with the stage's own status and reason. Returns `{"atlas_layers.<key>": reason}` for the keys it wrote. It computes nothing and changes no reading.
+
+*Code:* `stage_atlas_layers.py` line 539 (15 lines) · arguments: o, why · calls: not called on the traced runs · constants read: `ROW_KEYS`
 
 ### `stage_fragments.py::windows`
 
@@ -9102,7 +9116,7 @@ array_law_switch(platform, path=None). Reads the ARRAY-LAW record the agreed bar
 
 assessable(v21_cells, v3_cells). IAM-Atlas v2.1 cell types with a same-named Atlas_IAMCell_v3 type are assessed (56 of 79); each other type is reported NOT ASSESSABLE (no v3 counterpart); no near-name is substituted.
 
-*Code:* `stage_array_law.py` line 614 (5 lines) · arguments: v21_cells, v3_cells · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 633 (5 lines) · arguments: v21_cells, v3_cells · calls: not called on the traced runs
 
 ### `stage_array_law.py::cell_statistics`
 
@@ -9227,6 +9241,12 @@ Decision 2026-12-11: On arrays, array_visibility gives how many CpG numbers this
 The reference angle squared at each array site, exact: the mean of the Fisher-Rao (Bhattacharyya) angle squared between the level and its expected state, over the reference spread of the level (a Beta with mean the expected level e and standard deviation the reference width w; 64 quantile points). The first-order form w^2/(4e(1-e)) holds only for small angles and overstates the angle near 0 and 1, so a sample exactly on the law read 0.97 instead of 1; with the exact form it reads 1 (planted check 1.004 +- 0.012). Used by distance_core for the array distance, globe and projection.
 
 *Code:* `stage_array_law.py` line 194 (10 lines) · arguments: e, w, k · calls: not called on the traced runs
+
+### `stage_array_law.py::ensure_keys`
+
+`ensure_keys(o, why)`. For each key in ROW_KEYS: a record the array route wrote is kept exactly as written (same object, no field changed); a key absent from the bundle is written as `dict(stage=<name>, status="NOT_RUN", reason=why)`. A key is absent on a sequenced sample, and on an array the chain refused before its cell shares. Returns `{key: reason}` for the keys it wrote, which the one button lists under `full_chain.not_run`. It computes nothing and changes no reading. The angle to the law's predicted state still comes from `array_law_projection`, and that function stays NOT_RUN on arrays until the ARRAY-LAW test's record (`doors/data/ARRAY_LAW_01/array_law_result_v1.json`) exists and switches a probe design and side onto the law.
+
+*Code:* `stage_array_law.py` line 620 (11 lines) · arguments: o, why · calls: not called on the traced runs · constants read: `ROW_KEYS`
 
 ### `stage_blocks.py::_na`
 
