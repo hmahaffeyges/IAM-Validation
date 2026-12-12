@@ -1564,6 +1564,10 @@ from wire_checks_counter import W_END_DAMAGE, W_DISPERSION, W_COUPLING, W_TILE_L
 for _k, _f in (("W_END_DAMAGE", W_END_DAMAGE), ("W_DISPERSION", W_DISPERSION), ("W_COUPLING", W_COUPLING), ("W_TILE_LINE", W_TILE_LINE)): CHECKS[_k] = _f
 
 
+from wire_checks_rows2 import W_COVERAGE, W_HALVES, W_LABEL, W_TIMING, W_NAMES_BLIND   # rows A03, A10, B09, C17, G08, G09 (2026-12-12; register 'ROW CHECKS 2 plan')
+for _k, _f in (("W_COVERAGE", W_COVERAGE), ("W_HALVES", W_HALVES), ("W_LABEL", W_LABEL), ("W_TIMING", W_TIMING), ("W_NAMES_BLIND", W_NAMES_BLIND)): CHECKS[_k] = _f
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:
