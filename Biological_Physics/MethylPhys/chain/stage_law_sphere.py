@@ -19,11 +19,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REF_DIR = os.path.join(HERE, "Runtime Matrices", "Seq_Atlas", "law_sphere")
 import stage_law_constants as LC   # IAM's Law from M (generated from IAM's derivation record; CHAINAUDIT 2026-12-06)
 def loss_of_eps(eps):
-    """The per-call loss q whose isolated losses q(1 - q)^2 equal the counter's held error eps (the held-error counter and the book's eps
-    count a loss only with both neighbours marked). Assumes losses are independent along the molecule; clustering (coupling) would change it."""
-    e = np.asarray(eps, float); q = e.copy()
-    for _ in range(30): f = q * (1 - q) ** 2 - e; d = (1 - q) * (1 - 3 * q); q = np.clip(q - f / d, 0, 1 / 3)
-    return q
+    """The per-call loss at a maintained CpG: the law's held error itself (law function PER_CALL_LOSS; the held error is per site, the steady-state
+    probability that one site is in the lost state). The counter sees an isolated loss only with both neighbors held, so the exact expectation
+    carries the factor (1 - eps)^2 itself (expect_molecules); it is counting geometry, not a laboratory property."""
+    return np.clip(np.asarray(LC.PER_CALL_LOSS(np.asarray(eps, float)), float), 0.0, 1.0)
 # ===== F702 (2026-12-10; register ### EXACT plan): the held-error counter's EXACT expectation on the sample's own molecules. The counter
 # (the held-error counter's rule above) counts isolated losses only on molecules that qualify (>= QUAL_MIN_CALLS calls, >= QUAL_MIN_METH marked); a per-CpG
 # law level q(1 - q)^2 cannot carry that selection nor the mixing of whole molecules from different cells (planted copy: 1.254 per-CpG,

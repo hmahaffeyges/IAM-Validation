@@ -4287,7 +4287,7 @@ the law-module function); agreement of the file's two halves over their floor (t
 the law module (stage_law_constants); none is typed in the stage.
 
 ### stage_law_sphere.py::loss_of_eps
-The per-call loss whose isolated losses equal the counter's steady-state maintenance error (independent losses assumed).
+The per-call loss at a maintained CpG: the law's held error itself, from the law function PER_CALL_LOSS. The law's held error is per site, the steady-state probability that one site is in the lost state, so the maintained level is 1 - eps. The counter sees an isolated loss only with both neighbors held, and the exact expectation (expect_molecules) carries that factor (1 - eps)^2 itself: it is counting geometry, not a laboratory property. Until 2026-12-11 the chain solved q(1 - q)^2 = eps, which treated eps as the isolated-loss rate; the measured laboratory term 0.9114 was that factor, (1 - eps)^2 = 0.9129.
 
 ### stage_law_sphere.py::save_counts
 As before (the per-unit counts written for re-reading), with the meter islands from atlas v3 (stage_entropy_law.meter_units; decision D12, Rule 0) in place of the older sequencing atlas's islands file.
@@ -6130,7 +6130,7 @@ dyad_triple(nM, nH, nU, x, L, eps_law). The instrument database row "dyad triple
 push_of_odds(odds). The push X (thermal kicks) whose slow-write odds ODDS_OF_PUSH(X) equal the given restore-to-loss odds (monotone; none at or below 1, the coin flip).
 
 ### stage_sphere_inputs.py::restore_balance
-The restore balance at each site, restores per loss, read from the sample's counts and compared with the law's g/f; calls the law module's functions only.
+Each region's restore balance against the law's: from the region's held losses k over calls n, the per-call loss q = k/n gives the per-site held error eps = PER_CALL_LOSS(q)/T (T the laboratory term), the restore odds (1 - eps)/eps, the push that buys them, and the law's values at the region's domain looseness. A region outside counting (k = 2) is flagged.
 
 ### stage_sphere_inputs.py::coin_by_type
 coin_by_type(cells, table). The instrument database row "coin size by cell type". For a cell type with a measured in-cell ATP free energy, M = DG/(N_A k_B T) and every law value at that coin from the law module's law(DG_ATP=...); every other type takes the law's M, flagged. No values are carried in the code: measured values enter through IAM-Web as law-module inputs (DG_ATP_BY_TYPE). An input layer printed beside the readings; no score is moved by it.
@@ -6226,4 +6226,7 @@ Generated from IAM-Web eq:GAUGE_LOW_ODDS: the gauge's fixed point read through t
 
 ### stage_law_constants.py::GAUGE_HIGH_ODDS
 Generated from IAM-Web eq:GAUGE_HIGH_ODDS: the gauge's fixed point read through the reading's own formula, so the report's floor and ceiling marks come from the law module and are never typed.
+
+### stage_law_constants.py::PER_CALL_LOSS
+Generated from IAM-Web eq:PER_CALL_LOSS: PER_CALL_LOSS(EPS) = EPS, the per-call loss at a maintained CpG is the law's per-site held error.
 

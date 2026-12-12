@@ -27,10 +27,8 @@ def _within(est, true, se, k=2.0):
 
 
 def _qbis(e):
-    """Per-call loss q with q(1 - q)^2 = e, by bisection, independently of the chain."""
-    e = np.asarray(e, float); lo = np.zeros_like(e); hi = np.full_like(e, 1 / 3)
-    for _ in range(60): m = (lo + hi) / 2; f = m * (1 - m) ** 2 - e; lo = np.where(f < 0, m, lo); hi = np.where(f < 0, hi, m)
-    return (lo + hi) / 2
+    """The per-call loss at a maintained CpG in the planted copies: the law's held error itself, per site (stated here independently of the chain)."""
+    return np.clip(np.asarray(e, float), 0.0, 1.0)
 
 
 # ---------------------------------------------------------------- B18 / B15: a tiny atlas with held, bare and interleaved bare + marker CpGs
@@ -264,15 +262,18 @@ def W_SUDDEN(seed=53, L=0.2, n=200000):
     rng = np.random.default_rng(seed); regs = {}
     for xv in (0.1, 0.3, float(LC.L_STAR), 0.6, 0.9):
         q = float(_qbis(np.array([LC.EPS_LAB(LC.EPS_DOMAIN(xv, L))]))[0]); regs[f"x={xv:.3f}"] = dict(losses=int(rng.binomial(n, q)), calls=n, x=xv)
-    # bar 2: a region at restore odds 1.5 (site error 0.4). Under the chain's per-call relation the counter's site error is q(1 - q)^2 / T,
-    # at most (4/27)/T at q = 1/3: a site error of 0.4 cannot be planted. Recorded, not forced.
-    eps_s = 1 / (1 + 1.5); t_lab = float(LC.ATLAS_TERM_LAW); plantable = eps_s * t_lab <= 4 / 27   # 4/27: the largest q(1-q)^2 (q = 1/3)
-    r = SI.restore_balance(regs, L)
+    # bar 2: a region at restore odds 1.5 (site error 0.4), planted at the per-call loss PER_CALL_LOSS(0.4) x T (the per-site held error), read
+    # apart from the law (state not 'within counting') with its odds read back as 1.5 within 2 SE
+    eps_s = 1 / (1 + 1.5); t_lab = float(LC.ATLAS_TERM_LAW); qs = float(LC.PER_CALL_LOSS(eps_s)) * t_lab; plantable = qs <= 1.0
+    regs["sudden"] = dict(losses=int(rng.binomial(n, qs)), calls=n, x=float(LC.L_STAR))
+    r = SI.restore_balance(regs, L); sd = r["regions"].pop("sudden")
     ok1 = all(v["state"] == "within counting (k = 2)" for v in r["regions"].values())
+    k_s = regs["sudden"]["losses"]; e_hat = (k_s / n) / t_lab; se_e = (k_s ** 0.5 / n) / t_lab; odds_hat = (1 - e_hat) / e_hat; se_odds = se_e / e_hat ** 2
+    ok2 = plantable and sd["state"] != "within counting (k = 2)" and abs(odds_hat - 1.5) <= 2 * se_odds
     grid = [1.01, 1.5, 3.0, 10.0, float(LC.G_OVER_F), 100.0]; ok3 = all(abs(LC.ODDS_OF_PUSH(SI.push_of_odds(o)) - o) < 1e-9 * o for o in grid)
-    return ok1 and ok3 and plantable, dict(checks=dict(on_law=ok1, sudden_region_planted=plantable, push_inverts=ok3),
+    return ok1 and ok2 and ok3, dict(checks=dict(on_law=ok1, sudden_region_read=ok2, push_inverts=ok3), sudden=dict(state=sd["state"], odds=round(odds_hat, 4), odds_se=round(se_odds, 4)),
                                            regions={k: (v["Q"], v["Q_se"], v["Q_law"], v["z"], v["push_coins"], v["push_coins_law"]) for k, v in r["regions"].items()},
-                                           sudden_note="restore odds 1.5 needs site error 0.4; the per-call relation reaches at most (4/27)/T = %.4f" % ((4 / 27) / t_lab))
+                                           )
 
 
 def W_COIN():

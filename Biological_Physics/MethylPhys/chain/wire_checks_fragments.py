@@ -144,10 +144,8 @@ def W_FRAG_PAT(seed=23, n_held=60000, n_bare=40000, n_mark=6000, bg_rate=0.003, 
     percell = dict(cells=np.array(cells), cls=cls[:, :1], x250=x250[:, :1], lvl=np.zeros((3, 1), np.uint16), cpg=np.array([1]), run_lo=np.array([1]), run_hi=np.array([1]),
                    run_cell=np.array([0]), run_kind=np.array([1]), allbare=allbare)
     r = _atlas(tempfile.mkdtemp(), cells, cpg, pos, cls=cls, x250=x250, dictionary=dic, percell=percell)
-    def qbis(e):   # per-call loss from q(1 - q)^2 = e, solved here by bisection, independently of the chain
-        lo = np.zeros_like(e); hi = np.full_like(e, 1 / 3)
-        for _ in range(60): m = (lo + hi) / 2; f = m * (1 - m) ** 2 - e; lo = np.where(f < 0, m, lo); hi = np.where(f < 0, hi, m)
-        return (lo + hi) / 2
+    def qbis(e):   # the per-call loss at a maintained CpG: the law's held error itself, per site (stated independently of the chain)
+        return np.clip(np.asarray(e, float), 0.0, 1.0)
     q = np.stack([qbis(LC.EPS_LAB(LC.EPS_DOMAIN(x[g], dic[c]["L"]))) for g, c in enumerate(cells)])
     s = np.stack([LC.STRAY_DOMAIN(x[g], dic[c]["L"], dic[c]["kappa"]) for g, c in enumerate(cells)])
     # the Deconvolver's markers: 300 CpGs in the third region, one cell high at each

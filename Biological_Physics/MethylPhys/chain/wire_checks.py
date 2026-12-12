@@ -66,11 +66,8 @@ def _lab(term):
 
 
 def _q_of_eps(eps):
-    """The per-call loss q with q(1 - q)^2 = eps, by bisection on [0, 1/3]: solved here INDEPENDENTLY of the chain's loss_of_eps."""
-    eps = np.asarray(eps, float); lo = np.zeros_like(eps); hi = np.full_like(eps, 1 / 3)
-    for _ in range(60):
-        mid = (lo + hi) / 2; f = mid * (1 - mid) ** 2 - eps; lo = np.where(f < 0, mid, lo); hi = np.where(f < 0, hi, mid)
-    return (lo + hi) / 2
+    """The per-call loss at a maintained CpG in the planted copies: the law's held error itself, per site (stated here independently of the chain)."""
+    return np.clip(np.asarray(eps, float), 0.0, 1.0)
 
 
 def _atlas_dir(cells, layers, dictionary):

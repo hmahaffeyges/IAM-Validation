@@ -80,7 +80,7 @@ def restore_balance(regions, L, term=None):
     for name, g in regions.items():
         k, n, x = float(g["losses"]), float(g["calls"]), float(g["x"])
         if n <= 0 or k <= 0: out[name] = dict(status="NOT_ASSESSABLE", reason="no held losses counted"); continue
-        q = k / n; eps = q * (1 - q) ** 2 / T; Q = (1 + eps / (1 - eps)) / 3
+        q = k / n; eps = float(LC.PER_CALL_LOSS(q)) / T; Q = (1 + eps / (1 - eps)) / 3
         dQ = (1 / (3 * (1 - eps) ** 2)) * ((1 - q) * (1 - 3 * q) / T) * math.sqrt(q * (1 - q) / n)
         el = float(LC.EPS_DOMAIN(x, L)); Ql = (1 + el / (1 - el)) / 3; z = (Q - Ql) / dQ
         X = push_of_odds((1 - eps) / eps); Xl = push_of_odds((1 - el) / el)

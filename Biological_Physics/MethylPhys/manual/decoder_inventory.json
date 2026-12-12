@@ -10943,19 +10943,19 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 559,
+   "lines": 558,
    "functions": [
     {
      "file": "stage_law_sphere.py",
      "function": "loss_of_eps",
      "name": "loss_of_eps",
      "line": 21,
-     "end": 26,
+     "end": 25,
      "args": [
       "eps"
      ],
-     "lines": 6,
-     "doc": "The per-call loss q whose isolated losses q(1 - q)^2 equal the counter's held error eps (the held-error counter and the book's eps count a loss only with both neighbours marked). Assumes losses are independent along the molecule; clustering (coupling) would change it.",
+     "lines": 5,
+     "doc": "The per-call loss at a maintained CpG: the law's held error itself (law function PER_CALL_LOSS; the held error is per site, the steady-state probability that one site is in the lost state). The counter sees an isolated loss only with both neighbors held, so the exact expectation carries the factor (1 - eps)^2 itself (expect_molecules); it is counting geometry, not a laboratory property.",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -10964,8 +10964,8 @@
      "file": "stage_law_sphere.py",
      "function": "held_molecules",
      "name": "held_molecules",
-     "line": 37,
-     "end": 53,
+     "line": 36,
+     "end": 52,
      "args": [
       "lines"
      ],
@@ -10979,8 +10979,8 @@
      "file": "stage_law_sphere.py",
      "function": "_mol_arrays",
      "name": "_mol_arrays",
-     "line": 55,
-     "end": 66,
+     "line": 54,
+     "end": 65,
      "args": [
       "F",
       "P",
@@ -10996,8 +10996,8 @@
      "file": "stage_law_sphere.py",
      "function": "_qual_kmax",
      "name": "_qual_kmax",
-     "line": 68,
-     "end": 70,
+     "line": 67,
+     "end": 69,
      "args": [
       "L"
      ],
@@ -11011,8 +11011,8 @@
      "file": "stage_law_sphere.py",
      "function": "counter_walk",
      "name": "counter_walk",
-     "line": 72,
-     "end": 84,
+     "line": 71,
+     "end": 83,
      "args": [
       "q"
      ],
@@ -11026,8 +11026,8 @@
      "file": "stage_law_sphere.py",
      "function": "exact_step",
      "name": "exact_step",
-     "line": 86,
-     "end": 88,
+     "line": 85,
+     "end": 87,
      "args": [
       "n"
      ],
@@ -11044,8 +11044,8 @@
      "file": "stage_law_sphere.py",
      "function": "expect_molecules",
      "name": "expect_molecules",
-     "line": 90,
-     "end": 110,
+     "line": 89,
+     "end": 109,
      "args": [
       "length",
       "loss",
@@ -11065,8 +11065,8 @@
      "file": "stage_law_sphere.py",
      "function": "exact_sums",
      "name": "exact_sums",
-     "line": 112,
-     "end": 119,
+     "line": 111,
+     "end": 118,
      "args": [
       "mols",
       "E",
@@ -11084,8 +11084,8 @@
      "file": "stage_law_sphere.py",
      "function": "exact_ratio",
      "name": "exact_ratio",
-     "line": 121,
-     "end": 136,
+     "line": 120,
+     "end": 135,
      "args": [
       "S",
       "m"
@@ -11100,8 +11100,8 @@
      "file": "stage_law_sphere.py",
      "function": "dilution_calibrate",
      "name": "dilution_calibrate",
-     "line": 140,
-     "end": 148,
+     "line": 139,
+     "end": 147,
      "args": [
       "x",
       "N"
@@ -11116,8 +11116,8 @@
      "file": "stage_law_sphere.py",
      "function": "pileup_mask",
      "name": "pileup_mask",
-     "line": 151,
-     "end": 154,
+     "line": 150,
+     "end": 153,
      "args": [
       "calls"
      ],
@@ -11133,8 +11133,8 @@
      "file": "stage_law_sphere.py",
      "function": "unit_map",
      "name": "unit_map",
-     "line": 172,
-     "end": 178,
+     "line": 171,
+     "end": 177,
      "args": [
       "isl_first",
       "isl_last",
@@ -11151,8 +11151,8 @@
      "file": "stage_law_sphere.py",
      "function": "load_ref",
      "name": "load_ref",
-     "line": 180,
-     "end": 186,
+     "line": 179,
+     "end": 185,
      "args": [
       "ref_dir"
      ],
@@ -11170,8 +11170,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_units",
      "name": "count_pat_units",
-     "line": 188,
-     "end": 221,
+     "line": 187,
+     "end": 220,
      "args": [
       "lines",
       "umap"
@@ -11186,8 +11186,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_units.flush",
      "name": "flush",
-     "line": 193,
-     "end": 197,
+     "line": 192,
+     "end": 196,
      "args": [],
      "lines": 5,
      "doc": "",
@@ -11199,8 +11199,8 @@
      "file": "stage_law_sphere.py",
      "function": "_writes_expect",
      "name": "_writes_expect",
-     "line": 223,
-     "end": 256,
+     "line": 222,
+     "end": 255,
      "args": [
       "open_lines",
       "umap",
@@ -11219,8 +11219,8 @@
      "file": "stage_law_sphere.py",
      "function": "writes_conversion",
      "name": "writes_conversion",
-     "line": 258,
-     "end": 271,
+     "line": 257,
+     "end": 270,
      "args": [
       "open_lines",
       "umap",
@@ -11241,8 +11241,8 @@
      "file": "stage_law_sphere.py",
      "function": "_theta",
      "name": "_theta",
-     "line": 274,
-     "end": 275,
+     "line": 273,
+     "end": 274,
      "args": [
       "b",
       "e"
@@ -11257,8 +11257,8 @@
      "file": "stage_law_sphere.py",
      "function": "push_for_odds",
      "name": "push_for_odds",
-     "line": 279,
-     "end": 281,
+     "line": 278,
+     "end": 280,
      "args": [
       "odds"
      ],
@@ -11275,8 +11275,8 @@
      "file": "stage_law_sphere.py",
      "function": "save_counts",
      "name": "save_counts",
-     "line": 284,
-     "end": 292,
+     "line": 283,
+     "end": 291,
      "args": [
       "path",
       "C",
@@ -11298,8 +11298,8 @@
      "file": "stage_law_sphere.py",
      "function": "load_counts",
      "name": "load_counts",
-     "line": 293,
-     "end": 298,
+     "line": 292,
+     "end": 297,
      "args": [
       "path",
       "ref"
@@ -11316,8 +11316,8 @@
      "file": "stage_law_sphere.py",
      "function": "law_input",
      "name": "law_input",
-     "line": 303,
-     "end": 309,
+     "line": 302,
+     "end": 308,
      "args": [
       "key",
       "value"
@@ -11334,8 +11334,8 @@
      "file": "stage_law_sphere.py",
      "function": "_shares_with",
      "name": "_shares_with",
-     "line": 311,
-     "end": 316,
+     "line": 310,
+     "end": 315,
      "args": [
       "shares",
       "cell",
@@ -11351,8 +11351,8 @@
      "file": "stage_law_sphere.py",
      "function": "sweep_v3",
      "name": "sweep_v3",
-     "line": 318,
-     "end": 331,
+     "line": 317,
+     "end": 330,
      "args": [
       "Ccpg",
       "umap",
@@ -11376,8 +11376,8 @@
      "file": "stage_law_sphere.py",
      "function": "fit_v3",
      "name": "fit_v3",
-     "line": 333,
-     "end": 346,
+     "line": 332,
+     "end": 345,
      "args": [
       "Ccpg",
       "umap",
@@ -11404,8 +11404,8 @@
      "file": "stage_law_sphere.py",
      "function": "fit_v3.best",
      "name": "best",
-     "line": 339,
-     "end": 342,
+     "line": 338,
+     "end": 341,
      "args": [
       "get"
      ],
@@ -11419,8 +11419,8 @@
      "file": "stage_law_sphere.py",
      "function": "departure",
      "name": "departure",
-     "line": 357,
-     "end": 367,
+     "line": 356,
+     "end": 366,
      "args": [
       "key",
       "Lay"
@@ -11437,8 +11437,8 @@
      "file": "stage_law_sphere.py",
      "function": "texture",
      "name": "texture",
-     "line": 368,
-     "end": 375,
+     "line": 367,
+     "end": 374,
      "args": [
       "X",
       "v",
@@ -11455,8 +11455,8 @@
      "file": "stage_law_sphere.py",
      "function": "spec",
      "name": "spec",
-     "line": 376,
-     "end": 401,
+     "line": 375,
+     "end": 400,
      "args": [
       "rec",
       "Lay",
@@ -11476,8 +11476,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_cpg",
      "name": "count_pat_cpg",
-     "line": 407,
-     "end": 409,
+     "line": 406,
+     "end": 408,
      "args": [
       "lines",
       "n_cpg"
@@ -11492,8 +11492,8 @@
      "file": "stage_law_sphere.py",
      "function": "to_units",
      "name": "to_units",
-     "line": 411,
-     "end": 414,
+     "line": 410,
+     "end": 413,
      "args": [
       "Ccpg",
       "umap"
@@ -11508,8 +11508,8 @@
      "file": "stage_law_sphere.py",
      "function": "_norm",
      "name": "_norm",
-     "line": 416,
-     "end": 417,
+     "line": 415,
+     "end": 416,
      "args": [
       "c"
      ],
@@ -11523,8 +11523,8 @@
      "file": "stage_law_sphere.py",
      "function": "match_cells",
      "name": "match_cells",
-     "line": 419,
-     "end": 426,
+     "line": 418,
+     "end": 425,
      "args": [
       "shares",
       "cells"
@@ -11539,8 +11539,8 @@
      "file": "stage_law_sphere.py",
      "function": "expect_v3",
      "name": "expect_v3",
-     "line": 428,
-     "end": 490,
+     "line": 427,
+     "end": 489,
      "args": [
       "Ccpg",
       "umap",
@@ -11560,8 +11560,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3",
      "name": "reading_v3",
-     "line": 492,
-     "end": 558,
+     "line": 491,
+     "end": 557,
      "args": [
       "C",
       "X",
@@ -11581,8 +11581,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3.summ",
      "name": "summ",
-     "line": 520,
-     "end": 549,
+     "line": 519,
+     "end": 548,
      "args": [
       "m"
      ],
@@ -11740,7 +11740,7 @@
   },
   {
    "file": "stage_law_constants.py",
-   "lines": 200,
+   "lines": 203,
    "functions": [
     {
      "file": "stage_law_constants.py",
@@ -12207,10 +12207,25 @@
     },
     {
      "file": "stage_law_constants.py",
-     "function": "PHI_OF_ODDS",
-     "name": "PHI_OF_ODDS",
+     "function": "PER_CALL_LOSS",
+     "name": "PER_CALL_LOSS",
      "line": 181,
      "end": 183,
+     "args": [
+      "EPS"
+     ],
+     "lines": 3,
+     "doc": "the per-call loss at a maintained CpG is the law's held error itself, per site. The counter sees an isolated loss only with both neighbors held, so its expected rate is EPS (1 - EPS_left)(1 - EPS_right); the factor (1 - EPS)^2 is counting geometry, not a laboratory property [DERIVED (the law's held error is per-site: the steady-state probability that one site is in the lost state)] (record eq:PER_",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_constants.py",
+     "function": "PHI_OF_ODDS",
+     "name": "PHI_OF_ODDS",
+     "line": 184,
+     "end": 186,
      "args": [
       "ODDS"
      ],
@@ -12226,8 +12241,8 @@
      "file": "stage_law_constants.py",
      "function": "Q_BARE",
      "name": "Q_BARE",
-     "line": 184,
-     "end": 186,
+     "line": 187,
+     "end": 189,
      "args": [
       "NB"
      ],
@@ -12243,8 +12258,8 @@
      "file": "stage_law_constants.py",
      "function": "SHARED_OFFSET_HALFWIDTH",
      "name": "SHARED_OFFSET_HALFWIDTH",
-     "line": 187,
-     "end": 189,
+     "line": 190,
+     "end": 192,
      "args": [
       "SE",
       "W",
@@ -12263,8 +12278,8 @@
      "file": "stage_law_constants.py",
      "function": "STRAY_DOMAIN",
      "name": "STRAY_DOMAIN",
-     "line": 190,
-     "end": 192,
+     "line": 193,
+     "end": 195,
      "args": [
       "X",
       "L",
@@ -12284,8 +12299,8 @@
      "file": "stage_law_constants.py",
      "function": "WITHIN_PERSON_HALFWIDTH",
      "name": "WITHIN_PERSON_HALFWIDTH",
-     "line": 193,
-     "end": 195,
+     "line": 196,
+     "end": 198,
      "args": [
       "SE",
       "W",
@@ -19949,5 +19964,5 @@
   }
  ],
  "n_files": 64,
- "n_functions": 1043
+ "n_functions": 1044
 }
