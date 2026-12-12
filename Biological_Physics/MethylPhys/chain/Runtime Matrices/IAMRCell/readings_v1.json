@@ -25,7 +25,7 @@
    "reference": "accepted",
    "basis": "rule",
    "law_link": "not the law: instrument",
-   "chain_key": "iam_a_intake; intake",
+   "chain_key": "sequencing_intake; intake",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -77,7 +77,7 @@
    "reference": "<= 0.02",
    "basis": "measured",
    "law_link": "not the law: meter",
-   "chain_key": "iam_a.count.conv_fail, conv_fail_lambda",
+   "chain_key": "maintenance.count.conv_fail, conv_fail_lambda",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -90,7 +90,7 @@
    "reference": "~0.00046",
    "basis": "measured",
    "law_link": "not the law: meter",
-   "chain_key": "iam_a.count.tc_err",
+   "chain_key": "maintenance.count.tc_err",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -103,7 +103,7 @@
    "reference": "= the meter (reference writer ~0 there)",
    "basis": "measured",
    "law_link": "not the law: meter (the in-sample conversion control)",
-   "chain_key": "iam_a.sites.islands; development.library_floor",
+   "chain_key": "maintenance.sites.islands; development.library_floor",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -116,7 +116,7 @@
    "reference": "<= 0.002",
    "basis": "measured",
    "law_link": "not the law: meter",
-   "chain_key": "iam_a.count.end_damage",
+   "chain_key": "maintenance.count.end_damage",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -168,7 +168,7 @@
    "reference": "inside its operating limits",
    "basis": "measured",
    "law_link": "not the law: instrument",
-   "chain_key": "iam_a.shape_check",
+   "chain_key": "maintenance.shape_check",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -571,7 +571,7 @@
    "reference": "eps_law = 0.04454 x T_lab (before the eraser)",
    "basis": "measured",
    "law_link": "IAM's Law, link 1d",
-   "chain_key": "iam_a.count.held_err",
+   "chain_key": "maintenance.count.held_err",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -649,7 +649,7 @@
    "reference": "flat",
    "basis": "measured",
    "law_link": "not the law: instrument check",
-   "chain_key": "iam_a.count.held_by_length, held_by_distance",
+   "chain_key": "maintenance.count.held_by_length, held_by_distance",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -662,7 +662,7 @@
    "reference": "1",
    "basis": "statistics",
    "law_link": "not the law: statistics (law handle owed)",
-   "chain_key": "iam_a.count.loss_dispersion",
+   "chain_key": "maintenance.count.loss_dispersion",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -675,7 +675,7 @@
    "reference": "1 if independent (cells ~1.3-1.6)",
    "basis": "statistics",
    "law_link": "not the law: statistics (law handle owed)",
-   "chain_key": "iam_a.count.coupling; coupling-A",
+   "chain_key": "maintenance.count.coupling",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -688,7 +688,7 @@
    "reference": "1 per length",
    "basis": "statistics",
    "law_link": "not the law: statistics",
-   "chain_key": "iam_a.count.loss_runs, loss_run_ratio",
+   "chain_key": "maintenance.count.loss_runs, loss_run_ratio",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -701,7 +701,7 @@
    "reference": "eps(x, L) in each",
    "basis": "measured",
    "law_link": "IAM's Law, link 1d (domain law region by region)",
-   "chain_key": "iam_a.count.held_err_firm_tiles, held_err_loose_tiles, tile_line_n",
+   "chain_key": "maintenance.count.held_err_firm_tiles, held_err_loose_tiles, tile_line_n",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -714,7 +714,7 @@
    "reference": "the type's L_ref (layout)",
    "basis": "measured (sample) / layout (type)",
    "law_link": "input to the law (the held share 1 - L)",
-   "chain_key": "iam_a.loose_share; development.law_sphere.loose_share",
+   "chain_key": "maintenance.loose_share; development.law_sphere.loose_share",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -727,7 +727,7 @@
    "reference": "type's layout",
    "basis": "measured",
    "law_link": "not the law: layout",
-   "chain_key": "iam_a.count.mol_low_share, mol_mid_share",
+   "chain_key": "maintenance.count.mol_low_share, mol_mid_share",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -740,7 +740,7 @@
    "reference": "near the islands' level",
    "basis": "measured",
    "law_link": "IAM's Law, link 5 (records copied forward)",
-   "chain_key": "iam_a.sites.epitoc2",
+   "chain_key": "maintenance.sites.epitoc2",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -753,7 +753,7 @@
    "reference": "family-specific",
    "basis": "measured",
    "law_link": "not the law: measured",
-   "chain_key": "iam_a.sites.timing, timing_by_family",
+   "chain_key": "maintenance.sites.timing, timing_by_family",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -766,7 +766,7 @@
    "reference": "1 (summary only)",
    "basis": "partly derived",
    "law_link": "IAM's Law, link 1d (summary line; plasma answer is per cell)",
-   "chain_key": "iam_a_mix",
+   "chain_key": "maintenance_in_mixture",
    "status": "in chain (summary line)",
    "platform": "sequencing"
   },
@@ -922,7 +922,7 @@
    "reference": "1",
    "basis": "measured (law level owed, edit 372)",
    "law_link": "IAM's Law, gauge (floor and ceiling derived)",
-   "chain_key": "met_a_whole; met_a_each_cell; development.metaa_atlas",
+   "chain_key": "methylation_entropy.identity; methylation_entropy.each_cell",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -935,7 +935,7 @@
    "reference": "1 each",
    "basis": "measured",
    "law_link": "IAM's Law gauge",
-   "chain_key": "met_a_whole.by_place",
+   "chain_key": "methylation_entropy.by_compartment",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -948,7 +948,7 @@
    "reference": "the ceiling: the entropy ratio 3.03 (neutrophils); the maintenance error rate 0.5/eps(L), 6.68-12.42",
    "basis": "derived ends",
    "law_link": "IAM's Law gauge (the full surface)",
-   "chain_key": "met_a_whole.ceiling; by_place.*.ceiling",
+   "chain_key": "methylation_entropy.identity.headroom",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -961,7 +961,7 @@
    "reference": "type-specific",
    "basis": "measured",
    "law_link": "not the law: sensitivity",
-   "chain_key": "met_a_whole.shift_per_1pct_loss",
+   "chain_key": "methylation_entropy.identity.sensitivity_per_1pct_loss",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1091,7 +1091,7 @@
    "reference": "1",
    "basis": "statistics",
    "law_link": "not the law: statistics",
-   "chain_key": "cscore_each_cell; whole_genome",
+   "chain_key": "globe.clustering",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1104,7 +1104,7 @@
    "reference": "~0.0027",
    "basis": "statistics",
    "law_link": "not the law: statistics",
-   "chain_key": "cscore_sky.frac_abs_z_gt3",
+   "chain_key": "globe.epimutation_load",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1117,7 +1117,7 @@
    "reference": "1",
    "basis": "statistics",
    "law_link": "IAM's Law, link 1d region by region",
-   "chain_key": "development.genome_globe.iama_cscore",
+   "chain_key": "globe.overdispersion_between_pixels",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1403,7 +1403,7 @@
    "reference": "the entropy ratio 3.03 (neutrophils); the maintenance error rate 0.5/eps(L)",
    "basis": "derived",
    "law_link": "IAM's Law gauge (the full surface)",
-   "chain_key": "met_a_whole.ceiling",
+   "chain_key": "methylation_entropy.identity.ratio_at_full_surface",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1585,7 +1585,7 @@
    "reference": "1",
    "basis": "measured (law level owed)",
    "law_link": "IAM's Law gauge",
-   "chain_key": "met_a",
+   "chain_key": "entropy_ratio_array",
    "status": "in chain",
    "platform": "array"
   },
@@ -1598,7 +1598,7 @@
    "reference": "1",
    "basis": "statistics",
    "law_link": "not the law: statistics",
-   "chain_key": "cscore",
+   "chain_key": "departure_clustering_array",
    "status": "in chain",
    "platform": "array"
   },
@@ -1694,5 +1694,5 @@
    "platform": "sequencing"
   }
  ],
- "sha256_12": "96fa47c76f55"
+ "sha256_12": "4304ff0ad798"
 }

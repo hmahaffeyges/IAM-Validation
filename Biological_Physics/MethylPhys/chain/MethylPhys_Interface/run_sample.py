@@ -67,6 +67,22 @@ def _maintenance_block(o):
     o["iam_a"] = _LE.maintenance_block(o["iam_a"], cf)
 
 
+PUBLIC_NAMES = (("iam_a_intake", "sequencing_intake"), ("iam_a", "maintenance"), ("met_a", "entropy_ratio_array"), ("met_a_cscore", "departure_clustering_array"))   # FIN-B8 (2026-12-12): the bundle's sections by what they read
+# (IAM-Web readings families: A intake, C maintenance methylation); inside the run the older working names stay, the bundle file carries these.
+
+
+def _public_names(o):
+    """FIN-B8 (2026-12-12): every bundle section under the name of what it reads. Renames the top-level sections in PUBLIC_NAMES, keeping their
+    order; run once, after the report is built from the run's record and before the readings are gathered (the readings table's chain keys use
+    the public names). Returns the renames made."""
+    done = []
+    for old, new in PUBLIC_NAMES:
+        if old in o and new not in o: done.append((old, new))
+    if not done: return []
+    ren = dict(done); items = [(ren.get(k, k), v) for k, v in o.items()]
+    o.clear(); o.update(items); return done
+
+
 def _summary_line(o, sid, seq):
     """Wiring 2026-12-09 (### WIRE-MAINT): the run's one summary line. Sequencing: the main cell, the maintenance error rate with its standard error
     and state, the Locator's places. Arrays: the array stage's numbers by what they read, then the maintenance error rate when a sequencing block exists."""
@@ -2219,6 +2235,7 @@ def main():
             o["reference"] = dict(o.get("reference") or {}, law_calibration=dict(version=_LC["version"], laboratory_terms=_LC["laboratory_terms"], rule=_LC["_rule"],
                                   columns_read_in_this_sample={c: _cal[c] for c in sorted(_seen)}, flagged_in_this_sample=sorted(c for c in _seen if not _cal[c]["on_the_law"])))
         except Exception as _e: o["reference"] = dict(o.get("reference") or {}, law_calibration=dict(status="NOT_RUN", reason=f"{type(_e).__name__}: {_e}"[:200]))
+        _public_names(o)   # FIN-B8: the sections under the names of what they read, before the readings are gathered
         try: import stage_iamrcell as _IR; o["iamrcell"] = _IR.assemble(o)   # edit 375: every reading in the field's words, gathered from IAM-Web's readings table
         except Exception as _e: o["iamrcell"] = dict(status="NOT_RUN", reason=f"{type(_e).__name__}: {str(_e)[:160]}")
         # >>> SAMPLE_SEX_FIRST (2026-12-11): the sample's sex, read from its own molecules, is the first block of every bundle

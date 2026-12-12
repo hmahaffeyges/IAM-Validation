@@ -5486,6 +5486,9 @@ Added. Called once in `main()`, after every stage that writes the maintenance bl
 ### run_sample.py::_summary_line
 Added. Builds the run's one summary line. For sequencing it gives the main cell, the maintenance error rate with its standard error and state, and the Locator's places. For arrays it names the array stage's numbers by what they read (entropy ratio at the neutrophil identity sites, clustering ratio, same-run tare) without that stage's state word, then the maintenance error rate when a sequencing block exists. No retired instrument name or "healthy" appears in either branch.
 
+### run_sample.py::_public_names
+Writes every bundle section under the name of what it reads. The renames come from PUBLIC_NAMES, following IAM-Web's reading families: iam_a_intake becomes sequencing_intake, iam_a (the molecule counter's block of conversion, T>C, held error, clock, timing and loose share) becomes maintenance, and on arrays met_a becomes entropy_ratio_array and met_a_cscore becomes departure_clustering_array. Sections keep their order. The step runs once, after the report is built from the run's record and before the readings are gathered, so the IAMRCell readings file's chain keys use the public names. Inside the run the older working names stay. Returns the renames made; a second pass changes nothing.
+
 ### stage_atlas_layers.py::mask_bits
 Reads `tier0/dictionary.json` key `mask_bits` ({bit: name}). Returns the map and the bits set aside from autosomal readings: those named chrX, chrY, chrM and allelic candidate. No law pieces.
 

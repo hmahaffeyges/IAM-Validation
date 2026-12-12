@@ -1540,6 +1540,26 @@ CHECKS["W_STACK_MIX"] = W_STACK_MIX
 
 
 
+def W_PUBLIC_NAMES():
+    """FIN-B8 (2026-12-12): the public names. Bars written before the run: (a) a record holding iam_a and iam_a_intake is written with maintenance and
+    sequencing_intake in the same places, contents unchanged; (b) no top-level key of the record carries a retired name afterwards; (c) a second
+    pass changes nothing; (d) every chain key in the IAMRCell readings file names a section by a public name (no iam_a, met_a, cscore or group_a)."""
+    import importlib.util, json as _j, re
+    sp = importlib.util.spec_from_file_location("RS_pub", os.path.join(os.path.dirname(os.path.abspath(__file__)), "MethylPhys_Interface", "run_sample.py"))
+    RS = importlib.util.module_from_spec(sp); sp.loader.exec_module(RS)
+    o = dict(sample_sex={"read": "male"}, iam_a_intake={"status": "ok"}, cell_shares={"cells": []}, iam_a={"count": {"held_opp": 5}}, globe={})
+    before = [k for k in o]; got = RS._public_names(o); after = [k for k in o]
+    ok_a = after == ["sample_sex", "sequencing_intake", "cell_shares", "maintenance", "globe"] and o["maintenance"] == {"count": {"held_opp": 5}} and o["sequencing_intake"] == {"status": "ok"}
+    retired = re.compile(r"(?i)iam_a|met_a|cscore|group_a|healthy"); ok_b = not any(retired.search(k) for k in o)
+    ok_c = RS._public_names(o) == [] and [k for k in o] == after
+    R = _j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "IAMRCell", "readings_v1.json")))
+    keys = [str(r.get("chain_key") or "") for r in R["readings"]]; bad = [k for k in keys if retired.search(k)]
+    ok_d = not bad
+    return ok_a and ok_b and ok_c and ok_d, dict(renamed=got, order=after, readings_keys_with_old_names=bad[:10])
+CHECKS["W_PUBLIC_NAMES"] = W_PUBLIC_NAMES
+
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:
