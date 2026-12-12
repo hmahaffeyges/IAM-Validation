@@ -130,7 +130,7 @@ def _words(s):
     return s
 
 
-def maintenance_block(q, cf):
+def maintenance_block(q, cf, whole=None):
     """The maintenance block rebuilt around ONE reading: the control-free maintenance error rate (A_control_free of read() above: the firm units'
     held error over IAM's Law's held error at the sample's own domain looseness and loose share, on the atlas laboratory's term), with
       - its counting standard error: the law's expectation is fixed, so the reading's relative error is that of the held-error count,
@@ -166,6 +166,20 @@ def maintenance_block(q, cf):
     state = STATES[0] if abs(lnA) <= hw else (STATES[1] if lnA > 0 else STATES[2])
     mixed = code == "MIXED_SAMPLE" or str(q.get("cell") or "").startswith(("mixed specimen", "mixture"))
     out.pop("refusal", None)
+    w_ = whole or {}
+    if mixed and w_.get("hold_vs_law") is not None and w_.get("hold_vs_law_se") is not None:
+        # 2026-12-12 (whole-genome synthetic run): in a mixture a CpG firm in one cell is loose in another, so one sample-wide layout misplaces the
+        # law's expectation (it read 1.70 at the law). The mixture's reading is the Law Sphere's: each called cell at its own atlas layout, in its share.
+        A_m = float(w_["hold_vs_law"]); se_m = float(w_["hold_vs_law_se"]) / max(A_m, 1e-12); hw_m = float(LC.OPERATING_HALFWIDTH(se_m, LC.SD_PERSON_LN_HELD))
+        st_m = STATES[0] if abs(_math.log(A_m)) <= hw_m else (STATES[1] if A_m > 1 else STATES[2])
+        out.update(maintenance_error_rate=round(A_m, 4), maintenance_error_rate_se=round(A_m * se_m, 4), state=st_m, se_ln=round(se_m, 5),
+                   person_width_ln=float(LC.SD_PERSON_LN_HELD), operating_halfwidth_ln=round(hw_m, 5), operating_range=[round(_math.exp(-hw_m), 4), round(_math.exp(hw_m), 4)],
+                   laboratory_term=float(LC.ATLAS_TERM_LAW), floor=float(LC.A_CONTROL_FREE(LC.FLOOR, ep)), ceiling=float(LC.A_CONTROL_FREE(LC.CEILING_EPS, ep)),
+                   scope="the whole sample: a summary line (a mixture); each cell's own score on the law is the answer",
+                   source="development.law_sphere.whole (each called cell at its own atlas layout, in its Deconvolver share)",
+                   single_layout_reading=round(A, 4),
+                   what="1 = IAM's Law for this mixture of cells, each at its own layout; right of 1 = more held errors than the law gives; a reading beyond the operating range is an exceedance to monitor and re-check")
+        return out
     out.update(maintenance_error_rate=round(A, 4), maintenance_error_rate_se=round(A * se_ln, 4), state=state, se_ln=round(se_ln, 5),
                person_width_ln=float(LC.SD_PERSON_LN_HELD), operating_halfwidth_ln=round(hw, 5),
                operating_range=[round(_math.exp(-hw), 4), round(_math.exp(hw), 4)],

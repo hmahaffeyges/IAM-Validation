@@ -4382,6 +4382,8 @@ Added. Rebuilds the bundle's maintenance block around one reading, the control-f
 It keeps the block's identity and raw counts (stage, cell, chemistry, input, count, count note, steady-state maintenance error, loose share, sites, mixture record, per-cell note, refusal code, intake, pipeline, the separate clustering record, laboratory calibration) and drops every other key, listing the dropped names in `dropped`. The fields dropped are the old fitted line's A, band, state and prediction, the derived-line fields and their band and state, the old A's counting error, the density-standardized and shape-check readings, and commissioning text. A file Stage Q0 stopped (any refusal code but MIXED_SAMPLE) is not read. A mixture or mixed specimen is read on the whole sample and marked as a summary line, because each cell's own score on the law is the answer. When the Law Sphere did not run, or its record predates the error count, the block says so and gives no number.
  2026-12-10: NO_CHAIN_CELL no longer stops the reading; the law needs only the sample's own layout. Only a file refusal stops it.
 
+For a mixture (2026-12-12): the headline maintenance error rate is the Law Sphere's whole-sample reading (development.law_sphere.whole.hold_vs_law, each called cell at its own atlas layout in its Deconvolver share), with its counting uncertainty and the operating range. The control-free reading sets its expectation from one sample-wide layout, which is right for one cell type but misplaces it in a mixture, where a CpG firm in one cell is loose in another (on the whole-genome synthetic run at the law it read 1.70 against the mixture reading's 1.048 and the known answer 1.000); it is kept beside the headline as single_layout_reading.
+
 ### stage_law_expect.py::summary
 Added. The maintenance part of the run summary line: "maintenance error rate R ± SE (state; operating range lo to hi)", or "maintenance error rate not read (reason)", or "not run (no sequencing input)".
 
@@ -5041,11 +5043,15 @@ Edit 246: puts one level or gain rate on the atlas's conversion scale: q_atlas +
 ### stage_conv_corr.py::meter
 Edit 246: the sample's false-mark rate and its counting error from the islands meter (methylated calls at CpG islands no healthy cell type methylates, on the sample's own molecules).
 
+Since 2026-12-12 the sample's non-conversion comes only from a true count, unconverted non-CpG cytosines or an unmethylated spike-in (site_counts['conversion']). Methylated calls at CpG islands are never taken as non-conversion: an unnamed cell, a tumor's DNA, writes there, and the correction would have shifted every level the Deconvolver reads. On a .pat file the correction is not applied and the record says why.
+
 ### stage_conv_corr.py::record
 Edit 246: the bundle record lab_correction: the sample's rate, its error and opportunities, the atlas's rate, the shift, what was corrected, the formula and the reference file.
 
 ### stage_conv_corr.py::apply_levels
 Edit 246: corrects every site level once, before the Deconvolver, so Met-A sequencing, the Met-A C-Score, the regions, the Deconvolver and mixture check and the distance to maximum disorder all read the sample on the atlas's conversion scale.
+
+With a true non-conversion count q, every level is put on the law's scale by removing q entirely (Q_REF_CONVERSION = 0: the law's levels carry no non-conversion). Without one, the levels pass unchanged and the record says 'not applied' with the reason.
 
 ### stage_conv_corr.py::apply_rate
 Edit 246: the same correction for one molecule-counted gain rate.

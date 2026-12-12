@@ -11629,7 +11629,7 @@
   },
   {
    "file": "stage_law_expect.py",
-   "lines": 191,
+   "lines": 205,
    "functions": [
     {
      "file": "stage_law_expect.py",
@@ -11736,12 +11736,13 @@
      "function": "maintenance_block",
      "name": "maintenance_block",
      "line": 133,
-     "end": 178,
+     "end": 192,
      "args": [
       "q",
-      "cf"
+      "cf",
+      "whole"
      ],
-     "lines": 46,
+     "lines": 60,
      "doc": "The maintenance block rebuilt around ONE reading: the control-free maintenance error rate (A_control_free of read() above: the firm units' held error over IAM's Law's held error at the sample's own domain looseness and loose share, on the atlas laboratory's term), with   - its counting standard error: the law's expectation is fixed, so the reading's relative error is that of the held-error count, ",
      "constants": [
       "KEEP",
@@ -11756,8 +11757,8 @@
      "file": "stage_law_expect.py",
      "function": "summary",
      "name": "summary",
-     "line": 181,
-     "end": 190,
+     "line": 195,
+     "end": 204,
      "args": [
       "q"
      ],
@@ -16242,7 +16243,7 @@
   },
   {
    "file": "stage_conv_corr.py",
-   "lines": 65,
+   "lines": 72,
    "functions": [
     {
      "file": "stage_conv_corr.py",
@@ -16283,12 +16284,12 @@
      "function": "meter",
      "name": "meter",
      "line": 27,
-     "end": 32,
+     "end": 35,
      "args": [
       "site_counts"
      ],
-     "lines": 6,
-     "doc": "q_s and its binomial standard error from the islands meter's counts (gain_err = marks over opportunities, gain_opp).",
+     "lines": 9,
+     "doc": "q_s and its binomial standard error from a true non-conversion count: unconverted non-CpG cytosines or an unmethylated spike-in (site_counts['conversion'] = {rate, opportunities}). Decision 2026-12-12 (read by origin): methylated calls at CpG islands are NEVER taken as non-conversion, because an unnamed cell (a tumor's DNA) writes there and the chain must keep that writing. A .pat file carries no ",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -16297,8 +16298,8 @@
      "file": "stage_conv_corr.py",
      "function": "record",
      "name": "record",
-     "line": 34,
-     "end": 37,
+     "line": 40,
+     "end": 43,
      "args": [
       "q_s",
       "se",
@@ -16319,17 +16320,19 @@
      "file": "stage_conv_corr.py",
      "function": "apply_levels",
      "name": "apply_levels",
-     "line": 39,
-     "end": 48,
+     "line": 45,
+     "end": 55,
      "args": [
       "beta",
       "site_counts",
       "ref",
       "clip"
      ],
-     "lines": 10,
+     "lines": 11,
      "doc": "Correct the sample's site levels (dict or Series of CpG -> level) once, before the Deconvolver; every level reading after it inherits.",
-     "constants": [],
+     "constants": [
+      "Q_REF_CONVERSION"
+     ],
      "data_files": [],
      "traced_calls": {}
     },
@@ -16337,8 +16340,8 @@
      "file": "stage_conv_corr.py",
      "function": "apply_rate",
      "name": "apply_rate",
-     "line": 50,
-     "end": 53,
+     "line": 57,
+     "end": 60,
      "args": [
       "rate",
       "site_counts",
@@ -16346,7 +16349,9 @@
      ],
      "lines": 4,
      "doc": "Correct one molecule-counted gain rate (clock gain, Law Sphere writes, unused-island strays).",
-     "constants": [],
+     "constants": [
+      "Q_REF_CONVERSION"
+     ],
      "data_files": [],
      "traced_calls": {}
     }

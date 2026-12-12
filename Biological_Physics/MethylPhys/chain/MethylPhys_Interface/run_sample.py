@@ -73,7 +73,7 @@ def _maintenance_block(o):
     import stage_law_expect as _LE
     if not isinstance(o.get("iam_a"), dict): return
     cf = ((o.get("development") or {}).get("law_sphere") or {}).get("control_free") or {}
-    o["iam_a"] = _LE.maintenance_block(o["iam_a"], cf)
+    o["iam_a"] = _LE.maintenance_block(o["iam_a"], cf, whole=((o.get("development") or {}).get("law_sphere") or {}).get("whole"))
 
 
 PUBLIC_NAMES = (("iam_a_intake", "sequencing_intake"), ("iam_a", "maintenance"), ("met_a", "entropy_ratio_array"), ("met_a_cscore", "departure_clustering_array"))   # FIN-B8 (2026-12-12): the bundle's sections by what they read
@@ -896,7 +896,7 @@ def _lab_sites(a):
         import stage_conv_corr as _CC; ref = _CC.load_ref(); q_s, _, _ = _CC.meter(sc)
         e = sc.get("epitoc2")
         if isinstance(e, dict) and e.get("gain_err") is not None and q_s is not None and not getattr(a, "no_lab_correction", False):
-            e["gain_err_on_atlas_scale"] = round(_CC.to_ref(e["gain_err"], q_s, ref["q_ref"]), 6)
+            e["gain_err_on_atlas_scale"] = round(_CC.to_ref(e["gain_err"], q_s, _CC.Q_REF_CONVERSION), 6)
     except Exception as _e:
         sc["lab_correction_error"] = f"{type(_e).__name__}: {str(_e)[:160]}"
     return sc
@@ -1712,7 +1712,7 @@ def main():
                 if o["lab_correction"].get("applied"):
                     _beta_fit = beta; beta = ({k: (None if v is None else min(1.0, max(0.0, v))) for k, v in beta.items()} if (hasattr(beta, "items") and not hasattr(beta, "clip")) else beta.clip(0, 1))
                     import stage_metaa_atlas as _SAl; _SAl.LAB = dict(q_sample=o["lab_correction"]["q_sample"], q_atlas=o["lab_correction"]["q_atlas"])
-                    o["lab_correction"]["applied_as"] = "level fits (Deconvolver readings): corrected levels unclipped; Met-A family: the sample's own levels against expectations put on its conversion; other readings: corrected levels clipped to [0, 1] (edit 276)"
+                    o["lab_correction"]["applied_as"] = "level fits (Deconvolver readings): corrected levels unclipped; array entropy family: the sample's own levels against expectations put on its conversion; other readings: corrected levels clipped to [0, 1] (edit 276)"
                 else: _beta_raw = None
                 if o["lab_correction"].get("applied"): print(f"Laboratory correction: the sample's false-mark rate {o['lab_correction']['q_sample']:.5f}, the atlas's {o['lab_correction']['q_atlas']:.5f}; every site level put on the atlas's scale", flush=True)
             except Exception as _e: o["lab_correction"] = dict(applied=False, status="ERROR", reason=f"{type(_e).__name__}: {str(_e)[:200]}")
