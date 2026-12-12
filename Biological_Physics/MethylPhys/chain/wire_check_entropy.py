@@ -5,8 +5,8 @@ A synthetic atlas v3 of 4 cells on 40,000 CpGs (3 found in the sample, 0.2 / 0.3
 cell type'): 60 islands of 25 CpGs first (islands 0-29 unmethylated in all four cells; 30-44 unmethylated in the three found cells and held in the
 absent one; 45-59 drawn), then 50-CpG pixels with one class per pixel and cell (held, unmethylated or loose) and a domain looseness x per pixel and
 cell. Law levels from the law module (held 1 - EPS_DOMAIN(x, L), unmethylated STRAY_DOMAIN(x, L, KAPPA_POOLED), L = 0.2). The sample: calls per
-CpG Poisson in two halves, methylated calls binomial at the mixture's law level (held CpGs at the per-call level 1 - q, q = T eps, solved
-here by bisection); held errors binomial at T x the mixture's held error. Every expected entropy the bar uses is computed HERE by direct enumeration
+CpG Poisson in two halves, methylated calls binomial at the mixture's law level (held CpGs at the per-call level 1 - q, q = T eps per site
+(law function PER_CALL_LOSS)); held errors binomial at T x the mixture's held error. Every expected entropy the bar uses is computed HERE by direct enumeration
 (math.comb), independent of the stage's grouped binomial tables. Bars (written before the run). Deterministic on every seed: (b), the set in (e), the states in (g), (i), (j), and the set itself (k). Statistical,
  pooled over 8 independent plants (as W5U): every reading's z = (read - planted truth) / its own standard error; pooled mean z within 2/sqrt(count)
  of 0 and the share |z| <= 2 at least 95.45 % - 2 SE; the retention bands' pooled coverage of the law's E likewise. The readings:
@@ -58,10 +58,9 @@ def _atlas(rng):
 
 
 def _q_bisect(eps):
-    lo = np.zeros_like(eps); hi = np.full_like(eps, 1 / 3)
-    for _ in range(60):
-        mid = (lo + hi) / 2; f_ = mid * (1 - mid) ** 2 - eps; lo = np.where(f_ < 0, mid, lo); hi = np.where(f_ < 0, hi, mid)
-    return (lo + hi) / 2
+    """the per-call loss at a held CpG: the law's held error is per site, q = eps (law function PER_CALL_LOSS; register PER-SITE HELD ERROR)."""
+    import stage_law_constants as LC
+    return np.clip(np.asarray(LC.PER_CALL_LOSS(np.asarray(eps, float)), float), 0.0, 0.5)
 
 
 def _h(p):
@@ -130,7 +129,7 @@ def _one(seed):
     #     F702: molecules drawn WHOLE from the three cells at their per-call levels (held 1 - q, q = EPS_LAB(eps)), the exact expectation per molecule
     import wire_checks as _WC
     def _mix(scale):
-        lq = lv.copy(); lq[held] = 1 - _q_bisect(np.minimum(0.148, scale * LC.EPS_LAB(1 - lv[held])))
+        lq = lv.copy(); lq[held] = 1 - _q_bisect(np.minimum(0.5, scale * LC.EPS_LAB(1 - lv[held])))
         ln = _WC._draw_whole(rng, lq[:, 1:], list(w), 60000); Cm = LS.count_pat_cpg(ln, N); Xm = LS.expect_v3(Cm, umap, sh, r=d, mols=LS.held_molecules(ln))
         return SE.mixture_maintenance(LS.reading_v3(LS.to_units(Cm, umap), Xm)[0]["whole"])
     mm1, mm13 = _mix(1.0), _mix(1.3)
