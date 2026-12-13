@@ -8,23 +8,6 @@ What the chain can read, how a sample gets to the one button, and every file the
 
 Every option is listed. Its help text at the terminal is generated from the same table, so the two cannot differ.
 
-### Options under review before the release (renamed from development options; each is kept as a plain option, made internal, or deleted)
-
-| Option | What it is |
-|---|---|
-| `--seq-values` | DEVELOPMENT (to-do step 40): with --pat, also make a value at each IAM-Atlas v2.1 site from the molecules (methylated calls over calls, sites with at least MIN_CALLS calls; chain/stage_seq_values.py), so the IAM-Deconvolver, Met-A for each cell, Met-A against the atlas and the globe read the same sequencing run IAM-A reads. The commissioned array readings (Met-A on neutrophils, the C-Score) are not applied to sequencing values; every reading is flagged |
-| `--thin` | TESTS ONLY (step 40): read a seeded thinned copy of --pat, each molecule kept with this probability (stage_seq_values.thin_pat), so a deep sample stands in for a shallow one; IAM-A and the sequencing values both read the thinned copy; recorded and bannered |
-| `--count-only` | DEVELOPMENT (to-do 14): with --pat, record Stage Q2's count (steady-state maintenance error and opportunities) even where Stage Q0 refuses an IAM-A reading, flagged; for tests on samples without a healthy reference (cell lines, mouse) |
-| `--count-genome` | --count-only: the genome the .pat was made on (recorded) |
-| `--count-tiles` | DEVELOPMENT (DEV-ERASE-01 graded maintenance test, 2026-10-25): with --count-only, also write the steady-state maintenance error tile by tile (2,000 consecutive CpGs per tile, two independent halves of the molecules) |
-| `--count-sites` | a comma list counts each set from the same file (2026-11-16, e.g. islands,epitoc2: the clock and its islands meter in one reading); DEVELOPMENT (DEV-METAA-HEALTHY-01 step 3 version 2): with --count-only, also count the steady-state maintenance error only at Met-A's commissioned identity sites of CELL (e.g. neutrophils), by Stage Q2's own rules (stage_q2_selfref.count_pat_sites); CELL = islands (2026-11-15, register T1): the islands region, both the loss and the stray-mark side; CELL = epitoc2 (register C3): the mitotic clock's 163 CpGs and 25 CpGs either side |
-| `--seq-beta` | DEVELOPMENT (40.10): read a .beta file of per-CpG counts (hg19 CpG numbering) as values at IAM-Atlas v2.1's sites; every reader but IAM-A (no molecules); with --seq-values N, sites with fewer than N reads have no value; or CALL.bw,COV.bw, a GRCh38 bigWig pair of per-CpG levels and coverage (2026-10-24) |
-| `--plant` | TESTS ONLY (tests run through the chain): plant a CONSTRUCTED loss of CELL's pattern (an IAM-Atlas v2.1 cell) in this array's values after Stage 1, before every reading, by stage_metaa_atlas.plant; in whole blood the loss is scaled by CELL's share as the IAM-Deconvolver reads it on the unplanted values. Every report and bundle says PLANTED; the bundle records the plant (key 'planted') |
-| `--allow-partial-genome` | development: skip the genome-coverage intake check (a synthetic that reads part of a genome on purpose); every reading is flagged |
-| `--metaa-atlas` | DEVELOPMENT - not commissioned (DEV-METAA-ATLAS-01, 2026-10-22): Met-A of an isolated CELL (an IAM-Atlas v2.1 cell name, e.g. monocytes) against that cell in IAM-Atlas v2.1, read on the self-tared values (Stage T step 1, the same map the commissioned Met-A reads); written under bundle['development']['metaa_atlas'], not part of the reading |
-| `--plant-ends` | TESTS ONLY (2026-11-10, the self-calibration synthetic): on a .pat input, at each molecule's outermost call a C read T with probability END_CT and a T read C with END_TC, and at every call a C read T with ALL_CT (stage_seq_values.plant_ends); a PLANTED banner |
-| `--seq-trim-ends` | DEVELOPMENT (2026-11-09): on a .pat input, the N outermost CpG calls at each end of every molecule left out before any reading (library chemistry at read ends; stage_seq_values.trim_pat) |
-
 ### Sample data
 
 | Option | Takes | What the chain does with it | What it cannot give | Runs on the branch | Status |
@@ -44,6 +27,7 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--genome` | the genome build of --coverage positions: hg19, or hg38 (moved to hg19 with the UCSC chain) | - | - | not yet confirmed end to end | IN USE |
 | `--cpg-bed` | the hg19 CpG dictionary (CpG.bed.gz of the aligner index release hg19-bwameth-index-v1); needed with --coverage (or IAM_CPG_BED) | - | - | not yet confirmed end to end | IN USE |
 | `--alignment-qc` | a JSON from the alignment step with its conversion rate and duplicate fraction, read by intake | - | - | not yet confirmed end to end | IN USE |
+| `--seq-beta` | a .beta file of per-CpG counts (hg19 CpG numbering), or CALL.bw,COV.bw, a GRCh38 bigWig pair of per-CpG levels and coverage: read as the sample's values at IAM-Atlas v2.1's sites; every reading but those that need molecules (IAM-A, the counter); with --seq-values N, sites with fewer than N reads have no value | turned on by the one button itself | - | not yet confirmed end to end | IN USE |
 
 ### About the sample
 
@@ -60,6 +44,7 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--seq-chemistry` | the chemistry of the sequencing input (bisulfite or enzymatic conversion) |
 | `--seq-cell` | the cell type of a sorted or isolated sequenced sample, when known; otherwise the Deconvolver's main cell is used, never the specimen's words |
 | `--cell-panel` | the cells the Deconvolver splits the sample into: 'atlas' (every cell type of the reference atlas: Atlas_IAMCell v3 for sequencing, IAM-Atlas v2.1 for arrays) or 'blood' (the six blood cells) |
+| `--metaa-atlas` | the cell Met-A reads on an array sample (an IAM-Atlas v2.1 cell name, e.g. monocytes), against that cell in IAM-Atlas v2.1 on the self-tared values; without it a sorted or isolated sample's Met-A reads the cell the Deconvolver found most of; recorded as set by the operator |
 
 ### An earlier sample of the same person
 
@@ -101,6 +86,12 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--no-info-sphere` | skip the information sphere |
 | `--no-prefetch` | run each molecule pass on its own, one after another, instead of side by side (results are identical; uses less memory) |
 | `--no-intake` | skip Stage 0 (recorded in the report as skipped) |
+| `--seq-values` | with --pat: also make a value at each IAM-Atlas v2.1 site from the molecules (methylated calls over calls, sites with at least MIN_CALLS calls; stage_seq_values.py), so the readings that take values read the same run the molecule readings read; the one button sets 1 for a molecule file |
+| `--thin` | for tests: read a seeded thinned copy of --pat, each molecule kept with this probability (stage_seq_values.thin_pat), so a deep sample stands in for a shallow one; every reading reads the thinned copy; recorded and shown in the banner |
+| `--plant` | for known-answer tests: plant a constructed loss of CELL's pattern (an IAM-Atlas v2.1 cell) in an array's values after Stage 1, before every reading (stage_metaa_atlas.plant); in a mixed specimen the loss is scaled by CELL's share as the Deconvolver reads it on the unplanted values; every report and bundle says PLANTED (bundle key 'planted') |
+| `--allow-partial-genome` | skip the genome-coverage intake check, for a sample that covers part of the genome on purpose (a single-chromosome test sample); recorded in the bundle |
+| `--plant-ends` | for known-answer tests: on a .pat input, at each molecule's outermost call a C read as T with probability END_CT and a T read as C with END_TC, and at every call a C read as T with ALL_CT (stage_seq_values.plant_ends); the banner says PLANTED |
+| `--seq-trim-ends` | on a .pat input: leave out the N outermost CpG calls at each end of every molecule before any reading (library chemistry at read ends; stage_seq_values.trim_pat); recorded |
 
 ### Measurements by role (readings that need a measurement no sequencing file carries)
 
@@ -112,6 +103,8 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--cycle-hours-se` | the standard uncertainty of --cycle-hours |
 | `--donor-ratio` | the measured SAM/SAH ratio of the sample's tissue; without it the methyl-donor pressure is not available |
 | `--donor-ratio-se` | the standard uncertainty of --donor-ratio |
+| `--lambda-bam` | the same reads aligned to the lambda spike-in genome alone, for the conversion meter on lambda |
+| `--lambda-fasta` | the lambda genome FASTA (NC_001416.1) for --lambda-bam |
 
 ### Builders (tools; no sample is read)
 
@@ -135,23 +128,10 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--law-vary` | with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range, KEY=LO:HI:N |
 | `--law-vary-cell` | with --law-vary share=LO:HI:N: the cell whose share is varied |
 | `--genome-region` | with the genome globe: CpGs per region (default 1000) |
-
-### Options being removed from the finished one button
-
-| Option | What it is |
-|---|---|
-| `--slide-ref-table` | same-run control samples to tare against: the field's comparison; IAM's gauge needs no controls |
-| `--iama-ref-table` | same-run control samples to tare the maintenance reading against: the field's comparison |
-| `--site-table` | the retired per-site table route of the earlier chain |
-| `--seq-pipeline` | the pipeline that produced --site-table |
-| `--slide-ref-A` | same-run control values to tare against: the field's comparison; IAM's gauge needs no controls |
-| `--metaa-atlas-ref-A` | control values to tare an array reading against: the field's comparison |
-| `--engine` | kept so recorded commands still run |
-| `--atlas-v2` | the earlier atlas v2 for development options |
-| `--no-floor-class` | read the islands without the islands floor route |
-| `--no-lab-correction` | read without the laboratory correction |
-| `--lambda-bam` | the same reads aligned to the lambda spike-in genome alone, for the conversion meter on lambda |
-| `--lambda-fasta` | the lambda genome FASTA (NC_001416.1) for --lambda-bam |
+| `--count-only` | with --pat: record Stage Q2's count (held losses and their opportunities) even where Stage Q0 stops an IAM-A reading; for building reference tables and for samples outside the atlas (cell lines, other species) |
+| `--count-genome` | with --count-only: the genome the .pat file was made on (recorded) |
+| `--count-tiles` | with --count-only: also write the held losses tile by tile (2,000 consecutive CpGs per tile, in two independent halves of the molecules) |
+| `--count-sites` | with --count-only: also count the held losses only at a named set of CpGs, by Stage Q2's own rules (stage_q2_selfref.count_pat_sites): a cell's Met-A identity sites (e.g. neutrophils), islands (the islands region, loss and stray-mark sides), or epitoc2 (the mitotic clock's 163 CpGs and 25 CpGs either side); a comma list counts each set from the same file |
 
 ## 2. Specimen routes
 

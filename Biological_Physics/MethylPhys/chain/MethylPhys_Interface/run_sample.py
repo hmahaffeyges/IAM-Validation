@@ -15,22 +15,15 @@ input is given. Every stage, gate and function is explained in the Chain Decoder
     # blood cells (test material). Any other specimen is refused at intake with the reason.
     # identifiers: the bundle and the ledger carry the sha256 hash of --id (and of --patient-id); the printed report keeps the typed id.
     # options that add stages (each written as its own section of the bundle):
-    #   --dev-direction --dev-trace --dev-foreign --dev-brightness --dev-nilc --dev-atlas-e --dev-percell-b --dev-sky
-    #   --selftare-ii is a no-op alias (2026-10-04): self-tare II is Stage T step 1 and always runs; the flag only copies its record
     #   to bundle["selftare_ii"], so recorded commands still run
-    #   (--dev-nilc/--dev-atlas-e/--dev-percell-b/--dev-sky need --atlas-v2 <IAMAtlas_v2.parquet>; --dev-sky needs healpy)
-    #   --dev-epic-v2 (an EPIC v2 IDAT pair through SeSAMe; needs --sesame-rscript <Rscript of an env with sesame>)
 
     # pass 2 of a batch: the same, with the same-run healthy references from pass 1
-    python3 run_sample.py ... --slide-ref-table refs.csv        # column A (optional id): same-run healthy references; >= 3 rows -> median tare
-    python3 run_sample.py ... --slide-ref-A 0.951,0.957,0.962   # plain A values -> median tare
 
     # a beta table already calibrated by this chain's Stage 1: two-column CSV cpg_id,beta (Stage 0 does not run)
     python3 run_sample.py --betas S.csv --id S001 --out S001.html
 
     # IAM-A from a wgbstools .pat file (pipeline loyfer_pat_v1), or from a per-site table with its pipeline named
     python3 run_sample.py --pat S.pat.gz --id S001 --out S001.html
-    python3 run_sample.py --site-table S_sites.csv --seq-pipeline loyfer_pat_v1 --id S001 --out S001.html
 
 The class-floor engine (v2) was retired on 2026-10-03 and is archived privately; chain v3 is the only engine.
 """
@@ -295,8 +288,6 @@ def _metaa_atlas(a, b):
     r = SA.read(bs, a.metaa_atlas, specimen=a.specimen)
     rec = {"label": DV.DEV_LABEL, "status": "OK" if r.get("A") is not None else "NOT_READ", **r, "selftare": {d: maps[d]["slope"] for d in ("I", "II")},
            "values": "Stage 1, then Stage T step 1 (self-tare II)"}
-    if a.metaa_atlas_ref_A:
-        rec["tare"] = SA.tare(r.get("A"), [float(x) for x in a.metaa_atlas_ref_A.split(",") if x.strip()])
     return rec
 
 
@@ -587,7 +578,7 @@ def _law_sphere(a, cnt, o):
     op = (lambda f: gzip.open(f, "rt")) if a.pat.endswith(".gz") else (lambda f: open(f))
     print("Development: IAM's Law Sphere (pixels of the atlas v3, the held-error counter's molecule rule, the law's expected point)", flush=True)
     ref = LS.load_ref(); umap = LS.unit_map(ref["isl_first"], ref["isl_last"], ref["block"], ref["n"])
-    C = __import__("stage_prefetch").get("law_sphere", lambda: (lambda _c: dict(LS.to_units(_c, umap), _cpg=_c))(LS.count_pat_cpg(op(a.pat), ref["n"]))); _Ccpg = C.pop("_cpg", None); _qs = None if getattr(a, "no_lab_correction", False) else (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None)
+    C = __import__("stage_prefetch").get("law_sphere", lambda: (lambda _c: dict(LS.to_units(_c, umap), _cpg=_c))(LS.count_pat_cpg(op(a.pat), ref["n"]))); _Ccpg = C.pop("_cpg", None); _qs = (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None)
     # edit 378 (2026-12-08; author: 'It makes absolutely no sense to run any dataset ... UNTIL you have the entire chain wired in and functioning'): the units are counted
     # from the molecules alone, so the Deconvolver's tools, IAM-A control-free and the bare side run on every sequencing sample; Stage D21's withheld shares no longer stop them.
     # ===== IDENT-TOOLS (identification family wiring 2026-12-10): the Deconvolver's development tools on Atlas_IAMCell_v3 =====
@@ -809,10 +800,10 @@ def _dev_run(a, o, beta, intake):
                                                  "A_selftared repeats met_a.A; nothing is recomputed"),
              "direction": lambda: DV.direction_record(b, sp, comp),
              "trace": lambda: DV.trace_cell(b), "foreign": lambda: DV.foreign_cell(b), "brightness": lambda: DV.brightness(b, sp, comp),
-             "nilc": lambda: DV.nilc_e(b, a.atlas_v2) if not (getattr(a, "_seqv", None) is not None or getattr(a, "pat", None) or getattr(a, "bam", None)) else DV._rec("nilc_e", status="NOT_RUN", reason="the array route's composition method (12 array-measured circulating columns); on sequencing the composition is the Deconvolver's (cell_shares), and the array atlas misreads sequenced blood (monocytes and NK as tissue)"),
-             "atlas_e": lambda: DV.atlas_e(b, a.atlas_v2) if not (getattr(a, "_seqv", None) is not None or getattr(a, "pat", None) or getattr(a, "bam", None)) else DV._rec("atlas_e", status="NOT_RUN", reason="the array route's composition method; on sequencing the composition is the Deconvolver's (cell_shares)"),
-             "percell_b": lambda: DV.percell_b(b, fr, a.atlas_v2),
-             "sky": lambda: DV.sky(b, fr, a.atlas_v2) if a.atlas_v2 else DV.sky_in_mix(b, {r["cell"]: r["share"] for r in (o.get("cell_shares") or {}).get("cells") or []}, counts=getattr(a, "_seqc", None)),
+             "nilc": lambda: DV.nilc_e(b, None) if not (getattr(a, "_seqv", None) is not None or getattr(a, "pat", None) or getattr(a, "bam", None)) else DV._rec("nilc_e", status="NOT_RUN", reason="the array route's composition method (12 array-measured circulating columns); on sequencing the composition is the Deconvolver's (cell_shares), and the array atlas misreads sequenced blood (monocytes and NK as tissue)"),
+             "atlas_e": lambda: DV.atlas_e(b, None) if not (getattr(a, "_seqv", None) is not None or getattr(a, "pat", None) or getattr(a, "bam", None)) else DV._rec("atlas_e", status="NOT_RUN", reason="the array route's composition method; on sequencing the composition is the Deconvolver's (cell_shares)"),
+             "percell_b": lambda: DV.percell_b(b, fr, None),
+             "sky": lambda: DV.sky_in_mix(b, {r["cell"]: r["share"] for r in (o.get("cell_shares") or {}).get("cells") or []}, counts=getattr(a, "_seqc", None)),
              "metaa_atlas": lambda: _metaa_atlas(a, b)}
     for k in flags:
         if k == "epic_v2": continue
@@ -872,7 +863,7 @@ def _lab_sites(a):
     try:
         import stage_conv_corr as _CC; ref = _CC.load_ref(); q_s, _, _ = _CC.meter(sc)
         e = sc.get("epitoc2")
-        if isinstance(e, dict) and e.get("gain_err") is not None and q_s is not None and not getattr(a, "no_lab_correction", False):
+        if isinstance(e, dict) and e.get("gain_err") is not None and q_s is not None:
             e["gain_err_on_atlas_scale"] = round(_CC.to_ref(e["gain_err"], q_s, _CC.Q_REF_CONVERSION), 6)
     except Exception as _e:
         sc["lab_correction_error"] = f"{type(_e).__name__}: {str(_e)[:160]}"
@@ -888,30 +879,24 @@ def main():
     ap.add_argument("--age", type=float, help="declared age in years, optional; recorded, read by no stage")
     ap.add_argument("--specimen", default="whole blood", help="what the sample is (whole blood, buffy coat, plasma, serum, tissue, sorted cells, ...); picks the route only, never the cell: the Deconvolver decides what is in it")
     ap.add_argument("--seq-values", default=None, type=int, metavar="MIN_CALLS",
-                    help="DEVELOPMENT (to-do step 40): with --pat, also make a value at each IAM-Atlas v2.1 site from the molecules (methylated calls over "
-                         "calls, sites with at least MIN_CALLS calls; chain/stage_seq_values.py), so the IAM-Deconvolver, Met-A for each cell, Met-A against "
-                         "the atlas and the globe read the same sequencing run IAM-A reads. The commissioned array readings (Met-A on neutrophils, the C-Score) "
-                         "are not applied to sequencing values; every reading is flagged")
+                    help="with --pat: also make a value at each IAM-Atlas v2.1 site from the molecules (methylated calls over calls, sites with at least MIN_CALLS calls; stage_seq_values.py), so the readings that take values read the same run the molecule readings read; the one button sets 1 for a molecule file")
     ap.add_argument("--thin", default=None, type=float, metavar="FRACTION",
-                    help="TESTS ONLY (step 40): read a seeded thinned copy of --pat, each molecule kept with this probability (stage_seq_values.thin_pat), "
-                         "so a deep sample stands in for a shallow one; IAM-A and the sequencing values both read the thinned copy; recorded and bannered")
+                    help="for tests: read a seeded thinned copy of --pat, each molecule kept with this probability (stage_seq_values.thin_pat), so a deep sample stands in for a shallow one; every reading reads the thinned copy; recorded and shown in the banner")
     ap.add_argument("--cell-panel", default=None, metavar="PANEL",   # 2026-11-09: None = the default chain's choice (every atlas cell; with --commissioned-only, the six blood cells)
                     help="the cells the Deconvolver splits the sample into: 'atlas' (every cell type of the reference atlas: Atlas_IAMCell v3 for sequencing, IAM-Atlas v2.1 for arrays) or 'blood' (the six blood cells)")
     ap.add_argument("--build-construction", default=None, choices=("v1", "v5"), help="with --build info-sphere: the construction used")
     ap.add_argument("--build-mix", default=None, metavar="TISSUE:SHARE,...", help="with --build constructed-draw: atlas tissues added and their shares (test material only)")
     ap.add_argument("--build-depth", default=None, metavar="BUFFY,PLASMA", help="with --build constructed-draw: reads per site in each half")
     ap.add_argument("--count-only", action="store_true",
-                    help="DEVELOPMENT (to-do 14): with --pat, record Stage Q2's count (held error and opportunities) even where Stage Q0 refuses an IAM-A reading, flagged; for tests on samples without a healthy reference (cell lines, mouse)")
-    ap.add_argument("--count-genome", default="hg19", choices=("hg19", "mm10"), help="--count-only: the genome the .pat was made on (recorded)")
-    ap.add_argument("--count-tiles", default=None, metavar="OUT.csv[.gz]", help="DEVELOPMENT (DEV-ERASE-01 graded maintenance test, 2026-10-25): with --count-only, also write the held error tile by tile (2,000 consecutive CpGs per tile, two independent halves of the molecules)")
-    ap.add_argument("--count-sites", default=None, metavar="CELL", help="a comma list counts each set from the same file (2026-11-16, e.g. islands,epitoc2: the clock and its islands meter in one reading); DEVELOPMENT (DEV-METAA-HEALTHY-01 step 3 version 2): with --count-only, also count the held error only at Met-A's commissioned identity sites of CELL (e.g. neutrophils), by Stage Q2's own rules (stage_q2_selfref.count_pat_sites); CELL = islands (2026-11-15, register T1): the islands territory, both the loss and the stray-mark side; CELL = epitoc2 (register C3): the mitotic clock's 163 CpGs and 25 CpGs either side")
+                    help="with --pat: record Stage Q2's count (held losses and their opportunities) even where Stage Q0 stops an IAM-A reading; for building reference tables and for samples outside the atlas (cell lines, other species)")
+    ap.add_argument("--count-genome", default="hg19", choices=("hg19", "mm10"), help="with --count-only: the genome the .pat file was made on (recorded)")
+    ap.add_argument("--count-tiles", default=None, metavar="OUT.csv[.gz]", help="with --count-only: also write the held losses tile by tile (2,000 consecutive CpGs per tile, in two independent halves of the molecules)")
+    ap.add_argument("--count-sites", default=None, metavar="CELL", help="with --count-only: also count the held losses only at a named set of CpGs, by Stage Q2's own rules (stage_q2_selfref.count_pat_sites): a cell's Met-A identity sites (e.g. neutrophils), islands (the islands territory, loss and stray-mark sides), or epitoc2 (the mitotic clock's 163 CpGs and 25 CpGs either side); a comma list counts each set from the same file")
     ap.add_argument("--seq-beta", default=None, metavar="FILE.beta[.gz]",
-                    help="DEVELOPMENT (40.10): read a .beta file of per-CpG counts (hg19 CpG numbering) as values at IAM-Atlas v2.1's sites; "
-                         "every reader but IAM-A (no molecules); with --seq-values N, sites with fewer than N reads have no value; "
-                         "or CALL.bw,COV.bw, a GRCh38 bigWig pair of per-CpG levels and coverage (2026-10-24)")
+                    help="a .beta file of per-CpG counts (hg19 CpG numbering), or CALL.bw,COV.bw, a GRCh38 bigWig pair of per-CpG levels and coverage: read as the sample's values at IAM-Atlas v2.1's sites; every reading but those that need molecules (IAM-A, the counter); with --seq-values N, sites with fewer than N reads have no value")
     ap.add_argument("--no-territories", dest="territories", action="store_false", help="skip the territory readings")
     ap.add_argument("--plant", default=None, metavar="CELL:LOSS[:all|runs]",
-                    help="TESTS ONLY (tests run through the chain): plant a CONSTRUCTED loss of CELL's pattern (an IAM-Atlas v2.1 cell) in this array's values after Stage 1, before every reading, by stage_metaa_atlas.plant; in whole blood the loss is scaled by CELL's share as the IAM-Deconvolver reads it on the unplanted values. Every report and bundle says PLANTED; the bundle records the plant (key 'planted')")
+                    help="for known-answer tests: plant a constructed loss of CELL's pattern (an IAM-Atlas v2.1 cell) in an array's values after Stage 1, before every reading (stage_metaa_atlas.plant); in a mixed specimen the loss is scaled by CELL's share as the Deconvolver reads it on the unplanted values; every report and bundle says PLANTED (bundle key 'planted')")
     ap.add_argument("--banner", default=None, help="a statement printed at the top of the report and both PDFs (for example that a change was planted into the sample for a test)")
     ap.add_argument("--out", default="methylphys_report.html", help="the report (HTML) to write; the researcher and plain PDFs are written beside it"); ap.add_argument("--id", default=None, help="the sample's name in the report and bundle")
     ap.add_argument("--bundle", help="where to write the bundle (JSON): every stage's output")
@@ -926,9 +911,6 @@ def main():
     ap.add_argument("--intake-log", default=None, help="append intake and integrity records here")
     ap.add_argument("--manifest-dir", default=None, help="write the immutable per-sample manifest here")
     ap.add_argument("--no-intake", action="store_true", help="skip Stage 0 (recorded in the report as skipped)")
-    ap.add_argument("--engine", default="v3", choices=("v3",), help="kept so recorded commands still run")
-    ap.add_argument("--slide-ref-A", "--ref-A", dest="slide_ref_A", default=None, help="same-run control values to tare against: the field's comparison; IAM's gauge needs no controls")
-    ap.add_argument("--slide-ref-table", "--ref-table", dest="slide_ref_table", default=None, help="same-run control samples to tare against: the field's comparison; IAM's gauge needs no controls")
     ap.add_argument("--bam", default=None, help="an aligned bisulfite or enzymatic sequencing BAM (bwa-meth or Bismark), given with --ref-fasta; the chain counts the molecules itself")
     ap.add_argument("--ref-fasta", default=None, help="the indexed reference FASTA the --bam was aligned to")
     ap.add_argument("--assembly", default="hg19", choices=("hg19", "hg38", "mm10"), help="the genome build of --bam (hg19; mm10 is read for counts only)")
@@ -947,11 +929,8 @@ def main():
     ap.add_argument("--prior-geo-pat", default=None, metavar="GSM", help="the same as --prior-pat, fetched from GEO")
     ap.add_argument("--geo-dir", default=None, help="where --geo-pat files are written (default: a temporary folder)")
     ap.add_argument("--pat", default=None, help="a molecule file of a bisulfite or enzymatic sequencing library (wgbstools .pat or .pat.gz, hg19 CpG numbering): every molecule with its CpG pattern")
-    ap.add_argument("--allow-partial-genome", action="store_true", help="development: skip the genome-coverage intake check (a synthetic that reads part of a genome on purpose); every reading is flagged")
+    ap.add_argument("--allow-partial-genome", action="store_true", help="skip the genome-coverage intake check, for a sample that covers part of the genome on purpose (a single-chromosome test sample); recorded in the bundle")
     ap.add_argument("--alignment-qc", default=None, help="a JSON from the alignment step with its conversion rate and duplicate fraction, read by intake")
-    ap.add_argument("--iama-ref-table", default=None, help="same-run control samples to tare the maintenance reading against: the field's comparison")
-    ap.add_argument("--site-table", default=None, help="the retired per-site table route of the earlier chain")
-    ap.add_argument("--seq-pipeline", default=None, help="the pipeline that produced --site-table")
     ap.add_argument("--seq-cell", default=None, help="the cell type of a sorted or isolated sequenced sample, when known; otherwise the Deconvolver's main cell is used, never the specimen's words")
     ap.add_argument("--prior-betas", default=None, help="the values of an earlier array of the same person (as written by --save-betas), given with --prior-bundle, for the difference map")
     ap.add_argument("--prior-bundle", default=None, help="the bundle of that earlier sample; the difference is refused unless both carry the same identifier hash, array type and pipeline")
@@ -973,10 +952,8 @@ def main():
     ap.add_argument("--build-cell", default=None, help="with --build: the cell's name")
     ap.add_argument("--build-block", default=None, metavar="START:END", help="with --build seq-atlas: the block of hg19 CpGs, 0-based, end excluded")
     ap.add_argument("--explorer-spec", default=None, help="also write the report globe's layers as a Globe Explorer spec (JSON)")
-    ap.add_argument("--no-floor-class", action="store_true", help="read the islands without the islands floor route")
     ap.add_argument("--no-prefetch", action="store_true", help="run each molecule pass on its own, one after another, instead of side by side (results are identical; uses less memory)")
     ap.add_argument("--no-locator", action="store_true", help="skip the Locator (where the sample changed, place by place)")
-    ap.add_argument("--no-lab-correction", action="store_true", help="read without the laboratory correction")
     ap.add_argument("--globe-blocks-out", default=None, metavar="OUT.npz", help="save the Globe's score per block of 10 neighboring sites (kept for pooling across samples)")
     ap.add_argument("--q2-counts-out", default=None, metavar="OUT.json.gz", help="save the maintenance counter's raw tallies, stamped with the counter's fingerprint (kept for re-reading without the molecules)")
     ap.add_argument("--q2-positions", default=None, metavar="POS.npz", help="the hg19 CpG positions file (hg19_cpg_positions.npz; or IAM_Q2_POSITIONS): the counter also tallies the maintenance error by CpG density")
@@ -990,15 +967,11 @@ def main():
     ap.add_argument("--genome-region", type=int, default=1000, help="with the genome globe: CpGs per region (default 1000)")
     ap.add_argument("--no-info-sphere", dest="info_sphere", action="store_false", help="skip the information sphere")
     ap.add_argument("--metaa-atlas", default=None, metavar="CELL",
-                    help="DEVELOPMENT - not commissioned (DEV-METAA-ATLAS-01, 2026-10-22): Met-A of an isolated CELL (an IAM-Atlas v2.1 cell name, e.g. monocytes) "
-                         "against that cell in IAM-Atlas v2.1, read on the self-tared values (Stage T step 1, the same map the commissioned Met-A reads); "
-                         "written under bundle['development']['metaa_atlas'], not part of the reading")
-    ap.add_argument("--metaa-atlas-ref-A", default=None, help="control values to tare an array reading against: the field's comparison")
+                    help="the cell Met-A reads on an array sample (an IAM-Atlas v2.1 cell name, e.g. monocytes), against that cell in IAM-Atlas v2.1 on the self-tared values; without it a sorted or isolated sample's Met-A reads the cell the Deconvolver found most of; recorded as set by the operator")
     ap.add_argument("--build-with-mk", action="store_true", help="with --build seq-deconv-ref: keep the megakaryocyte column")
     ap.add_argument("--build-name", default=None, help="the atlas's name on a picture built from --build-input")
-    ap.add_argument("--plant-ends", default=None, metavar="END_CT,END_TC,ALL_CT", help="TESTS ONLY (2026-11-10, the self-calibration synthetic): on a .pat input, at each molecule's outermost call a C read T with probability END_CT and a T read C with END_TC, and at every call a C read T with ALL_CT (stage_seq_values.plant_ends); a PLANTED banner")
-    ap.add_argument("--seq-trim-ends", type=int, default=None, metavar="N", help="DEVELOPMENT (2026-11-09): on a .pat input, the N outermost CpG calls at each end of every molecule left out before any reading (library chemistry at read ends; stage_seq_values.trim_pat)")
-    ap.add_argument("--atlas-v2", default=os.environ.get("CPG_ATLAS_V2_PARQUET"), help="the earlier atlas v2 for development options")
+    ap.add_argument("--plant-ends", default=None, metavar="END_CT,END_TC,ALL_CT", help="for known-answer tests: on a .pat input, at each molecule's outermost call a C read as T with probability END_CT and a T read as C with END_TC, and at every call a C read as T with ALL_CT (stage_seq_values.plant_ends); the banner says PLANTED")
+    ap.add_argument("--seq-trim-ends", type=int, default=None, metavar="N", help="on a .pat input: leave out the N outermost CpG calls at each end of every molecule before any reading (library chemistry at read ends; stage_seq_values.trim_pat); recorded")
     ap.add_argument("--sesame-rscript", default=os.environ.get("METHYLPHYS_SESAME_RSCRIPT"), help="the Rscript of an environment with Bioconductor sesame, for EPIC v2 arrays (default: Rscript on the PATH, or METHYLPHYS_SESAME_RSCRIPT)")
     # >>> WIRE_ROWS (2026-12-12): inputs of the Law Sphere's input layers (V01 dyad triple, V03 copy-timing lag, V05 methyl-donor pressure);
     # each is a measured input of the sample, read beside the readings; no score is moved by them
@@ -1029,9 +1002,6 @@ def main():
                   ". Fetch it with: " + str(_v3d.get("fetch") or __import__("stage_iamcell_atlas").FETCH_COMMAND), flush=True)
             if a.bundle: json.dump({"status": "ATLAS_INCOMPLETE", "id": a.id, "atlas_v3": _v3d, "command": ["run_sample.py"] + sys.argv[1:]}, open(a.bundle, "w"), indent=1, default=str)
             sys.exit(8)
-    if any(getattr(a, _k, None) for _k in ("pat", "geo_pat", "bam", "site_table", "seq_beta")) and (getattr(a, "slide_ref_A", None) or getattr(a, "slide_ref_table", None) or getattr(a, "iama_ref_table", None)):   # edit 242
-        print("REFUSED: a sequenced sample is referenced to the IAM Sequencing Atlas, with the laboratory part from its own reads (the 2026-11-07 rule); "
-              "same-run healthy references (--slide-ref-A, --slide-ref-table, --iama-ref-table) are an array option and are not used on sequencing", flush=True); sys.exit(3)
     a._full_chain = None
     a.full_chain = True   # 2026-12-12: one run mode; every reading that applies to the input runs
     if a.full_chain:   # 2026-10-29 (author): every development reading that applies to the input is run beside the commissioned ones, each flagged;
@@ -1074,7 +1044,7 @@ def main():
             print("  INTAKE_REFUSED - " + _dmg, flush=True)
             if a.bundle: json.dump({"status": "INTAKE_REFUSED", "id": a.id, "reason": _dmg, "file": os.path.basename(a.pat), "command": ["run_sample.py"] + sys.argv[1:]}, open(a.bundle, "w"), indent=1)
             sys.exit(3)
-    seq = bool(a.pat or a.site_table or a.bam)
+    seq = bool(a.pat or a.bam)
     # 2026-11-07 (the Deconvolver decides what is in a sample; stage_0_intake.LABEL_RULE): a cell set by the operator is recorded as such, and on a
     # sequencing file the values are always made so the Deconvolver runs first; no reading takes its cell from the specimen's words
     a._operator_cell = {k: v for k, v in (("metaa_atlas", a.metaa_atlas), ("seq_cell", a.seq_cell)) if v}
@@ -1145,14 +1115,11 @@ def main():
             sys.exit(3)
     if a.build: sys.exit(_build(a))
     if not (a.betas or (a.grn and a.red) or seq): ap.error("give --betas, both --grn and --red, or --pat / --bam / --site-table")
-    if sum(bool(x) for x in (a.pat, a.site_table, a.bam)) > 1: ap.error("give one of --pat, --bam or --site-table")
+    if sum(bool(x) for x in (a.pat, a.bam)) > 1: ap.error("give one of --pat or --bam")
     if a.out and os.path.isdir(a.out): ap.error(f"--out {a.out} is a folder; give the report's file name, e.g. --out {os.path.join(a.out, 'report.html')} (the bundle and PDFs are written beside it)")
     if a.bam and not a.ref_fasta: ap.error("--bam needs --ref-fasta: the reference it was aligned to")
     if a.pat and not a.bam and not getattr(a, "no_prefetch", False):   # edit 320: the molecule passes side by side (stage_prefetch)
         _pfs = __import__("stage_prefetch").start(a.pat, a.genome_region); print(f"Molecule passes side by side: {_pfs.get('status')}" + (f" ({_pfs.get('reason')})" if _pfs.get("reason") else ""), flush=True)
-    if a.site_table and not a.seq_pipeline: ap.error("--site-table needs --seq-pipeline: the pipeline that produced the table")
-    if a.slide_ref_A and a.slide_ref_table: ap.error("give --slide-ref-A or --slide-ref-table, not both")
-
     intake = None; bead_ok = None; platform_stop = None; specimen_stop = None
     try:
         import stage_0_intake as _S0spec
@@ -1434,7 +1401,7 @@ def main():
                 if str(s1.get(k, "")).startswith(("FAIL", "CALL_RATE_FAIL")):
                     intake.setdefault("flags", []).append(f"STAGE1_{k.upper()}:{s1[k]} (recorded, not gated)")
     else:
-        beta = None; sid = a.id or os.path.basename(a.pat or a.site_table).split(".")[0]
+        beta = None; sid = a.id or os.path.basename(a.pat).split(".")[0]
 
     if intake is not None and not platform_stop and not specimen_stop:
         import stage_0_intake as S0
@@ -1494,11 +1461,7 @@ def main():
                            rule="x + loss (0.5 - mu) at " + {"all": "every atlas site the cell has a value (stage_metaa_atlas.plant_all)", "runs": "10 runs of 30 neighboring identity sites in genome order (stage_metaa_atlas.plant_runs)"}.get(_scope, "the cell's identity sites (stage_metaa_atlas.plant)"))
         a.banner = (a.banner + " | " if a.banner else "") + f"PLANTED (constructed for a test): a {_pl:.0%} loss of the {_pc} pattern" + (f" at its share {_f:.4f}" if _mix else "") + f", {_n} sites"
         print(f"PLANTED: {a.banner}", flush=True)
-    refs = [float(x) for x in a.slide_ref_A.split(",") if x.strip()] if a.slide_ref_A else None
-    if a.slide_ref_table:
-        rt = _pd.read_csv(a.slide_ref_table)
-        if "A" not in rt.columns: sys.exit(f"--slide-ref-table {a.slide_ref_table}: needs a column A (and C for the C-Score tare)")
-        refs = [{k: (None if _pd.isna(r.get(k)) else r.get(k)) for k in ("A", "f_neu", "N", "C", "id", "gsm") if k in rt.columns} for r in rt.to_dict("records")]   # C carried (2026-10-18, LESSONS C26): the C-Score tare reads it
+    refs = None   # 2026-12-12: no same-run control tare; the gauge is fixed by the law
     it = intake or {}
     array_type = it.get("array_type_detected") or it.get("array_type") or a.array_type   # header first, then declared
     if specimen_stop:
@@ -1561,7 +1524,7 @@ def main():
                                          markers=(len(_dsr[1]) if _dsr is not None else 0), markers_read=(len(_bv3) if _bv3 else 0))
         print("Stage D21: cell shares against " + ("Atlas_IAMCell_v3" if _dsr else "IAM-Atlas v2.1 (arrays)"), flush=True)
         _beta_raw = _beta_fit = None   # edit 276
-        if a.pat and getattr(a, "_seqv", None) and not getattr(a, "no_lab_correction", False):   # edit 246 (F275): the laboratory correction from the sample's own reads
+        if a.pat and getattr(a, "_seqv", None):   # edit 246 (F275): the laboratory correction from the sample's own reads
             try:
                 import stage_conv_corr as _CCv
                 a._site_counts = __import__("stage_prefetch").get("site_counts", lambda: _site_counts(a.pat)); _beta_raw = beta; beta, o["lab_correction"] = _CCv.apply_levels(beta, a._site_counts, _CCv.load_ref(), clip=False)   # edit 276 (F302)
@@ -1778,34 +1741,6 @@ def main():
             if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites, in every reading
             if getattr(a, "law_sphere", False):   # edit 205: IAM's Law Sphere (development)
                 o["law_sphere"] = _law_sphere(a, _cnt, o)
-    elif seq:   # Stage Q (v3, retired position reading): --site-table, or --pat with --iama-position
-        import stage_q_iam_a as Q
-        if a.pat:
-            if a.seq_pipeline and a.seq_pipeline != Q.PAT_PIPELINE:
-                sys.exit(f"--pat is read by the {Q.PAT_PIPELINE} extractor; --seq-pipeline {a.seq_pipeline} does not apply")
-            import stage_q0_intake as Q0
-            print(f"Stage Q0: intake checks on {os.path.basename(a.pat)}", flush=True)
-            o["iam_a_intake"] = Q0.intake(a.pat, specimen=a.specimen, cell=a.seq_cell, alignment_qc=a.alignment_qc)
-            _sxr = Q0.sex_reading(((o.get("iam_a_intake") or {}).get("measured") or {}).get("per_chrom_molecules"), a.sex, a.age); o["sex_reading"] = _sxr   # edit 265
-            print(f"Stage Q0: sex read from the molecules: {_sxr.get('read_sex')} (chrX {_sxr.get('x_ratio')}, chrY {_sxr.get('y_ratio')} of the autosomes); declared {a.sex or 'not declared'}: {_sxr.get('check')}", flush=True)
-            if _sxr.get("check") == "MISMATCH": o.setdefault("flags", []).append("SEX_MISMATCH"); print("  SEX_MISMATCH: the declared sex disagrees with the molecules (a sample swap, a wrong manifest, or loss of chrY); the reading continues and the report flags it", flush=True)
-            print(f"Stage Q: extracting per-site copy-error counts from {os.path.basename(a.pat)} ({Q.PAT_PIPELINE})", flush=True)
-            T = Q.pat_site_table(a.pat); pipe = Q.PAT_PIPELINE
-            src = {"pat": os.path.abspath(a.pat), **{k: T.attrs.get(k) for k in ("n_lines", "n_qualifying_lines", "n_molecules")}}
-        else:
-            T = _pd.read_csv(a.site_table); pipe = a.seq_pipeline; src = {"site_table": os.path.abspath(a.site_table)}
-        qi = o.get("iam_a_intake") or {}
-        if qi.get("refusal_code"):
-            o["iam_a"] = {"stage": "Q", "reading": "maintenance error rate", "cell": a.seq_cell, "A": None, "refusal_code": qi["refusal_code"],
-                          "refusal": (f"maintenance error rate not read: {qi['refusal']}" if qi.get('refusal_code') in ('NO_CHAIN_CELL', 'MIXED_SAMPLE') else f"Stage Q0 stopped the file: {qi['refusal']}"), "input": src}
-        else:
-            o["iam_a"] = Q.read(T, cell=a.seq_cell, pipeline=pipe, allow_partial=False); o["iam_a"]["input"] = src
-            if getattr(a, "iama_ref_table", None):
-                _rt = _pd.read_csv(a.iama_ref_table)
-                if "A" not in _rt.columns: sys.exit(f"--iama-ref-table {a.iama_ref_table}: needs a column A")
-                _rr = [{k: (None if _pd.isna(r.get(k)) else r.get(k)) for k in ("A", "id", "pipeline") if k in _rt.columns} for r in _rt.to_dict("records")]
-                o["iam_a"]["tare"] = Q.tare(o["iam_a"], _rr, sample_id=a.id)
-            if not a.pat: o["iam_a"]["intake"] = "Stage Q0 not run: a site table carries no molecules to check"
     if getattr(a, "law_sphere", False) and a.pat and "law_sphere" not in o:   # edit 210: samples IAM-A does not read (mixtures)
         try: o["law_sphere"] = _law_sphere(a, {}, o)
         except Exception as e: o["law_sphere"] = {"status": "FAILED", "reason": f"{type(e).__name__}: {e}"[:200]}
