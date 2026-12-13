@@ -5560,6 +5560,9 @@ Writes every bundle section under the name of what it reads. The renames come fr
 ### run_sample.py::_conv_of
 The bisulfite non-conversion rate measured where no cell writes, when the input carries it: non-CpG cytosines (count.conv_fail), else the lambda spike-in, else the plastid. None on a .pat file.
 
+### run_sample.py::_stop_bundle
+A run that stops writes a bundle (2026-12-12). When the one button exits with code 2 (the sample's own data failed a check: intake, coverage, platform, calibration) or 3 (the machine), and no bundle was written yet, it writes one at the bundle path with status STOPPED, the exit code, who stopped it (the sample or the machine), every reason as Stage 0 prints them (check, value measured, limit, where the limit comes from, what it means, what to do), the intake record, the command and the chain commit. --no-bundle writes none. Planted check W_STOP_BUNDLE: a damaged IDAT pair stops with code 2 and leaves that bundle.
+
 ### stage_atlas_layers.py::mask_bits
 Reads `tier0/dictionary.json` key `mask_bits` ({bit: name}). Returns the map and the bits set aside from autosomal readings: those named chrX, chrY, chrM and allelic candidate. No law pieces.
 

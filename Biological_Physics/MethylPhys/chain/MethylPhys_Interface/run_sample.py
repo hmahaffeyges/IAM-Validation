@@ -214,11 +214,34 @@ def _versions(chain_dir):
     return out
 
 
+_STOP = dict(rec=None)
+
+
+def _stop_bundle(code):
+    """2026-12-12: a run that stops (exit 2: the sample stopped at intake or later; exit 3: the machine) writes a bundle with the stop and every
+    reason, unless a bundle was already written. Before this, a Stage 0 quarantine left only its printed reasons. The bundle holds: status
+    STOPPED, the exit code, the intake record (every check and its value), the reasons (stage0_explained), the command and the chain commit."""
+    import json as _j, subprocess as _sp, datetime as _dt
+    av = sys.argv; bp = None
+    if "--no-bundle" in av: return None
+    for k, f in (("--bundle", lambda v: v), ("--out", lambda v: os.path.splitext(v)[0] + "_bundle.json")):
+        if k in av and av.index(k) + 1 < len(av): bp = f(av[av.index(k) + 1]); break
+    if not bp or os.path.exists(bp): return None
+    rec = _STOP.get("rec") or {}
+    try: com = _sp.run(["git", "-C", os.path.dirname(os.path.abspath(__file__)), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    except Exception: com = None
+    o = dict(status="STOPPED", exit_code=code, stopped_by=("the machine (environment), not the sample" if code == 3 else "the sample's own data failed a check"),
+             reasons=rec.get("stage0_explained") or [], verdict=rec.get("stage0_verdict"), hard_failures=rec.get("stage0_hard_fail"), intake=rec,
+             command=["run_sample.py"] + av[1:], versions=dict(chain_commit=com, run_timestamp_utc=_dt.datetime.utcnow().isoformat(timespec="seconds") + "Z"))
+    _j.dump(o, open(bp, "w"), default=str, indent=1); print(f"stopped: bundle with the reasons written to {bp}", flush=True); return bp
+
+
 def _why(rec, check, outcome, measured, limit, source, means, todo, provisional=False):
     """Every stop explained (author rule 2026-10-20; Chain Decoder finding F4): the same five parts Stage 0's gates print - what was measured,
     the limit, where the limit comes from, what it means, what to do - printed and kept in the record (stage0_explained)."""
     x = dict(check=check, outcome=outcome, measured=measured, limit=limit, limit_source=source, provisional=provisional, means=means, what_to_do=todo)
     if isinstance(rec, dict): rec.setdefault("stage0_explained", []).append(x)
+    if isinstance(rec, dict): _STOP["rec"] = rec   # 2026-12-12: the record a stop bundle is written from
     print(f"\n  WHY: {check} - {outcome}\n    measured on this sample: {measured}\n    limit: {limit}\n    limit comes from: {source}"
           f"{' (PROVISIONAL)' if provisional else ''}\n    what it means: {means}\n    what to do: {todo}", flush=True)
     return x
@@ -1351,7 +1374,7 @@ def main():
         if _stopped(rec) or (rec.get("integrity_status") not in (None, "INTEGRITY_OK")):
             # a quarantine at 0.1-0.2, or the same bytes already taken in against this intake log (0.3): stop before calibration
             print(f"  {rec['status']}  flags: {rec.get('flags')}", flush=True)
-            rec = S0.step_0_9_decision_gate(rec, a.intake_log)
+            rec = S0.step_0_9_decision_gate(rec, a.intake_log); _STOP["rec"] = rec
             print(f"Stage 0 verdict: {rec.get('stage0_verdict')}  "
                   f"hard failures: {rec.get('stage0_hard_fail')}", flush=True)
             for _x in rec.get("stage0_explained") or []:
@@ -1413,7 +1436,7 @@ def main():
                 rec["ctrl_qc"] = "NOT_READ"; rec.setdefault("flags", []).append(f"EPIC_V2_CONTROLS_NOT_READ:{type(e).__name__}")
                 rec["epic_v2_controls"] = f"not read: {type(e).__name__}: {str(e)[:160]}"
             print(f"  EPIC v2 control probes: {rec.get('ctrl_qc')}", flush=True)
-            rec = S0.step_0_9_decision_gate(rec, a.intake_log)
+            rec = S0.step_0_9_decision_gate(rec, a.intake_log); _STOP["rec"] = rec
             if rec.get("stage0_verdict") == "QUARANTINE":
                 print(f"Stage 0 verdict: QUARANTINE  hard failures: {rec.get('stage0_hard_fail')}", flush=True)
                 print("\nQUARANTINE - the chain stops here and nothing is scored.", flush=True); sys.exit(2)
@@ -1466,7 +1489,7 @@ def main():
                 rec.setdefault("flags", []).append(f"IDAT_DECODE_FAILED:{type(e).__name__}")
                 print(f"  QUARANTINE_CORRUPT_IDAT - the decoder failed on this pair: {type(e).__name__}: {e}",
                       flush=True)
-                rec = S0.step_0_9_decision_gate(rec, a.intake_log)
+                rec = S0.step_0_9_decision_gate(rec, a.intake_log); _STOP["rec"] = rec
                 print(f"Stage 0 verdict: {rec.get('stage0_verdict')}  hard failures: {rec.get('stage0_hard_fail')}",
                       flush=True)
                 _why(rec, "IDAT decode (QC hand-off)", "stopped", f"{type(e).__name__}: {str(e)[:160]}", "both IDAT files decode to their end",
@@ -1479,6 +1502,7 @@ def main():
             # beta and is gated again after Stage 1; on EPIC it is NA_EPIC)
             rec = S0.step_0_7b_platform_coverage(rec, None)
             rec = S0.step_0_9_decision_gate(rec, a.intake_log)
+            _STOP["rec"] = rec
             if rec.get("stage0_verdict") == "QUARANTINE":
                 print(f"Stage 0 verdict: QUARANTINE  hard failures: {rec.get('stage0_hard_fail')}", flush=True)
                 for _x in rec.get("stage0_explained") or []:   # every stop explained (author rule 2026-10-20)
@@ -2316,4 +2340,8 @@ def main():
     else:
         print(f"report: {r['out']} (no bundle, no ledger row: --no-bundle)")
 
-if __name__=="__main__": main()
+if __name__=="__main__":
+    try: main()
+    except SystemExit as _e:
+        if _e.code in (2, 3): _stop_bundle(_e.code)
+        raise

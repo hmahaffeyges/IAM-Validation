@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2320,
+   "lines": 2348,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -174,10 +174,29 @@
     },
     {
      "file": "MethylPhys_Interface/run_sample.py",
+     "function": "_stop_bundle",
+     "name": "_stop_bundle",
+     "line": 220,
+     "end": 236,
+     "args": [
+      "code"
+     ],
+     "lines": 17,
+     "doc": "2026-12-12: a run that stops (exit 2: the sample stopped at intake or later; exit 3: the machine) writes a bundle with the stop and every reason, unless a bundle was already written. Before this, a Stage 0 quarantine left only its printed reasons. The bundle holds: status STOPPED, the exit code, the intake record (every check and its value), the reasons (stage0_explained), the command and the chai",
+     "constants": [
+      "_STOP"
+     ],
+     "data_files": [
+      "_bundle.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "MethylPhys_Interface/run_sample.py",
      "function": "_why",
      "name": "_why",
-     "line": 217,
-     "end": 224,
+     "line": 239,
+     "end": 247,
      "args": [
       "rec",
       "check",
@@ -189,9 +208,11 @@
       "todo",
       "provisional"
      ],
-     "lines": 8,
+     "lines": 9,
      "doc": "Every stop explained (author rule 2026-10-20; Chain Decoder finding F4): the same five parts Stage 0's gates print - what was measured, the limit, where the limit comes from, what it means, what to do - printed and kept in the record (stage0_explained).",
-     "constants": [],
+     "constants": [
+      "_STOP"
+     ],
      "data_files": [],
      "traced_calls": {}
     },
@@ -199,8 +220,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_hash_id",
      "name": "_hash_id",
-     "line": 227,
-     "end": 231,
+     "line": 250,
+     "end": 254,
      "args": [
       "x"
      ],
@@ -217,8 +238,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_id_collides",
      "name": "_id_collides",
-     "line": 234,
-     "end": 245,
+     "line": 257,
+     "end": 268,
      "args": [
       "sid"
      ],
@@ -234,8 +255,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_redact",
      "name": "_redact",
-     "line": 247,
-     "end": 257,
+     "line": 270,
+     "end": 280,
      "args": [
       "obj",
       "typed",
@@ -254,8 +275,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_redact.f",
      "name": "f",
-     "line": 252,
-     "end": 256,
+     "line": 275,
+     "end": 279,
      "args": [
       "v"
      ],
@@ -272,8 +293,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_metaa_atlas",
      "name": "_metaa_atlas",
-     "line": 260,
-     "end": 295,
+     "line": 283,
+     "end": 318,
      "args": [
       "a",
       "b"
@@ -288,8 +309,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_build",
      "name": "_build",
-     "line": 304,
-     "end": 573,
+     "line": 327,
+     "end": 596,
      "args": [
       "a"
      ],
@@ -318,8 +339,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_build._R",
      "name": "_R",
-     "line": 485,
-     "end": 485,
+     "line": 508,
+     "end": 508,
      "args": [
       "m"
      ],
@@ -333,8 +354,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_law_sphere",
      "name": "_law_sphere",
-     "line": 576,
-     "end": 755,
+     "line": 599,
+     "end": 778,
      "args": [
       "a",
       "cnt",
@@ -355,8 +376,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 757,
-     "end": 782,
+     "line": 780,
+     "end": 805,
      "args": [
       "a",
       "cnt",
@@ -372,8 +393,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 785,
-     "end": 843,
+     "line": 808,
+     "end": 866,
      "args": [
       "a",
       "o",
@@ -393,8 +414,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 847,
-     "end": 889,
+     "line": 870,
+     "end": 912,
      "args": [
       "pat"
      ],
@@ -412,8 +433,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 891,
-     "end": 902,
+     "line": 914,
+     "end": 925,
      "args": [
       "a"
      ],
@@ -427,17 +448,18 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 905,
-     "end": 2317,
+     "line": 928,
+     "end": 2341,
      "args": [],
-     "lines": 1413,
+     "lines": 1414,
      "doc": "",
      "constants": [
       "BIO",
       "CONTROL_SITES",
       "CONTROL_SITES_ABOUT",
       "ENG",
-      "_ISV_ABOUT"
+      "_ISV_ABOUT",
+      "_STOP"
      ],
      "data_files": [
       ".gz",
@@ -462,8 +484,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1340,
-     "end": 1344,
+     "line": 1363,
+     "end": 1367,
      "args": [
       "r"
      ],
@@ -479,8 +501,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1616,
-     "end": 1623,
+     "line": 1640,
+     "end": 1647,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -492,8 +514,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1722,
-     "end": 1724,
+     "line": 1746,
+     "end": 1748,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -505,8 +527,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2154,
-     "end": 2155,
+     "line": 2178,
+     "end": 2179,
      "args": [
       "b",
       "it",
@@ -522,8 +544,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2278,
-     "end": 2278,
+     "line": 2302,
+     "end": 2302,
      "args": [
       "v"
      ],
@@ -537,8 +559,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2279,
-     "end": 2287,
+     "line": 2303,
+     "end": 2311,
      "args": [
       "x",
       "depth"
@@ -20587,5 +20609,5 @@
   }
  ],
  "n_files": 67,
- "n_functions": 1077
+ "n_functions": 1078
 }

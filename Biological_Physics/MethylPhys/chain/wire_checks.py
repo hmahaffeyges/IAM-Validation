@@ -1627,6 +1627,19 @@ def W_PASS_CACHE(seed=3):
 CHECKS["W_PASS_CACHE"] = W_PASS_CACHE
 
 
+def W_STOP_BUNDLE():
+    """2026-12-12: a sample stopped at intake (a damaged IDAT pair) exits 2 and leaves a bundle: status STOPPED, its reasons, the chain commit."""
+    import tempfile, subprocess, json as _j
+    d = tempfile.mkdtemp(); g, r = os.path.join(d, "x_Grn.idat"), os.path.join(d, "x_Red.idat")
+    for f in (g, r): open(f, "w").write("x")
+    rs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "MethylPhys_Interface", "run_sample.py")
+    p = subprocess.run([sys.executable, rs, "--grn", g, "--red", r, "--specimen", "whole blood", "--id", "t", "--out", os.path.join(d, "t.html")], capture_output=True, text=True, timeout=600)
+    bp = os.path.join(d, "t_bundle.json"); B = _j.load(open(bp)) if os.path.exists(bp) else {}
+    ok = p.returncode == 2 and B.get("status") == "STOPPED" and len(B.get("reasons") or []) >= 1 and bool((B.get("versions") or {}).get("chain_commit"))
+    return ok, dict(rc=p.returncode, status=B.get("status"), reasons=[x.get("check") for x in B.get("reasons") or []], commit=(B.get("versions") or {}).get("chain_commit"))
+CHECKS["W_STOP_BUNDLE"] = W_STOP_BUNDLE
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:
