@@ -3,8 +3,8 @@ committed before it runs. The instrument's job: a healthy sample reads Normal (1
 
 Known answer: 6 constructed healthy sequenced samples (2 pure cells, 2 of 70/30, 2 of 50/30/20; cells and reads drawn with seed 20261101),
 each site of IAM-Atlas v2.1 given reads k of n from the mixed sequencing-atlas level (n 20, or 8 for half of them, to cover a shallow
-library), written as .lbeta in the hg19 numbering and read by the one command with the full chain (run_sample.py --dev-seq-beta FILE
---dev-seq-values 1 --dev-seq-ref auto --full-chain --specimen unknown). Bars (operational, set before the run): Met-A for the whole sample,
+library), written as .lbeta in the hg19 numbering and read by the one command with the full chain (run_sample.py --seq-beta FILE
+--seq-values 1 --seq-ref auto --full-chain --specimen unknown). Bars (operational, set before the run): Met-A for the whole sample,
 islands and domains each within 0.05 of 1 in every sample; the bundle names the IAM Sequencing Atlas for the in-mix levels.
 Usage: python3 inmix_seq_synthetic.py WORKDIR OUT.txt"""
 import sys, os, json, subprocess, numpy as np, pandas as pd, pyarrow.parquet as pq
@@ -29,7 +29,7 @@ for j, (mx, N) in enumerate(mixes):
     V = [col(c) for c in mx]; m = np.all([~np.isnan(v) for v in V], 0); p = sum(f * np.nan_to_num(v) for f, v in zip(mx.values(), V))
     a = np.zeros((SV.HG19_CPGS, 2), np.uint16); ii = cpg[m]; kk = rng.binomial(N, np.clip(p[m], 0, 1))
     a[ii - 1, 0] = kk; a[ii - 1, 1] = N; f = os.path.join(W, f"s{j}.lbeta"); a.tofile(f); b = os.path.join(W, f"s{j}_bundle.json")
-    subprocess.run([sys.executable, "run_sample.py", "--dev-seq-beta", f, "--dev-seq-values", "1", "--dev-seq-ref", "auto", "--full-chain", "--specimen", "unknown",
+    subprocess.run([sys.executable, "run_sample.py", "--seq-beta", f, "--seq-values", "1", "--seq-ref", "auto", "--full-chain", "--specimen", "unknown",
                     "--id", f"s{j}", "--out", os.path.join(W, f"s{j}.html"), "--bundle", b], cwd=os.path.join(C, "MethylPhys_Interface"), capture_output=True, text=True)
     B = json.load(open(b)); w = (B.get("met_a_whole") or {}).get("A"); t = (B.get("territories") or {}).get("sets") or {}
     il, do = (t.get("islands") or {}).get("A"), (t.get("domains") or {}).get("A"); sh = {x["cell"]: x["share"] for x in (B.get("cell_shares") or {}).get("cells") or [] if x["share"] >= 0.05}

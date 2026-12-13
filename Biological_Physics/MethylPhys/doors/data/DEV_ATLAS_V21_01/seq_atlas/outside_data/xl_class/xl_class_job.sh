@@ -1,6 +1,6 @@
 #!/bin/bash
 # The cross-laboratory rehearsal on spent data with the class floor (DEV_ATLAS_V21_01.md): the 89 outside samples already read, read again by
-# the one command with --dev-floor-class. SOURCED by the launcher's job (W, R, B, log, up from the preamble), which sets ROUTE and:
+# the one command with --floor-class. SOURCED by the launcher's job (W, R, B, log, up from the preamble), which sets ROUTE and:
 #   ROUTE=merge  GSM, N, SRC (the bucket prefix holding its saved chunks, e.g. seq_atlas/bt3), LST (xl_bt3_samples.csv or xl_jhu_samples.csv):
 #                the saved chunks copied in, then split_google.sh's merge (the merged molecules saved as it goes), the bundle to $B/out/
 #   ROUTE=bp     FIRST, LAST: those rows of xl_bp_samples.csv through blueprint_sites_read.sh (each bundle uploaded as it is read)

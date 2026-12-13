@@ -1,5 +1,5 @@
 #!/bin/bash
-# (xl_class, 2026-11-07: a copy with --dev-floor-class added, for the cross-laboratory rehearsal on spent data) A second outside laboratory's healthy CD8 T cells read by the one command (development; written and committed before any is read; see
+# (xl_class, 2026-11-07: a copy with --floor-class added, for the cross-laboratory rehearsal on spent data) A second outside laboratory's healthy CD8 T cells read by the one command (development; written and committed before any is read; see
 # Biological_Physics/MethylPhys/doors/DEV_ATLAS_V21_01.md). Runs on a machine after the launcher's preamble ($W work folder, $R the repository,
 # log and up from the preamble). Each sample: GSE245832 Bismark coverage (GRCh38) -> .lbeta on the hg19 numbering (--build seq-table) -> the
 # full chain against the IAM Sequencing Atlas, with the same flags as the first outside-laboratory test.
@@ -16,7 +16,7 @@ tail -n +2 "$1" | while IFS=',' read -r G DON CELL GRP SPEC FMT GEN URL; do
   [ $ok = 1 ] || { log "$G download FAILED"; continue; }
   python3 run_sample.py --build seq-table --build-input $W/$G.cov.gz --build-out $W/$G.lbeta --build-samples "$FMT:$GEN:$BED" > $W/$G.t.log 2>&1 || { log "$G table FAILED: $(tail -2 $W/$G.t.log | tr '\n' ' ' | cut -c1-200)"; continue; }
   log "$G table: $(tail -1 $W/$G.t.log | cut -c1-200)"
-  python3 run_sample.py --dev-seq-beta $W/$G.lbeta --dev-seq-values 1 --specimen "$SPEC" --id $G --full-chain --dev-seq-ref auto --dev-seq-level donors --dev-terr-counted \
-    --dev-metaa-sites --out $W/out/${G}.html --bundle $W/out/${G}_bundle.json > $W/$G.r.log 2>&1
+  python3 run_sample.py --seq-beta $W/$G.lbeta --seq-values 1 --specimen "$SPEC" --id $G --full-chain --seq-ref auto --seq-level donors --terr-counted \
+    --metaa-sites --out $W/out/${G}.html --bundle $W/out/${G}_bundle.json > $W/$G.r.log 2>&1
   up $W/out/${G}_bundle.json $W/out/${G}_metaa_sites.csv.gz $W/$G.t.log $W/$G.r.log; log "$G read: $(tail -1 $W/$G.r.log | cut -c1-150)"; rm -f $W/$G.cov.gz $W/$G.lbeta
 done

@@ -1,6 +1,6 @@
 """PHY-091 synthetic test (runs on GitHub, explore.yml; written after design/PHY-091.json, before any library is read). Builds a small random
 genome (chr1, chr2) and a bwa-meth style BAM (YD:Z:f top / YD:Z:r bottom, paired mates on the same strand) with a PLANTED conversion failure at
-non-CpG cytosines and a planted CpG methylation level, then runs the one command, chain/MethylPhys_Interface/run_sample.py --bam --dev-count-only
+non-CpG cytosines and a planted CpG methylation level, then runs the one command, chain/MethylPhys_Interface/run_sample.py --bam --count-only
 --assembly mm10, and checks the bundle's conv_fail against the planted value (within 4 counting sigma) at four planted rates. Writes
 xout/conv_synthetic_summary.txt; exit 0 = all recovered."""
 import os, sys, json, random, subprocess, math
@@ -36,7 +36,7 @@ def one(p_fail, p_meth=0.8, n_pairs=6000, L=100, seed=11):
     pysam.index(bam)
     b = os.path.join(d, "bundle.json")
     r = subprocess.run([sys.executable, RS, "--bam", bam, "--ref-fasta", fa, "--assembly", "mm10", "--specimen", "cultured cells", "--seq-cell", "SYNTH",
-                        "--id", f"SYN{p_fail}", "--dev-count-only", "--workers", "2", "--out", os.path.join(d, "r.html"), "--bundle", b],
+                        "--id", f"SYN{p_fail}", "--count-only", "--workers", "2", "--out", os.path.join(d, "r.html"), "--bundle", b],
                        cwd=os.path.dirname(RS), capture_output=True, text=True)
     if r.returncode: print(r.stdout[-1500:], r.stderr[-1500:]); return None
     c = json.load(open(b))["iam_a_count_only"]["count"]; return c

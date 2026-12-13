@@ -11,7 +11,7 @@ M = dG_ATP / RT = 54 kJ/mol / (R x 310.15 K) = 20.9405 (CANON/iam_canon.json): *
 region is ln M = 3.042 kT.
 
 **Data.** The 153 samples of `DEV_CHAIN_Q2_01/loyfer_samples.csv` (Loyfer 2023, GSE186458; 56 healthy cell types), each read by the one command
-(`run_sample.py --geo-pat GSM --dev-count-only`: the chain fetches the sample's hg19 .pat.gz from GEO and Stage Q2 counts it on the
+(`run_sample.py --geo-pat GSM --count-only`: the chain fetches the sample's hg19 .pat.gz from GEO and Stage Q2 counts it on the
 commissioned line's tiles), driven by `DEV_CHAIN_Q2_01/percall_count.py` on GitHub's free machines (explore.yml), one shard first as a canary.
 
 **Bars (`DEV_CHAIN_Q2_01/percall_score.py`).** 1. The intercept's 95 % interval (ordinary least squares, one row per sample) contains 0.04558.

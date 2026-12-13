@@ -8,7 +8,7 @@ Written and committed before any monocyte array is read. Development; nothing he
 read above each array's own response curve, so the commissioned mark could not be predicted. The atlas is the ruler (author): here the sites
 are chosen on IAM-Atlas v2.1 and the arrays read are ones the atlas does not hold.
 
-**The reading** (`stage_metaa_atlas.read_on_curve`, `run_sample.py --dev-metaa-atlas monocytes --dev-metaa-curve`): identity sites by Met-A's
+**The reading** (`stage_metaa_atlas.read_on_curve`, `run_sample.py --metaa-atlas monocytes --metaa-curve`): identity sites by Met-A's
 own rule on the atlas (`identity_sites`: healthy width at most 0.05, best value 0.75-0.95 or 0.05-0.25, 3,000 per side). The array's own
 response curve against the atlas's monocyte best value, measured at every other atlas site it read (binned means, step 3 version 7's bins),
 and its own spread about that curve, bin by bin. The array's healthy mark is the expected entropy at the identity sites of a reading on its
@@ -157,7 +157,7 @@ before the read-count expectation. The atlas stays the ruler; nothing is fitted 
 (the others 1.0226, 0.9885). Over 30 plants the column reads mean 1.0004, sd 0.0209: no bias, but a single plant carries counting scatter
 of about 0.02 at 4 to 30 reads a site. **Run 2 (bar 1 amended, disclosed):** the mean of 30 plants within 0.01 of 1; bars 2 (the previous
 rule reads below 0.9: 0.43 to 0.46) and 3 (a 5 % loss reads above healthy) unchanged. Run 2 met (`seq_term_01/seq_synthetic_run2.txt`).
-**Run 3 (added at the push gate, rule 23):** bar 4, the first plant of each column read by the one command (`run_sample.py --dev-seq-beta`), within
+**Run 3 (added at the push gate, rule 23):** bar 4, the first plant of each column read by the one command (`run_sample.py --seq-beta`), within
 0.001 of the stage's reading and within 0.06 of 1. The term's two values are printed in the synthetic's output.
 **The healthy band on sequencing:** the atlas's 153 healthy sequencing inputs (`DEV_ALL_INFO_01/coupling_02/healthy_seq.csv`, spent, atlas inputs) read by the
 one command on the amended chain; `seq_term_01/seq_band.py` builds the band (2.5th to 97.5th percentile), each cell type's median and the
@@ -231,7 +231,7 @@ IAM-A held (rho -0.569) and barely follows IAM-A with depth held (+0.117); IAM-A
 
 **The healthy ratio at one common depth, written and committed before any thinned reading** (`seq_term_01/thin_01/`). Each healthy input is
 read by the one command thinned to about 30,000,000 held-error chances (about the 5th percentile of their depths, set before reading;
-`run_sample.py --dev-thin`, the fraction in `healthy_seq_thin.csv`, passed by geo_pat.yml and erase_gh.sh). The test's job: at one depth, the
+`run_sample.py --thin`, the fraction in `healthy_seq_thin.csv`, passed by geo_pat.yml and erase_gh.sh). The test's job: at one depth, the
 ratio no longer follows the original depth. Bar: |Spearman rho| at most 0.2 (`thin_score.py`). If met, Met-A on sequencing is read at the
 common depth; if not, depth acts some other way and is studied before any rule. **Synthetic test:** the thinning is the chain's own, tested in
 step 40 (DEV_ALL_INFO_01 quarter-depth synthetic); this test reads only healthy samples already spent.
@@ -255,7 +255,7 @@ sequencing. **The instrument's job:** a healthy sequenced cell reads Met-A 1 aga
 each, the healthy level is the IAM Sequencing Atlas's, counted from healthy donors' reads, and the expected disorder is taken at the sample's
 own read count, as before. The reference (`chain/Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`) is each cell's atlas values at
 its identity sites, extracted by the one command (`--build seq-metaa-ref`) from the built pieces; a sample reads against it with
-`--dev-seq-ref` (and `--dev-seq-ref-half A|B` for one sealed donor half).
+`--seq-ref` (and `--seq-ref-half A|B` for one sealed donor half).
 
 **Synthetic test:** DEV_METAA_ATLAS_CURVE_01/seq_atlas_01/metaa_seqatlas_synthetic.py, DEV_METAA_ATLAS_CURVE_01/seq_atlas_01/metaa_seqatlas_synthetic.txt
 
@@ -356,7 +356,7 @@ the repository holds; the pass's scorer extended to every development reading.
 **Why:** against the IAM Sequencing Atlas, healthy sequenced samples read Met-A 1.0704 and shallower libraries read higher; library noise, a
 one-donor reference half and purity are ruled out. **What runs:** 20 of the 137 (every 7th by depth, 19,384,477 to
 67,934,648 reads; `seq_atlas_01/metaa_sites_samples.csv`), read again by the one command with the full chain and
-`--dev-metaa-sites` (new: every identity site's reads, sample level, reference level and measured and expected disorder, beside the bundle).
+`--metaa-sites` (new: every identity site's reads, sample level, reference level and measured and expected disorder, beside the bundle).
 **Reported by** `seq_atlas_01/metaa_sites_score.py`: the ratio of summed measured to summed expected disorder by side of the site, by the
 site's reads and by the sample's depth, so the extra disorder is placed before any fix is written.
 
@@ -449,7 +449,7 @@ cover the identity sites.
 ## The healthy level on sequencing: the median of the donors (found; the pooled level written before its synthetic runs)
 
 **Found** (one spent atlas input, GSE186458 GSM5652316, B cells, read by the one command with the new per-site table of Met-A for the whole
-sample, `run_sample.py --dev-whole-sites`; diagnosis, nothing scored): about a quarter of the whole-sample reading's weight sits at sites
+sample, `run_sample.py --whole-sites`; diagnosis, nothing scored): about a quarter of the whole-sample reading's weight sits at sites
 whose expected level is exactly 0 or exactly 1, where the expected disorder is 0; there the sample reads 0.007 and 0.981. At sites where the
 B-cell column stores exactly 0, this sample, one of that column's own donors, has a methylated read at a tenth of them. The atlas's stored
 level is the median of the donors' own levels (`stage_seq_atlas.py`, STATS: level), and with 1 to 3 donors of a few dozen reads a median
@@ -457,7 +457,7 @@ sits at 0 or 1 wherever a donor has no read the other way: 86 % of the B cells' 
 (methylated over all reads), which the atlas also stores. Every reading on sequencing used that median as its healthy expectation.
 **The change:** the expectation on sequencing is the pooled level (`stage_metaa_atlas.SEQ_LEVEL = "pooled"`): sorted-cell Met-A takes the
 reference's pooled counts, and the atlas's columns at v2.1's sites gain pooled counts (`meth`, `reads`; `stage_seq_atlas.array_columns`,
-rebuilt from the atlas pieces) for Met-A for the whole sample, the territories and the C-Score. `--dev-seq-level median` reads the earlier
+rebuilt from the atlas pieces) for Met-A for the whole sample, the territories and the C-Score. `--seq-level median` reads the earlier
 rule. **Also:** the counted-reference expectation, whose synthetic was not met, had become active once the per-half counts were committed;
 it is now off unless switched on (`SEQ_COUNTED`). **Synthetic:** `seq_atlas_01/metaa_pooled_synthetic.py` (hidden truth, three donors
 counted from it near 30 reads each, the reference holding both their median and their pooled counts; samples at 7 depths read both ways;
@@ -473,7 +473,7 @@ inputs and the 25 outside neurons read again with the pooled level and both per-
 
 **A broken settings block, fixed (disclosed).** The commit that brought in the pooled level also broke `stage_metaa_atlas.py`'s settings:
 inserting two new settings in front of `SITE_OUT` also matched inside `WHOLE_SITE_OUT`, so neither `SEQ_LEVEL` nor `WHOLE_SITE_OUT`
-existed. The pooled-level synthetic was unaffected (it always passed `--dev-seq-level`), but on main, from that commit to this one, a
+existed. The pooled-level synthetic was unaffected (it always passed `--seq-level`), but on main, from that commit to this one, a
 sequenced reading without that flag would have stopped and Met-A for the whole sample would have failed; no reading was made with it. Fixed,
 and every setting checked present. **The columns rebuilt** (`run_sample.py --build seq-array-cols` on a Google spot machine): IAM-Atlas v2.1's
 sites now carry each cell's pooled counts (`meth`, `reads`); the median and spread columns came out byte-identical to the committed ones.
@@ -485,8 +485,8 @@ C-Score 0.9964. The islands' excess was the median level; the rest sits at the m
 
 The same 137 healthy inputs and the same committed scorer (`seq_atlas_01/healthy_fullchain_score.py`), read by the one command with the
 full chain on the chain as now committed: the pooled level as the healthy expectation, the array-site columns with pooled counts, the
-counted expectation off. Each reading also writes both per-site tables (`seq_atlas_01/healthy_fullchain3_samples.csv`: `--dev-whole-sites
---dev-metaa-sites`), and `seq_atlas_01/pass3_sites.py` reports, for the marked and unmarked sides, the whole-sample reading's ratio and each
+counted expectation off. Each reading also writes both per-site tables (`seq_atlas_01/healthy_fullchain3_samples.csv`: `--whole-sites
+--metaa-sites`), and `seq_atlas_01/pass3_sites.py` reports, for the marked and unmarked sides, the whole-sample reading's ratio and each
 sample's level offset from the expected level, against each other and against depth (measured, not scored). The instrument's job, for every
 reading: a healthy sample reads Normal. Nothing is tuned on this pass; a reading that still misses gets its own cause and test.
 
@@ -545,7 +545,7 @@ outside neurons and the inputs are read with them next, recorded before they are
 
 **The instrument's job:** a healthy sequenced sample reads sorted-cell Met-A Normal against its own cell's healthy donors. **What is read:**
 the 137 healthy atlas inputs, each against the other sealed donor half's donors (`seq_atlas_01/healthy_fullchain4_samples.csv`: pass 3's
-flags and `--dev-seq-level donors`), on GitHub; and the 35 outside healthy samples (25 neurons, 10 pancreas; spent), against all of their
+flags and `--seq-level donors`), on GitHub; and the 35 outside healthy samples (25 neurons, 10 pancreas; spent), against all of their
 cell's donors, on Google spot machines, through the same table route. The per-donor counts: every one of the 153 inputs' own reads at its
 cell's identity sites (`chain/Runtime Matrices/Seq_Atlas/metaa_donor_counts/metaa_donor_counts_v1.parquet`). **Bars (at most 3):**
 1. the 137 inputs' median sorted-cell Met-A within 0.05 of 1; 2. the 25 outside neurons' median within 0.05 of 1. Recorded, not scored:
@@ -681,7 +681,7 @@ Both series are spent. The same-laboratory tare's test on a laboratory not yet r
 
 ### Correction (2026-11-20): which pass readings were held out
 
-Healthy passes 4 to 7 were run with `--dev-seq-ref-half` (each atlas input against the other sealed donor half). Two readings use that half: sorted-cell Met-A (`stage_metaa_atlas.read`, the donors mode) and the islands territory (`TERR_HALF`). The others, Met-A for the whole sample (`read_whole`), Met-A in the sample's mix (`read_in_mix`), the domains territory and the Met-A-side C-Score, take each cell's healthy level from `_col`, which pools every donor of the cell, the input's own reads included. Those readings in passes 5 to 7 are therefore in-reference, not held out, and are not evidence for a healthy band. Checked on the code as it stood on 2026-11-02 (`2e69c540`) and on main, and by reading one outside library (GSM5652214) against the full atlas and against each half: whole-sample Met-A 0.89447 and domains 0.92345 in all three. 
+Healthy passes 4 to 7 were run with `--seq-ref-half` (each atlas input against the other sealed donor half). Two readings use that half: sorted-cell Met-A (`stage_metaa_atlas.read`, the donors mode) and the islands territory (`TERR_HALF`). The others, Met-A for the whole sample (`read_whole`), Met-A in the sample's mix (`read_in_mix`), the domains territory and the Met-A-side C-Score, take each cell's healthy level from `_col`, which pools every donor of the cell, the input's own reads included. Those readings in passes 5 to 7 are therefore in-reference, not held out, and are not evidence for a healthy band. Checked on the code as it stood on 2026-11-02 (`2e69c540`) and on main, and by reading one outside library (GSM5652214) against the full atlas and against each half: whole-sample Met-A 0.89447 and domains 0.92345 in all three. 
 
 A reading of healthy libraries the atlas does not contain, against the full atlas: the 49 libraries of the atlas's own GEO series that it never used (spent data, read 2026-11-19 as exploration; they are not a test set) read Met-A for the whole sample at a median of 0.930 and the domains at 0.929; the Met-A-side C-Score stays inside its derived limit in 45 of 49.
 

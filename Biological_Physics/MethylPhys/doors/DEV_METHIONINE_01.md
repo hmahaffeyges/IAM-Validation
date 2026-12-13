@@ -33,13 +33,13 @@ dated record.
 **Second use, sealed before any library is read (2026-11-12; PHY-083): energy or supply.** **Where IAM's Law is:** the hold's gain is the coin in thermal kicks. If the gain is the coin's ENERGY, a fall in SAM/SAH by a factor r lowers each methyl transfer by ln r of a kick and the held error at held sites rises only slightly (Einstein-relation route with the dyad's two coins, PHY-083); if the gain is the coin's SUPPLY, the held error rises by the factor r. Predicted rise of the held error, depleted over control, same line: r = 1.5: energy x1.018, supply x1.5 | r = 2: energy x1.032, supply x2 | r = 4: energy x1.066, supply x4 | r = 10: energy x1.114, supply x10. The earlier parking reason (too few copies in 48-72 h) predates the balance (rule 25: the held error is the writing/erasing balance over any interval, independent of division), so this question does not need divisions. **Inputs:** r from the paper's own SAM/SAH measurement (Fig. 2B, ELISA, MZGC1 and MZGC2 only; read from the figure by two readers independently, not by me alone); MZGC3 has no SAM measurement and is read as a third pair without r. **Reading:** the six RRBS libraries (PRJDB12471, DRR322659-DRR322664) aligned and counted by the chain (run_sample.py --bam with --ref-fasta), held error at held sites by the lone-loss counter, scored by the agreed bar method (pull at k = 2, library spread from the control libraries). **Which route wins:** the supply route is excluded if the rise is below the factor r at k = 2; the energy route is excluded if the rise exceeds its prediction at k = 2. **Known caveats, stated before reading:** tumor-derived glioma-initiating cells, not healthy; depletion increased cell death; the abstract reports global demethylation (a level change, not the held error read here); RRBS reads are short (150 bp), so lone losses are counted on few calls per molecule. Synthetic first: the counter on 150 bp molecules with a planted held error, before any library.
 **Synthetic test:** `DEV_METHIONINE_01/methionine_synthetic.py`, `DEV_METHIONINE_01/methionine_synthetic_summary.txt`
 RRBS-length molecules (3-15 CpGs,
-assumed), loose 0.20, read by the one command (run_sample.py --dev-count-only): planted rises x1.066, x1.5, x4 read x1.053, x1.379, x2.662;
+assumed), loose 0.20, read by the one command (run_sample.py --count-only): planted rises x1.066, x1.5, x4 read x1.053, x1.379, x2.662;
 control replicates agree within 0.87 %. The counter compresses large rises, so each route's prediction is scored in the counter's own
 reading, mapped through this synthetic re-run at the libraries' own molecule lengths before any library is scored.
 **Reading job (written before any library is read):** each library (`data/DEV_METHIONINE_01/met_samples.csv`) by the committed GitHub pipeline
 (`data/DEV_ERASE_01/erase_gh.sh` through the erase_test workflow): the same 20 spread blocks of 10,000,000 read pairs, Trim Galore 0.6.10
 --rrbs --paired (new library mode "rrbs"; RRBS fragments are not duplicate-marked, since they share their cut sites by design), bwa-meth
-0.2.0 on hg19 from the index release, wgbstools 0.1.0 bam2pat, then the one command's count (run_sample.py --dev-count-only). One library
+0.2.0 on hg19 from the index release, wgbstools 0.1.0 bam2pat, then the one command's count (run_sample.py --count-only). One library
 first as a canary (MZGC1 control); the synthetic is re-run at that library's own molecule lengths before any depleted library is scored.
 **The SAM/SAH falls, two independent readings of Fig. 2B (2026-11-12, before any depleted library is read):** the figure shows three
 pairs (the legend names only MZGC1 and MZGC2, a discrepancy in the paper), each control normalized to 1.0. Reader one (the author): MZGC1
@@ -71,10 +71,10 @@ awaiting maintenance reads as a lone loss mostly in late-replicating DNA. Slower
 ratio is lower in late DNA than in early DNA, in both lines; (3) in early DNA the ratio is near the energy route (MZGC3 about 1.05-1.07,
 MZGC1 about 1.01). **If not lag:** the ratio is the same across timing. Timing: the mean of the fifteen ENCODE UW Repli-seq wavelet signals
 (hg19; constitutive timing, no cell line chosen), split into thirds by CpG. Each library's molecule file is split by its molecules' first
-CpG into the three thirds, and each part is counted by the one command (run_sample.py --pat PART --dev-count-only).
+CpG into the three thirds, and each part is counted by the one command (run_sample.py --pat PART --count-only).
 
 **The copier-lag check, read (2026-11-12): not lag.** Splitter `DEV_METHIONINE_01/lag_split.py`, scored by `DEV_METHIONINE_01/score_lag.py` (`DEV_METHIONINE_01/score_lag_summary.txt`) (CpG numbering checked against the chain's
-per-chromosome index ranges, no mismatch); each part counted by `run_sample.py --pat PART --dev-count-only --dev-allow-partial-genome`
+per-chromosome index ranges, no mismatch); each part counted by `run_sample.py --pat PART --count-only --allow-partial-genome`
 (the split covers the genome unevenly by design); bundles in `DEV_METHIONINE_01/lag/`. Depleted over control, early / mid / late thirds:
 MZGC1 0.934, 0.927, 0.953; MZGC3 0.933, 0.945, 0.948. Prediction (2), a lower ratio in late DNA, is not met: the fall is about the same at
 every timing, slightly smaller in late DNA, so copier lag does not explain it. Prediction (3), early DNA near the energy route, is not met.

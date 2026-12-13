@@ -1,11 +1,11 @@
-"""Synthetic for the IAM-Deconvolver weighted by each site's read count on sequencing (run_sample.py --dev-seq-noise-weight; written and
+"""Synthetic for the IAM-Deconvolver weighted by each site's read count on sequencing (run_sample.py --seq-noise-weight; written and
 committed 2026-11-09 before it runs; development). The instrument's job: a sequenced sample's cells are read closer to what is in it when each
 site counts by the reads it rests on (the model's binomial noise, as each sky pixel counts by its own noise) than when every site counts alike.
 Six constructed samples from the IAM Sequencing Atlas's own levels at IAM-Atlas v2.1's sites (stage_metaa_atlas._col with SEQ_ATLAS): three
 blood-like mixes and three plasma-like (blood with erythroid, liver and endothelial DNA), each site read as k of n reads, n Poisson around a
 depth that varies site to site (lognormal, sd 1), k Binomial(n, level), seeded, written as a .beta count file (hg19 CpG numbering). Depths:
 plasma-like 6 with a third of the sites read (as the healthy GSE186007 plasmas), blood-like 6 and 20. Each read twice by the one command
-(--dev-seq-beta), with and without --dev-seq-noise-weight. PART p (0 to 5): sample p. Usage: seq_noise_weight_synthetic.py OUTDIR PART"""
+(--seq-beta), with and without --seq-noise-weight. PART p (0 to 5): sample p. Usage: seq_noise_weight_synthetic.py OUTDIR PART"""
 import os, sys, json, subprocess, numpy as np, pandas as pd
 H = os.path.dirname(os.path.abspath(__file__)); CH = os.path.abspath(os.path.join(H, "..", "..", "..", "..", "chain")); sys.path.insert(0, CH)
 import stage_metaa_atlas as SA, stage_seq_atlas as SQ, stage_seq_values as SV
@@ -31,8 +31,8 @@ bp = os.path.join(out, f"nw_{PART}.beta"); arr.tofile(bp)
 res = dict(part=PART, kind=kind, depth=depth, truth=mix, sites_read=int((n > 0).sum()), readings={})
 for wt in (False, True):
     bj = os.path.join(out, f"nw_{PART}_{int(wt)}.json")
-    cmd = [sys.executable, os.path.join(CH, "MethylPhys_Interface", "run_sample.py"), "--dev-seq-beta", bp, "--dev-seq-values", "1", "--dev-allow-partial-genome",
-           "--specimen", "plasma" if kind == "plasma" else "whole blood", "--id", f"nw{PART}{int(wt)}", "--out", os.path.join(out, f"nw_{PART}_{int(wt)}.html"), "--bundle", bj, "--no-info-sphere"] + (["--dev-seq-noise-weight"] if wt else [])
+    cmd = [sys.executable, os.path.join(CH, "MethylPhys_Interface", "run_sample.py"), "--seq-beta", bp, "--seq-values", "1", "--allow-partial-genome",
+           "--specimen", "plasma" if kind == "plasma" else "whole blood", "--id", f"nw{PART}{int(wt)}", "--out", os.path.join(out, f"nw_{PART}_{int(wt)}.html"), "--bundle", bj, "--no-info-sphere"] + (["--seq-noise-weight"] if wt else [])
     p = subprocess.run(cmd, cwd=os.path.join(CH, "MethylPhys_Interface"), capture_output=True, text=True)
     B = json.load(open(bj)) if os.path.exists(bj) else {}
     res["readings"][str(wt)] = dict(rc=p.returncode, err=p.stderr[-400:] if p.returncode else "", shares={c["cell"]: c["share"] for c in (B.get("cell_shares") or {}).get("cells") or []},

@@ -1,5 +1,5 @@
 """PHY-093 reading (exploration; register T1), after every p093 library. Reads only chain outputs (<GSM>_q2.json from run_sample.py --pat
---dev-count-only --dev-count-sites islands): the stray-mark rate genome-wide (gain_err) and at the islands territory (count_sites.gain_err), with
+--count-only --count-sites islands): the stray-mark rate genome-wide (gain_err) and at the islands territory (count_sites.gain_err), with
 their opportunities; each library's meter (conv_fail + tc_err) from PHY-091 (conv_01/a17_read.csv: conv_fail; tc_err from amendment 2's median
 where not counted per library). Pooled by cell type (referee_runs.csv titles): islands and genome-wide, each minus the meter, with counting errors.
 Null check: genome-wide gain_err here against PHY-091's aligned-file count of the same reads. Writes xout/p093_read_summary.txt, xout/p093_read.csv."""

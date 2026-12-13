@@ -152,7 +152,7 @@ already read at full depth are re-merged from 5 of their chunks, and the remaini
 nearest-neighbor coupling asks. Stage Q2 now records it on every count (`stage_q2_selfref._coupling`, recorded only, nothing changed in
 IAM-A): adjacent unmethylated pairs on held molecules over what each molecule's own length and error count give at random. 1 is independent.
 **Synthetic test:** DEV_ALL_INFO_01/coupling_01/coupling_synthetic.py, DEV_ALL_INFO_01/coupling_01/coupling_synthetic.txt
-Constructed molecules through `run_sample.py --dev-count-only`: independent errors read 0.982; clustered errors (chance 0.1 and 0.3 after an
+Constructed molecules through `run_sample.py --count-only`: independent errors read 0.982; clustered errors (chance 0.1 and 0.3 after an
 error) read 2.870 and 4.206; bars met (run 2; run 1, `coupling_synthetic_run1.txt`, used pairs over the error share squared, which the held
 rule pulls to 0.8728 under independence, computed exactly, and read 0.875; disclosed). **Also seen:** clustered errors lower the lone-error
 count IAM-A uses (0.0192, 0.0174, 0.0133) at nearly the same error share, so the coupling is reported beside the held error.
@@ -249,7 +249,7 @@ The earlier re-read of this study ran before the instruments worked on sequencin
 Normal on the 137 healthy sequenced samples (healthy pass 5) against the IAM Sequencing Atlas, whose spheres, globes, noise maps, null
 tests and transfer function are built and checked (`DEV_ATLAS_V21_01.md`). **Now:** all 36 samples (`full_depth/hopkins_fullchain_samples.csv`:
 31 B-cell leukemias, 3 healthy cord-blood B-cell samples, the Reh line and its UHRF1 knockout) merged from their saved alignment pieces
-and read by the one command with the healthy passes' settings (`--full-chain --dev-seq-ref auto --dev-seq-level donors --dev-terr-counted`),
+and read by the one command with the healthy passes' settings (`--full-chain --seq-ref auto --seq-level donors --terr-counted`),
 against the sequencing atlas's B-cell column. **No bar:** every reading is reported as the chain gives it, by group, with the healthy band
 where the chain draws one (`full_depth/hopkins_fullchain_table.py`). Sent after the globe test on the outside healthy samples landed: the globe's change count on sequencing is not met there (neurons) and is read and flagged; every other reading met its healthy test (healthy pass 5). The study's three healthy cord-blood B-cell samples are its own healthy reference for every reading.
 

@@ -1,7 +1,7 @@
 {
  "gsm": "GSM7111689",
  "genome": "mm10",
- "counter": "run_sample.py --dev-count-only (chain Stage Q2)",
+ "counter": "run_sample.py --count-only (chain Stage Q2)",
  "chain_stamp": null,
  "held_err": 0.033146032824265245,
  "held_opp": 503469,

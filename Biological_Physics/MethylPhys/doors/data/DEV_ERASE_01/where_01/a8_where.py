@@ -1,5 +1,5 @@
 """PHY-092 (exploration; register A8; design/PHY-092.json): where the mature B-cell knockouts' extra loose stretches sit. Reads only chain outputs: each
-library's tiles (<GSM>_tiles.csv.gz from run_sample.py --dev-count-only --dev-count-tiles: chrom, tile, ..., calls, mean_call), recounted from the
+library's tiles (<GSM>_tiles.csv.gz from run_sample.py --count-only --count-tiles: chrom, tile, ..., calls, mean_call), recounted from the
 molecules saved for PHY-086 P4 (pipeline items p092-<GSM>). A tile is loose below mean call 0.70 (the counter's own cut). Questions, written first:
   (1) null test: the two wild types disagree on few tiles (share of tiles loose in exactly one wild type);
   (2) do the tiles loose in both knockouts but in neither wild type sit in contiguous runs along each chromosome (domains, as when division outruns

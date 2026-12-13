@@ -523,8 +523,8 @@ judge read depth, not the cell. Both distances are still reported. The test is b
 healthy held error is each cell's healthy held error weighted by its share; read per region, a tissue whose shed DNA holds its marks worse
 can be seen on its own. **The instrument's job:** each healthy cell's held error is recovered region by region, as counting predicts.
 
-**Build:** each of the 153 healthy sequencing inputs' molecule files (.pat, on GEO) counted by the one command (`run_sample.py --dev-count-only
---dev-count-tiles`, Stage Q2's own rules), then pooled by cell (`--build seq-held`), stored as counts with both noise splits (sealed donor
+**Build:** each of the 153 healthy sequencing inputs' molecule files (.pat, on GEO) counted by the one command (`run_sample.py --count-only
+--count-tiles`, Stage Q2's own rules), then pooled by cell (`--build seq-held`), stored as counts with both noise splits (sealed donor
 halves; halves of every donor's molecules), beside the atlas. Megakaryocytes have no molecule files (single-cell per-site tables only) and get
 no column here; their share is still named by the Deconvolver.
 
@@ -621,7 +621,7 @@ cells), so every reading that uses the shares (Met-A for each cell and the whole
 **The instrument's job:** a mix of the atlas's own cells reads its planted shares. **The reference** (`stage_seq_atlas.deconv_reference`,
 `run_sample.py --build seq-deconv-ref`; `seq_atlas/deconv_reference_v1.json`): each of the 56 cells' counted level and donor spread (at least
 0.01) at the 813,866 array sites where every cell has a level; marker sites chosen on the sequencing atlas by the Deconvolver's own rule,
-5,599 kept; in the chain (`Runtime Matrices/Seq_Atlas/deconv_reference_v1.parquet`). A sequenced sample read with `--dev-seq-ref` is split on
+5,599 kept; in the chain (`Runtime Matrices/Seq_Atlas/deconv_reference_v1.parquet`). A sequenced sample read with `--seq-ref` is split on
 it, flagged. **Synthetic** (`seq_atlas/deconv_seq_synthetic.py`): 9 planted mixes at 20 reads per marker site, through the one command; bars
 every planted share within 0.05, cells not planted at most 0.05.
 
@@ -643,7 +643,7 @@ above about 0.05 holds other cells, not counting scatter.
 reading Normal on healthy sequencing; both still mixed IAM-Atlas v2.1's array levels, put in sequencing units. **The change**
 (`stage_seq_atlas.array_columns`, `run_sample.py --build seq-array-cols`): each sequencing atlas cell's counted level and donor spread at
 every site of IAM-Atlas v2.1, in v2.1's own layout (`Runtime Matrices/Seq_Atlas/array_sites/`, built on one Google spot machine from the 113
-atlas pieces). For a sequenced sample read with `--dev-seq-ref`, the chain now splits it on the sequencing atlas and mixes the sequencing
+atlas pieces). For a sequenced sample read with `--seq-ref`, the chain now splits it on the sequencing atlas and mixes the sequencing
 atlas's levels for every in-mix reading (Met-A for each cell and the whole sample, the territories, the C-Score); the bundle says which
 atlas each part used (`sequencing_ruler`). Met-A's identity sites and the territory sets are still chosen on IAM-Atlas v2.1, so each
 instrument keeps one set of sites. **Synthetic** (`seq_atlas/inmix_seq_synthetic.py`): 6 constructed healthy samples (pure, two-cell and
@@ -675,7 +675,7 @@ NILC and the template split recorded, as intended, the blood cells the sequencin
 composition. Run 2: (1) 3 of the 6 healthy samples showed structure beyond the null (p 0.0099), all three of them mixes, neither pure cell;
 (2) the planted sample did not (p 0.8218). Bar 2 was badly designed: the null shuffles blocks within each chromosome, so a change spread
 over a whole chromosome is inside the null by construction. **Next:** a diagnostic through the one command (`seq_atlas/sky_seq_diag.py`; sample 3's mix, 8 reads): the sky with
-the Deconvolver's own shares, with the planted shares declared (`--dev-shares`, a new development option for diagnosis: every share-based
+the Deconvolver's own shares, with the planted shares declared (`--shares`, a new development option for diagnosis: every share-based
 reading uses the declared shares, the Deconvolver's own kept beside them), and with a regional plant (300 sites of chromosome 8).
 
 **The sky diagnostic, run 1** (`seq_atlas/sky_seq_diag_run1.txt`, through the one command): with the Deconvolver's own shares the sample
@@ -706,7 +706,7 @@ the healthy expectation is the sample's own held-error opportunities times its m
 IAM Sequencing Atlas's held-error reference (153 healthy inputs, by tile, overall and by sealed donor half); A is the sample's held errors
 over the expected, so healthy reads 1. Tiles are read where every cell given a share has at least 50 opportunities and those cells hold at
 least 0.99 of the shares. The rates are counted and the shares are the Deconvolver's: nothing is fitted. The one command reads it for any
-molecule file read with `--dev-seq-ref` (`iam_a_mix` in the bundle), flagged. **Synthetic** (`seq_atlas/iama_mix_synthetic.py`): molecule
+molecule file read with `--seq-ref` (`iam_a_mix` in the bundle), flagged. **Synthetic** (`seq_atlas/iama_mix_synthetic.py`): molecule
 files built from the reference's own rates (b cells alone; a plasma-like mix; the mix against donor half A; the mix with every rate raised
 20 %), shares declared, through the one command; bars: the first three within 0.02 of 1, the fourth within 0.03 of 1.2.
 
@@ -851,7 +851,7 @@ these standard errors are too small and the count overstates; it is recorded, no
 **The report globe and the information sphere on sequencing (written and committed before any reading).** Until now a sequenced
 sample's globe, and the information sphere's distance from its own healthy self (checklist C2), were drawn against IAM-Atlas v2.1, an
 array atlas, though the bridge measured a platform offset of 0.0316 between the two. A sequenced sample read with the sequencing
-reference (`--dev-seq-ref`) now draws both against the IAM Sequencing Atlas's sphere columns (`report_globe_v4.use_atlas`), which carry
+reference (`--seq-ref`) now draws both against the IAM Sequencing Atlas's sphere columns (`report_globe_v4.use_atlas`), which carry
 the same sites and now also each cell's donor spread (`donor_sd`, as stored in the array columns). The change rule, the layout and
 everything else are unchanged. **The instrument's job:** a healthy sequenced sample shows little change on its globe. **Check, then one
 bar on the next healthy pass:** the spent healthy B-cell input GSM5652316 read both ways (diagnostic); then, on the healthy inputs, the
@@ -863,7 +863,7 @@ sorted-cell Met-A unchanged (1.06673). But this input is one of the atlas's own 
 reference includes itself; the check is a diagnostic only. The one command now flags any sequenced sample that is an atlas input
 (`reference_includes_this_sample`). **The bar moves to the healthy samples no build has used** (the 25 outside neurons and 10 pancreas
 samples of the selection-free test): the median number of changed sites, and of changed territories, no higher against the sequencing
-atlas than against v2.1, the same samples read both ways by the one command (`--dev-globe-v21` draws the v2.1 globe; every other reading is the same). Scorer, committed before the reads: `seq_atlas/globe_outside_score.py`.
+atlas than against v2.1, the same samples read both ways by the one command (`--globe-v21` draws the v2.1 globe; every other reading is the same). Scorer, committed before the reads: `seq_atlas/globe_outside_score.py`.
 
 **The range at levels of 0 or 1 (written and committed before it runs).** The outside globe reads (still landing) show about 800 changed
 sites in every outside neuron against the sequencing atlas, and about 20 against v2.1, while changed territories and the distance from
@@ -1028,7 +1028,7 @@ Every atlas input came from one laboratory, so this is the first test of the atl
 laboratory offset, checklist A5, shows). **Samples** (`seq_atlas/outside_data/blueprint_healthy_test_samples.csv`): BLUEPRINT's public
 healthy blood-cell bisulfite libraries, 49 adult venous blood and 10 cord blood, in 10 atlas cells, none read before (three donors also
 gave libraries of other cells that were read in earlier work, flagged in the list). Each read by the one command from its GRCh38 call and
-coverage bigWigs (`run_sample.py --dev-seq-beta CALL.bw,COV.bw`), `--specimen "sorted CELL"`, the study's settings, against every donor
+coverage bigWigs (`run_sample.py --seq-beta CALL.bw,COV.bw`), `--specimen "sorted CELL"`, the study's settings, against every donor
 of the atlas. **Bars** (`seq_atlas/outside_data/blueprint_healthy_score.py`, on the adult libraries): own-cell Met-A median within 0.95 to
 1.05; at least 75 % of them within 0.95 to 1.05; whole-sample Met-A median within 0.95 to 1.05. Recorded: the territories, the C-Score,
 coupling-A, the own-cell share, each cell; the cord blood (newborn cells against an adult atlas).
@@ -1057,7 +1057,7 @@ reads Normal. **The physics:** a library reads a truly unmethylated read as meth
 f + (1 - f) p where the truth is p. Two libraries with different floors are read alike by raising the lower to the higher: each of its
 unmethylated reads turned methylated with probability u = (F - f) / (1 - f). The expected disorder after that is exact
 (`stage_metaa_atlas._Hj`: the sum over Binomial(t; m - j, u) of H((j + t) / m)), so nothing is fitted and nothing is removed from a
-measurement. **The change** (`--dev-floor-equal`, development): the sample's own floor is measured before any reading; the sorted-cell
+measurement. **The change** (`--floor-equal`, development): the sample's own floor is measured before any reading; the sorted-cell
 reading puts the sample and each reference donor at the highest of their floors (`donor_pair`); the islands put the sample and the
 reference half's pooled reads at the higher of the sample's floor and that half's mean floor (`islands_counted`). Each atlas input's floor
 is recorded by `run_sample.py --build seq-input-floors` (`chain/Runtime Matrices/Seq_Atlas/input_floors_v1.parquet`; first committed empty, then built). **Synthetic first**
@@ -1076,10 +1076,10 @@ floor every laboratory reads Normal: sorted-cell Met-A medians 1.0108, 0.9860 an
 0.6618, the high-floor laboratory 1.0928 and 1.4236. Each library's floor was measured by the chain to within 0.0003 of the floor planted.
 
 **Healthy pass 6 and BLUEPRINT read again, with the common floor (written and committed before either is read).** **Pass 6:** the 137
-healthy inputs (`seq_atlas_01/healthy_fullchain6_samples.csv`: pass 5's settings plus `--dev-floor-equal`), each read by the one command from
+healthy inputs (`seq_atlas_01/healthy_fullchain6_samples.csv`: pass 5's settings plus `--floor-equal`), each read by the one command from
 its cached .beta, scored by the committed pass scorer (`seq_atlas_01/healthy_fullchain_score.py`) with pass 5's bar: every reading Normal on
 the healthy inputs. **BLUEPRINT read again** (`seq_atlas/outside_data/blueprint_reread_floor_samples.csv`; development, the libraries are
-spent): the same 59 libraries with `--dev-floor-equal`, scored by the same committed scorer (`blueprint_healthy_score.py`); reported, not a
+spent): the same 59 libraries with `--floor-equal`, scored by the same committed scorer (`blueprint_healthy_score.py`); reported, not a
 test. The real outside-laboratory test waits for a laboratory not yet read.
 
 ## The IAM Sequencing Atlas: a granulocyte column (written and committed before any of it is built)
@@ -1242,8 +1242,8 @@ sorted after a 4-hour peptide stimulation; whole-genome bisulfite, GRCh38 Bismar
 **Prior reading:** none; the series' sample labels and file list only.
 
 **Read by** `seq_atlas/outside_data/lab2_cd8_read.sh`: each file written as .lbeta on the hg19 numbering by the one command (`--build seq-table`,
-bismark-cov, hg38), then read by it with the first outside test's flags (`--dev-seq-values 1 --full-chain --dev-seq-ref auto --dev-seq-level donors
---dev-terr-counted --dev-metaa-sites`, specimen "sorted CELL"). Scored by `seq_atlas/outside_data/lab2_cd8_score.py` (outputs `lab2_cd8_test.csv`,
+bismark-cov, hg38), then read by it with the first outside test's flags (`--seq-values 1 --full-chain --seq-ref auto --seq-level donors
+--terr-counted --metaa-sites`, specimen "sorted CELL"). Scored by `seq_atlas/outside_data/lab2_cd8_score.py` (outputs `lab2_cd8_test.csv`,
 `lab2_cd8_test.txt`).
 
 **Bars (the first outside test's three, unchanged),** on the 8 naive and memory CD8 samples: 1. own-cell Met-A median within 0.95 to 1.05; 2. at
@@ -1280,7 +1280,7 @@ Normal on both outside laboratories (1.0258 here).
 
 **BLUEPRINT read again for its per-site tables (development, spent; written before it runs).** To measure the laboratory term at the identity sites (above), the laboratories' own per-site tables are needed beside the atlas's. The first
 BLUEPRINT read kept bundles only. The same 59 spent libraries (`blueprint_healthy_test_samples.csv`) are read again by the one command, each with
-its row's own flags plus `--dev-metaa-sites` (`seq_atlas/outside_data/blueprint_sites_read.sh`, 7 Toronto spot machines); the readings must match
+its row's own flags plus `--metaa-sites` (`seq_atlas/outside_data/blueprint_sites_read.sh`, 7 Toronto spot machines); the readings must match
 the first read exactly (a check of the chain), and the tables go to `blueprint_sites/`. Nothing is scored.
 
 **The same-laboratory tare on sequencing, measured on spent readings (written and committed before it runs; development, nothing commissioned).** Three outside laboratories shift own-cell Met-A differently (BLUEPRINT low, the second laboratory low, GSE134664 high, much of it from
@@ -1468,7 +1468,7 @@ measured subsets, before anything is called a laboratory term.
 Normal at the islands. **The physics:** a library calls an unmethylated read methylated with its own probability; at the islands a reading
 reads, the sample's rate and the reference's are each counted where the sample's own measured mix expects the islands unmarked (pooled
 reference level at most 1 %), and both are read at the higher of the two by the exact floor raise of 11-02 (`floor_raise`, `_Hj`). Nothing is
-fitted: both floors are counts at the very sites read. **The change** (`--dev-floor-class`, `stage_metaa_atlas.FLOOR_CLASS`, development, off
+fitted: both floors are counts at the very sites read. **The change** (`--floor-class`, `stage_metaa_atlas.FLOOR_CLASS`, development, off
 by default; the Johns Hopkins tissue readings are pinned to the chain before it). **Synthetic test:**
 `seq_atlas/outside_data/floor_class_synthetic.py` (one command, Google, `floor_class_synthetic.sh`): the reference passes 0.29 of its floor
 to the islands, as the atlas laboratory does; five outside laboratories of three people at floor and share (0.0015, 1.0), (0.005, 1.05),
@@ -1573,7 +1573,7 @@ islands), and a construction whose people carry the atlas's own island levels. T
 
 **The class floor, version 2 (written and committed before it runs).** The chain now counts the floor only at the library-floor sites that lie inside the islands read (32,570 of the 46,925
 floor sites; every healthy cell of the atlas unmarked there), so a methylated call there is a false call, never the islands' own low methylation
-(`stage_metaa_atlas._floor_probes`, behind `--dev-floor-class`, off by default).
+(`stage_metaa_atlas._floor_probes`, behind `--floor-class`, off by default).
 
 **The instrument's job:** a healthy sample from any laboratory reads Normal on the islands.
 
@@ -1596,11 +1596,11 @@ laboratory's own case within 0.03 of 1 (no overcorrection); each setting is read
 **The class floor, version 2, read: met** (`seq_atlas/outside_data/floor_class_v2/floor_class_v2_synthetic.txt`, `floor_class_v2_readings.csv`; 18 parts on Google,
 the one command, combined by the committed scorer). With the floor counted at the library-floor sites inside the islands, every laboratory
 setting reads the islands at 0.989 to 1.004 (bar 1 met); the atlas laboratory's own case 0.9895 (bar 2 met). Uncorrected the same settings read
-0.968 to 2.109. **Next (written first):** the 89 spent outside samples read again with `--dev-floor-class`, the islands' bar per person; the
+0.968 to 2.109. **Next (written first):** the 89 spent outside samples read again with `--floor-class`, the islands' bar per person; the
 domains, which do not follow the floor, are read against the naive and memory make-up the Deconvolver measures.
 
 **The cross-laboratory rehearsal on spent data with the class floor (written and committed before any of its readings exists).** The 89 outside healthy samples already read (BLUEPRINT 59, GSE245832 CD8 12, GSE98837 CD8 8, Johns Hopkins CD4 6,
-GSE134664 B 4) read again by the one command with `--dev-floor-class`: B, T and Johns Hopkins from their saved chunks (merge only), BLUEPRINT and
+GSE134664 B 4) read again by the one command with `--floor-class`: B, T and Johns Hopkins from their saved chunks (merge only), BLUEPRINT and
 the second laboratory from their public files (`xl_class/xl_class_job.sh`, each sample saved as it is read; Google).
 
 **The instrument's job:** a healthy sample from any laboratory reads Normal on the islands.
@@ -1747,7 +1747,7 @@ compares end calls with inner calls at the same sites (Mantel-Haenszel over site
 **Range of the data:** the first measure read 0.89 to 20.97 across the 30 real libraries (`floor_position_real.csv`), interior floors 0.0013
 to 0.0067 and end floors 0.0019 to 0.0415; the synthetic plants end-over-inner 1, 10 and 2 with floors 0.005 to 0.06, spanning them. Trimming by CpG count costs too much: leaving out 1, 2 or 4 calls at each
 end keeps 38 to 49 %, 17 to 23 % and 5 to 6 % of the calls, and read-end chemistry is set in bases, which the molecule files no longer
-hold. `--dev-seq-trim-ends N` (`stage_seq_values.trim_pat`) is built for testing and stays off; the next step is decided by the
+hold. `--seq-trim-ends N` (`stage_seq_values.trim_pat`) is built for testing and stays off; the next step is decided by the
 site-matched result.
 
 **The floor by molecule position, site-matched: synthetic met; the end effect is real and differs by library.** Synthetic (GitHub run 42600923336):
@@ -1770,7 +1770,7 @@ extra off-pattern reads at the identity sites, each library can be calibrated on
 **The IAM-Deconvolver weighted by each site's read count on sequencing (chain option, development; its synthetic written before it runs).**
 Auditing what was built alongside the IAM Sequencing Atlas against what reading a sample uses: on sequencing the Deconvolver received each
 site's methylation fraction but not the read count it rests on, so a site seen in 2 molecules counted as much as one seen in 60. A CMB fit
-weights each pixel by its own noise; `--dev-seq-noise-weight` does the same (`stage_deconv_v21._solve`: the counting noise p(1-p)/n from the
+weights each pixel by its own noise; `--seq-noise-weight` does the same (`stage_deconv_v21._solve`: the counting noise p(1-p)/n from the
 model's prediction joins each site's weight). Offline on constructed mixes from the atlas's marker levels, with depth varying site to site:
 share error 0.164 to 0.103 and false cells 0.103 to 0.056 at 2 reads, 0.064 to 0.038 and 0.048 to 0.020 at 40, better at every depth.
 **Synthetic** (`seq_noise_weight_synthetic.py`, `seq_noise_weight_synthetic_score.py`): six constructed samples (three blood-like, three
@@ -1785,7 +1785,7 @@ libraries (`seq_atlas/floor_position_identity_summary.txt`), each library's Met-
 correlation 0.88) and not inside molecules (-0.20): end rates GSE134664 B 0.087 to 0.089, Johns Hopkins CD4 0.061 to 0.075,
 GSE98837 CD8 0.031 to 0.059, while interior rates overlap (0.004 to 0.015). The site-matched ratio does not follow Met-A (0.15); the
 interior calls come from fewer, CpG-denser sites, so the next step reads Met-A itself without the outer calls: the 18 libraries through the
-one command with `--dev-seq-trim-ends` 0, 1 and 2 (`trim_read.sh`, `trim_read_samples.csv`), one library read first and checked before the
+one command with `--seq-trim-ends` 0, 1 and 2 (`trim_read.sh`, `trim_read_samples.csv`), one library read first and checked before the
 rest are sent. **Prior reading:** all 18 were read before (`CANON/data_spent.csv`).
 
 **The read-count weighting synthetic, read: not met (bar 2).** (`seq_atlas/seq_noise_weight_synthetic_summary.txt`; the
@@ -1794,7 +1794,7 @@ plasma: 0.3621 to 0.2003); bar 3 met at depth 20 (0.0768 to 0.0631). Bar 2 not m
 two bloods (0.0448 to 0.0515 at depth 20, 0.0555 to 0.0721 at depth 6) and one plasma (0.0819 to 0.1413). A design error of mine confounds
 bar 2 on the plasmas: two of their planted tissues (liver hepatocytes, vascular endothelial cells) are not cell types of the IAM Sequencing
 Atlas, so their DNA must be read as other cells; the bloods' rises are not explained by it. Weighting brings the shares closer overall and
-spreads small shares over more cells at moderate depth. `--dev-seq-noise-weight` stays built and off.
+spreads small shares over more cells at moderate depth. `--seq-noise-weight` stays built and off.
 
 **The trim reading, read: one end call out cuts the laboratories' spread sevenfold; the reference must take the same path.** The 18 sorted libraries through the one
 command with 0, 1 and 2 calls left out at each molecule end (`trim_read.sh`, `seq_atlas/trim_read_summary.txt`, all 54 readings; 27 bundles first read with no Met-A, a chain bug fixed in
@@ -1823,7 +1823,7 @@ left out at each end reads Normal against the atlas built the same way, from any
 `seq_atlas_inputs.csv` (57 cells, the 3 granulocyte donors among them) are counted with one call out (`atlas_trim_donors.sh`), the atlas is
 built from those counts by the one command exactly as the published one, every cell in one folder (`trim_atlas_build.sh`: 113 pieces, then the
 in-mix columns at IAM-Atlas v2.1's sites and the Deconvolver's reference), and the 18 sorted libraries of three laboratories are read
-again with one call out against it (`run_sample.py --dev-seq-atlas-dir`, development: the bundle and the reference door name the rebuilt atlas
+again with one call out against it (`run_sample.py --seq-atlas-dir`, development: the bundle and the reference door name the rebuilt atlas
 as not door-checked). Measured, not scored: the laboratories' spread of whole-sample and per-cell Met-A, and how far each laboratory's median
 sits from 1, beside the same libraries read untrimmed against the published atlas (0.2404 and 0.3147) and trimmed against it (0.0338 and
 0.0877). Only the in-mix columns and the Deconvolver's reference are rebuilt for this test; the floor sites and the per-input tables stay the
@@ -1841,7 +1841,7 @@ job ends.
 
 **The first trimmed library against the trimmed atlas: refused before reading (the megakaryocyte column).** The one-library canary stopped because the default
 chain reads sequencing with the provisional megakaryocyte column, a separate Deconvolver reference not in the rebuilt atlas. With
-`--dev-seq-atlas-dir` the chain now reads without that column and the bundle's reference block says so; the comparison readings (trimmed
+`--seq-atlas-dir` the chain now reads without that column and the bundle's reference block says so; the comparison readings (trimmed
 against the published atlas) carried it, so each library's megakaryocyte share there is checked before the two are compared.
 
 **Was the atlas source's end bias already trimmed? No (a check, before reading anything into the trimmed atlas).** The end bias of
@@ -1889,7 +1889,7 @@ from its 156 donors (published counts minus the one-call-trimmed counts, `metaa_
 published than trimmed calls and are left out): across the 57 cells the atlas's end calls read opposite more often than its inner calls, a
 median 0.43 points more at marked sites and 0.95 at unmarked ones (B, CD4, CD8 T cells and monocytes 1.1 to 1.6 points at marked sites).
 So the atlas and every library carry an end error of their own. The route (`stage_metaa_atlas.self_calibrated`, `run_sample.py
---dev-seq-self-cal`): the healthy level is the atlas's inner level; each library's own end excess per side (end rate minus inner rate at the
+--seq-self-cal`): the healthy level is the atlas's inner level; each library's own end excess per side (end rate minus inner rate at the
 found cell's identity sites) moves it at each site by that site's own share of end calls; nothing cut, nothing borrowed from other samples.
 **Synthetic (sealed before any planted library is read, `selfcal_synthetic_score.py`):** one spent library from each of three laboratories,
 read five ways (`selfcal_synthetic_samples.csv`): unplanted; end C to T 5 %; end T to C 3 %; both 8 % and 3 %; a uniform C to T 2 % at every
@@ -1900,7 +1900,7 @@ move is at least 0.02 (else the synthetic cannot see its plant). Bar 3: the unif
 (18 spent libraries, `floor_position_identity_by_side.csv`); the synthetic plants end errors of 3 to 8 % on top of each library's own.
 
 **The self-calibration synthetic: not met (bar 1, 1 of 9); bar 2 informative; bar 3 met (3 of 3).** (`DEV_ATLAS_V21_01/seq_atlas/selfcal_synthetic_summary.txt`; 15 libraries
-read by the one command with --dev-seq-self-cal, one per row, scored by the sealed scorer.) Each library measures its own planted end error
+read by the one command with --seq-self-cal, one per row, scored by the sealed scorer.) Each library measures its own planted end error
 (marked-side end rate up by 0.046 to 0.071 for a planted 0.05 to 0.08), so the measurement holds; the shortfall is in how it enters Met-A.
 Planted end error removed (change in Met-A from the unplanted reading, without and with the calibration): B cells (found 89 %) 92 % and 97 %
 on the marked side and both sides, but on the unmarked side the plant moved Met-A +0.026 and the calibration -0.024 (overshot); CD4 T cells
@@ -1915,7 +1915,7 @@ measured data, against the atlas's inner level, which carries no end calls), and
 
 **The self-calibration synthetic, second form (sealed before reading; development).** The same 15 rows, the same bars and scorer form
 (`selfcal_synthetic2.sh`, `selfcal_synthetic2_score.py`), with Met-A read on each library's own calls with its measured end error taken out
-(run_sample.py --dev-seq-self-cal-data), against the atlas's inner level. Each read also records the first form's reading, so the two are
+(run_sample.py --seq-self-cal-data), against the atlas's inner level. Each read also records the first form's reading, so the two are
 compared on the same molecules. One row first as a canary.
 **Range of the data:** in the real libraries, marked-side end calls read opposite 4.4 to 11.5 % and inner calls 3.7 to 6.0 % (the first
 synthetic's unplanted rows); the plants add 3 to 8 % at the ends, as before.
@@ -1926,7 +1926,7 @@ moves a hit site by about a hundredth where the error moved it by a third, so th
 without, 1.28 with). The first form, the error put into the counting expectation, handles the reads exactly (B cells 1.29 to 1.00).
 **The self-calibration synthetic, third form (sealed before reading; development).** The same 15 rows, bars and scorer form
 (`selfcal_synthetic3.sh`, `selfcal_synthetic3_score.py`): Met-A as the observed disorder minus the disorder the library's measured end error
-adds, in expectation under counting, read against the atlas's inner level (run_sample.py --dev-seq-self-cal-disorder). Each read records all
+adds, in expectation under counting, read against the atlas's inner level (run_sample.py --seq-self-cal-disorder). Each read records all
 four forms on the same molecules. One row first as a canary.
 **Range of the data:** in the real libraries, marked-side end calls read opposite 4.4 to 11.5 % and inner calls 3.7 to 6.0 % (the first
 synthetic's unplanted rows); the plants add 3 to 8 % at the ends, as before.
@@ -1939,7 +1939,7 @@ state's share, on every molecule in the mix.
 **The self-calibration synthetic, fourth form (sealed before reading; development).** The same 15 rows, bars and scorer form
 (`selfcal_synthetic4.sh`, `selfcal_synthetic4_score.py`): every found cell's inner level mixed in the sample's shares, the library's
 measured end error flipping calls in proportion to each state's share at each site (`stage_metaa_atlas.mix_forward`,
-run_sample.py --dev-seq-self-cal-mix). Each read records all five forms on the same molecules. One row first as a canary.
+run_sample.py --seq-self-cal-mix). Each read records all five forms on the same molecules. One row first as a canary.
 **Range of the data:** in the real libraries, marked-side end calls read opposite 4.4 to 11.5 % and inner calls 3.7 to 6.0 % (the first
 synthetic's unplanted rows); the plants add 3 to 8 % at the ends, as before.
 
@@ -1967,7 +1967,7 @@ It matches the failure pattern of all four forms: worst for a minority cell, on 
 
 **The self-calibration synthetic, fifth form (sealed before reading; development).** The same 15 rows, bars and scorer form
 (`selfcal_synthetic5.sh`, `selfcal_synthetic5_score.py`): Met-A against every found cell's inner level mixed in the sample's shares, the
-library's two end-error rates measured where every found cell agrees (stage_metaa_atlas.agree_rates; run_sample.py --dev-seq-self-cal-agree),
+library's two end-error rates measured where every found cell agrees (stage_metaa_atlas.agree_rates; run_sample.py --seq-self-cal-agree),
 put into the mixed forward model (mix_forward). Checked before sealing on a simulated library on the atlas's own columns (cd8, cd4 and
 b cells): planted 0.05 and 0 recovered as 0.0505 and 0.0001; planted 0.08 and 0.03 as 0.0811 and 0.0304. One row first as a canary.
 **Range of the data:** in the real libraries, marked-side end calls read opposite 4.4 to 11.5 % and inner calls 3.7 to 6.0 % (the first
@@ -1994,7 +1994,7 @@ sites, only where the mixed expectation is near 0 or 1, so the molecules' state 
 **The self-calibration synthetic, sixth form (sealed before reading; development).** The same 15 rows, bars and scorer form (`selfcal_synthetic6.sh`,
 `selfcal_synthetic6_score.py`): Met-A as the observed disorder minus the disorder the library's end error adds, computed at the library's own
 level at each of the cell's identity sites, with the end error measured at those sites in ten bins of the mixed atlas inner level
-(stage_metaa_atlas.own_level_added; run_sample.py --dev-seq-self-cal-own), read against the atlas's inner level mixed in the sample's shares.
+(stage_metaa_atlas.own_level_added; run_sample.py --seq-self-cal-own), read against the atlas's inner level mixed in the sample's shares.
 Checked before sealing offline on simulated libraries with the same sites under every condition (the design check, not the test): at 89
 percent share, planted end errors moved the reading by 0.0009 to 0.0039 (without the correction 0.0144 to 0.0922, the largest with an end error
 twice as high at the cell's marked sites); a real 2 percent change was kept in full. One row first as a canary.
@@ -2007,7 +2007,7 @@ sixth form's bundles they agree in the CD8 library on both sides (where every co
 marked side (0.054 against 0.122) and in the CD4 library on the unmarked side (0.021 against 0.004), where the corrections failed; a planted
 error is seen alike by both (+0.047 and +0.046). The sixth form also takes out too much on the B-cell library's unmarked plant (-0.058), where
 its two sources agree, and an offline model with independent reads gives a fifth of that, so the model lacks an input. Duplicate reads are not it:
-the three libraries carry the same, about 1.8 reads per molecule line. run_sample.py --dev-seq-self-cal-dump now writes every site's inputs,
+the three libraries carry the same, about 1.8 reads per molecule line. run_sample.py --seq-self-cal-dump now writes every site's inputs,
 read on the same rows as the sixth form (`selfcal_dump.sh`), for the offline model.
 **Range of the data:** in the real libraries, marked-side end calls read opposite 4.4 to 11.5 % and inner calls 3.7 to 6.0 % (the first
 synthetic's unplanted rows); the plants add 3 to 8 % at the ends, as before.
@@ -2043,7 +2043,7 @@ own profile; one library read first as a canary.
 on its calls past each side's reach (marked side past one call at each molecule end, unmarked side past three), against the IAM Sequencing
 Atlas's level past the same reach (`metaa_inner_reference_t3`, built from its 156 donors counted with three calls out, `inner_reach_build.sh`,
 exactly as the one-call reference was), every found cell mixed in the sample's shares; nothing modeled or corrected
-(run_sample.py --dev-seq-self-cal-reach 3; `stage_metaa_atlas.reach_read`). The same 15 rows and three bars as the first form
+(run_sample.py --seq-self-cal-reach 3; `stage_metaa_atlas.reach_read`). The same 15 rows and three bars as the first form
 (`selfcal_synthetic7.sh`, `selfcal_synthetic7_score.py`), and a fourth stated now: the spread of the three unplanted libraries' Met-A with the
 reach at most half their spread without it. Stated before reading: the planted errors sit on the last call, inside the reach, so bar 1 tests
 only that the cut removes them; bars 3 and 4 are the informative ones. Order: the atlas donors counted past three calls (one donor first as a
@@ -2065,7 +2065,7 @@ removes them); the unmarked side's false C calls are in the molecule before copy
 (library preparation at the molecule ends, not the sequencer). Two faults at two stages, one per side.
 
 **The self-calibration synthetic, seventh form, read: not met** (`data/DEV_ATLAS_V21_01/seq_atlas/selfcal_synthetic7_summary.txt`; all 15 rows, the one
-command, run_sample.py --dev-seq-self-cal-reach 3). **Where IAM's Law is:** the instrument, not the law (reading each library past its own
+command, run_sample.py --seq-self-cal-reach 3). **Where IAM's Law is:** the instrument, not the law (reading each library past its own
 molecule-end fault reach, the author's distance-relay zones). Bar 1 (planted end errors absorbed, |dA| <= 0.01): 1 of 9, not met. Bar 2
 (the plant visible without the calibration): median 0.3249, informative. Bar 3 (a real change kept): 3 of 3, met. Bar 4 (laboratories read
 alike): spread 0.2894 with the cut against 0.4925 without, not met (half needed). **Rescored by the agreed bar method (exploration; the verdict
@@ -2078,7 +2078,7 @@ mixed expectation the reading is set against; the B-cell library, read nearly al
 the Deconvolver also given the cut calls (one canary first), before any eighth form.
 
 **The self-calibration diagnosis, trim first (written before reading; diagnosis).** `seq_atlas/selfcal_trimfirst.sh`: the seventh form's planted rows, each planted, then cut by its outermost
-call before any reading, the Deconvolver included (run_sample.py --dev-plant-ends, now applied before --dev-seq-trim-ends 1), against the
+call before any reading, the Deconvolver included (run_sample.py --plant-ends, now applied before --seq-trim-ends 1), against the
 atlas rebuilt the same way (atlas57t1). Unplanted rows go through the plant tool with zero plants, so every file is built alike. **What it
 decides:** if each planted row then reads within its own error of its unplanted row (pull within 2), the seventh form's misses came through
 the Deconvolver reading the planted calls, and the eighth form cuts the calls before the Deconvolver too; if not, the leak is elsewhere.
@@ -2109,12 +2109,12 @@ reduces their noise, but a library's end error is a bias, so weighting would lea
 level instead, exactly in expectation (stage_metaa_atlas.end_corrected_levels, checked first on constructed sites with a known truth:
 recovered to machine precision), after a first Deconvolver pass finds the cells whose agreement sites measure the library's two end errors
 (agree_rates); the shares and every reading then use the corrected levels, and Met-A is read past each side's reach as in the seventh form
-(run_sample.py --dev-seq-self-cal --dev-seq-self-cal-reach 3 --dev-seq-end-cal). The same 15 rows, the same four bars and scorer form
+(run_sample.py --seq-self-cal --seq-self-cal-reach 3 --seq-end-cal). The same 15 rows, the same four bars and scorer form
 (`seq_atlas/selfcal_synthetic8.sh`, `selfcal_synthetic8_score.py`); beside the sealed bars, each difference is reported as a pull against
 its own error (the bar method). Canary first: row 8 (CD8, both sides planted). **Where IAM's Law is:** the instrument, not the law.
 
 **The self-calibration synthetic, eighth form, read: not met** (`data/DEV_ATLAS_V21_01/seq_atlas/selfcal_synthetic8_summary.txt`; all 15 rows, the one command,
-run_sample.py --dev-seq-end-cal). **Where IAM's Law is:** the instrument, not the law (each library's own end error taken out of every level
+run_sample.py --seq-end-cal). **Where IAM's Law is:** the instrument, not the law (each library's own end error taken out of every level
 before the Deconvolver). Bar 1 (planted end errors absorbed, |dA| <= 0.01): 2 of 9, not met. Bar 2: 0.0916, informative. Bar 3 (a real
 change kept): 3 of 3, met. Bar 4 (laboratories read alike): 0.299 with against 0.1285 without, not met. **Rescored by the agreed bar
 method (exploration; the verdict stands):** as pulls against each reading's own error, the CD4 library is fixed (-1.0, 0.0, +1.1; the
@@ -2134,7 +2134,7 @@ CD4 identity sites (3,000 unmarked, 2,996 marked) give A 0.925; with the unmarke
 side set instead 0.933: the per-side shortfall is the unmarked side. (3) Interior floors at the floor sites, by `run_sample.py --build
 seq-floor-position` on the three spent libraries (`data/DEV_ATLAS_V21_01/seq_atlas/lab_floor_fp/`): the CD4 library's identity-site interior
 unmarked rate over its interior floor 0.92 (0.0030 / 0.00327), the B library's 0.96 (0.0041 / 0.00425), the CD8 library's 0.27
-(0.0032 / 0.0117; its floor sites carry more than its identity sites, open). The earlier whole-floor correction (`--dev-floor-equal`)
+(0.0032 / 0.0117; its floor sites carry more than its identity sites, open). The earlier whole-floor correction (`--floor-equal`)
 overcorrected Met-A as a whole; this reads the unmarked side alone. **Next:** the CD4 atlas donors' interior floors at the same floor sites
 (spent, GitHub), then a synthetic of an unmarked-side expectation set by each library's own interior floor, before any form is sealed.
 

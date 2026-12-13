@@ -20,7 +20,7 @@ DEV-ERASE-01 recount) and 0.905 (TET2 alone, blood progenitors, PHY-085). Nothin
 The 75 multiple-sclerosis libraries are not read.
 
 **How each library is read.** The one command, on GitHub (`erase_test.yml` through `erase_gh.sh`): aligned to hg19 as the DEV-ERASE-01
-recount, then `run_sample.py --dev-count-only` (Stage Q2), 10 million read pairs in blocks across the whole run, the genome-coverage check
+recount, then `run_sample.py --count-only` (Stage Q2), 10 million read pairs in blocks across the whole run, the genome-coverage check
 kept (human). Canary first (one library, short); then all 58. A library the pipeline cannot read is reported, not replaced.
 
 **Amendment 1 (2026-11-13, before any held error was computed from a referee library).** The canary (GSM5278426, 2 million pairs, GitHub run 43403531488)

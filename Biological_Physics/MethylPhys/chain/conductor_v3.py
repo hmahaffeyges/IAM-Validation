@@ -23,7 +23,7 @@ Runs after Stage 0 (intake) and Stage 1 (IDAT calibration), both driven by Methy
 Frozen inputs (Runtime Matrices/Met_A_Floors): metA_floors_v1_3.json, metA_floors_v1_3_loo.csv, neutrophil_reference_v1_2.json,
 blood_composition_EPIC_v1.json, noise_sites_EPIC_v1.json, noise_gate_EPIC_v1.json. neutrophil_reference_v1_2.json keys profiles_mean_beta and profile_map are record only (not read).
 IAM-A (sequencing) is Stage Q2 (stage_q2_selfref.py through stage_v4.py), called by run_sample.py with --pat or --bam; the retired position
-reading, Stage Q (stage_q_iam_a.py), runs only with --site-table or --dev-iama-position.
+reading, Stage Q (stage_q_iam_a.py), runs only with --site-table or --iama-position.
 Formulas (canon: Met-A, C-score):
   H(b) = -b log2 b - (1-b) log2(1-b)
   isolated:    Met-A = mean_i H(beta_i) / H_ref  (H_ref the healthy reference, 0.33026 bits; stored under the key 'floor' of metA_floors_v1_3.json,

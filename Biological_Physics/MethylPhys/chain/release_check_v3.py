@@ -336,7 +336,7 @@ def E10(tmp):
     csv = os.path.join(tmp, "E3_constructed.csv"); L = ["--specimen", "whole blood", "--slide-ref-A", "1.0,1.0,1.0", "--ledger", os.path.join(tmp, "ledger.jsonl")]
     o0, o1 = os.path.join(tmp, "E10_off.html"), os.path.join(tmp, "E10_on.html")
     run([PY, RS, "--betas", csv, "--id", "E10", "--out", o0] + L)
-    fl = ["--dev-selftare-ii", "--dev-direction", "--dev-trace", "--dev-foreign", "--dev-brightness", "--dev-nilc", "--dev-atlas-e", "--dev-percell-b", "--dev-sky"]
+    fl = ["--selftare-ii", "--dev-direction", "--dev-trace", "--dev-foreign", "--dev-brightness", "--dev-nilc", "--dev-atlas-e", "--dev-percell-b", "--dev-sky"]
     code, log = run([PY, RS, "--betas", csv, "--id", "E10", "--out", o1] + L + fl)
     a, b = _bundle(o0) or {}, _bundle(o1) or {}
     key = lambda o: ((o.get("met_a") or {}).get("A"), (o.get("met_a") or {}).get("state"), (o.get("tare") or {}).get("A_rel"), (o.get("met_a_cscore") or {}).get("C"))

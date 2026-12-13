@@ -1,6 +1,6 @@
 """Why own-cell Met-A reads low on outside laboratories' sequenced cells (diagnostic on the chain's own per-site tables; nothing scored).
 
-The chain's per-site tables (NAME_metaa_sites.csv.gz, written by the one command with --dev-metaa-sites) show, at the identity sites of the
+The chain's per-site tables (NAME_metaa_sites.csv.gz, written by the one command with --metaa-sites) show, at the identity sites of the
 sample's own cell, the sample's level more extreme than the IAM Sequencing Atlas's level of that cell on both sides (higher at marked sites,
 lower at unmarked ones). Two causes predict different things:
   (a) a share x of other cells' DNA in the atlas donors' sorts (or less of it in the outside sort): the reference is pulled toward the other

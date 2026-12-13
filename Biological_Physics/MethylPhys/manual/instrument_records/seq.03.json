@@ -410,7 +410,7 @@
     "fields": [
      [
       "How it works",
-      "Splits a sample into the 57 healthy cell types of the IAM Sequencing Atlas. For every marker CpG it solves the sample's level as a non-negative mix of the types' healthy levels (non-negative least squares), each site weighted by the atlas's person-to-person spread at that site times the current shares, plus a laboratory term; three passes, each re-weighting from the last shares. Shares are normalized to 1. 95 % intervals from 200 resamplings of the marker sites, each also drawing that person's cells from the atlas's spread (seed 2026). On sequenced samples the IAM Sequencing Atlas is the only reference (a chain update): IAM-Atlas v2.1, the array atlas, is not read on sequenced samples by default (development option --dev-v21-presence)."
+      "Splits a sample into the 57 healthy cell types of the IAM Sequencing Atlas. For every marker CpG it solves the sample's level as a non-negative mix of the types' healthy levels (non-negative least squares), each site weighted by the atlas's person-to-person spread at that site times the current shares, plus a laboratory term; three passes, each re-weighting from the last shares. Shares are normalized to 1. 95 % intervals from 200 resamplings of the marker sites, each also drawing that person's cells from the atlas's spread (seed 2026). On sequenced samples the IAM Sequencing Atlas is the only reference (a chain update): IAM-Atlas v2.1, the array atlas, is not read on sequenced samples by default (development option --v21-presence)."
      ],
      [
       "Why",

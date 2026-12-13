@@ -1,7 +1,7 @@
 """How each library's floor reaches each kind of unmarked site (development; diagnostic, nothing scored). Healthy pass 6 found that only about
 half the floor rate measured at the floor sites shows up at the islands inside the atlas's own laboratory, while in plasma nearly all of it
 does (slope 0.939). This measures where it goes. From each healthy input's whole-sample per-site table (NAME_whole_sites.csv.gz, written by
-the one command with --dev-whole-sites in healthy pass 5) and its bundle's library floor (development.library_floor, unmarked side): at
+the one command with --whole-sites in healthy pass 5) and its bundle's library floor (development.library_floor, unmarked side): at
 sites the sample's own mix expects unmarked (expected level at most 0.01), the share of reads called methylated (read-weighted level),
 by class: islands; domains; other unmarked sites. Per library, that rate over its floor is the share of the floor that class carries (1:
 the class takes false calls at the floor sites' rate). The excess over the expected level is recorded too; it is near 0 inside the atlas's

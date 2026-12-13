@@ -9,10 +9,10 @@ public data only; nothing sealed until the instruments show what is possible.
 and say for each one how much it needed.
 
 ## Built 2026-10-22 (development, every reading flagged)
-- `--dev-seq-values MIN_CALLS`: a value at each IAM-Atlas v2.1 site from the same sequencing molecules IAM-A reads (`chain/stage_seq_values.py`),
+- `--seq-values MIN_CALLS`: a value at each IAM-Atlas v2.1 site from the same sequencing molecules IAM-A reads (`chain/stage_seq_values.py`),
   so the IAM-Deconvolver, Met-A for each cell, Met-A against the atlas and the globe read a sequencing run. The commissioned array readings (Met-A
   on neutrophils, the C-Score) are not applied to sequencing values.
-- `--dev-thin FRACTION` (tests only): a seeded thinned copy of the molecules, so a deep sample stands in for a shallow one.
+- `--thin FRACTION` (tests only): a seeded thinned copy of the molecules, so a deep sample stands in for a shallow one.
 - Already in the one command: `--cell-panel atlas` (every atlas cell type) and Met-A for each cell found.
 
 ## Exploration 1, written before it runs: depth
@@ -33,7 +33,7 @@ amount against the share found and whether its 95 % interval holds it; the large
 
 ## Exploration 1, run once (2026-10-22; explore run 39868983687): how few molecules each instrument needs
 Output: `data/DEV_ONE_DRAW_01/seq_depth_01_summary.txt`. GSM5652282 (healthy CD8 T cells, WGBS, spent), read by `run_sample.py` at seeded
-thinned fractions of its molecules (`--dev-thin`, `--dev-seq-values 1`).
+thinned fractions of its molecules (`--thin`, `--seq-values 1`).
 - **IAM-A** reads Normal from all molecules down to 1 % of them (about 3.7 million), and falls below Normal at 0.3 % (about 1.1 million).
 - **The IAM-Deconvolver** on the sequencing values reads the sample as CD8 T cells (share 0.99 to 1.0) down to 3 % of the molecules.
 - **Met-A against the atlas** on sequencing values reads 0.673 at full depth and falls as the depth falls (0.542 at 30 %, 0.343 at 10 %),
@@ -46,7 +46,7 @@ thinned fractions of its molecules (`--dev-thin`, `--dev-seq-values 1`).
 
 ## Exploration 4, written before it runs (2026-10-22; plan step 40): one draw, both halves, real healthy donors
 GSE186888 holds whole-genome bisulfite sequencing (85x) of white blood cells and the matched plasma cell-free DNA of 23 healthy donors, as
-per-CpG count files (.beta). The chain now reads those (`run_sample.py --dev-seq-beta`). Under the scarce-data rule, only the first three donors
+per-CpG count files (.beta). The chain now reads those (`run_sample.py --seq-beta`). Under the scarce-data rule, only the first three donors
 by number are read here, declared spent in CANON/data_spent.csv before reading (`data/DEV_ONE_DRAW_01/gse186888_explore_samples.csv`); the other
 20 stay unread for the one-draw test that counts. `data/DEV_ONE_DRAW_01/one_draw_04.py` runs the one-draw runner on each donor's two files.
 Reported, nothing scored: each half's cells and shares, Met-A for each cell (untared), and what the plasma holds beyond the person's own
@@ -75,7 +75,7 @@ expectation are made mostly of counting; the reading is not wrong there, but it 
 each depth is for a planted loss at each depth to show.
 
 ## Exploration 6, written before it runs (2026-10-22; plan step 40): what a loss still moves at each depth
-`run_sample.py --build constructed-draw` now takes `--dev-plant CELL:LOSS`, planting the loss in the blood's values before the reads are counted,
+`run_sample.py --build constructed-draw` now takes `--plant CELL:LOSS`, planting the loss in the blood's values before the reads are counted,
 scaled by the cell's share as the one command scales a plant. `data/DEV_ONE_DRAW_01/seq_plant_06.py` builds a healthy draw and draws with CD4 T
 cells at 5 and 20 % and NK cells at 20 %, counts them at 3, 10, 30 and 60 reads per site (one GitHub run each), and reads the buffy-coat half by
 the one command. Reported: each planted cell's Met-A move, in the reading's own error over sites, and the largest move in another cell.
@@ -133,7 +133,7 @@ cases stay unread, reserved (CANON/data_spent.csv).
 
 **The run.** For each sample, `erase_test.yml` with `full=1`: the committed reads-to-molecules pipeline of DEV-ERASE-01 (bwa-meth 0.2.0 on hg19
 with lambda and pUC19, Sambamba markdup, wgbstools bam2pat) on every read pair, then `run_sample.py --pat ... --specimen plasma
---dev-seq-values 1`. For shallow sequencing three readings were set to read and flag, written before any plasma is read: the
+--seq-values 1`. For shallow sequencing three readings were set to read and flag, written before any plasma is read: the
 IAM-Deconvolver reads with at least 500 of its marker sites measured (`stage_v4.SEQ_READ_MARKERS`, flagged below half); Met-A for each cell
 with a tenth of its identity sites (`READ_COVER_MIN_SEQ`); and IAM-A on a mixed specimen is read on its self-reference line with the
 sample-shape check not applied (a mix has no single cell's healthy shape). Whole-sample Met-A and the territories now take each site's
@@ -232,7 +232,7 @@ a stand-in for the megakaryocyte share, read with an abnormal IAM-A on another c
 **Data spent (author: "Spend donor 1 only"):** GSE87197 donor 1, 33 megakaryocyte samples from bone marrow (23 single cells, 10 pools of 5);
 donors 2 and 3 stay unread for the sealed test. The files are on GRCh38; each atlas site is taken at its hg38 CpG from the Zhou lab's public
 EPIC annotation (one single cell matched 84,563 atlas sites). `data/DEV_ONE_DRAW_01/mk_absorb_01/mk_absorb_01.py`: the pool read as plasma,
-then planted into one spent healthy plasma at 0, 10, 25 and 40 % of its reads; every file through `run_sample.py --dev-seq-beta`.
+then planted into one spent healthy plasma at 0, 10, 25 and 40 % of its reads; every file through `run_sample.py --seq-beta`.
 **Expected:** the pool lands mostly on one or a few atlas cells, and those cells' shares rise as more is planted.
 
 **Absorption test 1, read** (`data/DEV_ONE_DRAW_01/mk_absorb_01/mk_absorb_01_summary.txt`; the stand-in check `mk_standin.py`, added after
@@ -278,7 +278,7 @@ The test is itself constructed: real megakaryocyte reads planted into a spent pl
 apart from IAM-Atlas v2.1, so its DNA is named instead of absorbed into look-alike cells. **Built:** `chain/stage_provisional.py` (the
 column's level is the pooled reads through the atlas's own inverse transfer; its spread is the counting spread, the median donor spread of
 the 79 atlas cells, and the atlas reference's laboratory and floor terms), built by the one command (`run_sample.py --build provisional`)
-from donor 1 only, and read beside the atlas (`run_sample.py --dev-provisional megakaryocytes`: a second deconvolution with the column
+from donor 1 only, and read beside the atlas (`run_sample.py --provisional megakaryocytes`: a second deconvolution with the column
 added, recorded as `cell_shares_provisional`, flagged; the atlas's own shares unchanged).
 
 **The test** (`data/DEV_ONE_DRAW_01/mk_absorb_01/mk_provisional_01.py`, absorption test 1's code with the donor and the reading flag
@@ -314,7 +314,7 @@ at the ends understated it. Sites with 1 or 2 reads (all read as exactly 0 or 1)
 with 3 (0.208), so the Deconvolver trusted the thinnest sites most and chose donor 1's chance extremes as markers. **Version 2**
 (`chain/stage_provisional.py::column_v2`, stated before it was read): the level from the shrunk proportion (m + 1/2)/(n + 1); the counting
 spread carried through the atlas's own inverse transfer by its interval's two ends, no slope; only sites with at least 5 reads (197,580 of
-donor 1's). Built by the one command (`--build-cell megakaryocytes@2`); read with `--dev-provisional megakaryocytes@2`. Its spread now falls
+donor 1's). Built by the one command (`--build-cell megakaryocytes@2`); read with `--provisional megakaryocytes@2`. Its spread now falls
 with depth (median 0.154 at 5 reads, 0.111 at 10; `data/DEV_ONE_DRAW_01/mk_absorb_01/provisional_03/column_spread.txt`).
 
 **The test** (`data/DEV_ONE_DRAW_01/mk_absorb_01/mk_provisional_02.py`): test 1's saved donor 2 readings (the pure pool; the spent healthy
@@ -349,7 +349,7 @@ column; GSE87197 donor 3 stays unread.
 
 **The tile table, checked (plan 14.9, development):** Stage Q2's chromosome counts (`stage_q2_selfref.HG19_CPGS`) are exact for chr1 to chr13
 and short from chr14 to chr22 against the genome dictionary's ranges (`Runtime Matrices/IAM_A_Positions/hg19_cpg_chrom_ranges.json`), so tiles
-from chr15 on sit at shifted addresses and many chr21 and chr22 molecules fall in no tile. `run_sample.py --dev-tiles dictionary` builds the
+from chr15 on sit at shifted addresses and many chr21 and chr22 molecules fall in no tile. `run_sample.py --tiles dictionary` builds the
 tiles from the dictionary instead. On one spent healthy plasma (`data/DEV_ONE_DRAW_01/tiles_01/tiles_compare.txt`): more tiles are read,
 the loose share moves in the fourth decimal, the held error is unchanged (it uses no tiles). The commissioned tiles stay the default until
 the self-reference line's healthy samples are recounted with the dictionary's tiles.
@@ -368,8 +368,8 @@ healthy plasma, read as a mix of the atlas's cells in its own shares, reads Norm
 IAM-Atlas v2.1 with each site's level treated as exact, before Met-A, the territories and the Deconvolver were made to work on sequencing
 against the sequencing atlas (healthy passes 5 and 7), and before the atlas held granulocytes. **The run:** the same 30
 (`plasma_seq_02/plasma_seq_02_samples.csv`), each aligned again from SRA by the committed pipeline (`erase_test.yml`, `full=1`; their
-earlier molecule files are no longer kept) and read by the one command with the healthy passes' settings (`--full-chain --dev-seq-ref auto
---dev-whole-sites --dev-seq-level donors --dev-terr-counted`; no donor half, since no plasma is an atlas input). **Reported, nothing scored:**
+earlier molecule files are no longer kept) and read by the one command with the healthy passes' settings (`--full-chain --seq-ref auto
+--whole-sites --seq-level donors --terr-counted`; no donor half, since no plasma is an atlas input). **Reported, nothing scored:**
 the band of every reading over the 30 by the committed band scorer (`plasma_seq_01/plasma_band.py`), beside plasma_seq_01's. The
 megakaryocyte stand-in is not read (it was measured on v2.1, and the sequencing atlas lacks MEP and eosinophils). The commissioning test
 for plasma waits for the plasma line to read Normal here, and is then written before any untouched plasma is read.
@@ -392,10 +392,10 @@ where the floor differences are a few thousandths).
 Written and committed before any of it runs (development; the 30 are spent for tuning). **The instrument's job:** a healthy plasma, read as
 a mix of the atlas's cells in its own shares, reads Normal. **The run:** each of the 30 counted again from the molecules plasma_seq_02 saved
 (`erase_test.yml`, `full=1`, `patfrom` the plasma_seq_02 run; no new alignment), read by the one command with plasma_seq_02's settings and
-`--dev-floor-equal` (`plasma_seq_03/plasma_seq_03_samples.csv`). **Reported, nothing scored:** the committed band scorer and floor check,
+`--floor-equal` (`plasma_seq_03/plasma_seq_03_samples.csv`). **Reported, nothing scored:** the committed band scorer and floor check,
 beside plasma_seq_02's. The flag stays off by default (healthy pass 6) until a plasma test written before reading says otherwise.
 
-**plasma_seq_03's first reads: the flag was not applied (my error, disclosed).** 25 of the 30 were counted again with `--dev-floor-equal` on
+**plasma_seq_03's first reads: the flag was not applied (my error, disclosed).** 25 of the 30 were counted again with `--floor-equal` on
 the command line, but the one command set the sample's floor (and the flag) only where it builds values from a `.beta` file or bigWig tracks,
 not from molecules (`--pat`), which is how every plasma comes in; the floor synthetic read `.beta` files, so it did not see this. The first
 bundle opened carried no floor record and read exactly as in plasma_seq_02; none of those 25 is used. **Fix:** the floor is set in one place
@@ -414,7 +414,7 @@ sample's.
 
 **plasma_seq_03: the common floor brings plasma's islands to 0.9272** (`plasma_seq_03/plasma_band_03_summary.txt`,
 `plasma_floor_check_03.txt`; the same committed scorers on a GitHub machine; nothing scored). All 30 counted again from plasma_seq_02's
-molecules with `--dev-floor-equal` (after the fix). The islands read 0.9272 (25 to 75 % 0.8803 to 0.956; 5 to 95 % 0.8194 to 0.9637),
+molecules with `--floor-equal` (after the fix). The islands read 0.9272 (25 to 75 % 0.8803 to 0.956; 5 to 95 % 0.8194 to 0.9637),
 against 2.681 without the floor; against the floor the islands now run slightly the other way (rho -0.428), as the slope below 1 (0.939)
 predicts: a little over-corrected. Everything else is unchanged, as it should be (the floor enters only the islands and sorted-cell Met-A):
 whole-sample Met-A 0.9205 (its islands part 2.711, where the floor is not applied), the domains 0.8666, IAM-A 0.7733. **Open on plasma:**
@@ -474,11 +474,11 @@ megakaryocyte synthetic did not reproduce it (its megakaryocyte DNA went mostly 
 ## The 30 plasmas with erythrocyte progenitors held out of the Deconvolver (plasma_seq_04)
 
 Written and committed before any of it runs (diagnosis only; the 30 are spent for tuning). **The question:** what is the plasma DNA the
-Deconvolver gives to erythrocyte progenitors? Held out of its reference (`run_sample.py --dev-deconv-drop`, new, flagged in the bundle as
+Deconvolver gives to erythrocyte progenitors? Held out of its reference (`run_sample.py --deconv-drop`, new, flagged in the bundle as
 `cell_shares.held_out`), that share goes to the cells that remain. If it is erythrocyte progenitor DNA, the domains should read no closer
 to 1 and the share should scatter; if it is a cell whose domains are ordered, the domains should come toward 1 and the share land on a
 few cells. **The run:** the 30 counted again from plasma_seq_02's saved molecules with plasma_seq_03's settings (the common floor) and
-`--dev-deconv-drop erythrocyte_progenitors` (`plasma_seq_04/plasma_seq_04_samples.csv`). **Reported, nothing scored:** the committed band
+`--deconv-drop erythrocyte_progenitors` (`plasma_seq_04/plasma_seq_04_samples.csv`). **Reported, nothing scored:** the committed band
 scorer and share diagnostic, beside plasma_seq_03's. Not a reading the chain uses: the Deconvolver's reference keeps every cell.
 
 **plasma_seq_04: holding erythrocyte progenitors out trades one gap for another** (`plasma_seq_04/plasma_band_04_summary.txt`,
@@ -580,7 +580,7 @@ Absorption test 1 found that pure megakaryocyte DNA, read on IAM-Atlas v2.1, lan
 plasma study reports megakaryocyte DNA as a large share of healthy plasma. The IAM Sequencing Atlas holds no megakaryocyte column; its
 provisional one (donors 1 and 2 of the single-cell series, spent) failed Met-A's test on donor 3 for too few reads per site, but the
 Deconvolver needs only its marker sites. **The chain:** `stage_seq_atlas.deconv_reference(..., with_mk=True)` (`run_sample.py --build
-seq-deconv-ref --build-with-mk`) builds a development reference that keeps that column, and `run_sample.py --dev-deconv-ref PARQUET` reads a
+seq-deconv-ref --build-with-mk`) builds a development reference that keeps that column, and `run_sample.py --deconv-ref PARQUET` reads a
 sequenced sample's cell shares against it, flagged in the bundle. **Synthetic first** (`seq_atlas/deconv_mk_synthetic.py`): six plasma-like
 mixes planted from that reference's levels, with megakaryocyte and erythrocyte progenitor shares from 0 to 0.3, read against it and against
 the committed reference; bars: both shares within 0.05 of planted in every mix against the megakaryocyte reference. The build and the
@@ -592,7 +592,7 @@ one command on a Google spot machine from the 57-cell pieces and the provisional
 `seq_atlas/deconv_mk_synthetic.txt`). In all six mixes the megakaryocyte and erythrocyte progenitor shares read within 0.05 of planted
 (largest error 0.015 and 0.013). Recorded, not scored: against the committed reference, planted megakaryocyte DNA goes mostly to
 granulocytes and monocytes and little to erythrocyte progenitors (0.3 planted, 0.041 to them), unlike absorption test 1 on IAM-Atlas v2.1.
-**Next:** plasma_seq_06, the 30 tuning plasmas read again from plasma_seq_02's saved molecules with `--dev-deconv-ref
+**Next:** plasma_seq_06, the 30 tuning plasmas read again from plasma_seq_02's saved molecules with `--deconv-ref
 deconv_reference_mk_dev.parquet` (`plasma_seq_06/plasma_seq_06_samples.csv`), scored with the committed scorers.
 
 **plasma_seq_06: megakaryocytes take a small share; the domains could not be read** (`plasma_seq_06/mk_shares_compare.py`,
@@ -628,7 +628,7 @@ plasmas by type, for the A-score database (where healthy ends and cancer begins 
 **Plasma from a new laboratory, second reading (written before it runs; the first reading's flags could not read whole-sample Met-A).** While the first reading ran, 9 of its first 10 healthy plasmas returned no whole-sample Met-A ("only 0 sites with an expectation";
 bundles in the run's artifacts). Cause, from the chain's code (`stage_metaa_atlas.py`, `MIX_COVER = 0.99`): whole-sample Met-A counts a site only
 when cells with an atlas value there hold at least 99 % of the sample's shares, and the first reading's flags read the shares against the
-Deconvolver's development reference with a megakaryocyte column (`--dev-deconv-ref deconv_reference_mk_dev.parquet`) that the IAM Sequencing
+Deconvolver's development reference with a megakaryocyte column (`--deconv-ref deconv_reference_mk_dev.parquet`) that the IAM Sequencing
 Atlas does not hold; every plasma with a megakaryocyte share above 1 % (1.9 % to 5.5 % in these) then has no site to read. The one plasma read had
 0.14 %. The first reading runs to its end as written and is scored as written. This second reading changes only the flags, to the earlier plasma
 pass's committed reference (`plasma_lab3_samples_r2.csv`, the rsflags column; the list is otherwise the same), with the same job, the same bars and
@@ -686,7 +686,7 @@ measured at the floor sites, carried into the chain so that a sample's calls are
 noise enters a reading; the synthetic plants copies in a constructed plasma and must show the readings move with copies before and not after.
 The cancer plasmas stay unread.
 
-**The copies correction in the chain (development flag; written before its synthetic runs).** `run_sample.py --dev-seq-copies` (off by default; without it every reading is unchanged). Before any reading, the chain measures the
+**The copies correction in the chain (development flag; written before its synthetic runs).** `run_sample.py --seq-copies` (off by default; without it every reading is unchanged). Before any reading, the chain measures the
 sample's own copy distribution at the library-floor sites (`chain/stage_seq_copies.py`, `copy_distribution`): a false molecule is rare there,
 so the calls at a site with a false call are one molecule's copies, and the sites holding two false molecules are removed by deconvolution
 (their share follows from the false-call rate and each site's molecules; Poisson). Then every expectation built on the sample's own calls
@@ -704,7 +704,7 @@ the flag must give its second reading's value exactly (the chain unchanged witho
 **The copies synthetic: met; the third reading, written before it runs.** (`plasma_lab3/copies_synthetic_summary.txt`, GitHub run 42333729784.) Without the flag the constructed plasma read whole-sample Met-A
 0.98611 uncopied, 0.73372 at 4 copies and 0.70158 at 12; with it 0.99543, 1.00398 and 0.99919, the chain measuring 1.0267, 4.0988 and 12.2511
 copies. Both bars met. **Third reading:** the same 34 healthy plasmas, the same job, bars and scorer as the second, the flags of the second plus
-`--dev-seq-copies` (`plasma_lab3_samples_r3.csv`). **Unchanged-chain check, alongside:** GSM7426135, read without the flag on the code that now holds
+`--seq-copies` (`plasma_lab3_samples_r3.csv`). **Unchanged-chain check, alongside:** GSM7426135, read without the flag on the code that now holds
 it, must give the second reading's whole-sample Met-A exactly (1.18639). If it does not, the third reading is not used. The cancer plasmas stay unread.
 
 **Unchanged-chain check: met.** GSM7426135 read without the flag on chain 2c28120 (which holds it) gave whole-sample Met-A 1.18639, its second-reading value exactly (GitHub run 42337323172); the third reading is used.
@@ -723,7 +723,7 @@ development, and the fresh test is a healthy plasma set the chain has not read. 
 **The copies correction over the plasmas' own range: sweep synthetic (written before it runs).** `plasma_lab3/copies_sweep.py` (one grid point per GitHub job, `copies_sweep.sh`), scored by `copies_sweep_score.py`. Same construction as
 the first copies synthetic, swept over a grid (`copies_sweep_grid.csv`, 30 points): molecules Poisson(0.1, 0.5, 1, 2, 4 and 8) a site, and
 copies per molecule with dispersion 1 (none), 2.4, 5, 20 and 270 from a long-tailed law (1 + floor(exp(N(m, 1)))). Each point read without and
-with `--dev-seq-copies`. Reference: molecules Poisson(8), no copies, read without the flag.
+with `--seq-copies`. Reference: molecules Poisson(8), no copies, read without the flag.
 
 **The instrument's job:** a healthy plasma reads the same at any depth and any number of copies per molecule.
 
@@ -759,7 +759,7 @@ against the atlas may not. This test measures, for each reading, the smallest sh
 **Design.** Healthy plasma is built from the IAM Sequencing Atlas's own donors, never from a study's "healthy": real molecules (each donor's
 GEO `.pat` file) of the sealed half A donors of the blood and vessel cells (granulocytes, monocytes, NK cells, B cells, CD4 and CD8 T cells,
 erythrocyte progenitors, vascular endothelium), mixed at the cell shares the chain measured in real healthy plasma (`plasma_seq_06`, renormalized
-over these cells), and read against half B (`--dev-seq-ref-half B`), so no donor is read against itself. Each cell has two half-A donors:
+over these cells), and read against half B (`--seq-ref-half B`), so no donor is read against itself. Each cell has two half-A donors:
 the first donor of each cell makes 20 defining mixes (different molecules drawn, shares drawn across the measured spread), on which Normal and the
 per-molecule reading's levels are measured; the second donor of each cell makes 20 healthy test mixes the same way, and the mixes the tumors are
 spiked into. Nothing is tested on the mixes it was defined on. Spikes: each of the five Johns Hopkins
@@ -801,7 +801,7 @@ command (GitHub run 42561979988), scored remotely by `plasma_lab3/plasma_shares_
 megakaryocytes: the default Deconvolver reference for sequencing leaves the provisional megakaryocyte column out, and pure megakaryocyte DNA
 lands mostly on lung interstitial macrophages and erythrocyte progenitors when it is missing (above). The column was built and published
 and is not used by default (the author's lesson: what the atlases hold and should be used, sooner). **Test, written before it runs:** the
-same 34 read again with the column in the reference (`plasma_lab3_samples_r4mk.csv`: each row's flags plus `--dev-deconv-ref
+same 34 read again with the column in the reference (`plasma_lab3_samples_r4mk.csv`: each row's flags plus `--deconv-ref
 deconv_reference_mk_dev.parquet`). Development; nothing scored. What it shows if the lead is right: a megakaryocyte share appears in most
 plasmas, and the macrophage and erythroid shares fall by about as much. **Prior reading:** these 34 were read before (`CANON/data_spent.csv`).
 

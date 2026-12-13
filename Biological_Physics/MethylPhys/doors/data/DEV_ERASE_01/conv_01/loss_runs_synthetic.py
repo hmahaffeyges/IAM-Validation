@@ -20,7 +20,7 @@ def make(path, paired):
 def run(tag, paired):
     pat = os.path.join(W, tag + ".pat.gz"); make(pat, paired); b = os.path.join(W, tag + ".json")
     p = subprocess.run([sys.executable, "run_sample.py", "--pat", pat, "--specimen", "cultured cells", "--seq-cell", "syn", "--id", "syn",
-                        "--dev-count-only", "--dev-allow-partial-genome", "--dev-count-genome", "hg19",
+                        "--count-only", "--allow-partial-genome", "--count-genome", "hg19",
                         "--out", os.path.join(W, tag + ".html"), "--bundle", b], cwd=IF, capture_output=True, text=True)
     if p.returncode != 0: print("::error::run failed " + tag + " " + p.stdout[-400:] + p.stderr[-400:]); sys.exit(1)
     return json.load(open(b))["iam_a_count_only"]["count"]

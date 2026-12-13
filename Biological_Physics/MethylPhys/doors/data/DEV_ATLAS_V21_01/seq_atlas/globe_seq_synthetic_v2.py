@@ -11,7 +11,7 @@ IAM-Atlas v2.1 site names (sites_sequencing_key), a new person's level: the IAM 
 plus a person deviation N(0, donor_sd) (0 where donor_sd is blank), held inside 0 and 1; the methylated reads drawn Binomial(n, level),
 n the base's own reads. Three such people ("healthy 1" to "healthy 3"), and a fourth with every site on chromosome 8 from 100 to 115 Mb
 raised by 0.3 ("planted"). Each written as .lbeta and read by the one command, --specimen "sorted b cells", the healthy passes' settings
-(--full-chain --dev-seq-ref auto --dev-seq-level donors --dev-terr-counted). Bars: the healthy three's median number of changed sites at
+(--full-chain --seq-ref auto --seq-level donors --terr-counted). Bars: the healthy three's median number of changed sites at
 most 50; the planted one's changed sites at least that median plus half the planted sites it measured.
 Usage: python3 globe_seq_synthetic.py BASE.beta WORKDIR OUT.txt"""
 import os, sys, json, subprocess, numpy as np, pandas as pd, pyarrow.parquet as pq
@@ -30,12 +30,12 @@ cpg = cpg[ok].astype(np.int64); mu = mu[ok]; sd = np.nan_to_num(sd[ok]); ch = K.
 cpg, first = np.unique(cpg, return_index=True); mu, sd, ch, ps = mu[first], sd[first], ch[first], ps[first]
 b = np.fromfile(BASE, np.uint8).reshape(-1, 2).astype(np.uint16); assert len(b) == HG19, len(b); n = b[cpg - 1, 1].astype(np.int64)
 plant = (ch == "chr8") & (ps >= 100e6) & (ps < 115e6); rng = np.random.default_rng(20261118); res = {}
-FL = ["--full-chain", "--dev-seq-ref", "auto", "--dev-seq-level", "donors", "--dev-terr-counted"]
+FL = ["--full-chain", "--seq-ref", "auto", "--seq-level", "donors", "--terr-counted"]
 for name in ("healthy 1", "healthy 2", "healthy 3", "planted"):
     lv = np.clip(mu + rng.normal(0, 1, len(mu)) * sd, 0, 1)
     if name == "planted": lv = np.where(plant, np.where(lv > 0.5, lv - 0.3, lv + 0.3), lv)
     a = b.copy(); a[cpg - 1, 0] = rng.binomial(n, lv); tag = name.replace(" ", ""); f = os.path.join(W, tag + ".lbeta"); a.tofile(f); J = os.path.join(W, tag + ".json")
-    r = subprocess.run([sys.executable, "run_sample.py", "--dev-seq-beta", f, "--dev-seq-values", "1", "--specimen", "sorted b cells", "--id", "syn_" + tag, *FL,
+    r = subprocess.run([sys.executable, "run_sample.py", "--seq-beta", f, "--seq-values", "1", "--specimen", "sorted b cells", "--id", "syn_" + tag, *FL,
                         "--out", os.path.join(W, tag + ".html"), "--bundle", J], cwd=IF, capture_output=True, text=True)
     B = json.load(open(J)) if os.path.exists(J) else {}; g = B.get("globe") or {}; s = B.get("info_sphere") or {}
     res[name] = g.get("sites_changed"); os.remove(f)

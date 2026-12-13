@@ -1,6 +1,6 @@
 """Scores the self-calibration synthetic, seventh form (written before any of its libraries was read; development; the same rows and bars as the
 first, with Met-A read on the library's calls past each side's reach and against the atlas's level past the same reach, run_sample.py
---dev-seq-self-cal-reach 3), from each bundle's met_a_each_cell entry for the found cell with the largest share and its self_calibration
+--seq-self-cal-reach 3), from each bundle's met_a_each_cell entry for the found cell with the largest share and its self_calibration
 (A with the calibration in met_a_each_cell's A, A_without the same reading without it).
 Bar 1 (end errors absorbed): for each library, |A(c1..c3) - A(c0)| <= 0.01 with the calibration, all nine. Stated before reading: the planted
 errors sit on the last call, inside the reach, so this bar tests only that the cut removes them.

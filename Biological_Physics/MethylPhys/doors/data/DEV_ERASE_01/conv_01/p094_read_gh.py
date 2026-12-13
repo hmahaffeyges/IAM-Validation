@@ -1,5 +1,5 @@
 """PHY-094 reading (exploration; register C3), after every p094 library. Reads only chain outputs (<GSM>_q2.json from run_sample.py --pat
---dev-count-only --dev-count-sites epitoc2, on the molecule files PHY-084 kept): the stray-mark rate genome-wide (gain_err) and at the
+--count-only --count-sites epitoc2, on the molecule files PHY-084 kept): the stray-mark rate genome-wide (gain_err) and at the
 mitotic clock's 163 CpGs with 25 CpGs either side (count_sites.gain_err), with
 their opportunities; each library's meter (conv_fail + tc_err) from PHY-091 (conv_01/a17_read.csv: conv_fail; tc_err from amendment 2's median
 where not counted per library). Pooled by cell type (referee_runs.csv titles): islands and genome-wide, each minus the meter, with counting errors.

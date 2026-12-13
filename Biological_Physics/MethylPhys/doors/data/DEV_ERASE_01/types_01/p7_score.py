@@ -3,7 +3,7 @@ laboratory of P4 (mature B) and P5 (iNKT), TET2 and TET3 removed. Prediction: kn
 share in LSK at least TET2's alone, PHY-085 0.900, and about all three in stem cells, 0.864; sigma from replicate spread about 2 % and a
 laboratory term about 3 %). Read in the agreed classes (WHY_IAM.md rule 4): pull within 2 passes, 2 to 3 watch, beyond 3 a real miss.
 Null test: the three wild types agree, max |ln(WTi/WTj)| <= 0.05, else not assessed. Each arm is the mean of its libraries' lone-loss
-held error (held_err_length; the one command, --dev-count-only). Rehearsal (spent PHY-085 LSK, TET2 alone, 0.900): pull +1.14.
+held error (held_err_length; the one command, --count-only). Rehearsal (spent PHY-085 LSK, TET2 alone, 0.900): pull +1.14.
 P8 (exploration grade, stated now): with P4, P5 and P7 from one laboratory, if the held error is regulated toward a common level, the
 three wild types spread less than the three knockouts (sd of ln level). Usage: python3 p7_score.py COUNTS_DIR. Writes p7_summary.txt."""
 import os, sys, json, glob, math, itertools

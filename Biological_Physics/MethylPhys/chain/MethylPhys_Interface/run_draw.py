@@ -3,7 +3,7 @@
 blood sample that is separated between Buffy coat and cfDNA ... reproducible with the push of a button").
 
 Runs run_sample.py on the draw's buffy coat and on its plasma, each as given (IDAT pair, values, a .pat file or a GEO sample), with
---cell-panel atlas, and for sequencing --dev-seq-values, so every instrument that has enough to read reads: the IAM-Deconvolver's shares on
+--cell-panel atlas, and for sequencing --seq-values, so every instrument that has enough to read reads: the IAM-Deconvolver's shares on
 IAM-Atlas v2.1, Met-A for each cell or source found, IAM-A on the long molecules, the globes. Then writes the draw's joint record, read only
 from the two bundles: each half's sources, the plasma's sources that the person's own buffy coat does not hold (non-blood sources, and blood
 sources at a higher share than in the buffy coat), and each source's Met-A. Every reading keeps its own flags; nothing here is commissioned.
@@ -24,9 +24,9 @@ def half_args(a, half):
     g = lambda k: getattr(a, f"{half}_{k}")
     if g("grn") and g("red"): return ["--grn", g("grn"), "--red", g("red")]
     if g("betas"): return ["--betas", g("betas")]
-    if g("pat"): return ["--pat", g("pat"), "--dev-seq-values", str(a.min_calls)]
-    if g("seqbeta"): return ["--dev-seq-beta", g("seqbeta"), "--dev-seq-values", str(a.min_calls)]   # 2026-10-22 (40.10): a .beta count file
-    if g("geo_pat"): return ["--geo-pat", g("geo_pat"), "--dev-seq-values", str(a.min_calls)]
+    if g("pat"): return ["--pat", g("pat"), "--seq-values", str(a.min_calls)]
+    if g("seqbeta"): return ["--seq-beta", g("seqbeta"), "--seq-values", str(a.min_calls)]   # 2026-10-22 (40.10): a .beta count file
+    if g("geo_pat"): return ["--geo-pat", g("geo_pat"), "--seq-values", str(a.min_calls)]
     return None
 
 def read_half(a, half, specimen, extra):

@@ -1,6 +1,6 @@
 """The cross-laboratory rehearsal on spent data with the class floor (DEV_ATLAS_V21_01.md; written and committed before any of its readings
 exists). The 89 outside healthy samples already read (BLUEPRINT 59, GSE245832 CD8 12, GSE98837 CD8 8, Johns Hopkins CD4 6, GSE134664 B 4),
-each read again by the one command with --dev-floor-class (xl_class_job.sh). Reads only the bundles the one command wrote. Reference: the IAM
+each read again by the one command with --floor-class (xl_class_job.sh). Reads only the bundles the one command wrote. Reference: the IAM
 Sequencing Atlas only, each sample against the atlas in the mix the IAM-Deconvolver measures in it; no tare.
 Per person: the islands reading (territories, islands, counted: A), inside Normal 0.95 to 1.05.
 Bars: 1. at least 80 of the 89 samples each read the islands inside Normal; 2. in each of the five laboratories at least 75 % of its samples do.

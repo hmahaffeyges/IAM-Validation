@@ -236,7 +236,7 @@ DEV-SELFTARE-02 reading (iv); DEV-PAIRED-01).
 **Wiring:** `chain/conductor_v3.py: run_neutrophil` now runs self-tare II (`stage_t_selftare_ii`, which calls `dev_stages.selftare_map`
 unchanged) as Stage T step 1, before Stages A, M and MC; the median tare (`stage_t_tare`, step 2) runs on the self-tared A. The noise
 index and the noise gate read the betas before self-tare II, so they are unchanged. The step-1 record is in the bundle under
-`tare.selftare_ii`. `--dev-selftare-ii` is kept as a no-op alias (it copies that record to `development.selftare_ii`; nothing is recomputed).
+`tare.selftare_ii`. `--selftare-ii` is kept as a no-op alias (it copies that record to `development.selftare_ii`; nothing is recomputed).
 **Release check:** E3's constructed whole-blood specimen now carries `ref_value` of `dev_selftare_typeII_EPIC_v1.json` (the six GSE110554
 purified neutrophil reference arrays, the same six as `metA_floors_v1_3.json` and `neutrophil_reference_v1_1.json`) at its self-tare II
 fixed sites, so step 1 does not rescale its already-referenced substituted sites; E3's bars and expected values are unchanged.
@@ -2264,7 +2264,7 @@ DEV-IAMA-GRAND-01 scored once by the sealed rule: 7 of 8 read healthy CD8 T-cell
 Author: the chain must run every commissioned instrument from one command after a fresh clone, with a professional report and the C-score on the HEALPix sphere; the front page shows only the commissioned chain and its wins; the cellular book chapters are audited; the temperature law is unparked as the physicist's test. Found: Atlas v2.1, the deconvolution tool and IAM-A's self-reference are commissioned but not yet wired into the live run (run_sample.py is chain v3).
 
 ### 2026-10-17 · Chain v4: the commissioned instruments in one run (OTH-068)
-run_sample.py now runs, after the array reading, the IAM-Deconvolver against IAM-Atlas v2.1 (Stage D21) and draws the C-Score departures on a HEALPix sphere (NESTED order, so runs of neighboring sites form patches); a .pat or a BAM goes to IAM-A against its own reference (Stage Q2, shape check first). The retired position reading stays behind --dev-iama-position. New report_v4.py: an at-a-glance table of every instrument with its status, then one section per instrument, then the full v3 technical record unchanged. release_check_v4.py runs every v3 check plus F2 (atlas tables), V1 (planted mixture: commissioned shares within 0.03), V2 (the 13 grand-test counts give the committed readings exactly), V3 (the sky keeps neighbors together) and V4 (report sections). FROZEN_INPUTS_v4.json drops the retired position file and adds IAM-A line, shape reference, band v1, gauge marks and the atlas manifest. Locally F1, F1b, F2 and V1-V4 pass; the IDAT checks need methylprep's manifest cache, so the full check runs on a fresh clone on AWS.
+run_sample.py now runs, after the array reading, the IAM-Deconvolver against IAM-Atlas v2.1 (Stage D21) and draws the C-Score departures on a HEALPix sphere (NESTED order, so runs of neighboring sites form patches); a .pat or a BAM goes to IAM-A against its own reference (Stage Q2, shape check first). The retired position reading stays behind --iama-position. New report_v4.py: an at-a-glance table of every instrument with its status, then one section per instrument, then the full v3 technical record unchanged. release_check_v4.py runs every v3 check plus F2 (atlas tables), V1 (planted mixture: commissioned shares within 0.03), V2 (the 13 grand-test counts give the committed readings exactly), V3 (the sky keeps neighbors together) and V4 (report sections). FROZEN_INPUTS_v4.json drops the retired position file and adds IAM-A line, shape reference, band v1, gauge marks and the atlas manifest. Locally F1, F1b, F2 and V1-V4 pass; the IDAT checks need methylprep's manifest cache, so the full check runs on a fresh clone on AWS.
 
 ### 2026-10-17 · Lesson C20: verdict words are matched in uppercase (OTH-068)
 Rule 22 of repro_check matched ": MET" without case, so the generated chain map (a stage description "Whole blood: Met-A") was read as a recorded outcome. Verdict words (MET, NOT MET, BAR MET, FINGERPRINT) are written in uppercase; the rule now matches them case-sensitively.
@@ -2989,7 +2989,7 @@ Every reading and tare by run_sample.py from GSE184269's raw IDATs (series run 3
 --cell-panel atlas reads every IAM-Atlas v2.1 cell type in one run, nothing assumed (explore run 39868137014). Two faults found and fixed the same day: Met-A for each cell dropped cells missing a value in any of 79 cells (now mixed over the cells with a value); close relatives trade a share on 79 cells, so a share outside its own range is now flagged not resolved. Record: [DEV_EACH_CELL_01.md](../Biological_Physics/MethylPhys/doors/DEV_EACH_CELL_01.md).
 
 ### 2026-10-22 · Met-A for every cell found: synthetic test 2 through the one command (GRP-015)
-A 5 % loss of one cell's pattern planted by run_sample.py --dev-plant in GSM7508429 (explore run 39865611924): the planted cell moved 92 % (monocytes), 99 % (CD4 T), 100 % (B), 100 % (NK) of its predicted shift; other cells moved 6 to 26 % as much (lymphocytes share part of their pattern); the Deconvolver's share did not move. Record: [DEV_EACH_CELL_01.md](../Biological_Physics/MethylPhys/doors/DEV_EACH_CELL_01.md).
+A 5 % loss of one cell's pattern planted by run_sample.py --plant in GSM7508429 (explore run 39865611924): the planted cell moved 92 % (monocytes), 99 % (CD4 T), 100 % (B), 100 % (NK) of its predicted shift; other cells moved 6 to 26 % as much (lymphocytes share part of their pattern); the Deconvolver's share did not move. Record: [DEV_EACH_CELL_01.md](../Biological_Physics/MethylPhys/doors/DEV_EACH_CELL_01.md).
 
 ### 2026-10-22 · Identity sites against every site (GRP-015, DEV-EACH-CELL-01 exploration 4)
 Explore run 39885755066. A loss at a cell's identity sites: the identity-site reading moves 6.0 to 30.9 of its error, other cells 15 to 26 % as much. A loss at every site the cell holds: the every-site reading moves 44.6 to 186.7 errors but every cell alike. The every-site reading is far more sensitive and cannot say which cell; the identity sites say which cell when the loss is at the cell's own sites. Record: [DEV_EACH_CELL_01.md](../Biological_Physics/MethylPhys/doors/DEV_EACH_CELL_01.md).
@@ -2998,7 +2998,7 @@ Explore run 39885755066. A loss at a cell's identity sites: the identity-site re
 GSE122126's 9 real known mixtures (hepatocytes, lung, colon, neurons at 3.5 to 10 % in blood DNA), read by run_sample.py on the full panel (series run 39879101605): best fit mean absolute error 0.0057; largest share for a tissue not put in 0.0030; the resampled range holds the truth in 10 of 15, too narrow for a 95 % range, so it is reported as the fit's spread. Record: [DEV_ONE_DRAW_01.md](../Biological_Physics/MethylPhys/doors/DEV_ONE_DRAW_01.md).
 
 ### 2026-10-22 · How few molecules each instrument needs (GRP-016, DEV-ONE-DRAW-01 exploration 1)
-GSM5652282 (healthy CD8 T cells, WGBS, spent) thinned by the one command (--dev-thin; explore run 39868983687). IAM-A reads Normal down to 1 % of the molecules (about 3.7 million), below at 0.3 %. The Deconvolver on sequencing values reads CD8 T cells (0.99 to 1.0) down to 3 %. Met-A against the atlas slid downward as reads fell (0.673, 0.542, 0.343). Record: [DEV_ONE_DRAW_01.md](../Biological_Physics/MethylPhys/doors/DEV_ONE_DRAW_01.md).
+GSM5652282 (healthy CD8 T cells, WGBS, spent) thinned by the one command (--thin; explore run 39868983687). IAM-A reads Normal down to 1 % of the molecules (about 3.7 million), below at 0.3 %. The Deconvolver on sequencing values reads CD8 T cells (0.99 to 1.0) down to 3 %. Met-A against the atlas slid downward as reads fell (0.673, 0.542, 0.343). Record: [DEV_ONE_DRAW_01.md](../Biological_Physics/MethylPhys/doors/DEV_ONE_DRAW_01.md).
 
 ### 2026-10-22 · CHAIN CHANGE: Met-A on sequencing values reads at each site's own read count (GRP-016, expected_H_counts)
 A level made from k of n reads is 0 or 1 too often when n is small, so measured disorder reads low. The expectation is now the exact expected entropy at each site's own read count (stage_metaa_atlas.expected_H_counts; matches a 200,000-draw simulation to the third decimal). Depth test again (explore run 39892463332): 0.757, 0.798, 0.897 at full, 30 % and 10 % depth; the slide is gone. A chemistry offset remains at full depth (sequencing against the array-built atlas), for a same-chemistry tare to cancel. Record: [DEV_ONE_DRAW_01.md](../Biological_Physics/MethylPhys/doors/DEV_ONE_DRAW_01.md).
@@ -3040,10 +3040,10 @@ The two readers of a whole blood's cell mix, on the same 278 healthy arrays: neu
 Split across 19 GitHub machines, two read sets per job, every number identical to the committed run. All ten reproductions pass on GitHub's free machines; reproduce_all.yml runs every one of them in one click from a researcher's own copy of the repository, on a fixed machine image. Record: [COMMISSIONING_NOTE_IAMA.md](../Biological_Physics/MethylPhys/doors/COMMISSIONING_NOTE_IAMA.md).
 
 ### 2026-10-22 · CHAIN CHANGE: the one command or nothing (GRP-014, lessons C33 to C37)
-Author: if the chain did not produce it, it did not happen. Gate rule 23b refuses any test script that does not run run_sample.py; work that had called chain pieces was withdrawn (the sealed atlas Met-A, its explorations, the IAM-A genome globes, the tumor-pair globe) and rerun. Added to the one command: run_series.py and series.yml (a series on GitHub, Group-A's sealed design included), plants made by the chain itself (--dev-plant), the reference globes (--build), the public-sample fetch on the right genome build (--geo-pat; lesson C34), the firm-rate recount (--dev-count-only; lesson C37). Lessons from the same day: a map layer's slider must darken every pixel (C35); every Python file must compile before a push (C36). Record: [DEV_EACH_CELL_01.md](../Biological_Physics/MethylPhys/doors/DEV_EACH_CELL_01.md).
+Author: if the chain did not produce it, it did not happen. Gate rule 23b refuses any test script that does not run run_sample.py; work that had called chain pieces was withdrawn (the sealed atlas Met-A, its explorations, the IAM-A genome globes, the tumor-pair globe) and rerun. Added to the one command: run_series.py and series.yml (a series on GitHub, Group-A's sealed design included), plants made by the chain itself (--plant), the reference globes (--build), the public-sample fetch on the right genome build (--geo-pat; lesson C34), the firm-rate recount (--count-only; lesson C37). Lessons from the same day: a map layer's slider must darken every pixel (C35); every Python file must compile before a push (C36). Record: [DEV_EACH_CELL_01.md](../Biological_Physics/MethylPhys/doors/DEV_EACH_CELL_01.md).
 
 ### 2026-10-22 · CHAIN CHANGE: plasma and one draw in the one command (GRP-016, plan step 40)
-Stage 0 accepts plasma cell-free DNA (read on the full atlas panel, Met-A for every source found, the commissioned whole-blood readings not applied); run_draw.py and one_draw.yml read a draw's buffy coat and plasma and write one record; .beta count files are read (--dev-seq-beta); constructed draws are built by the chain (--build constructed-draw). GSE122126's 58 plasma arrays (12 healthy, 22 sepsis, 15 cancers, 9 islet-transplant recipients as a positive control) run through the one command. GSE186888 (matched white cells and plasma of 23 healthy donors) is held wholly unread for the test that counts. Record: [DEV_ONE_DRAW_01.md](../Biological_Physics/MethylPhys/doors/DEV_ONE_DRAW_01.md).
+Stage 0 accepts plasma cell-free DNA (read on the full atlas panel, Met-A for every source found, the commissioned whole-blood readings not applied); run_draw.py and one_draw.yml read a draw's buffy coat and plasma and write one record; .beta count files are read (--seq-beta); constructed draws are built by the chain (--build constructed-draw). GSE122126's 58 plasma arrays (12 healthy, 22 sepsis, 15 cancers, 9 islet-transplant recipients as a positive control) run through the one command. GSE186888 (matched white cells and plasma of 23 healthy donors) is held wholly unread for the test that counts. Record: [DEV_ONE_DRAW_01.md](../Biological_Physics/MethylPhys/doors/DEV_ONE_DRAW_01.md).
 
 ### 2026-10-22 · Documents (OTH-072)
 The Operator Guide gained sections on what the chain detects, public samples and series, GitHub's machines (my_samples.yml runs the one command on a researcher's own arrays in a private copy) and development readings. The Decoder and the book state why Met-A reads its identity sites (plan 39.11). The book's Globe Explorer chapter was drafted, and its whole-array sky section corrected. The four domains page tells the cell's three numbers with a computer and a qubit. The information sphere's concentration statistic is named as the mean resultant length of directional statistics. The IAM-Globe's commissioning plan was written before anything is scored (DEV-GLOBE-COMMISSION-01). Record: [DEV_GLOBE_COMMISSION_01.md](../Biological_Physics/MethylPhys/doors/DEV_GLOBE_COMMISSION_01.md).
@@ -3106,7 +3106,7 @@ The run watcher followed a hand-typed list of runs; four started before it (sphe
 The one command draws it from IAM-Atlas v2.1 (run_sample.py --build info-globe): 191,458 sites, colored by the cell family whose identity each carries. A cell's methylated and unmethylated sites gather on opposite sides; only 41,241 of the 191,458 sites carry one cell's identity clearly (margin at least 0.10), the rest drawn as faint dust; colored by over-representation, the blood lineages lie side by side and the tissues hold their own regions. Record: [DEV_SPHERE_01.md](../Biological_Physics/MethylPhys/doors/DEV_SPHERE_01.md).
 
 ### 2026-10-23 · One sample on the information sphere (ATL-046, plan 35.2)
-The one command reads a sample on the frozen sphere (run_sample.py --dev-info-sphere): each territory's change against the sample's own expected healthy self, judged against its own other territories. Example healthy blood: 0 of 27 territories changed; the clustered plant along the DNA: 0 of 27, while the address globe's Met-A layer lit 44 of 597. Record: [DEV_SPHERE_01.md](../Biological_Physics/MethylPhys/doors/DEV_SPHERE_01.md).
+The one command reads a sample on the frozen sphere (run_sample.py --info-sphere): each territory's change against the sample's own expected healthy self, judged against its own other territories. Example healthy blood: 0 of 27 territories changed; the clustered plant along the DNA: 0 of 27, while the address globe's Met-A layer lit 44 of 597. Record: [DEV_SPHERE_01.md](../Biological_Physics/MethylPhys/doors/DEV_SPHERE_01.md).
 
 ### 2026-10-23 · The 6,000-site globe layers drawn on the full healthy map (ATL-063)
 The Met-A layer and each cell's change layer now fade the full healthy map (the person's own mix; each cell's own atlas map) instead of a flat gray, as the whole-genome layer does. Drawing only; counts unchanged.
@@ -3436,7 +3436,7 @@ Every identity site's reads, levels and disorder for 20 healthy samples, written
 - After the author's "sounds good" the work stopped; the healthy pass finished and sat unread for hours with the machines idle. The author caught it ("so why are you ... frozen????"). Causes: the watcher had been changed to log and keep going, so nothing woke the agent; its workflow list skipped the healthy-sample workflow; and macOS has no `timeout` command, so a restarted watcher never ran (about 90 minutes). The watcher now ends and wakes on every landing, failure or idle stretch, with a 30-minute cap.
 - The Deconvolver synthetic and the counted-reference synthetic each started before their records reached GitHub. Disclosed; the second was stopped and re-run.
 - The healthy workflow uploaded only `.json` and `.log` files, so the per-site run was cancelled and re-sent; the per-site table then errored every Met-A reading in one send, was written under a temporary name, and the lander dropped it; the lander also kept only the first 100 files of a run.
-- An off-chain diagnostic called chain pieces directly. The gate refused it; redone through the one command (`--dev-shares`).
+- An off-chain diagnostic called chain pieces directly. The gate refused it; redone through the one command (`--shares`).
 - The stored read halves were described as read counts, and the author was told the published files understated their counts. Both corrected; the second was ruled out by the .beta and molecule-file check.
 - The pancreas conversion had no guard for contigs without an hg19 counterpart. Fixed; re-sent.
 
@@ -3787,7 +3787,7 @@ The 30 counted again with that cell held out of the Deconvolver. The domains cam
 All 36 merged from saved pieces and read by the full working chain. Every reading as in the second reading except the B-cell share, as expected for declared sorted B cells. Record: [DEV_ALL_INFO_01.md](doors/DEV_ALL_INFO_01.md).
 
 ### 2026-11-03 · A switch to hold cells out of the Deconvolver (GRP-016)
-run_sample.py --dev-deconv-drop, diagnosis only, flagged in the bundle. Built. Record: [DEV_ONE_DRAW_01.md](doors/DEV_ONE_DRAW_01.md).
+run_sample.py --deconv-drop, diagnosis only, flagged in the bundle. Built. Record: [DEV_ONE_DRAW_01.md](doors/DEV_ONE_DRAW_01.md).
 
 ### 2026-11-03 · Each cell's domain disorder from the one command (COM-METAA-033)
 run_sample.py --build seq-domain-disorder. Built. Record: [DEV_ATLAS_V21_01.md](doors/DEV_ATLAS_V21_01.md).
@@ -4159,7 +4159,7 @@ A full book chapter on the IAM Sequencing Atlas, how it differs from IAM-Atlas v
 
 **Learned:**
 - A same-group tare reads Normal at the median by construction and hides each person; bars are per person from now on (kiss_check rule f).
-- `--full-chain` turns on the atlas ruler, and the healthy line was being measured again on ruler-mapped values; `--dev-pred-raw` reads it on the array's own values (`0725abd9`).
+- `--full-chain` turns on the atlas ruler, and the healthy line was being measured again on ruler-mapped values; `--pred-raw` reads it on the array's own values (`0725abd9`).
 - The Deconvolver moves 7 to 24 % of a constructed array's mix between neighboring subsets (`c83f3df4`); what is left of test 7's centering follows that.
 - The atlases' healthy is healthy or verified-normal donors purified to single cell types: 119 of the sequencing atlas's 156 files are normal tissue from surgery for something else; v2.1's new sources mix healthy volunteers, disease studies' controls, a population cohort and donors whose health is not described. It is not a cohort free of disease, and the tables say where a source says less.
 - An outside laboratory's library chemistry reaches every reading; the class floor fixes the islands' level but a term the synthetic left out (most likely person-to-person spread at the islands) keeps every laboratory low.
@@ -4223,7 +4223,7 @@ A full book chapter on the IAM Sequencing Atlas, how it differs from IAM-Atlas v
 **Set out:** Finish the array chain (the first of the five steps agreed with the author): each cell's healthy width from the atlas's own donors, the printed state against it, a rehearsal on spent arrays; keep both machine pools full; put every atlas data product on Zenodo under the atlas's DOI.
 
 **Ran, and how each came out:**
-- Width synthetic with each cell's prediction: center met (0.9999 to 1.0078), spread not met, 2.6 to 9.3 times the truth (`4d442ae0`). Diagnostic 1: the extra spread is the chain's, not the array's noise (`0edd0930`). Diagnostic 2: the array's line measured on the ruler's 8,000 anchors only; `--dev-line-wide` measures it on about 110,000 firmly held sites (`6d19f6ee`). Wide line: not met, 1.6 to 4.1 times the truth; one array's noise (about 0.2 %) exceeds the healthy spread (`1e7d648f`).
+- Width synthetic with each cell's prediction: center met (0.9999 to 1.0078), spread not met, 2.6 to 9.3 times the truth (`4d442ae0`). Diagnostic 1: the extra spread is the chain's, not the array's noise (`0edd0930`). Diagnostic 2: the array's line measured on the ruler's 8,000 anchors only; `--line-wide` measures it on about 110,000 firmly held sites (`6d19f6ee`). Wide line: not met, 1.6 to 4.1 times the truth; one array's noise (about 0.2 %) exceeds the healthy spread (`1e7d648f`).
 - New-people tests of the measured width: test 1 not met, 5 of 6 (`10531ef4`); test 2 not met, 5 of 6 (`88ede2ff`); test 3 met, 112 of 120 new healthy people inside Normal, every condition 17 or more of 20, main cell found 120 of 120 (`0c26a7fe`).
 - The atlas's 455 build donors read by the one command on Google: 26 cells' widths, 0.70 % (central memory Th1 cells) to 5.15 % (neutrophils); most of each width lies between laboratories (`9a0a7bc3`, `3b323530`).
 - Array step 5: each cell found carries its state against its donors' width (`0c26a7fe`).
@@ -4311,13 +4311,13 @@ Sealed before reading (d34c9064); 19 unseen healthy sorted monocytes on Infinium
 
 **Ran, and how each came out:**
 - Both probe designs measured against their own error on the atlas's 57 sorted neutrophil donors: each departs by laboratory in GMP's direction and the two designs disagree, so the GMP share is a per-design laboratory distortion of the measurement, not cells (`06c6d63e`).
-- Each array's response curve per probe design on its own calibrators (`--dev-curve-cal`): synthetic not met with the full design table (`a098851e`); on the real donors not met, the distortion is not a curve (`fe3bd038`).
-- One scale for the per-cell readings (`--dev-one-scale`): not met, and not the magnifier (`9db9cfd8`). The published probe masks are not the distortion; three laboratories' array lines are ordinary.
+- Each array's response curve per probe design on its own calibrators (`--curve-cal`): synthetic not met with the full design table (`a098851e`); on the real donors not met, the distortion is not a curve (`fe3bd038`).
+- One scale for the per-cell readings (`--one-scale`): not met, and not the magnifier (`9db9cfd8`). The published probe masks are not the distortion; three laboratories' array lines are ordinary.
 - Laboratory directions learned from the atlas's donors: help the two EPIC laboratories, barely move the two 450K ones; a planted loss survives them (`93d30f28`, `f49d5317`; three of the four laboratories read, `6a4654a7`).
 - Tokushima's GMP share is not the 450K chip's missing marker sites (`5df300d3`).
 - The 34 healthy plasmas with the megakaryocyte column: megakaryocytes in 25 of 34 (`4431e84c`).
 - Sequencing, the library floor by molecule position: synthetic met; on 30 spent aligned libraries the laboratories' extra floor sits at the molecules' ends, 0.86 to 12.4 times inner calls site-matched (`373f6f57`, `1b05e82c`); at the identity sites Met-A follows the end-call rate (rank 0.88; `20f33f5c`).
-- Read-count weighting of the Deconvolver (`--dev-seq-noise-weight`): synthetic not met, stays off (`1dd262e1`).
+- Read-count weighting of the Deconvolver (`--seq-noise-weight`): synthetic not met, stays off (`1dd262e1`).
 - One molecule-end call left out of the sample: the laboratories' whole-sample spread 0.24 to 0.034 against the published atlas, every laboratory below 1 (`c4954e23`). The atlas rebuilt from its 156 donors with the same trim (`4d617d58`, `e7864a40`): the trimmed libraries against the trimmed atlas not met, spread 0.100; the published atlas stays the reference (`cfe67009`).
 - Instrument check: every instrument of the default chain on four spent healthy arrays (`09f433fa`, `17af4f35`), which found and fixed three default-chain faults (`09adfbdd`), and gave the territories the array's own healthy prediction.
 - The three laboratories' 282 healthy bloods read again from kept values on the fixed chain: islands 0.976 to 1.008 by laboratory; per-cell readings unchanged (`19304185`).
@@ -4494,7 +4494,7 @@ Exploration continues on these spent samples; fresh healthy data from another la
 - Two sources per library (exploration, `b688acf9`): the end error read at the cell's identity sites and at the sites every found cell holds fully agree in CD8 and disagree where corrections failed (B cells marked 0.054 against 0.122; CD4 unmarked 0.021 against 0.004); a planted error is seen alike by both. Duplicate reads ruled out (about 1.8 reads per molecule line in all three).
 - The end error located along the molecule (exploration, `6d48682f`): marked side at the last call only, unmarked side two to three calls in; inside the molecule the three laboratories read alike. The chain's trim option already records the same reach on GSE98837 (about 4 CpGs, 11-09); new is that it differs library by library and side by side.
 - PHY-050 third test (sealed `11a03096`): on 54 healthy sorted samples never counted before, the prediction matched at a median of 0.9870; 44 of 54 within 10 % (83 % needed), not met by one sample; all ten misses below, five of them neurons, a risk named before reading but not set aside; without the neurons 42 of 47 (`1e3b549c`).
-- Per-site dumps (`run_sample.py --dev-seq-self-cal-dump`, `selfcal_dump.sh`): read on four rows (B cells and CD8, unplanted and unmarked plant).
+- Per-site dumps (`run_sample.py --seq-self-cal-dump`, `selfcal_dump.sh`): read on four rows (B cells and CD8, unplanted and unmarked plant).
 - Documents: the operations manual's operator chapter folded into SOP v4, two stale statements corrected (`ed2d8df4`).
 - Manifest: the evening's agreed items entered (ATL-071 to ATL-075, PHY-060, PHY-061, OTH-084; `6b4bbc12`).
 
@@ -4571,7 +4571,7 @@ Nothing sealed.
 **Where IAM's Law is:** the instrument, not the law: which of the chain's counters reads the held error the law predicts, before data decide
 between restore/loss odds of M and of 1 + M. `doors/data/DEV_CHAIN_Q2_01/counter_synthetic.py` (`counter_synthetic_summary.txt`) writes
 molecules with a planted per-call loss (lengths from a real library, spread over the autosomes, loose regions at random levels), two
-samples at each of seven loose shares, and reads each with the one command (run_sample.py --pat --dev-count-only), as the real samples were.
+samples at each of seven loose shares, and reads each with the one command (run_sample.py --pat --count-only), as the real samples were.
 Independent losses: the raw counter (the canon's held error) reads 12 % low at zero loose; the length-corrected counter 0.6 % low; its
 straight-line intercept across loose shares 1.9 % low. Losses clustered as in the real samples (coupling at zero loose 1.42 in the
 synthetic with the next loss 1.5 times likelier, 1.41 in the 150 non-neuron Loyfer samples): the length-corrected counter 1.8 % low at
@@ -4979,7 +4979,7 @@ keeps the history. INSTRUMENTS.md and the README block regenerated by CANON/cata
 Canary GSM7111686 (2 million pairs, GitHub run 43368242616): aligned to mm10 and wrote molecules, then run_sample.py stopped with
 GENOME_COVERAGE_REFUSED (exit 35), naming chr15-chr22. The check (2026-11-04, after the DEV-ERASE-01 recount) measures coverage at IAM-Atlas
 v2.1's human sites; a mouse library has no chr20-22, so it can never pass. `doors/data/DEV_ERASE_01/erase_gh.sh`: a count on a non-human genome
-now passes it with --dev-allow-partial-genome (the Decoder's flag for development counts); human counts keep the check; the count still samples
+now passes it with --allow-partial-genome (the Decoder's flag for development counts); human counts keep the check; the count still samples
 blocks across the whole run. The canary is rerun from its saved molecules.
 
 ### 2026-11-12 · OTH-070: release check 33 of 34; E2 expected wording the chain does not print (my error), corrected
@@ -5039,7 +5039,7 @@ PHY-088 (the eraser's price).
 IAM-A's baseline eps_pred(L) = a + b L: a now has a physical account (PHY-083); b (0.034625) is measured. Two readings, stated before any
 tile is counted (Biological_Physics/MethylPhys/doors/data/PHY_050_PERCALL/slope_01/slope_tiles.py): MIXING (inside one sample, tiles that are less marked lose more, and a sample with more loose
 tiles averages higher, reproducing b) or CELL TYPE (flat inside samples; b only across samples). Eleven spent healthy samples spanning
-the loose share (slope_samples.csv), each read by the one command with --dev-count-tiles; exploration.
+the loose share (slope_samples.csv), each read by the one command with --count-tiles; exploration.
 
 ### 2026-11-13 · PHY-088: the eraser's price, first ledger (exploration, desk)
 The law prices keeping a mark (the hold, two coins per restore) and gives the floor for resetting one (kT ln 2 = 0.033 coins). One erasure by
@@ -5145,7 +5145,7 @@ On the author's approval, the IAM-A chapter (Section sec:middle_candidate) gains
 verify_book checks read every printed number from referee_classes_summary.txt (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md).
 
 ### 2026-11-13 · PHY-087 step 1 read: the null test failed in one of eleven samples; after the fact about 40 % of IAM-A's slope is mixing
-The eleven tile files (spent Loyfer healthy, chain Stage Q2 --dev-count-tiles, on Google) were read at the desk (slope_read.py). The sealed null
+The eleven tile files (spent Loyfer healthy, chain Stage Q2 --count-tiles, on Google) were read at the desk (slope_read.py). The sealed null
 test, halves' correlation above 0.7 in every sample, failed in one: erythrocyte progenitors (0.523; loose share 0.957, the extreme point), so
 the sealed reading is not clean. All eleven: within-sample slope over across-sample slope 0.81. After the fact, without that sample: 0.41,
 about 40 % of the slope mixing inside a sample and 60 % cell type; the across-sample slope on the counter's loose share is 0.0331 against
@@ -5352,7 +5352,7 @@ the two canary libraries. Planted controls (six cases) pass. explore.yml now fai
 script failed, keeps .csv.gz outputs, and lets scripts read earlier runs' artifacts. First items: PHY-087 step 2, the within-sample slope in
 the blind-test laboratory (design/PHY-087_s2.json, prediction written first): each of its 54 read libraries recounted by the chain from the
 molecules saved for PHY-084 (erase_test.yml with patfrom; no alignment), a two-library canary first, then the reading from chain outputs only
-(Biological_Physics/MethylPhys/doors/data/PHY_050_PERCALL/slope_01/ref_slope_read.py). Chain: run_sample.py --dev-count-tiles now also writes
+(Biological_Physics/MethylPhys/doors/data/PHY_050_PERCALL/slope_01/ref_slope_read.py). Chain: run_sample.py --count-tiles now also writes
 each tile's calls and mean call (stage_q2_selfref.count_pat_tile_calls; same tiling; checked equal to slope_tiles.py's own count on planted
 lines; Decoder entry added), so a tile's looseness comes from the chain, as the chain gate requires.
 
@@ -5385,7 +5385,7 @@ cooperative maintenance gives the slope inside a sample, and something beyond it
 ### 2026-11-14 · PHY-091: the meter's false marks in each spent library (designed, synthetic passed, chain route added)
 Where IAM's Law is: a stray mark on a site held bare is a WRITE error; before it can be compared with any physical prediction (register A15, kinetic
 proofreading priced with M), the meter's own false marks must be subtracted (A17). The chain's BAM route already counts non-CpG cytosines read as
-methylated (conv_fail, the known-zero channel each library carries). Added: run_sample.py --dev-count-only with --bam (any assembly the reference
+methylated (conv_fail, the known-zero channel each library carries). Added: run_sample.py --count-only with --bam (any assembly the reference
 FASTA carries; --assembly mm10), recording held error, stray marks, conv_fail and sub_err, no IAM-A reading (Decoder entry added); erase_gh.sh
 BAMCOUNT=1 and erase_test.yml bamcount. Design sheet design/PHY-091.json (exploration; 2 million pairs per spent library; GitHub). Found in design: the BAM
 route's caller read the strand only from Bismark's tags or XB, so every bwa-meth read (YD:Z:f/r, our aligner) was skipped; fixed in
@@ -5393,7 +5393,7 @@ stage_q2_selfref._calls_of. A desk check of the caller recovered planted convers
 (conv_01/conv_synthetic.py) runs the one command on a synthetic bwa-meth BAM on GitHub, first in the pipeline; the 20 libraries wait on it.
 
 ### 2026-11-14 · PHY-091 synthetic met through the one command; the floor is the established one-step copy limit (A15 lead)
-PHY-091's synthetic test ran on GitHub (explore.yml, pipeline item p091-synthetic): the one command, run_sample.py --bam --dev-count-only, on a
+PHY-091's synthetic test ran on GitHub (explore.yml, pipeline item p091-synthetic): the one command, run_sample.py --bam --count-only, on a
 synthetic bwa-meth BAM, recovered planted conversion failure 0, 0.003, 0.010 and 0.030 as 0.00000, 0.00304, 0.01005 and 0.03022 (conv_01/
 conv_synthetic_summary.txt). The 20 spent erase libraries, then the 58 spent healthy blood libraries, follow behind one canary.
 Where IAM's Law is (read from the paper, arXiv:1209.4566): Sartori and Pigolotti (PRL 2013) show that a one-step thermal copy telling right from
@@ -5564,8 +5564,8 @@ Before-test questions (CANON/TEST_DESIGN_CHECKLIST.md): fastest and cheapest ade
 pairs on GitHub (free), pooled by cell type; no data spent that is not already spent; explored first (the chain already counts at a site set; each
 library's meter already measured by PHY-091; null rule rehearsed on the 20 eraser libraries counted both ways: molecule file / aligned file median
 1.032, 0.929-1.151); what a cosmologist would do: split the same detector's map by region; public (cell only); chain and Decoder covered
-(run_sample.py --dev-count-sites islands, the islands territory of stage_metaa_atlas.territory_sets; erase_gh.sh COUNTSITES and the workflow input
-countsites; Decoder entry under --dev-count-only). Synthetic islands_synthetic.py through the one command; canary rule p093_canary.py; reader
+(run_sample.py --count-sites islands, the islands territory of stage_metaa_atlas.territory_sets; erase_gh.sh COUNTSITES and the workflow input
+countsites; Decoder entry under --count-only). Synthetic islands_synthetic.py through the one command; canary rule p093_canary.py; reader
 p093_read_gh.py; design/PHY-093.json passes design_check. Question: does the islands' unmarked side read at the writer's one-step error plus the
 meter (T1 derives from A15 and A17), or lower (an islands shield to price)?
 
@@ -5641,7 +5641,7 @@ PHY-094 designed and queued (register C3, exploration; design/PHY-094.json). The
 sites (163 CpGs, Teschendorff 2020, Genome Medicine, doi:10.1186/s13073-020-00752-3; per-site tick and fetal level from the published data object
 dataETOC3, in Runtime Matrices/Clock_Sites/epitoc2_sites.csv) with 25 CpGs either side, in the referee laboratory's healthy blood. Counted from
 the molecule files PHY-084 kept (patfrom; no alignment, no unseen data), pooled by cell type, meter removed (PHY-091). The clock's tick over
-that level is the share of stray marks kept each round of writing and erasing. Chain: run_sample.py --dev-count-sites epitoc2 with its Decoder
+that level is the share of stray marks kept each round of writing and erasing. Chain: run_sample.py --count-sites epitoc2 with its Decoder
 entry; synthetic (epitoc2_synthetic.py), canary rule (p094_canary.py) and reader (p094_read_gh.py) in DEV_ERASE_01/conv_01.
 
 ### 2026-11-15 · PHY-093 amendment 3: a fourth library refused by the coverage intake
@@ -6827,7 +6827,7 @@ In healthy passes 5 to 7 only sorted-cell Met-A and the islands territory were r
 
 ### 2026-11-20 · GRP-019: every in-mix reading against one donor half
 The healthy passes read sorted-cell Met-A and the islands against the other donor half, but the other in-mix readings against every donor, the input's own included.
-`--dev-seq-half-cols` serves them from one half's own columns, so the held-out pass can be run for Met-A whole and in the mix, the territories and the C-Score.
+`--seq-half-cols` serves them from one half's own columns, so the held-out pass can be run for Met-A whole and in the mix, the territories and the C-Score.
 
 ### 2026-11-20 · GRP-019: the held-out option on the command line
 Edit 222's switch was in the one button but its option was not, so the canary's held-out read was refused at the command line. The option is added, and the smoke test now reads the one button's parser.

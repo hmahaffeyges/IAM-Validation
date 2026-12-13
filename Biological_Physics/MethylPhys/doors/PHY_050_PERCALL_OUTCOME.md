@@ -1,7 +1,7 @@
 # PHY-050, the per-call firm rate against the M number: outcome NOT MET
 
 Sealed in `PHY_050_PERCALL_PREREG.md` (commit 3a44cf72; addendum f48f3905, both before any count was opened). Each of the 153 healthy Loyfer
-2023 samples (GSE186458, 56 cell types) was read by the one command (`run_sample.py --geo-pat GSM --dev-count-only`) on GitHub's machines
+2023 samples (GSE186458, 56 cell types) was read by the one command (`run_sample.py --geo-pat GSM --count-only`) on GitHub's machines
 (40 shards, one sample first as a canary) and scored by `DEV_CHAIN_Q2_01/percall_score.py` (`data/PHY_050_PERCALL/percall_summary.txt` and `outcome_numbers.txt`; counts in `data/DEV_CHAIN_Q2_01/percall_out/`).
 
 **Not a milestone:** the sealed prediction was not met.

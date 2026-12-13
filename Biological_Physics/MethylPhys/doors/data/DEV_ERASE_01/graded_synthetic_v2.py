@@ -4,7 +4,7 @@ command. 600 tiles of 2,000 CpGs on one chromosome, each with a planted held-mar
 molecules of 10 CpGs per tile, every call methylated except where an error is planted. Each call is unmethylated with probability p, chosen so that the lone-error rate the counter reads on the molecules it counts as held (its own rule,
 enumerated over all 1,024 patterns) is exactly e = 1/(1 + exp(E)).
 Three samples: the control; E shifted by -0.7 in every tile (R: slope 1, intercept -0.7); E scaled by 0.8 (Phi: slope 0.8, intercept 0).
-Each read by run_sample.py --dev-count-only --dev-count-tiles; then graded_score.py on both pairs.  Usage: python3 graded_synthetic.py WORKDIR OUT.txt"""
+Each read by run_sample.py --count-only --count-tiles; then graded_score.py on both pairs.  Usage: python3 graded_synthetic.py WORKDIR OUT.txt"""
 import sys, os, subprocess, gzip, numpy as np
 from scipy.optimize import brentq
 W, OUT = sys.argv[1], sys.argv[2]; os.makedirs(W, exist_ok=True); H = os.path.dirname(os.path.abspath(__file__))
@@ -24,8 +24,8 @@ def write(name, E):
             for s0, row in sorted(zip(st, m), key=lambda z: z[0]): f.write(f"chr1\t{1 + t * 2000 + s0}\t{''.join('T' if x else 'C' for x in row)}\t1\n")
 for name, E in (("SYN_CTRL", E0), ("SYN_SHIFT", E0 - 0.7), ("SYN_SCALE", E0 * 0.8)):
     write(name, E); P = os.path.join(W, name + ".pat.gz")
-    r = subprocess.run([sys.executable, "run_sample.py", "--pat", P, "--specimen", "cultured cells", "--seq-cell", name, "--id", name, "--dev-count-only",
-                        "--dev-count-genome", "mm10", "--dev-count-tiles", os.path.join(W, name + "_tiles.csv.gz"), "--out", os.path.join(W, name + ".html"),
+    r = subprocess.run([sys.executable, "run_sample.py", "--pat", P, "--specimen", "cultured cells", "--seq-cell", name, "--id", name, "--count-only",
+                        "--count-genome", "mm10", "--count-tiles", os.path.join(W, name + "_tiles.csv.gz"), "--out", os.path.join(W, name + ".html"),
                         "--bundle", os.path.join(W, name + ".json")], cwd=RS, capture_output=True, text=True); print(name, "exit", r.returncode, r.stdout[-200:] if r.returncode else "", flush=True)
 r = subprocess.run([sys.executable, os.path.join(H, "graded_score.py"), W, OUT, "SYN_CTRL", "SYN_SHIFT", "SYN_CTRL", "SYN_SCALE"], capture_output=True, text=True); print(r.stdout, r.stderr[-500:])
 open(OUT, "a").write("planted: SYN_SHIFT slope 1, intercept -0.7 (R); SYN_SCALE slope 0.8, intercept 0 (Phi); bar 1 met if each is recovered within 0.05 and called correctly\n")

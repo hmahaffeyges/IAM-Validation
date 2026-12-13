@@ -1,6 +1,6 @@
 {
  "gsm": "GSM2103002",
- "counter": "run_sample.py --dev-count-only (chain Stage Q2)",
+ "counter": "run_sample.py --count-only (chain Stage Q2)",
  "held_err": 0.038290171579852136,
  "held_opp": 45741268,
  "loose_share": 0.04240701255626629,

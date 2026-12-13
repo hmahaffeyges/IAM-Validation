@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """PHY-091 amendment 3 synthetic test (runs on GitHub explore.yml; written before any library is read, 2026-11-15). The chain's lambda meter
-(stage_q2_selfref.lambda_meter, called by run_sample.py --dev-count-only with --lambda-bam/--lambda-fasta) must recover planted conversion failure
+(stage_q2_selfref.lambda_meter, called by run_sample.py --count-only with --lambda-bam/--lambda-fasta) must recover planted conversion failure
 on an unmethylated spike-in genome. A constructed 48,502-base genome named NC_001416.1 (random, GC 0.5, fixed seed); bwa-meth style reads
 (top strand: C read as T unless the conversion fails; bottom strand: G read as A; YD:Z:f / YD:Z:r, MAPQ 60); planted failure rates 0, 0.003, 0.01
 and 0.03 at every cytosine (CpG and non-CpG alike, since lambda carries no methylation). Checks:

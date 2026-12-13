@@ -1,4 +1,4 @@
-"""The common library floor (stage_metaa_atlas FLOOR_EQUAL, run_sample.py --dev-floor-equal): synthetic, written and committed before it
+"""The common library floor (stage_metaa_atlas FLOOR_EQUAL, run_sample.py --floor-equal): synthetic, written and committed before it
 runs, read by the one command. The instrument's job: a healthy sample from another laboratory, whose library floor (the share of methylated
 calls at sites unmethylated in every cell) differs from the atlas laboratory's, reads Normal.
 Known answer (seed 20261124): base, the spent healthy B-cell input GSM5652316's .beta (its reads at every CpG; the Deconvolver reads it as it
@@ -8,8 +8,8 @@ person's own level around it (logit-normal, sd 0.3, stated). Every library reads
 p the person's truth, f the library's floor. Reference: per cell two donors in each sealed half at Poisson(30) reads and floor 0.006 (the
 atlas laboratory's median, measured: outside_data/library_floors.txt), written as constructed donor, island and floors files in the
 committed formats. Nine new B-cell people at the base's own reads, three laboratories of three: floors 0.0015 (BLUEPRINT's median), 0.006,
-0.012. Each read twice by the one command (--full-chain --dev-seq-ref auto --dev-seq-ref-half B --dev-seq-level donors --dev-terr-counted
-and the constructed files), with and without --dev-floor-equal.
+0.012. Each read twice by the one command (--full-chain --seq-ref auto --seq-ref-half B --seq-level donors --terr-counted
+and the constructed files), with and without --floor-equal.
 Bars, with the common floor: 1. each laboratory's median sorted-cell Met-A within 0.03 of 1; 2. each laboratory's median islands reading
 within 0.03 of 1. Recorded: the readings without it (the offset the floor makes) and each library's measured floor.
 Usage: python3 floor_synthetic.py BASE.beta WORKDIR OUT.txt"""
@@ -57,9 +57,9 @@ for lab, f in (("floor 0.0015", 0.0015), ("floor 0.006", 0.006), ("floor 0.012",
         fn = os.path.join(W, "s.lbeta"); a.tofile(fn)
         for eq in (False, True):
             J = os.path.join(W, "s.json")
-            cmd = [sys.executable, "run_sample.py", "--dev-seq-beta", fn, "--dev-seq-values", "1", "--specimen", "sorted b cells", "--id", f"s{t}", "--full-chain", "--dev-seq-ref", "auto",
-                   "--dev-seq-ref-half", "B", "--dev-seq-level", "donors", "--dev-terr-counted", "--dev-terr-counts", TF, "--dev-seq-donors", DF, "--dev-input-floors", FF, "--out", os.path.join(W, "s.html"), "--bundle", J]
-            r = subprocess.run(cmd + (["--dev-floor-equal"] if eq else []), cwd=IF, capture_output=True, text=True)
+            cmd = [sys.executable, "run_sample.py", "--seq-beta", fn, "--seq-values", "1", "--specimen", "sorted b cells", "--id", f"s{t}", "--full-chain", "--seq-ref", "auto",
+                   "--seq-ref-half", "B", "--seq-level", "donors", "--terr-counted", "--terr-counts", TF, "--seq-donors", DF, "--input-floors", FF, "--out", os.path.join(W, "s.html"), "--bundle", J]
+            r = subprocess.run(cmd + (["--floor-equal"] if eq else []), cwd=IF, capture_output=True, text=True)
             B_ = json.load(open(J)) if os.path.exists(J) else {}; D_ = B_.get("development") or {}
             isl = (((B_.get("territories") or {}).get("sets") or {}).get("islands") or {}).get("counted") or {}
             res.append(dict(lab=lab, person=t, floor_equal=eq, metaa=(D_.get("metaa_atlas") or {}).get("A"), islands=isl.get("A"),

@@ -9,7 +9,7 @@ assumptions". Every reading is the one command (`chain/MethylPhys_Interface/run_
 ## Synthetic test 2, replacing test 1 (written 2026-10-22 before it runs)
 
 **Test 1 below does not count** (author: "it MUST use the chain or it didnt happen"): its readings were the one command, but the loss was
-planted by the test script. The one command now plants a constructed loss itself (`run_sample.py --dev-plant CELL:LOSS`, after Stage 1,
+planted by the test script. The one command now plants a constructed loss itself (`run_sample.py --plant CELL:LOSS`, after Stage 1,
 scaled by the cell's share, recorded in the bundle and bannered PLANTED). `data/DEV_EACH_CELL_01/synthetic_each_cell_02.py` only downloads
 the raw IDAT pair from GEO and runs the one command: as it is, and with a 5 % loss planted in monocytes, CD4 T cells, B cells and NK cells in
 turn. Run on GitHub's machines from the repository as committed.
@@ -44,7 +44,7 @@ the known mixtures, exploration 3 of DEV-ONE-DRAW-01, measure). The planted mono
 
 ## Synthetic test 2, run once (2026-10-22; explore run 39865611924): every reading and every plant by the one command
 Output: `data/DEV_EACH_CELL_01/synthetic_each_cell_02_summary.txt`. From the raw IDATs of GSM7508429, a 5 % loss of one cell's pattern planted
-by `run_sample.py --dev-plant` at that cell's share: the planted cell moved 92 % (monocytes), 99 % (CD4 T), 100 % (B) and 100 % (NK) of the
+by `run_sample.py --plant` at that cell's share: the planted cell moved 92 % (monocytes), 99 % (CD4 T), 100 % (B) and 100 % (NK) of the
 shift predicted for it; the largest move of another cell was 6 % (monocyte plant) to 26 % (CD4 T plant, seen in CD8 T) of the planted cell's
 move, the lymphocytes sharing part of their pattern; the Deconvolver's share of the planted cell did not move. Read on the six-cell panel,
 untared. The globe in each report shows the change against healthy neutrophils, so a loss in another cell barely moves it (the changed
@@ -53,14 +53,14 @@ pixels are in the report's own count): a globe for each cell is not built yet.
 ## Exploration 4, written before it runs (2026-10-22): Met-A on the 6,000 identity sites against every atlas site
 Author: "Met-A should be able to read 800K sites so long as they correspond to the cells in the atlas." `data/DEV_EACH_CELL_01/metaa_allsites_04.py`
 runs only the one command on the raw IDATs of GSM7508429: healthy, then a 5 % loss planted by the chain in monocytes, CD4 T, B and NK cells, once
-at their identity sites and once at every atlas site they hold (`--dev-plant CELL:0.05:all`). Each bundle carries both readings: identity sites
-(I) and every site weighted by its shift (W, `--dev-metaa-allsites`). Reported for each: the planted cell's move in the reading's own error over
+at their identity sites and once at every atlas site they hold (`--plant CELL:0.05:all`). Each bundle carries both readings: identity sites
+(I) and every site weighted by its shift (W, `--metaa-allsites`). Reported for each: the planted cell's move in the reading's own error over
 sites, and the largest move of another cell as a share of it. Nothing scored. Known before it runs: the error over sites is within one sample,
 so it is smaller than the spread between healthy people; that spread comes from many healthy bloods read the same way (Group-A's 278).
 
 ## Exploration 5, written before it runs (2026-10-22; to-do 38.1): does a clustered loss light its cell's globe layer?
 `data/DEV_EACH_CELL_01/globe_cell_05.py`, only the one command on the raw IDATs of GSM7508429: a loss planted by the chain in 10 runs of 30
-neighboring identity sites (`--dev-plant CELL:LOSS:runs`) of monocytes, CD4 T, B or NK cells, at 5, 20 and 50 %, scaled by the cell's share; each
+neighboring identity sites (`--plant CELL:LOSS:runs`) of monocytes, CD4 T, B or NK cells, at 5, 20 and 50 %, scaled by the cell's share; each
 cell's changed blocks on the globe against healthy. An even loss was already shown not to light the layer (2 of 597 blocks before and after).
 
 ## Exploration 4, run once (2026-10-22; explore run 39885755066)
@@ -76,7 +76,7 @@ Next: identity sites chosen to be specific to each cell (to-do 39.9); the every-
 
 ## Exploration 7, written before it runs (2026-10-22): sites specific to each cell
 `stage_metaa_atlas.specific_sites` keeps Met-A's site rule and adds one condition: the cell's atlas value differs by at least a stated amount from
-every other cell of the panel (`run_sample.py --dev-metaa-specific`). On the six-cell blood panel the counts at 0.1 and 0.2 are: neutrophils
+every other cell of the panel (`run_sample.py --metaa-specific`). On the six-cell blood panel the counts at 0.1 and 0.2 are: neutrophils
 5,001 and 2,658; monocytes 1,791 and 356; B cells 3,952 and 2,505; CD4 T 672 and 66; CD8 T 273 and 25; NK 2,616 and 553 (of 6,000). CD4 and
 CD8 T cells hold nearly the same sites. `data/DEV_EACH_CELL_01/specific_07.py` plants exploration 4's hard case, a 5 % loss at every site a cell
 holds, and reads it on identity sites and on both specific sets.
@@ -95,7 +95,7 @@ loss across a whole pattern; the per-cell globe (exploration 5) does for a clust
 
 ## Exploration 8, written and committed before it runs
 `data/DEV_EACH_CELL_01/spread_08_score.py` on every fifth of Group-A's 278 healthy bloods (`spread_08_samples.csv`, 56 arrays, one laboratory series),
-read by run_sample.py with `--cell-panel atlas --dev-metaa-allsites`: for each cell and each reading, the spread between healthy people and what a
+read by run_sample.py with `--cell-panel atlas --metaa-allsites`: for each cell and each reading, the spread between healthy people and what a
 1 % loss moves in units of it. The scorer only summarizes the bundles.
 
 ## Synthetic C-Score test 1, written and committed before it runs (plan 41.2, 41.3)

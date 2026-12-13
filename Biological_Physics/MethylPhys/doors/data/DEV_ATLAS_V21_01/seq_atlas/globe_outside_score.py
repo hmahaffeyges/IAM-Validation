@@ -1,5 +1,5 @@
 """The globe and information sphere on sequencing, the outside healthy samples read both ways (bundles gl_GSM_seq.json against the IAM
-Sequencing Atlas, gl_GSM_v21.json with --dev-globe-v21; every other setting the same). Bar: the median number of changed sites, and of
+Sequencing Atlas, gl_GSM_v21.json with --globe-v21; every other setting the same). Bar: the median number of changed sites, and of
 changed territories, no higher against the sequencing atlas than against v2.1. Recorded: the Fisher-Rao distance both ways, by cell.
 Usage: python3 globe_outside_score.py BUNDLE_DIR OUT.csv OUT.txt"""
 import os, sys, glob, json, re, pandas as pd

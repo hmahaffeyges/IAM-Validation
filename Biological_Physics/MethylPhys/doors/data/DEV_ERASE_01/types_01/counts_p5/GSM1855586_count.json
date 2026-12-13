@@ -2,7 +2,7 @@
  "gsm": "GSM1855586",
  "genotype": "WT",
  "genome": "mm10",
- "counter": "run_sample.py --dev-count-only (chain Stage Q2)",
+ "counter": "run_sample.py --count-only (chain Stage Q2)",
  "held_err": 0.04889838076383344,
  "held_opp": 211643,
  "loose_share": 0.06611570247933884,

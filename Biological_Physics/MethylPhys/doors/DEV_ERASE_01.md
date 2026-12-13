@@ -118,7 +118,7 @@ The secondary removals read like the primary units (a small fall, not a halving)
 
 **The one-sample human timing test (2026-10-23; erase_test run 39911507208, commit 09c50ab3; GSM2387332; `data/DEV_ERASE_01/timing_01/timing_01_log.txt`).** On one GitHub machine: the hg19 index built in 6,814 s, 10,000,000 read pairs fetched in 135 s and aligned in 6,827 s, molecules written in 306 s. The count did not run: the workflow installed only numpy, pandas and scipy, and run_sample.py stopped on a missing plotting package. Fixed (the workflow installs the chain's requirements.txt). So 10 million pairs fit one machine in about 4 hours, the index being half of it; a sample's full read count decides whether it needs splitting (plan 14.2).
 
-**The count, from the saved molecules (erase_test run 39988716983; `data/DEV_ERASE_01/timing_01/count_01_q2.json`).** run_sample.py --dev-count-only on the molecules run 39911507208 saved, with no second alignment: held error 0.04198 over 343,973 chances, loose share 0.0765, 11,263 tiles. IAM-A's intake refused a reading, as it should (cultured cells have no healthy shape reference), and the count is recorded, flagged. So a human sequencing sample now goes from raw reads to its count through the one command on GitHub's machines: about 4 hours to align 10 million pairs, then the count. Two reruns before it stopped at setup (lesson C39: preflight, the pinned Python version, healpy, the chain's own Python).
+**The count, from the saved molecules (erase_test run 39988716983; `data/DEV_ERASE_01/timing_01/count_01_q2.json`).** run_sample.py --count-only on the molecules run 39911507208 saved, with no second alignment: held error 0.04198 over 343,973 chances, loose share 0.0765, 11,263 tiles. IAM-A's intake refused a reading, as it should (cultured cells have no healthy shape reference), and the count is recorded, flagged. So a human sequencing sample now goes from raw reads to its count through the one command on GitHub's machines: about 4 hours to align 10 million pairs, then the count. Two reruns before it stopped at setup (lesson C39: preflight, the pinned Python version, healpy, the chain's own Python).
 
 ## The recount on the commissioned counter
 
@@ -177,7 +177,7 @@ resting and dividing.
 restores during maintenance do make held error (the UHRF1 knockout). Does dividing add to it (replication error, the author's division
 route)? **Data:** GSE48580, IMR90 lung fibroblasts by whole-genome bisulfite sequencing: proliferating (3), replicatively senescent, no
 longer dividing (3), and dividing past senescence with SV40 large T antigen (3); `data/DEV_ERASE_01/division_samples.csv`. Each counted by
-the eraser recount's pipeline unchanged at 10 million read pairs (`erase_gh.sh`, `run_sample.py --dev-count-only`); scorer
+the eraser recount's pipeline unchanged at 10 million read pairs (`erase_gh.sh`, `run_sample.py --count-only`); scorer
 `division_score.py`. **Written before, both outcomes informative:**
 - **Held error lower in the senescent cells than the proliferating ones, loose share aside:** dividing adds held error, and the difference
   sizes the division term, a candidate for the firm rate's second half.
@@ -231,7 +231,7 @@ embryonic stem cells run at 37 C like human cells, so M is the canon's; the cont
 **Synthetic test:** `DEV_ERASE_01/graded_synthetic.py` (through the one command)
 
 Scored by `data/DEV_ERASE_01/graded_score.py`; output `data/DEV_ERASE_01/graded_01/graded_synthetic.txt`. New in the chain for this test: `stage_q2_selfref.count_pat_tile_errors` and
-`run_sample.py --dev-count-tiles` (the held error tile by tile, in two independent halves of the molecules), written into the counting call
+`run_sample.py --count-tiles` (the held error tile by tile, in two independent halves of the molecules), written into the counting call
 of `erase_gh.sh`.
 
 **Graded test, bar 1 (synthetic), read: met.** Three runs, all disclosed: the first two stopped on faults in the synthetic itself, not in the
@@ -338,7 +338,7 @@ the end-call measurements (spent); none was counted by position.
 **The question:** the counter leaves out the outermost call at each end of a molecule; the opposite-call rate at Met-A's identity sites is
 still raised one and two calls in (`DEV_ATLAS_V21_01/seq_atlas/floor_position_identity_by_side.csv`). How much of the held error, and so of
 the firm rate, is the meter's end error inside the counted interior? **Data:** the 18 merged libraries (3.9 GB), each counted by
-`run_sample.py --dev-count-only` (Stage Q2), whose count now records the held error by distance from the nearer end (`held_by_distance`; the
+`run_sample.py --count-only` (Stage Q2), whose count now records the held error by distance from the nearer end (`held_by_distance`; the
 reading itself unchanged).
 **Written before:** for each library, the plateau is the held error at distance 4 and beyond; the meter's share of its held error is (held
 error minus plateau) over held error. **Outcomes, both informative:** the held error falls with distance and levels off by distance 3 or 4,
@@ -395,7 +395,7 @@ erase_test.yml's step unchanged with checkpoints on. (5) What would a cosmologis
 controls' replicate scatter, four per arm), as the not-assessed rule of P3 requires.
 
 **Read exactly as PHY-085:** `erase_types_samples.csv` (2,000 blocks, 10 million read pairs per library), mm10, run_sample.py
---dev-count-only (development flag for non-human counts), lone-loss counter `held_err_length`; each unit's ratio is the median of its
+--count-only (development flag for non-human counts), lone-loss counter `held_err_length`; each unit's ratio is the median of its
 knockout libraries over the median of its control libraries.
 
 **Predictions (sealed):**
@@ -422,7 +422,7 @@ withdrawn progenitor arm with standard libraries: GSE66834 (the laboratory of GS
 type and two TET2/TET3 double knockout ("young", before the cells expand), sheared DNA, end repair, lambda spike-in, paired 2 x 100, each
 library over eight runs (DEV_ERASE_01/erase_types2_samples.csv; 10 million pairs in 2,000 blocks across all eight runs, as P4). The two
 libraries of GSE134396 (knockout cells expanded in recipients) are excluded as transformed.
-**P5.** Knockout over wild type held error (DEV-ERASE-01 recount rule, the one command, --dev-count-only) is inside 0.79-0.95: TET2 and TET3
+**P5.** Knockout over wild type held error (DEV-ERASE-01 recount rule, the one command, --count-only) is inside 0.79-0.95: TET2 and TET3
 together remove at least TET2's share in blood progenitors (PHY-085, 0.900 and 0.909) and at most the largest share measured in stem cells
 (0.79). Not assessed if the two wild-type libraries differ by more than half the expected effect (|ln(WT1/WT2)| > 0.05).
 **P6 (exploration grade, stated before reading).** If the erasers set the difference between cell types, the type gap in wild type is the
@@ -479,7 +479,7 @@ Reading: the two types hold alike in wild type although their erasers differ (iN
 **PHY-090 (2026-11-13, 8:15 PM Pacific, sealed before any library of it is opened): P7, LSK progenitors, the laboratory of P4 and P5.** GSE72630 (Rao
 laboratory): WGBS of LSK, three wild type and three TET2/TET3 double knockout, sheared DNA, TruSeq Nano, paired 2 x 100, about 100 million
 pairs per library in nine runs (DEV_ERASE_01/erase_types3_samples.csv; 10 million pairs in 2,000 blocks across all nine runs).
-**P7.** Knockout over wild type (each arm the mean of its libraries' lone-loss held error, the one command, --dev-count-only) = 1 - s with
+**P7.** Knockout over wild type (each arm the mean of its libraries' lone-loss held error, the one command, --count-only) = 1 - s with
 s between TET2's share in LSK (PHY-085, 0.900) and all three erasers in stem cells (0.864): center 0.86, sigma 0.035. Pull = (ratio -
 0.86)/0.035, read in the agreed classes: within 2 passes, 2 to 3 watch, beyond 3 a real miss. Not assessed if the three wild types differ
 (max |ln ratio| > 0.05). Rehearsal before sealing (the scorer unchanged, on spent PHY-085 LSK): pull +1.14.

@@ -9,7 +9,7 @@ out and are listed in the SOP with why.
 DEVELOPMENT - not commissioned; none changes the reading, the gauge or the tare).**
 `--dev-nilc` (NILC-e, stage 4), `--dev-atlas-e` (atlas_e, stage 3; needs `--atlas-v2 <parquet>`), `--dev-percell-b` (stage 5 B cells, development
 floor), `--dev-sky` (stage 11 sky map + stage 12 statistics with the block-shuffle null; needs healpy), `--dev-direction` (stage 10, DEV-DIRECTION-02),
-`--dev-trace` (3b), `--dev-foreign` (3c), `--dev-brightness` (11b), `--dev-selftare-ii` (DEV-SELFTARE-02), `--dev-epic-v2` (EPIC v2 through the
+`--dev-trace` (3b), `--dev-foreign` (3c), `--dev-brightness` (11b), `--selftare-ii` (DEV-SELFTARE-02), `--dev-epic-v2` (EPIC v2 through the
 SeSAMe calibrator, DEV-EPIC-V2-01).
 
 **Check (set now).** On the GSE250556 replicate arrays and on the release-check constructed specimen: with every flag on, the reading (A, A_rel,

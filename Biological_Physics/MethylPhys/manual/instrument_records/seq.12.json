@@ -584,7 +584,7 @@
      ],
      [
       "Limits and what is open",
-      "Engaged only in the gate with --dev-seq-counted-mix or --dev-seq-half-cols. Not yet on the card. Other limits: open: not in the records yet."
+      "Engaged only in the gate with --seq-counted-mix or --seq-half-cols. Not yet on the card. Other limits: open: not in the records yet."
      ],
      [
       "Credit",
@@ -995,7 +995,7 @@
      ],
      [
       "How to rebuild it",
-      "1. List every non-main Deconvolver share on pure healthy libraries whose real type (GEO name) is an atlas type -> spill25.csv; the floor is its 0.95 quantile. 2. For each library, apply the rule to its Deconvolver shares -> tare_rules.json. 3. Read each library through the one button with those shares (--dev-shares) on Google -> whole-sample Met-A. 4. Judge each against 1 with u from held-out pass 8 and Student's t coverage. 5. Plant two-library mixtures (plant_mix.py, seeds = CRC32 of the job name) and read them the same way."
+      "1. List every non-main Deconvolver share on pure healthy libraries whose real type (GEO name) is an atlas type -> spill25.csv; the floor is its 0.95 quantile. 2. For each library, apply the rule to its Deconvolver shares -> tare_rules.json. 3. Read each library through the one button with those shares (--shares) on Google -> whole-sample Met-A. 4. Judge each against 1 with u from held-out pass 8 and Student's t coverage. 5. Plant two-library mixtures (plant_mix.py, seeds = CRC32 of the job name) and read them the same way."
      ],
      [
       "History",

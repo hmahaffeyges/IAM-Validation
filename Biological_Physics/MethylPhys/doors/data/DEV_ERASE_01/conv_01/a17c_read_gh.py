@@ -1,5 +1,5 @@
 """PHY-091 amendment 3 reading (exploration; register A17 -> A15), after every p091c library. Reads only chain outputs (<GSM>_conv.json from
-run_sample.py --bam --dev-count-only): gain_err, conv_fail (genomic non-CpG cytosines read as methylated, which also counts REAL CpH methylation),
+run_sample.py --bam --count-only): gain_err, conv_fail (genomic non-CpG cytosines read as methylated, which also counts REAL CpH methylation),
 tc_err, and lambda_meter.conv_fail_lambda (every cytosine of the unmethylated lambda spike-in read as C: the meter alone). Per library: the two meters
 side by side, lambda reads (the two unspiked libraries are the negative controls: few or none expected), and the writer's error gain_err -
 conv_fail_lambda - tc_err against the one-step band. Writes xout/a17c_read_summary.txt and xout/a17c_read.csv."""

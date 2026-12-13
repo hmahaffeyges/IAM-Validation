@@ -1,7 +1,7 @@
 """Healthy samples from another laboratory, read against the IAM Sequencing Atlas (written and committed before any is read).
 The instrument's job: a healthy sample sequenced and processed by another laboratory reads Normal (0.95 to 1.05 on the gauge).
 Samples: blueprint_healthy_test_samples.csv (BLUEPRINT's public healthy blood-cell bisulfite libraries, GRCh38 call and coverage bigWigs,
-none read before), each read by the one command (run_sample.py --dev-seq-beta CALL.bw,COV.bw --specimen "sorted CELL" and the rsflags
+none read before), each read by the one command (run_sample.py --seq-beta CALL.bw,COV.bw --specimen "sorted CELL" and the rsflags
 column) against every donor of the atlas. Scored on the adult venous-blood libraries (the cord-blood libraries are newborn cells read
 against an adult atlas: recorded). Bars: 1. Met-A in the sample's own cell, median within 0.95 to 1.05; 2. at least 75 % of those readings
 within 0.95 to 1.05; 3. Met-A for the whole sample, median within 0.95 to 1.05. Recorded, not scored: the islands, the domains, the C-Score,

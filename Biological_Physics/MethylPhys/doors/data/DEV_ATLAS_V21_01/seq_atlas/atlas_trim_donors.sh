@@ -9,7 +9,7 @@ sed -n "$((FIRST + 1)),$((LAST + 1))p" $SDIR/${INF:-seq_atlas_inputs.csv} > $W/r
 while IFS=, read -r G TITLE CELL HALF FILE; do
   for N in ${TRIMS:-1}; do
     grep -qx "t$N/$G.lbeta" $W/done.txt && { echo "already read: $G t$N"; log "already read: $G t$N"; continue; }
-    T=""; [ "$N" -gt 0 ] && T="--dev-seq-trim-ends $N"
+    T=""; [ "$N" -gt 0 ] && T="--seq-trim-ends $N"
     (cd $IF && python3 run_sample.py --build seq-pat-lbeta --geo-pat $G $T --build-out $W/at/${G}_t$N.lbeta --bundle $W/at/${G}_t$N.json > $W/at/${G}_t$N.log 2>&1) \
       && gcloud storage cp -q $W/at/${G}_t$N.lbeta $O/t$N/$G.lbeta > /dev/null 2>&1 && gcloud storage cp -q $W/at/${G}_t$N.json $O/t$N/$G.json > /dev/null 2>&1 \
       && log "counted $G t$N: $(tail -1 $W/at/${G}_t$N.log | cut -c1-160)" || log "$G t$N FAILED: $(tail -2 $W/at/${G}_t$N.log | tr '\n' ' ' | cut -c1-200)"

@@ -314,7 +314,7 @@ families overlap in three directions, so each direction is colored by the family
 lineages (bone marrow progenitors, B and NK cells, T cells, myeloid cells) lie side by side, and the tissues hold their own regions,
 from the methylation alone.
 
-**One sample on the information sphere (development; plan 35.2).** `run_sample.py --dev-info-sphere` reads the sample on the frozen layout
+**One sample on the information sphere (development; plan 35.2).** `run_sample.py --info-sphere` reads the sample on the frozen layout
 (`chain/Runtime Matrices/Info_Sphere/layout_v5.npz`, written by `--build info-globe`) with `stage_info_sphere.sample_reading`: the same
 site-by-site change the address globe reads (against the sample's own expected healthy self, the atlas mixed at its Deconvolver shares),
 averaged over each territory and judged against the sample's own other territories beyond the 5 % family-wise line; and the Fisher-Rao

@@ -64,5 +64,5 @@ type II 0.0555 / 0.9486.
 above; the run of record re-ran with all six groups. Run 1 numbers: (iv) SD 0.0146, 63/63; other-lab 49/49; (iii) SD
 0.0064. Run-1 records are kept beside the run of record (`run1_T_cells_left_out_*`).
 
-**Wiring.** Behind `--dev-selftare-ii` (DEV-FLAGS-01). The median tare stays the reading. Next (author decision): make (iv) the Stage T reading
+**Wiring.** Behind `--selftare-ii` (DEV-FLAGS-01). The median tare stays the reading. Next (author decision): make (iv) the Stage T reading
 (it changes the frozen tare, so it needs the author); the physical control DNA route stays in the SOP as the check on the fixed-site assumption.

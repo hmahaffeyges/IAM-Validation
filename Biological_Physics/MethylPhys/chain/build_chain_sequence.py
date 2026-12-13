@@ -80,7 +80,7 @@ def derive():
     dev = []
     if "_dev_run" in rs and os.path.exists(os.path.join(HERE, "dev_stages.py")):   # development flags (2026-10-04, doors/DEV_FLAGS_01.md)
         dt = ast.parse(open(os.path.join(HERE, "dev_stages.py"), encoding="utf-8").read()); dd = {n.name: n for n in dt.body if isinstance(n, ast.FunctionDef)}
-        # --dev-selftare-ii is a no-op alias since 2026-10-04: self-tare II is Stage T step 1 (conductor_v3.stage_t_selftare_ii, live path)
+        # --selftare-ii is a no-op alias since 2026-10-04: self-tare II is Stage T step 1 (conductor_v3.stage_t_selftare_ii, live path)
         for flag, fn in (("--dev-direction", "direction_record"), ("--dev-trace", "trace_cell"), ("--dev-foreign", "foreign_cell"),
                          ("--dev-brightness", "brightness"), ("--dev-nilc", "nilc_e"), ("--dev-atlas-e", "atlas_e"), ("--dev-percell-b", "percell_b"),
                          ("--dev-sky", "sky"), ("--dev-epic-v2", "epicv2_calibrate")):
@@ -128,14 +128,14 @@ def derive_v3(rs, intake, stage1):
                      "note": "runs when run_sample.py is given --pat, before Stage Q"})
     if "V4.stage_q2(" in rs:   # chain v4: IAM-A against the sample's own reference
         path.append({"step": "stage_v4.stage_q2", "where": "stage_v4.py", "implements": "IAM-A: count, sample-shape check, reading against the sample's own loose share on band v1",
-                     "note": "runs when run_sample.py is given --pat or --bam (the retired position reading only with --dev-iama-position)"})
+                     "note": "runs when run_sample.py is given --pat or --bam (the retired position reading only with --iama-position)"})
     if "stage_q_iam_a" in rs:
         qs = open(os.path.join(HERE, "stage_q_iam_a.py"), encoding="utf-8").read(); qt = ast.parse(qs)
         qd = {n.name: n for n in qt.body if isinstance(n, ast.FunctionDef)}
         for n in ("pat_site_table", "read", "cscore"):
             if n in qd:
                 path.append({"step": f"stage_q_iam_a.{n}", "where": "stage_q_iam_a.py", "implements": _doc(qd[n]),
-                             "note": "development: --site-table, or --pat with --dev-iama-position"})
+                             "note": "development: --site-table, or --pat with --iama-position"})
     if "SMd.delta_sky" in rs:   # stage 12b, wired 2026-10-03 (DEV-TOOLKIT-ADDED-01)
         sm = ast.parse(open(os.path.join(HERE, "serial_mode.py"), encoding="utf-8").read()); sd = {n.name: n for n in sm.body if isinstance(n, ast.FunctionDef)}
         for n in ("check_same_person", "delta_sky"):

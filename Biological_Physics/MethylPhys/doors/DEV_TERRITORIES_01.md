@@ -10,8 +10,8 @@ atlas, over the sites measured in all 79 cell types (`chain/stage_metaa_atlas.te
 - **islands:** the highest of the 79 values below 0.2: 66,986 sites;
 - **domains:** mean of the 79 at least 0.75, none below 0.2, at least one between 0.2 and 0.7: 100,101 sites.
 
-The reading (`territory_reading`, run by `run_sample.py --dev-territories`): mean H(beta) over mean H(e) at each set, e the atlas mixed in the
-sample's own Deconvolver shares, with the mean level change beta - e. Plants by the chain for tests: `--dev-plant-territory`.
+The reading (`territory_reading`, run by `run_sample.py --territories`): mean H(beta) over mean H(e) at each set, e the atlas mixed in the
+sample's own Deconvolver shares, with the mean level change beta - e. Plants by the chain for tests: `--plant-territory`.
 
 **Synthetic test 1** (`data/DEV_TERRITORIES_01/synthetic_01.sh`, written before it ran; output `synthetic_01_summary.txt`): the healthy whole
 blood GSE235717 GSM7508429 (spent), then gains planted at 20 % of the islands and losses at 20 % of the domains, each at two sizes.
@@ -64,7 +64,7 @@ The island and domain plants also move neutrophils' own reading (to 1.173 and 1.
 `chain/builders/build_atlas_ruler.py` builds `Runtime Matrices/Stage_T/atlas_ruler_v1.json`: for each probe design, sites every one of the 79
 cell types holds below 0.10 (outside CpG islands and their 2 kb shores) and above 0.90, on both the 450K and EPIC v1 chips, autosomes (861 and
 1,101 low, 2,553 and 3,690 high, for designs I and II); targets the atlas's means there. `stage_t_selftare.ruler_map` maps the array's own anchor
-means onto them by the self-tare's straight line; `run_sample.py --dev-ruler` (off by default) applies it before the whole-sample Met-A and the
+means onto them by the self-tare's straight line; `run_sample.py --ruler` (off by default) applies it before the whole-sample Met-A and the
 territories. On the healthy whole blood GSM7508429 (test 3, `whole_03.sh`, output `whole_03_healthy_summary.txt`; the planted runs follow): the type II low anchors read 0.064 against
 the atlas's 0.039, so the line lowers every low value; the whole-sample reading goes from 1.113 untared to 0.938, the islands part from 1.179 to
 0.877, the domains part from 1.125 to 0.939. **The straight line overcorrects:** the array's departure from the atlas is not a straight line across
@@ -104,7 +104,7 @@ limit; C median 1.0010, 97.5th percentile 1.0085.
 ## The islands on sequencing: the expectation from the reference's own reads (written and committed before it runs)
 
 **Found** (healthy pass 3, `seq_band_01/islands_pass3_summary.txt`; the per-site table of one spent input read
-by the one command with `--dev-terr-sites`): the islands read 1.0485 (median) and 1.0467 (mean) on 130 healthy sequenced samples, not
+by the one command with `--terr-sites`): the islands read 1.0485 (median) and 1.0467 (mean) on 130 healthy sequenced samples, not
 following depth, the library's off-pattern reads, IAM-A or purity, but the cell. At the islands every cell is unmethylated, so a healthy
 sample's disorder is rare off-pattern reads, and the plug-in expectation treats each cell's pooled level (counted from about 100 reads) as
 exact; the expected disorder bends downward as the level rises, so a counted level gives too little expectation on average. The sample's own
@@ -126,7 +126,7 @@ expectation on the same samples read 1.0358 (recorded, not scored), the same exc
 
 **Healthy pass 5: the islands from the reference's own reads (written and committed before any of it is read).** The 137 healthy inputs of
 pass 4 (`DEV_METAA_ATLAS_CURVE_01/seq_atlas_01/healthy_fullchain5_samples.csv`), each read by the full chain with pass 4's settings plus
-`--dev-terr-counted`, the islands against the sample's other donor half (per-half island counts, `terr_half_counts_v1.parquet`). The
+`--terr-counted`, the islands against the sample's other donor half (per-half island counts, `terr_half_counts_v1.parquet`). The
 instrument's job: a healthy sequenced sample reads Normal at the islands. **Bar (one):** the median islands reading within 0.05 of 1.
 Recorded beside it, not scored: every other reading of the chain on the same samples. Scored by the committed scorer
 (`healthy_fullchain_score.py`) on a GitHub machine.
@@ -167,7 +167,7 @@ doubles their reading on this sample.
 
 ### Correction (2026-11-20): which pass readings were held out
 
-Healthy passes 4 to 7 were run with `--dev-seq-ref-half` (each atlas input against the other sealed donor half). Two readings use that half: sorted-cell Met-A (`stage_metaa_atlas.read`, the donors mode) and the islands territory (`TERR_HALF`). The others, Met-A for the whole sample (`read_whole`), Met-A in the sample's mix (`read_in_mix`), the domains territory and the Met-A-side C-Score, take each cell's healthy level from `_col`, which pools every donor of the cell, the input's own reads included. Those readings in passes 5 to 7 are therefore in-reference, not held out, and are not evidence for a healthy band. Checked on the code as it stood on 2026-11-02 (`2e69c540`) and on main, and by reading one outside library (GSM5652214) against the full atlas and against each half: whole-sample Met-A 0.89447 and domains 0.92345 in all three. 
+Healthy passes 4 to 7 were run with `--seq-ref-half` (each atlas input against the other sealed donor half). Two readings use that half: sorted-cell Met-A (`stage_metaa_atlas.read`, the donors mode) and the islands territory (`TERR_HALF`). The others, Met-A for the whole sample (`read_whole`), Met-A in the sample's mix (`read_in_mix`), the domains territory and the Met-A-side C-Score, take each cell's healthy level from `_col`, which pools every donor of the cell, the input's own reads included. Those readings in passes 5 to 7 are therefore in-reference, not held out, and are not evidence for a healthy band. Checked on the code as it stood on 2026-11-02 (`2e69c540`) and on main, and by reading one outside library (GSM5652214) against the full atlas and against each half: whole-sample Met-A 0.89447 and domains 0.92345 in all three. 
 
 A reading of healthy libraries the atlas does not contain, against the full atlas: the 49 libraries of the atlas's own GEO series that it never used (spent data, read 2026-11-19 as exploration; they are not a test set) read Met-A for the whole sample at a median of 0.930 and the domains at 0.929; the Met-A-side C-Score stays inside its derived limit in 45 of 49.
 

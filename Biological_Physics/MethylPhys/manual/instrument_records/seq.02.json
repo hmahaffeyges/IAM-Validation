@@ -154,7 +154,7 @@
      ],
      [
       "What it does",
-      "It lets the Deconvolver's second deconvolution (--dev-provisional) assign a sample's megakaryocyte fraction to its own named column for identification, rather than letting that fraction be misattributed across other cell-type columns."
+      "It lets the Deconvolver's second deconvolution (--provisional) assign a sample's megakaryocyte fraction to its own named column for identification, rather than letting that fraction be misattributed across other cell-type columns."
      ],
      [
       "Why the instrument needs it",
@@ -162,7 +162,7 @@
      ],
      [
       "How it is obtained or computed",
-      "megakaryocytes_v1/v2 (Runtime Matrices/Provisional_References), the 58th column of the IAM Sequencing Atlas v1.1. Sources: GSE87197 single cells (v1, v2), BLUEPRINT bulk (two donors); a recorded test, a recorded test. Basis: measured (identity only). Used in the Deconvolver's second deconvolution (--dev-provisional)."
+      "megakaryocytes_v1/v2 (Runtime Matrices/Provisional_References), the 58th column of the IAM Sequencing Atlas v1.1. Sources: GSE87197 single cells (v1, v2), BLUEPRINT bulk (two donors); a recorded test, a recorded test. Basis: measured (identity only). Used in the Deconvolver's second deconvolution (--provisional)."
      ],
      [
       "Where it is read",

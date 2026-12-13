@@ -3,7 +3,7 @@ runs. The instrument's job: a healthy sample shows no structure beyond the block
 
 Known answer: the 6 constructed healthy samples of the in-mix synthetic (same cells, mixes, depths and seed 20261101), and one more (the
 first sample's mix at 20 reads) with every site of chromosome 8 moved 0.15 toward full methylation before the reads are drawn, each read by
-the one command with the full chain (run_sample.py --dev-seq-beta FILE --dev-seq-values 1 --dev-seq-ref auto --full-chain --specimen
+the one command with the full chain (run_sample.py --seq-beta FILE --seq-values 1 --seq-ref auto --full-chain --specimen
 unknown). Bar (operational, set before the run): at most 1 of the 6 healthy samples shows structure (look-elsewhere p < 0.05: the null's
 own rate, 0.05 of 6, is 0.3). Run 3 (amended before it ran, after runs 1 and 2 and the diagnostic, disclosed): the whole-chromosome plant is
 dropped (a within-chromosome block shuffle absorbs it by construction); what the sky can see is measured, not scored: the first sample's mix
@@ -35,7 +35,7 @@ for j, (mx, N, plant) in enumerate(mixes):
         o8 = np.flatnonzero(np.char.lstrip(chrom.astype(str), "chr") == "8"); o8 = o8[np.argsort(cpg[o8])][:plant]; p = p.copy(); p[o8] = p[o8] + 0.15 * (1 - p[o8])
     a = np.zeros((SV.HG19_CPGS, 2), np.uint16); ii = cpg[m]; kk = rng.binomial(N, np.clip(p[m], 0, 1))
     a[ii - 1, 0] = kk; a[ii - 1, 1] = N; f = os.path.join(W, f"k{j}.lbeta"); a.tofile(f); b = os.path.join(W, f"k{j}_bundle.json")
-    subprocess.run([sys.executable, "run_sample.py", "--dev-seq-beta", f, "--dev-seq-values", "1", "--dev-seq-ref", "auto", "--full-chain", "--specimen", "unknown",
+    subprocess.run([sys.executable, "run_sample.py", "--seq-beta", f, "--seq-values", "1", "--seq-ref", "auto", "--full-chain", "--specimen", "unknown",
                     "--id", f"k{j}", "--out", os.path.join(W, f"k{j}.html"), "--bundle", b], cwd=os.path.join(C, "MethylPhys_Interface"), capture_output=True, text=True)
     D = json.load(open(b)).get("development") or {}; s = D.get("sky") or {}
     why = lambda k: (D.get(k) or {}).get("status", "absent") + ((": " + str((D.get(k) or {}).get("reason"))[:80]) if (D.get(k) or {}).get("reason") else "")

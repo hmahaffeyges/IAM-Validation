@@ -1,7 +1,7 @@
 # PHY-050, third test: the lone-loss rate against the M number on 54 healthy sorted samples: NOT MET
 
 Sealed in `PHY_050_LONE_LOSS_LOYFER_PREREG.md` (commit 11a03096) before any of the 54 was counted; counted by the one command
-(`run_sample.py --geo-pat --dev-count-only`) on GitHub's machines, all 54 read; scored once by `data/PHY_050_PERCALL/lone_loss_loyfer_score.py`
+(`run_sample.py --geo-pat --count-only`) on GitHub's machines, all 54 read; scored once by `data/PHY_050_PERCALL/lone_loss_loyfer_score.py`
 (`data/PHY_050_LONE_LOSS_LOYFER/lone_loss_loyfer_summary.txt`; numbers computed after the verdict in `data/PHY_050_LONE_LOSS_LOYFER/outcome_numbers.txt`; slim counts in `data/PHY_050_PERCALL/lone_loss_loyfer_out/`).
 
 | Bar | Result | Met |

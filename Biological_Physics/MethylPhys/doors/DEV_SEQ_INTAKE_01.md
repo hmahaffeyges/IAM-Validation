@@ -12,7 +12,7 @@ is and how it was prepared, must make sure this cannot happen again.
 files alike, before any reading): for each autosome, the share of IAM-Atlas v2.1's sites on it that carry a value, against the median
 autosome's share. Any autosome under half the median refuses the sample (`GENOME_COVERAGE_REFUSED`, exit 3, the bundle naming the short
 chromosomes). It compares chromosomes with each other, so a uniformly thin library such as plasma passes. The sex chromosomes are not tested
-(a woman has no chrY; chrX carries half the calls in a man). `--dev-allow-partial-genome` skips it for a synthetic that cuts a genome on
+(a woman has no chrY; chrX carries half the calls in a man). `--allow-partial-genome` skips it for a synthetic that cuts a genome on
 purpose, flagged.
 
 **Rule (the same lesson for the workflows):** no reading takes the first N read pairs of a run; a run is read at full depth, or its order is

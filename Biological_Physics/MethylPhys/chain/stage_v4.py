@@ -59,7 +59,7 @@ def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None):
     else:
         d = D21.deconvolve(b, R, M, counts=counts)
     com = set(D21.DECONV_V21_COMMISSIONING["cells"]) if list(panel) == list(D21.BLOOD6) else set()   # commissioned on the six-cell panel only
-    if counts is not None: rec["noise_weighting"] = "each site weighted by its read count's counting noise, from the model (development, --dev-seq-noise-weight)"
+    if counts is not None: rec["noise_weighting"] = "each site weighted by its read count's counting noise, from the model (development, --seq-noise-weight)"
     rec["cells"] = [{"cell": c, "share": round(d["shares"][c], 4), "interval_95": [round(x, 4) for x in d["interval_95"][c]],
                      "resampled_median": round((d.get("resampled_median") or {}).get(c, float("nan")), 4),
                      "status": "commissioned" if c in com else "development"} for c in panel]

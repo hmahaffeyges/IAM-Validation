@@ -66,7 +66,7 @@ def thin_pat(path, frac, dest, seed=20261022):
 
 
 def end_calls_from_pat(path, n_end=1):
-    """2026-11-10 (development; run_sample.py --dev-seq-self-cal): from a .pat(.gz) file, at every IAM-Atlas v2.1 site, the calls made by the
+    """2026-11-10 (development; run_sample.py --seq-self-cal): from a .pat(.gz) file, at every IAM-Atlas v2.1 site, the calls made by the
     n_end outermost CpG calls at each end of every molecule (the calls trim_pat leaves out), and of those the methylated: end_n, end_m (Series
     by probe). With values_from_pat's calls and methylated counts at the same sites, the library's inner calls are the rest. Counts only."""
     k = key(); idx = k["idx"]; n = len(idx); M = np.zeros(n, np.int64); C = np.zeros(n, np.int64)
@@ -176,7 +176,7 @@ def construct_draw(blood, add, depth_buffy, depth_plasma, out_dir, seed=20261022
     tissue's share x its IAM-Atlas v2.1 best value (where the tissue has none, the blood's). Each half is read as k of n reads at every atlas
     site, n = its depth and k ~ Binomial(n, level), seeded, and written as a .beta count file (hg19 CpG numbering) beside a truth record.
     blood: Series of levels by probe; add: {atlas tissue: share}. plant (to-do 40.11): (cell, loss), a loss of that cell's pattern planted in the
-    blood's levels BEFORE the reads are counted, scaled by the cell's share as run_sample.py --dev-plant scales it (the IAM-Deconvolver's six-cell
+    blood's levels BEFORE the reads are counted, scaled by the cell's share as run_sample.py --plant scales it (the IAM-Deconvolver's six-cell
     shares of the blood), so both halves carry it. Returns the truth record."""
     import json, sys
     sys.path.insert(0, HERE); import stage_metaa_atlas as SA

@@ -180,7 +180,7 @@ it is not commissioned there.
 | The sample is | Ruler | Why |
 |---|---|---|
 | An array (450K, EPIC v1, EPIC v2) | **IAM-Atlas v2.1**: 79 healthy cell types at 813,951 array sites, fitted once across laboratories, with a range at every value | it was measured with the array's own chemistry |
-| Sequenced, read with `--dev-seq-ref auto` | **The IAM Sequencing Atlas**: 57 healthy cell types at every CpG, counted from healthy donors' reads | it was measured with sequencing's own chemistry, so the platform offset does not enter |
+| Sequenced, read with `--seq-ref auto` | **The IAM Sequencing Atlas**: 57 healthy cell types at every CpG, counted from healthy donors' reads | it was measured with sequencing's own chemistry, so the platform offset does not enter |
 | Sequenced, without that setting | IAM-Atlas v2.1, at the sites both hold, and the reading says so | |
 
 **Today the sequencing atlas is chosen by a setting, not by the chain.** Every healthy and replay pass on sequencing gives it; choosing it from

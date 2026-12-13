@@ -115,7 +115,7 @@ def read(a, extra):
         t0 = time.time()
         try:
             sp = str(getattr(r, "specimen", "") or "") if "specimen" in S.columns and str(getattr(r, "specimen", "")) not in ("", "nan") else a.specimen   # a per-array specimen column, when given
-            ex = list(extra)   # 2026-10-25: a per-array atlas cell (column atlas_cell) replaces --dev-metaa-atlas CELL for that array, so one run reads each
+            ex = list(extra)   # 2026-10-25: a per-array atlas cell (column atlas_cell) replaces --metaa-atlas CELL for that array, so one run reads each
             # 2026-11-07 (the Deconvolver decides; stage_0_intake.LABEL_RULE): a sample list's atlas_cell column no longer sets the cell a sample is read
             # against (it did from 10-25); the chain reads the cells its Deconvolver finds, and the column stays in the list as the label only
             if MV is not None:

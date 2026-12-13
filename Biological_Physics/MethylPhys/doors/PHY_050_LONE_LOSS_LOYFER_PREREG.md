@@ -15,7 +15,7 @@ sample's own loose share, with the committed slope.
 at most the first three per cell type), so these are the samples beyond three per cell type, cell types outside the roster, and any whose
 quality flag failed; all are counted and scored as they come. The 46 whole-blood and plasma mixtures of the series are not
 in this test. Each sample is counted by `data/PHY_050_PERCALL/lone_loss_loyfer_count.py` (the one command, `run_sample.py --geo-pat GSM
---dev-count-only`) on GitHub's free machines, one sample first as a canary.
+--count-only`) on GitHub's free machines, one sample first as a canary.
 
 **Prediction (written before any of the 54 is counted):** each sample's lone-loss rate equals 0.04558 + 0.0284 x its loose share, where
 0.04558 is 1/(1+M) (M 20.9405, canon) and 0.0284 is the lone-loss slope committed in `data/PHY_050_PERCALL/percall_summary.txt`.

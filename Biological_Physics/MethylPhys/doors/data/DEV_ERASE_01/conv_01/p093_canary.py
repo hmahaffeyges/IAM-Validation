@@ -1,6 +1,6 @@
 """PHY-093 canary rule (design/PHY-093.json canary.instrument_check), run by CANON/pipeline_next.py on the canary's artifact directory:
 quality-failed <= 0.05, mapped >= 0.95, seconds per pair <= 0.0015, and the islands count present with at least 500 opportunities on the
-stray-mark side (count_sites.gain_opp, run_sample.py --dev-count-sites islands). Exit 0 = met."""
+stray-mark side (count_sites.gain_opp, run_sample.py --count-sites islands). Exit 0 = met."""
 import sys, os, glob, json, re
 d = sys.argv[1]
 fs = glob.glob(os.path.join(d, "**", "*_flagstat.txt"), recursive=True); qj = glob.glob(os.path.join(d, "**", "*_q2.json"), recursive=True)

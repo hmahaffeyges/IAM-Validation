@@ -18,7 +18,7 @@ with gzip.open(pat, "wt") as f:
             f.write(f"{chrom}\t{pos}\t{ev}\t1\n{chrom}\t{pos + 11}\t{''.join(od)}\t1\n")
 b = os.path.join(W, "tiles.json")
 p = subprocess.run([sys.executable, "run_sample.py", "--pat", pat, "--specimen", "cultured cells", "--seq-cell", "syn", "--id", "syn",
-                    "--dev-count-only", "--dev-allow-partial-genome", "--dev-count-genome", "hg19",
+                    "--count-only", "--allow-partial-genome", "--count-genome", "hg19",
                     "--out", os.path.join(W, "t.html"), "--bundle", b], cwd=IF, capture_output=True, text=True)
 if p.returncode != 0: print("::error::run failed " + (p.stdout[-300:] + p.stderr[-500:]).replace("\n", " | ")); sys.exit(1)
 c = json.load(open(b))["iam_a_count_only"]["count"]

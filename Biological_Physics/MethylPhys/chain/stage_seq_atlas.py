@@ -405,7 +405,7 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02)
                 lab_sd=R.get("lab_sd", lab_sd), spread=R.get("spread", "mean_only"), boot=boot, share_sum=float(point.sum()), min_share=float(point.min()),
                 solver="called-cell refit with whole-procedure bootstrap (option E)")
 
-DECONV_DROP = ()   # 2026-11-03 (run_sample.py --dev-deconv-drop; development, diagnosis only): cells held out of the Deconvolver's sequencing reference
+DECONV_DROP = ()   # 2026-11-03 (run_sample.py --deconv-drop; development, diagnosis only): cells held out of the Deconvolver's sequencing reference
 
 def metaa_reference(piece_dirs, out):
     """2026-10-29 (plan 35.30; author: the right ruler for each kind of instrument): each cell's IAM Sequencing Atlas values at its Met-A identity
@@ -464,7 +464,7 @@ def floor_sites(piece_dirs, out, rule=FLOOR_RULE):
     return dict(rule=rule, cells=ncell, sites=int(len(D)), by_side=D.side.value_counts().astype(int).to_dict(), output=os.path.basename(out))
 
 INPUT_FLOORS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "input_floors_v1.parquet")
-FLOORS_FILE = None   # 2026-11-02: a constructed floors file (run_sample.py --dev-input-floors), for synthetics
+FLOORS_FILE = None   # 2026-11-02: a constructed floors file (run_sample.py --input-floors), for synthetics
 
 def input_floors(samples_csv, out):
     """2026-11-02 (the laboratory floor): every atlas input's library floor (library_floor, from its own .beta at the floor sites), as a table
@@ -818,7 +818,7 @@ def noise_spectrum(cols=None):
     return rows
 
 TERR_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "terr_half_counts")   # terr_half_counts_v1.parquet
-TERR_FILE = None   # 2026-11-01: a constructed per-half island counts file (run_sample.py --dev-terr-counts), for synthetics
+TERR_FILE = None   # 2026-11-01: a constructed per-half island counts file (run_sample.py --terr-counts), for synthetics
 
 def terr_half_counts(samples_csv, out):
     """2026-11-01 (the islands on sequencing: the expectation from the reference's own reads): each cell's methylated and all reads at every
@@ -853,7 +853,7 @@ def terr_counts_of(cells, half, probes, own_cell=None):
     N = T.pivot(index="probe", columns="cell", values="n").reindex(index=probes, columns=cells).fillna(0).to_numpy()
     return M, N
 
-DONORS_FILE = None   # 2026-10-31: a constructed per-donor counts file (run_sample.py --dev-seq-donors), for synthetics
+DONORS_FILE = None   # 2026-10-31: a constructed per-donor counts file (run_sample.py --seq-donors), for synthetics
 METAA_DONORS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "metaa_donor_counts")   # metaa_donor_counts_v1.parquet
 
 def metaa_donor_counts(samples_csv, out, ref=None):
@@ -876,7 +876,7 @@ METAA_INNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime 
 def metaa_inner_reference(trimmed_counts, out, published=None):
     """2026-11-10 (development; sequencing step 1, each library calibrated on its own calls): the IAM Sequencing Atlas's level at every Met-A
     identity site without the atlas's own molecule-end calls: its healthy donors' counts after the one-call trim at each molecule end (the
-    chain's trim_pat; the donors' count files made by run_sample.py --build seq-pat-lbeta --dev-seq-trim-ends 1, then --build seq-metaa-donors),
+    chain's trim_pat; the donors' count files made by run_sample.py --build seq-pat-lbeta --seq-trim-ends 1, then --build seq-metaa-donors),
     pooled over the cell's donors (meth_inner, reads_inner), and, with the published per-donor counts (metaa_donor_counts_v1), its end calls
     (meth_end, reads_end = published minus trimmed; a donor-site row with fewer published than trimmed reads is left out, counted). Counts only."""
     import pandas as pd
@@ -980,7 +980,7 @@ def metaa_reference_of(cell, path=METAA_REF):
 
 def held_reference(samples, out):
     """2026-10-29 (author; plan 35.30): each healthy cell's held error region by region, beside the atlas. samples: gsm, cell, half (the sealed
-    donor half, A or B) and file, each file one sample's held-error counts by tile (run_sample.py --dev-count-only --dev-count-tiles: chrom,
+    donor half, A or B) and file, each file one sample's held-error counts by tile (run_sample.py --count-only --count-tiles: chrom,
     tile, iso_a, opp_a, iso_b, opp_b; a tile is 2,000 consecutive CpG indices; a and b are even and odd lines of the .pat, no shared molecule).
     Stored as counts, never ratios, per cell and tile: donors (with any held chance there), iso and opp (lone errors and their chances, all
     donors), iso_dA/opp_dA and iso_dB/opp_dB (the sealed donor halves), iso_rA/opp_rA and iso_rB/opp_rB (the two halves of every donor's
@@ -1104,7 +1104,7 @@ SWAPPABLE = ("ARRAY_COLS", "DECONV_REF", "METAA_REF", "HELD_REF", "FLOOR_SITES",
              "TERR_DIR", "METAA_DONORS_DIR", "METAA_INNER")   # edit 285: the Sequencing Atlas references a rebuilt folder may replace
 
 def swap_dir(d):
-    """Edit 285 (development, run_sample.py's rebuilt-atlas option (dev_seq_atlas_dir)): read the rebuilt Sequencing Atlas in folder d in place of the committed one,
+    """Edit 285 (development, run_sample.py's rebuilt-atlas option (seq_atlas_dir)): read the rebuilt Sequencing Atlas in folder d in place of the committed one,
     for every reference d holds under the same name and place as under Runtime Matrices/Seq_Atlas (SWAPPABLE, and law_sphere/). Repoints the
     module path, every function default bound to the old path at import, and stage_metaa_atlas's floor-sites path. Returns the swapped names."""
     import sys as _s

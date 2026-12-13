@@ -5,7 +5,7 @@ Known answer: two cells, four donors each (two in each sealed half), 40 tiles of
 of 10 CpGs, each CpG unmethylated with chance e_t independently (cell one e_t = 0.03 + 0.001 t, cell two e_t = 0.07 - 0.001 t), seed
 20261101. Counting's prediction for a tile, from Stage Q2's own rules (a molecule is kept with at least 6 calls and at least 80 % methylated;
 a lone error is an unmethylated call between two methylated ones, over the 8 interior chances), by exact sum over all 1,024 patterns. Each
-donor's .pat is counted by the one command (--dev-count-only --dev-count-tiles), the reference built by the one command (--build seq-held).
+donor's .pat is counted by the one command (--count-only --count-tiles), the reference built by the one command (--build seq-held).
 Bars: 1. the median relative difference from the prediction over a cell's 40 tiles is within 3 of its own counting standard deviations
 (1.2533 x sqrt(mean of each tile's (1 - r)/(r opp))/sqrt(40); amended for run 2, run 1's 2 % was not derived from counting); 2. at least 90 % of tiles within 2
 counting standard deviations (sqrt(r(1 - r)/opp)); 3. the halves add up exactly (donor halves and molecule halves each sum to the whole).
@@ -31,14 +31,14 @@ for cell, es in E.items():
                 i = 1 + 2000 * t + int(rng.integers(0, 2000 - L)); s = "".join("T" if x else "C" for x in rng.random(L) < e); lines.append((i, s))
         lines.sort(); g = f"{cell.replace(' ', '_')}_{d}"; P = os.path.join(W, g + ".pat")
         open(P, "w").write("".join(f"chr1\t{i}\t{s}\t1\n" for i, s in lines))
-        r = subprocess.run([sys.executable, "run_sample.py", "--pat", P, "--specimen", "sorted b cells", "--id", g, "--dev-count-only", "--dev-count-tiles", os.path.join(W, g + "_tiles.csv"),
+        r = subprocess.run([sys.executable, "run_sample.py", "--pat", P, "--specimen", "sorted b cells", "--id", g, "--count-only", "--count-tiles", os.path.join(W, g + "_tiles.csv"),
                             "--out", os.path.join(W, g + ".html"), "--bundle", os.path.join(W, g + ".json")], cwd=IF, capture_output=True, text=True)
         if r.returncode: print(r.stdout[-1500:], r.stderr[-1500:]); raise SystemExit(1)
         rows.append(dict(gsm=g, cell=cell, half="A" if d < 2 else "B", file=os.path.join(W, g + "_tiles.csv")))
 S = os.path.join(W, "held_samples.csv"); pd.DataFrame(rows).to_csv(S, index=False); O = os.path.join(W, "held.parquet")
 r = subprocess.run([sys.executable, "run_sample.py", "--build", "seq-held", "--build-samples", S, "--build-out", O, "--bundle", os.path.join(W, "held.json")], cwd=IF, capture_output=True, text=True)
 if r.returncode: print(r.stdout[-1500:], r.stderr[-1500:]); raise SystemExit(1)
-R = pd.read_parquet(O).set_index(["chrom", "tile"]); out = ["IAM Sequencing Atlas: held-error reference synthetic, counted and built by run_sample.py (--dev-count-tiles, --build seq-held)",
+R = pd.read_parquet(O).set_index(["chrom", "tile"]); out = ["IAM Sequencing Atlas: held-error reference synthetic, counted and built by run_sample.py (--count-tiles, --build seq-held)",
      f"seed 20261102, 2 cells x 4 donors, {NT} tiles, {M} molecules of {L} CpGs per tile and donor"]; ok = []
 for cell, es in E.items():
     iso, opp = R[f"{cell}|iso"].to_numpy(), R[f"{cell}|opp"].to_numpy(); rp = np.array([predict(e) for e in es]); h = iso / opp

@@ -1,4 +1,4 @@
-"""Scores the self-calibration synthetic, sixth form (written before any of its libraries was read; development; the same rows and bars as the first, with Met-A against every found cell's inner level mixed in the sample's shares, the disorder the library's end error adds computed at its own level at each site, the end error measured at the cell's own sites, run_sample.py --dev-seq-self-cal-own).
+"""Scores the self-calibration synthetic, sixth form (written before any of its libraries was read; development; the same rows and bars as the first, with Met-A against every found cell's inner level mixed in the sample's shares, the disorder the library's end error adds computed at its own level at each site, the end error measured at the cell's own sites, run_sample.py --seq-self-cal-own).
 self_calibration (A with the calibration in met_a_each_cell's A, A_without the same reading without it).
 Bar 1 (end errors absorbed): for each library, |A(c1..c3) - A(c0)| <= 0.01 with the calibration, all nine.
 Bar 2 (the synthetic can see its plant): without the calibration, the median |A(c1..c3) - A(c0)| >= 0.02; if not, the synthetic is

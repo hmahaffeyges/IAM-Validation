@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """RETIRED 2026-10-17: the position reading of IAM-A, replaced by Stage Q2 (stage_q2_selfref.py; each sample against its own reference).
-Run only with --site-table or --dev-iama-position, labeled development; kept so earlier records reproduce. "Copy error" below is a retired
+Run only with --site-table or --iama-position, labeled development; kept so earlier records reproduce. "Copy error" below is a retired
 term: what is counted is the held error (CANON/foundation.json). The Chain Decoder, section 12.
 
 Stage Q - IAM-A (single-molecule sequencing), development build, NOT commissioned. Scope: neutrophils.

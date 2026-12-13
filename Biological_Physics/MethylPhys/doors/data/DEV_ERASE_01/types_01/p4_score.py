@@ -1,6 +1,6 @@
 """PHY-086 P4 score (written before the last library landed; 2026-11-13). Sealed rule (DEV_ERASE_01.md): mature B cells (GSE161463), TET2
 and TET3 removed, knockout over control 0.75-0.95, each arm's median of its libraries' lone-loss held error (held_err_length, chain Stage
-Q2 --dev-count-only). Also read by the project's standard (pull classes): the range's middle as the prediction and its half-width as 2 sigma,
+Q2 --count-only). Also read by the project's standard (pull classes): the range's middle as the prediction and its half-width as 2 sigma,
 combined with the measurement's own sigma from the replicate libraries; within 2 passes, 2 to 3 watch, beyond 3 a miss.
 Usage: python3 p4_score.py COUNTS_DIR (the four <GSM>_count.json). Writes p4_summary.txt beside this script."""
 import os, sys, json, glob, math, statistics as st

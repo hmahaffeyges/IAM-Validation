@@ -58,7 +58,7 @@ r = tree(); w(r, S1, "import subprocess, urllib.request, re\nn = re.findall(r'GS
 res["C13 own .pat download"] = CG.check([S1], {}, root=r, known={CG.chain_sha(r)})
 r = tree(); w(r, S1, "import subprocess\nsubprocess.run(['python3', 'chain/MethylPhys_Interface/run_sample.py', '--geo-pat', 'GSM1'])   # the .pat.gz is fetched by the chain\n")
 res["C14 chain fetches the .pat"] = CG.check([S1], {}, root=r, known={CG.chain_sha(r)})
-r = tree(); w(r, S1, "import subprocess\nsubprocess.run('curl -o g.fa.gz https://x/ && wgbstools bam2pat s.bam -o pat', shell=True)\nsubprocess.run(['python3', 'chain/MethylPhys_Interface/run_sample.py', '--pat', 'pat/s.pat.gz', '--dev-count-only'])\n")
+r = tree(); w(r, S1, "import subprocess\nsubprocess.run('curl -o g.fa.gz https://x/ && wgbstools bam2pat s.bam -o pat', shell=True)\nsubprocess.run(['python3', 'chain/MethylPhys_Interface/run_sample.py', '--pat', 'pat/s.pat.gz', '--count-only'])\n")
 res["C15 .pat made from reads, counted by the one command"] = CG.check([S1], {}, root=r, known={CG.chain_sha(r)})
 r = tree(); w(r, S1, "import subprocess\nsubprocess.run('curl -o g.fa.gz https://x/ && wgbstools bam2pat s.bam -o pat', shell=True)\nimport stage_q2_selfref as Q2\nQ2.count_pat(open('pat/s.pat.gz'), {})\n")
 res["C16 .pat made from reads, counted by chain pieces"] = CG.check([S1], {}, root=r, known={CG.chain_sha(r)})

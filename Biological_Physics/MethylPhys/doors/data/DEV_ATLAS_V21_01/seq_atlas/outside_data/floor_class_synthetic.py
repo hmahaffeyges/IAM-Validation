@@ -1,11 +1,11 @@
-"""The floor counted at the islands read (stage_metaa_atlas FLOOR_CLASS, run_sample.py --dev-floor-class): synthetic, written and committed
+"""The floor counted at the islands read (stage_metaa_atlas FLOOR_CLASS, run_sample.py --floor-class): synthetic, written and committed
 before it runs, read by the one command; built on floor_synthetic.py (11-02), whose reference passed its whole floor to the islands where the
 real atlas laboratory passes 0.291 of it (floor_by_site_class, 11-03). The instrument's job: a healthy sample from another laboratory reads
 Normal at the islands. Known answer (seed 20261107): as floor_synthetic.py, except that each library's false calls reach the islands at its
 own share of its floor: the reference (atlas laboratory, floor 0.006 at the floor sites) at share 0.29, and five outside laboratories of
 three people each at floor and share (0.0015, 1.0), (0.005, 1.05), (0.006, 1.0), (0.009, 1.05), (0.016, 0.75), the measured span of the 89
-outside libraries. Each person read three times by the one command: no floor, the common floor (--dev-floor-equal), the class floor
-(--dev-floor-class). Bars, with the class floor: 1. each laboratory's median islands reading within 0.03 of 1; 2. the reference's own
+outside libraries. Each person read three times by the one command: no floor, the common floor (--floor-equal), the class floor
+(--floor-class). Bars, with the class floor: 1. each laboratory's median islands reading within 0.03 of 1; 2. the reference's own
 laboratory (floor 0.006, share 0.29, as the atlas inputs) within 0.03 of 1 too, so the class floor does not overcorrect where the common floor
 did. Recorded: the readings without it and with the common floor, and each floor the chain measured at the islands.
 Range of the data: real: library floors 0.0016 to 0.0158 (crosslab_chain_table.csv), share of the floor at the islands 0.29 in the atlas
@@ -23,7 +23,7 @@ def score(D):
     L = ["The floor counted at the islands read: synthetic, read by run_sample.py (seed 20261107, base GSM5652316; reference floor 0.006 passing 0.29 of it to the islands; three people per laboratory)"]
     for (lab, eq), g in D.groupby(["lab", "floor_equal"], sort=False):
         L.append(f"{lab}, {eq}: islands median {pd.to_numeric(g.islands, errors='coerce').median():.4f}; sorted-cell Met-A median {pd.to_numeric(g.metaa, errors='coerce').median():.4f} (the cell the Deconvolver found most of, label_check: {', '.join(sorted(set(map(str, g.chain_cell))))}); islands floor {str(g.islands_floor.iloc[0])[:160]}")
-    w = D[D.floor_equal == "--dev-floor-class"]; med = {lab: pd.to_numeric(g.islands, errors="coerce").median() for lab, g in w.groupby("lab")}
+    w = D[D.floor_equal == "--floor-class"]; med = {lab: pd.to_numeric(g.islands, errors="coerce").median() for lab, g in w.groupby("lab")}
     b1 = len(med) == 6 and all(abs(v - 1) <= 0.03 for v in med.values()) and all(len(g) == 3 for _, g in w.groupby("lab"))
     b2 = abs(med.get("atlas laboratory 0.006 x 0.29", 9) - 1) <= 0.03
     L += [f"bar 1 (class floor: each laboratory's median islands within 0.03 of 1): {'met' if b1 else 'not met'}",
@@ -76,10 +76,10 @@ for lab, f, sh in LABS:
         for cp, p_, ff in ((Ki.to_numpy(), person(ilev["b cells"]), f * sh), (R.cpg.to_numpy(), person(R.lv.to_numpy()), f), (Kf.to_numpy(), np.zeros(len(Kf)), f)):
             n = a[cp - 1, 1].astype(np.int64); a[cp - 1, 0] = obs(n, p_, ff)
         fn = os.path.join(W, "s.lbeta"); a.tofile(fn)
-        for eq in (None, "--dev-floor-equal", "--dev-floor-class"):
+        for eq in (None, "--floor-equal", "--floor-class"):
             J = os.path.join(W, "s.json")
-            cmd = [sys.executable, "run_sample.py", "--dev-seq-beta", fn, "--dev-seq-values", "1", "--specimen", "sorted b cells", "--id", f"s{t}", "--full-chain", "--dev-seq-ref", "auto",
-                   "--dev-seq-ref-half", "B", "--dev-seq-level", "donors", "--dev-terr-counted", "--dev-terr-counts", TF, "--dev-seq-donors", DF, "--dev-input-floors", FF, "--out", os.path.join(W, "s.html"), "--bundle", J]
+            cmd = [sys.executable, "run_sample.py", "--seq-beta", fn, "--seq-values", "1", "--specimen", "sorted b cells", "--id", f"s{t}", "--full-chain", "--seq-ref", "auto",
+                   "--seq-ref-half", "B", "--seq-level", "donors", "--terr-counted", "--terr-counts", TF, "--seq-donors", DF, "--input-floors", FF, "--out", os.path.join(W, "s.html"), "--bundle", J]
             r = subprocess.run(cmd + ([eq] if eq else []), cwd=IF, capture_output=True, text=True)
             B_ = json.load(open(J)) if os.path.exists(J) else {}; D_ = B_.get("development") or {}
             isl = (((B_.get("territories") or {}).get("sets") or {}).get("islands") or {}).get("counted") or {}

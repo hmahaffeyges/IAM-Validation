@@ -1,5 +1,5 @@
 """PHY-091 reading (exploration; register A17 -> A15), the last pipeline item after every p091 library. Reads only chain outputs: each run's
-<GSM>_conv.json (run_sample.py --bam --dev-count-only, chain Stage Q2), which carries, from the SAME aligned file and depth:
+<GSM>_conv.json (run_sample.py --bam --count-only, chain Stage Q2), which carries, from the SAME aligned file and depth:
   gain_err  the stray-mark rate on molecules held unmarked (a lone methylated call between two unmethylated calls), the unmarked side's write error
             as read, INCLUDING the meter's own false marks;
   conv_fail the share of non-CpG cytosines read as methylated (incomplete bisulfite conversion, each library's known-zero channel);

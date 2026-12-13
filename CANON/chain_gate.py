@@ -22,7 +22,7 @@ e. a line added to a commissioning note may cite only chain code (CANON/ scripts
     says ... the chain does the talking"; "find where the breakdown happened and make sure it can NEVER happen again using code".) A label
     picked the cell in three places of run_sample.py (the sorted-cell Met-A, IAM-A's cell, and a 'sorted X' override of the Deconvolver's mix)
     and in run_series.py (a sample list's atlas_cell column), and the cross-laboratory scorers then compared samples by their labels. Refused
-    now: chain code that sets a reading's cell or mix from the specimen's words (atlas_cell_of assigned to dev_metaa_atlas, seq_cell, _shr,
+    now: chain code that sets a reading's cell or mix from the specimen's words (atlas_cell_of assigned to metaa_atlas, seq_cell, _shr,
     _sc or cell_shares, or a one-cell mix built from it); and a changed script under doors/data/ that reads the sorted-cell Met-A
     (development.metaa_atlas) or picks a cell from a sample list's label (sh.get(r.cell)) without the chain's label_check beside it.
 Usage: chain_gate.py register (add the working chain's sha; checkpoint.sh runs it) | check [base] (default origin/main)"""
@@ -37,7 +37,7 @@ ONE_COMMAND = re.compile(r"run_sample\.py")
 SCOPE_F = ("Biological_Physics/MethylPhys/doors/data/", "website/art/")
 OWN_PAT = re.compile(r"\\\.pat\\\.gz|\.pat\.gz")
 OWN_FETCH = re.compile(r"urlopen|urlretrieve|requests\.get|curl |wget ")
-LABEL_CELL = re.compile(r"\b(dev_metaa_atlas|seq_cell|_shr|_sc|cell_shares)\s*=\s*[^=\n]*atlas_cell_of\(|\{\s*[^{}\n]*atlas_cell_of\([^)]*\)[^{}\n]*:\s*1(?:\.0)?\s*\}")
+LABEL_CELL = re.compile(r"\b(metaa_atlas|seq_cell|_shr|_sc|cell_shares)\s*=\s*[^=\n]*atlas_cell_of\(|\{\s*[^{}\n]*atlas_cell_of\([^)]*\)[^{}\n]*:\s*1(?:\.0)?\s*\}")
 SCORER_LABEL = re.compile(r"""\.get\(\s*["']metaa_atlas["']\s*\)|\[\s*["']metaa_atlas["']\s*\]|\.get\(\s*r\.(?:cell|atlas_cell)\s*\)""")
 # 23b-i (2026-11-07, author: "healthy for comparisons MUST always come from the atlas's ... never tare our instruments with anything other than
 # what we can be certain is healthy"; "we need to make sure this doesnt happen again"): a line ADDED to chain code or to a test's code may not

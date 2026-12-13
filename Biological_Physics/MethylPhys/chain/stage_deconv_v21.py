@@ -68,7 +68,7 @@ def markers_compute(R, per_cell=PER_CELL):
         pick |= set(hi.nlargest(per_cell).index) | set(lo.nlargest(per_cell).index)
     return sorted(pick)
 def _solve(y, A, S, lab_sd, passes=3, n=None):
-    """n (2026-11-09, development, --dev-seq-noise-weight): each site's read count on sequencing; the site's counting noise p(1-p)/n, p the
+    """n (2026-11-09, development, --seq-noise-weight): each site's read count on sequencing; the site's counting noise p(1-p)/n, p the
     model's own prediction from the current shares (as each sky pixel is weighted by its noise, from the model, not the noisy data), joins the
     atlas's spread and the laboratory term in each site's weight. One more pass when n is given."""
     K = A.shape[1]; f = np.full(K, 1.0 / K)

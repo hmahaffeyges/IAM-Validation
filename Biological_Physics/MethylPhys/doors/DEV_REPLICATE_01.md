@@ -80,7 +80,7 @@ probes, cannot read them. The same two questions are asked on two series with ID
 - **R3, aging: GSE87571** (450K, 732 healthy whole bloods, ages 14 to 94; `r3_aging_labels.csv`). Earlier result to compare: CPG-VAL-017 on
   Hannum, the immune reading falling with age, r -0.197.
 
-**The reading.** Every array by `run_sample.py` (`--cell-panel atlas --dev-metaa-allsites`), pass 1, untared, through `series.yml` in two
+**The reading.** Every array by `run_sample.py` (`--cell-panel atlas --metaa-allsites`), pass 1, untared, through `series.yml` in two
 batches each; the labels are not used until every reading is in. **Compared, once every array is read:** for R2, current against never
 smokers (all, and the controls alone), and for R3, each reading against age (rank correlation), on: the cell shares (neutrophils and the
 lymphocytes first); Met-A for the whole sample and each cell; the territories; the distance to the ceiling. **Positive control, R2:** the
@@ -93,14 +93,14 @@ does not show it, its intake or calibration is wrong. R3 has its own: cg16867657
 impairment (`data/DEV_REPLICATE_01/r4_aibl_labels.csv`; GEO records no age). Spent: the earlier engine read it (CPG-VAL-008, 009, 012).
 **Earlier results to compare** (`r4_earlier_results.txt`): its per-cell reading lower in Alzheimer's for most cell types, strongest in
 eosinophils, neutrophils, monocytes and B cells; its distance from healthy higher in Alzheimer's. **The reading:** every array by
-`run_sample.py` (`--cell-panel atlas --dev-metaa-allsites`), pass 1, two batches. **Compared** by `r23_score.py r4`: Alzheimer's and mild
+`run_sample.py` (`--cell-panel atlas --metaa-allsites`), pass 1, two batches. **Compared** by `r23_score.py r4`: Alzheimer's and mild
 cognitive impairment each against healthy controls, on the cell shares, Met-A for the whole sample and each cell, the territories and the
 distance to the ceiling. EPIC v1 whole blood is the platform and specimen the chain is commissioned on, so here the readings are as close to
 the commissioned ones as any replay gets.
 
 ## R5 to R9: the rest of the earlier engine's series with IDATs (written and committed before any of these arrays is read by the chain)
 
-Each array by `run_sample.py` (`--cell-panel atlas --dev-metaa-allsites`), pass 1, through `series.yml`; specimens named as the chain names
+Each array by `run_sample.py` (`--cell-panel atlas --metaa-allsites`), pass 1, through `series.yml`; specimens named as the chain names
 them, and a sorted or cultured cell is named "unknown" so the IAM-Deconvolver must say what it is. All spent (the earlier engine read them).
 Earlier results: `data/DEV_REPLICATE_01/r5_r9_earlier_results.txt`. Scorer: `replay_score.py`, committed now.
 
@@ -172,9 +172,9 @@ was built to read. Also: Met-A monocytes 0.9958 against 1.0231 (p 0.00036) and t
 both lower in tumors. Whole-sample Met-A does not separate them (p 0.98). The tissue mixes differ (normal: vascular endothelium 0.35, prostate
 epithelium 0.30; tumor: prostate epithelium 0.31, vascular endothelium 0.23), and blood-cell readings in a tissue are flagged, not commissioned.
 
-**R8 tissues, shard 3 re-sent:** shard 3 of the 18 (every 18th array from the fourth, `data/DEV_REPLICATE_01/r8_tissues_shard3_samples.csv`) ran out of the machine's time limit; the same arrays are read again with the same settings (tissue, `--cell-panel atlas --dev-metaa-allsites`, pass 1), split over 10 machines; nothing else changes.
+**R8 tissues, shard 3 re-sent:** shard 3 of the 18 (every 18th array from the fourth, `data/DEV_REPLICATE_01/r8_tissues_shard3_samples.csv`) ran out of the machine's time limit; the same arrays are read again with the same settings (tissue, `--cell-panel atlas --metaa-allsites`, pass 1), split over 10 machines; nothing else changes.
 
-**R9 glioma blood, shards 0 and 9 re-sent:** two of its 10 shards ran out of the machine's time limit; their arrays (`data/DEV_REPLICATE_01/r9_glioma_blood_shards0_9_samples.csv`) are read again with the same settings (whole blood, `--cell-panel atlas --dev-metaa-allsites`, pass 1), split over 10 machines; nothing else changes.
+**R9 glioma blood, shards 0 and 9 re-sent:** two of its 10 shards ran out of the machine's time limit; their arrays (`data/DEV_REPLICATE_01/r9_glioma_blood_shards0_9_samples.csv`) are read again with the same settings (whole blood, `--cell-panel atlas --metaa-allsites`, pass 1), split over 10 machines; nothing else changes.
 
 **Unrun shards found (lesson C42):** the series workflow runs 10 or 20 machines; R7 prostate was sent with 14 shards and R8 tissues with 18,
 so shards 10 to 13 and 10 to 17 never ran. **R7's result above covers 169 of 238 tissues, not the series;** it is read again when the 68
@@ -238,7 +238,7 @@ tissue; VAL-006's dataset is now to find, VAL-010 stays excluded (controlled acc
 **Data.** GSE281691 (EPIC v1, raw IDATs per sample on GEO): 481 peripheral blood leukocyte samples, 221 metabolic liver cancer (HCC)
 cases and 260 controls (`data/DEV_REPLICATE_01/r5_liver_labels.csv`, from GEO's sample records; age and sex as GEO gives them). Partly
 spent: the earlier work listed it (VAL-059, GRP-005). **Earlier results:** not opened here; the class-era results stay blinded until
-current testing is done (GRP-007). **The reading:** every array by `run_sample.py` (`--cell-panel atlas --dev-metaa-allsites`), pass 1,
+current testing is done (GRP-007). **The reading:** every array by `run_sample.py` (`--cell-panel atlas --metaa-allsites`), pass 1,
 one batch over 20 machines. **Compared** by `r23_score.py r5`: cases against controls on the cell shares, Met-A for the whole sample and
 each cell, the territories and the distance to the ceiling (medians, Cohen's d, two-sided Mann-Whitney p). Nothing is scored against a
 bar; this is a replay, reported as read. EPIC v1 blood is the commissioned platform and specimen. **Prior reading:** none of its arrays.
@@ -256,7 +256,7 @@ B and NK shares it lists read 0 and are not readings. Reported as read; nothing 
 (`data/DEV_REPLICATE_01/r6_aging_labels.csv`, from GEO's sample records). **Prior reading:** spent; its arrays helped build the C-Score's
 healthy band and were read in the chain's earlier base and detection tests, so the C-Score here is in-sample. **Earlier results:** not
 opened here (blinded until current testing is done). **The reading:** every array by `run_sample.py` (`--cell-panel atlas
---dev-metaa-allsites`), pass 1, one batch. **Compared** by `r23_score.py r6`: each reading against age (Spearman rho, p, n), as in R3.
+--metaa-allsites`), pass 1, one batch. **Compared** by `r23_score.py r6`: each reading against age (Spearman rho, p, n), as in R3.
 Nothing is scored against a bar; reported as read. EPIC v1 whole blood is the commissioned platform and specimen.
 
 **R6 aging in healthy blood, read** (`data/DEV_REPLICATE_01/r6/r6_summary.txt`; all 42 arrays, EPIC v1, pass 1, untared; series run
@@ -445,7 +445,7 @@ R18, R19 and R20 were refused by the series workflow (my error: sent with 4 shar
 are re-sent with 10; the queue now refuses any other shard count before sending.
 
 **R17 breast tissue read per person (written and committed before any of its readings exists).** Group against group, the 42 normal-adjacent samples did not separate from the 50 healthy donors; a change carried by some
-people and not others would not show that way. Each of the 407 arrays is read again by the one command with `--dev-pred-raw` (series run
+people and not others would not show that way. Each of the 407 arrays is read again by the one command with `--pred-raw` (series run
 `r17_raw`, GitHub) and reported person by person.
 
 **The instrument's job:** a healthy breast tissue array reads Normal on Met-A's gauge against IAM-Atlas v2.1.
@@ -477,7 +477,7 @@ this set; A-score rows added as reference only.
 cancer on the whole-sample gauge but higher at the identity sites of the cells found. TCGA-COAD holds 352 open 450K arrays (312 primary tumors,
 38 adjacent normal tissues, one metastasis, one recurrence; 38 people with both a tumor and an adjacent normal), listed by
 `DEV_REPLICATE_01/list_tcga.py` from the NCI GDC (metadata only) into `rc_coad_samples.csv` and `rc_coad_labels.csv`. Each array is read by the
-one command on every IAM-Atlas v2.1 cell with `--dev-line-censored --dev-pred-raw` (series run `rc_coad`), its two files fetched from the GDC
+one command on every IAM-Atlas v2.1 cell with `--line-censored --pred-raw` (series run `rc_coad`), its two files fetched from the GDC
 by `run_series.py` with their md5 checked.
 
 **The instrument's job:** each array is read against the healthy atlas in its own measured cell mix, and the chain reports where it sits on

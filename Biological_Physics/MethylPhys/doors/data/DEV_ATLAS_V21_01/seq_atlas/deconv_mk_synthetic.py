@@ -2,7 +2,7 @@
 written and committed before it runs. The instrument's job: a mix of the reference's own cells reads its planted shares.
 Known answer: 6 plasma-like mixes planted from the levels of REF (the reference built with run_sample.py --build seq-deconv-ref
 --build-with-mk) at its marker sites, reads drawn k of n (20 reads per site), written as .lbeta files and read twice by the one command:
-against REF (--dev-deconv-ref REF) and against the committed reference (no megakaryocytes). Mixes: granulocytes 0.5, monocytes 0.2 and,
+against REF (--deconv-ref REF) and against the committed reference (no megakaryocytes). Mixes: granulocytes 0.5, monocytes 0.2 and,
 in turn, megakaryocytes 0.2 with erythrocyte progenitors 0.1; megakaryocytes 0.3; erythrocyte progenitors 0.3; none of either (0.3 to
 granulocytes); megakaryocytes 0.1 with erythrocyte progenitors 0.2; megakaryocytes 0.15 with erythrocyte progenitors 0.15.
 Bars (against REF, operational, set before the run): the megakaryocyte and erythrocyte progenitor shares each within 0.05 of planted, in
@@ -17,8 +17,8 @@ k = SV.key(); idx = pd.Series(k["idx"], index=k["probe"]); idx = idx[~idx.index.
 G, MO, MK, EP = "granulocytes", "monocytes", "megakaryocytes", "erythrocyte progenitors"
 mixes = [{G: .5, MO: .2, MK: .2, EP: .1}, {G: .5, MO: .2, MK: .3}, {G: .5, MO: .2, EP: .3}, {G: .8, MO: .2}, {G: .5, MO: .2, MK: .1, EP: .2}, {G: .5, MO: .2, MK: .15, EP: .15}]
 def read(f, j, tag, ref):
-    b = os.path.join(W, f"mix{j}_{tag}.json"); cmd = [sys.executable, "run_sample.py", "--dev-seq-beta", f, "--dev-seq-values", "1", "--dev-seq-ref", "auto", "--specimen", "unknown",
-                                                      "--id", f"mix{j}{tag}", "--out", os.path.join(W, f"mix{j}{tag}.html"), "--bundle", b] + (["--dev-deconv-ref", ref] if ref else [])
+    b = os.path.join(W, f"mix{j}_{tag}.json"); cmd = [sys.executable, "run_sample.py", "--seq-beta", f, "--seq-values", "1", "--seq-ref", "auto", "--specimen", "unknown",
+                                                      "--id", f"mix{j}{tag}", "--out", os.path.join(W, f"mix{j}{tag}.html"), "--bundle", b] + (["--deconv-ref", ref] if ref else [])
     subprocess.run(cmd, cwd=os.path.join(C, "MethylPhys_Interface"), capture_output=True, text=True)
     cs = json.load(open(b)).get("cell_shares") or {} if os.path.exists(b) else {}; return {x["cell"]: x["share"] for x in cs.get("cells") or []}
 L = [f"Deconvolver with megakaryocytes, synthetic: {len(mixes)} mixes, {len(M)} marker sites, {N} reads per site, {len(R['cells'])} cells, seed 20261104",

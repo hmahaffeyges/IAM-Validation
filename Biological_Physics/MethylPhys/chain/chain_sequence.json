@@ -147,25 +147,25 @@
    "step": "stage_v4.stage_q2",
    "where": "stage_v4.py",
    "implements": "IAM-A: count, sample-shape check, reading against the sample's own loose share on band v1",
-   "note": "runs when run_sample.py is given --pat or --bam (the retired position reading only with --dev-iama-position)"
+   "note": "runs when run_sample.py is given --pat or --bam (the retired position reading only with --iama-position)"
   },
   {
    "step": "stage_q_iam_a.pat_site_table",
    "where": "stage_q_iam_a.py",
    "implements": "Per-site table (pos, opp_A, err_A, opp_B, err_B) from one .pat(.gz) file, pipeline loyfer_pat_v1. pos = 'chrom:CpG index'",
-   "note": "development: --site-table, or --pat with --dev-iama-position"
+   "note": "development: --site-table, or --pat with --iama-position"
   },
   {
    "step": "stage_q_iam_a.read",
    "where": "stage_q_iam_a.py",
    "implements": "site_table: per-site table (see module doc). cell: e.g. 'neutrophils'. pipeline: the read-level pipeline that produced the table",
-   "note": "development: --site-table, or --pat with --dev-iama-position"
+   "note": "development: --site-table, or --pat with --iama-position"
   },
   {
    "step": "stage_q_iam_a.cscore",
    "where": "stage_q_iam_a.py",
    "implements": "IAM-A C-score for the pooled table (opp = opp_A + opp_B) and for each half. Returns {C, n_blocks, se_null, halves: {...}}",
-   "note": "development: --site-table, or --pat with --dev-iama-position"
+   "note": "development: --site-table, or --pat with --iama-position"
   },
   {
    "step": "serial_mode.check_same_person",

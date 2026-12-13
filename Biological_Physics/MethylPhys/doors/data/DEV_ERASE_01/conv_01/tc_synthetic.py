@@ -43,7 +43,7 @@ def one(p_tc, p_fail=0.003, p_meth=0.8, n_pairs=30000, L=100, seed=11):
     pysam.index(bam)
     b = os.path.join(d, "bundle.json")
     r = subprocess.run([sys.executable, RS, "--bam", bam, "--ref-fasta", fa, "--assembly", "mm10", "--specimen", "cultured cells", "--seq-cell", "SYNTH",
-                        "--id", f"TC{p_tc}", "--dev-count-only", "--workers", "2", "--out", os.path.join(d, "r.html"), "--bundle", b],
+                        "--id", f"TC{p_tc}", "--count-only", "--workers", "2", "--out", os.path.join(d, "r.html"), "--bundle", b],
                        cwd=os.path.dirname(RS), capture_output=True, text=True)
     if r.returncode: print(r.stdout[-1500:], r.stderr[-1500:]); return None
     c = json.load(open(b))["iam_a_count_only"]["count"]; return c

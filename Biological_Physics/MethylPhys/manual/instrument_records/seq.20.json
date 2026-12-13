@@ -18,7 +18,7 @@
     "fields": [
      [
       "How it works",
-      "With --prior-pat (or --prior-betas) and --dev-genome-globe, the one button counts held error (IAM-A's molecule rule) in regions of --genome-region consecutive CpGs (default 1,000; 10,000 for samples near 30-40 million molecules) in both draws. In each region drawn in both (at least 200 held-error opportunities each), the change is the difference of the two held-error rates over its counting noise at the pair's pooled rate; the pair's own spread of these departures (median absolute deviation x 1.4826, never below 1) scales them, and a region is called changed beyond the family-wise line (about 4.3-4.5 for 2,600-7,700 regions), as more or less loss in the later draw."
+      "With --prior-pat (or --prior-betas) and --genome-globe, the one button counts held error (IAM-A's molecule rule) in regions of --genome-region consecutive CpGs (default 1,000; 10,000 for samples near 30-40 million molecules) in both draws. In each region drawn in both (at least 200 held-error opportunities each), the change is the difference of the two held-error rates over its counting noise at the pair's pooled rate; the pair's own spread of these departures (median absolute deviation x 1.4826, never below 1) scales them, and a region is called changed beyond the family-wise line (about 4.3-4.5 for 2,600-7,700 regions), as more or less loss in the later draw."
      ],
      [
       "Why",
@@ -58,7 +58,7 @@
      ],
      [
       "Code",
-      "stage_q2_globe: count_pat_regions, _z_pair, _own_spread, pair_globe; run_sample.py --prior-pat, --dev-genome-globe, --genome-region"
+      "stage_q2_globe: count_pat_regions, _z_pair, _own_spread, pair_globe; run_sample.py --prior-pat, --genome-globe, --genome-region"
      ],
      [
       "How to rebuild it",

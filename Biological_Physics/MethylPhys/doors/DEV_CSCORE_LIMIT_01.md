@@ -81,7 +81,7 @@ limit is the derived limit times this factor (`limit.py::limit_450k`); EPIC is u
 (met: 11 of 12 constructed 450K bloods at or below the 450K limit, 7 of 12 above the plain limit, a planted run of 2,000 sites above it).
 
 **Bar:** at least 90 % of the test half's bloods at or below the 450K limit (`limit_450k_score.py`), read with the five-lab run's flags
-(`--cell-panel atlas --dev-metaa-allsites`). Met: the term goes into the chain for 450K arrays, flagged as calibrated, and the reserved half
+(`--cell-panel atlas --metaa-allsites`). Met: the term goes into the chain for 450K arrays, flagged as calibrated, and the reserved half
 confirms. Not met: 450K whole-genome C-Scores stay withheld as not commissioned.
 
 **The 450K platform term, read: met** (`data/DEV_CSCORE_LIMIT_01/limit_05/cs450k_test_summary.txt`; series run 40436632921). 57 of the 59

@@ -3,7 +3,7 @@ The instrument's job: a mix of the atlas's own cells reads its planted shares.
 
 Known answer: 9 mixes planted from the chain's sequencing reference's own levels at its marker sites (3 pure cells, 3 of 90/10, 3 of 60/30/10,
 cells drawn with seed 20261030), reads drawn k of n at each marker site (20 reads), written as .lbeta files in the hg19 numbering and read by
-the one command (run_sample.py --dev-seq-beta FILE --dev-seq-values 1 --dev-seq-ref auto --specimen unknown). Bars (operational, set before
+the one command (run_sample.py --seq-beta FILE --seq-values 1 --seq-ref auto --specimen unknown). Bars (operational, set before
 the run): every planted share within 0.05 of its planted value; the cells not planted together at most 0.05.
 Usage: python3 deconv_seq_synthetic.py WORKDIR OUT.txt"""
 import sys, os, json, subprocess, numpy as np, pandas as pd
@@ -21,7 +21,7 @@ for j, mx in enumerate(mixes):
     ii = idx.reindex(p.index).dropna().astype(np.int64); kk = rng.binomial(N, p.loc[ii.index].to_numpy())
     a[ii.to_numpy() - 1, 0] = kk; a[ii.to_numpy() - 1, 1] = N; f = os.path.join(W, f"mix{j}.lbeta"); a.tofile(f)
     b = os.path.join(W, f"mix{j}.json")
-    subprocess.run([sys.executable, "run_sample.py", "--dev-seq-beta", f, "--dev-seq-values", "1", "--dev-seq-ref", "auto", "--specimen", "unknown",
+    subprocess.run([sys.executable, "run_sample.py", "--seq-beta", f, "--seq-values", "1", "--seq-ref", "auto", "--specimen", "unknown",
                     "--id", f"mix{j}", "--out", os.path.join(W, f"mix{j}.html"), "--bundle", b], cwd=os.path.join(C, "MethylPhys_Interface"),
                    capture_output=True, text=True)
     cs = json.load(open(b)).get("cell_shares") or {}; sh = {x["cell"]: x["share"] for x in cs.get("cells") or []}

@@ -1,7 +1,7 @@
 {
  "gsm": "GSM7516959",
  "genome": "hg19",
- "counter": "run_sample.py --dev-count-only (chain Stage Q2)",
+ "counter": "run_sample.py --count-only (chain Stage Q2)",
  "held_err": 0.044404612101185334,
  "held_opp": 10492311,
  "loose_share": 0.33907955084611735,

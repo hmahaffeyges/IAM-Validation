@@ -1640,6 +1640,18 @@ def W_STOP_BUNDLE():
 CHECKS["W_STOP_BUNDLE"] = W_STOP_BUNDLE
 
 
+def W_NO_DEV_OPTIONS():
+    """2026-12-12: the one button has no development options: no option name begins --dev-, and a run given an old --dev- name stops before
+    reading anything and names the new option."""
+    import subprocess, re as _re
+    rs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "MethylPhys_Interface", "run_sample.py"); src = open(rs).read()
+    n_dev = len(_re.findall(r'add_argument\("--dev-', src))
+    r = subprocess.run([sys.executable, rs, "--dev-seq-beta", "x.beta", "--id", "t"], capture_output=True, text=True, timeout=120)
+    ok_b = r.returncode != 0 and "--dev-seq-beta -> --seq-beta" in (r.stderr + r.stdout)
+    return n_dev == 0 and ok_b, dict(dev_options=n_dev, old_name_refused=ok_b, message=(r.stderr or r.stdout).strip()[-160:])
+CHECKS["W_NO_DEV_OPTIONS"] = W_NO_DEV_OPTIONS
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

@@ -7,7 +7,7 @@
 # the commissioned counter, chain Stage Q2 (count_pat). Writes $OUT/<gsm>_stageq.json, <gsm>_q2.json, <gsm>_timing.json and the .pat.
 # Environment: MP (the MethylPhys folder), WORK, OUT, NW (aligner threads).
 # 2026-10-23: optional SAMPLES (a sample list in erase_samples.csv's format; default erase_samples.csv), SPECIMEN and FULL=1: the one command
-# reads the molecules in full (IAM-A, and with --dev-seq-values 1 the IAM-Deconvolver, Met-A, territories, globe and sphere) instead of the
+# reads the molecules in full (IAM-A, and with --seq-values 1 the IAM-Deconvolver, Met-A, territories, globe and sphere) instead of the
 # count alone. Used by DEV-ONE-DRAW-01 plasma_seq_01 (real plasma). The recount's defaults are unchanged.
 CHAINPY=$(command -v python3)   # 2026-10-23: the chain's own Python (the one preflight checked), fixed before the tools' environments go on PATH
 set -uo pipefail; GSM=$1; S=$WORK; T=${NW:-2}; mkdir -p $S/fq $S/bam $S/pat $S/ref $S/logs $OUT; E=$MP/doors/data/DEV_ERASE_01
@@ -146,12 +146,12 @@ if [ "$LIB" = "rrbs" ]; then mv $S/bam/$GSM.s.bam $S/bam/$GSM.bam; log "RRBS lib
 sambamba markdup -l 1 -t $T --sort-buffer-size 4000 --overflow-list-size 10000000 --tmpdir $S/bam $S/bam/$GSM.s.bam $S/bam/$GSM.bam > $S/logs/${GSM}_markdup.log 2>&1 && rm -f $S/bam/$GSM.s.bam || exit 33
 fi
 samtools index $S/bam/$GSM.bam; samtools flagstat $S/bam/$GSM.bam > $OUT/${GSM}_flagstat.txt
-# 2026-11-14 (PHY-091, design/PHY-091.json): BAMCOUNT=1 counts the aligned file with the one command's BAM route (Stage Q2, --dev-count-only),
+# 2026-11-14 (PHY-091, design/PHY-091.json): BAMCOUNT=1 counts the aligned file with the one command's BAM route (Stage Q2, --count-only),
 # which also records the meter's false marks (conv_fail, non-CpG cytosines read as methylated) and A/T substitutions; no molecule file is made.
 if [ "${BAMCOUNT:-0}" = "1" ]; then
   ( cd $MP/chain/MethylPhys_Interface && "$CHAINPY" run_sample.py --bam $S/bam/$GSM.bam --ref-fasta $REF --assembly $gen --specimen "cultured cells" \
-      --seq-cell "$GSM" --id $GSM --dev-count-only ${LAMARGS:-} --workers $T --out $OUT/${GSM}_report.html --bundle $OUT/${GSM}_bundle.json > $OUT/${GSM}_run_sample.log 2>&1 ) || exit 37
-  python3 -c "import json,sys; B=json.load(open(sys.argv[1])); c=B['iam_a_count_only']; json.dump(dict(gsm=sys.argv[2], genome=c['genome'], counter='run_sample.py --bam --dev-count-only (chain Stage Q2)', pairs=int(sys.argv[4]), lambda_meter=c.get('lambda_meter'), **c['count']), open(sys.argv[3], 'w'), indent=1)" \
+      --seq-cell "$GSM" --id $GSM --count-only ${LAMARGS:-} --workers $T --out $OUT/${GSM}_report.html --bundle $OUT/${GSM}_bundle.json > $OUT/${GSM}_run_sample.log 2>&1 ) || exit 37
+  python3 -c "import json,sys; B=json.load(open(sys.argv[1])); c=B['iam_a_count_only']; json.dump(dict(gsm=sys.argv[2], genome=c['genome'], counter='run_sample.py --bam --count-only (chain Stage Q2)', pairs=int(sys.argv[4]), lambda_meter=c.get('lambda_meter'), **c['count']), open(sys.argv[3], 'w'), indent=1)" \
       $OUT/${GSM}_bundle.json $GSM $OUT/${GSM}_conv.json $n1 || exit 38
   cat $OUT/${GSM}_conv.json; exit 0
 fi
@@ -177,15 +177,15 @@ if [ "${PATONLY:-0}" = 1 ]; then   # 2026-10-24 (split alignment): one chunk's m
   echo "{\"gsm\": \"$GSM\", \"chunk\": \"${CHUNK:-}\", \"pairs\": $n1, \"fetch_s\": $((TF-TI)), \"align_s\": $((TA-TF)), \"to_pat_s\": $((TP-TA))}" > $OUT/${GSM}_c${C}_timing.json; exit 0
 fi
 fi
-# 2026-10-22 (author: "if the chain didnt do it, it didnt happen"): the count is the one command's, run_sample.py --dev-count-only, flagged; the
+# 2026-10-22 (author: "if the chain didnt do it, it didnt happen"): the count is the one command's, run_sample.py --count-only, flagged; the
 # older Stage Q cross-check (erase_read_one.py) called chain pieces directly and is no longer run; the .pat file is kept, so it can be rerun
 if [ "${FULL:-0}" = 1 ]; then   # 2026-10-23: the full reading by the one command (plasma_seq_01)
-# 2026-10-29: an rsflags column in the sample list adds that sample's own flags (e.g. --dev-seq-ref auto --dev-seq-ref-half B)
+# 2026-10-29: an rsflags column in the sample list adds that sample's own flags (e.g. --seq-ref auto --seq-ref-half B)
 RSX=$(python3 -c "import csv,sys; r=[x for x in csv.DictReader(open(sys.argv[1])) if x['gsm']==sys.argv[2]]; print((r[0].get('rsflags') or '') if r else '')" ${SAMPLES:-$E/erase_samples.csv} $GSM)
 # 2026-11-27 (edit 281): a 'keep' column (lbeta, counts) keeps the chain's per-CpG count file and the Law Sphere counts of the same molecules
 KEEP=$(python3 -c "import csv,sys; r=[x for x in csv.DictReader(open(sys.argv[1])) if x['gsm']==sys.argv[2]]; print((r[0].get('keep') or '') if r else '')" ${SAMPLES:-$E/erase_samples.csv} $GSM)
 KEEPC=""; case ",$KEEP," in (*,counts,*) KEEPC="--law-counts-out $OUT/${GSM}_counts.npz";; esac
-( cd $MP/chain/MethylPhys_Interface && "$CHAINPY" run_sample.py --pat $PAT --specimen "${SPECIMEN:-plasma}" --id $GSM --dev-seq-values 1 ${THIN:+--dev-thin $THIN} $RSX $KEEPC \
+( cd $MP/chain/MethylPhys_Interface && "$CHAINPY" run_sample.py --pat $PAT --specimen "${SPECIMEN:-plasma}" --id $GSM --seq-values 1 ${THIN:+--thin $THIN} $RSX $KEEPC \
     --out $OUT/${GSM}_report.html --bundle $OUT/${GSM}_bundle.json > $OUT/${GSM}_run_sample.log 2>&1 ) || exit 35
 case ",$KEEP," in (*,lbeta,*) ( cd $MP/chain/MethylPhys_Interface && "$CHAINPY" run_sample.py --pat $PAT --build seq-pat-lbeta --build-out $OUT/${GSM}.lbeta --bundle $OUT/${GSM}_lbeta.json > $OUT/${GSM}_lbeta.log 2>&1 ) || exit 36;; esac
 echo "{\"gsm\": \"$GSM\", \"pairs\": $n1, \"index_s\": $((TI-T0)), \"fetch_s\": $((TF-TI)), \"align_s\": $((TA-TF)), \"to_pat_s\": $((TP-TA)), \"threads\": $T, \"genome\": \"$gen\"}" > $OUT/${GSM}_timing.json; cat $OUT/${GSM}_timing.json; exit 0
@@ -193,10 +193,10 @@ fi
 # 2026-11-12 (PHY-085 canary, exit 35): the genome-coverage check (2026-11-04, after the recount) measures coverage at IAM-Atlas v2.1's
 # human sites, so a mouse library can never pass it (it has no chr20-22). A count on a non-human genome passes it with the development
 # flag the Decoder gives for counts; human counts keep the check. The count still samples blocks across the whole run (erase_blocks.py).
-case "$gen" in hg19|hg38) PG="" ;; *) PG="--dev-allow-partial-genome" ;; esac
-( cd $MP/chain/MethylPhys_Interface && "$CHAINPY" run_sample.py --pat $PAT --specimen "cultured cells" --seq-cell "$GSM" --id $GSM --dev-count-only $PG \
-    --dev-count-genome $gen --dev-count-tiles $OUT/${GSM}_tiles.csv.gz ${COUNTSITES:+--dev-count-sites $COUNTSITES} --out $OUT/${GSM}_report.html --bundle $OUT/${GSM}_bundle.json > $OUT/${GSM}_run_sample.log 2>&1 ) || exit 35
-python3 -c "import json,sys; B=json.load(open(sys.argv[1])); c=B['iam_a_count_only']; json.dump(dict(gsm=sys.argv[2], genome=c['genome'], counter='run_sample.py --dev-count-only (chain Stage Q2)', count_sites=c.get('count_sites'), **c['count']), open(sys.argv[3], 'w'), indent=1)" \
+case "$gen" in hg19|hg38) PG="" ;; *) PG="--allow-partial-genome" ;; esac
+( cd $MP/chain/MethylPhys_Interface && "$CHAINPY" run_sample.py --pat $PAT --specimen "cultured cells" --seq-cell "$GSM" --id $GSM --count-only $PG \
+    --count-genome $gen --count-tiles $OUT/${GSM}_tiles.csv.gz ${COUNTSITES:+--count-sites $COUNTSITES} --out $OUT/${GSM}_report.html --bundle $OUT/${GSM}_bundle.json > $OUT/${GSM}_run_sample.log 2>&1 ) || exit 35
+python3 -c "import json,sys; B=json.load(open(sys.argv[1])); c=B['iam_a_count_only']; json.dump(dict(gsm=sys.argv[2], genome=c['genome'], counter='run_sample.py --count-only (chain Stage Q2)', count_sites=c.get('count_sites'), **c['count']), open(sys.argv[3], 'w'), indent=1)" \
     $OUT/${GSM}_bundle.json $GSM $OUT/${GSM}_q2.json || exit 36
 echo "{\"gsm\": \"$GSM\", \"pairs\": $n1, \"index_s\": $((TI-T0)), \"fetch_s\": $((TF-TI)), \"align_s\": $((TA-TF)), \"to_pat_s\": $((TP-TA)), \"threads\": $T, \"genome\": \"$gen\"}" > $OUT/${GSM}_timing.json
 cat $OUT/${GSM}_timing.json; cat $OUT/${GSM}_q2.json

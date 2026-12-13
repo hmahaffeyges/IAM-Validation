@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """T1 synthetic test (runs on GitHub explore.yml; written 2026-11-15 before any library is read for T1). The one command,
-run_sample.py --pat ... --dev-count-only --dev-count-sites islands, must recover a stray-mark rate planted only on the islands territory
+run_sample.py --pat ... --count-only --count-sites islands, must recover a stray-mark rate planted only on the islands territory
 (stage_metaa_atlas.territory_sets()['islands'], mapped to hg19 CpG indices by the atlas's sites_sequencing_key) and keep it apart from a different
 rate planted elsewhere. Constructed .pat (hg19 CpG numbering): molecules of 10 calls held unmarked (every call T), with a lone C planted
 independently at each call at rate r_isl on molecules over island sites and r_out on molecules at least 50 CpGs from any island site.
@@ -43,12 +43,12 @@ def make_pat(path, r_isl, r_out, per=10):
     rows.sort(key=lambda x: (x[0], x[1]))
     with gzip.open(path, "wt") as f:
         for c, s, p in rows: f.write(f"{c}\t{s}\t{p}\t1\n")
-L, bad = ["T1 islands synthetic (run_sample.py --pat --dev-count-only --dev-count-sites islands), 2026-11-15",
+L, bad = ["T1 islands synthetic (run_sample.py --pat --count-only --count-sites islands), 2026-11-15",
           f"  islands territory: {len(isl)} probes, {len(I)} with an hg19 CpG index; {len(anchors)} island anchors, {len(others)} far anchors"], 0
 for r_isl, r_out in ((0.004, 0.015), (0.012, 0.012), (0.0, 0.015)):
     pat = os.path.join(W, f"syn_{r_isl}_{r_out}.pat.gz"); make_pat(pat, r_isl, r_out); b = os.path.join(W, f"syn_{r_isl}_{r_out}.json")
     p = subprocess.run([sys.executable, "run_sample.py", "--pat", pat, "--specimen", "cultured cells", "--seq-cell", "syn", "--id", "syn",
-                        "--dev-count-only", "--dev-allow-partial-genome", "--dev-count-genome", "hg19", "--dev-count-sites", "islands",
+                        "--count-only", "--allow-partial-genome", "--count-genome", "hg19", "--count-sites", "islands",
                         "--out", os.path.join(W, "r.html"), "--bundle", b], cwd=IF, capture_output=True, text=True)
     if p.returncode != 0 or not os.path.exists(b):
         L.append(f"  planted islands {r_isl}, elsewhere {r_out}: RUN FAILED (exit {p.returncode}) {p.stdout[-600:]} {p.stderr[-600:]}"); bad += 1; continue

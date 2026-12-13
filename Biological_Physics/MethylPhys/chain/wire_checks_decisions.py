@@ -140,9 +140,9 @@ def W_RETIRED():
     main = next(n for n in T.body if isinstance(n, ast.FunctionDef) and n.name == "main"); msrc = ast.get_source_segment(rs, main)
     fc = msrc[msrc.index("if a.full_chain:"): msrc.index("a._full_chain = dict(on=on, not_run=skip)")]
     code_lines = "\n".join(l.split("#")[0] for l in fc.split("\n"))
-    off_button = not any(s in code_lines for s in ("dev_seq_copies = True", "dev_info_sphere = True", "dev_territories = True", "dev_genome_globe = True", '"sky")'))
-    h1, b1 = _guarded(msrc, {"read_in_mix", "cscore_in_mix", "read_whole", "cscore_sky", "atlas_sky_png", "changes_sky_png", "RG.build", "sequencing_reference"}, "dev_old_readings")
-    h2, b2 = _guarded(msrc, {"library_floor", "copy_distribution"}, "dev_library_floor")
+    off_button = not any(s in code_lines for s in ("seq_copies = True", "info_sphere = True", "territories = True", "genome_globe = True", '"sky")'))
+    h1, b1 = _guarded(msrc, {"read_in_mix", "cscore_in_mix", "read_whole", "cscore_sky", "atlas_sky_png", "changes_sky_png", "RG.build", "sequencing_reference"}, "old_readings")
+    h2, b2 = _guarded(msrc, {"library_floor", "copy_distribution"}, "library_floor")
     site = next(n for n in T.body if isinstance(n, ast.FunctionDef) and n.name == "_site_counts"); ssrc = ast.get_source_segment(rs, site)
     no_v21_key = "sites_sequencing_key" not in ssrc and "clock_cpgs" in ssrc
     chain = [os.path.join(HERE, f) for f in os.listdir(HERE) if f.endswith(".py") and not f.startswith(("wire_check", "build_", "dev_"))] + [os.path.join(HERE, "MethylPhys_Interface", "run_sample.py")]

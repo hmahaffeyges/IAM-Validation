@@ -1,7 +1,7 @@
 {
  "gsm": "GSM1866968",
  "genome": "mm10",
- "counter": "run_sample.py --dev-count-only (chain Stage Q2), GitHub erase_test.yml",
+ "counter": "run_sample.py --count-only (chain Stage Q2), GitHub erase_test.yml",
  "held_err": 0.04398346936771087,
  "held_opp": 397081,
  "loose_share": 0.10449129239230064,

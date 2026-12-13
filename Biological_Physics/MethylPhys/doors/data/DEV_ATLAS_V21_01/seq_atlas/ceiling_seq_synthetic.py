@@ -24,11 +24,11 @@ cpg = cpg[ok].astype(np.int64); mu = mu[ok]; sd = np.nan_to_num(sd[ok]); ch = K.
 cpg, first = np.unique(cpg, return_index=True); mu, sd, ch, ps = mu[first], sd[first], ch[first], ps[first]
 b = np.fromfile(BASE, np.uint8).reshape(-1, 2).astype(np.uint16); assert len(b) == HG19, len(b); n = b[cpg - 1, 1].astype(np.int64)
 res = {}; rng = np.random.default_rng(20261119)
-FL = ["--full-chain", "--dev-seq-ref", "auto", "--dev-seq-level", "donors", "--dev-terr-counted"]
+FL = ["--full-chain", "--seq-ref", "auto", "--seq-level", "donors", "--terr-counted"]
 dev = rng.normal(0, 1, len(mu)) * sd; L0 = np.clip(mu + dev, 0, 1)
 for name, lv in (("healthy", L0), ("half way", L0 + 0.5 * (0.5 - L0)), ("ceiling", np.full(len(mu), 0.5))):
     a = b.copy(); a[cpg - 1, 0] = rng.binomial(n, lv); tag = name.replace(" ", ""); f = os.path.join(W, tag + ".lbeta"); a.tofile(f); J = os.path.join(W, tag + ".json")
-    r = subprocess.run([sys.executable, "run_sample.py", "--dev-seq-beta", f, "--dev-seq-values", "1", "--specimen", "sorted b cells", "--id", "ceil_" + tag, *FL,
+    r = subprocess.run([sys.executable, "run_sample.py", "--seq-beta", f, "--seq-values", "1", "--specimen", "sorted b cells", "--id", "ceil_" + tag, *FL,
                         "--out", os.path.join(W, tag + ".html"), "--bundle", J], cwd=IF, capture_output=True, text=True)
     B = json.load(open(J)) if os.path.exists(J) else {}; os.remove(f)
     srt = ((B.get("development") or {}).get("metaa_atlas") or {}); isl = (((B.get("territories") or {}).get("sets") or {}).get("islands") or {})

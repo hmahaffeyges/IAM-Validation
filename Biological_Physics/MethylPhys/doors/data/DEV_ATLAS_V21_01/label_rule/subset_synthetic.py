@@ -5,8 +5,8 @@ naive and memory CD4 columns rest on one donor each. The instrument's job: the D
 One grid row per run (subset_grid.csv): a constructed sequenced sample whose truth at IAM-Atlas v2.1's sites is a mix of the IAM Sequencing
 Atlas's own columns (array_sites): CD4 at share 0.3 or 0.7, split between naive CD4 and memory CD4 (central and effector memory, half each)
 at memory fraction 0, 0.25, 0.5, 0.75 or 1; the rest monocytes 0.4 of it, NK cells 0.3, B cells 0.3. Each site's level varied as a person
-(logit-normal, sd 0.3, stated), reads Poisson(lam) per site at lam 3, 15 or 40. Read by run_sample.py --dev-seq-beta --dev-seq-values 1
---dev-seq-ref auto --cell-panel atlas --specimen "sorted cd4 t cells". Bars (subset_synthetic_score.py): 1. at lam 15 and 40, every row's
+(logit-normal, sd 0.3, stated), reads Poisson(lam) per site at lam 3, 15 or 40. Read by run_sample.py --seq-beta --seq-values 1
+--seq-ref auto --cell-panel atlas --specimen "sorted cd4 t cells". Bars (subset_synthetic_score.py): 1. at lam 15 and 40, every row's
 measured memory fraction (memory over memory plus naive CD4 columns) within 0.15 of the planted; 2. at lam 15 and 40, the measured total CD4
 (naive, memory and plain CD4 columns) within 0.1 of the planted. lam 3 is recorded, where it breaks.
 Range of the data: real: outside libraries 3 to 71 calls a site, the labeled cell 0.24 to 0.80 of the sample (crosslab_chain_table.csv);
@@ -37,7 +37,7 @@ p = expit(logit(np.clip(p, 1e-4, 1 - 1e-4)) + rng.normal(0, 0.3, len(p)))
 n = rng.poisson(lam, len(p)); k = rng.binomial(n, p)
 a = np.zeros((HG19, 2), np.uint16); a[cpg - 1, 0] = np.minimum(k, 65534); a[cpg - 1, 1] = np.minimum(n, 65534); fb = os.path.join(W, f"s{ROW}.lbeta"); a.tofile(fb)
 J = os.path.join(W, f"s{ROW}.json")
-r = subprocess.run([sys.executable, "run_sample.py", "--dev-seq-beta", fb, "--dev-seq-values", "1", "--dev-seq-ref", "auto", "--cell-panel", "atlas",
+r = subprocess.run([sys.executable, "run_sample.py", "--seq-beta", fb, "--seq-values", "1", "--seq-ref", "auto", "--cell-panel", "atlas",
                     "--specimen", "sorted cd4 t cells", "--id", f"s{ROW}", "--out", J.replace(".json", ".html"), "--bundle", J], cwd=IF, capture_output=True, text=True)
 B = json.load(open(J)) if os.path.exists(J) else {}
 sh = {x["cell"]: x["share"] for x in (B.get("cell_shares") or {}).get("cells") or []}

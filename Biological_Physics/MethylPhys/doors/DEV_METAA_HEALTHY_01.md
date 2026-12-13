@@ -124,7 +124,7 @@ or differently between cells of one type), measured once.
 `data/DEV_METAA_HEALTHY_01/layer1_samples.csv`), and IAM-Atlas v2.1 (public, committed: each cell type's healthy level at every site).
 
 **Bars:**
-1. **The counter (synthetic; `gain_counter_01.py`, output `gain_counter_01_summary.txt`; first run by calling the counter directly, then rewritten so each constructed file is read by `run_sample.py --dev-count-only`, with identical results):** constructed
+1. **The counter (synthetic; `gain_counter_01.py`, output `gain_counter_01_summary.txt`; first run by calling the counter directly, then rewritten so each constructed file is read by `run_sample.py --count-only`, with identical results):** constructed
    molecules with known loss and gain rates, recovered within 5 %, and the two sides within 5 % of each other at equal rates. **Met:** held
    side 0.956 to 0.965 of the expected rate, gain side 0.969 to 0.992; at equal rates gain over held 1.011. The slight shortfall is the same
    on both sides (the qualifying filter drops molecules carrying many errors); it is stated, not corrected.
@@ -133,12 +133,12 @@ or differently between cells of one type), measured once.
 3. **Unmarked side:** at the islands unmarked in all 79 (`stage_metaa_atlas.territory_sets`), |atlas median - eps_gain| <= 0.02 in at
    least 45 of the 56.
 
-Every file through `run_sample.py --dev-count-only` (`count_atlas_01.py`, on GitHub's machines); scorer `layer1_score.py`. If the unmarked
+Every file through `run_sample.py --count-only` (`count_atlas_01.py`, on GitHub's machines); scorer `layer1_score.py`. If the unmarked
 side misses with the atlas above the prediction, that excess is the healthy islands' accumulated drift, a reading in its own right
 (plan 48.3).
 
 **Layer 1, scored** (`data/DEV_METAA_HEALTHY_01/layer1_summary.txt`; 148 of 153 samples counted, 56 cell types, each file through
-`run_sample.py --dev-count-only` on GitHub's machines): bar 2 **not met** (22 of 56 within 0.02 on the marked side; 45 needed); bar 3
+`run_sample.py --count-only` on GitHub's machines): bar 2 **not met** (22 of 56 within 0.02 on the marked side; 45 needed); bar 3
 **not met** (37 of 56 on the islands). The misses split by platform, not by biology:
 
 | Cells in the atlas | Marked side, median gap | Islands, median gap |
@@ -180,7 +180,7 @@ the mean entropy over the sites. Held or held absent is IAM-Atlas v2.1's neutrop
 held, 2,622 held absent); the other 447 take the same proportion, so the mark is computed on the 5,553.
 
 **Data:** the three healthy blood granulocyte samples of the published sequencing atlas (GSE186458: GSM5652313, GSM5652314, GSM5652315;
-`data/DEV_METAA_HEALTHY_01/step3_samples.csv`), molecules never counted before, each read by `run_sample.py --dev-count-only` through
+`data/DEV_METAA_HEALTHY_01/step3_samples.csv`), molecules never counted before, each read by `run_sample.py --count-only` through
 `count_atlas_01.py` (now taking a sample list; default unchanged) on GitHub's machines. Granulocytes are mostly neutrophils; the atlas has no
 purified-neutrophil sequencing. The six arrays: the commissioned neutrophil references, read by the chain against the measured mark on the
 frozen sites (`metA_floors_v1_3_loo.csv`); against the derived mark each reading is multiplied by measured / derived.
@@ -197,7 +197,7 @@ on the atlas's anchor sites; adding it would be version 2, written before it run
 
 Version 2 was written after version 1 was seen, so it is confirmed on another laboratory's samples: the three cord-blood CD19+ B cells of
 GSE116229 (GSM4914800, GSM4914801, GSM4914802), counted by the leukemia replication's pass 1 (10 million read pairs, `run_sample.py
---dev-count-only`). Version 2's rule unchanged, against IAM-Atlas v2.1's B-cell level. **Bars:** marked side within 0.02; unmarked side
+--count-only`). Version 2's rule unchanged, against IAM-Atlas v2.1's B-cell level. **Bars:** marked side within 0.02; unmarked side
 within 0.02 (the three pooled). Scorer `confirm_01_score.py`. **Stated before:** cord blood is newborn and the atlas's B cells adult; the count
 is at fixed depth, while layer 1 read whole files. A second confirmation on another cell type follows, its series chosen by a fixed rule.
 
@@ -217,12 +217,12 @@ cell's own molecules, nothing fitted.
 ## Step 3 version 2: the held error at the identity sites (written and committed before its counts exist)
 
 Written after version 1 was scored and its diagnostic read (disclosed). One change: the granulocytes' held error is counted only at Met-A's
-neutrophil identity sites (`run_sample.py --dev-count-sites neutrophils`, `stage_q2_selfref.count_pat_sites`: Stage Q2's own rules, the
+neutrophil identity sites (`run_sample.py --count-sites neutrophils`, `stage_q2_selfref.count_pat_sites`: Stage Q2's own rules, the
 same held and held-absent molecules classed from all their calls; only the calls counted are restricted). A lone error at a site reads
 eps_site (1 - eps_nb)^2, its neighbors being mostly backbone CpGs, so eps_site = r / (1 - eps_nb)^2 with eps_nb version 1's genome-wide
 per-call rate on the same side. **Synthetic check (laptop, `sites_synthetic_01.py`, output `step3_01/sites_synthetic_01.txt`):** planted
 rates 0.06 (loss) and 0.05 (gain) at a site set, 0.03 and 0.02 elsewhere, are recovered once the neighbors' rate is divided out. The derivation, the sites, the six arrays and bar 1 are version 1's.
-Counts: the three granulocyte samples again, on GitHub (`count_atlas_01.py ... step3_samples.csv --dev-count-sites neutrophils`).
+Counts: the three granulocyte samples again, on GitHub (`count_atlas_01.py ... step3_samples.csv --count-sites neutrophils`).
 Scorer `step3_score_v2.py`.
 
 **Step 3 version 2, scored** (`data/DEV_METAA_HEALTHY_01/step3_02/step3_v2_summary.txt`): **bar 1 not met (0 of 6), further off than
@@ -261,7 +261,7 @@ molecules, not yet a derivation: the derivation is the physics of the loose shar
 Written after versions 1 and 2 were scored (not met) and the site rule read (disclosed). **What it rests on, stated before the bars (lesson
 C41):** Met-A's site rule (mean 0.75 to 0.95 or 0.05 to 0.25, spread at most 0.05, chosen on purified neutrophil arrays); and IAM-A's
 physics, already stated as the source of Met-A's baseline: a site's level = held share x held level + loose share x loose level + absent
-share x absent level. Each term is counted on the granulocytes' molecules at the identity sites (`run_sample.py --dev-count-sites
+share x absent level. Each term is counted on the granulocytes' molecules at the identity sites (`run_sample.py --count-sites
 neutrophils`, now also `stage_q2_selfref.count_pat_site_classes`: every call, the molecule classed from all its calls by Stage Q2's rules),
 the sites split by the atlas's neutrophil level (held at 0.5 or above). The site level goes through the atlas's own inverse transfer to the
 array scale and the mark follows; scorer `step3_score_v3.py`; the sites, the six arrays and bar 1 are version 1's. **What it is:** a baseline
@@ -353,7 +353,7 @@ in neutrophils. Purified neutrophils measured by sequencing split the two. **The
 level at the unmarked identity sites against the granulocytes' 0.0114: at least 0.020, the stand-in accounts for part of the gap; below 0.015,
 it does not; between, undecided. **Version 5's mark:** at each site the donors' mean sequencing level on the array scale (the atlas's inverse
 transfer) plus version 4's per-site difference; per site, where version 4 used one level per side (disclosed). Read by the one command's new
-bigWig route (`run_sample.py --dev-seq-beta CALL.bw,COV.bw`, `stage_seq_values.values_from_bigwig`, the sites' GRCh38 positions in
+bigWig route (`run_sample.py --seq-beta CALL.bw,COV.bw`, `stage_seq_values.values_from_bigwig`, the sites' GRCh38 positions in
 `atlas/v2.1/sites_key_hg38.parquet`); `v5_read.py`, `v5_score.py`. **Bar 1 (version 1's):** all six commissioned arrays read Normal
 (0.95-1.05) against the derived mark. **What it would mean:** the neutrophil's healthy mark from purified neutrophils' molecules and a
 measured property of each probe, with no neutrophil array; development until the four reserved donors confirm it.
@@ -508,7 +508,7 @@ Bar 2 met (a 5 % loss shows on all three). **Cause, checked offline (working not
 high-tail array about 1.3 % of readings fall at 0 and 1.6 % at 1, and the line is measured from plain means of the anchors, which clipping pulls
 inward. In this test the chain measured design II slope 1.0268 and offset -0.0167 (`synthetic_03_summary.txt`; planted 1.0301 and -0.0183).
 In the offline check, the same kind of array read about 1 with the planted line and about 0.989 with the line measured from it (working notes).
-The fix measures the line with readings at 0 or 1 counted as censored (`stage_metaa_atlas._line_censored`, run_sample.py `--dev-line-censored`,
+The fix measures the line with readings at 0 or 1 counted as censored (`stage_metaa_atlas._line_censored`, run_sample.py `--line-censored`,
 development, off by default, so no running reading changes). Offline it brought the high tail close to 1 and showed that on the noisiest real-range
 arrays one array's A / A_pred moves by up to about 0.005 from the noise draw alone, so one draw per condition cannot tell a bias from
 noise. Test 3 stands as not met under its bar.
@@ -516,7 +516,7 @@ noise. Test 3 stands as not met under its bar.
 ## Synthetic test 4's design (restored; disclosed)
 
 Test 4 (`DEV_METAA_HEALTHY_01/synthetic_04.py`, scorer `synthetic_04_score.py`, both committed before it ran) was test 3's three real-range
-arrays with ten noise draws each, through the one command with `--dev-line-censored`, against IAM-Atlas v2.1 only. Bars: 1. each of the 30 healthy
+arrays with ten noise draws each, through the one command with `--line-censored`, against IAM-Atlas v2.1 only. Bars: 1. each of the 30 healthy
 arrays inside Normal, 0.95 to 1.05; 2. each condition's mean of its 10 draws within 0.005 of 1; 3. a 5 % loss shows on each. Its design text and
 test 3's result were written into this record before test 4 ran, but a commit then in flight refreshed the working copy when it finished and
 erased them, so the commit that sent test 4 carried its scripts and not this text; it was restored after test 4 had run. The bars above are the
@@ -539,7 +539,7 @@ repository and on Zenodo).
 
 **Reference:** IAM-Atlas v2.1 only, in the mix of cells the IAM-Deconvolver measures; no same-run tare, no controls.
 
-**Synthetic test:** `DEV_METAA_HEALTHY_01/synthetic_05.py` (the one command with `--dev-line-censored`; one noise draw per Google machine, saved as
+**Synthetic test:** `DEV_METAA_HEALTHY_01/synthetic_05.py` (the one command with `--line-censored`; one noise draw per Google machine, saved as
 it finishes; scorer `DEV_METAA_HEALTHY_01/synthetic_05_score.py`, which refuses a draw whose line is not censored).
 
 **Range of the data:** real arrays (331 measured by the chain): design I slope 0.993 to 1.009, offset -0.006 to 0.002, noise 0.003 to 0.015; design
@@ -561,7 +561,7 @@ mean of its 10 draws is within 0.005 of 1; 3. on each of the 3, a 5 % loss raise
 
 All three bars met; test 3's weak array (as the scorer names it: test 2's weak condition carried into test 3), beyond the real range, read 0.99685 (recorded). With the line measured from censored anchors, the high
 tail's bias under the plain line (test 4: mean 0.99192) is gone. **Next:** the per-person rehearsal on the 100 spent healthy bloods, read with
-`--dev-line-censored` (its design above); then a fresh test on held healthy arrays.
+`--line-censored` (its design above); then a fresh test on held healthy arrays.
 
 ## Lock 1, the reference door (written and committed before its synthetic runs)
 
@@ -594,7 +594,7 @@ file stopped the run before any reading (exit 7, the file named); an unlisted fi
 command; the daily reference line in the day summary follows.
 
 ## The per-person rehearsal, read: met (`data/DEV_METAA_HEALTHY_01/wb100/wb100_summary.txt`, `wb100_readings.csv`; GitHub series run wb100_atlas, the one command on
-every atlas cell with `--dev-line-censored`; IAM-Atlas v2.1 only, no tare)
+every atlas cell with `--line-censored`; IAM-Atlas v2.1 only, no tare)
 
 98 of the 100 healthy bloods read A / A_pred inside Normal (bar 1 met); per laboratory 20, 20, 20, 18 and 20 of 20 (bar 2 met). The two outside
 are both GSE51032 (450K): 0.94451 and 0.94879.
@@ -623,7 +623,7 @@ repository and on Zenodo).
 **Reference:** IAM-Atlas v2.1 only, in the mix of cells the IAM-Deconvolver measures; no same-run tare, no controls.
 
 **Synthetic test:** `DEV_METAA_HEALTHY_01/synthetic_06.py` (every array through the one command with the rehearsal's flags, `--full-chain
---cell-panel atlas --dev-line-censored`; built from every cell in the real blood's measured mix; ten draws, one per Google machine, saved as each
+--cell-panel atlas --line-censored`; built from every cell in the real blood's measured mix; ten draws, one per Google machine, saved as each
 finishes; scorer `DEV_METAA_HEALTHY_01/synthetic_06_score.py`).
 
 **Range of the data:** real arrays (331 measured by the chain): design I slope 0.993 to 1.009, noise 0.003 to 0.015; design II slope 0.999 to
@@ -665,7 +665,7 @@ on a low-tail and a center array and keeps the exact values the line is measured
 
 **Found** (`synthetic_06_capture.json`, `cap_low.parquet`, `cap_center.parquet` in the build bucket; `synthetic_06_capture.py`; read by
 `DEV_METAA_HEALTHY_01/synthetic_06_capture_read.py` into `synthetic_06_capture_read.txt`): `--full-chain`
-turns on the development atlas ruler (`--dev-ruler`), so the whole-sample reading is made on the ruler-mapped values, not the array's own. The
+turns on the development atlas ruler (`--ruler`), so the whole-sample reading is made on the ruler-mapped values, not the array's own. The
 values the healthy line was measured on are a stretched copy of the input (low tail, design II: 1.0344 x input - 0.0154; center 1.0156 x input
 - 0.0065) and the low tail kept 383,131 of its 770,920 sites. The healthy prediction then measures the array's line again on those values, so
 the array's blur is handled twice: on the captured values the line measures design II slope 1.0295 (planted 0.9991). Read on the array's own
@@ -673,7 +673,7 @@ values with the chain's own mix, the low tail gives A / A_pred 0.99822 and the c
 share drift between neighboring subsets). **This also applies to the per-person rehearsal:** it ran with `--full-chain`, so its whole-sample
 A and prediction were on the ruler, where test 5 (without it) was on the array's own values; its 98 of 100 is a reading of that combination.
 
-**The fix (development, off by default):** `--dev-pred-raw` (`stage_metaa_atlas.PRED_RAW`): the healthy prediction and the A it is compared
+**The fix (development, off by default):** `--pred-raw` (`stage_metaa_atlas.PRED_RAW`): the healthy prediction and the A it is compared
 with are read on the array's own values; the ruler's whole-sample A is kept beside it.
 
 **The instrument's job:** a healthy blood array reads Normal on Met-A's gauge against IAM-Atlas v2.1.
@@ -682,7 +682,7 @@ with are read on the array's own values; the ruler's whole-sample A is kept besi
 
 **Reference:** IAM-Atlas v2.1 only, in the mix the IAM-Deconvolver measures; no tare.
 
-**Synthetic test:** `DEV_METAA_HEALTHY_01/synthetic_07.py` (test 6 with `--dev-pred-raw`, seed 20261137 + draw; ten draws on Google; scorer
+**Synthetic test:** `DEV_METAA_HEALTHY_01/synthetic_07.py` (test 6 with `--pred-raw`, seed 20261137 + draw; ten draws on Google; scorer
 `DEV_METAA_HEALTHY_01/synthetic_07_score.py`, which refuses any draw whose prediction was not read on the array's own values).
 
 **Range of the data:** the real arrays' lines as the chain measured them on 331 arrays, design I slope 0.993 to 1.009 and noise 0.003 to 0.015,
@@ -696,7 +696,7 @@ within 0.005 of 1; 3. a 5 % loss shows on each.
 ## The per-person rehearsal read again with the prediction on each array's own values (written and committed before any of its readings exists)
 
 The first rehearsal (98 of 100 inside Normal) ran with `--full-chain`, so its healthy prediction was measured on atlas-ruler values (the
-capture, above). The same 100 spent bloods are read again with `--dev-pred-raw` (series run `wb100_raw`, GitHub).
+capture, above). The same 100 spent bloods are read again with `--pred-raw` (series run `wb100_raw`, GitHub).
 
 **The instrument's job:** a healthy blood array reads Normal on Met-A's gauge against IAM-Atlas v2.1.
 
@@ -861,10 +861,10 @@ times (the chain's own 2.5 to 4.1); with the line measured on every site the sam
 identity sites of the cells found set aside), 1.0 to 1.5 times at site-by-site spread, the slope moving by 0.00006. Where half the spread is shared
 by the whole person, the chain also reads the cell's share lower (a sorted CD8 sample as low as 58 % CD8), which doubles the spread again; and a
 shift shared by every site cannot be told apart from the array's own offset by any line, so the wide line takes part of it out (neutrophils 0.0025
-against a truth of 0.0062). The chain change: `--dev-line-wide` (stage_metaa_atlas.LINE_WIDE, development). The width synthetic runs again,
+against a truth of 0.0062). The chain change: `--line-wide` (stage_metaa_atlas.LINE_WIDE, development). The width synthetic runs again,
 unchanged but for that flag (`width_synthetic_wide.py`).
 
-**The width synthetic with the wide line: not met, closer** (`DEV_METAA_HEALTHY_01/width_synthetic_wide_summary.txt`; 120 people, the one command with `--dev-line-wide`). The readings now spread
+**The width synthetic with the wide line: not met, closer** (`DEV_METAA_HEALTHY_01/width_synthetic_wide_summary.txt`; 120 people, the one command with `--line-wide`). The readings now spread
 1.6 to 4.1 times the truth (2.2 to 2.7 at site-by-site spread, was 2.5 to 4.1 with the anchors' line); centers 1.0018 to 1.0061; main cell found
 120 of 120. What remains is the array's own noise: at site-by-site spread the healthy people differ by only 0.09 % to 0.11 % in a cell's Met-A,
 and one array reads that Met-A with about 0.2 % uncertainty of its own (the repeat arm, one person read 20 times, gave 0.29 % to 0.54 % on the
@@ -874,7 +874,7 @@ included, as a new person's reading includes it.
 
 **The new-people test of the measured width (written and committed before it runs).** The instrument's job: a healthy person reads Normal on
 the gauge. Normal for each cell and spread: the 20 people just read (the donors), median plus or minus 1.96 times their spread. Twenty new
-healthy people per cell and spread, built the same way from a new seed (`width_new.py`), read by the one command with `--dev-line-wide`.
+healthy people per cell and spread, built the same way from a new seed (`width_new.py`), read by the one command with `--line-wide`.
 Bars: 1. at least 18 of each 20 new people inside Normal, every cell and spread; 2. every main cell found is the planted cell. Reported beside
 it, not scored: the donors' spread against sqrt(truth squared plus the instrument's own repeat spread squared), the repeat arm read again on
 the wide line (`width_diag3.py`). Scored by `width_new_score.py`. If met, the same rule is applied to the atlas's own donors: each cell's Normal
@@ -896,7 +896,7 @@ Fresh donors and fresh new people (new seeds for both, `width_new2.py`), built a
 **Bars:** 1. at least 18 of each 20 new people inside Normal, every cell and spread; 2. every main cell found is the planted cell. Scored by
 `width_new2_score.py`. If met, Normal on real samples is each cell's prediction interval from the atlas's own donors (read on Google now).
 
-**Each cell's healthy width on arrays, from IAM-Atlas v2.1's own donors: measured** (`atlas_donor_widths_summary.txt`, `atlas_donor_widths.csv`; 455 of the 456 build arrays read by the one command with `--dev-line-wide` on Google, `donors_wide.sh`; one array had no file). Grouped by the cell the Deconvolver found most
+**Each cell's healthy width on arrays, from IAM-Atlas v2.1's own donors: measured** (`atlas_donor_widths_summary.txt`, `atlas_donor_widths.csv`; 455 of the 456 build arrays read by the one command with `--line-wide` on Google, `donors_wide.sh`; one array had no file). Grouped by the cell the Deconvolver found most
 of (never the label); 26 cells with 3 or more arrays. Widths 0.70 % (central memory Th1 cells, 0.0070; NK cells 0.0076) to 5.2 % (neutrophils, 0.0515); blood cells' medians 0.98 to 1.01, so 1
 sits in the middle for them, within one width. Five cells' medians sit 2 to 5 widths below 1: cortical neurons 0.922, oligodendrocytes 0.925,
 astrocytes 0.906, effector CD8 T cells 0.919, vascular endothelium 0.841 (its arrays only 37 % endothelium by the Deconvolver); each comes from
@@ -1110,7 +1110,7 @@ reading from the number of donors). Nothing is set from the bloods scored here; 
 **Data (all spent; development, not commissioning):** 100 healthy whole bloods from each of four laboratories none of which gave the atlas
 donors: GSE235717 (the rehearsal's 100, already read on today's chain), and 100 drawn at random (seed 20261109) from the healthy controls of
 GSE318173 (Oslo, EPIC), the adults of GSE87571 (Uppsala, 450K) and GSE67393 (Tokushima, 450K), read by the one command on GitHub
-(`realblood_*_samples.csv`; --full-chain --cell-panel atlas --dev-line-wide).
+(`realblood_*_samples.csv`; --full-chain --cell-panel atlas --line-wide).
 
 **Bars:** 1. in each laboratory at least 90 % of the six cells' readings that have a Normal read Normal; 2. across the four, each cell at least
 85 %; 3. in each laboratory each cell's median gauge reading within 2 widths of 1 (no laboratory term left). **Known circularities, stated:**
@@ -1144,7 +1144,7 @@ cells read Normal whatever share of maturing neutrophils it carries.
 GRCh38: donor BM030613 (myelocyte S00JE0A1, metamyelocyte S00JFZA1, band S00JGXA1, segmented S00JHVA1) and donor BM060814 (S00VCUA1,
 S00VDSA1, S00VEQA1, S00VFOA1), whole-genome bisulfite, per-CpG level and coverage tracks (a third donor, BM160614, holds RNA only). The
 chain reads such track pairs at the atlas's sites already (`stage_seq_values.values_from_bigwig`) and carries provisional array columns
-beside the atlas's own shares (`--dev-provisional`, Stage D21), as the megakaryocyte column was carried.
+beside the atlas's own shares (`--provisional`, Stage D21), as the megakaryocyte column was carried.
 
 **Steps, each written and committed before it runs:**
 1. **Platform bridge:** the two donors' segmented bone-marrow neutrophils, read at IAM-Atlas v2.1's sites, against the atlas's neutrophil
@@ -1238,7 +1238,7 @@ seed 20261013). The check now writes both readings under the same file names in 
 **Each array's response curve on its own calibrators (chain change, development; its synthetic written before it runs).** IAM-Atlas v2.1's
 20 blood cell types hold hundreds of sites at the same level across the whole range (design II 4,671, 483, 354, 440, 359, 198, 254 and
 7,130 sites in the bins 0.1 to 0.9 with all 20 within 0.10; design I 5 to 309), so a blood array carries its own calibrators across the
-range, not only at the two ends the self-tare uses. `stage_t_selftare.curve_cal` (`--dev-curve-cal`): the cells found by a first
+range, not only at the two ends the self-tare uses. `stage_t_selftare.curve_cal` (`--curve-cal`): the cells found by a first
 Deconvolver pass; calibrators where all of them agree, never islands or domains; per design, one point per 0.05 of atlas level with 20 or
 more sites, made monotone; every site of that design mapped. Offline on one constructed blood with a planted bend: design II's median error
 against the truth 0.0427 before, 0.0073 after (the planted noise's level). **Synthetic, written before it runs** (`curve_synthetic.py`,
@@ -1259,7 +1259,7 @@ megakaryocyte column. Off: the two library floors (failed their own tests), the 
 synthetic).
 
 **Each array's response curve on its own calibrators, on the 57 real donors: not met. (VOID, 2026-11-09 3 AM: the chain handed the calibration the self-tare's design table, its 6,963 anchor probes only, so about 6,400 sites were calibrated; my error. Read again with the full design table, below.)** (`gmp_curve_diag_summary.txt`). Every donor
-read by the one command with `--dev-curve-cal`: design II was mapped on all 57 (largest correction 0.010 to 0.026), design I on none (a
+read by the one command with `--curve-cal`: design II was mapped on all 57 (largest correction 0.010 to 0.026), design I on none (a
 sorted neutrophil array holds fewer than 3 levels with 20 calibrators on design I). The GMP share did not move (median 0.0107 to
 0.0114; 29 donors above 0.01 before and after), nor the laboratories' departures in GMP's direction (spread of laboratory
 medians on design II 0.0899 before and after) or the neutrophils' Met-A. So the laboratories' departure is not a smooth function of
@@ -1267,7 +1267,7 @@ level on each design: it sits at particular sites, which a curve through the cal
 through the same pipeline, so it is not the depositors' processing. The array's own control probes (read at intake) separate the seven
 laboratories (negative-control level +0.50 and conversion efficiency +0.57 with the GMP share; signal to background +0.73 with design I's
 departure) but not the donors within a laboratory (-0.25 to +0.26), so with seven laboratories they do not establish a cause.
-`--dev-curve-cal` stays built and off (it failed its own test on real donors); its synthetic's result is recorded when it lands.
+`--curve-cal` stays built and off (it failed its own test on real donors); its synthetic's result is recorded when it lands.
 
 **The curve synthetic, read: not met, and the cause found in the chain (my error).** All 48 readings made (`curve_synthetic_summary.txt`);
 the calibrated readings came out almost the same as the raw ones (share distance from the unbent reading 0.10 to 0.14 for laboratory A,
@@ -1281,7 +1281,7 @@ real-donor reading above (same table). Both run again unchanged otherwise. Seen 
 step 1) rescales only the probes in its own table, 6,963 anchors, and leaves every other site at Stage 1's value; per-cell Met-A, C-Score and
 the departures read those values, and the array's line their prediction divides out is measured on the firmly held sites, 99.9 % of which
 are outside that table. So 3 to 7 % of each cell's identity sites (neutrophils 417 of 6,000, monocytes 190) are corrected twice. The
-whole-sample reading uses the ruler's full design table and the Deconvolver Stage 1's values, so neither is touched. `--dev-one-scale`:
+whole-sample reading uses the ruler's full design table and the Deconvolver Stage 1's values, so neither is touched. `--one-scale`:
 the per-cell readings on Stage 1's values with the same line, the old path's per-cell Met-A kept beside it in the bundle.
 **Synthetic** (`one_scale_synthetic.py`, `one_scale_synthetic_score.py`): six constructed healthy bloods through no line, the donors'
 typical line and their worst, and a 3 % neutrophil loss; bars: under the worst line each cell's reading within 0.005 of no line (median);
@@ -1297,7 +1297,7 @@ raw, 0.04 to 0.15 calibrated) and the calibration moved a clean array by 0.01 to
 the calibration takes out a large smooth bend and adds error of its own on small ones. Real donors (43 of 57 read again so far,
 `gmp_curve_diag2_rows.csv`): the GMP share does not fall (20 donors above 0.01 before, 21 after), the laboratories'
 design II departures spread more (0.0899 to 0.1264), Met-A's spread between laboratory medians is unchanged (0.1199 to 0.1171). The
-laboratories' distortion is not a smooth curve; `--dev-curve-cal` stays built and off.
+laboratories' distortion is not a smooth curve; `--curve-cal` stays built and off.
 
 **One scale, the published probe masks and three of the four laboratories' lines (development; nothing scored; GSE235717's bundles were not read for its lines).** One-scale synthetic
 (`one_scale_synthetic_summary.txt`, 36 readings): not met. The double correction is not what moves the readings: the uncorrected Met-A moves

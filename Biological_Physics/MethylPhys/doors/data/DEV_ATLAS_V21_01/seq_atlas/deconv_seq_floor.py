@@ -1,6 +1,6 @@
 """The IAM-Deconvolver on sequencing: the share floor by depth (measured, not scored; written and committed before it runs). A pure cell of the
 atlas, read at a few reads per site, gives some share to other cells from counting alone; this measures how much, at 5, 10, 20 and 40 reads
-per marker site, for 6 pure cells (seed 20261031), through the one command (run_sample.py --dev-seq-beta FILE --dev-seq-values 1 --dev-seq-ref
+per marker site, for 6 pure cells (seed 20261031), through the one command (run_sample.py --seq-beta FILE --seq-values 1 --seq-ref
 auto --specimen unknown), so a sorted sample's share outside its own cell is read against the floor at its own depth (the purity check).
 Usage: python3 deconv_seq_floor.py WORKDIR OUT.txt"""
 import sys, os, json, subprocess, numpy as np, pandas as pd
@@ -16,7 +16,7 @@ for j, (c0, N) in enumerate(runs):
     p = mu[c0].fillna(0).clip(0, 1); a = np.zeros((SV.HG19_CPGS, 2), np.uint16)
     ii = idx.reindex(p.index).dropna().astype(np.int64); kk = rng.binomial(N, p.loc[ii.index].to_numpy())
     a[ii.to_numpy() - 1, 0] = kk; a[ii.to_numpy() - 1, 1] = N; f = os.path.join(W, f"pure{j}.lbeta"); a.tofile(f); b = os.path.join(W, f"pure{j}.json")
-    subprocess.run([sys.executable, "run_sample.py", "--dev-seq-beta", f, "--dev-seq-values", "1", "--dev-seq-ref", "auto", "--specimen", "unknown",
+    subprocess.run([sys.executable, "run_sample.py", "--seq-beta", f, "--seq-values", "1", "--seq-ref", "auto", "--specimen", "unknown",
                     "--id", f"pure{j}", "--out", os.path.join(W, f"pure{j}.html"), "--bundle", b], cwd=os.path.join(C, "MethylPhys_Interface"),
                    capture_output=True, text=True)
     cs = json.load(open(b)).get("cell_shares") or {}; sh = {x["cell"]: x["share"] for x in cs.get("cells") or []}

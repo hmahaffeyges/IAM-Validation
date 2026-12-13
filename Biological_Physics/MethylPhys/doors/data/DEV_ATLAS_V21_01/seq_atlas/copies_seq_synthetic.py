@@ -4,7 +4,7 @@ site, and flags the cells with fewer than one.
 Known answer (seed 20261120): 4 constructed sequenced samples, each two cells of the IAM Sequencing Atlas (b cells and monocytes, shares
 0.9 and 0.1), every site of IAM-Atlas v2.1 given exactly n reads (n 4, 8, 20, 60) with methylated reads drawn from the mixed level; copies
 of a cell per site are its share times n (monocytes 0.4, 0.8, 2, 6; b cells 3.6, 7.2, 18, 54), as found by the Deconvolver. Written as .lbeta
-and read by run_sample.py --dev-seq-beta FILE --dev-seq-values 1 --dev-seq-ref auto --full-chain --specimen unknown. Bars: every reported
+and read by run_sample.py --seq-beta FILE --seq-values 1 --seq-ref auto --full-chain --specimen unknown. Bars: every reported
 copies_per_site within 10 % of the Deconvolver's share times n; the floor flag on exactly the cells with copies below 1.
 Usage: python3 copies_seq_synthetic.py WORKDIR OUT.txt"""
 import sys, os, json, subprocess, numpy as np, pandas as pd, pyarrow.parquet as pq
@@ -25,7 +25,7 @@ mu_b, mu_m = col("b cells"), col("monocytes"); okm = np.isfinite(mu_b) & np.isfi
 for n in (4, 8, 20, 60):
     lv = 0.9 * mu_b + 0.1 * mu_m; a = np.zeros((HG19, 2), np.uint8); c_ = cpg[okm]
     a[c_ - 1, 1] = n; a[c_ - 1, 0] = rng.binomial(n, lv[okm]); f = os.path.join(W, f"mix{n}.lbeta"); a.astype(np.uint16).tofile(f); J = os.path.join(W, f"mix{n}.json")
-    r = subprocess.run([sys.executable, "run_sample.py", "--dev-seq-beta", f, "--dev-seq-values", "1", "--dev-seq-ref", "auto", "--full-chain", "--specimen", "unknown",
+    r = subprocess.run([sys.executable, "run_sample.py", "--seq-beta", f, "--seq-values", "1", "--seq-ref", "auto", "--full-chain", "--specimen", "unknown",
                         "--id", f"mix{n}", "--out", os.path.join(W, f"mix{n}.html"), "--bundle", J], cwd=IF, capture_output=True, text=True); os.remove(f)
     B = json.load(open(J)) if os.path.exists(J) else {}
     for x in ((B.get("met_a_each_cell") or {}).get("cells") or []):
