@@ -1,0 +1,558 @@
+# Inputs and reference files
+
+_Generated from IAM-Web by private/board/inputs_doc.py; do not edit by hand._
+
+What the chain can read, how a sample gets to the one button, and every file the chain reads to measure it.
+
+## 1. Inputs of the one button (run_sample.py)
+
+Every option is listed. Its help text at the terminal is generated from the same table, so the two cannot differ.
+
+### 1.1 Sample data
+
+| Option | Takes | What the chain does with it | What it cannot give | Runs on the branch | Status |
+|---|---|---|---|---|---|
+| `--grn` | the array's green-channel raw file (IDAT, .gz allowed), given with --red: Illumina EPIC v1, EPIC v2 or 450K, read from the file's header | EPIC v1 and 450K: Stage 0 custody and control-probe checks, Stage 1 calibration (methylprep 1.7.1, pinned manifests); EPIC v2: the same checks, calibration by SeSAMe, replicate probes averaged onto EPIC v1 names; then every reading on IAM-Atlas v2.1's sites | 450K covers fewer of the atlas's sites; the coverage gate states how many. Arrays carry no molecules: the molecule readings (counter, coupling, run lengths, origin) do not apply | not yet run end to end | IN USE |
+| `--red` | the array's red-channel raw file (IDAT, .gz allowed), given with --grn | as --grn | as --grn | not yet run end to end | IN USE |
+| `--betas` | a table of methylation values per array site (CSV: site id, value) read as an array sample; the Deconvolver and every array reading run on it | every array reading on the values as given | no custody or control-probe checks (no raw files); the calibration that produced the values is the provider's | not yet run end to end | IN USE |
+| `--pat` | a molecule file of a bisulfite or enzymatic sequencing library (wgbstools .pat or .pat.gz, hg19 CpG numbering): every molecule with its CpG pattern | every sequencing reading: intake and sex from chrX/chrY, the Deconvolver on Atlas_IAMCell v3, each cell scored on IAM's Law, the whole-sample count read by origin, the Law Sphere, the Locator, regions, the window reader | no fragment ends or lengths (give --fragment-bam beside it for the fragment family) | not yet run end to end | IN USE |
+| `--geo-pat` | a GEO sample accession (GSM...) whose molecule file is fetched and read as --pat | as --pat | only samples GEO publishes as .pat files | not yet run end to end | IN USE |
+| `--geo-dir` | where --geo-pat files are written (default: a temporary folder) | - | - | not yet run end to end | IN USE |
+| `--bam` | an aligned bisulfite or enzymatic sequencing BAM (bwa-meth or Bismark), given with --ref-fasta; the chain counts the molecules itself | as --pat, plus the fragment family from the same file when it is paired-end, and the conversion rate from non-CpG cytosines | - | not yet run end to end | IN USE |
+| `--ref-fasta` | the indexed reference FASTA the --bam was aligned to | - | - | not yet run end to end | IN USE |
+| `--assembly` | the genome build of --bam (hg19; mm10 is read for counts only) | - | - | not yet run end to end | IN USE |
+| `--fragment-bam` | an aligned paired-end BAM of the same library as --pat, read only for fragment ends and lengths (size profile, nucleosome footprint, positioning sharpness, and their check against the Deconvolver's shares); with --bam that same file is read | the fragment family | - | not yet run end to end | IN USE |
+| `--coverage` | a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels | every reading made from per-CpG counts: the Deconvolver, regions, the globes, the residual sky | the molecule readings (counter, coupling, run lengths, origin): the file keeps no molecule linkage; the report says so | not yet run end to end | IN USE |
+| `--coverage-format` | the --coverage file's format: auto (read from its first line), bismark-cov, cpg-table or level-bedgraph | - | - | not yet run end to end | IN USE |
+| `--genome` | the genome build of --coverage positions: hg19, or hg38 (moved to hg19 with the UCSC chain) | - | - | not yet run end to end | IN USE |
+| `--cpg-bed` | the hg19 CpG dictionary (CpG.bed.gz of the aligner index release hg19-bwameth-index-v1); needed with --coverage (or IAM_CPG_BED) | - | - | not yet run end to end | IN USE |
+| `--alignment-qc` | a JSON from the alignment step with its conversion rate and duplicate fraction, read by intake | - | - | not yet run end to end | IN USE |
+
+### 1.2 About the sample
+
+| Option | What it is | Status |
+|---|---|---|
+| `--specimen` | what the sample is (whole blood, buffy coat, plasma, serum, tissue, sorted cells, ...); picks the route only, never the cell: the Deconvolver decides what is in it | IN USE |
+| `--sex` | declared sex (F or M), optional; when given it is compared with the sample's own sex chromosomes, otherwise the sample's sex is recorded | IN USE |
+| `--age` | declared age in years, optional; recorded, read by no stage | IN USE |
+| `--id` | the sample's name in the report and bundle | IN USE |
+| `--patient-id` | an already-hashed identifier of the person; a cleartext one is hashed here | IN USE |
+| `--covariate` | a phenotype or covariate recorded with this run, repeatable (for example --covariate cohort=X); recorded, read by no stage | IN USE |
+| `--covariates` | a JSON object of covariates, merged with any --covariate | IN USE |
+| `--array-type` | the declared array type (EPIC_v1, EPIC_v2, HM450); omit to take it from the IDAT header | IN USE |
+| `--seq-chemistry` | the chemistry of the sequencing input (bisulfite or enzymatic conversion) | IN USE |
+| `--seq-cell` | the cell type of a sorted or isolated sequenced sample, when known; otherwise the Deconvolver's main cell is used, never the specimen's words | IN USE |
+| `--cell-panel` | the cells the Deconvolver splits the sample into: 'atlas' (every cell type of the reference atlas: Atlas_IAMCell v3 for sequencing, IAM-Atlas v2.1 for arrays) or 'blood' (the six blood cells) | IN USE |
+
+### 1.3 An earlier sample of the same person
+
+| Option | What it is | Status |
+|---|---|---|
+| `--prior-betas` | the values of an earlier array of the same person (as written by --save-betas), given with --prior-bundle, for the difference map | IN USE |
+| `--prior-bundle` | the bundle of that earlier sample; the difference is refused unless both carry the same identifier hash, array type and pipeline | IN USE |
+| `--prior-pat` | a molecule file of an earlier sample of the same person or specimen, for the genome globe's comparison | IN USE |
+| `--prior-geo-pat` | the same as --prior-pat, fetched from GEO | IN USE |
+| `--prior-name` | what the earlier file is, as the globe names it | IN USE |
+
+### 1.4 Outputs
+
+| Option | What it is | Status |
+|---|---|---|
+| `--out` | the report (HTML) to write; the researcher and plain PDFs are written beside it | IN USE |
+| `--bundle` | where to write the bundle (JSON): every stage's output | IN USE |
+| `--no-bundle` | do not write the bundle beside the report (it is written by default) | IN USE |
+| `--ledger` | append one row per run to this JSONL ledger (default: evidence_ledger.jsonl beside the report) | IN USE |
+| `--intake-log` | append intake and integrity records here | IN USE |
+| `--manifest-dir` | write the immutable per-sample manifest here | IN USE |
+| `--save-betas` | also write the sample's calibrated array values (after the detection mask) as cpg_id,beta (.parquet or .csv) | IN USE |
+| `--globe-blocks-out` | save the Globe's score per block of 10 neighboring sites (kept for pooling across samples) | IN USE |
+| `--q2-counts-out` | save the maintenance counter's raw tallies, stamped with the counter's fingerprint (kept for re-reading without the molecules) | IN USE |
+| `--law-counts-out` | save the sample's per-unit molecule counts and its shares (what --build law-sphere-sweep and law-sphere-fit read) | IN USE |
+| `--law-sphere-out` | save the Law Sphere's per-unit layers | IN USE |
+| `--explorer-spec` | also write the report globe's layers as a Globe Explorer spec (JSON) | IN USE |
+| `--banner` | a statement printed at the top of the report and both PDFs (for example that a change was planted into the sample for a test) | IN USE |
+
+### 1.5 Run controls
+
+| Option | What it is | Status |
+|---|---|---|
+| `--workers` | processes used to count --bam | IN USE |
+| `--q2-positions` | the hg19 CpG positions file (hg19_cpg_positions.npz; or IAM_Q2_POSITIONS): the counter also tallies the maintenance error by CpG density | IN USE |
+| `--sesame-rscript` | the Rscript of an environment with Bioconductor sesame, for EPIC v2 arrays (default: Rscript on the PATH, or METHYLPHYS_SESAME_RSCRIPT) | IN USE |
+| `--no-territories` | skip the region readings | IN USE |
+| `--no-locator` | skip the Locator (where the sample changed, place by place) | IN USE |
+| `--no-info-sphere` | skip the information sphere | IN USE |
+| `--no-prefetch` | run each molecule pass on its own, one after another, instead of side by side (results are identical; uses less memory) | IN USE |
+| `--no-intake` | skip Stage 0 (recorded in the report as skipped) | IN USE |
+
+### 1.6 Measurements by role (readings that need a measurement no sequencing file carries)
+
+| Option | What it is | Status |
+|---|---|---|
+| `--hairpin-pairs` | double-stranded (hairpin-linked) pairs at held CpGs: columns nM, nH, nU (both, one, no strand marked) and optional x (looseness); without it the dyad triple is not available | IN USE |
+| `--nascent` | a pulse-labeled nascent-strand time course at held CpGs: columns hours, meth, calls, x; without it the copy-timing lag is not available | IN USE |
+| `--cycle-hours` | the measured cell-cycle time in hours; without it the lag's share of held loss is not read | IN USE |
+| `--cycle-hours-se` | the standard uncertainty of --cycle-hours | IN USE |
+| `--donor-ratio` | the measured SAM/SAH ratio of the sample's tissue; without it the methyl-donor pressure is not available | IN USE |
+| `--donor-ratio-se` | the standard uncertainty of --donor-ratio | IN USE |
+
+### 1.7 Builders (tools; no sample is read)
+
+| Option | What it is | Status |
+|---|---|---|
+| `--build` | build a reference or a reference picture instead of reading a sample (see the --build-* options) | IN USE |
+| `--build-about` | with --build info-globe: the explanation beside the picture | IN USE |
+| `--build-input` | with --build: the input file (a level matrix for info-sphere; a per-CpG table for seq-table) | IN USE |
+| `--build-groups` | with --build info-sphere: JSON {name: [site ids]} of site groups | IN USE |
+| `--build-random` | with --build info-sphere: random groups per named group (default 500) | IN USE |
+| `--build-out` | with --build: where the built file is written | IN USE |
+| `--build-samples` | with --build: the samples list or the table's FORMAT:GENOME:CPG_BED | IN USE |
+| `--build-cell` | with --build: the cell's name | IN USE |
+| `--build-block` | with --build seq-atlas: the block of hg19 CpGs, 0-based, end excluded | IN USE |
+| `--build-name` | the atlas's name on a picture built from --build-input | IN USE |
+| `--build-construction` | with --build info-sphere: the construction used | IN USE |
+| `--build-mix` | with --build constructed-draw: atlas tissues added and their shares (test material only) | IN USE |
+| `--build-depth` | with --build constructed-draw: reads per site in each half | IN USE |
+| `--build-with-mk` | with --build seq-deconv-ref: keep the megakaryocyte column | IN USE |
+| `--law-counts` | with --build law-sphere-sweep or law-sphere-fit: the run's saved counts (its shares), with --pat | IN USE |
+| `--law-vary` | with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range, KEY=LO:HI:N | IN USE |
+| `--law-vary-cell` | with --law-vary share=LO:HI:N: the cell whose share is varied | IN USE |
+| `--genome-region` | with the genome globe: CpGs per region (default 1000) | IN USE |
+
+### 1.9 Options being removed from the finished one button
+
+| Option | What it is | Status |
+|---|---|---|
+| `--slide-ref-table` | same-run control samples to tare against: the field's comparison; IAM's gauge needs no controls | TO REMOVE: the gauge is fixed by the law, never tared with other samples |
+| `--iama-ref-table` | same-run control samples to tare the maintenance reading against: the field's comparison | TO REMOVE: the gauge is fixed by the law, never tared with other samples |
+| `--site-table` | the retired per-site table route of the earlier chain | TO REMOVE: the counter reads molecules; the per-site position route was retired |
+| `--seq-pipeline` | the pipeline that produced --site-table | TO REMOVE with --site-table |
+| `--slide-ref-A` | same-run control values to tare against: the field's comparison; IAM's gauge needs no controls | TO REMOVE: the gauge is fixed by the law, never tared with other samples |
+| `--metaa-atlas-ref-A` | control values to tare an array reading against: the field's comparison | TO REMOVE: the gauge is fixed by the law, never tared with other samples |
+| `--engine` | kept so recorded commands still run | TO REMOVE: one engine |
+| `--commissioned-only` | read only the instruments commissioned on the earlier chain | TO REMOVE: the finished chain has no development readings to switch off |
+| `--full-chain` | every development reading beside the commissioned ones | TO REMOVE: every reading of the finished chain runs by default |
+| `--atlas-v2` | the earlier atlas v2 for development options | TO REMOVE: replaced by IAM-Atlas v2.1 and Atlas_IAMCell v3 |
+| `--no-floor-class` | read the islands without the islands floor route | TO REMOVE or describe: a development switch |
+| `--no-lab-correction` | read without the laboratory correction | TO REMOVE or describe: a development switch |
+| `--lambda-bam` | the same reads aligned to the lambda spike-in genome alone, for the conversion meter on lambda | DECIDE: fold into --bam (the BAM's lambda contig) or keep as an input |
+| `--lambda-fasta` | the lambda genome FASTA (NC_001416.1) for --lambda-bam | DECIDE with --lambda-bam |
+
+## 2. Specimen routes
+
+No specimen is refused for its type. Each word below was sent through the intake's own functions when this document was built.
+
+| Specimen word | Route |
+|---|---|
+| whole blood | whole blood |
+| buffy coat | buffy coat |
+| PBMC | cellular mixture |
+| plasma | cell-free DNA |
+| serum | cell-free DNA |
+| cfDNA | cell-free DNA |
+| cell-free DNA | cell-free DNA |
+| liquid biopsy | cell-free DNA |
+| urine cfDNA | cell-free DNA |
+| CSF cell-free DNA | cell-free DNA |
+| urine | cellular mixture |
+| saliva | cellular mixture |
+| buccal swab | cellular mixture |
+| stool | cellular mixture |
+| CSF | cellular mixture |
+| bone marrow | cellular mixture |
+| tissue | cellular mixture |
+| tumor | cellular mixture |
+| biopsy | cellular mixture |
+| FFPE tissue | cellular mixture |
+| cell line | cellular mixture |
+| cultured cells | cellular mixture |
+| sorted CD8 T cells | named cell |
+| isolated neutrophils | isolated neutrophils |
+| sperm | cellular mixture |
+| unknown | cellular mixture |
+| (none given) | cellular mixture |
+
+## 3. Routes into the one button
+
+| Route | Takes | Where | What it does | Machine | Note |
+|---|---|---|---|---|---|
+| split_align | FASTQ in SRA (by run accession) | .github/workflows/split_align.yml with Biological_Physics/MethylPhys/doors/data/DEV_ERASE_01/erase_gh.sh | reads fetched in blocks from SRA (fastq-dump), aligned by bwa-meth to hg19 + lambda + pUC19 on up to 20 GitHub machines (the index streamed from the release hg19-bwameth-index-v1 and checked against its SHA256SUMS), duplicates marked, molecules written as .pat per chunk and merged (merge_pats.py), then read once by the one button | GitHub, up to 20 machines; a 30-60 GB run in a few hours | to finish: a researcher's own FASTQ files as well as SRA accessions; the one button called with no development option |
+| cov_read | published per-CpG tables (Bismark .cov, CpG tables) | .github/workflows/cov_read.yml with a committed job script | the hg19 CpG dictionary taken once from the index release (checksum verified), each table written onto the chain's CpG numbering and read by the one button, one sample per job | GitHub | now also the one button's own --coverage option |
+| geo_pat | GEO molecule files | .github/workflows/geo_pat.yml; the one button's --geo-pat | the .pat file fetched from GEO by accession and read as --pat | GitHub or Google | - |
+| my_samples | IDAT pairs in a repository folder | .github/workflows/my_samples.yml | each IDAT pair in the folder read by the one button | GitHub | to update: it still offers same-run control references (the retired tare) and names older specimen words |
+| google_button | any input, whole genome | Google machines started by the lab's launcher (gcp.py) with a job script | the full Atlas_IAMCell v3 fetched and checked, then the one button; every output copied to the bucket as it is written | Google, 4-8 CPUs, 16-32 GB | for runs that need the full sequencing atlas (about 25 GB) |
+
+## 4. Reference files
+
+### 4.1 Outside the repository
+
+| Release | Kind | Source | How it is fetched | How it is checked | Read by |
+|---|---|---|---|---|---|
+| Atlas_IAMCell_v3 (14 archives: tier0 and tier1 layers) | sequencing reference atlas | Zenodo 10.5281/zenodo.25001829 (also the Google bucket atlas_release/dist) | tools/fetch_atlas_v3.py (resumable; each archive against SHA256SUMS.txt), then IAMCELL_ATLAS=<folder> | every archive's sha256 against the release's SHA256SUMS.txt; the reference door checks every manifest file's size and each file's sha256 when read (stage_iamcell_atlas.door) | stage_iamcell_atlas, stage_seq_atlas (Deconvolver reference v3), stage_law_sphere, stage_atlas_layers, stage_percell_law, stage_where |
+| Illumina manifests: HumanMethylation450k_15017482_v3.csv.gz, MethylationEPIC_v-1-0_B4.CoreColumns.csv.gz, HumanMethylationEPIC_manifest_v2.csv.gz | array manifests | Illumina, through methylprep's manifest cache | methylprep downloads on first use (IAM_MANIFEST / --manifest-dir to point at a copy) | each pinned by sha256 in stage_1_idat_calibration._check_pins (450K b40e210b..., EPIC v1 855064a2..., EPIC v2 697a46f2...); any other manifest is refused | Stage 0 intake (array type), Stage 1 calibration (EPIC v1, 450K) |
+| R + Bioconductor sesame and sesameData (EPICv2 annotation) | array calibrator (software and data) | Bioconductor (conda-forge / bioconda) | installed with R; sesameDataCache() once; the one button finds Rscript on the PATH, or METHYLPHYS_SESAME_RSCRIPT / --sesame-rscript | the steps SeSAMe used are recorded in the bundle (epic_v2.calibrator) | EPIC v2 IDAT pairs (dev_stages.epicv2_calibrate) |
+| UCSC hg19 annotation (cpgIslandExt, refGene, rmsk and others for the Locator's place tables) | genome annotation | hgdownload.soe.ucsc.edu goldenPath/hg19/database | tools/build_where_tables.py (builds where_units_v2, where_regions_v2, where_ref_v2 into Runtime Matrices/Where) | the built tables are in the repository with their sha256 | stage_where (the Locator) |
+| UCSC hg38ToHg19 chain | coordinate lift | UCSC, through pyliftover | pyliftover downloads on first use | positions that do not map, or map to several places, are dropped and counted | stage_seq_atlas.lift_to_hg19 (--coverage --genome hg38) |
+| hg19-bwameth-index-v1 (GitHub release of the repository) | aligner index and CpG dictionary | github.com/hmahaffeyges/IAM-Validation/releases/tag/hg19-bwameth-index-v1 (built once by build_index.yml) | streamed in parts listed in its SHA256SUMS by the alignment jobs (erase_gh.sh) and the coverage workflow (cov_read.yml) | the whole stream's sha256 against SHA256SUMS ('stream' line); CpG.bed.gz must hold 28,217,448 CpGs | alignment (bwa-meth on hg19 + lambda + pUC19), wgbstools' CpG.bed.gz for stage_seq_atlas.table_to_lbeta (--coverage, --cpg-bed / IAM_CPG_BED) |
+| hg19_cpg_positions.npz | CpG positions | the Google bucket ref/ and Zenodo (public genome, too large for the repository) | IAM_Q2_POSITIONS=<file> or --q2-positions | its own length against the CpG dictionary | stage_q2_selfref (density tallies), stage_v4 |
+| methylprep 1.7.1 | array calibrator (software) | PyPI | requirements.txt | version pinned in stage_1_idat_calibration._check_pins | Stage 1 (EPIC v1 and 450K IDAT pairs) |
+| mm10-bwameth-index-v1 (GitHub release) | aligner index (mouse) | github.com/hmahaffeyges/IAM-Validation/releases/tag/mm10-bwameth-index-v1 | as hg19 (INDEX_TAG_MM10) | stream sha256 against SHA256SUMS | alignment of mouse libraries (test material only) |
+
+### 4.2 In the repository
+
+Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain files whose code names the file (by name, or by folder and file stem).
+
+#### Atlas_Law_Calibration: each library's law calibration (laboratory terms)
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 401 | `b88a220b3a7f3def` | - | stage_atlas_layers.py, stage_iamcell_atlas.py, wire_checks.py |
+| atlas_law_calibration_v1.json | 18,471 | `19e4ba91351a5333` | JSON, keys: laboratory_terms, columns, version | stage_atlas_layers.py |
+| atlas_law_calibration_v3.json | 9,785 | `24399731bfa4bfb5` | JSON, keys: version, laboratory_terms, columns | stage_atlas_layers.py |
+
+#### Atlas_V21: the array atlas v2.1
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| sequencing_term_v1.json | 486 | `8413e6a5d5e16997` | JSON, keys: source, rule, a, b, basis, status, used_for | stage_array_law.py, stage_metaa_atlas.py |
+| sex_chromosome_sites_v21.json | 497,321 | `7cbb4a517fe4ce66` | JSON, keys: about, atlas_sites, x_sites, y_sites, sites_without_chromosome, manifests_sha256, array_probes, X_array, Y_array, source, X, Y | report_globe_v4.py |
+| sky_order_v21.npz | 2,538,475 | `c61c2f7efd8e6b2c` | arrays: order (813950,), unplaced (), nside (), sites_sha256 (), epic_manifest_sha256 (), hm450_manifest_sha256 () | report_globe_v4.py, stage_array_law.py, stage_metaa_atlas.py, stage_q2_globe.py |
+| territories_seq_band_v1.json | 343 | `b75d17db575132c2` | JSON, keys: islands, domains, rule | no chain code |
+
+#### Bare_Side: per-type measured D and spread (healthy_bare_side_v1)
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 423 | `9a405001b466564b` | - | stage_iamcell_atlas.py, wire_checks.py |
+| healthy_bare_side_v1.json | 10,067 | `a399da6b692e60d6` | JSON, keys: within_type_sd_lnD, between_type_sd_lnD, central_D0, types, slope_lnD_per_L | stage_law_constants.py |
+
+#### CScore_Limits: limits for spatial clustering of departures
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| cell_factors_v1.json | 690 | `e2b1754b825c5952` | JSON, keys: cells | stage_metaa_atlas.py |
+| platform_term_450k.json | 597 | `218aa88e68238dae` | JSON, keys: platform, bloods, neighbor_corr_median, factor, rule, source, status, record | stage_metaa_atlas.py |
+
+#### Celltype_Marker: marker panels (older tools)
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 843 | `8dbbd47e614ae525` | - | stage_iamcell_atlas.py, wire_checks.py |
+| detection_panel_v3.json | 552,100 | `30b3f774a286859e` | JSON, keys: markers, blood_ref, foreign_ref, blood_columns, noise_floor, not_detectable. version v3; built 2026-09-27 | toolkit_foreign_detection.py |
+| iamatlas_celltype_markers_v0_2.json | 200,311 | `e63d518f7cb08656` | JSON, keys: artifact_id, source_atlas, source_sha256, selection_method, selection_criterion, algorithm_provenance, n_top_per_celltype, n_celltypes, celltype_to_class, H_min_by_class, build_date, build_session ... | no chain code |
+| iamatlas_celltype_markers_v0_3_TRIAL.json | 353,405 | `76b8f82a2b3da578` | JSON, keys: markers_by_celltype, report. version v0_3_TRIAL; built 2026-09-22 | no chain code |
+| percell_exclusivity_v0.json | 20,373 | `bdbd8c3431f7dba6` | JSON, keys: entries | no chain code |
+| twin_family_thresholds_v1.json | 1,258 | `ac7163ee1aaddfa7` | JSON, keys: twin_r, cross_source_r, cross_source_low_coverage, cross_source_high_coverage, min_separating_loci, sep_delta, min_celltype_coverage, n_celltype_markers_per_celltype. version v1; built 2026-09-27 | dev_comp_methods.py, stage_atlas_u3.py |
+
+#### Clock_Sites: age-clock sites
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| epitoc2_sites.csv | 3,982 | `2839b1f6c1637063` | text table, 166 lines; header: # The 163 epiTOC2 mitotic-clock CpGs (Illumina probe IDs) with each site's per-round de novo methylation probability delta and fetal level beta0. | run_sample.py, stage_entropy_law.py, wire_checks_owed.py |
+| epitoc2_sites_v3.csv | 6,210 | `7e7eddd052e3ba3d` | text table, 166 lines; header: # The 163 epiTOC2 mitotic-clock CpGs (Teschendorff 2020, Genome Medicine 12:56) keyed by CpG number: the hg19 CpG index shared by the | run_sample.py, stage_entropy_law.py, wire_checks_owed.py |
+
+#### Coupling: coupling reference
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| coupling_reference_v1.json | 2,888 | `d80da242578ad1af` | JSON, keys: rule, reference, band, n_read, n_listed, source | stage_coupling.py |
+
+#### Deconv_Tools: Deconvolver reference: class maps, levels, lineage groups, plasma ranges
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 332 | `8990e3c2edd64b96` | - | stage_iamcell_atlas.py, wire_checks.py |
+| deconv_tools_ref_v1.json | 24,963 | `b38457db1993cf3d` | JSON, keys: version, built, types, lineage_group, G, has_classes, n_units, n_axis, rho, phi, healthy_plasma, source ... | no chain code |
+| deconv_tools_ref_v1_N.npz | 18,255,103 | `f25b6276170b00bc` | arrays: N (143455, 58) | no chain code |
+| deconv_tools_ref_v1_Nc.npz | 10,317,351 | `f0d57148123681c7` | arrays: Nc (143455, 58) | no chain code |
+| deconv_tools_ref_v1_P.npz | 13,261,367 | `3431fe299e631b17` | arrays: P (143455, 58) | no chain code |
+| deconv_tools_ref_v1_Q_held.npz | 12,099,647 | `a10f238afc4c3078` | arrays: Q_held (143455, 58) | no chain code |
+| deconv_tools_ref_v1_Q_loose.npz | 12,434,856 | `d418bf2de89fb25d` | arrays: Q_loose (143455, 58) | no chain code |
+| deconv_tools_ref_v1_Q_unm.npz | 11,454,368 | `f7f8ba3c0d0cfca7` | arrays: Q_unm (143455, 58) | no chain code |
+| deconv_tools_ref_v1_SIG.npz | 5,235,118 | `ab32af58c933d3cb` | arrays: SIG (143455, 58) | no chain code |
+| deconv_tools_ref_v1_units.npz | 212,128 | `5fd9b3d2410b0424` | arrays: units (143455,), axis (143455,) | no chain code |
+
+#### Development: development references
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| dev_foreign_placenta_EPIC_v1.json | 287,112 | `667a984418e3d35d` | JSON, keys: version, label, name, template_arrays, sites, template, blood_profiles, rule, n_extra_sites | dev_stages.py, wire_checks_rows.py |
+| dev_metA_450K_neutrophils_v0.json | 84,847 | `fef7a8e25f1ce960` | JSON, keys: version, label, date, platform, rule, refs, sites, floor, precision_heldout, note | no chain code |
+| dev_selftare_450K_v0.json | 2,250,363 | `333d655115b9ad24` | JSON, keys: version, label, date, rule, ref_anchors, sets | dev_stages.py, stage_t_selftare.py |
+
+#### Directional Panel: directional panel (unread)
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| bidirectional_decomposition.py | 22,485 | `76e5dd633948e1d5` | - | no chain code |
+| directional_panels_v1_0.json | 5,108 | `db71413c3d20c454` | JSON, keys: version, date, schema_note, scoring_formula_reference, panels | no chain code |
+
+#### Gauge: the gauge marks
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| cell_gauge_marks_v1.json | 5,221 | `f7071161476c8efe` | JSON, keys: book, floor, normal, breach, full_surface, left_region, right_region, direction_entry, normal_by_instrument, reading, misreading, forbidden ... | report_v3.py, report_v4.py |
+
+#### IAMCell_v3
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| deconv_reference_v3.json | 13,116 | `d9aa62f167ba8fb1` | JSON, keys: cells, markers, per_class, per_cell_kept, sd_floor, min_calls, thin_cell_cpg_pairs_from_law_level, rule, atlas_files_sha256, output_sha256 | run_sample.py, stage_deconv_tools.py, stage_fragments.py, stage_seq_atlas.py, stage_v4.py, wire_checks.py, wire_checks_ident.py, wire_checks_lawref.py |
+| deconv_reference_v3.parquet | 2,659,064 | `4400367f787ba4e5` | table: 6,646 rows x 149 columns (probe, adipocytes/mu, aorta endothelium/mu, b cells/mu, bladder epithelium/mu, breast basal epithelium/mu, breast luminal epithelium/mu, cardiomyocyte/mu ...) | run_sample.py, stage_deconv_tools.py, stage_fragments.py, stage_seq_atlas.py, stage_v4.py, wire_checks.py, wire_checks_decisions.py, wire_checks_ident.py, wire_checks_lawref.py |
+
+#### IAMRCell: IAMCell section readings list
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| readings_v1.json | 52,875 | `6d8821cfe906c731` | JSON, keys: version, families, readings, sha256_12 | stage_iamrcell.py, wire_checks.py |
+
+#### IAM_A_Positions: each type's position on the derived line
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| hg19_cpg_chrom_ranges.json | 1,389 | `fb08d2fbfd159304` | JSON, keys: version, date, source, use, ranges | run_sample.py, stage_q0_intake.py, stage_q2_selfref.py, stage_where_shape.py |
+| iama_positions_v1.json | 1,039 | `0bfaefa272739108` | JSON, keys: version, date, status, eps0, rule, cells, pipeline_note, evidence | run_sample.py, stage_q_iam_a.py |
+| iama_positions_v2.json | 1,807 | `1bf9bf49b38c0ef5` | JSON, keys: version, date, status, eps0, rule, cells, pipeline_note, supersedes, evidence | run_sample.py, stage_q_iam_a.py |
+
+#### IAM_A_SelfRef: self-reference line and its references
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 1,081 | `b08d2ac4014e05a9` | - | stage_iamcell_atlas.py, wire_checks.py |
+| band_v1.json | 19,120 | `d4c32f760d98ad14` | JSON, keys: lo, hi, median, n, labs, rule, line_version, version, hansen_pooled, hansen_refused, chain_stamp | stage_q2_selfref.py |
+| band_v2.json | 15,518 | `1bbb799403581d0e` | JSON, keys: lo, hi, median, n, labs, rule, line, version, status, check_v1, chain_stamp | stage_q2_selfref.py |
+| build_shape_ref_v2.py | 3,317 | `1009c16d2f1ecaf4` | - | stage_q2_selfref.py |
+| derived_line_v1.json | 1,540 | `8800b4e2a6599339` | JSON, keys: version, kind, axis, firm_by_coupling, slope, slope_kind, eps0, eraser_ratio, derivation, forward_model, forward_runs, note ... | stage_metaa_atlas.py, stage_q2_selfref.py |
+| selfref_line_v1.json | 19,569 | `540157559b9e27bb` | JSON, keys: axis, firm, slope, cells, samples, residual_abs_median, within_0_003, cut, tile_cpgs, version, built_from, chain_stamp | stage_q2_selfref.py |
+| shape_reference_v1.json | 23,769 | `41470faf73551699` | JSON, keys: kind, margin, margin_basis, cells, samples, version, built_from, chain_stamp | stage_q2_selfref.py |
+| shape_reference_v2.json | 24,247 | `a68fa92eda25cda8` | JSON, keys: kind, margin, margin_basis, cells, samples, version, built_from, chain_stamp | stage_q2_selfref.py |
+
+#### Info_Sphere: the Information Sphere's pixel map
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| layout_v5.npz | 2,708,275 | `4ac216bdaed1e691` | arrays: ids (191458,), X (191458, 3), cell (191458,), sgn (191458,), size (191458,), margin (191458,), cells (79,), cell_family (79,) ... | stage_info_sphere.py |
+
+#### Intake: intake rules
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| intake_thresholds_v1.json | 1,479 | `58f7e6073e8f2a5c` | JSON, keys: call_rate, detection, bead, bisulfite_conversion. version v1; built 2026-09-27 | run_sample.py, stage_0_intake.py |
+| intake_thresholds_v2.json | 3,761 | `c0941e5a58d2f95f` | JSON, keys: call_rate, detection, bead, bisulfite_conversion, hybridization, extension. version v2; built 2026-10-21 | run_sample.py, stage_0_intake.py |
+
+#### Lab_Correction: conversion correction
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| conversion_ref_v1.json | 18,014 | `47f42efae9065084` | JSON, keys: q_ref, libraries, skipped, q_p05, q_p95, q_mean, q_sd, basis, by_library | stage_conv_corr.py, wire_checks_owed.py |
+
+#### Met_A_Floors: entropy floors and identity sites (sequencing and arrays)
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 1,032 | `4a5c007c4f3d1b49` | - | stage_iamcell_atlas.py, wire_checks.py |
+| blood_composition_EPIC_v1.json | 573,241 | `6ad3dfb0e01a70ee` | JSON, keys: version, date, groups, markers, mu_markers, profiles_at_neutrophil_sites, neutrophil_sites, group_of_cell, rule | conductor_v3.py, dev_comp_methods.py, dev_stages.py, reference_globes.py, release_check_v3.py, report_globe_v4.py, run_sample.py, stage_a_composition_v2.py, stage_atlas_u3.py |
+| metA_floors_v1_2_ALLCELLS_development.json | 1,769,692 | `6e4b66b7541d880b` | JSON, keys: version, rule, platforms | conductor_v3.py, dev_stages.py, release_check_v3.py, report_v3.py, report_v4.py, run_sample.py, stage_m_met_a.py |
+| metA_floors_v1_3.json | 85,068 | `2f64f8846f8a4b0d` | JSON, keys: version, date, platforms, change | conductor_v3.py, dev_stages.py, release_check_v3.py, report_v3.py, report_v4.py, run_sample.py, stage_m_met_a.py |
+| metA_floors_v1_3_loo.csv | 439 | `73f090a7004bc7c7` | text table, 7 lines; header: platform,cell,ref,A_loo,A_loo_frozen_sites | conductor_v3.py, dev_stages.py, release_check_v3.py, report_v3.py, report_v4.py, run_sample.py, stage_m_met_a.py |
+| neutrophil_reference_v1_1.json | 944,048 | `a03531f07369d90b` | JSON, keys: version, date, platform, sites_ordered, profiles_mean_beta, neutrophil_H_mean, neutrophil_H_sd_shrunk, clustering_block, healthy_clustering_LOO, healthy_clustering_median, n_neutrophils, sources ... | conductor_v3.py, release_check_v3.py, report_globe_v4.py, report_v3.py, run_sample.py |
+| neutrophil_reference_v1_2.json | 944,490 | `820c9b1ecf824561` | JSON, keys: version, date, platform, sites_ordered, profiles_mean_beta, neutrophil_H_mean, neutrophil_H_sd_shrunk, clustering_block, healthy_clustering_LOO, healthy_clustering_median, n_neutrophils, sources ... | conductor_v3.py, release_check_v3.py, report_globe_v4.py, report_v3.py, run_sample.py |
+| noise_gate_EPIC_v1.json | 857 | `825f64f7b6c7077a` | JSON, keys: version, date, N_max, rule, provenance, noise_sites_file, noise_sites_sha256, status | conductor_v3.py, report_v3.py, run_sample.py |
+| noise_sites_EPIC_v1.json | 679,555 | `3531561783261c57` | JSON, keys: version, n, sites, rule | conductor_v3.py, release_check_v3.py, report_v3.py, run_sample.py |
+
+#### Met_A_Widths: per-type entropy widths
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| donor_widths_v1.json | 4,717 | `c8e0231f6ef3f907` | JSON, keys: source, cells | stage_metaa_atlas.py |
+
+#### Patient_CMB: per-patient sky maps (development)
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 625 | `01de8c678d7ce9e9` | - | stage_iamcell_atlas.py, wire_checks.py |
+| build_healpix_mapping.py | 2,847 | `d48345b2fd2b2011` | - | no chain code |
+| iamatlas_cpg_to_healpix_nside128.npz | 3,525,243 | `df9d0e56e6e74ac1` | arrays: cpg_id (483092,), pixel (483092,), nside (), n_missing (), chr_key (483092,) | dev_stages.py, stage_4_6_patient_cmb.py |
+| presence_floors_v1.json | 408 | `8028199c8ffbd981` | JSON, keys: floors | stage_4_6_patient_cmb.py |
+
+#### Provisional_References: provisional references for unlisted types
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| megakaryocytes_v1.json | 573 | `cbbe0cb87d3e50c4` | JSON, keys: cell, flag, samples, n_samples, sites, median_reads, annotation, annotation_sha256, transfer, column_sha256 | run_sample.py, stage_provisional.py |
+| megakaryocytes_v1.parquet | 6,378,691 | `05c2a97ae641dac5` | table: 708,961 rows x 4 columns (mu, sd, n, __index_level_0__) | run_sample.py, stage_provisional.py |
+| megakaryocytes_v2.json | 588 | `3b2b2037ead3d8a1` | JSON, keys: cell, version, flag, samples, n_samples, sites, median_reads, annotation, annotation_sha256, transfer, column_sha256 | run_sample.py, stage_provisional.py |
+| megakaryocytes_v2.parquet | 2,006,923 | `171219d2b8d8baa9` | table: 197,580 rows x 4 columns (mu, sd, n, __index_level_0__) | run_sample.py, stage_provisional.py |
+
+#### Replication_Timing: Repli-seq timing (ENCODE)
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| hg19_cpg_timing_thirds_blood_v1.npz | 9,464 | `84a6abdbf58292dd` | arrays: starts (2821,), labels (2821,), cuts (2,), n_cpg (1,), tracks (6,) | run_sample.py, stage_q2_selfref.py |
+| hg19_cpg_timing_thirds_endothelial_v1.npz | 13,353 | `13372eebfa63d773` | arrays: starts (4252,), labels (4252,), cuts (2,), n_cpg (1,), tracks (1,) | run_sample.py, stage_q2_selfref.py |
+| hg19_cpg_timing_thirds_epithelial_v1.npz | 10,255 | `2454f24260d0717d` | arrays: starts (3111,), labels (3111,), cuts (2,), n_cpg (1,), tracks (4,) | run_sample.py, stage_q2_selfref.py |
+| hg19_cpg_timing_thirds_v1.npz | 9,714 | `f4a4835c8ff23dc7` | arrays: starts (2855,), labels (2855,), cuts (2,), n_cpg (1,), tracks (15,) | run_sample.py, stage_q2_selfref.py |
+
+#### Report: report settings
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| report_text.json | 50,100 | `5b23a921f67adf48` | JSON, keys: intro, sections, sequencing | report_v4.py |
+
+#### Runtime Matrices: trace detection panel
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| trace_detection_panel_v1.json | 2,685,457 | `c660883f2e077102` | JSON, keys: thresholds, addresses, class_means, class_sds | cmb_tools.py, stage_2c_trace_detection.py |
+
+#### Seq_Atlas: the sequencing atlas v1.x: held, floor and input references, Met-A reference, deconvolution reference, half and donor counts, Law Sphere and noise columns
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 233 | `485a824863ea355b` | - | stage_iamcell_atlas.py, wire_checks.py |
+| array_sites.json | 570 | `047a9bf0c289d3e1` | JSON, keys: cells, sites, sites_with_a_cpg, sites_with_every_cell, stems, layout, left_out, command, label | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| donor_sd_part1.parquet | 22,048,282 | `ce7876da7306d780` | table: 813,951 rows x 19 columns (adipocytes, aorta endothelium, b cells, bladder epithelium, breast basal epithelium, breast luminal epithelium, cardiomyocyte, cd4 t cells ...) | no chain code |
+| donor_sd_part2.parquet | 20,961,988 | `55e33d801ac47f1a` | table: 813,951 rows x 19 columns (gastric body epithelium, gastric fundus epithelium, granulocytes, heart fibroblasts, hepatocyte, kidney glomerular endothelium, kidney glomerular epithelium, kidney tubular endothelium ...) | no chain code |
+| donor_sd_part3.parquet | 23,656,950 | `502ea631629f3b4f` | table: 813,951 rows x 19 columns (oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha, pancreatic beta, pancreatic delta, pancreatic duct, prostate epithelium ...) | no chain code |
+| meth_part1.parquet | 15,665,863 | `2ac0f089e573d0d2` | table: 813,951 rows x 19 columns (adipocytes, aorta endothelium, b cells, bladder epithelium, breast basal epithelium, breast luminal epithelium, cardiomyocyte, cd4 t cells ...) | stage_metaa_atlas.py |
+| meth_part2.parquet | 15,385,492 | `85a4316dd1ed7e6f` | table: 813,951 rows x 19 columns (gastric body epithelium, gastric fundus epithelium, granulocytes, heart fibroblasts, hepatocyte, kidney glomerular endothelium, kidney glomerular epithelium, kidney tubular endothelium ...) | no chain code |
+| meth_part3.parquet | 16,141,656 | `a2081ffea021f8d6` | table: 813,951 rows x 19 columns (oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha, pancreatic beta, pancreatic delta, pancreatic duct, prostate epithelium ...) | no chain code |
+| mu_part1.parquet | 20,614,746 | `67654319806c3385` | table: 813,951 rows x 19 columns (adipocytes, aorta endothelium, b cells, bladder epithelium, breast basal epithelium, breast luminal epithelium, cardiomyocyte, cd4 t cells ...) | run_sample.py |
+| mu_part2.parquet | 20,431,974 | `bed1be1d8564dd1c` | table: 813,951 rows x 19 columns (gastric body epithelium, gastric fundus epithelium, granulocytes, heart fibroblasts, hepatocyte, kidney glomerular endothelium, kidney glomerular epithelium, kidney tubular endothelium ...) | no chain code |
+| mu_part3.parquet | 20,172,011 | `bd69f722e3f2590c` | table: 813,951 rows x 19 columns (oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha, pancreatic beta, pancreatic delta, pancreatic duct, prostate epithelium ...) | no chain code |
+| reads_part1.parquet | 15,586,627 | `a296c77b45fa0004` | table: 813,951 rows x 19 columns (adipocytes, aorta endothelium, b cells, bladder epithelium, breast basal epithelium, breast luminal epithelium, cardiomyocyte, cd4 t cells ...) | no chain code |
+| reads_part2.parquet | 15,447,559 | `97993d7748e3e182` | table: 813,951 rows x 19 columns (gastric body epithelium, gastric fundus epithelium, granulocytes, heart fibroblasts, hepatocyte, kidney glomerular endothelium, kidney glomerular epithelium, kidney tubular endothelium ...) | no chain code |
+| reads_part3.parquet | 15,885,471 | `d4747eda6181d25a` | table: 813,951 rows x 19 columns (oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha, pancreatic beta, pancreatic delta, pancreatic duct, prostate epithelium ...) | no chain code |
+| deconv_reference_mk_dev.json | 587 | `a6d90c0067d4d59f` | JSON, keys: cells, sites_with_all_cells, markers, per_cell, sd_floor, left_out, output, flag, command, label | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| deconv_reference_mk_dev.parquet | 1,480,171 | `99dc316337834ded` | table: 5,799 rows x 117 columns (probe, adipocytes/mu, aorta endothelium/mu, b cells/mu, bladder epithelium/mu, breast basal epithelium/mu, breast luminal epithelium/mu, cardiomyocyte/mu ...) | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| deconv_reference_v1.json | 504 | `19fa391c2f1fab82` | JSON, keys: cells, sites_with_all_cells, markers, per_cell, sd_floor, left_out, output, command, label | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| deconv_reference_v1.parquet | 1,469,647 | `167fd67da0641383` | table: 5,699 rows x 115 columns (probe, adipocytes/mu, aorta endothelium/mu, b cells/mu, bladder epithelium/mu, breast basal epithelium/mu, breast luminal epithelium/mu, cardiomyocyte/mu ...) | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| floor_sites_v1.json | 477 | `f2495f1653475f43` | JSON, keys: rule, cells, sites, by_side, output, command, label | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| floor_sites_v1.parquet | 744,339 | `ec4ab241a03463df` | table: 46,947 rows x 3 columns (probe, cpg, side) | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| held_reference_v1.json | 8,110 | `0ada27780229572d` | JSON, keys: cells, tiles, output, samples_file, command, label | run_sample.py, stage_seq_atlas.py |
+| held_reference_v1.parquet | 25,370,374 | `e16235966f95a8a3` | table: 14,133 rows x 629 columns (chrom, tile, adipocytes/iso, adipocytes/opp, adipocytes/iso_dA, adipocytes/opp_dA, adipocytes/iso_dB, adipocytes/opp_dB ...) | run_sample.py, stage_seq_atlas.py |
+| input_floors_v1.json | 328 | `11234269d2895f6d` | JSON, keys: inputs, output, command, label | run_sample.py, stage_seq_atlas.py |
+| input_floors_v1.parquet | 7,853 | `6a78fee8eddd61ac` | table: 156 rows x 5 columns (gsm, cell, half, floor, calls) | run_sample.py, stage_seq_atlas.py |
+| README.md | 1,026 | `58fe108b0ac46e38` | - | stage_iamcell_atlas.py, wire_checks.py |
+| positions.npz | 3,004,213 | `03f7cd47c8169ceb` | arrays: unit (237850,), X (237850, 3) | run_sample.py, stage_law_sphere.py, stage_seq_atlas.py, stage_where_shape.py |
+| seq_sphere_ref_part1.parquet | 9,625,010 | `36e92831b3e7c65b` | table: 59,463 rows x 121 columns (unit, kind, top_type, region, direction, adipocytes/level, adipocytes/held, aorta endothelium/level ...) | stage_law_sphere.py |
+| seq_sphere_ref_part2.parquet | 9,593,853 | `3f7951f9b1e41249` | table: 59,463 rows x 121 columns (unit, kind, top_type, region, direction, adipocytes/level, adipocytes/held, aorta endothelium/level ...) | stage_law_sphere.py |
+| seq_sphere_ref_part3.parquet | 9,652,321 | `80db37c151093eea` | table: 59,462 rows x 121 columns (unit, kind, top_type, region, direction, adipocytes/level, adipocytes/held, aorta endothelium/level ...) | stage_law_sphere.py |
+| seq_sphere_ref_part4.parquet | 9,670,339 | `a95aefd21a15d600` | table: 59,462 rows x 121 columns (unit, kind, top_type, region, direction, adipocytes/level, adipocytes/held, aorta endothelium/level ...) | stage_law_sphere.py |
+| type_positions_v1.json | 5,552 | `0c2c149538293fdb` | JSON, keys: about, basis, types, version | no chain code |
+| units.npz | 144,396 | `e202f6d8875bad50` | arrays: isl_first (27718,), isl_last (27718,), block (1,), n_cpg (1,), n_islands (1,) | build_where_tables.py, run_sample.py, stage_law_sphere.py, stage_metaa_atlas.py, stage_where_shape.py |
+| unused_islands_v1.json | 54,806 | `43ea322c9a9f2123` | JSON, keys: about, version, basis, units, off_array, atlas_stray_by_type, atlas_calls_by_type | run_sample.py |
+| README.md | 255 | `b70311b0aeed6f66` | - | stage_iamcell_atlas.py, wire_checks.py |
+| metaa_donor_counts_v1.parquet | 12,776,758 | `bf326f8664ac127f` | table: 905,266 rows x 7 columns (cell, probe, cpg, gsm, half, m, n) | run_sample.py, stage_seq_atlas.py |
+| README.md | 250 | `3e9971e01a417bb8` | - | stage_iamcell_atlas.py, wire_checks.py |
+| metaa_half_counts_v1.parquet | 5,543,063 | `14b1d5097404cd2e` | table: 326,633 rows x 7 columns (cell, probe, cpg, mA, nA, mB, nB) | run_sample.py, stage_seq_atlas.py |
+| README.md | 1,548 | `157c632282e6ca83` | - | stage_iamcell_atlas.py, wire_checks.py |
+| metaa_inner_reference_t3.json | 447 | `99437d38429270ac` | JSON, keys: trimmed_rows, rows_left_out, rows, cells, output, command, label | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| metaa_inner_reference_t3.parquet | 5,538,290 | `d07f46168f37facc` | table: 326,553 rows x 8 columns (cell, probe, cpg, meth_inner, reads_inner, meth_end, reads_end, donors) | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| metaa_inner_reference_v1.json | 670 | `de96764c6e347231` | JSON, keys: trimmed_rows, rows_left_out, rows, cells, output, command, label | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| metaa_inner_reference_v1.parquet | 5,609,489 | `88d3cd49cc7e8492` | table: 326,417 rows x 8 columns (cell, probe, cpg, meth_inner, reads_inner, meth_end, reads_end, donors) | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| metaa_seq_reference_v1.json | 2,207 | `30666e57c383fc92` | JSON, keys: cells, rows, per_cell, skipped_not_in_v21, output, command, label | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| metaa_seq_reference_v1.parquet | 8,345,056 | `85b1ed6ce0f3b7aa` | table: 326,633 rows x 13 columns (cpg, cell, probe, donors, reads, meth, level, spread ...) | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+| README.md | 256 | `04b1491668406e1f` | - | stage_iamcell_atlas.py, wire_checks.py |
+| README.md | 230 | `448cf1dd1b5c07dc` | - | stage_iamcell_atlas.py, wire_checks.py |
+| donor_sd_part1.parquet | 22,048,282 | `ce7876da7306d780` | table: 813,951 rows x 19 columns (adipocytes, aorta endothelium, b cells, bladder epithelium, breast basal epithelium, breast luminal epithelium, cardiomyocyte, cd4 t cells ...) | no chain code |
+| donor_sd_part2.parquet | 20,961,988 | `55e33d801ac47f1a` | table: 813,951 rows x 19 columns (gastric body epithelium, gastric fundus epithelium, granulocytes, heart fibroblasts, hepatocyte, kidney glomerular endothelium, kidney glomerular epithelium, kidney tubular endothelium ...) | no chain code |
+| donor_sd_part3.parquet | 23,656,950 | `502ea631629f3b4f` | table: 813,951 rows x 19 columns (oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha, pancreatic beta, pancreatic delta, pancreatic duct, prostate epithelium ...) | no chain code |
+| mu_hi_part1.parquet | 20,386,638 | `c54fce68b53063d1` | table: 813,951 rows x 19 columns (adipocytes, aorta endothelium, b cells, bladder epithelium, breast basal epithelium, breast luminal epithelium, cardiomyocyte, cd4 t cells ...) | no chain code |
+| mu_hi_part2.parquet | 20,223,719 | `e2d825ebd0189fe2` | table: 813,951 rows x 19 columns (gastric body epithelium, gastric fundus epithelium, granulocytes, heart fibroblasts, hepatocyte, kidney glomerular endothelium, kidney glomerular epithelium, kidney tubular endothelium ...) | no chain code |
+| mu_hi_part3.parquet | 21,568,639 | `176bdc352b16c0cb` | table: 813,951 rows x 19 columns (oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha, pancreatic beta, pancreatic delta, pancreatic duct, prostate epithelium ...) | no chain code |
+| mu_lo_part1.parquet | 23,266,379 | `61309123dc0212fd` | table: 813,951 rows x 19 columns (adipocytes, aorta endothelium, b cells, bladder epithelium, breast basal epithelium, breast luminal epithelium, cardiomyocyte, cd4 t cells ...) | no chain code |
+| mu_lo_part2.parquet | 23,294,372 | `78cd97b06dbd5c9c` | table: 813,951 rows x 19 columns (gastric body epithelium, gastric fundus epithelium, granulocytes, heart fibroblasts, hepatocyte, kidney glomerular endothelium, kidney glomerular epithelium, kidney tubular endothelium ...) | no chain code |
+| mu_lo_part3.parquet | 24,016,869 | `005643fe2674e7a9` | table: 813,951 rows x 19 columns (oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha, pancreatic beta, pancreatic delta, pancreatic duct, prostate epithelium ...) | no chain code |
+| mu_part1.parquet | 24,173,849 | `8a3c9b9484823989` | table: 813,951 rows x 19 columns (adipocytes, aorta endothelium, b cells, bladder epithelium, breast basal epithelium, breast luminal epithelium, cardiomyocyte, cd4 t cells ...) | run_sample.py |
+| mu_part2.parquet | 23,908,702 | `652af132a8467519` | table: 813,951 rows x 19 columns (gastric body epithelium, gastric fundus epithelium, granulocytes, heart fibroblasts, hepatocyte, kidney glomerular endothelium, kidney glomerular epithelium, kidney tubular endothelium ...) | no chain code |
+| mu_part3.parquet | 24,591,696 | `23d5698c3dd2988a` | table: 813,951 rows x 19 columns (oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha, pancreatic beta, pancreatic delta, pancreatic duct, prostate epithelium ...) | no chain code |
+| mu_se_part1.parquet | 21,540,182 | `87922bf41a5d0ecc` | table: 813,951 rows x 19 columns (adipocytes, aorta endothelium, b cells, bladder epithelium, breast basal epithelium, breast luminal epithelium, cardiomyocyte, cd4 t cells ...) | no chain code |
+| mu_se_part2.parquet | 21,231,503 | `6dde6304ec334ccf` | table: 813,951 rows x 19 columns (gastric body epithelium, gastric fundus epithelium, granulocytes, heart fibroblasts, hepatocyte, kidney glomerular endothelium, kidney glomerular epithelium, kidney tubular endothelium ...) | no chain code |
+| mu_se_part3.parquet | 21,678,678 | `76cb01921f4ed314` | table: 813,951 rows x 19 columns (oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha, pancreatic beta, pancreatic delta, pancreatic duct, prostate epithelium ...) | no chain code |
+| sites.parquet | 2,836,049 | `fb5673f981cb508e` | table: 813,951 rows x 1 columns (cpg) | build_atlas_ruler.py, build_where_tables.py, reference_globes.py, release_check_v4.py, report_figs_v4.py, report_globe_v4.py, run_sample.py, stage_array_law.py, stage_deconv_v21.py, stage_law_sphere.py, stage_metaa_atlas.py, stage_provisional.py, stage_q2_globe.py, stage_seq_atlas.py, stage_where_shape.py, wire_checks.py |
+| sphere_cols.json | 301 | `e88203f71fbcd8ac` | JSON, keys: cells, one_donor_counting_only, level, range | stage_seq_atlas.py |
+| sphere_cols_build.json | 536 | `02cedd7d395f37fa` | JSON, keys: cells, one_donor_counting_only, level, range, command, label | no chain code |
+| README.md | 249 | `3766e36c1d6676c0` | - | stage_iamcell_atlas.py, wire_checks.py |
+| terr_half_counts_v1.parquet | 19,400,699 | `5fe496614606d976` | table: 3,818,202 rows x 6 columns (cell, probe, mA, nA, mB, nB) | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
+
+#### Stage_T: self-tare references
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| atlas_ruler_v1.json | 16,284,339 | `d633b40358fba1c7` | JSON, keys: version, label, rule, n, ref_anchors, sets, design, inputs | build_atlas_ruler.py, stage_metaa_atlas.py, stage_t_selftare.py |
+| selftare_typeII_EPIC_v1.json | 9,982,764 | `652906dff10a0c33` | JSON, keys: version, label, date, rule, n, n_typeII_new, ref_arrays, ref_anchors, sets, ref_value, design, source_arrays ... | dev_stages.py, release_check_v3.py, stage_t_selftare.py |
+
+#### Variant_Mask: variant mask
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 1,332 | `4871c91bc95b7360` | - | stage_iamcell_atlas.py, wire_checks.py |
+| build_variant_mask.py | 3,697 | `4c246e116feef5b1` | - | no chain code |
+| variant_cpg_mask_v1.npz | 3,126,818 | `d433cada07d68b99` | arrays: cpg_index (2139228,) | stage_q2_selfref.py |
+
+#### Where: the Locator: per-place rates, nulls, gene relation (promoter genes within 2 kb, CpG-island context; build_where_genes_v2.py)
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 7,416 | `17ee8fa6081da41b` | - | stage_iamcell_atlas.py, wire_checks.py |
+| build_where_genes_v2.py | 7,009 | `4998cff4ef238910` | - | build_where_tables.py, stage_where_groups.py |
+| build_where_groups.py | 17,370 | `71ac016a7257bfab` | - | build_where_tables.py, stage_where_groups.py |
+| build_where_null.py | 7,011 | `37d2e80bc36150b0` | - | build_where_tables.py, stage_where_groups.py |
+| build_where_ref.py | 5,833 | `c704e30567452ce9` | - | build_where_tables.py, stage_where_groups.py |
+| build_where_shape.py | 2,920 | `135250e3df0e27ba` | - | build_where_tables.py, stage_where_groups.py |
+| where_groups_null_v5.json | 47,528 | `0c0027949d93f6bc` | JSON, keys: kind, libraries, bins_edges, sets, note | run_sample.py, stage_where_groups.py |
+| where_null_v1.json | 313,934 | `1059ff2fbed78b37` | JSON, keys: kind, libraries, types, units, bins, rule | no chain code |
+| where_null_v2.json | 310,442 | `aa3cd14cd4f8ebfd` | JSON, keys: kind, libraries, types, units, bins, rule | no chain code |
+| where_rates_v1_part1.npz | 19,501,720 | `c0bd371ea48e580e` | arrays: unit (237850,), types (19,), loss (19, 237850), gain (19, 237850) | no chain code |
+| where_rates_v1_part2.npz | 18,953,016 | `c17c72f081037781` | arrays: unit (237850,), types (19,), loss (19, 237850), gain (19, 237850) | no chain code |
+| where_rates_v1_part3.npz | 20,047,099 | `1157d17af0b1afb1` | arrays: unit (237850,), types (19,), loss (19, 237850), gain (19, 237850) | no chain code |
+| where_rates_v2_part1.npz | 19,717,386 | `3680c4af18451a74` | arrays: unit (592067,), types (8,), loss (8, 592067), gain (8, 592067) | no chain code |
+| where_rates_v2_part2.npz | 18,531,635 | `ffb207f41aba5f37` | arrays: unit (592067,), types (8,), loss (8, 592067), gain (8, 592067) | no chain code |
+| where_rates_v2_part3.npz | 21,058,759 | `19dd679a88c3a02d` | arrays: unit (592067,), types (8,), loss (8, 592067), gain (8, 592067) | no chain code |
+| where_rates_v2_part4.npz | 20,125,575 | `b280b903c3111451` | arrays: unit (592067,), types (8,), loss (8, 592067), gain (8, 592067) | no chain code |
+| where_rates_v2_part5.npz | 17,125,995 | `0c9eb45e1c75f35d` | arrays: unit (592067,), types (8,), loss (8, 592067), gain (8, 592067) | no chain code |
+| where_rates_v2_part6.npz | 20,345,766 | `06cec52d4aae6426` | arrays: unit (592067,), types (8,), loss (8, 592067), gain (8, 592067) | no chain code |
+| where_rates_v2_part7.npz | 19,803,290 | `208a88e42350f8db` | arrays: unit (592067,), types (8,), loss (8, 592067), gain (8, 592067) | no chain code |
+| where_rates_v2_part8.npz | 3,358,039 | `6bccfa7d3520bc56` | arrays: unit (592067,), types (1,), loss (1, 592067), gain (1, 592067) | no chain code |
+| where_ref_v1.json | 536 | `e87a1d36f951197b` | JSON, keys: kind, build, cpgs, units, regions, key_check, sources, array_blind_islands | no chain code |
+| where_ref_v2.json | 1,634 | `1bb3d98d08248c14` | JSON, keys: kind, build, definitions, sources, stats | no chain code |
+| where_regions_v1.parquet | 1,432,680 | `554c678242416d66` | table: 28,218 rows x 9 columns (region, chr, start, end, cpgs, array_probes, island, gene ...) | build_where_tables.py, run_sample.py, stage_where_judge.py |
+| where_regions_v2.parquet | 3,300,209 | `545e42d7f909efe9` | table: 28,218 rows x 20 columns (region, chr, start, end, cpgs, array_probes, island, gene ...) | build_where_tables.py, run_sample.py, stage_where_judge.py |
+| where_rules_v1.json | 4,583 | `59571d9faeb97f53` | JSON, keys: version, source, rule, pooled, types | stage_where_judge.py |
+| where_sets_v3.npz | 3,382,823 | `25472a12c15d47cb` | arrays: blood/copy_timing_early/units (190943,), blood/copy_timing_early/off (687,), blood/copy_timing_early/side (), blood/copy_timing_late/units (187928,), blood/copy_timing_late/off (728,), blood/copy_timing_late/side (), blood/clock_sites/units (157,), blood/clock_sites/off (88,) ... | stage_where_groups.py |
+| where_shape_ref_v1.part1 | 65,339 | `a92fedfe23f7fdbc` | - | stage_where_shape.py |
+| where_shape_ref_v1.part2 | 38,375 | `e28253f73aa315f6` | - | stage_where_shape.py |
+| where_units_v1.parquet | 13,723,187 | `c16ab272d8e674c8` | table: 592,067 rows x 10 columns (unit, chr, start, end, cpgs, array_probes, island, gene ...) | build_where_tables.py, stage_where.py |
+| where_units_v2.parquet | 23,392,807 | `ab61d3ccdc8a9278` | table: 592,067 rows x 21 columns (unit, chr, start, end, cpgs, array_probes, island, gene ...) | build_where_tables.py, stage_where.py |
+
+#### v2.1
+
+| File | Bytes | sha256 (first 16) | What is inside | Named in |
+|---|---|---|---|---|
+| README.md | 27,271 | `e8a20ddf405a4639` | - | build_chain_sequence.py, stage_iamcell_atlas.py, wire_checks.py |
+| compact_manifest.json | 2,025 | `fafb600b4545dabb` | JSON, keys: mu_hi_part1.parquet, mu_hi_part2.parquet, mu_hi_part3.parquet, mu_lo_part1.parquet, mu_lo_part2.parquet, mu_lo_part3.parquet, mu_part1.parquet, mu_part2.parquet, mu_part3.parquet, sites.parquet, donor_sd_part1.parquet, donor_sd_part2.parquet ... | reference_door.py, release_check_v4.py, run_sample.py |
+| donor_sd_part1.parquet | 26,679,023 | `bc5d8fb18fc32f18` | table: 813,951 rows x 27 columns (CMP (bone marrow), GMP (bone marrow), HSC (bone marrow), L-MPP (bone marrow), MEP (bone marrow), MPP (bone marrow), adipocytes, aorta endothelium ...) | stage_deconv_v21.py, stage_provisional.py |
+| donor_sd_part2.parquet | 28,102,699 | `5e6cf82a0e34a1e2` | table: 813,951 rows x 26 columns (effector memory cd8 t cells, embryonic stem cells, endometrium epithelium, eosinophils, erythrocyte progenitors, fallopien tubes epithelium, gastric antrum epithelium, gastric body epithelium ...) | stage_deconv_v21.py, stage_provisional.py |
+| donor_sd_part3.parquet | 27,903,250 | `a3d0f0b12ec7f7a9` | table: 813,951 rows x 26 columns (naive cd8 t cells, neutrophils, nk cells, oligodendrocyte precursors, oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha ...) | stage_deconv_v21.py, stage_provisional.py |
+| mu_hi_part1.parquet | 35,043,544 | `ab21e3fcec4179a6` | table: 813,951 rows x 27 columns (CMP (bone marrow), GMP (bone marrow), HSC (bone marrow), L-MPP (bone marrow), MEP (bone marrow), MPP (bone marrow), adipocytes, aorta endothelium ...) | no chain code |
+| mu_hi_part2.parquet | 36,845,244 | `393d5922cd8e1baf` | table: 813,951 rows x 26 columns (effector memory cd8 t cells, embryonic stem cells, endometrium epithelium, eosinophils, erythrocyte progenitors, fallopien tubes epithelium, gastric antrum epithelium, gastric body epithelium ...) | no chain code |
+| mu_hi_part3.parquet | 36,849,617 | `68307135a8e2acb1` | table: 813,951 rows x 26 columns (naive cd8 t cells, neutrophils, nk cells, oligodendrocyte precursors, oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha ...) | no chain code |
+| mu_lo_part1.parquet | 35,306,569 | `725185f82078e65c` | table: 813,951 rows x 27 columns (CMP (bone marrow), GMP (bone marrow), HSC (bone marrow), L-MPP (bone marrow), MEP (bone marrow), MPP (bone marrow), adipocytes, aorta endothelium ...) | no chain code |
+| mu_lo_part2.parquet | 37,175,551 | `89f622c61666b38d` | table: 813,951 rows x 26 columns (effector memory cd8 t cells, embryonic stem cells, endometrium epithelium, eosinophils, erythrocyte progenitors, fallopien tubes epithelium, gastric antrum epithelium, gastric body epithelium ...) | no chain code |
+| mu_lo_part3.parquet | 37,203,284 | `93fb04b70320ae61` | table: 813,951 rows x 26 columns (naive cd8 t cells, neutrophils, nk cells, oligodendrocyte precursors, oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha ...) | no chain code |
+| mu_part1.parquet | 35,358,049 | `df4a73657da71e4c` | table: 813,951 rows x 27 columns (CMP (bone marrow), GMP (bone marrow), HSC (bone marrow), L-MPP (bone marrow), MEP (bone marrow), MPP (bone marrow), adipocytes, aorta endothelium ...) | run_sample.py |
+| mu_part2.parquet | 37,200,090 | `f1542d1e40647245` | table: 813,951 rows x 26 columns (effector memory cd8 t cells, embryonic stem cells, endometrium epithelium, eosinophils, erythrocyte progenitors, fallopien tubes epithelium, gastric antrum epithelium, gastric body epithelium ...) | no chain code |
+| mu_part3.parquet | 37,242,684 | `91d89da680bd23bd` | table: 813,951 rows x 26 columns (naive cd8 t cells, neutrophils, nk cells, oligodendrocyte precursors, oligodendrocytes, pancreas endothelium, pancreatic acinar, pancreatic alpha ...) | no chain code |
+| sites.parquet | 2,836,049 | `fb5673f981cb508e` | table: 813,951 rows x 1 columns (cpg) | build_atlas_ruler.py, build_chain_sequence.py, build_where_tables.py, conductor_v3.py, dev_stages.py, info_sphere_viewer.py, reference_globes.py, release_check_v4.py, report_figs_v4.py, report_globe_v4.py, report_v3.py, report_v4.py, run_sample.py, stage_0_intake.py, stage_array_law.py, stage_atlas_commission.py, stage_atlas_u1.py, stage_atlas_u2.py, stage_atlas_u3.py, stage_deconv_v21.py, stage_groupa.py, stage_info_sphere.py, stage_m_met_a.py, stage_metaa_atlas.py, stage_provisional.py, stage_q2_globe.py, stage_seq_atlas.py, stage_seq_values.py, stage_t_selftare.py, stage_v4.py, wire_checks.py, wire_checks_array_atlas.py, wire_checks_owed.py, wire_checks_rows2.py |
+| sites_key_hg38.json | 566 | `2059631da81b3eba` | JSON, keys: rule, source_url, source_sha256, sites, written | stage_seq_values.py |
+| sites_key_hg38.parquet | 9,838,388 | `69520d2f1e860fd1` | table: 786,902 rows x 3 columns (probe, chrom_hg38, beg0_hg38) | stage_seq_values.py |
+| sites_sequencing_key.parquet | 10,031,051 | `9b2a6635227b87fe` | table: 813,951 rows x 4 columns (probe, chrom_hg19, pos_hg19, loyfer_cpg_index) | build_where_tables.py, run_sample.py, stage_array_law.py, stage_metaa_atlas.py, stage_provisional.py, stage_q2_globe.py, stage_seq_atlas.py, stage_seq_values.py, wire_checks_owed.py, wire_checks_rows2.py |
+| atlas_v21_plate.jpg | 2,498,564 | `61637dee0fd679b1` | - | no chain code |
+| atlas_v21_uncertainty_plate.jpg | 1,457,449 | `46b0cbd44bc86c8b` | - | no chain code |
+| cell_page_check_2026-10-18.csv | 5,332 | `3194d807c51f017f` | text table, 80 lines; header: cell,samples,studies,platforms,hw_median_atlas,hw_p90_atlas,hw_median_page,hw_p90_page,hw_median_map | no chain code |
+| check_cell_pages.py | 2,364 | `b4c430e3468ddbdf` | - | no chain code |
+| sky_maps_v21_synthetic.json | 160 | `26fc23649b583421` | JSON, keys: decode, one_value_per_chromosome_block, masked_where_unmeasured, pixels_filled, pixels_total, met | reference_globes.py, report_globe_v4.py, stage_seq_atlas.py |
+| sky_v21_manifest.json | 588 | `424679b2047ae949` | JSON, keys: cells, sites, placed, without_position, nside, order, pixels, files, median_pixels_filled | no chain code |
+| uncertainty_v21.json | 750 | `5528e34bb162991a` | JSON, keys: k, cells, scale, source, rule, median_spread, xy_median_spread | reference_globes.py |
+
