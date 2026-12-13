@@ -26,6 +26,9 @@ VIF_MAX = 50.0            # a cell whose eps pattern is this collinear with the 
 MIN_CALLS = 1
 
 
+INFL = None   # set by read: 1 + (covariance factor - 1) x the person term's share of the site variance
+
+
 def fit(E, n, u, f, T, sd_f=None, S2=None):
     """Core. E: sites x K law held errors of the K called cells (all held at every site); n: calls per site; u: unmethylated calls per site;
     f: the K shares; T: the laboratory's term; sd_f: the shares' standard errors (or None). Returns a_c with counting and share errors."""
@@ -44,7 +47,7 @@ def fit(E, n, u, f, T, sd_f=None, S2=None):
     except np.linalg.LinAlgError: return dict(status="NOT_ASSESSABLE", reason="the cells' held-error patterns are not separable (singular)", sites=int(len(n)))
     beta = Ai @ bvec; r = y - X @ beta
     dof = max(len(y) - K - 1, 1); phi = float(max(1.0, (w * r * r).sum() / dof))    # Pearson dispersion, never below binomial
-    cov = phi * Ai
+    cov = phi * Ai * (INFL if INFL is not None else 1.0)   # the covariance along the genome (AT08) widens the person part
     # separability: each cell's variance inflation from the weighted, centred design
     Xc = E - np.average(E, axis=0, weights=w); C = (Xc.T * w) @ Xc; d = np.sqrt(np.diag(C))
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -64,6 +67,21 @@ def fit(E, n, u, f, T, sd_f=None, S2=None):
                 dispersion=round(phi, 3), person_term=S2 is not None, sites=int(len(y)), calls=float(n.sum()))
 
 
+def _infl(idx, E, n, S2, f, T, cols, r):
+    """1 + (F - 1) x p: F the share-weighted covariance factor (stage_atlas_layers.sum_factor) at the mean run of consecutive CpG indices used,
+    p the person term's mean share of each site's variance. None when no cell has a measured correlation by lag."""
+    try:
+        import stage_atlas_layers as AL, stage_iamcell_atlas as V3
+        D = AL._dictionary(V3.root(r))["cells"]; idx = np.sort(idx); br = np.nonzero(np.diff(idx) != 1)[0]; runs = np.diff(np.r_[-1, br, len(idx) - 1])
+        L = max(1, int(round(float((runs * runs).sum() / runs.sum()))))
+        Fs = [(fc, AL.sum_factor(D[c]["person_covariance_by_lag"], L)) for c, fc in zip(cols, f) if (D.get(c) or {}).get("person_covariance_by_lag")]
+        if not Fs: return None
+        F = sum(a * b for a, b in Fs) / sum(a for a, _ in Fs)
+        q0 = np.clip(T * E @ f, 1e-5, 0.5); vp = np.clip(np.nan_to_num(S2, nan=0.0), 0, None) @ (f ** 2); p = float(np.mean(vp / (vp + q0 * (1 - q0) / n)))
+        return round(float(max(1.0, 1 + (F - 1) * p)), 4)
+    except Exception: return None
+
+
 def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0):
     """Ccpg: the sample's per-CpG counts (stage_law_sphere.count_pat_cpg: meth_a, calls_a, meth_b, calls_b); shares: {cell: share} from Stage D21
     (called cells); share_sd: {cell: standard error} (from the Deconvolver's bootstrap intervals); r: the atlas v3 folder."""
@@ -79,7 +97,7 @@ def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0):
     sd_f = np.array([sdl.get(c.strip().lower()) if sdl.get(c.strip().lower()) is not None else np.nan for c in cols], float)
     sd_f = None if not np.isfinite(sd_f).any() else np.where(np.isfinite(sd_f), sd_f, 0.0)
     calls = Ccpg["calls_a"] + Ccpg["calls_b"]; meth = Ccpg["meth_a"] + Ccpg["meth_b"]
-    Es, ns, us, Ss = [], [], [], []
+    Es, ns, us, Ss, Is = [], [], [], [], []
     chroms = sorted({p.split("/")[-1][len("law_level_"):-len(".parquet")] for p in V3.manifest(r) if p.startswith("tier1/law_level/")})
     for ch in chroms:
         L = V3.layer("law_level", ch, cols, r=r); K = V3.layer("cls", ch, cols, r=r); SG = V3.layer("sigma2", ch, cols, r=r)   # noise map 1's person variance
@@ -88,9 +106,11 @@ def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0):
         held = np.all(cl == 1, 1) & np.all(np.isfinite(lv), 1) & ok
         if not held.any(): continue
         ii = i[held]; nn = calls[ii]; keep = nn > 0
-        Es.append(1 - lv[held][keep]); ns.append(nn[keep]); us.append((calls[ii] - meth[ii])[keep]); Ss.append(SG[cols].to_numpy(float)[held][keep])
+        Es.append(1 - lv[held][keep]); ns.append(nn[keep]); us.append((calls[ii] - meth[ii])[keep]); Ss.append(SG[cols].to_numpy(float)[held][keep]); Is.append(ii[keep])
     if not Es: return dict(status="NOT_ASSESSABLE", reason="no CpG held by every called cell carries calls")
-    res = fit(np.vstack(Es), np.concatenate(ns), np.concatenate(us), f, T, sd_f, S2=np.vstack(Ss))
+    global INFL
+    INFL = _infl(np.concatenate(Is) if Is else None, np.vstack(Es), np.concatenate(ns), np.vstack(Ss), f, T, cols, r)
+    res = fit(np.vstack(Es), np.concatenate(ns), np.concatenate(us), f, T, sd_f, S2=np.vstack(Ss)); res["covariance_inflation"] = INFL; INFL = None
     if res.get("status") == "OK":
         res["cells"] = {cols[k]: dict(share=round(float(f[k]), 4), **v) for k, v in res["cells"].items()}
     res.update(label="each cell on IAM's Law by component separation (every CpG all called cells hold; atlas v3)", laboratory_term=T,

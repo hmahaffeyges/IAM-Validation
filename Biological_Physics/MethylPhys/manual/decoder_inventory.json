@@ -16524,7 +16524,7 @@
   },
   {
    "file": "stage_percell_law.py",
-   "lines": 221,
+   "lines": 263,
    "functions": [
     {
      "file": "stage_percell_law.py",
@@ -16587,12 +16587,13 @@
      "function": "gather",
      "name": "gather",
      "line": 71,
-     "end": 98,
+     "end": 102,
      "args": [
       "lines",
-      "ref"
+      "ref",
+      "aside"
      ],
-     "lines": 28,
+     "lines": 32,
      "doc": "molecules overlapping each unique run: per run, a list of (reference column indices, calls 1 = methylated, weight).",
      "constants": [],
      "data_files": [],
@@ -16602,8 +16603,8 @@
      "file": "stage_percell_law.py",
      "function": "em_cell",
      "name": "em_cell",
-     "line": 100,
-     "end": 132,
+     "line": 104,
+     "end": 136,
      "args": [
       "mols",
       "pX_of",
@@ -16622,8 +16623,8 @@
      "file": "stage_percell_law.py",
      "function": "meter_excess",
      "name": "meter_excess",
-     "line": 135,
-     "end": 162,
+     "line": 139,
+     "end": 166,
      "args": [
       "ab",
       "ref",
@@ -16641,8 +16642,8 @@
      "file": "stage_percell_law.py",
      "function": "meter_conversion",
      "name": "meter_conversion",
-     "line": 164,
-     "end": 172,
+     "line": 168,
+     "end": 176,
      "args": [
       "conv"
      ],
@@ -16654,10 +16655,61 @@
     },
     {
      "file": "stage_percell_law.py",
+     "function": "shares_in",
+     "name": "shares_in",
+     "line": 179,
+     "end": 180,
+     "args": [
+      "shares",
+      "c"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "person_terms",
+     "name": "person_terms",
+     "line": 183,
+     "end": 197,
+     "args": [
+      "ref",
+      "cells",
+      "r"
+     ],
+     "lines": 15,
+     "doc": "Per present cell: noise map 1's person variance (tier1 sigma2, floored at 0) at each reference CpG, and the cell's person correlation by lag along the genome (the dictionary's person_covariance_by_lag, from noise map 1). Missing layer or cell: None (the counting error alone).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "person_se",
+     "name": "person_se",
+     "line": 200,
+     "end": 211,
+     "args": [
+      "cols",
+      "wts",
+      "s2",
+      "rho"
+     ],
+     "lines": 12,
+     "doc": "The person term's standard error of a cell's rate over the reference columns used: sqrt(sum_k c_k^2 sigma2_k) / sum_k c_k, c_k the calls at column k, times the covariance factor (stage_atlas_layers.sum_factor at the mean run of consecutive columns). None without the map.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
      "function": "read",
      "name": "read",
-     "line": 175,
-     "end": 220,
+     "line": 214,
+     "end": 262,
      "args": [
       "lines",
       "shares",
@@ -16665,9 +16717,10 @@
       "classed_L",
       "detected",
       "r",
-      "conv"
+      "conv",
+      "aside"
      ],
-     "lines": 46,
+     "lines": 49,
      "doc": "lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); r: the atlas v3 folder (default IAMCELL_ATLAS); the meter is formed here (meter_excess: the all-bare CpGs' mark rate in excess of the law's strays); detected: the cells the Deconvolver detects (interval excludes 0); only these are scored, the others stay in the background (None = all).",
      "constants": [
       "MIN_MOLECULES"
@@ -16680,25 +16733,27 @@
   },
   {
    "file": "stage_percell_sep.py",
-   "lines": 96,
+   "lines": 120,
    "functions": [
     {
      "file": "stage_percell_sep.py",
      "function": "fit",
      "name": "fit",
-     "line": 27,
-     "end": 60,
+     "line": 32,
+     "end": 67,
      "args": [
       "E",
       "n",
       "u",
       "f",
       "T",
-      "sd_f"
+      "sd_f",
+      "S2"
      ],
-     "lines": 34,
+     "lines": 36,
      "doc": "Core. E: sites x K law held errors of the K called cells (all held at every site); n: calls per site; u: unmethylated calls per site; f: the K shares; T: the laboratory's term; sd_f: the shares' standard errors (or None). Returns a_c with counting and share errors.",
      "constants": [
+      "INFL",
       "MIN_CALLS",
       "MIN_SITES",
       "VIF_MAX"
@@ -16708,10 +16763,32 @@
     },
     {
      "file": "stage_percell_sep.py",
+     "function": "_infl",
+     "name": "_infl",
+     "line": 70,
+     "end": 82,
+     "args": [
+      "idx",
+      "E",
+      "n",
+      "S2",
+      "f",
+      "T",
+      "cols",
+      "r"
+     ],
+     "lines": 13,
+     "doc": "1 + (F - 1) x p: F the share-weighted covariance factor (stage_atlas_layers.sum_factor) at the mean run of consecutive CpG indices used, p the person term's mean share of each site's variance. None when no cell has a measured correlation by lag.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_sep.py",
      "function": "read",
      "name": "read",
-     "line": 63,
-     "end": 95,
+     "line": 85,
+     "end": 119,
      "args": [
       "Ccpg",
       "shares",
@@ -16719,9 +16796,11 @@
       "r",
       "min_share"
      ],
-     "lines": 33,
+     "lines": 35,
      "doc": "Ccpg: the sample's per-CpG counts (stage_law_sphere.count_pat_cpg: meth_a, calls_a, meth_b, calls_b); shares: {cell: share} from Stage D21 (called cells); share_sd: {cell: standard error} (from the Deconvolver's bootstrap intervals); r: the atlas v3 folder.",
-     "constants": [],
+     "constants": [
+      "INFL"
+     ],
      "data_files": [],
      "traced_calls": {}
     }
@@ -21018,5 +21097,5 @@
   }
  ],
  "n_files": 69,
- "n_functions": 1102
+ "n_functions": 1106
 }

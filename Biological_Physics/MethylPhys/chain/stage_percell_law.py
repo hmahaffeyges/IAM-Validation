@@ -68,7 +68,7 @@ def law_levels(ref, params):
         P[j] = np.where(cls[j] == 1, 1 - LS.loss_of_eps(LC.EPS_LAB(eps)), np.where(cls[j] == 2, stray, np.where(np.isfinite(lvl[j]), lvl[j], 0.5)))
     return np.clip(P, 1e-6, 1 - 1e-6), EPS, STR
 
-def gather(lines, ref):
+def gather(lines, ref, aside=None):
     """molecules overlapping each unique run: per run, a list of (reference column indices, calls 1 = methylated, weight)."""
     lo, hi, cpg = ref["run_lo"], ref["run_hi"], ref["cpg"]; order = np.argsort(lo); los = lo[order]; his_max = np.maximum.accumulate(hi[order])
     out = {}; allbare = ref["allbare"]; ab = dict(calls=0, meth=0, mols=0, full=0, site_calls=np.zeros(len(allbare)), site_meth=np.zeros(len(allbare)))
@@ -81,6 +81,10 @@ def gather(lines, ref):
         i0, pat, w = int(p[1]), p[2], int(p[3]); pos = np.array([i0 + q for q, ch in enumerate(pat) if ch != "."], np.int64)
         if not len(pos): continue
         y = np.array([1 if ch == "C" else 0 for ch in pat if ch != "."], np.int8)
+        if aside is not None:   # the masks (AT16, 2026-12-13): set-aside CpGs (sex chromosomes, chrM, allelic candidates) leave the per-cell reading
+            keep = ~aside[np.clip(pos, 0, len(aside) - 1)]
+            if not keep.all(): pos, y = pos[keep], y[keep]
+            if not len(pos): continue
         if len(allbare): a = np.searchsorted(allbare, pos); inb = (a < len(allbare)) & (allbare[np.minimum(a, len(allbare) - 1)] == pos)
         else: inb = np.zeros(len(pos), bool)   # wiring check W2 (2026-12-09): a reference with no all-bare sites no longer fails
         if inb.any():
@@ -172,14 +176,50 @@ def meter_conversion(conv=None):
     return dict(meter=float(conv), status="OK", source="non-CpG or spike-in non-conversion (conv_fail)", what="the laboratory's false marks: conversion failure where no cell writes")
 
 
-def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=None):
+def shares_in(shares, c):
+    return float({str(k).strip().lower(): v for k, v in shares.items()}.get(str(c).strip().lower(), 0.0))
+
+
+def person_terms(ref, cells, r=None):
+    """Per present cell: noise map 1's person variance (tier1 sigma2, floored at 0) at each reference CpG, and the cell's person correlation by
+    lag along the genome (the dictionary's person_covariance_by_lag, from noise map 1). Missing layer or cell: None (the counting error alone)."""
+    S2, RHO = {}, {}
+    try:
+        import stage_atlas_layers as AL; D = AL._dictionary(V3.root(r))["cells"]
+        cp = np.asarray(ref["cpg"], np.int64); chroms = sorted({f.split("/")[-1][len("sigma2_"):-len(".parquet")] for f in V3.manifest(V3.root(r)) if f.startswith("tier1/sigma2/")})
+        for c in cells:
+            v = np.full(len(cp), np.nan)
+            for ch in chroms:
+                L = V3.layer("sigma2", ch, [c], r=r); i = L["cpg"].to_numpy(np.int64); k = np.searchsorted(i, cp); ok = (k < len(i)) & (i[np.minimum(k, len(i) - 1)] == cp)
+                v[ok] = L[c].to_numpy(float)[k[ok]]
+            S2[c] = np.clip(np.nan_to_num(v, nan=0.0), 0.0, None); RHO[c] = (D.get(c) or {}).get("person_covariance_by_lag") or None
+    except Exception: pass
+    return S2, RHO
+
+
+def person_se(cols, wts, s2, rho):
+    """The person term's standard error of a cell's rate over the reference columns used: sqrt(sum_k c_k^2 sigma2_k) / sum_k c_k, c_k the calls at
+    column k, times the covariance factor (stage_atlas_layers.sum_factor at the mean run of consecutive columns). None without the map."""
+    if s2 is None or not len(cols): return None, None
+    ck = np.bincount(cols, weights=wts, minlength=len(s2)); used = np.nonzero(ck)[0]
+    var = float((ck[used] ** 2 * s2[used]).sum()) / float(ck[used].sum()) ** 2
+    fac = 1.0
+    if rho:
+        import stage_atlas_layers as AL
+        br = np.nonzero(np.diff(used) != 1)[0]; runs = np.diff(np.r_[-1, br, len(used) - 1]); L = int(round(float((runs * runs).sum() / runs.sum()))) if len(runs) else 1
+        fac = max(1.0, AL.sum_factor(rho, max(L, 1)))
+    return float(np.sqrt(var * fac)), round(fac, 3)
+
+
+def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=None, aside=None):
     """lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); r: the atlas v3 folder (default IAMCELL_ATLAS);
     the meter is formed here (meter_excess: the all-bare CpGs' mark rate in excess of the law's strays);
     detected: the cells the Deconvolver detects (interval excludes 0); only these are scored, the others stay in the background (None = all)."""
     ref = ref or load_ref()
     if ref is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)")
     cells = [str(c) for c in ref["cells"]]; params = cell_params(cells, classed_L, r=r)
-    P, EPS, STR = law_levels(ref, params); runs, ab = gather(lines, ref)
+    P, EPS, STR = law_levels(ref, params); runs, ab = gather(lines, ref, aside=aside)
+    S2, RHO = person_terms(ref, [c for c in cells if shares_in(shares, c) > 0], r=r)   # noise map 1 (AT05) and its covariance by lag (AT08)
     _low = {str(k).strip().lower(): float(v) for k, v in shares.items()}; shares = {c: _low.get(c.strip().lower(), 0.0) for c in cells}
     unmatched = sorted(k for k, v in _low.items() if v > 0 and k not in {c.strip().lower() for c in cells})
     present = [c for c in cells if shares.get(c, 0) > 0]; res = {}
@@ -209,7 +249,9 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
             if held:
                 ref_eps = float(np.average(EPS[j, cols], weights=wts)); ref_loss = float(np.average(LS.loss_of_eps(EPS[j, cols]), weights=wts))   # F702: the law's per-CALL loss, like the fit's
                 score = LC.A_CONTROL_FREE(fit["rate"], ref_loss)
-                row[tag] = dict(status="OK", A_cell=round(score, 4), A_se=round(LC.A_CONTROL_FREE(fit["se"], ref_loss), 4), loss_cell=fit["rate"], loss_law=ref_loss, eps_law=ref_eps, **{k: v for k, v in fit.items() if k != "rate"})
+                sp, sfac = person_se(cols, wts, S2.get(c), RHO.get(c))   # the person term over the sites used, widened by the covariance along the genome
+                se_tot = float(np.sqrt(fit["se"] ** 2 + sp ** 2)) if sp is not None else fit["se"]
+                row[tag] = dict(status="OK", A_cell=round(score, 4), A_se=round(LC.A_CONTROL_FREE(se_tot, ref_loss), 4), se_person=None if sp is None else round(float(sp), 6), covariance_factor=sfac, loss_cell=fit["rate"], loss_law=ref_loss, eps_law=ref_eps, **{k: v for k, v in fit.items() if k != "rate"})
             else:
                 ref_q = float(np.average(STR[j, cols], weights=wts)); score = (fit["rate"] - meter) / ref_q
                 row[tag] = dict(status="OK", B_cell=round(score, 4), B_se=round(fit["se"] / ref_q, 4), q_cell=fit["rate"], q_law=ref_q, meter=meter, **{k: v for k, v in fit.items() if k != "rate"})

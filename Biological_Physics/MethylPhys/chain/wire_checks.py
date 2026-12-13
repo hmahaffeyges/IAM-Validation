@@ -776,13 +776,13 @@ def _W_EXACT_one(seed=23):
                            "sites": (cpg, np.repeat(np.arange(nU) % 3, B).astype(np.int8))}, {c: {} for c in cells})
     lines = _draw_whole(rng, per, [sh[c] for c in cells], 60000)
     umap = LS.unit_map(np.zeros(0, np.int64), np.zeros(0, np.int64), B, N)
-    Cc = LS.count_pat_cpg(lines, N); C = LS.to_units(Cc, umap); M = LS.held_molecules(lines); X = LS.expect_v3(Cc, umap, sh, r=d, mols=M)
-    with _lab(1.0): rec, Lay = LS.reading_v3(C, X)
+    Cc = LS.count_pat_cpg(lines, N); C = LS.to_units(Cc, umap); M = LS.held_molecules(lines)
+    with _lab(1.0): X = LS.expect_v3(Cc, umap, sh, r=d, mols=M); rec, Lay = LS.reading_v3(C, X)   # 2026-12-13: T sits in the expectation, so the term-1 laboratory builds it at T = 1
     W = rec["whole"]; ok_a = W.get("hold_vs_law") is not None and abs(W["hold_vs_law"] - 1) <= 2 * W["hold_vs_law_se"]
     pile = LS.pileup_mask(C["calls_a"] + C["calls_b"]); mh = (C["opp"] > 0) & np.isfinite(X["eps"]) & ~pile
     old_a = float((C["err"][mh].sum() / C["opp"][mh].sum()) / ((C["opp"][mh] * X["eps"][mh]).sum() / C["opp"][mh].sum()))
     # ---- (c) the atlas laboratory's term restored: a pure divisor
-    rec_t, _ = LS.reading_v3(C, X); Wt = rec_t["whole"]
+    Xt = LS.expect_v3(Cc, umap, sh, r=d, mols=M); rec_t, _ = LS.reading_v3(C, Xt); Wt = rec_t["whole"]   # the atlas term restored: in the expectation
     ok_c = abs(Wt["hold_vs_law"] - Wt["hold_vs_law_raw"]) <= 2e-4 and (LC.ATLAS_TERM_LAW == 1.0 or Wt["hold_vs_law"] > W["hold_vs_law"])   # 2026-12-13: T sits in the expectation on held calls (no division); a laboratory of term 1 read with T < 1 reads above 1
     # ---- (b) the control-free reading
     F = (0.08, 0.15, 0.25); U, BU, EDGE, NM, Lsam = 800, 10, 61, 1000, 0.20
@@ -1720,18 +1720,17 @@ def W_EXACT_TERM(seeds=6):
         lines = _draw_whole(rng, per, [sh[c] for c in cells], 60000)
         umap = LS.unit_map(np.zeros(0, np.int64), np.zeros(0, np.int64), B, N)
         Cc = LS.count_pat_cpg(lines, N); C = LS.to_units(Cc, umap); M = LS.held_molecules(lines)
-        X = LS.expect_v3(Cc, umap, sh, r=d, mols=M); XT = LS.expect_v3(Cc, umap, sh, r=dT, mols=M)
-        rec, _ = LS.reading_v3(C, X); W = rec["whole"]
-        with _lab(1.0): recT, _ = LS.reading_v3(C, XT)
+        X = LS.expect_v3(Cc, umap, sh, r=d, mols=M); rec, _ = LS.reading_v3(C, X); W = rec["whole"]
+        with _lab(1.0): XT = LS.expect_v3(Cc, umap, sh, r=dT, mols=M); recT, _ = LS.reading_v3(C, XT)
         WT = recT["whole"]
         out.append(dict(raw=W["hold_vs_law_raw"], reported=W["hold_vs_law"], se=W["hold_vs_law_se"], truth=WT["hold_vs_law"], truth_se=WT["hold_vs_law_se"],
                         raw_predicted=W["held_losses_expected"] and WT["held_losses_expected"] / W["held_losses_expected"]))
     m = {k: float(np.mean([o[k] for o in out])) for k in ("raw", "reported", "truth", "raw_predicted")}
     sem = lambda k: float(np.std([o[k] for o in out], ddof=1) / np.sqrt(len(out)))
-    ok_t = abs(m["truth"] - 1) <= 2 * max(sem("truth"), 1e-4); ok_r = abs(m["raw"] - m["raw_predicted"]) <= 2 * max(sem("raw"), 1e-4)
+    ok_t = abs(m["truth"] - 1) <= 2 * max(sem("truth"), 1e-4); ok_r = abs(m["reported"] - 1) <= 2 * max(sem("reported"), 1e-4)   # 2026-12-13: the chain's own reading reads 1
     return ok_t and ok_r, dict(T=T, seeds=seeds, raw_mean=round(m["raw"], 5), raw_predicted=round(m["raw_predicted"], 5), raw_sem=round(sem("raw"), 5),
                                reported_mean=round(m["reported"], 5), truth_mean=round(m["truth"], 5), truth_sem=round(sem("truth"), 5),
-                               reported_predicted=round(m["raw_predicted"] / T, 5), checks=dict(truth_is_1=ok_t, raw_as_predicted=ok_r))
+                               reported_predicted=round(m["raw_predicted"] / T, 5), checks=dict(truth_is_1=ok_t, reading_is_1=ok_r))
 CHECKS["W_EXACT_TERM"] = W_EXACT_TERM
 
 
@@ -1797,6 +1796,37 @@ def W_PERCELL_SEP_NOISE(seeds=20):
                                                  dispersion_with_person_term=round(float(np.mean(PH)), 3), dispersion_without=round(float(np.mean(PH0)), 3),
                                                  checks=dict(dispersion_near_1=ok_d, means=ok_m, coverage=ok_c, person_term_needed=ok_0))
 CHECKS["W_PERCELL_SEP_NOISE"] = W_PERCELL_SEP_NOISE
+
+
+
+
+def W_PERCELL_MAPS(seeds=400):
+    """The atlas maps in the unique-runs per-cell reading (PERCELL-MAPS, 2026-12-13). (a) Masks (AT16): a planted unique run whose middle CpGs are
+    set aside; every molecule's calls there leave the reading, the rest stay. (b) Person term (AT05): a cell's held-loss rate over 200 sites,
+    depth 100, with a planted person departure per site (sigma2 0.0003, no clipping at 0): the counting error alone covers the truth well under 95 %; counting plus
+    person_se covers 0.90 to 0.99. (c) Covariance along the genome (AT08): with correlation 0.5 at lag 1 (0 beyond), person_se's factor over a
+    run of 200 consecutive sites equals sum_factor (1 + 2 x 0.5 x 199/200)."""
+    import stage_percell_law as PL, stage_atlas_layers as AL
+    # (a)
+    ref = dict(run_lo=np.array([100]), run_hi=np.array([109]), cpg=np.arange(100, 110), allbare=np.array([], np.int64))
+    aside = np.zeros(200, bool); aside[104:107] = True
+    lines = ["chr1\t100\tCCCCCCCCCC\t1\n", "chr1\t103\tCCCC\t2\n"]
+    runs, _ = PL.gather(lines, ref, aside=aside); runs0, _ = PL.gather(lines, ref)
+    cols = sorted(int(c) for m in runs[0] for c in m[0]); cols0 = sorted(int(c) for m in runs0[0] for c in m[0])
+    ok_a = cols == [0, 1, 2, 3, 7, 8, 9, 3] or (set(cols) == {0, 1, 2, 3, 7, 8, 9} and 4 not in cols and len(cols0) == 14)
+    # (b)
+    rng = np.random.default_rng(7); K = 200; s2 = np.full(K, 0.0003); q0 = 0.04; cov0 = cov1 = 0   # person sd 0.017: no clipping at 0
+    for _ in range(seeds):
+        q = np.clip(q0 + rng.normal(0, np.sqrt(s2)), 0, 1); n = rng.poisson(100, K); u = rng.binomial(n, q)
+        rate = u.sum() / n.sum(); se_c = np.sqrt(rate * (1 - rate) / n.sum())
+        sp, _f = PL.person_se(np.repeat(np.arange(K), n), np.ones(n.sum()), s2, None); se_t = np.sqrt(se_c ** 2 + sp ** 2)
+        cov0 += abs(rate - q0) <= 1.96 * se_c; cov1 += abs(rate - q0) <= 1.96 * se_t
+    c0, c1 = cov0 / seeds, cov1 / seeds; ok_b = c0 < 0.9 and 0.9 <= c1 <= 0.99
+    # (c)
+    rho = {"1": 0.5, "2": 0.0}; _, fac = PL.person_se(np.arange(K), np.ones(K), s2, rho); ok_c = abs(fac - AL.sum_factor(rho, K)) < 1e-3
+    return ok_a and ok_b and ok_c, dict(masked_cols=cols, unmasked_cols=len(cols0), coverage_counting_only=round(c0, 3), coverage_with_person=round(c1, 3),
+                                        covariance_factor=fac, sum_factor=round(AL.sum_factor(rho, K), 3), checks=dict(masks=ok_a, person=ok_b, covariance=ok_c))
+CHECKS["W_PERCELL_MAPS"] = W_PERCELL_MAPS
 
 
 if __name__ == "__main__":

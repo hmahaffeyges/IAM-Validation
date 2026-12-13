@@ -701,7 +701,7 @@ def _law_sphere(a, cnt, o):
             import stage_percell_law as _PL
             print("Each cell on IAM's Law: maintenance error rate and de novo rate at each cell's unique runs (atlas v3)", flush=True)
             _det = [x["cell"] for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("interval_95") or [0])[0] > 0]   # restored 2026-12-11: only cells the Deconvolver detects (95 % interval above 0); none detected = none scored
-            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det, conv=_conv_of(o))   # 2026-12-12: the meter is the conversion check only
+            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det, conv=_conv_of(o), aside=(_sa or {}).get("_aside"))   # 2026-12-12: the meter is the conversion check only
             o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
         except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # >>> FINGERPRINTS (wiring 2026-12-10): the law fingerprint of each found cell against its atlas type's (cell-type consistency check) >>>

@@ -317,7 +317,7 @@ def apply_set_aside(Ccpg, r=None):
     for k in list(Ccpg):
         a = Ccpg[k]
         if isinstance(a, np.ndarray) and a.shape[0] == len(sel): a[sel] = 0
-    rec["cpgs_left_out"] = int(sel.sum()); rec["_mask"] = mk
+    rec["cpgs_left_out"] = int(sel.sum()); rec["_mask"] = mk; rec["_aside"] = sel   # the set-aside CpGs, for readings that read molecules directly
     return rec
 
 

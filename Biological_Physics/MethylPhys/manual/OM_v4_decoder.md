@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **69 Python files** holding **1102 functions** (nested ones included); 1102 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **69 Python files** holding **1106 functions** (nested ones included); 1106 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -137,8 +137,8 @@ Read from the code at build time: the one command can load **69 Python files** h
 | `stage_fragments.py` | 634 | 32 | 0 | 0 |
 | `stage_entropy_law.py` | 330 | 16 | 0 | 0 |
 | `stage_atlas_layers.py` | 626 | 31 | 0 | 0 |
-| `stage_percell_law.py` | 221 | 8 | 0 | 0 |
-| `stage_percell_sep.py` | 96 | 2 | 0 | 0 |
+| `stage_percell_law.py` | 263 | 11 | 0 | 0 |
+| `stage_percell_sep.py` | 120 | 3 | 0 | 0 |
 | `stage_conv_corr.py` | 72 | 6 | 0 | 0 |
 | `stage_where.py` | 262 | 13 | 0 | 0 |
 | `stage_where_groups.py` | 77 | 4 | 0 | 0 |
@@ -8181,7 +8181,9 @@ law_levels(ref, params): per cell per run CpG the level the law (or the layout) 
 gather(lines, ref): reads the sample's molecule lines once; for each unique run, the molecules that overlap it (their calls at the run's CpGs only, and their counts); and the score-first tallies at the all-bare CpGs (written calls; molecules with at least 3 calls there, and those fully written), with the calls and marks at each all-bare CpG (F702: the meter's law level is weighted by them).
  A molecule is parsed only when its span touches a unique run or an all-unmethylated site (a position test on sorted lists first), so a whole-genome sample is read in one pass without building arrays for every molecule.
 
-*Code:* `stage_percell_law.py` line 71 (28 lines) · arguments: lines, ref · calls: not called on the traced runs
+Masks (2026-12-13): with aside given (the set-aside CpGs from stage_atlas_layers.apply_set_aside: sex chromosomes, chrM, allelic candidates), a molecule's calls at those CpGs leave the reading before it is assigned to any run.
+
+*Code:* `stage_percell_law.py` line 71 (32 lines) · arguments: lines, ref, aside · calls: not called on the traced runs
 
 ### `stage_percell_law.py::em_cell`
 
@@ -8189,7 +8191,7 @@ em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Ber
 
 Read by origin (2026-12-12). Three components: the cell at its own fitted rate; the other called cells at their law levels in their Deconvolver shares; and the full surface, every call at a coin flip (the law's upper fixed point), for writing no called cell gives. A molecule from a cell the atlas does not name (a tumor's, in a loose stretch) is read there and counted (pi_surface, surface_molecules), never taken as the cell's losses. The rate's uncertainty carries an unnamed-cell term, rate x pi_surface / pi, in quadrature with counting: an unnamed cell that writes exactly where this cell alone writes cannot be told from it molecule by molecule. Planted check W_PERCELL_ORIGIN: a 5 % unnamed cell (loose, held and bare in equal parts) moved the plain fit's loss rate from 0.030 to 0.051; with the full surface it reads 0.028, covered at 0.975 with the unnamed-cell term; with no unnamed cell the reading is unchanged.
 
-*Code:* `stage_percell_law.py` line 100 (33 lines) · arguments: mols, pX_of, Pothers, w_o, held, surface · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 104 (33 lines) · arguments: mols, pX_of, Pothers, w_o, held, surface · calls: not called on the traced runs
 
 ### `stage_percell_law.py::read`
 
@@ -8199,19 +8201,37 @@ read(lines, shares, ref, classed_L, detected, r): per called cell, held A_cell =
 
 The meter is meter_conversion (conv, from the run's non-CpG count); the islands' excess over the law at the CpGs every called cell keeps bare is reported as island_excess, a reading, never subtracted.
 
-*Code:* `stage_percell_law.py` line 175 (46 lines) · arguments: lines, shares, ref, classed_L, detected, r, conv · calls: not called on the traced runs · constants read: `MIN_MOLECULES`
+*Code:* `stage_percell_law.py` line 214 (49 lines) · arguments: lines, shares, ref, classed_L, detected, r, conv, aside · calls: not called on the traced runs · constants read: `MIN_MOLECULES`
 
 ### `stage_percell_law.py::meter_excess`
 
 Added (F702). The meter the de novo score removes: the sample's mark rate at the all-bare CpGs (every classed cell keeps them bare) in EXCESS of the law's own strays there, floored at 0: meter = max(0, sum_i m_i / sum_i n_i - sum_i n_i sum_c s_c STRAY_DOMAIN(x_c,i, L_c, kappa_c) / sum_i n_i), with n_i, m_i the sample's calls and marks at each all-bare CpG, s_c the present cells' shares renormalised, x_c,i from the atlas v3 x250 layer at those CpGs, L_c and kappa_c each cell's own (cell_params). It removes the laboratory's false marks (conversion failure), never the law's own strays: the islands meter it replaces removed both, so a planted cardiomyocyte read a de novo rate of 0.19. Without calls at all-bare CpGs or without the atlas it removes nothing and says why (status NOT_MEASURED). The floor at 0 gives a small upward bias of the meter (and downward of the de novo rate) when the excess is within counting of 0.
 
-*Code:* `stage_percell_law.py` line 135 (28 lines) · arguments: ab, ref, shares, params, r · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 139 (28 lines) · arguments: ab, ref, shares, params, r · calls: not called on the traced runs
 
 ### `stage_percell_law.py::meter_conversion`
 
 The laboratory's false-mark rate removed from the de novo scores: bisulfite non-conversion measured where no cell writes (non-CpG cytosines, else an unmethylated spike-in, else the plastid), from the run's own count. Marks at CpG islands are never subtracted: they may be an unnamed cell's writing, a tumor's. A .pat file carries no non-CpG calls, so on it nothing is removed and the reason is stated.
 
-*Code:* `stage_percell_law.py` line 164 (9 lines) · arguments: conv · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 168 (9 lines) · arguments: conv · calls: not called on the traced runs
+
+### `stage_percell_law.py::person_terms`
+
+Per present cell: noise map 1's person variance (tier1 sigma2, floored at 0) at each reference CpG of the unique-runs reading, and the cell's person correlation by lag along the genome (the dictionary's person_covariance_by_lag). A missing layer or cell gives None, and the counting error stands alone.
+
+*Code:* `stage_percell_law.py` line 183 (15 lines) · arguments: ref, cells, r · calls: not called on the traced runs
+
+### `stage_percell_law.py::person_se`
+
+The person term's standard error of a cell's rate over the reference columns used: sqrt(sum c_k^2 sigma2_k) / sum c_k with c_k the calls at column k, widened by the covariance factor (stage_atlas_layers.sum_factor at the mean run of consecutive columns). Added in quadrature to the EM's counting error.
+
+*Code:* `stage_percell_law.py` line 200 (12 lines) · arguments: cols, wts, s2, rho · calls: not called on the traced runs
+
+### `stage_percell_law.py::shares_in`
+
+A cell's share from the Deconvolver's shares, matched without case.
+
+*Code:* `stage_percell_law.py` line 179 (2 lines) · arguments: shares, c · calls: not called on the traced runs
 
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 
@@ -8424,6 +8444,8 @@ correlated_chi2_var(cpg, S, f, v, rho). New, decision D9. sum_ij R_ij^2 for a ch
 ### `stage_atlas_layers.py::apply_set_aside`
 
 apply_set_aside(Ccpg, r=None). New, decision D8. The sex chromosomes, chrM and allelic candidates leave every per-CpG law reading (Law Sphere, Locator, Globe, entropy, unmethylated side), as the atlas-layer readings already did: a 1/2 from an allele is not the coin flip. The sample's calls on each mask bit are recorded first (set_aside_calls); then every count array of the per-CpG counter is set to 0 at the set-aside CpGs, in place, after identification by address has read them. Without atlas v3 nothing is changed and the record says why. Output: status, applied, set_aside_from_readings, calls_total, by_bit, cpgs_left_out, and _mask (the per-CpG mask bits, for the atlas-layer readings; not written to the bundle).
+
+Also hands on the set-aside CpGs as a boolean array (_aside) for readings that read molecules directly (the unique-runs per-cell reading).
 
 *Code:* `stage_atlas_layers.py` line 307 (15 lines) · arguments: Ccpg, r · calls: not called on the traced runs
 
@@ -10022,13 +10044,19 @@ The core of component separation. At CpGs every called cell holds, the sample's 
 
 Person term (2026-12-13): each site's weight is 1 / (q(1 - q)/n + sum_c f_c^2 sigma2_c,i), sigma2 from noise map 1 (the atlas's donor halves less their counting part, tier1 sigma2, floored at 0 per site). With it the dispersion should read near 1, the check that the noise maps do their job; the dispersion scales the errors only when it exceeds 1.
 
-*Code:* `stage_percell_sep.py` line 27 (34 lines) · arguments: E, n, u, f, T, sd_f · calls: not called on the traced runs · constants read: `MIN_CALLS`, `MIN_SITES`, `VIF_MAX`
+*Code:* `stage_percell_sep.py` line 32 (36 lines) · arguments: E, n, u, f, T, sd_f, S2 · calls: not called on the traced runs · constants read: `INFL`, `MIN_CALLS`, `MIN_SITES`, `VIF_MAX`
 
 ### `stage_percell_sep.py::read`
 
 Reads each called cell's maintenance on the law by component separation: loads the atlas v3 law_level and cls layers for the called cells chromosome by chromosome, keeps CpGs all of them hold, takes the sample's calls and unmethylated calls there from the per-CpG counts, and calls fit with the Deconvolver's shares and their standard errors (from the bootstrap intervals). Runs after every identification tool; reported beside the unique-runs reading as each_cell.separated.
 
-*Code:* `stage_percell_sep.py` line 63 (33 lines) · arguments: Ccpg, shares, share_sd, r, min_share · calls: not called on the traced runs
+*Code:* `stage_percell_sep.py` line 85 (35 lines) · arguments: Ccpg, shares, share_sd, r, min_share · calls: not called on the traced runs · constants read: `INFL`
+
+### `stage_percell_sep.py::_infl`
+
+The covariance along the genome in the separated reading: 1 + (F - 1) p, with F the share-weighted sum_factor at the mean run of consecutive CpGs used and p the person term's mean share of each site's variance; multiplies the fit's covariance.
+
+*Code:* `stage_percell_sep.py` line 70 (13 lines) · arguments: idx, E, n, S2, f, T, cols, r · calls: not called on the traced runs
 
 ## How the references are split and loaded
 

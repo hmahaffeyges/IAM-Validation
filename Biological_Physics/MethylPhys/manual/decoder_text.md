@@ -5528,6 +5528,8 @@ law_levels(ref, params): per cell per run CpG the level the law (or the layout) 
 gather(lines, ref): reads the sample's molecule lines once; for each unique run, the molecules that overlap it (their calls at the run's CpGs only, and their counts); and the score-first tallies at the all-bare CpGs (written calls; molecules with at least 3 calls there, and those fully written), with the calls and marks at each all-bare CpG (F702: the meter's law level is weighted by them).
  A molecule is parsed only when its span touches a unique run or an all-unmethylated site (a position test on sorted lists first), so a whole-genome sample is read in one pass without building arrays for every molecule.
 
+Masks (2026-12-13): with aside given (the set-aside CpGs from stage_atlas_layers.apply_set_aside: sex chromosomes, chrM, allelic candidates), a molecule's calls at those CpGs leave the reading before it is assigned to any run.
+
 ### stage_percell_law.py::em_cell
 em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Bern(y; p_X) + (1 - pi) sum_o w_o prod Bern(y; p_o,i), fitted by EM for the cell's local share pi and its own per-CALL rate (held: the per-call loss theta, p_X = 1 - theta; bare: the stray rate q); standard error sqrt(r(1 - r)/n_eff) from the effective calls. Its calls are those of each molecule at the run's CpGs, the same CpGs the law's denominator is averaged over.
 
@@ -5545,6 +5547,15 @@ Added (F702). The meter the de novo score removes: the sample's mark rate at the
 
 ### stage_percell_law.py::meter_conversion
 The laboratory's false-mark rate removed from the de novo scores: bisulfite non-conversion measured where no cell writes (non-CpG cytosines, else an unmethylated spike-in, else the plastid), from the run's own count. Marks at CpG islands are never subtracted: they may be an unnamed cell's writing, a tumor's. A .pat file carries no non-CpG calls, so on it nothing is removed and the reason is stated.
+
+### stage_percell_law.py::person_terms
+Per present cell: noise map 1's person variance (tier1 sigma2, floored at 0) at each reference CpG of the unique-runs reading, and the cell's person correlation by lag along the genome (the dictionary's person_covariance_by_lag). A missing layer or cell gives None, and the counting error stands alone.
+
+### stage_percell_law.py::person_se
+The person term's standard error of a cell's rate over the reference columns used: sqrt(sum c_k^2 sigma2_k) / sum c_k with c_k the calls at column k, widened by the covariance factor (stage_atlas_layers.sum_factor at the mean run of consecutive columns). Added in quadrature to the EM's counting error.
+
+### stage_percell_law.py::shares_in
+A cell's share from the Deconvolver's shares, matched without case.
 
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 
@@ -5668,6 +5679,8 @@ correlated_chi2_var(cpg, S, f, v, rho). New, decision D9. sum_ij R_ij^2 for a ch
 
 ### stage_atlas_layers.py::apply_set_aside
 apply_set_aside(Ccpg, r=None). New, decision D8. The sex chromosomes, chrM and allelic candidates leave every per-CpG law reading (Law Sphere, Locator, Globe, entropy, unmethylated side), as the atlas-layer readings already did: a 1/2 from an allele is not the coin flip. The sample's calls on each mask bit are recorded first (set_aside_calls); then every count array of the per-CpG counter is set to 0 at the set-aside CpGs, in place, after identification by address has read them. Without atlas v3 nothing is changed and the record says why. Output: status, applied, set_aside_from_readings, calls_total, by_bit, cpgs_left_out, and _mask (the per-CpG mask bits, for the atlas-layer readings; not written to the bundle).
+
+Also hands on the set-aside CpGs as a boolean array (_aside) for readings that read molecules directly (the unique-runs per-cell reading).
 
 ### stage_atlas_layers.py::_x_at
 _x_at(cpgs, cells, r). New, decision D7. The domain looseness x (x250 / 250) of the named cells at the given CpG numbers, from the atlas v3 x250 layer, every chromosome the manifest lists. A CpG without a value takes x = 1 (the law reference's convention) and is counted.
@@ -6538,6 +6551,9 @@ Planted check of component separation: four cells on 300,000 all-held CpGs with 
 ### wire_checks.py::W_PERCELL_SEP_NOISE
 Planted check that noise map 1 does its job in the separated reading: each cell's level departs person to person at each CpG by a planted sigma2; read with the person term the fit's dispersion is near 1 and every score covers its planted value; read without it the dispersion exceeds 1.1.
 
+### wire_checks.py::W_PERCELL_MAPS
+Planted check of the maps in the unique-runs reading: masked CpGs leave every molecule; the person term restores 95 % coverage when people differ site by site (counting alone covers about 86 %); the covariance factor equals sum_factor.
+
 ### stage_percell_sep.py::fit
 The core of component separation. At CpGs every called cell holds, the sample's unmethylated fraction is fitted by weighted least squares as a constant (loss no called cell explains: an unnamed cell, conversion) plus each cell's law held-error pattern times g_c = T f_c a_c; weights are calls over the law's binomial variance. a_c = g_c / (T f_c). Counting error from the fit's covariance scaled by the Pearson dispersion (never below binomial); the share's standard error carried through f_c; a cell whose pattern is collinear with the others' (variance inflation above 50) is not assessable.
 
@@ -6545,4 +6561,7 @@ Person term (2026-12-13): each site's weight is 1 / (q(1 - q)/n + sum_c f_c^2 si
 
 ### stage_percell_sep.py::read
 Reads each called cell's maintenance on the law by component separation: loads the atlas v3 law_level and cls layers for the called cells chromosome by chromosome, keeps CpGs all of them hold, takes the sample's calls and unmethylated calls there from the per-CpG counts, and calls fit with the Deconvolver's shares and their standard errors (from the bootstrap intervals). Runs after every identification tool; reported beside the unique-runs reading as each_cell.separated.
+
+### stage_percell_sep.py::_infl
+The covariance along the genome in the separated reading: 1 + (F - 1) p, with F the share-weighted sum_factor at the mean run of consecutive CpGs used and p the person term's mean share of each site's variance; multiplies the fit's covariance.
 
