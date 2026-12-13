@@ -5228,6 +5228,8 @@ The sample's methylation level at each marker CpG from the chain's own per-CpG c
 ### stage_seq_atlas.py::deconvolve_v3
 Cell shares of a sequenced sample on Atlas_IAMCell v3 (R, M from deconv_reference_v3): calls deconvolve_called, main's signed-off non-negative fit followed by the called-cell refit and the whole-procedure bootstrap.
 
+The plasma background is not a column of the call (2026-12-13): as a free column it absorbed the share of cells whose markers are mostly unmethylated (W5: 127/169 planted shares inside, pure cells 0.973). The unknown cell's column stays. background_level_v3 remains for the fragment channel's cross-check and for the foreground fit planned after calibration.
+
 ### stage_seq_atlas.py::deconvolve_called
 The Deconvolver's sequencing solver on Atlas_IAMCell v3. (1) Main's signed-off fit: weighted non-negative least squares on every cell (stage_deconv_v21._solve), normalized, with its interval from resampled refits (marker sites resampled, each cell's profile redrawn from the reference's person spread). (2) Cells called present: Benjamini-Hochberg q <= 0.05 on z = f/se and f >= 2 se. (3) The called cells refitted alone and normalized, so absent cells no longer each take a sliver from the present ones (that sliver made present shares read about 0.009 low). (4) The interval from bootstrapping the whole procedure, calling included, so the uncertainty of which cells are present enters every share's interval. On W5's 114 samples: pure 74/74, absent-cell intervals contain 0 in 100 %, planted shares inside 94.7 %, no share below 0, shares sum to 1. boot = 0 returns the point only.
 

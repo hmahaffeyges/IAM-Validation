@@ -350,8 +350,8 @@ def deconvolve_v3(beta, R, M, counts=None, boot=None, seed=None):
         c = pd.Series(counts, dtype="float64"); c.index = c.index.astype(str)
     try: u = unknown_level_v3([str(m) for m in M])   # UNKNOWN-CELL (2026-12-13): the unknown cell's column present when cells are called
     except Exception: u = None
-    try: bg = background_level_v3([str(m) for m in M])   # AT17 (2026-12-13): the plasma background as a foreground column
-    except Exception: bg = None
+    bg = None   # AT17 (2026-12-13): a free background column failed W5 (127/169 planted inside, pure 0.973; every miss low: it absorbs the cells'
+    # bare markers). It returns as a foreground fitted after calibration, in the Planck-order rebuild (work item ID-TOOLBOX, stage 2), by agreed derivation.
     return deconvolve_called(y, R, [str(m) for m in M], counts=c, boot=D21.BOOT if boot is None else boot, seed=D21.SEED if seed is None else seed, ucol=u, bcol=bg)
 
 

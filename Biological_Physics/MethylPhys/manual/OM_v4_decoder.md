@@ -7638,6 +7638,8 @@ The sample's methylation level at each marker CpG from the chain's own per-CpG c
 
 Cell shares of a sequenced sample on Atlas_IAMCell v3 (R, M from deconv_reference_v3): calls deconvolve_called, main's signed-off non-negative fit followed by the called-cell refit and the whole-procedure bootstrap.
 
+The plasma background is not a column of the call (2026-12-13): as a free column it absorbed the share of cells whose markers are mostly unmethylated (W5: 127/169 planted shares inside, pure cells 0.973). The unknown cell's column stays. background_level_v3 remains for the fragment channel's cross-check and for the foreground fit planned after calibration.
+
 *Code:* `stage_seq_atlas.py` line 339 (17 lines) · arguments: beta, R, M, counts, boot, seed · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::deconvolve_called`
