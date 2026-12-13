@@ -120,7 +120,7 @@ Read from the code at build time: the one command can load **69 Python files** h
 | `reference_door.py` | 97 | 6 | 0 | 0 |
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
-| `stage_law_sphere.py` | 586 | 37 | 0 | 0 |
+| `stage_law_sphere.py` | 596 | 37 | 0 | 0 |
 | `stage_law_expect.py` | 205 | 7 | 0 | 0 |
 | `stage_law_constants.py` | 203 | 31 | 0 | 0 |
 | `stage_bare_side.py` | 218 | 12 | 0 | 0 |
@@ -7760,13 +7760,15 @@ Read by origin (2026-12-12): beside each molecule's exact expectation, its log-l
 
 The laboratory's term on held calls (2026-12-13). The exact expectation puts the atlas laboratory's term T on held calls only: each held call's per-call loss is loss_of_eps(EPS_LAB(eps)) = T eps. T is not a divisor of the whole-sample ratio: in a mixture only part of the expected isolated losses come from held calls (about a third in the known-answer samples), so dividing the whole ratio by T over-corrects (it read 1.07 where 1 was planted). With T in the expectation the reading is the counted losses over the expected, with no further division.
 
-*Code:* `stage_law_sphere.py` line 448 (69 lines) · arguments: Ccpg, umap, shares, r, mols · calls: not called on the traced runs · constants read: `EXACT_MIN_SHARE`
+Held-only molecules (2026-12-13). Each qualifying molecule is marked held-only when every one of its calls is at a CpG held by every cell in the exact expectation. X['exact_held'] carries the counter's sums on those molecules alone (with the origin weights), beside X['exact'] on all of them. On held-only molecules the law's per-site held error is the whole model; the atlas laboratory reads 0.992 (95 % 0.975 to 1.013) times the law there over its 73 cell types, so its term is 1.
+
+*Code:* `stage_law_sphere.py` line 448 (72 lines) · arguments: Ccpg, umap, shares, r, mols · calls: not called on the traced runs · constants read: `EXACT_MIN_SHARE`
 
 ### `stage_law_sphere.py::reading_v3.summ`
 
 The summary over a set of pixels used by reading_v3: pooled angle and alarm; the observed hold (the counter's rate at the pixels' interior CpGs) with kicks, phi and coins per restore; the maintenance error rate pooled on the molecules (exact_ratio: observed over exact expected, on the laboratory's term) with its counting standard error, the losses counted and expected, chances, molecules and the expectation's step; the halves; pile-up pixels left out. Without the molecules' expectation it says so (hold_vs_law_status) and prints no maintenance error rate.
 
-*Code:* `stage_law_sphere.py` line 546 (31 lines) · arguments: m · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 549 (38 lines) · arguments: m · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::held_molecules`
 
@@ -9781,7 +9783,9 @@ consistent). The earlier summary's undefined name is removed.
 Decision 2026-12-11: Read the held-versus-lost balance beside its law value in the same record; both come from the counter's exact read. A missing balance means the
 sample's molecules were not available to the exact read.
 
-*Code:* `stage_law_sphere.py` line 518 (68 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
+The headline hold (2026-12-13): hold_vs_law is read on held-only molecules (X['exact_held']) whenever any carries an expectation, and hold_vs_law_basis says which basis was used. The all-molecule reading is kept as hold_vs_law_all_molecules: it also depends on the expectation's model of non-held calls inside held molecules (calls treated as independent at population levels), which over-expects isolated losses on real, coherent molecules (atlas libraries 0.925 there against 0.992 held-only).
+
+*Code:* `stage_law_sphere.py` line 521 (75 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
 
 ### `stage_law_sphere.py::origin_weights`
 

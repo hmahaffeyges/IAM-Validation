@@ -469,7 +469,7 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
     ex_cols = [c for c in cols if s[c] >= EXACT_MIN_SHARE]; jx = [cols.index(c) for c in ex_cols]   # F702: the cells the exact expectation mixes
     if mols is not None:
         Mlen = np.asarray(mols["length"], np.int64); Mst = np.cumsum(Mlen) - Mlen; Mfirst = np.asarray(mols["first"], np.int64); Mpos = np.asarray(mols["pos"], np.int64)
-        Eexact = np.full(len(Mlen), np.nan); xstep = exact_step(len(Mlen))
+        Eexact = np.full(len(Mlen), np.nan); xstep = exact_step(len(Mlen)); Hall = np.zeros(len(Mlen))   # 2026-12-13: held-only molecules (every call held by every exact cell)
         Lmix = np.full(len(Mlen), np.nan); Mlost = np.asarray(mols["lost"], np.float64)   # read by origin (2026-12-12): each molecule's log-likelihood under the called cells   # every molecule, or every k-th for very deep libraries (EXACT_MAX_MOLECULES)
     for ch in chroms:
         L = V3.layer("law_level", ch, cols, r=r); K = V3.layer("cls", ch, cols, r=r); Mm = V3.layer("m", ch, cols, r=r); Nn = V3.layer("n", ch, cols, r=r)
@@ -500,6 +500,7 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
                 lvx = np.where(hit[:, None], lv[row][:, jx], np.nan); hx = hit[:, None] & (cl[row][:, jx] == 1) & np.isfinite(lvx)
                 qx = 1 - lvx; qx[hx] = loss_of_eps(LC.EPS_LAB(qx[hx]))   # held: the per-call loss of the law's eps on the laboratory's term (T enters on held calls only, where it is measured)
                 Eexact[mi] = expect_molecules(ln, qx, [s[c] for c in ex_cols], step=xstep)
+                Hall[mi] = (np.add.reduceat(hx.all(1).astype(np.int64), np.cumsum(ln) - ln) == ln).astype(float)
                 qf = np.clip(np.where(np.isfinite(qx), qx, 0.5), 1e-9, 1 - 1e-9); yl = Mlost[ci][:, None]; st_ = np.cumsum(ln) - ln
                 LLc = np.add.reduceat(yl * np.log(qf) + (1 - yl) * np.log(1 - qf), st_, 0)
                 sw = np.array([s[c] for c in ex_cols], float); sw = sw / sw.sum(); mx = LLc.max(1)
@@ -512,7 +513,9 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
     if mols is not None:   # F702: per pixel, the counter's observed and exactly expected isolated losses, each molecule at its first call's pixel
         key = np.where((Mfirst >= 1) & (Mfirst < len(umap) - 1), umap[np.clip(Mfirst, 0, len(umap) - 1)], -1)
         X["origin"] = origin_weights(Lmix, Mlen, np.asarray(mols["w"], float))
-        X["exact"] = exact_sums(mols, Eexact, key, nU, step=xstep, r=X["origin"].pop("r")); X["exact_cells"] = {c: round(s[c], 4) for c in ex_cols}
+        _r0 = X["origin"].pop("r"); X["exact"] = exact_sums(mols, Eexact, key, nU, step=xstep, r=_r0); X["exact_cells"] = {c: round(s[c], 4) for c in ex_cols}
+        _rh = Hall if _r0 is None else np.nan_to_num(np.asarray(_r0, float), nan=1.0) * Hall
+        X["exact_held"] = exact_sums(mols, Eexact, key, nU, step=xstep, r=_rh)   # the law per site on held calls: the headline hold (register THE HELD-CALL TERM IS 1)
     return X
 
 def reading_v3(C, X, conv=None):
@@ -556,6 +559,13 @@ def reading_v3(C, X, conv=None):
             r.update(held_err=round(hp, 6), kicks_held=round(float(np.log(od)), 4), phi=round(float(LC.PHI_OF_ODDS(od)), 5),
                      coins_per_restore=round(float(LC.COINS_OF_PUSH(push_for_odds(od))), 4), held_opp=int(opp[mh].sum()))
         rx = exact_ratio(XS, m & ~pile) if XS is not None else None   # F702: the maintenance error rate, observed over the counter's exact expectation
+        XSH = X.get("exact_held"); rxh = exact_ratio(XSH, m & ~pile) if XSH is not None else None   # 2026-12-13: on held-only molecules
+        if rx is not None:
+            r.update(hold_vs_law_all_molecules=round(float(rx["raw"]), 4), hold_vs_law_all_molecules_se=round(float(rx["raw_se"]), 4),
+                     hold_vs_law_basis=("held-only molecules (every call held by every cell in the exact expectation), where the law applies per site" if rxh is not None else
+                                        "all qualifying molecules (no held-only molecule carried an expectation); depends on the non-held calls' model"),
+                     held_only_molecules=None if rxh is None else round(float(rxh["molecules"]), 1))
+        if rxh is not None: rx = rxh
         if rx is not None:
             r.update(hold_vs_law=round(float(rx["raw"]), 4), hold_vs_law_se=round(float(rx["raw_se"]), 4),
                      hold_vs_law_raw=round(rx["raw"], 4), lab_term=LC.ATLAS_TERM_LAW, held_losses_counted=round(rx["obs"], 3), held_losses_expected=round(rx["exp"], 3),
