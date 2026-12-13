@@ -1665,6 +1665,28 @@ def W_SEQ_NO_OLDREF():
 CHECKS["W_SEQ_NO_OLDREF"] = W_SEQ_NO_OLDREF
 
 
+def W_NILC(seed=29, reps=40):
+    """Array composition by the constrained internal linear combination (row T33, 2026-12-13): planted whole-blood-like mixtures of the 12 atlas
+    templates, each site drawn from the template plus its own template and donor spread (Normal) and 0.02 technical noise. Each cell's fraction
+    must come back unbiased (mean error within 2 SE over the replicates) and inside its own reported 2-sigma interval in at least 0.90 of the
+    cell-replicates (k = 2 gives 0.954)."""
+    import stage_toolkit as TK
+    D, N, CM = TK._atlas_e(None); rng = np.random.default_rng(seed); K = len(N.cells)
+    base = np.array([0.01, 0.06, 0.03, 0.04, 0.08, 0.10, 0.50, 0.05, 0.04, 0.04, 0.03, 0.02][:K]); base = base / base.sum()
+    err = []; cov = []
+    for _ in range(reps):
+        f = rng.dirichlet(base * 200)
+        sd = np.sqrt((N.v * f[None, :] ** 2).sum(1) + 0.02 ** 2)
+        y = pd.Series(np.clip(N.mu @ f + rng.normal(0, sd), 0, 1), index=N.sites)
+        r = N.deconvolve(y); fr = np.array([r["fractions"][c] for c in N.cells]); s = np.array([r["noise_sd"][c] for c in N.cells])
+        err.append(fr - f); cov.append(np.abs(fr - f) <= 2 * s)
+    E = np.array(err); m = E.mean(0); se = E.std(0, ddof=1) / np.sqrt(reps)
+    ok_a = bool(np.all(np.abs(m) <= 2 * se + 1e-4)); c = float(np.mean(cov)); ok_b = c >= 0.90
+    return ok_a and ok_b, dict(cells=K, sites=len(N.sites), coverage=round(c, 3), worst_bias=round(float(np.max(np.abs(m))), 5),
+                               worst_bias_in_se=round(float(np.max(np.abs(m) / np.maximum(se, 1e-9))), 2))
+CHECKS["W_NILC"] = W_NILC
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

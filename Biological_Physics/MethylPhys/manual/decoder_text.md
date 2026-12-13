@@ -3680,6 +3680,8 @@ Decision 2026-12-11: Array composition by a constrained internal linear combinat
 from the array atlas: 0.958 of the fractions inside +/- 2 noise sd (expected 0.954); the fractions are not constrained to sum to 1 (0.9998-1.0001;
 the sum is reported). Development until commissioned.
 
+Run on every array sample (2026-12-13), as the bundle's nilc section. The method is a constrained internal linear combination in site space; no needlet or scale step exists, because array sites are not a field on the sphere. Guarded by the planted check W_NILC (planted mixtures of the 12 templates: unbiased, and each fraction inside its own 2-sigma interval).
+
 ### stage_toolkit.py::percell_b
 A B-cell Met-A against the expectation for this blood's mix, on the development B-cell reference.
 
