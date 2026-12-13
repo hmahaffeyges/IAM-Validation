@@ -55,7 +55,7 @@ def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None):
     if seqref is not None:   # Atlas_IAMCell v3: the sequencing solver (option E: main's fit, cells called present, refit, whole-procedure intervals)
         import stage_seq_atlas as _SQv3; d = _SQv3.deconvolve_v3(b, R, M, counts=counts)
         rec.update(solver="main's weighted non-negative fit, cells called present (Benjamini-Hochberg 5 %, share >= 2 SE), the called cells refitted; "
-                          "intervals from bootstrapping the whole procedure", cells_called=d.get("called"), all_cell_fit=d.get("all_cell_fit"))
+                          "intervals from bootstrapping the whole procedure", cells_called=d.get("called"), all_cell_fit=d.get("all_cell_fit"), unknown_cell=d.get("unknown_cell"))   # UNKNOWN-CELL (2026-12-13)
     else:
         d = D21.deconvolve(b, R, M, counts=counts)
     com = set(D21.DECONV_V21_COMMISSIONING["cells"]) if list(panel) == list(D21.BLOOD6) else set()   # commissioned on the six-cell panel only

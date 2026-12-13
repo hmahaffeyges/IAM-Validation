@@ -29,16 +29,17 @@ MIN_CALLS = 1
 INFL = None   # set by read: 1 + (covariance factor - 1) x the person term's share of the site variance
 
 
-def fit(E, n, u, f, T, sd_f=None, S2=None):
+def fit(E, n, u, f, T, sd_f=None, S2=None, off=None):
     """Core. E: sites x K law held errors of the K called cells (all held at every site); n: calls per site; u: unmethylated calls per site;
     f: the K shares; T: the laboratory's term; sd_f: the shares' standard errors (or None). Returns a_c with counting and share errors."""
     E = np.asarray(E, float); n = np.asarray(n, float); u = np.asarray(u, float); f = np.asarray(f, float); K = E.shape[1]
     ok = (n >= MIN_CALLS) & np.all(np.isfinite(E), 1)
     E, n, u = E[ok], n[ok], u[ok]
+    off = np.zeros(len(n)) if off is None else np.asarray(off, float)[ok]   # UNKNOWN-CELL: the unknown cell's expected loss, a known part on the law
     S2 = None if S2 is None else np.clip(np.nan_to_num(np.asarray(S2, float)[ok], nan=0.0), 0.0, None)   # noise map 1's person variance per site and cell (floored at 0 per site)
     if len(n) < MIN_SITES: return dict(status="NOT_ASSESSABLE", reason=f"{len(n)} all-held CpGs with calls; at least {MIN_SITES} needed", sites=int(len(n)))
-    y = u / n
-    q0 = np.clip(T * E @ f, 1e-5, 0.5)                       # the law's expected loss at each site (a = 1, b = 0): the weights' variance
+    y = u / n - off
+    q0 = np.clip(T * E @ f + off, 1e-5, 0.5)                       # the law's expected loss at each site (a = 1, b = 0): the weights' variance
     vp = (S2 ** 1 @ (f ** 2)) if S2 is not None else 0.0          # the person term: sum_c f_c^2 sigma2_c,i (noise map 1)
     w = 1.0 / (q0 * (1 - q0) / n + vp)
     X = np.column_stack([E, np.ones(len(y))])                 # K cells and the unexplained loss b
@@ -46,7 +47,8 @@ def fit(E, n, u, f, T, sd_f=None, S2=None):
     try: Ai = np.linalg.inv(A)
     except np.linalg.LinAlgError: return dict(status="NOT_ASSESSABLE", reason="the cells' held-error patterns are not separable (singular)", sites=int(len(n)))
     beta = Ai @ bvec; r = y - X @ beta
-    dof = max(len(y) - K - 1, 1); phi = float(max(1.0, (w * r * r).sum() / dof))    # Pearson dispersion, never below binomial
+    dof = max(len(y) - K - 1, 1); phi_raw = float((w * r * r).sum() / dof); phi = max(1.0, phi_raw)    # Pearson dispersion, never below binomial
+    phi_hi = 1 + 2 * np.sqrt(2.0 / dof)   # UNKNOWN-CELL (2026-12-13): beyond counting at k = 2, the fit is missing a component
     cov = phi * Ai * (INFL if INFL is not None else 1.0)   # the covariance along the genome (AT08) widens the person part
     # separability: each cell's variance inflation from the weighted, centred design
     Xc = E - np.average(E, axis=0, weights=w); C = (Xc.T * w) @ Xc; d = np.sqrt(np.diag(C))
@@ -60,11 +62,13 @@ def fit(E, n, u, f, T, sd_f=None, S2=None):
         se_share = abs(a) * (float(sd_f[c]) / f[c]) if sd_f is not None and sd_f[c] is not None else None
         se = float(np.sqrt(se_count ** 2 + (se_share or 0.0) ** 2))
         st = "OK" if vif[c] <= VIF_MAX else "NOT_ASSESSABLE"
+        if st == "OK" and phi_raw > phi_hi: st = "MODEL_INCOMPLETE"
         out[c] = dict(status=st, A_sep=round(float(a), 4), A_se=round(se, 4), se_counting=round(float(se_count), 4),
                       se_share=None if se_share is None else round(float(se_share), 4), vif=round(float(vif[c]), 2),
-                      **({} if st == "OK" else dict(reason=f"held-error pattern collinear with the other cells' (variance inflation {vif[c]:.0f} > {VIF_MAX:.0f})")))
+                      **({} if st == "OK" else dict(reason=(f"the fit's dispersion {phi_raw:.2f} exceeds counting's {phi_hi:.3f} (k = 2): a writer the shares do not name is present; the value is kept, not reported as the cell's score"
+                                                            if st == "MODEL_INCOMPLETE" else f"held-error pattern collinear with the other cells' (variance inflation {vif[c]:.0f} > {VIF_MAX:.0f})"))))
     return dict(status="OK", cells=out, unexplained_loss=round(float(beta[K]), 6), unexplained_loss_se=round(float(np.sqrt(cov[K, K])), 6),
-                dispersion=round(phi, 3), person_term=S2 is not None, sites=int(len(y)), calls=float(n.sum()))
+                dispersion=round(phi, 3), dispersion_raw=round(phi_raw, 3), dispersion_counting_limit=round(float(phi_hi), 4), person_term=S2 is not None, sites=int(len(y)), calls=float(n.sum()))
 
 
 def _infl(idx, E, n, S2, f, T, cols, r):
@@ -82,7 +86,7 @@ def _infl(idx, E, n, S2, f, T, cols, r):
     except Exception: return None
 
 
-def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0):
+def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0, unknown_share=None):
     """Ccpg: the sample's per-CpG counts (stage_law_sphere.count_pat_cpg: meth_a, calls_a, meth_b, calls_b); shares: {cell: share} from Stage D21
     (called cells); share_sd: {cell: standard error} (from the Deconvolver's bootstrap intervals); r: the atlas v3 folder."""
     import stage_iamcell_atlas as V3, stage_law_sphere as LS
@@ -92,7 +96,9 @@ def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0):
     s, miss = LS.match_cells(shares, V3.cells(r))
     cols = [c for c, v in s.items() if v > min_share]
     if not cols: return dict(status="NOT_RUN", reason="no called cell matches an atlas v3 cell")
-    T = float(LC.ATLAS_TERM_LAW); f = np.array([s[c] for c in cols]); tot = f.sum(); f = f / tot if tot > 0 else f
+    T = float(LC.ATLAS_TERM_LAW); f = np.array([s[c] for c in cols]); tot = f.sum()
+    fu = float(unknown_share) if unknown_share is not None and 0 < float(unknown_share) < 1 else 0.0   # UNKNOWN-CELL: the Deconvolver's unknown share
+    f = f / tot * (1 - fu) if tot > 0 else f
     sdl = {str(k).strip().lower(): v for k, v in (share_sd or {}).items()}
     sd_f = np.array([sdl.get(c.strip().lower()) if sdl.get(c.strip().lower()) is not None else np.nan for c in cols], float)
     sd_f = None if not np.isfinite(sd_f).any() else np.where(np.isfinite(sd_f), sd_f, 0.0)
@@ -110,7 +116,9 @@ def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0):
     if not Es: return dict(status="NOT_ASSESSABLE", reason="no CpG held by every called cell carries calls")
     global INFL
     INFL = _infl(np.concatenate(Is) if Is else None, np.vstack(Es), np.concatenate(ns), np.vstack(Ss), f, T, cols, r)
-    res = fit(np.vstack(Es), np.concatenate(ns), np.concatenate(us), f, T, sd_f, S2=np.vstack(Ss)); res["covariance_inflation"] = INFL; INFL = None
+    E_ = np.vstack(Es); off = fu * T * E_.mean(1) if fu > 0 else None   # the unknown cell on the law: its held error at the called cells' mean at each site
+    res = fit(E_, np.concatenate(ns), np.concatenate(us), f, T, sd_f, S2=np.vstack(Ss), off=off); res["covariance_inflation"] = INFL; INFL = None
+    res["unknown_share_used"] = round(fu, 5)
     if res.get("status") == "OK":
         res["cells"] = {cols[k]: dict(share=round(float(f[k]), 4), **v) for k, v in res["cells"].items()}
     res.update(label="each cell on IAM's Law by component separation (every CpG all called cells hold; atlas v3)", laboratory_term=T,

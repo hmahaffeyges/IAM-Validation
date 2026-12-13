@@ -5231,6 +5231,8 @@ Cell shares of a sequenced sample on Atlas_IAMCell v3 (R, M from deconv_referenc
 ### stage_seq_atlas.py::deconvolve_called
 The Deconvolver's sequencing solver on Atlas_IAMCell v3. (1) Main's signed-off fit: weighted non-negative least squares on every cell (stage_deconv_v21._solve), normalized, with its interval from resampled refits (marker sites resampled, each cell's profile redrawn from the reference's person spread). (2) Cells called present: Benjamini-Hochberg q <= 0.05 on z = f/se and f >= 2 se. (3) The called cells refitted alone and normalized, so absent cells no longer each take a sliver from the present ones (that sliver made present shares read about 0.009 low). (4) The interval from bootstrapping the whole procedure, calling included, so the uncertainty of which cells are present enters every share's interval. On W5's 114 samples: pure 74/74, absent-cell intervals contain 0 in 100 %, planted shares inside 94.7 %, no share below 0, shares sum to 1. boot = 0 returns the point only.
 
+The unknown cell's column (2026-12-13). When the atlas layout is present, the unknown cell's law levels are one more column in every fit: the all-cell fit, the call, the refit and every bootstrap replicate. It is never called away; atlas cells are called beside it (Benjamini-Hochberg over the atlas cells). Before this, the catch-all was fitted only after the cells were called, so an unnamed cell's molecules went first to absent atlas cells: in a planted mixture with an unnamed 5 % cell, two absent cells were called at 0.042 each and the unknown read 0.0. The record gives unknown_cell: its share, its all-cell fit, its 95 % interval from the whole-procedure bootstrap, and detected when the interval excludes 0. The atlas cells' shares and the unknown's sum to 1.
+
 ### stage_seq_atlas.py::_bh_called
 Benjamini-Hochberg at q = 0.05 on one-sided p-values: True for the cells called present.
 
@@ -5242,6 +5244,12 @@ Inner helper: the called cells refitted alone by main's weighted non-negative so
 
 ### stage_seq_atlas.py::detect_table_format
 The format of a per-CpG file from its first data line: six columns = Bismark coverage; four columns with a decimal fourth value, or a third column one or two past the second with a fourth of at most 100 = a bedGraph of levels; four whole numbers = a CpG table (chrom, position, methylated, all reads). Track and comment lines are skipped. A file it cannot place stops with a plain message asking for --coverage-format.
+
+### stage_seq_atlas.py::unknown_level_v3
+The unknown cell's level at each v3 marker: the law's level of the state most atlas cells carry there (held at 1 - T eps(x, L), unmethylated at the stray level, loose at the coin flip), at the marker's median looseness over the atlas cells and the atlas cells' median loose share, kappa pooled (stage_deconv_tools.unknown_column). The markers are the atlas cells' identity marks, so a cell the atlas does not name carries none of them and sits in the majority state at each. Cached per atlas; None without the atlas layout.
+
+### stage_seq_atlas.py::deconvolve_called._unk
+The unknown cell's record from a share vector: its share, its all-cell fit, and, when the bootstrap ran, its 95 % interval and detected (the interval's lower end above 0). NOT_AVAILABLE with the reason when the atlas layout gave no column.
 
 ### stage_metaa_atlas.py::expected_H_spread
 Edit 286 (development, run_sample.py's spread option; findings F313-F319): the expected disorder at each site of a sequenced sample when its level is drawn around the healthy level with the atlas's person-to-person spread (variance v) and then read as k of n reads, k ~ BetaBinomial; the exact binomial where v is 0. With SPREAD on it replaces the copy correction for whole-sample Met-A, the regions and Met-A in the mix: the copy correction read uneven floor sites as copies where there were none, and a conversion error moved it; the spread is measured by the atlas itself.
@@ -6561,8 +6569,12 @@ The core of component separation. At CpGs every called cell holds, the sample's 
 
 Person term (2026-12-13): each site's weight is 1 / (q(1 - q)/n + sum_c f_c^2 sigma2_c,i), sigma2 from noise map 1 (the atlas's donor halves less their counting part, tier1 sigma2, floored at 0 per site). With it the dispersion should read near 1, the check that the noise maps do their job; the dispersion scales the errors only when it exceeds 1.
 
+The unknown cell as a known part (2026-12-13): off, the unknown cell's expected loss at each site, is taken from the level and added to the weights' variance; the cells and the unexplained loss are fitted to the rest. Model check: the raw Pearson dispersion against counting's limit 1 + 2 sqrt(2 / degrees of freedom); beyond it a writer the shares do not name is present, and each cell's value is kept with status MODEL_INCOMPLETE and that reason, not reported as its score.
+
 ### stage_percell_sep.py::read
 Reads each called cell's maintenance on the law by component separation: loads the atlas v3 law_level and cls layers for the called cells chromosome by chromosome, keeps CpGs all of them hold, takes the sample's calls and unmethylated calls there from the per-CpG counts, and calls fit with the Deconvolver's shares and their standard errors (from the bootstrap intervals). Runs after every identification tool; reported beside the unique-runs reading as each_cell.separated.
+
+unknown_share (2026-12-13): the Deconvolver's unknown-cell share. The called cells' shares are scaled to 1 - unknown_share (not to 1), and the unknown cell enters the fit on the law, its held error at each site the called cells' mean there (the same local looseness).
 
 ### stage_percell_sep.py::_infl
 The covariance along the genome in the separated reading: 1 + (F - 1) p, with F the share-weighted sum_factor at the mean run of consecutive CpGs used and p the person term's mean share of each site's variance; multiplies the fit's covariance.

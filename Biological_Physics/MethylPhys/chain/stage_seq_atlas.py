@@ -348,7 +348,9 @@ def deconvolve_v3(beta, R, M, counts=None, boot=None, seed=None):
     c = None
     if counts is not None:
         c = pd.Series(counts, dtype="float64"); c.index = c.index.astype(str)
-    return deconvolve_called(y, R, [str(m) for m in M], counts=c, boot=D21.BOOT if boot is None else boot, seed=D21.SEED if seed is None else seed)
+    try: u = unknown_level_v3([str(m) for m in M])   # UNKNOWN-CELL (2026-12-13): the unknown cell's column present when cells are called
+    except Exception: u = None
+    return deconvolve_called(y, R, [str(m) for m in M], counts=c, boot=D21.BOOT if boot is None else boot, seed=D21.SEED if seed is None else seed, ucol=u)
 
 
 def _bh_called(p, q=0.05):
@@ -357,7 +359,30 @@ def _bh_called(p, q=0.05):
     k = int(np.max(np.nonzero(ok)[0]) + 1) if ok.any() else 0; called = np.zeros(n, bool); called[o[:k]] = True; return called
 
 
-def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02):
+_UNK = {}
+
+
+def unknown_level_v3(M):
+    """The unknown cell's level at each v3 marker (stage_deconv_tools.unknown_column: the law's level of the state most atlas cells carry there,
+    at the marker's median looseness and the atlas cells' median loose share, kappa pooled), as a Series on the marker names M; None when the
+    atlas layout is not available. Cached per atlas."""
+    import stage_deconv_tools as DT, stage_law_constants as LC, stage_iamcell_atlas as V3
+    root = V3.root(None)
+    if root is None: return None
+    key = (root, len(M))
+    if key not in _UNK:
+        Rt = DT.load_v3()
+        if Rt is None: _UNK[key] = None; return None
+        lay = DT.marker_layout(Rt)
+        if lay is None or not np.isfinite(np.asarray(lay["L"], float)).any(): _UNK[key] = None; return None
+        Lu = float(np.nanmedian(lay["L"])); xu = np.nanmedian(lay["x"], axis=1); xu = np.where(np.isfinite(xu), xu, LC.L_STAR)
+        col, _ = DT.unknown_column(Rt["A"], DT.unknown_states(xu, Lu, LC.KAPPA_POOLED), lay["cls"])
+        _UNK[key] = pd.Series(col, index=[str(int(k)) for k in Rt["cpg"]])
+    u = _UNK[key]
+    return None if u is None else u.reindex([str(m) for m in M])
+
+
+def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02, ucol=None):
     """The Deconvolver's sequencing solver (register DECONV-SOLVER OPTION E RESULT, 2026-12-11; W5's bars met: pure 74/74, absent-cell intervals
     contain 0 in 100 %, planted shares inside 94.7 %, no share below 0, sum 1).
     1. Main's signed-off fit: weighted non-negative least squares on every cell (stage_deconv_v21._solve), normalized; its interval from resampled
@@ -373,6 +398,11 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02)
     y = pd.Series(beta).reindex(M).astype(float); m = y.notna().values; sites = np.array(M)[m]
     nn = None if counts is None else pd.Series(counts).reindex(M).astype(float).values[m]
     A = R["mu"].loc[sites].values.astype(float); S = R["sd"].loc[sites].values.astype(float); yy = y.values[m]
+    U = None if ucol is None else pd.Series(ucol).reindex(M).astype(float).values[m]   # UNKNOWN-CELL (2026-12-13): the unknown cell's law levels
+    if U is not None and np.isfinite(U).all():
+        A = np.column_stack([A, U]); S = np.column_stack([S, np.median(S, 1)])   # present in every fit; never called away; its spread the cells' median
+    else: U = None
+    KU = A.shape[1]   # the atlas cells, plus the unknown cell when its column is present
     full = R.get("spread", "mean_only") == "full"; lab_w = 0.0 if full else lab_sd
     norm1 = lambda g: g / g.sum() if g.sum() > 0 else g
     f = D21._solve(yy, A, S, lab_w, n=nn); tot = float(f.sum()); sh = norm1(f); rng = np.random.default_rng(seed); B = [sh]
@@ -383,26 +413,34 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02)
     B = np.array(B); med = np.median(B, 0)
     lo = np.maximum(sh + (np.percentile(B, 2.5, 0) - med), 0.0); hi = np.maximum(sh + (np.percentile(B, 97.5, 0) - med), 0.0)
     se = np.maximum((hi - lo) / (2 * 1.96), 1e-9)
-    def call(fa): return _bh_called(1 - norm.cdf(fa / se)) & (fa >= 2 * se)
+    def call(fa):   # the atlas cells called present, Benjamini-Hochberg over the atlas cells; the unknown cell, when present, is always kept
+        c = np.zeros(KU, bool); c[:K] = _bh_called(1 - norm.cdf(fa[:K] / se[:K])) & (fa[:K] >= 2 * se[:K])
+        if KU > K: c[K] = True
+        return c
     def refit(yv, Av, Sv, nv, sel):
-        out = np.zeros(K); sup = np.flatnonzero(sel)
+        out = np.zeros(KU); sup = np.flatnonzero(sel)
         if len(sup) == 0: return out
         g = D21._solve(yv, Av[:, sup], Sv[:, sup], lab_w, n=nv); out[sup] = norm1(g); return out
-    c0 = call(sh); point = refit(yy, A, S, nn, c0) if c0.any() else sh.copy()
+    c0 = call(sh); point = refit(yy, A, S, nn, c0) if c0[:K].any() else sh.copy()
+    def _unk(pt, lo_=None, hi_=None):
+        if KU == K: return dict(status="NOT_AVAILABLE", reason="the atlas layout is not available: no unknown-cell column")
+        d = dict(status="OK", share=round(float(pt[K]), 5), all_cell_fit=round(float(sh[K]), 5), name="unknown cell type (the law's levels in the majority state at each marker)")
+        if lo_ is not None: d.update(interval_95=[round(float(lo_[K]), 5), round(float(hi_[K]), 5)], detected=bool(lo_[K] > 0))
+        return d
     if boot <= 0:   # the point estimate only (as main's boot = 0)
         return dict(shares={c: float(v) for c, v in zip(cells, point)}, raw_sum=tot, interval_95={c: [float(v), float(v)] for c, v in zip(cells, point)},
-                    all_cell_fit={c: float(v) for c, v in zip(cells, sh)}, called=[cells[k] for k in np.flatnonzero(c0)], sites_used=int(m.sum()), boot=0,
+                    all_cell_fit={c: float(v) for c, v in zip(cells, sh)}, called=[cells[k] for k in np.flatnonzero(c0[:K])], sites_used=int(m.sum()), boot=0, unknown_cell=_unk(point),
                     share_sum=float(point.sum()), min_share=float(point.min()), solver="called-cell refit (point only)")
     rng2 = np.random.default_rng(seed + 2); Bs = []
     for _ in range(boot):
         i = rng2.integers(0, len(yy), len(yy)); Ai = A[i]; Si = S[i]; ni = None if nn is None else nn[i]
         if full: Ai = np.clip(Ai + rng2.normal(0, 1, Ai.shape) * Si, 0, 1)
-        fa = norm1(D21._solve(yy[i], Ai, Si, lab_w, n=ni)); ci = call(fa); Bs.append(refit(yy[i], Ai, Si, ni, ci) if ci.any() else fa)
+        fa = norm1(D21._solve(yy[i], Ai, Si, lab_w, n=ni)); ci = call(fa); Bs.append(refit(yy[i], Ai, Si, ni, ci) if ci[:K].any() else fa)
     Bs = np.array(Bs); mB = np.median(Bs, 0)
     l2 = np.maximum(point + np.percentile(Bs, 2.5, 0) - mB, 0.0); h2 = np.maximum(point + np.percentile(Bs, 97.5, 0) - mB, 0.0)
     return dict(shares={c: float(v) for c, v in zip(cells, point)}, raw_sum=tot, interval_95={c: [float(a), float(b)] for c, a, b in zip(cells, l2, h2)},
-                all_cell_fit={c: float(v) for c, v in zip(cells, sh)}, called=[cells[k] for k in np.flatnonzero(c0)], sites_used=int(m.sum()),
-                lab_sd=R.get("lab_sd", lab_sd), spread=R.get("spread", "mean_only"), boot=boot, share_sum=float(point.sum()), min_share=float(point.min()),
+                all_cell_fit={c: float(v) for c, v in zip(cells, sh)}, called=[cells[k] for k in np.flatnonzero(c0[:K])], sites_used=int(m.sum()),
+                unknown_cell=_unk(point, l2, h2), lab_sd=R.get("lab_sd", lab_sd), spread=R.get("spread", "mean_only"), boot=boot, share_sum=float(point.sum()), min_share=float(point.min()),
                 solver="called-cell refit with whole-procedure bootstrap (option E)")
 
 DECONV_DROP = ()   # 2026-11-03 (run_sample.py --deconv-drop; development, diagnosis only): cells held out of the Deconvolver's sequencing reference
