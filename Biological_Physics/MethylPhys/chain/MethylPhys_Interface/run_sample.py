@@ -1400,6 +1400,23 @@ def main():
             rec["platform"] = "EPIC v2"; rec["epic_v2_calibration"] = a._epic_v2
             print(f"  EPIC v2: calibrated by {_m2.get('calibrator')}; {len(_b2):,} CpGs on EPIC v1 names (replicate probes averaged)", flush=True)
             intake = rec
+        if platform_stop is None and getattr(a, "_epic_v2", None):
+            # 2026-12-12: EPIC v2 control probes. The control addresses are shared by EPIC v1 and v2, so methylprep's control decode reads them (on the
+            # GSE286313 pairs: bisulfite conversion 0.846 on EPIC v2 against 0.850 on the same DNA's EPIC v1). The same Stage 0 rules and limits as EPIC v1
+            # grade them (bisulfite conversion, hybridization, extension); detection is SeSAMe's pOOBAH above; then Stage 0's decision gate.
+            try:
+                from stage_0_1_qc_handoff import decode_qc_inputs as _dq2
+                _q2 = _dq2(a.grn, a.red, "EPIC_v2")
+                rec = S0.step_0_4_control_probe_validation(rec, a.grn, a.red, _q2["control_summary"])
+                rec["epic_v2_controls"] = "control probes decoded by methylprep (addresses shared by EPIC v1 and v2), graded on intake_thresholds_v2.json"
+            except Exception as e:
+                rec["ctrl_qc"] = "NOT_READ"; rec.setdefault("flags", []).append(f"EPIC_V2_CONTROLS_NOT_READ:{type(e).__name__}")
+                rec["epic_v2_controls"] = f"not read: {type(e).__name__}: {str(e)[:160]}"
+            print(f"  EPIC v2 control probes: {rec.get('ctrl_qc')}", flush=True)
+            rec = S0.step_0_9_decision_gate(rec, a.intake_log)
+            if rec.get("stage0_verdict") == "QUARANTINE":
+                print(f"Stage 0 verdict: QUARANTINE  hard failures: {rec.get('stage0_hard_fail')}", flush=True)
+                print("\nQUARANTINE - the chain stops here and nothing is scored.", flush=True); sys.exit(2)
         if platform_stop is None and not getattr(a, "_epic_v2", None):   # EPIC v2: calibrated above by SeSAMe; the EPIC v1 QC decode does not apply
             try:
                 from stage_0_1_qc_handoff import decode_qc_inputs, _manifest as _qc_manifest
