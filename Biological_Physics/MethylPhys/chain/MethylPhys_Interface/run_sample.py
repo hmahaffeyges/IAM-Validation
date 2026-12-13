@@ -1364,18 +1364,31 @@ def main():
                   "Stage 0 rejected the specimen before calibration.", flush=True)
             sys.exit(2)
         if (rec.get("array_type_detected") or declared) == "EPIC_v2":
-            # unhandled platform (2026-10-03, DEV-BASE-CHAIN-01): an EPIC v2 array is refused here, before the QC decode, instead of being
-            # judged by EPIC v1 rules (sex mismatch) or crashing in Stage 1. v3 reads EPIC v1 only.
-            platform_stop = ("EPIC v2 array (IDAT header): the chain reads EPIC v1 arrays only - its healthy references are frozen for EPIC v1, and Stage 1 "
-                             "(methylprep 1.7.1) does not calibrate EPIC v2. Intake stopped before the QC decode; nothing is scored.")
-            rec["status"] = "PLATFORM_REFUSED"; rec.setdefault("flags", []).append("PLATFORM_REFUSED:EPIC_v2"); rec["stage0_verdict"] = "REFUSED_PLATFORM"
-            print("  PLATFORM_REFUSED - " + platform_stop, flush=True)
-            _why(rec, "platform (Step 0.1, IDAT header)", "refused", "EPIC v2 (from the IDAT header)", "EPIC v1",
-                 "the chain's frozen references (Runtime Matrices) are built on EPIC v1 probes, and Stage 1's calibrator (methylprep 1.7.1) reads EPIC v1",
-                 "an EPIC v2 array has different probes, so its values cannot be read against EPIC v1 references",
-                 "read an EPIC v1 array; EPIC v2 needs its own references built and commissioned (development: dev_stages.epicv2_calibrate)")
+            # 2026-12-12: EPIC v2 is read. Its pair is calibrated by SeSAMe (quality mask, type I channel, dye bias, pOOBAH, noob; the steps used are
+            # recorded); replicate v2 probes of one CpG are averaged onto the EPIC v1 name, and every reading runs on the CpGs both arrays carry.
+            import dev_stages as _DS, shutil as _sh
+            _rs = getattr(a, "sesame_rscript", None) or _sh.which("Rscript")
+            if not _rs:
+                rec["status"] = "ENVIRONMENT_MISSING_SESAME"; rec.setdefault("flags", []).append("ENVIRONMENT_FAILURE:no Rscript")
+                print("  ENVIRONMENT_MISSING_SESAME - an EPIC v2 array is calibrated with R and Bioconductor sesame, which this machine does not have "
+                      "(install R and sesame, or give --sesame-rscript). The array is not judged.", flush=True)
+                _why(rec, "EPIC v2 calibration (environment)", "stopped", "no Rscript on this machine", "R with Bioconductor sesame",
+                     "EPIC v2 is calibrated by SeSAMe", "the machine cannot run the EPIC v2 calibrator", "install R and sesame, or give --sesame-rscript; re-run")
+                sys.exit(3)
+            try:
+                _b2, _m2 = _DS.epicv2_calibrate(a.grn, a.red, _rs)
+            except Exception as e:
+                rec["status"] = "QUARANTINE_EPIC_V2_CALIBRATION"; rec.setdefault("flags", []).append(f"EPIC_V2_CALIBRATION_FAILED:{type(e).__name__}")
+                _why(rec, "EPIC v2 calibration", "stopped", f"{type(e).__name__}: {str(e)[:160]}", "the pair calibrates",
+                     "SeSAMe on the IDAT pair", "the files could not be calibrated", "check the pair's checksums and re-run")
+                print("\nQUARANTINE - the chain stops here and nothing is scored (EPIC v2 calibration failed).", flush=True); sys.exit(2)
+            import tempfile as _tf2
+            a.betas = os.path.join(_tf2.mkdtemp(), "epic_v2_values.csv"); _b2.rename("beta").to_frame().to_csv(a.betas)
+            a._epic_v2 = dict(_m2, platform="EPIC v2", cpgs_on_v1_names=int(len(_b2)))
+            rec["platform"] = "EPIC v2"; rec["epic_v2_calibration"] = a._epic_v2
+            print(f"  EPIC v2: calibrated by {_m2.get('calibrator')}; {len(_b2):,} CpGs on EPIC v1 names (replicate probes averaged)", flush=True)
             intake = rec
-        if platform_stop is None:
+        if platform_stop is None and not getattr(a, "_epic_v2", None):   # EPIC v2: calibrated above by SeSAMe; the EPIC v1 QC decode does not apply
             try:
                 from stage_0_1_qc_handoff import decode_qc_inputs, _manifest as _qc_manifest
             except ImportError:
@@ -2103,6 +2116,7 @@ def main():
         except Exception as e: o.setdefault("development", {})["law_sphere"] = {"status": "FAILED", "reason": f"{type(e).__name__}: {e}"[:200]}
     # what stage 12b needs from every draw (recorded on every run so a later draw can be compared): the identifier hash and the pipeline
     if a.betas: o["pipeline"] = "chain Stage 1 (beta table)"
+    if getattr(a, "_epic_v2", None): o["pipeline"] = "EPIC v2 IDAT pair, calibrated by SeSAMe"; o["epic_v2"] = a._epic_v2
     if a.betas and a.patient_id: o["patient_hash"] = a.patient_id if (len(a.patient_id) >= 16 and a.patient_id.isalnum()) else __import__("hashlib").sha256(a.patient_id.encode()).hexdigest()[:32]
     if a.prior_betas:   # stage 12b - difference map (per-address difference of two draws of one person; the sky drawing is not built)
         import serial_mode as SMd
