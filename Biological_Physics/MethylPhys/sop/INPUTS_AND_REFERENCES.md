@@ -8,139 +8,139 @@ What the chain can read, how a sample gets to the one button, and every file the
 
 Every option is listed. Its help text at the terminal is generated from the same table, so the two cannot differ.
 
-### 1.1 Sample data
+### Sample data
 
 | Option | Takes | What the chain does with it | What it cannot give | Runs on the branch | Status |
 |---|---|---|---|---|---|
-| `--grn` | the array's green-channel raw file (IDAT, .gz allowed), given with --red: Illumina EPIC v1, EPIC v2 or 450K, read from the file's header | EPIC v1 and 450K: Stage 0 custody and control-probe checks, Stage 1 calibration (methylprep 1.7.1, pinned manifests); EPIC v2: the same checks, calibration by SeSAMe, replicate probes averaged onto EPIC v1 names; then every reading on IAM-Atlas v2.1's sites | 450K covers fewer of the atlas's sites; the coverage gate states how many. Arrays carry no molecules: the molecule readings (counter, coupling, run lengths, origin) do not apply | not yet run end to end | IN USE |
-| `--red` | the array's red-channel raw file (IDAT, .gz allowed), given with --grn | as --grn | as --grn | not yet run end to end | IN USE |
-| `--betas` | a table of methylation values per array site (CSV: site id, value) read as an array sample; the Deconvolver and every array reading run on it | every array reading on the values as given | no custody or control-probe checks (no raw files); the calibration that produced the values is the provider's | not yet run end to end | IN USE |
-| `--pat` | a molecule file of a bisulfite or enzymatic sequencing library (wgbstools .pat or .pat.gz, hg19 CpG numbering): every molecule with its CpG pattern | every sequencing reading: intake and sex from chrX/chrY, the Deconvolver on Atlas_IAMCell v3, each cell scored on IAM's Law, the whole-sample count read by origin, the Law Sphere, the Locator, regions, the window reader | no fragment ends or lengths (give --fragment-bam beside it for the fragment family) | not yet run end to end | IN USE |
-| `--geo-pat` | a GEO sample accession (GSM...) whose molecule file is fetched and read as --pat | as --pat | only samples GEO publishes as .pat files | not yet run end to end | IN USE |
-| `--geo-dir` | where --geo-pat files are written (default: a temporary folder) | - | - | not yet run end to end | IN USE |
-| `--bam` | an aligned bisulfite or enzymatic sequencing BAM (bwa-meth or Bismark), given with --ref-fasta; the chain counts the molecules itself | as --pat, plus the fragment family from the same file when it is paired-end, and the conversion rate from non-CpG cytosines | - | not yet run end to end | IN USE |
-| `--ref-fasta` | the indexed reference FASTA the --bam was aligned to | - | - | not yet run end to end | IN USE |
-| `--assembly` | the genome build of --bam (hg19; mm10 is read for counts only) | - | - | not yet run end to end | IN USE |
-| `--fragment-bam` | an aligned paired-end BAM of the same library as --pat, read only for fragment ends and lengths (size profile, nucleosome footprint, positioning sharpness, and their check against the Deconvolver's shares); with --bam that same file is read | the fragment family | - | not yet run end to end | IN USE |
-| `--coverage` | a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels | every reading made from per-CpG counts: the Deconvolver, regions, the globes, the residual sky | the molecule readings (counter, coupling, run lengths, origin): the file keeps no molecule linkage; the report says so | not yet run end to end | IN USE |
-| `--coverage-format` | the --coverage file's format: auto (read from its first line), bismark-cov, cpg-table or level-bedgraph | - | - | not yet run end to end | IN USE |
-| `--genome` | the genome build of --coverage positions: hg19, or hg38 (moved to hg19 with the UCSC chain) | - | - | not yet run end to end | IN USE |
-| `--cpg-bed` | the hg19 CpG dictionary (CpG.bed.gz of the aligner index release hg19-bwameth-index-v1); needed with --coverage (or IAM_CPG_BED) | - | - | not yet run end to end | IN USE |
-| `--alignment-qc` | a JSON from the alignment step with its conversion rate and duplicate fraction, read by intake | - | - | not yet run end to end | IN USE |
+| `--grn` | the array's green-channel raw file (IDAT, .gz allowed), given with --red: Illumina EPIC v1, EPIC v2 or 450K, read from the file's header | EPIC v1 and 450K: Stage 0 custody, detection and control-probe checks, Stage 1 calibration (methylprep 1.7.1, pinned manifests); EPIC v2: the detection gate on the same limits and calibration by SeSAMe, replicate probes averaged onto EPIC v1 names (its control-probe checks are being added); then every array reading on the IAM-Atlas v2.1 sites the array carries | 450K covers fewer of the atlas's sites; the coverage gate states how many. Arrays carry no molecules: the molecule readings (counter, coupling, run lengths, origin) do not apply | EPIC v1 and EPIC v2: 47 public whole-blood DNAs run on both platforms (GSE286313), running; 450K: not yet | IN USE |
+| `--red` | the array's red-channel raw file (IDAT, .gz allowed), given with --grn | as --grn | as --grn | not yet confirmed end to end | IN USE |
+| `--betas` | a table of methylation values per array site (CSV: site id, value) read as an array sample; the Deconvolver and every array reading run on it | every array reading on the values as given | no custody or control-probe checks (no raw files); the calibration that produced the values is the provider's | not yet confirmed end to end | IN USE |
+| `--pat` | a molecule file of a bisulfite or enzymatic sequencing library (wgbstools .pat or .pat.gz, hg19 CpG numbering): every molecule with its CpG pattern | every sequencing reading: intake and sex from chrX/chrY, the Deconvolver on Atlas_IAMCell v3, each cell scored on IAM's Law, the whole-sample count read by origin, the Law Sphere, the Locator, regions, the window reader | no fragment ends or lengths (give --fragment-bam beside it for the fragment family) | synthetic whole-genome samples with known answers (planted and at the law), run end to end; real samples: not yet | IN USE |
+| `--geo-pat` | a GEO sample accession (GSM...) whose molecule file is fetched and read as --pat | as --pat | only samples GEO publishes as .pat files | not yet confirmed end to end | IN USE |
+| `--geo-dir` | where --geo-pat files are written (default: a temporary folder) | - | - | not yet confirmed end to end | IN USE |
+| `--bam` | an aligned bisulfite or enzymatic sequencing BAM (bwa-meth or Bismark), given with --ref-fasta; the chain counts the molecules itself | as --pat, plus the fragment family from the same file when it is paired-end, and the conversion rate from non-CpG cytosines | - | not yet confirmed end to end | IN USE |
+| `--ref-fasta` | the indexed reference FASTA the --bam was aligned to | - | - | not yet confirmed end to end | IN USE |
+| `--assembly` | the genome build of --bam (hg19; mm10 is read for counts only) | - | - | not yet confirmed end to end | IN USE |
+| `--fragment-bam` | an aligned paired-end BAM of the same library as --pat, read only for fragment ends and lengths (size profile, nucleosome footprint, positioning sharpness, and their check against the Deconvolver's shares); with --bam that same file is read | the fragment family | - | not yet confirmed end to end | IN USE |
+| `--coverage` | a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels | every reading made from per-CpG counts: the Deconvolver, regions, the globes, the residual sky | the molecule readings (counter, coupling, run lengths, origin): the file keeps no molecule linkage; the report says so | not yet: the same library as molecules and as a coverage file is in the route-map run | IN USE |
+| `--coverage-format` | the --coverage file's format: auto (read from its first line), bismark-cov, cpg-table or level-bedgraph | - | - | not yet confirmed end to end | IN USE |
+| `--genome` | the genome build of --coverage positions: hg19, or hg38 (moved to hg19 with the UCSC chain) | - | - | not yet confirmed end to end | IN USE |
+| `--cpg-bed` | the hg19 CpG dictionary (CpG.bed.gz of the aligner index release hg19-bwameth-index-v1); needed with --coverage (or IAM_CPG_BED) | - | - | not yet confirmed end to end | IN USE |
+| `--alignment-qc` | a JSON from the alignment step with its conversion rate and duplicate fraction, read by intake | - | - | not yet confirmed end to end | IN USE |
 
-### 1.2 About the sample
+### About the sample
 
-| Option | What it is | Status |
-|---|---|---|
-| `--specimen` | what the sample is (whole blood, buffy coat, plasma, serum, tissue, sorted cells, ...); picks the route only, never the cell: the Deconvolver decides what is in it | IN USE |
-| `--sex` | declared sex (F or M), optional; when given it is compared with the sample's own sex chromosomes, otherwise the sample's sex is recorded | IN USE |
-| `--age` | declared age in years, optional; recorded, read by no stage | IN USE |
-| `--id` | the sample's name in the report and bundle | IN USE |
-| `--patient-id` | an already-hashed identifier of the person; a cleartext one is hashed here | IN USE |
-| `--covariate` | a phenotype or covariate recorded with this run, repeatable (for example --covariate cohort=X); recorded, read by no stage | IN USE |
-| `--covariates` | a JSON object of covariates, merged with any --covariate | IN USE |
-| `--array-type` | the declared array type (EPIC_v1, EPIC_v2, HM450); omit to take it from the IDAT header | IN USE |
-| `--seq-chemistry` | the chemistry of the sequencing input (bisulfite or enzymatic conversion) | IN USE |
-| `--seq-cell` | the cell type of a sorted or isolated sequenced sample, when known; otherwise the Deconvolver's main cell is used, never the specimen's words | IN USE |
-| `--cell-panel` | the cells the Deconvolver splits the sample into: 'atlas' (every cell type of the reference atlas: Atlas_IAMCell v3 for sequencing, IAM-Atlas v2.1 for arrays) or 'blood' (the six blood cells) | IN USE |
+| Option | What it is |
+|---|---|
+| `--specimen` | what the sample is (whole blood, buffy coat, plasma, serum, tissue, sorted cells, ...); picks the route only, never the cell: the Deconvolver decides what is in it |
+| `--sex` | declared sex (F or M), optional; when given it is compared with the sample's own sex chromosomes, otherwise the sample's sex is recorded |
+| `--age` | declared age in years, optional; recorded, read by no stage |
+| `--id` | the sample's name in the report and bundle |
+| `--patient-id` | an already-hashed identifier of the person; a cleartext one is hashed here |
+| `--covariate` | a phenotype or covariate recorded with this run, repeatable (for example --covariate cohort=X); recorded, read by no stage |
+| `--covariates` | a JSON object of covariates, merged with any --covariate |
+| `--array-type` | the declared array type (EPIC_v1, EPIC_v2, HM450); omit to take it from the IDAT header |
+| `--seq-chemistry` | the chemistry of the sequencing input (bisulfite or enzymatic conversion) |
+| `--seq-cell` | the cell type of a sorted or isolated sequenced sample, when known; otherwise the Deconvolver's main cell is used, never the specimen's words |
+| `--cell-panel` | the cells the Deconvolver splits the sample into: 'atlas' (every cell type of the reference atlas: Atlas_IAMCell v3 for sequencing, IAM-Atlas v2.1 for arrays) or 'blood' (the six blood cells) |
 
-### 1.3 An earlier sample of the same person
+### An earlier sample of the same person
 
-| Option | What it is | Status |
-|---|---|---|
-| `--prior-betas` | the values of an earlier array of the same person (as written by --save-betas), given with --prior-bundle, for the difference map | IN USE |
-| `--prior-bundle` | the bundle of that earlier sample; the difference is refused unless both carry the same identifier hash, array type and pipeline | IN USE |
-| `--prior-pat` | a molecule file of an earlier sample of the same person or specimen, for the genome globe's comparison | IN USE |
-| `--prior-geo-pat` | the same as --prior-pat, fetched from GEO | IN USE |
-| `--prior-name` | what the earlier file is, as the globe names it | IN USE |
+| Option | What it is |
+|---|---|
+| `--prior-betas` | the values of an earlier array of the same person (as written by --save-betas), given with --prior-bundle, for the difference map |
+| `--prior-bundle` | the bundle of that earlier sample; the difference is refused unless both carry the same identifier hash, array type and pipeline |
+| `--prior-pat` | a molecule file of an earlier sample of the same person or specimen, for the genome globe's comparison |
+| `--prior-geo-pat` | the same as --prior-pat, fetched from GEO |
+| `--prior-name` | what the earlier file is, as the globe names it |
 
-### 1.4 Outputs
+### Outputs
 
-| Option | What it is | Status |
-|---|---|---|
-| `--out` | the report (HTML) to write; the researcher and plain PDFs are written beside it | IN USE |
-| `--bundle` | where to write the bundle (JSON): every stage's output | IN USE |
-| `--no-bundle` | do not write the bundle beside the report (it is written by default) | IN USE |
-| `--ledger` | append one row per run to this JSONL ledger (default: evidence_ledger.jsonl beside the report) | IN USE |
-| `--intake-log` | append intake and integrity records here | IN USE |
-| `--manifest-dir` | write the immutable per-sample manifest here | IN USE |
-| `--save-betas` | also write the sample's calibrated array values (after the detection mask) as cpg_id,beta (.parquet or .csv) | IN USE |
-| `--globe-blocks-out` | save the Globe's score per block of 10 neighboring sites (kept for pooling across samples) | IN USE |
-| `--q2-counts-out` | save the maintenance counter's raw tallies, stamped with the counter's fingerprint (kept for re-reading without the molecules) | IN USE |
-| `--law-counts-out` | save the sample's per-unit molecule counts and its shares (what --build law-sphere-sweep and law-sphere-fit read) | IN USE |
-| `--law-sphere-out` | save the Law Sphere's per-unit layers | IN USE |
-| `--explorer-spec` | also write the report globe's layers as a Globe Explorer spec (JSON) | IN USE |
-| `--banner` | a statement printed at the top of the report and both PDFs (for example that a change was planted into the sample for a test) | IN USE |
+| Option | What it is |
+|---|---|
+| `--out` | the report (HTML) to write; the researcher and plain PDFs are written beside it |
+| `--bundle` | where to write the bundle (JSON): every stage's output |
+| `--no-bundle` | do not write the bundle beside the report (it is written by default) |
+| `--ledger` | append one row per run to this JSONL ledger (default: evidence_ledger.jsonl beside the report) |
+| `--intake-log` | append intake and integrity records here |
+| `--manifest-dir` | write the immutable per-sample manifest here |
+| `--save-betas` | also write the sample's calibrated array values (after the detection mask) as cpg_id,beta (.parquet or .csv) |
+| `--globe-blocks-out` | save the Globe's score per block of 10 neighboring sites (kept for pooling across samples) |
+| `--q2-counts-out` | save the maintenance counter's raw tallies, stamped with the counter's fingerprint (kept for re-reading without the molecules) |
+| `--law-counts-out` | save the sample's per-unit molecule counts and its shares (what --build law-sphere-sweep and law-sphere-fit read) |
+| `--law-sphere-out` | save the Law Sphere's per-unit layers |
+| `--explorer-spec` | also write the report globe's layers as a Globe Explorer spec (JSON) |
+| `--banner` | a statement printed at the top of the report and both PDFs (for example that a change was planted into the sample for a test) |
 
-### 1.5 Run controls
+### Run controls
 
-| Option | What it is | Status |
-|---|---|---|
-| `--workers` | processes used to count --bam | IN USE |
-| `--q2-positions` | the hg19 CpG positions file (hg19_cpg_positions.npz; or IAM_Q2_POSITIONS): the counter also tallies the maintenance error by CpG density | IN USE |
-| `--sesame-rscript` | the Rscript of an environment with Bioconductor sesame, for EPIC v2 arrays (default: Rscript on the PATH, or METHYLPHYS_SESAME_RSCRIPT) | IN USE |
-| `--no-territories` | skip the region readings | IN USE |
-| `--no-locator` | skip the Locator (where the sample changed, place by place) | IN USE |
-| `--no-info-sphere` | skip the information sphere | IN USE |
-| `--no-prefetch` | run each molecule pass on its own, one after another, instead of side by side (results are identical; uses less memory) | IN USE |
-| `--no-intake` | skip Stage 0 (recorded in the report as skipped) | IN USE |
+| Option | What it is |
+|---|---|
+| `--workers` | processes used to count --bam |
+| `--q2-positions` | the hg19 CpG positions file (hg19_cpg_positions.npz; or IAM_Q2_POSITIONS): the counter also tallies the maintenance error by CpG density |
+| `--sesame-rscript` | the Rscript of an environment with Bioconductor sesame, for EPIC v2 arrays (default: Rscript on the PATH, or METHYLPHYS_SESAME_RSCRIPT) |
+| `--no-territories` | skip the region readings |
+| `--no-locator` | skip the Locator (where the sample changed, place by place) |
+| `--no-info-sphere` | skip the information sphere |
+| `--no-prefetch` | run each molecule pass on its own, one after another, instead of side by side (results are identical; uses less memory) |
+| `--no-intake` | skip Stage 0 (recorded in the report as skipped) |
 
-### 1.6 Measurements by role (readings that need a measurement no sequencing file carries)
+### Measurements by role (readings that need a measurement no sequencing file carries)
 
-| Option | What it is | Status |
-|---|---|---|
-| `--hairpin-pairs` | double-stranded (hairpin-linked) pairs at held CpGs: columns nM, nH, nU (both, one, no strand marked) and optional x (looseness); without it the dyad triple is not available | IN USE |
-| `--nascent` | a pulse-labeled nascent-strand time course at held CpGs: columns hours, meth, calls, x; without it the copy-timing lag is not available | IN USE |
-| `--cycle-hours` | the measured cell-cycle time in hours; without it the lag's share of held loss is not read | IN USE |
-| `--cycle-hours-se` | the standard uncertainty of --cycle-hours | IN USE |
-| `--donor-ratio` | the measured SAM/SAH ratio of the sample's tissue; without it the methyl-donor pressure is not available | IN USE |
-| `--donor-ratio-se` | the standard uncertainty of --donor-ratio | IN USE |
+| Option | What it is |
+|---|---|
+| `--hairpin-pairs` | double-stranded (hairpin-linked) pairs at held CpGs: columns nM, nH, nU (both, one, no strand marked) and optional x (looseness); without it the dyad triple is not available |
+| `--nascent` | a pulse-labeled nascent-strand time course at held CpGs: columns hours, meth, calls, x; without it the copy-timing lag is not available |
+| `--cycle-hours` | the measured cell-cycle time in hours; without it the lag's share of held loss is not read |
+| `--cycle-hours-se` | the standard uncertainty of --cycle-hours |
+| `--donor-ratio` | the measured SAM/SAH ratio of the sample's tissue; without it the methyl-donor pressure is not available |
+| `--donor-ratio-se` | the standard uncertainty of --donor-ratio |
 
-### 1.7 Builders (tools; no sample is read)
+### Builders (tools; no sample is read)
 
-| Option | What it is | Status |
-|---|---|---|
-| `--build` | build a reference or a reference picture instead of reading a sample (see the --build-* options) | IN USE |
-| `--build-about` | with --build info-globe: the explanation beside the picture | IN USE |
-| `--build-input` | with --build: the input file (a level matrix for info-sphere; a per-CpG table for seq-table) | IN USE |
-| `--build-groups` | with --build info-sphere: JSON {name: [site ids]} of site groups | IN USE |
-| `--build-random` | with --build info-sphere: random groups per named group (default 500) | IN USE |
-| `--build-out` | with --build: where the built file is written | IN USE |
-| `--build-samples` | with --build: the samples list or the table's FORMAT:GENOME:CPG_BED | IN USE |
-| `--build-cell` | with --build: the cell's name | IN USE |
-| `--build-block` | with --build seq-atlas: the block of hg19 CpGs, 0-based, end excluded | IN USE |
-| `--build-name` | the atlas's name on a picture built from --build-input | IN USE |
-| `--build-construction` | with --build info-sphere: the construction used | IN USE |
-| `--build-mix` | with --build constructed-draw: atlas tissues added and their shares (test material only) | IN USE |
-| `--build-depth` | with --build constructed-draw: reads per site in each half | IN USE |
-| `--build-with-mk` | with --build seq-deconv-ref: keep the megakaryocyte column | IN USE |
-| `--law-counts` | with --build law-sphere-sweep or law-sphere-fit: the run's saved counts (its shares), with --pat | IN USE |
-| `--law-vary` | with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range, KEY=LO:HI:N | IN USE |
-| `--law-vary-cell` | with --law-vary share=LO:HI:N: the cell whose share is varied | IN USE |
-| `--genome-region` | with the genome globe: CpGs per region (default 1000) | IN USE |
+| Option | What it is |
+|---|---|
+| `--build` | build a reference or a reference picture instead of reading a sample (see the --build-* options) |
+| `--build-about` | with --build info-globe: the explanation beside the picture |
+| `--build-input` | with --build: the input file (a level matrix for info-sphere; a per-CpG table for seq-table) |
+| `--build-groups` | with --build info-sphere: JSON {name: [site ids]} of site groups |
+| `--build-random` | with --build info-sphere: random groups per named group (default 500) |
+| `--build-out` | with --build: where the built file is written |
+| `--build-samples` | with --build: the samples list or the table's FORMAT:GENOME:CPG_BED |
+| `--build-cell` | with --build: the cell's name |
+| `--build-block` | with --build seq-atlas: the block of hg19 CpGs, 0-based, end excluded |
+| `--build-name` | the atlas's name on a picture built from --build-input |
+| `--build-construction` | with --build info-sphere: the construction used |
+| `--build-mix` | with --build constructed-draw: atlas tissues added and their shares (test material only) |
+| `--build-depth` | with --build constructed-draw: reads per site in each half |
+| `--build-with-mk` | with --build seq-deconv-ref: keep the megakaryocyte column |
+| `--law-counts` | with --build law-sphere-sweep or law-sphere-fit: the run's saved counts (its shares), with --pat |
+| `--law-vary` | with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range, KEY=LO:HI:N |
+| `--law-vary-cell` | with --law-vary share=LO:HI:N: the cell whose share is varied |
+| `--genome-region` | with the genome globe: CpGs per region (default 1000) |
 
-### 1.9 Options being removed from the finished one button
+### Options being removed from the finished one button
 
-| Option | What it is | Status |
-|---|---|---|
-| `--slide-ref-table` | same-run control samples to tare against: the field's comparison; IAM's gauge needs no controls | TO REMOVE: the gauge is fixed by the law, never tared with other samples |
-| `--iama-ref-table` | same-run control samples to tare the maintenance reading against: the field's comparison | TO REMOVE: the gauge is fixed by the law, never tared with other samples |
-| `--site-table` | the retired per-site table route of the earlier chain | TO REMOVE: the counter reads molecules; the per-site position route was retired |
-| `--seq-pipeline` | the pipeline that produced --site-table | TO REMOVE with --site-table |
-| `--slide-ref-A` | same-run control values to tare against: the field's comparison; IAM's gauge needs no controls | TO REMOVE: the gauge is fixed by the law, never tared with other samples |
-| `--metaa-atlas-ref-A` | control values to tare an array reading against: the field's comparison | TO REMOVE: the gauge is fixed by the law, never tared with other samples |
-| `--engine` | kept so recorded commands still run | TO REMOVE: one engine |
-| `--commissioned-only` | read only the instruments commissioned on the earlier chain | TO REMOVE: the finished chain has no development readings to switch off |
-| `--full-chain` | every development reading beside the commissioned ones | TO REMOVE: every reading of the finished chain runs by default |
-| `--atlas-v2` | the earlier atlas v2 for development options | TO REMOVE: replaced by IAM-Atlas v2.1 and Atlas_IAMCell v3 |
-| `--no-floor-class` | read the islands without the islands floor route | TO REMOVE or describe: a development switch |
-| `--no-lab-correction` | read without the laboratory correction | TO REMOVE or describe: a development switch |
-| `--lambda-bam` | the same reads aligned to the lambda spike-in genome alone, for the conversion meter on lambda | DECIDE: fold into --bam (the BAM's lambda contig) or keep as an input |
-| `--lambda-fasta` | the lambda genome FASTA (NC_001416.1) for --lambda-bam | DECIDE with --lambda-bam |
+| Option | What it is |
+|---|---|
+| `--slide-ref-table` | same-run control samples to tare against: the field's comparison; IAM's gauge needs no controls |
+| `--iama-ref-table` | same-run control samples to tare the maintenance reading against: the field's comparison |
+| `--site-table` | the retired per-site table route of the earlier chain |
+| `--seq-pipeline` | the pipeline that produced --site-table |
+| `--slide-ref-A` | same-run control values to tare against: the field's comparison; IAM's gauge needs no controls |
+| `--metaa-atlas-ref-A` | control values to tare an array reading against: the field's comparison |
+| `--engine` | kept so recorded commands still run |
+| `--commissioned-only` | read only the instruments commissioned on the earlier chain |
+| `--full-chain` | every development reading beside the commissioned ones |
+| `--atlas-v2` | the earlier atlas v2 for development options |
+| `--no-floor-class` | read the islands without the islands floor route |
+| `--no-lab-correction` | read without the laboratory correction |
+| `--lambda-bam` | the same reads aligned to the lambda spike-in genome alone, for the conversion meter on lambda |
+| `--lambda-fasta` | the lambda genome FASTA (NC_001416.1) for --lambda-bam |
 
 ## 2. Specimen routes
 
-No specimen is refused for its type. Each word below was sent through the intake's own functions when this document was built.
+No specimen is refused for its type. Each word below was sent through the intake's own functions when this text was built.
 
 | Specimen word | Route |
 |---|---|
@@ -202,7 +202,7 @@ No specimen is refused for its type. Each word below was sent through the intake
 
 Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain files whose code names the file (by name, or by folder and file stem).
 
-#### Atlas_Law_Calibration: each library's law calibration (laboratory terms)
+#### Atlas_Law_Calibration: each library's law calibration (laboratory terms) (3 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -210,7 +210,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | atlas_law_calibration_v1.json | 18,471 | `19e4ba91351a5333` | JSON, keys: laboratory_terms, columns, version | stage_atlas_layers.py |
 | atlas_law_calibration_v3.json | 9,785 | `24399731bfa4bfb5` | JSON, keys: version, laboratory_terms, columns | stage_atlas_layers.py |
 
-#### Atlas_V21: the array atlas v2.1
+#### Atlas_V21: the array atlas v2.1 (4 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -219,21 +219,21 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | sky_order_v21.npz | 2,538,475 | `c61c2f7efd8e6b2c` | arrays: order (813950,), unplaced (), nside (), sites_sha256 (), epic_manifest_sha256 (), hm450_manifest_sha256 () | report_globe_v4.py, stage_array_law.py, stage_metaa_atlas.py, stage_q2_globe.py |
 | territories_seq_band_v1.json | 343 | `b75d17db575132c2` | JSON, keys: islands, domains, rule | no chain code |
 
-#### Bare_Side: per-type measured D and spread (healthy_bare_side_v1)
+#### Bare_Side: per-type measured D and spread (healthy_bare_side_v1) (2 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | README.md | 423 | `9a405001b466564b` | - | stage_iamcell_atlas.py, wire_checks.py |
 | healthy_bare_side_v1.json | 10,067 | `a399da6b692e60d6` | JSON, keys: within_type_sd_lnD, between_type_sd_lnD, central_D0, types, slope_lnD_per_L | stage_law_constants.py |
 
-#### CScore_Limits: limits for spatial clustering of departures
+#### CScore_Limits: limits for spatial clustering of departures (2 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | cell_factors_v1.json | 690 | `e2b1754b825c5952` | JSON, keys: cells | stage_metaa_atlas.py |
 | platform_term_450k.json | 597 | `218aa88e68238dae` | JSON, keys: platform, bloods, neighbor_corr_median, factor, rule, source, status, record | stage_metaa_atlas.py |
 
-#### Celltype_Marker: marker panels (older tools)
+#### Celltype_Marker: marker panels (older tools) (6 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -244,20 +244,20 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | percell_exclusivity_v0.json | 20,373 | `bdbd8c3431f7dba6` | JSON, keys: entries | no chain code |
 | twin_family_thresholds_v1.json | 1,258 | `ac7163ee1aaddfa7` | JSON, keys: twin_r, cross_source_r, cross_source_low_coverage, cross_source_high_coverage, min_separating_loci, sep_delta, min_celltype_coverage, n_celltype_markers_per_celltype. version v1; built 2026-09-27 | dev_comp_methods.py, stage_atlas_u3.py |
 
-#### Clock_Sites: age-clock sites
+#### Clock_Sites: age-clock sites (2 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | epitoc2_sites.csv | 3,982 | `2839b1f6c1637063` | text table, 166 lines; header: # The 163 epiTOC2 mitotic-clock CpGs (Illumina probe IDs) with each site's per-round de novo methylation probability delta and fetal level beta0. | run_sample.py, stage_entropy_law.py, wire_checks_owed.py |
 | epitoc2_sites_v3.csv | 6,210 | `7e7eddd052e3ba3d` | text table, 166 lines; header: # The 163 epiTOC2 mitotic-clock CpGs (Teschendorff 2020, Genome Medicine 12:56) keyed by CpG number: the hg19 CpG index shared by the | run_sample.py, stage_entropy_law.py, wire_checks_owed.py |
 
-#### Coupling: coupling reference
+#### Coupling: coupling reference (1 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | coupling_reference_v1.json | 2,888 | `d80da242578ad1af` | JSON, keys: rule, reference, band, n_read, n_listed, source | stage_coupling.py |
 
-#### Deconv_Tools: Deconvolver reference: class maps, levels, lineage groups, plasma ranges
+#### Deconv_Tools: Deconvolver reference: class maps, levels, lineage groups, plasma ranges (10 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -272,7 +272,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | deconv_tools_ref_v1_SIG.npz | 5,235,118 | `ab32af58c933d3cb` | arrays: SIG (143455, 58) | no chain code |
 | deconv_tools_ref_v1_units.npz | 212,128 | `5fd9b3d2410b0424` | arrays: units (143455,), axis (143455,) | no chain code |
 
-#### Development: development references
+#### Development: development references (3 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -280,33 +280,33 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | dev_metA_450K_neutrophils_v0.json | 84,847 | `fef7a8e25f1ce960` | JSON, keys: version, label, date, platform, rule, refs, sites, floor, precision_heldout, note | no chain code |
 | dev_selftare_450K_v0.json | 2,250,363 | `333d655115b9ad24` | JSON, keys: version, label, date, rule, ref_anchors, sets | dev_stages.py, stage_t_selftare.py |
 
-#### Directional Panel: directional panel (unread)
+#### Directional Panel: directional panel (unread) (2 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | bidirectional_decomposition.py | 22,485 | `76e5dd633948e1d5` | - | no chain code |
 | directional_panels_v1_0.json | 5,108 | `db71413c3d20c454` | JSON, keys: version, date, schema_note, scoring_formula_reference, panels | no chain code |
 
-#### Gauge: the gauge marks
+#### Gauge: the gauge marks (1 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | cell_gauge_marks_v1.json | 5,221 | `f7071161476c8efe` | JSON, keys: book, floor, normal, breach, full_surface, left_region, right_region, direction_entry, normal_by_instrument, reading, misreading, forbidden ... | report_v3.py, report_v4.py |
 
-#### IAMCell_v3
+#### IAMCell_v3 (2 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | deconv_reference_v3.json | 13,116 | `d9aa62f167ba8fb1` | JSON, keys: cells, markers, per_class, per_cell_kept, sd_floor, min_calls, thin_cell_cpg_pairs_from_law_level, rule, atlas_files_sha256, output_sha256 | run_sample.py, stage_deconv_tools.py, stage_fragments.py, stage_seq_atlas.py, stage_v4.py, wire_checks.py, wire_checks_ident.py, wire_checks_lawref.py |
 | deconv_reference_v3.parquet | 2,659,064 | `4400367f787ba4e5` | table: 6,646 rows x 149 columns (probe, adipocytes/mu, aorta endothelium/mu, b cells/mu, bladder epithelium/mu, breast basal epithelium/mu, breast luminal epithelium/mu, cardiomyocyte/mu ...) | run_sample.py, stage_deconv_tools.py, stage_fragments.py, stage_seq_atlas.py, stage_v4.py, wire_checks.py, wire_checks_decisions.py, wire_checks_ident.py, wire_checks_lawref.py |
 
-#### IAMRCell: IAMCell section readings list
+#### IAMRCell: IAMCell section readings list (1 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | readings_v1.json | 52,875 | `6d8821cfe906c731` | JSON, keys: version, families, readings, sha256_12 | stage_iamrcell.py, wire_checks.py |
 
-#### IAM_A_Positions: each type's position on the derived line
+#### IAM_A_Positions: each type's position on the derived line (3 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -314,7 +314,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | iama_positions_v1.json | 1,039 | `0bfaefa272739108` | JSON, keys: version, date, status, eps0, rule, cells, pipeline_note, evidence | run_sample.py, stage_q_iam_a.py |
 | iama_positions_v2.json | 1,807 | `1bf9bf49b38c0ef5` | JSON, keys: version, date, status, eps0, rule, cells, pipeline_note, supersedes, evidence | run_sample.py, stage_q_iam_a.py |
 
-#### IAM_A_SelfRef: self-reference line and its references
+#### IAM_A_SelfRef: self-reference line and its references (8 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -327,26 +327,26 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | shape_reference_v1.json | 23,769 | `41470faf73551699` | JSON, keys: kind, margin, margin_basis, cells, samples, version, built_from, chain_stamp | stage_q2_selfref.py |
 | shape_reference_v2.json | 24,247 | `a68fa92eda25cda8` | JSON, keys: kind, margin, margin_basis, cells, samples, version, built_from, chain_stamp | stage_q2_selfref.py |
 
-#### Info_Sphere: the Information Sphere's pixel map
+#### Info_Sphere: the Information Sphere's pixel map (1 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | layout_v5.npz | 2,708,275 | `4ac216bdaed1e691` | arrays: ids (191458,), X (191458, 3), cell (191458,), sgn (191458,), size (191458,), margin (191458,), cells (79,), cell_family (79,) ... | stage_info_sphere.py |
 
-#### Intake: intake rules
+#### Intake: intake rules (2 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | intake_thresholds_v1.json | 1,479 | `58f7e6073e8f2a5c` | JSON, keys: call_rate, detection, bead, bisulfite_conversion. version v1; built 2026-09-27 | run_sample.py, stage_0_intake.py |
 | intake_thresholds_v2.json | 3,761 | `c0941e5a58d2f95f` | JSON, keys: call_rate, detection, bead, bisulfite_conversion, hybridization, extension. version v2; built 2026-10-21 | run_sample.py, stage_0_intake.py |
 
-#### Lab_Correction: conversion correction
+#### Lab_Correction: conversion correction (1 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | conversion_ref_v1.json | 18,014 | `47f42efae9065084` | JSON, keys: q_ref, libraries, skipped, q_p05, q_p95, q_mean, q_sd, basis, by_library | stage_conv_corr.py, wire_checks_owed.py |
 
-#### Met_A_Floors: entropy floors and identity sites (sequencing and arrays)
+#### Met_A_Floors: entropy floors and identity sites (sequencing and arrays) (9 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -360,13 +360,13 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | noise_gate_EPIC_v1.json | 857 | `825f64f7b6c7077a` | JSON, keys: version, date, N_max, rule, provenance, noise_sites_file, noise_sites_sha256, status | conductor_v3.py, report_v3.py, run_sample.py |
 | noise_sites_EPIC_v1.json | 679,555 | `3531561783261c57` | JSON, keys: version, n, sites, rule | conductor_v3.py, release_check_v3.py, report_v3.py, run_sample.py |
 
-#### Met_A_Widths: per-type entropy widths
+#### Met_A_Widths: per-type entropy widths (1 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | donor_widths_v1.json | 4,717 | `c8e0231f6ef3f907` | JSON, keys: source, cells | stage_metaa_atlas.py |
 
-#### Patient_CMB: per-patient sky maps (development)
+#### Patient_CMB: per-patient sky maps (development) (4 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -375,7 +375,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | iamatlas_cpg_to_healpix_nside128.npz | 3,525,243 | `df9d0e56e6e74ac1` | arrays: cpg_id (483092,), pixel (483092,), nside (), n_missing (), chr_key (483092,) | dev_stages.py, stage_4_6_patient_cmb.py |
 | presence_floors_v1.json | 408 | `8028199c8ffbd981` | JSON, keys: floors | stage_4_6_patient_cmb.py |
 
-#### Provisional_References: provisional references for unlisted types
+#### Provisional_References: provisional references for unlisted types (4 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -384,7 +384,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | megakaryocytes_v2.json | 588 | `3b2b2037ead3d8a1` | JSON, keys: cell, version, flag, samples, n_samples, sites, median_reads, annotation, annotation_sha256, transfer, column_sha256 | run_sample.py, stage_provisional.py |
 | megakaryocytes_v2.parquet | 2,006,923 | `171219d2b8d8baa9` | table: 197,580 rows x 4 columns (mu, sd, n, __index_level_0__) | run_sample.py, stage_provisional.py |
 
-#### Replication_Timing: Repli-seq timing (ENCODE)
+#### Replication_Timing: Repli-seq timing (ENCODE) (4 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -393,19 +393,19 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | hg19_cpg_timing_thirds_epithelial_v1.npz | 10,255 | `2454f24260d0717d` | arrays: starts (3111,), labels (3111,), cuts (2,), n_cpg (1,), tracks (4,) | run_sample.py, stage_q2_selfref.py |
 | hg19_cpg_timing_thirds_v1.npz | 9,714 | `f4a4835c8ff23dc7` | arrays: starts (2855,), labels (2855,), cuts (2,), n_cpg (1,), tracks (15,) | run_sample.py, stage_q2_selfref.py |
 
-#### Report: report settings
+#### Report: report settings (1 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | report_text.json | 50,100 | `5b23a921f67adf48` | JSON, keys: intro, sections, sequencing | report_v4.py |
 
-#### Runtime Matrices: trace detection panel
+#### Runtime Matrices: trace detection panel (1 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | trace_detection_panel_v1.json | 2,685,457 | `c660883f2e077102` | JSON, keys: thresholds, addresses, class_means, class_sds | cmb_tools.py, stage_2c_trace_detection.py |
 
-#### Seq_Atlas: the sequencing atlas v1.x: held, floor and input references, Met-A reference, deconvolution reference, half and donor counts, Law Sphere and noise columns
+#### Seq_Atlas: the sequencing atlas v1.x: held, floor and input references, Met-A reference, deconvolution reference, half and donor counts, Law Sphere and noise columns (66 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -476,14 +476,14 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | README.md | 249 | `3766e36c1d6676c0` | - | stage_iamcell_atlas.py, wire_checks.py |
 | terr_half_counts_v1.parquet | 19,400,699 | `5fe496614606d976` | table: 3,818,202 rows x 6 columns (cell, probe, mA, nA, mB, nB) | run_sample.py, stage_metaa_atlas.py, stage_seq_atlas.py |
 
-#### Stage_T: self-tare references
+#### Stage_T: self-tare references (2 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | atlas_ruler_v1.json | 16,284,339 | `d633b40358fba1c7` | JSON, keys: version, label, rule, n, ref_anchors, sets, design, inputs | build_atlas_ruler.py, stage_metaa_atlas.py, stage_t_selftare.py |
 | selftare_typeII_EPIC_v1.json | 9,982,764 | `652906dff10a0c33` | JSON, keys: version, label, date, rule, n, n_typeII_new, ref_arrays, ref_anchors, sets, ref_value, design, source_arrays ... | dev_stages.py, release_check_v3.py, stage_t_selftare.py |
 
-#### Variant_Mask: variant mask
+#### Variant_Mask: variant mask (3 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -491,7 +491,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | build_variant_mask.py | 3,697 | `4c246e116feef5b1` | - | no chain code |
 | variant_cpg_mask_v1.npz | 3,126,818 | `d433cada07d68b99` | arrays: cpg_index (2139228,) | stage_q2_selfref.py |
 
-#### Where: the Locator: per-place rates, nulls, gene relation (promoter genes within 2 kb, CpG-island context; build_where_genes_v2.py)
+#### Where: the Locator: per-place rates, nulls, gene relation (promoter genes within 2 kb, CpG-island context; build_where_genes_v2.py) (30 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
@@ -526,7 +526,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | where_units_v1.parquet | 13,723,187 | `c16ab272d8e674c8` | table: 592,067 rows x 10 columns (unit, chr, start, end, cpgs, array_probes, island, gene ...) | build_where_tables.py, stage_where.py |
 | where_units_v2.parquet | 23,392,807 | `ab61d3ccdc8a9278` | table: 592,067 rows x 21 columns (unit, chr, start, end, cpgs, array_probes, island, gene ...) | build_where_tables.py, stage_where.py |
 
-#### v2.1
+#### v2.1 (25 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
