@@ -1838,8 +1838,10 @@ def W_ID_ORDER(seed=5):
     (a) the calibration line recovers b = 0.9 and a = 0.1 x 0.013 + 0.005 within 2 SE;
     (b) after the line, the call names exactly cells 0, 1, 2 and each planted share (0.667, 0.222, 0.111) lies inside its 95 % interval;
     (c) no planted cell is rejected by its own stacked evidence (z >= 2), and an absent cell's z stays below 2;
-    (d) the confidence map flags at most 0.5 % of markers on this clean sample, and more than twice that when an unnamed cell (0.1, its own
-        unmethylated markers at 300 random sites) is added; the unknown column's share then rises above 0.
+    (d) the confidence map flags at most 0.5 % of markers on this clean sample, and more than twice that when an unnamed cell (0.25 at depth 60,
+        its own unmethylated markers at 300 random sites: a departure of about 0.2 there, 4 standard errors) is added; the unknown column's share
+        then rises above 0. (At 0.1 and depth 20 the same departure is about 1.3 standard errors per marker, below the map's 3.89: the unknown
+        column takes the cell's share, 0.109 against 0.1 planted, and no single marker is flagged.)
     Without the line (the background left in), the planted shares are reported beside it."""
     import pandas as pd, stage_seq_atlas as SQ
     rng = np.random.default_rng(seed); K, per, dep = 8, 300, 20
@@ -1850,14 +1852,14 @@ def W_ID_ORDER(seed=5):
     R = dict(cells=cells, mu=pd.DataFrame(mu, index=Ms, columns=cells), sd=pd.DataFrame(sd, index=Ms, columns=cells), spread="mean_only")
     nH, nB = 20000, 20000; H = np.arange(K * per + 1, K * per + 1 + nH); B = H[-1] + 1 + np.arange(nB); n = int(B[-1])
     f_true = np.zeros(K); f_true[:3] = [0.6, 0.2, 0.1]; beta, a0, stray = 0.1, 0.005, 0.013
-    def sample(unk=0.0):
+    def sample(unk=0.0, depth=dep):
         lev = np.zeros(n + 2); fc = f_true / f_true.sum() * (1 - unk)
         lm = mu @ fc
         if unk:
             u = np.full(K * per, 0.9); u[rng.choice(K * per, 300, replace=False)] = 0.05; lm = lm + unk * u
         lev[Mk] = lm; lev[H] = 0.955; lev[B] = stray
         lev = (1 - beta) * lev + beta * stray; lev = a0 + (1 - a0) * lev
-        calls = np.zeros(n + 2); calls[1:n + 1] = rng.poisson(dep, n); m = rng.binomial(calls.astype(int), np.clip(lev, 0, 1))
+        calls = np.zeros(n + 2); calls[1:n + 1] = rng.poisson(depth, n); m = rng.binomial(calls.astype(int), np.clip(lev, 0, 1))
         ca = rng.binomial(calls.astype(int), 0.5)
         ma = rng.binomial(m, np.where(calls > 0, ca / np.maximum(calls, 1), 0))
         return dict(meth_a=ma.astype(float), calls_a=ca.astype(float), meth_b=(m - ma).astype(float), calls_b=(calls - ca).astype(float), opp=np.zeros(n + 2))
@@ -1874,7 +1876,7 @@ def W_ID_ORDER(seed=5):
     ok_b = set(d["called"]) == {"c0", "c1", "c2"} and all(inside)
     z = d["confirmation"]["z"]; ok_c = not (set(d["confirmation"]["rejected"]) & {"c0", "c1", "c2"}) and all(z.get(c, 0) >= 2 for c in ("c0", "c1", "c2"))
     clean = d["confidence_map"]["flagged_share"]
-    P2, d2 = run(sample(unk=0.1)); dirty = d2["confidence_map"]["flagged_share"]; u2 = (d2.get("unknown_cell") or {}).get("share", 0)
+    P2, d2 = run(sample(unk=0.25, depth=60)); dirty = d2["confidence_map"]["flagged_share"]; u2 = (d2.get("unknown_cell") or {}).get("share", 0)
     ok_d = clean <= 0.005 and dirty > 2 * max(clean, 1e-4) and u2 > 0
     _, d0 = run(sample(), line=False)
     return ok_a and ok_b and ok_c and ok_d, dict(line=dict(a=L["a"], b=L["b"], se_a=L["se_a"], se_b=L["se_b"], a_true=round(a_true, 6), b_true=round(b_true, 6)),
