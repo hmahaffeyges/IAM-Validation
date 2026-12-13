@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **66 Python files** holding **1072 functions** (nested ones included); 1072 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **67 Python files** holding **1074 functions** (nested ones included); 1074 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -96,7 +96,7 @@ Read from the code at build time: the one command can load **66 Python files** h
 | `MethylPhys_Interface/report_v4.py` | 1,052 | 66 | 17 | 17 |
 | `MethylPhys_Interface/report_v3.py` | 298 | 9 | 9 | 9 |
 | `MethylPhys_Interface/report_figs_v4.py` | 249 | 13 | 6 | 2 |
-| `dev_stages.py` | 402 | 30 | 1 | 0 |
+| `dev_stages.py` | 406 | 30 | 1 | 0 |
 | `stage_v4.py` | 197 | 11 | 4 | 2 |
 | `stage_deconv_v21.py` | 221 | 7 | 4 | 0 |
 | `stage_q2_selfref.py` | 696 | 57 | 0 | 11 |
@@ -127,6 +127,7 @@ Read from the code at build time: the one command can load **66 Python files** h
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 112 | 10 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
+| `tools/build_atlas_calibration.py` | 38 | 2 | 0 | 0 |
 | `stage_neighbor_protection.py` | 121 | 8 | 0 | 0 |
 | `stage_cross_calibration.py` | 72 | 3 | 0 | 0 |
 | `stage_array_law.py` | 638 | 46 | 0 | 0 |
@@ -1730,14 +1731,14 @@ Coverage files (2026-12-12). --coverage FILE reads a per-CpG methylation file: B
 
 Array platforms (2026-12-12). EPIC v1, EPIC v2 and 450K arrays are all read. The earlier chain refused every array but EPIC v1, because its whole-sample entropy reading was tared to an EPIC v1 neutrophil reference; that reading is retired here, and every array reading reads IAM-Atlas v2.1 by site name, so each array is read on the sites it carries and the bundle records them under platform_coverage. An EPIC v2 pair passes the same detection gate as EPIC v1: pOOBAH (p <= 0.05 against the array's own out-of-band background) over the probes SeSAMe's quality mask keeps, pass above DETECTION_PASS_FRACTION, borderline from DETECTION_BORDERLINE_FRACTION (intake_thresholds_v2.json); below the borderline the array is quarantined (exit 2). The control-probe checks of EPIC v1 (bisulfite conversion, hybridization, extension) are not yet read on EPIC v2.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 905 (1396 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`, `_bundle.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 905 (1396 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1600 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1599 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1745,7 +1746,7 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1352 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1340 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
@@ -5141,7 +5142,7 @@ Since 2026-12-12 the one button calls this for every EPIC v2 IDAT pair (it is no
 
 SeSAMe runs step by step (dev_epicv2_sesame.R): quality mask, type I channel, non-linear dye bias (linear when the non-linear step fails), pOOBAH, noob. The script records the probes, the quality-masked probes and the probes masked after pOOBAH; the record's detection block carries the detected fraction the intake gates on.
 
-*Code:* `dev_stages.py` line 374 (19 lines) · arguments: grn, red, rscript, prep · calls: not called on the traced runs · constants read: `SESAME_R` · files named: `betas.csv`
+*Code:* `dev_stages.py` line 374 (23 lines) · arguments: grn, red, rscript, prep · calls: not called on the traced runs · constants read: `SESAME_R` · files named: `betas.csv`
 
 ### `dev_comp_methods.py::load_atlas`
 
@@ -7119,7 +7120,7 @@ within-chromosome block-shuffle null with the look-elsewhere statistic.
 
 The residual sky against the sample's own mix (edit 239): identification-only cells (stage_metaa_atlas.ID_ONLY, the megakaryocyte column) are left out of the healthy expectation, as in Met-A's mix rule, and recorded under left_out_id_only; the rest is _sky_in_mix_core unchanged.
 
-*Code:* `dev_stages.py` line 394 (8 lines) · arguments: beta, shares, counts · calls: not called on the traced runs
+*Code:* `dev_stages.py` line 398 (8 lines) · arguments: beta, shares, counts · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::iama_in_mix`
 
@@ -9848,13 +9849,25 @@ The command line of row T10: reads a table of paired readings (two columns and a
 
 *Code:* `stage_cross_calibration.py` line 58 (10 lines) · arguments: argv · calls: not called on the traced runs
 
+### `build_atlas_calibration.py::build`
+
+Builds the atlas calibration file `Runtime Matrices/Atlas_Law_Calibration/atlas_law_calibration_v3.json` from the atlas laboratory's per-library maintenance readings, one row per library (each atlas library read by the one button as its own cell type on Atlas_IAMCell v3; a library read twice counts once). Each column's residual is its median reading divided by the law module's ATLAS_TERM_LAW. Its standard uncertainty on the ln scale is SD_PERSON_LN_HELD x sqrt(v_n), where v_n is the variance of the median of n unit normal draws (1, 1/2 and 0.449 for one, two and three libraries). A column is on the law when |ln residual| is at most 2u (k = 2). Built on 2026-12-12 from all 174 libraries of 73 cell types, with term 0.9193 (95 % 0.9091 to 0.9364); 20 columns read off the law. The three megakaryocyte libraries come from another laboratory's sequencing and are not in it.
+
+*Code:* `tools/build_atlas_calibration.py` line 19 (15 lines) · arguments: src, out · calls: not called on the traced runs
+
+### `build_atlas_calibration.py::var_median`
+
+Builds the atlas calibration file `Runtime Matrices/Atlas_Law_Calibration/atlas_law_calibration_v3.json` from the atlas laboratory's per-library maintenance readings, one row per library (each atlas library read by the one button as its own cell type on Atlas_IAMCell v3; a library read twice counts once). Each column's residual is its median reading divided by the law module's ATLAS_TERM_LAW. Its standard uncertainty on the ln scale is SD_PERSON_LN_HELD x sqrt(v_n), where v_n is the variance of the median of n unit normal draws (1, 1/2 and 0.449 for one, two and three libraries). A column is on the law when |ln residual| is at most 2u (k = 2). Built on 2026-12-12 from all 174 libraries of 73 cell types, with term 0.9193 (95 % 0.9091 to 0.9364); 20 columns read off the law. The three megakaryocyte libraries come from another laboratory's sequencing and are not in it.
+
+*Code:* `tools/build_atlas_calibration.py` line 14 (3 lines) · arguments: n, draws, seed · calls: not called on the traced runs
+
 ## How the references are split and loaded
 
 Generated from the reference files when this document is built. `chain/Runtime Matrices/` holds 1,076.2 MB; `atlas/` holds 437.7 MB. A copy of the repository carries every reference. A table that holds cell types as columns can be read for the cell types a sample needs only; the last column lists the readers whose code reads selected columns of a table. A large table is split into parts so that each file stays under the repository's 100 MB file limit, in one of two ways, read from the files: split by cell types (every part holds every site for a group of cell types, so a reader opens only the parts holding the cell types it needs) or split by rows (every part holds every cell type for a range of sites).
 
 | Folder | Files | Size | Split into parts | Tables and how they hold cell types | Read by | Readers that read selected columns |
 |---|---|---|---|---|---|---|
-| `chain/Runtime Matrices/Atlas_Law_Calibration` | 3 | 29 kB | no | no tables | `stage_atlas_layers.py` | `stage_atlas_layers.py` |
+| `chain/Runtime Matrices/Atlas_Law_Calibration` | 3 | 31 kB | no | no tables | `stage_atlas_layers.py` | `stage_atlas_layers.py` |
 | `chain/Runtime Matrices/Atlas_V21` | 4 | 3.0 MB | no | no tables | `MethylPhys_Interface/report_globe_v4.py`, `stage_array_law.py`, `stage_metaa_atlas.py`, `stage_q2_globe.py` | `MethylPhys_Interface/report_globe_v4.py`, `stage_array_law.py`, `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Bare_Side` | 2 | 10 kB | no | no tables | none found by name | none |
 | `chain/Runtime Matrices/CScore_Limits` | 2 | 1 kB | no | no tables | `stage_metaa_atlas.py` | `stage_metaa_atlas.py` |

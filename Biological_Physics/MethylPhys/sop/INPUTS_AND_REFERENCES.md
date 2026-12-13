@@ -207,8 +207,8 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | README.md | 401 | `b88a220b3a7f3def` | - | stage_atlas_layers.py, stage_iamcell_atlas.py, wire_checks.py |
-| atlas_law_calibration_v1.json | 18,471 | `19e4ba91351a5333` | JSON, keys: laboratory_terms, columns, version | stage_atlas_layers.py |
-| atlas_law_calibration_v3.json | 9,785 | `24399731bfa4bfb5` | JSON, keys: version, laboratory_terms, columns | stage_atlas_layers.py |
+| atlas_law_calibration_v1.json | 18,471 | `19e4ba91351a5333` | JSON, keys: laboratory_terms, columns, version | build_atlas_calibration.py, stage_atlas_layers.py |
+| atlas_law_calibration_v3.json | 12,610 | `080060f0b9067621` | JSON, keys: version, laboratory_terms, columns | build_atlas_calibration.py, stage_atlas_layers.py |
 
 #### Atlas_V21: the array atlas v2.1 (4 files)
 
