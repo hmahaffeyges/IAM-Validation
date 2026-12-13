@@ -19,7 +19,6 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--count-tiles` | DEVELOPMENT (DEV-ERASE-01 graded maintenance test, 2026-10-25): with --count-only, also write the steady-state maintenance error tile by tile (2,000 consecutive CpGs per tile, two independent halves of the molecules) |
 | `--count-sites` | a comma list counts each set from the same file (2026-11-16, e.g. islands,epitoc2: the clock and its islands meter in one reading); DEVELOPMENT (DEV-METAA-HEALTHY-01 step 3 version 2): with --count-only, also count the steady-state maintenance error only at Met-A's commissioned identity sites of CELL (e.g. neutrophils), by Stage Q2's own rules (stage_q2_selfref.count_pat_sites); CELL = islands (2026-11-15, register T1): the islands region, both the loss and the stray-mark side; CELL = epitoc2 (register C3): the mitotic clock's 163 CpGs and 25 CpGs either side |
 | `--seq-beta` | DEVELOPMENT (40.10): read a .beta file of per-CpG counts (hg19 CpG numbering) as values at IAM-Atlas v2.1's sites; every reader but IAM-A (no molecules); with --seq-values N, sites with fewer than N reads have no value; or CALL.bw,COV.bw, a GRCh38 bigWig pair of per-CpG levels and coverage (2026-10-24) |
-| `--ruler` | DEVELOPMENT (plan 0.2): put the array on IAM-Atlas v2.1's scale (stage_t_selftare.ruler_map) before the whole-sample Met-A and the regions. Off until the many-level ruler passes (the two-anchor line overcorrects: healthy 1.113 untared, 0.938 on it) |
 | `--plant` | TESTS ONLY (tests run through the chain): plant a CONSTRUCTED loss of CELL's pattern (an IAM-Atlas v2.1 cell) in this array's values after Stage 1, before every reading, by stage_metaa_atlas.plant; in whole blood the loss is scaled by CELL's share as the IAM-Deconvolver reads it on the unplanted values. Every report and bundle says PLANTED; the bundle records the plant (key 'planted') |
 | `--iama-position` | development: read --pat with the retired position reading (Stage Q) instead of the commissioned self-reference (Stage Q2) |
 | `--allow-partial-genome` | development: skip the genome-coverage intake check (a synthetic that reads part of a genome on purpose); every reading is flagged |
@@ -40,13 +39,10 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--seq-ref-half` | with --seq-ref: that sealed donor half only (for a sample of the other half) |
 | `--terr-counted` | DEVELOPMENT: on sequencing, the islands' expectation from the reference's own reads in the sample's mix (expected_H_mix_counts), against --seq-ref-half's donors when given |
 | `--seq-copies` | DEVELOPMENT: on sequencing, count the sample's calls as copies of fewer molecules, by its own copy distribution measured at the library-floor sites (linear-amplification libraries; DEV-ONE-DRAW-01) |
-| `--line-wide` | DEVELOPMENT (2026-11-08, DEV-METAA-HEALTHY-01): the array's line measured on every site this sample's own mix holds firmly (below 0.05 or above 0.95), the identity sites of the cells found set aside, instead of only the ruler's anchors |
-| `--line-censored` | DEVELOPMENT (2026-11-07, DEV-METAA-HEALTHY-01): the array's line at the anchor sites measured with readings at exactly 0 or 1 counted as censored |
 | `--floor-class` | DEVELOPMENT (2026-11-07): the islands read with the sample's and the reference's floors each counted at the islands read, where the sample's own mix expects them unmarked, both at the higher (stage_metaa_atlas.FLOOR_CLASS) |
 | `--floor-equal` | DEVELOPMENT: read a sequenced sample and its reference at a common library floor (the higher of the two) |
 | `--input-floors` | DEVELOPMENT: an atlas input floors file in the committed format (gsm, cell, half, floor, calls), for synthetics |
 | `--terr-counts` | DEVELOPMENT: a per-half island counts file in the committed format (cell, probe, mA, nA, mB, nB), for synthetics |
-| `--pred-raw` | development (2026-11-07): the healthy prediction of an array on its own values, not on the atlas ruler's |
 | `--plant-ends` | TESTS ONLY (2026-11-10, the self-calibration synthetic): on a .pat input, at each molecule's outermost call a C read T with probability END_CT and a T read C with END_TC, and at every call a C read T with ALL_CT (stage_seq_values.plant_ends); a PLANTED banner |
 | `--seq-self-cal-mix` | DEVELOPMENT (2026-11-10, with --seq-self-cal): Met-A's expectation is every found cell's IAM Sequencing Atlas inner level mixed in this sample's shares, with this library's measured molecule-end error flipping calls in proportion to each state's share at each site (stage_metaa_atlas.mix_forward); every read records A_mix_forward beside the other forms |
 | `--seq-self-cal-disorder` | DEVELOPMENT (2026-11-10, with --seq-self-cal): Met-A as the observed disorder minus the disorder this library's measured molecule-end error adds (in expectation under counting), against the IAM Sequencing Atlas's inner level; every read records A_disorder_side beside the other forms |
@@ -183,8 +179,6 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--slide-ref-A` | same-run control values to tare against: the field's comparison; IAM's gauge needs no controls |
 | `--metaa-atlas-ref-A` | control values to tare an array reading against: the field's comparison |
 | `--engine` | kept so recorded commands still run |
-| `--commissioned-only` | read only the instruments commissioned on the earlier chain |
-| `--full-chain` | every development reading beside the commissioned ones |
 | `--atlas-v2` | the earlier atlas v2 for development options |
 | `--no-floor-class` | read the islands without the islands floor route |
 | `--no-lab-correction` | read without the laboratory correction |

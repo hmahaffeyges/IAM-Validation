@@ -293,7 +293,6 @@ def _metaa_atlas(a, b):
         if getattr(a, "input_floors", None): import stage_seq_atlas as _SQff; _SQff.FLOORS_FILE = a.input_floors   # 2026-11-02: a constructed floors file
         if getattr(a, "floor_equal", False): import stage_metaa_atlas as _SAfe; _SAfe.FLOOR_EQUAL = True   # 2026-11-02: the common library floor
         import stage_metaa_atlas as _SAfc; _SAfc.FLOOR_CLASS = not getattr(a, "no_floor_class", False)   # edit 248: on for sequencing (was --floor-class, 2026-11-07)
-        if getattr(a, "line_censored", False): import stage_metaa_atlas as _SAlc; _SAlc.LINE_CENSORED = True   # 2026-11-07
         _sr = None
         if getattr(a, "seq_ref", None):   # 2026-10-29 (plan 35.30): the IAM Sequencing Atlas as the ruler for a sequenced sample
             import stage_seq_atlas as _SQr; _sr = _SQr.metaa_reference_of(a.metaa_atlas, _SQr.METAA_REF if a.seq_ref == "auto" else a.seq_ref)
@@ -927,7 +926,6 @@ def main():
                     help="DEVELOPMENT (40.10): read a .beta file of per-CpG counts (hg19 CpG numbering) as values at IAM-Atlas v2.1's sites; "
                          "every reader but IAM-A (no molecules); with --seq-values N, sites with fewer than N reads have no value; "
                          "or CALL.bw,COV.bw, a GRCh38 bigWig pair of per-CpG levels and coverage (2026-10-24)")
-    ap.add_argument("--ruler", action="store_true", help="DEVELOPMENT (plan 0.2): put the array on IAM-Atlas v2.1's scale (stage_t_selftare.ruler_map) before the whole-sample Met-A and the territories. Off until the many-level ruler passes (the two-anchor line overcorrects: healthy 1.113 untared, 0.938 on it)")
     ap.add_argument("--no-territories", dest="territories", action="store_false", help="skip the territory readings")
     ap.add_argument("--plant", default=None, metavar="CELL:LOSS[:all|runs]",
                     help="TESTS ONLY (tests run through the chain): plant a CONSTRUCTED loss of CELL's pattern (an IAM-Atlas v2.1 cell) in this array's values after Stage 1, before every reading, by stage_metaa_atlas.plant; in whole blood the loss is scaled by CELL's share as the IAM-Deconvolver reads it on the unplanted values. Every report and bundle says PLANTED; the bundle records the plant (key 'planted')")
@@ -1039,14 +1037,10 @@ def main():
     ap.add_argument("--build-name", default=None, help="the atlas's name on a picture built from --build-input")
     ap.add_argument("--terr-counted", action="store_true", help="DEVELOPMENT: on sequencing, the islands' expectation from the reference's own reads in the sample's mix (expected_H_mix_counts), against --seq-ref-half's donors when given")
     ap.add_argument("--seq-copies", action="store_true", help="DEVELOPMENT: on sequencing, count the sample's calls as copies of fewer molecules, by its own copy distribution measured at the library-floor sites (linear-amplification libraries; DEV-ONE-DRAW-01)")
-    ap.add_argument("--line-wide", action="store_true", help="DEVELOPMENT (2026-11-08, DEV-METAA-HEALTHY-01): the array's line measured on every site this sample's own mix holds firmly (below 0.05 or above 0.95), the identity sites of the cells found set aside, instead of only the ruler's anchors")
-    ap.add_argument("--line-censored", action="store_true", help="DEVELOPMENT (2026-11-07, DEV-METAA-HEALTHY-01): the array's line at the anchor sites measured with readings at exactly 0 or 1 counted as censored")
     ap.add_argument("--floor-class", action="store_true", help="DEVELOPMENT (2026-11-07): the islands read with the sample's and the reference's floors each counted at the islands read, where the sample's own mix expects them unmarked, both at the higher (stage_metaa_atlas.FLOOR_CLASS)")
     ap.add_argument("--floor-equal", action="store_true", help="DEVELOPMENT: read a sequenced sample and its reference at a common library floor (the higher of the two)")
     ap.add_argument("--input-floors", default=None, help="DEVELOPMENT: an atlas input floors file in the committed format (gsm, cell, half, floor, calls), for synthetics")
     ap.add_argument("--terr-counts", default=None, help="DEVELOPMENT: a per-half island counts file in the committed format (cell, probe, mA, nA, mB, nB), for synthetics")
-    ap.add_argument("--pred-raw", action="store_true", help="development (2026-11-07): the healthy prediction of an array on its own values, not on the atlas ruler's")
-    ap.add_argument("--commissioned-only", action="store_true", help="read only the instruments commissioned on the earlier chain")
     ap.add_argument("--plant-ends", default=None, metavar="END_CT,END_TC,ALL_CT", help="TESTS ONLY (2026-11-10, the self-calibration synthetic): on a .pat input, at each molecule's outermost call a C read T with probability END_CT and a T read C with END_TC, and at every call a C read T with ALL_CT (stage_seq_values.plant_ends); a PLANTED banner")
     ap.add_argument("--seq-self-cal-mix", action="store_true", help="DEVELOPMENT (2026-11-10, with --seq-self-cal): Met-A's expectation is every found cell's IAM Sequencing Atlas inner level mixed in this sample's shares, with this library's measured molecule-end error flipping calls in proportion to each state's share at each site (stage_metaa_atlas.mix_forward); every read records A_mix_forward beside the other forms")
     ap.add_argument("--seq-self-cal-disorder", action="store_true", help="DEVELOPMENT (2026-11-10, with --seq-self-cal): Met-A as the observed disorder minus the disorder this library's measured molecule-end error adds (in expectation under counting), against the IAM Sequencing Atlas's inner level; every read records A_disorder_side beside the other forms")
@@ -1060,7 +1054,6 @@ def main():
     ap.add_argument("--seq-trim-ends", type=int, default=None, metavar="N", help="DEVELOPMENT (2026-11-09): on a .pat input, the N outermost CpG calls at each end of every molecule left out before any reading (library chemistry at read ends; stage_seq_values.trim_pat)")
     ap.add_argument("--seq-noise-weight", action="store_true", help="DEVELOPMENT (2026-11-09): on sequencing, the IAM-Deconvolver weights each site by its own read count's counting noise (from the model's prediction, as each sky pixel by its noise); off until its synthetic is met")
     ap.add_argument("--seq-atlas-dir", default=None, metavar="DIR", help="DEVELOPMENT (2026-11-09): on sequencing, read against a rebuilt IAM Sequencing Atlas in DIR (DIR/array_sites/ for the in-mix readings, DIR/deconv_reference_v1.parquet for the Deconvolver) instead of the committed one; e.g. the atlas counted with the molecules' end calls left out, for samples read with --seq-trim-ends; the bundle names it and the reference door records it as not door-checked")
-    ap.add_argument("--full-chain", action="store_true", help="every development reading beside the commissioned ones")
     ap.add_argument("--atlas-v2", default=os.environ.get("CPG_ATLAS_V2_PARQUET"), help="the earlier atlas v2 for development options")
     ap.add_argument("--sesame-rscript", default=os.environ.get("METHYLPHYS_SESAME_RSCRIPT"), help="the Rscript of an environment with Bioconductor sesame, for EPIC v2 arrays (default: Rscript on the PATH, or METHYLPHYS_SESAME_RSCRIPT)")
     # >>> WIRE_ROWS (2026-12-12): inputs of the Law Sphere's input layers (V01 dyad triple, V03 copy-timing lag, V05 methyl-donor pressure);
@@ -1075,9 +1068,8 @@ def main():
     a=ap.parse_args()
     if getattr(a, "q2_counts_out", None): os.environ["IAM_Q2_COUNTS_OUT"] = os.path.abspath(a.q2_counts_out)   # edit 332: set before the side-by-side passes fork
     if getattr(a, "q2_positions", None): os.environ["IAM_Q2_POSITIONS"] = os.path.abspath(a.q2_positions)
-    if getattr(a, "line_wide", False): import stage_metaa_atlas as _SAlw0; _SAlw0.LINE_WIDE = True   # 2026-11-08: every route
-    if getattr(a, "line_censored", False): import stage_metaa_atlas as _SAlc0; _SAlc0.LINE_CENSORED = True   # 2026-11-07: every route, arrays included (the first placement was inside the sequencing branches; synthetic test 4 ran without it)
-    if getattr(a, "pred_raw", False): import stage_metaa_atlas as _SApr0; _SApr0.PRED_RAW = True   # 2026-11-07
+    import stage_metaa_atlas as _SAlw0; _SAlw0.LINE_WIDE = True; _SAlw0.LINE_CENSORED = True; _SAlw0.PRED_RAW = True   # 2026-11-08: every route
+    # the array line: measured over the full width, censored at the bounds, the prediction on raw values (set with LINE_WIDE above)
     if getattr(a, "seq_atlas_dir", None):   # 2026-11-09 (development): a rebuilt sequencing atlas in place of the committed one
         import stage_seq_atlas as _SQdd
         for _p in ("array_sites/mu_part1.parquet", "deconv_reference_v1.parquet"):
@@ -1103,22 +1095,19 @@ def main():
         print("REFUSED: a sequenced sample is referenced to the IAM Sequencing Atlas, with the laboratory part from its own reads (the 2026-11-07 rule); "
               "same-run healthy references (--slide-ref-A, --slide-ref-table, --iama-ref-table) are an array option and are not used on sequencing", flush=True); sys.exit(3)
     a._full_chain = None
-    if not getattr(a, "commissioned_only", False): a.full_chain = True   # 2026-11-08 (author: 'They should always run but just be marked as development, not turned off'): the full chain is the default
+    a.full_chain = True   # 2026-12-12: one run mode; every reading that applies to the input runs
     if a.full_chain:   # 2026-10-29 (author): every development reading that applies to the input is run beside the commissioned ones, each flagged;
         # a reading that cannot run here is recorded with its reason (bundle["full_chain"]), never left out silently
         on, skip = [], {}
         if a.cell_panel is None: a.cell_panel = "atlas"; on.append("atlas panel")   # 2026-11-09 (author: the Deconvolver decides what is in a sample, every cell found is scored)
         for f in ("foreign",): setattr(a, f, True); on.append(f)   # decision 2026-12-11: direction (J01), trace cell (J02) and brightness (J04) retired from the button
         for f in ("nilc", "atlas_e", "percell_b"): setattr(a, f, True); on.append(f)   # 2026-10-30: on the active atlas (v2.1, or the sequencing atlas)
-        a.ruler = True; on.append("ruler")
         # 2026-11-07 (author: one working chain): the two fixes whose synthetics were met are part of the full chain, not flags to remember:
         # the healthy line measured with censored anchors (DEV-METAA-HEALTHY-01 test 5) and the whole-sample prediction on the array's own values,
         # not the ruler's (the capture after test 6; test 7)
-        a.line_censored = True; a.pred_raw = True; on += ["line_censored", "pred_raw"]
         import stage_metaa_atlas as _SAfc1; _SAfc1.LINE_CENSORED = True; _SAfc1.PRED_RAW = True   # the module values are read before this block, so set here too
         # decision D18 (2026-12-10): the territories and the information sphere on the older atlas are off the button (--territories, --info-sphere)
         # 2026-11-08 (author: nothing built that has not failed its own test sits switched off; each runs, flagged development):
-        a.line_wide = True; import stage_metaa_atlas as _SAfc2; _SAfc2.LINE_WIDE = True; on.append("line_wide")   # width test 3 and the rotation test ran with it
         # 2026-12-12 (P10-2 group E): no older sequencing reference on the button: a sequenced cell is scored by IAM-A against the law on Atlas_IAMCell_v3 (each_cell)
         # FIN-B8 (2026-12-12): a sequenced sample is identified on Atlas_IAMCell_v3 (74 types, megakaryocytes included)
         on += ["sequencing: identified on Atlas_IAMCell_v3 (74 cell types), the counted island expectation (sequencing input only)"]
@@ -1235,7 +1224,6 @@ def main():
             _SAf0.SAMPLE_FLOOR = ((_lf0 or {}).get("unmarked") or {}).get("rate")
             if getattr(a, "floor_equal", False): _SAf0.FLOOR_EQUAL = True
             _SAf0.FLOOR_CLASS = not getattr(a, "no_floor_class", False)   # edit 248: on for every sequencing input
-            if getattr(a, "line_censored", False): import stage_metaa_atlas as _SAlc; _SAlc.LINE_CENSORED = True   # 2026-11-07
             if getattr(a, "input_floors", None): _SQf0.FLOORS_FILE = a.input_floors
             if getattr(a, "seq_copies", False):   # 2026-11-06 (DEV-ONE-DRAW-01): the sample's own copy process, before any reading
                 import stage_seq_copies as _SCc, pandas as _pdc
