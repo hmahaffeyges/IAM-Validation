@@ -160,38 +160,38 @@ Read from `run_sample.py`'s own option definitions at build time: **158 options*
 
 | option | default | on in the default chain | what it does |
 |---|---|---|---|
-| `--age` | none |  | declared age in years (optional; recorded when given, read by no stage). Float: records carry 72.0 and 54.5 as readily as 72 |
-| `--alignment-qc` | None |  | Stage Q0: JSON from the alignment step with conversion_rate and/or duplicate_fraction |
-| `--array-type` | None |  | declared array type; omit to take it from the IDAT header (Stage 0.1). The chain reads EPIC_v1 only |
-| `--assembly` | 'hg19' |  | assembly of --bam (mm10: --dev-count-only only, 2026-11-14) |
-| `--atlas-v2` | os.environ.get('CPG_ATLAS_V2_PARQUET') |  | atlas v2 parquet for the atlas-based development flags (not stored in the repository) |
-| `--bam` | None |  | chain v4 Stage Q2: an aligned whole-genome bisulfite BAM (bwa-meth or Bismark), counted by the chain (needs --ref-fasta) |
-| `--banner` | None |  | a statement printed at the top of the report and both PDFs, e.g. that a known change was planted into a real array for an example (2026-10-18) |
-| `--betas` | none |  | a per-site table of values (CSV: site id, value) read as an array; the Deconvolver and every reading run on it |
-| `--build` | None |  | build a reference or a reference globe instead of reading a sample (2026-10-22: the chain builds its own references and draws every globe): info-sphere = the information sphere's layout from --build-input (development, DEV-SPHERE-01); explorer-purified / explorer-noise = the Globe Explorer's reference globes (--build-input: the noise maps folder); atlas-sphere / atlas-masks = the atlas globe's textures and slider pictures (reference_globes.py) |
-| `--build-about` | None |  | with --build info-globe: the explanation beside the picture (default: the one in run_sample.py) |
-| `--build-block` | None |  | --build seq-atlas (2026-10-29, development): the block of hg19 CpGs, 0-based, end excluded |
-| `--build-cell` | None |  | --build provisional: the cell's name |
-| `--build-construction` | None |  | --build info-sphere: v1 (default) or v5, the level taken out (DEV-SPHERE-01, development) |
-| `--build-depth` | None |  | --build constructed-draw: reads per site in each half (default 30,15) |
-| `--build-groups` | None |  | with --build info-sphere: JSON {name: [site ids]} of site groups to test for landing together ('pool': the sites random groups are drawn from) |
-| `--build-input` | None |  | with --build info-sphere: a matrix of methylation levels, sites x cell types (.parquet or .csv, site id first) |
-| `--build-mix` | None |  | --build constructed-draw: atlas tissues added to the plasma half and their shares (tests only) |
-| `--build-name` | None |  | the atlas's name on a picture built from --build-input (info-globe) |
-| `--build-out` | None |  | with --build: where the built reference is written (.npz) |
-| `--build-random` | 500 |  | with --build info-sphere: random groups per named group for its line (default 500) |
-| `--build-samples` | None |  | --build provisional: the samples CSV (gsm, file) of per-CpG read files to pool |
-| `--build-with-mk` | off |  | DEVELOPMENT: --build seq-deconv-ref keeps the provisional megakaryocyte column |
-| `--bundle` | none |  | also write the full bundle as JSON - every stage's output, for a test harness or an integration that needs more than the report |
-| `--cell-panel` | None | yes | the cells the IAM-Deconvolver splits the sample into: 'atlas' (all of IAM-Atlas v2.1's cell types; the default chain's choice, with the six-cell commissioned reading written beside it as cell_shares_blood6), 'blood' (the six blood cells it is commissioned on; the choice with --commissioned-only), or as before 'atlas' (all of IAM-Atlas v2.1's cell types, development: every share flagged), or a comma-separated list of atlas cell names (development); Met-A for each cell reads every cell the panel finds (2026-10-22) |
-| `--commissioned-only` | off |  | read only the commissioned instruments; without it every built development reading runs, each flagged (2026-11-08, author: nothing built sits switched off) |
-| `--covariate` | [] |  | a phenotype or covariate to record with this run, repeatable - e.g. --covariate diagnosis=case --covariate stage=II --covariate cohort=EPIC_Italy. Kept in the custody record and the bundle; never printed in report prose |
-| `--covariates` | none |  | a JSON object of covariates, merged with any --covariate flags |
-| `--coverage` | None |  | a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels; every reading made from per-CpG counts is run; readings that need whole molecules say so |
-| `--coverage-format` | 'auto' |  | the --coverage file's format (auto: read from its first line) |
-| `--cpg-bed` | os.environ.get('IAM_CPG_BED') |  | the hg19 CpG dictionary (CpG.bed.gz of the aligner index release); needed with --coverage |
-| `--cycle-hours` | None |  | V03: the measured cell-cycle time in hours (an input, by role); without it the lag's share of held loss is not read |
-| `--cycle-hours-se` | None |  | V03: the standard uncertainty of --cycle-hours |
+| `--age` | none |  | declared age in years, optional; recorded, read by no stage |
+| `--alignment-qc` | None |  | a JSON from the alignment step with its conversion rate and duplicate fraction, read by intake |
+| `--array-type` | None |  | the declared array type (EPIC_v1, EPIC_v2, HM450); omit to take it from the IDAT header |
+| `--assembly` | 'hg19' |  | the genome build of --bam (hg19; mm10 is read for counts only) |
+| `--atlas-v2` | os.environ.get('CPG_ATLAS_V2_PARQUET') |  | the earlier atlas v2 for development options |
+| `--bam` | None |  | an aligned bisulfite or enzymatic sequencing BAM (bwa-meth or Bismark), given with --ref-fasta; the chain counts the molecules itself |
+| `--banner` | None |  | a statement printed at the top of the report and both PDFs (for example that a change was planted into the sample for a test) |
+| `--betas` | none |  | a table of methylation values per array site (CSV: site id, value) read as an array sample; the Deconvolver and every array reading run on it |
+| `--build` | None |  | build a reference or a reference picture instead of reading a sample (see the --build-* options) |
+| `--build-about` | None |  | with --build info-globe: the explanation beside the picture |
+| `--build-block` | None |  | with --build seq-atlas: the block of hg19 CpGs, 0-based, end excluded |
+| `--build-cell` | None |  | with --build: the cell's name |
+| `--build-construction` | None |  | with --build info-sphere: the construction used |
+| `--build-depth` | None |  | with --build constructed-draw: reads per site in each half |
+| `--build-groups` | None |  | with --build info-sphere: JSON {name: [site ids]} of site groups |
+| `--build-input` | None |  | with --build: the input file (a level matrix for info-sphere; a per-CpG table for seq-table) |
+| `--build-mix` | None |  | with --build constructed-draw: atlas tissues added and their shares (test material only) |
+| `--build-name` | None |  | the atlas's name on a picture built from --build-input |
+| `--build-out` | None |  | with --build: where the built file is written |
+| `--build-random` | 500 |  | with --build info-sphere: random groups per named group (default 500) |
+| `--build-samples` | None |  | with --build: the samples list or the table's FORMAT:GENOME:CPG_BED |
+| `--build-with-mk` | off |  | with --build seq-deconv-ref: keep the megakaryocyte column |
+| `--bundle` | none |  | where to write the bundle (JSON): every stage's output |
+| `--cell-panel` | None | yes | the cells the Deconvolver splits the sample into: 'atlas' (every cell type of the reference atlas: Atlas_IAMCell v3 for sequencing, IAM-Atlas v2.1 for arrays) or 'blood' (the six blood cells) |
+| `--commissioned-only` | off |  | read only the instruments commissioned on the earlier chain |
+| `--covariate` | [] |  | a phenotype or covariate recorded with this run, repeatable (for example --covariate cohort=X); recorded, read by no stage |
+| `--covariates` | none |  | a JSON object of covariates, merged with any --covariate |
+| `--coverage` | None |  | a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels |
+| `--coverage-format` | 'auto' |  | the --coverage file's format: auto (read from its first line), bismark-cov, cpg-table or level-bedgraph |
+| `--cpg-bed` | os.environ.get('IAM_CPG_BED') |  | the hg19 CpG dictionary (CpG.bed.gz of the aligner index release hg19-bwameth-index-v1); needed with --coverage (or IAM_CPG_BED) |
+| `--cycle-hours` | None |  | the measured cell-cycle time in hours; without it the lag's share of held loss is not read |
+| `--cycle-hours-se` | None |  | the standard uncertainty of --cycle-hours |
 | `--dev-allow-partial-atlas` | off |  | DEVELOPMENT: read a sequenced sample on a partial Atlas_IAMCell v3 copy (planted checks on part of the genome only); the bundle records it |
 | `--dev-allow-partial-genome` | off |  | development: skip the genome-coverage intake check (a synthetic that reads part of a genome on purpose); every reading is flagged |
 | `--dev-count-genome` | 'hg19' |  | --dev-count-only: the genome the .pat was made on (recorded) |
@@ -260,64 +260,64 @@ Read from `run_sample.py`'s own option definitions at build time: **158 options*
 | `--dev-v21-conv` | None |  | DEVELOPMENT (edit 269): how an IAM-Atlas v2.1 level is put in sequencing units for Met-A and the readings built on it: linear (default), bounded (the adopted transfer) or none |
 | `--dev-v21-presence` | off |  | DEVELOPMENT (edit 280): on sequencing, also read which cells are present against IAM-Atlas v2.1 and let cells only v2.1 holds take v2.1 levels. Off by default: on sequenced samples v2.1 misreads blood (presence test, finding and is not a healthy ruler (agreement test, F301); the IAM Sequencing Atlas is the only reference |
 | `--dev-whole-sites` | off |  | DEVELOPMENT: write Met-A for the whole sample's per-site table (level, expectation, reads, weight, disorder, territory) beside the bundle (NAME_whole_sites.csv.gz) |
-| `--donor-ratio` | None |  | V05: the measured SAM/SAH ratio of the sample's tissue (an input, by role); without it the donor pressure is NOT_AVAILABLE |
-| `--donor-ratio-se` | None |  | V05: the standard uncertainty of --donor-ratio |
-| `--engine` | 'v3' |  | kept so recorded commands still run: v3 names the conductor (conductor_v3.py), which chain v4 runs; the class-floor engine was retired 2026-10-03 |
-| `--explorer-spec` | None |  | also write the report globe's layers as a Globe Explorer spec (JSON) to this path, for the site's Globe Explorer (website/art/make_explorer.py sample), so every sample globe on the site is the one this command drew |
-| `--fragment-bam` | None |  | the fragment family: an aligned paired-end BAM of the same library as --pat, read only for fragment ends and lengths (size profile, nucleosome footprint, positioning sharpness, and their check against the Deconvolver's shares); with --bam that same file is read |
-| `--full-chain` | off |  | every development reading that applies to the input, beside the commissioned ones, each flagged; a reading that cannot run is recorded with its reason under bundle['full_chain'] (2026-10-29; the replays use it) |
-| `--genome` | 'hg19' |  | the genome build of --coverage positions (hg38 is moved to hg19) |
-| `--genome-region` | 1000 |  | with --dev-genome-globe: CpGs per region (default 1000) |
+| `--donor-ratio` | None |  | the measured SAM/SAH ratio of the sample's tissue; without it the methyl-donor pressure is not available |
+| `--donor-ratio-se` | None |  | the standard uncertainty of --donor-ratio |
+| `--engine` | 'v3' |  | kept so recorded commands still run |
+| `--explorer-spec` | None |  | also write the report globe's layers as a Globe Explorer spec (JSON) |
+| `--fragment-bam` | None |  | an aligned paired-end BAM of the same library as --pat, read only for fragment ends and lengths (size profile, nucleosome footprint, positioning sharpness, and their check against the Deconvolver's shares); with --bam that same file is read |
+| `--full-chain` | off |  | every development reading beside the commissioned ones |
+| `--genome` | 'hg19' |  | the genome build of --coverage positions: hg19, or hg38 (moved to hg19 with the UCSC chain) |
+| `--genome-region` | 1000 |  | with the genome globe: CpGs per region (default 1000) |
 | `--geo-dir` | None |  | where --geo-pat files are written (default: a temporary folder) |
-| `--geo-pat` | None |  | fetch this GEO sample's .pat file and read it as --pat; the chain takes the file on the build it reads (hg19), never another build (stage_q0_intake.geo_pat; Decoder: genome builds) |
-| `--globe-blocks-out` | None |  | development (edit 310): save the Globe's score per fixed block of 10 neighboring sites of the frozen layout (mean standardized site score, sites measured), so each block's own healthy spread can be measured across healthy libraries; changes no reading |
-| `--grn` | none |  | the array's green-channel raw file (IDAT, .gz allowed), with --red; Stage 1 calibrates it |
-| `--hairpin-pairs` | None |  | V01: double-stranded (hairpin-linked) pairs at held CpGs, columns nM, nH, nU (both, one, no strand marked) and optional x (looseness); without it the dyad triple is NOT_AVAILABLE |
-| `--iama-ref-table` | None |  | CSV of same-run healthy references for IAM-A (column A, optional id, pipeline): same laboratory, kit and pipeline; >= 3 rows -> IAM-A median tare |
+| `--geo-pat` | None |  | a GEO sample accession (GSM...) whose molecule file is fetched and read as --pat |
+| `--globe-blocks-out` | None |  | save the Globe's score per block of 10 neighboring sites (kept for pooling across samples) |
+| `--grn` | none |  | the array's green-channel raw file (IDAT, .gz allowed), given with --red: Illumina EPIC v1, EPIC v2 or 450K, read from the file's header |
+| `--hairpin-pairs` | None |  | double-stranded (hairpin-linked) pairs at held CpGs: columns nM, nH, nU (both, one, no strand marked) and optional x (looseness); without it the dyad triple is not available |
+| `--iama-ref-table` | None |  | same-run control samples to tare the maintenance reading against: the field's comparison |
 | `--id` | None |  | the sample's name in the report and bundle |
 | `--intake-log` | None |  | append intake and integrity records here |
-| `--lambda-bam` | None |  | PHY-091 amendment 3 (development): the same reads aligned to the lambda spike-in genome alone; with --lambda-fasta, the meter read on lambda |
+| `--lambda-bam` | None |  | the same reads aligned to the lambda spike-in genome alone, for the conversion meter on lambda |
 | `--lambda-fasta` | None |  | the lambda genome FASTA (NC_001416.1) for --lambda-bam |
 | `--law-counts` | None |  | with --build law-sphere-sweep or law-sphere-fit: the run's saved counts (its shares), with --pat |
-| `--law-counts-out` | None |  | with the Law Sphere: save the sample's per-unit molecule counts and its shares (the shares are what --build law-sphere-sweep/-fit take, with --pat) |
-| `--law-sphere-out` | None |  | with the Law Sphere: save the per-unit layers |
-| `--law-vary` | None |  | with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range (ATLAS_TERM_LAW, the laboratory term; or share with --law-vary-cell) |
-| `--law-vary-cell` | None |  | with --law-vary share=LO:HI:N: the cell whose share is varied (the others keep their proportions) |
-| `--ledger` | None |  | append one flat row per run to this JSONL evidence ledger; defaults to evidence_ledger.jsonl beside the report |
+| `--law-counts-out` | None |  | save the sample's per-unit molecule counts and its shares (what --build law-sphere-sweep and law-sphere-fit read) |
+| `--law-sphere-out` | None |  | save the Law Sphere's per-unit layers |
+| `--law-vary` | None |  | with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range, KEY=LO:HI:N |
+| `--law-vary-cell` | None |  | with --law-vary share=LO:HI:N: the cell whose share is varied |
+| `--ledger` | None |  | append one row per run to this JSONL ledger (default: evidence_ledger.jsonl beside the report) |
 | `--manifest-dir` | None |  | write the immutable per-sample manifest here |
-| `--metaa-atlas-ref-A` | None |  | with --dev-metaa-atlas: comma-separated development.metaa_atlas.A of >= 3 healthy samples of the same cell run the same way (never this sample); gives A_rel and its state (stage_metaa_atlas.tare) |
-| `--nascent` | None |  | V03: a pulse-labelled nascent-strand time course at held CpGs, columns hours, meth, calls, x (each row's CpG looseness); without it the copy-timing lag is NOT_AVAILABLE |
-| `--no-bundle` | off |  | do not write the machine-readable bundle beside the report (it is written by default: a run that leaves only HTML cannot be pooled later) |
-| `--no-floor-class` | off |  | development: read the islands without the islands floor route (on for sequencing since edit 248) |
-| `--no-info-sphere` | none |  | skip the information sphere reading |
+| `--metaa-atlas-ref-A` | None |  | control values to tare an array reading against: the field's comparison |
+| `--nascent` | None |  | a pulse-labeled nascent-strand time course at held CpGs: columns hours, meth, calls, x; without it the copy-timing lag is not available |
+| `--no-bundle` | off |  | do not write the bundle beside the report (it is written by default) |
+| `--no-floor-class` | off |  | read the islands without the islands floor route |
+| `--no-info-sphere` | none |  | skip the information sphere |
 | `--no-intake` | off |  | skip Stage 0 (recorded in the report as skipped) |
-| `--no-lab-correction` | off |  | development: read without the laboratory correction from the sample's own reads (edit 246) |
-| `--no-locator` | off |  | skip the Locator (where the sample changed, place by place), which runs with the Law Sphere |
-| `--no-prefetch` | off |  | run each molecule pass in its own stage, one after another, instead of side by side from the start of a --pat read (edit 320; results are identical either way) |
+| `--no-lab-correction` | off |  | read without the laboratory correction |
+| `--no-locator` | off |  | skip the Locator (where the sample changed, place by place) |
+| `--no-prefetch` | off |  | run each molecule pass on its own, one after another, instead of side by side (results are identical; uses less memory) |
 | `--no-territories` | none |  | skip the territory readings |
-| `--out` | 'methylphys_report.html' |  | the report (HTML) to write |
-| `--pat` | None |  | chain v4 Stage Q2 (IAM-A against the sample's own reference); with --dev-iama-position the retired v3 Stage Q: a wgbstools .pat / .pat.gz file; read with the loyfer_pat_v1 extractor (stage_q_iam_a.pat_site_table) |
-| `--patient-id` | None |  | already-hashed identifier; a cleartext one is hashed here |
-| `--prior-betas` | None |  | stage 12b (difference map, DEV-TOOLKIT-ADDED-01): the Stage 1 beta vector of an earlier draw of the same person (as written by --save-betas); needs --prior-bundle |
-| `--prior-bundle` | None |  | stage 12b: the bundle of that earlier draw; the difference is refused unless both draws carry the same identifier hash, array type and pipeline |
-| `--prior-geo-pat` | None |  | the same for --prior-pat |
-| `--prior-name` | 'the earlier reading' |  | with --prior-pat: what the other file is, as the globe names it |
-| `--prior-pat` | None |  | with --dev-genome-globe: a .pat file of an earlier reading of the same person or specimen |
-| `--q2-counts-out` | None |  | edit 332 (read once, step 3): save Stage Q2's raw tallies (every IAM-A count before any reading), stamped with the counter's fingerprint; edit 337 (state v2): also the error pass's molecules by (calls, marked) for the islands meter's inversion, and with --q2-positions coupling, loss runs, dispersion, the meter's gains and the tile pass's loose share by molecule CpG density (stored only; no reading changes) |
-| `--q2-positions` | None |  | development: hg19 CpG positions; the maintenance counter also tallies the steady-state maintenance error by molecule CpG density (held_by_density) |
-| `--red` | none |  | the array's red-channel raw file (IDAT, .gz allowed), with --grn |
-| `--ref-fasta` | None |  | the reference FASTA the --bam was aligned to (indexed) |
-| `--save-betas` | None |  | also write this specimen's Stage 1 beta vector (after the detection mask) to this path as a two-column file cpg_id,beta (.parquet or .csv); recorded in the bundle |
-| `--seq-cell` | None |  | cell type of the sequenced specimen (Stage Q); default: for --pat and --bam, the cell the IAM-Deconvolver found most of among those IAM-A holds a reference for (2026-11-07: never the specimen's words); a --site-table has no Deconvolver, so name the cell |
-| `--seq-chemistry` | 'whole-genome bisulfite' |  | chemistry of the sequencing input (IAM-A is commissioned on whole-genome bisulfite) |
-| `--seq-pipeline` | None |  | the read-level pipeline that produced --site-table (required with it); IAM-A is refused unless a position P was frozen for it |
-| `--sesame-rscript` | os.environ.get('METHYLPHYS_SESAME_RSCRIPT') |  | Rscript of an environment with Bioconductor sesame (--dev-epic-v2) |
-| `--sex` | None |  | declared sex (F/M), optional; when given Stage 0.8 compares it with the array, otherwise the array's sex is recorded |
-| `--site-table` | None |  | v3 Stage Q: a per-site CSV with columns pos,opp_A,err_A,opp_B,err_B; needs --seq-pipeline |
-| `--slide-ref-A` | None |  | comma-separated Met-A before the median tare (met_a.A, self-tared since 2026-10-04) of >= 3 same-run healthy reference arrays (same slide, else same batch) - v3 Stage T median tare, whole blood and isolated neutrophils |
-| `--slide-ref-table` | None |  | CSV of same-run healthy references with columns A and C (optional id): Met-A and the C-score from pass 1 (met_a.A, self-tared since 2026-10-04; before the median tare). >= 3 rows -> median tare (nothing is fitted) |
-| `--specimen` | 'whole blood' |  | what the sample is (whole blood, plasma, tissue, sorted cells, ...); picks the route only, never the cell: the Deconvolver decides what is in it |
-| `--workers` | 4 |  | processes for counting --bam |
+| `--out` | 'methylphys_report.html' |  | the report (HTML) to write; the researcher and plain PDFs are written beside it |
+| `--pat` | None |  | a molecule file of a bisulfite or enzymatic sequencing library (wgbstools .pat or .pat.gz, hg19 CpG numbering): every molecule with its CpG pattern |
+| `--patient-id` | None |  | an already-hashed identifier of the person; a cleartext one is hashed here |
+| `--prior-betas` | None |  | the values of an earlier array of the same person (as written by --save-betas), given with --prior-bundle, for the difference map |
+| `--prior-bundle` | None |  | the bundle of that earlier sample; the difference is refused unless both carry the same identifier hash, array type and pipeline |
+| `--prior-geo-pat` | None |  | the same as --prior-pat, fetched from GEO |
+| `--prior-name` | 'the earlier reading' |  | what the earlier file is, as the globe names it |
+| `--prior-pat` | None |  | a molecule file of an earlier sample of the same person or specimen, for the genome globe's comparison |
+| `--q2-counts-out` | None |  | save the maintenance counter's raw tallies, stamped with the counter's fingerprint (kept for re-reading without the molecules) |
+| `--q2-positions` | None |  | the hg19 CpG positions file (hg19_cpg_positions.npz; or IAM_Q2_POSITIONS): the counter also tallies the maintenance error by CpG density |
+| `--red` | none |  | the array's red-channel raw file (IDAT, .gz allowed), given with --grn |
+| `--ref-fasta` | None |  | the indexed reference FASTA the --bam was aligned to |
+| `--save-betas` | None |  | also write the sample's calibrated array values (after the detection mask) as cpg_id,beta (.parquet or .csv) |
+| `--seq-cell` | None |  | the cell type of a sorted or isolated sequenced sample, when known; otherwise the Deconvolver's main cell is used, never the specimen's words |
+| `--seq-chemistry` | 'whole-genome bisulfite' |  | the chemistry of the sequencing input (bisulfite or enzymatic conversion) |
+| `--seq-pipeline` | None |  | the pipeline that produced --site-table |
+| `--sesame-rscript` | os.environ.get('METHYLPHYS_SESAME_RSCRIPT') |  | the Rscript of an environment with Bioconductor sesame, for EPIC v2 arrays (default: Rscript on the PATH, or METHYLPHYS_SESAME_RSCRIPT) |
+| `--sex` | None |  | declared sex (F or M), optional; when given it is compared with the sample's own sex chromosomes, otherwise the sample's sex is recorded |
+| `--site-table` | None |  | the retired per-site table route of the earlier chain |
+| `--slide-ref-A` | None |  | same-run control values to tare against: the field's comparison; IAM's gauge needs no controls |
+| `--slide-ref-table` | None |  | same-run control samples to tare against: the field's comparison; IAM's gauge needs no controls |
+| `--specimen` | 'whole blood' |  | what the sample is (whole blood, buffy coat, plasma, serum, tissue, sorted cells, ...); picks the route only, never the cell: the Deconvolver decides what is in it |
+| `--workers` | 4 |  | processes used to count --bam |
 
 ## How to read the Decoder
 
@@ -1727,6 +1727,8 @@ Former development and testing tools: the one button carries switches named --de
 EPIC v2 (2026-12-12). An IDAT pair whose header says EPIC v2 is calibrated by SeSAMe (quality mask, type I channel inference, dye bias, pOOBAH, noob; the steps used are recorded under epic_v2). Replicate v2 probes of one CpG are averaged onto the EPIC v1 name, and the values go down the beta-table path into every reading, on the CpGs both arrays carry. The EPIC v1 QC decode (methylprep) does not apply to EPIC v2. A machine without R and Bioconductor sesame stops with ENVIRONMENT_MISSING_SESAME (exit 3); a pair SeSAMe cannot calibrate is quarantined (exit 2).
 
 Coverage files (2026-12-12). --coverage FILE reads a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels, on hg19 or hg38 (--genome; hg38 positions are moved to hg19). The format is read from the file's first line unless --coverage-format names it. The file is written onto the hg19 CpG numbering by stage_seq_atlas.table_to_lbeta (both strands of a CpG added; the dictionary --cpg-bed is the aligner index release's CpG.bed.gz) and read as per-CpG sequencing values: every reading made from per-CpG counts runs (the Deconvolver, territories, the globes, the residual sky). The readings that need whole molecules (the maintenance error by the counter, coupling, run lengths, reading by origin) are not computed, because the file keeps no molecule linkage, and the bundle says so. A bedGraph of levels carries no read counts and is read as LEVEL_N reads per CpG, flagged.
+
+Array platforms (2026-12-12). EPIC v1, EPIC v2 and 450K arrays are all read. The earlier chain refused every array but EPIC v1, because its whole-sample entropy reading was tared to an EPIC v1 neutrophil reference; that reading is retired here, and every array reading reads IAM-Atlas v2.1 by site name, so each array is read on the sites it carries and the bundle records them under platform_coverage. An EPIC v2 pair passes the same detection gate as EPIC v1: pOOBAH (p <= 0.05 against the array's own out-of-band background) over the probes SeSAMe's quality mask keeps, pass above DETECTION_PASS_FRACTION, borderline from DETECTION_BORDERLINE_FRACTION (intake_thresholds_v2.json); below the borderline the array is quarantined (exit 2). The control-probe checks of EPIC v1 (bisulfite conversion, hybridization, extension) are not yet read on EPIC v2.
 
 *Code:* `MethylPhys_Interface/run_sample.py` line 905 (1396 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`, `_bundle.json`
 
@@ -5136,6 +5138,8 @@ An EPIC v2 IDAT pair through SeSAMe (an R package, run in its own environment) t
 CpG averaged and background-masked probes dropped. Development only: the chain's references are EPIC v1.
 
 Since 2026-12-12 the one button calls this for every EPIC v2 IDAT pair (it is no longer a development option).
+
+SeSAMe runs step by step (dev_epicv2_sesame.R): quality mask, type I channel, non-linear dye bias (linear when the non-linear step fails), pOOBAH, noob. The script records the probes, the quality-masked probes and the probes masked after pOOBAH; the record's detection block carries the detected fraction the intake gates on.
 
 *Code:* `dev_stages.py` line 374 (19 lines) · arguments: grn, red, rscript, prep · calls: not called on the traced runs · constants read: `SESAME_R` · files named: `betas.csv`
 

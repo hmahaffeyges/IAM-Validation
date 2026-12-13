@@ -1383,6 +1383,17 @@ def main():
                 _why(rec, "EPIC v2 calibration", "stopped", f"{type(e).__name__}: {str(e)[:160]}", "the pair calibrates",
                      "SeSAMe on the IDAT pair", "the files could not be calibrated", "check the pair's checksums and re-run")
                 print("\nQUARANTINE - the chain stops here and nothing is scored (EPIC v2 calibration failed).", flush=True); sys.exit(2)
+            _det = (_m2 or {}).get("detection") or {}; _df = _det.get("detected_fraction")
+            _dp, _db = S0.DETECTION_PASS_FRACTION, S0.DETECTION_BORDERLINE_FRACTION   # the same limits as EPIC v1 (intake_thresholds_v2.json)
+            _dstate = "NOT_MEASURED" if _df is None else ("PASS" if _df > _dp else ("BORDERLINE" if _df >= _db else "FAIL"))
+            rec["epic_v2_detection"] = dict(_det, state=_dstate, pass_above=_dp, borderline_from=_db, metric="pOOBAH p <= 0.05 against the array's own out-of-band background, over the probes the quality mask kept")
+            print(f"  EPIC v2 detection: {_df} of the quality-kept probes detected -> {_dstate} (pass above {_dp}, borderline from {_db})", flush=True)
+            if _dstate == "FAIL":
+                rec["status"] = "QUARANTINE_DETECTION"; rec.setdefault("flags", []).append(f"EPIC_V2_DETECTION_FAIL:{_df}")
+                _why(rec, "EPIC v2 detection (Stage 0)", "stopped", f"{_df} of the probes detected", f"at least {_db}",
+                     "Runtime Matrices/Intake/intake_thresholds_v2.json (the same detection limits as EPIC v1)", "too many probes are at background to trust the array's values",
+                     "re-hybridize the specimen or check the array's signal; re-run")
+                print("\nQUARANTINE - the chain stops here and nothing is scored (EPIC v2 detection below its limit).", flush=True); sys.exit(2)
             import tempfile as _tf2
             a.betas = os.path.join(_tf2.mkdtemp(), "epic_v2_values.csv"); _b2.rename("beta").to_frame().to_csv(a.betas)
             a._epic_v2 = dict(_m2, platform="EPIC v2", cpgs_on_v1_names=int(len(_b2)))
@@ -1653,12 +1664,13 @@ def main():
     _z = o.pop("_cscore_z", None)
     if getattr(a, "_thin", None): o["thinned"] = a._thin; o["banner"] = a.banner   # 2026-10-22: a thinned test copy is always recorded
     if getattr(a, "_trim", None): o["trimmed"] = a._trim   # 2026-11-09: the molecules' outer calls left out (development)
-    _450 = (beta is not None and o.get("refusal_code") == "PLATFORM_REFUSED" and (o.get("platform") == "450K" or str(array_type) == "HM450K"))
-    if _450:   # 2026-10-22 (step 27; author: read it and flag it): no 450K neutrophil reference, so the commissioned Met-A and C-Score stay refused,
-        # but the atlas readers work by site name and 450K's sites are on IAM-Atlas v2.1, so they read, flagged, with their own coverage
-        o["atlas_readers_on_450k"] = ("450K array: the commissioned Met-A and C-Score are not read (no 450K healthy neutrophil reference); the IAM-Deconvolver, "
-                                      "Met-A for each cell and the globe read the 450K sites on IAM-Atlas v2.1 (development, not commissioned on 450K)")
-        print("450K array: atlas readers run, flagged (" + o["atlas_readers_on_450k"][:60] + "...)", flush=True)
+    _plat = ("EPIC v2" if (getattr(a, "_epic_v2", None) or str(array_type) == "EPIC_v2") else ("450K" if (o.get("platform") == "450K" or str(array_type) in ("HM450K", "HM450")) else None))
+    _450 = bool(beta is not None and o.get("refusal_code") == "PLATFORM_REFUSED" and _plat)
+    if _450:   # 2026-12-12: the platform check guarded only the earlier chain's EPIC v1 neutrophil reading (retired on this chain); every array reading
+        # here reads IAM-Atlas v2.1 by site name, so a 450K or EPIC v2 array is read on the sites it carries (coverage recorded), and is not refused
+        o["platform_coverage"] = f"{_plat} array: read on the IAM-Atlas v2.1 sites it carries ({len(beta):,} values)"
+        o.pop("refusal", None); o.pop("refusal_code", None)
+        print(o["platform_coverage"], flush=True)
     if beta is not None and (not o.get("refusal") or _450):   # chain v4: the cell shares (D21) and the C-Score drawn on the sphere
         import stage_v4 as V4
         _dsr = None

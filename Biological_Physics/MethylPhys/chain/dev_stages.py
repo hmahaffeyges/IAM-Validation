@@ -380,14 +380,18 @@ def epicv2_calibrate(grn, red, rscript, prep="QCDPB"):
         for src, ch in ((grn, "Grn"), (red, "Red")):
             dst = os.path.join(tmp, f"S_{ch}.idat" + (".gz" if str(src).endswith(".gz") else "")); shutil.copyfile(src, dst)
         out = os.path.join(tmp, "betas.csv")
-        r = subprocess.run([rscript, SESAME_R, os.path.join(tmp, "S"), out, prep], capture_output=True, text=True, timeout=1800)
+        r = subprocess.run([rscript, SESAME_R, os.path.join(tmp, "S"), out], capture_output=True, text=True, timeout=1800)
         if r.returncode != 0 or not os.path.exists(out): raise RuntimeError("sesame failed: " + (r.stderr or r.stdout)[-400:])
         d = pd.read_csv(out); d = d.dropna(subset=["beta"])
         d["cpg"] = d["probe"].astype(str).str.replace(r"_(?:TC|BC|TO|BO)\d{2}$", "", regex=True)
         n_v2 = int(len(d)); b = d.groupby("cpg")["beta"].mean().astype("float64"); b.index = b.index.astype(str)
         b = b[b.index.str.startswith("cg")]; used = open(out + ".prep").read().strip() if os.path.exists(out + ".prep") else prep
+        det = None
+        if os.path.exists(out + ".counts"):   # the intake's detection fraction, over the probes the quality mask kept
+            n0, nq, np_ = [int(x) for x in open(out + ".counts").read().split("\n")[1].split(",")]
+            det = dict(probes=n0, quality_masked=nq, failed_detection=np_ - nq, detected_fraction=round(1 - (np_ - nq) / max(n0 - nq, 1), 5))
         return b, {"calibrator": f"SeSAMe: {used}", "n_v2_probes_detected": n_v2, "n_cpg_v1_names": int(len(b)),
-                   "collapse": "replicate EPIC v2 probes of one CpG averaged into the EPIC v1 name"}
+                   "collapse": "replicate EPIC v2 probes of one CpG averaged into the EPIC v1 name", "detection": det}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
