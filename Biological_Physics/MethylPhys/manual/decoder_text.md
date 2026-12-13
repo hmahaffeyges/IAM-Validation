@@ -1320,6 +1320,8 @@ Changed 2026-12-11: the Law Sphere's input card is gone (`--law-set`, `--law-car
 
 The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
 
+Order (2026-12-13): the Deconvolver's shares (Stage D21), the Deconvolver's tools, the atlas-layer tools, then each cell on IAM's Law (stage_percell_law.read), its fingerprint and within-person readings, then the mixture's maintenance reading, which uses each cell's score. The tools that let each cell be seen come before it is scored.
+
 ### run_sample.py::_build
 `--build`: the chain builds a reference instead of reading a sample. `info-sphere` (development): the information sphere's layout from a
 matrix of levels (sites x cell types), with its report (variance kept, sky covered and masked, distance agreement, edge ratio, and each named
@@ -5278,6 +5280,8 @@ The law's expected point for one sample from the IAMCell atlas v3, in the sample
  F702 (2026-12-10): given the sample's qualifying molecules (mols, from held_molecules), it also builds X["exact"]: per pixel, the counter's observed isolated losses and their EXACT expectation on those molecules (expect_molecules), each molecule keyed to the pixel of its first call as the counter keys it. Each call is read at each share cell's per-call level at its CpG: held 1 - q with q = eps (no laboratory term), bare and loose the law level; cells with share >= EXACT_MIN_SHARE (0.005) enter, renormalised (X["exact_cells"]). Molecules are taken with the chromosome that holds their first call, so the atlas layers are read once.
 
 Read by origin (2026-12-12): beside each molecule's exact expectation, its log-likelihood under the called cells' mixture is formed from the same per-call levels; origin_weights turns it into the molecule's weight.
+
+The laboratory's term on held calls (2026-12-13). The exact expectation puts the atlas laboratory's term T on held calls only: each held call's per-call loss is loss_of_eps(EPS_LAB(eps)) = T eps. T is not a divisor of the whole-sample ratio: in a mixture only part of the expected isolated losses come from held calls (about a third in the known-answer samples), so dividing the whole ratio by T over-corrects (it read 1.07 where 1 was planted). With T in the expectation the reading is the counted losses over the expected, with no further division.
 
 ### stage_law_sphere.py::reading_v3.summ
 The summary over a set of pixels used by reading_v3: pooled angle and alarm; the observed hold (the counter's rate at the pixels' interior CpGs) with kicks, phi and coins per restore; the maintenance error rate pooled on the molecules (exact_ratio: observed over exact expected, on the laboratory's term) with its counting standard error, the losses counted and expected, chances, molecules and the expectation's step; the halves; pile-up pixels left out. Without the molecules' expectation it says so (hold_vs_law_status) and prints no maintenance error rate.

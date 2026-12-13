@@ -757,7 +757,8 @@ def _W_EXACT_one(seed=23):
         CpGs) between a bare and a loose unit, loose share 0.20; molecules of 6-14 calls drawn whole along the CpGs (firm calls at the law's per-call
         loss at the unit's x, bare at the stray level, loose at 0.6), so many cross into bare or loose units and are left out by design. The
         maintenance error rate within 2 SE of 1; the old per-CpG form (the counter's rate at the firm units over the law's eps) shown beside it.
-    (c) with the atlas laboratory's term restored, hold_vs_law x ATLAS_TERM_LAW equals hold_vs_law_raw (the term is a pure divisor)."""
+    (c) with the atlas laboratory's term restored (2026-12-13): the term sits in the exact expectation on held calls, so the reading is not divided
+        (hold_vs_law equals hold_vs_law_raw) and a laboratory of term 1 read with T < 1 reads above 1."""
     import pandas as pd, stage_law_constants as LC, stage_law_sphere as LS, stage_law_expect as LE
     rng = np.random.default_rng(seed)
     # ---- (a) the Law Sphere
@@ -782,7 +783,7 @@ def _W_EXACT_one(seed=23):
     old_a = float((C["err"][mh].sum() / C["opp"][mh].sum()) / ((C["opp"][mh] * X["eps"][mh]).sum() / C["opp"][mh].sum()))
     # ---- (c) the atlas laboratory's term restored: a pure divisor
     rec_t, _ = LS.reading_v3(C, X); Wt = rec_t["whole"]
-    ok_c = abs(Wt["hold_vs_law"] * LC.ATLAS_TERM_LAW - Wt["hold_vs_law_raw"]) <= 2e-4 and abs(Wt["hold_vs_law_raw"] - W["hold_vs_law"]) <= 2e-4
+    ok_c = abs(Wt["hold_vs_law"] - Wt["hold_vs_law_raw"]) <= 2e-4 and (LC.ATLAS_TERM_LAW == 1.0 or Wt["hold_vs_law"] > W["hold_vs_law"])   # 2026-12-13: T sits in the expectation on held calls (no division); a laboratory of term 1 read with T < 1 reads above 1
     # ---- (b) the control-free reading
     F = (0.08, 0.15, 0.25); U, BU, EDGE, NM, Lsam = 800, 10, 61, 1000, 0.20
     f = np.repeat(F, U); pos = np.tile(np.arange(U), len(F)); n = len(f); inner = (pos >= EDGE) & (pos < U - EDGE)
@@ -1696,6 +1697,7 @@ def W_EXACT_TERM(seeds=6):
       raw        counted isolated losses over the exact expectation built from the atlas law levels (1 - eps), the chain's hold_vs_law_raw;
       reported   raw / T, the chain's hold_vs_law;
       truth      counted over the exact expectation built from the planted levels (1 - T eps): must be 1 (the expectation is exact at any q).
+    Since 2026-12-13 T sits in the expectation on held calls, so raw (= reported) must equal the truth reading, 1.
     Predicted from the counting alone: raw = the ratio of the two expectations (printed as raw_predicted). Passes when truth is within 2 SE of 1
     and raw within 2 SE of raw_predicted, on the mean over seeds; the numbers decide where the known-answer offset sits."""
     import stage_law_constants as LC, stage_law_sphere as LS

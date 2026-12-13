@@ -630,30 +630,6 @@ def _law_sphere(a, cnt, o):
             _X3e = _X3 if "_X3" in dir() else None; _b3 = _BS.read(C, ref, _ls3, _uu3, LS.pileup_mask, eps_unit=(_X3e.get("eps") if isinstance(_X3e, dict) and _X3e.get("status") == "OK" else None)); _cc3 = (o.get("label_check") or {}).get("chain_cell") or (o.get("iam_a") or {}).get("cell")
             _b3["score"] = _BS.score(_b3, _cc3); rec["bare_side"] = _b3; o["bare_side"] = _b3   # a main reading (top-level bundle bare_side); every bin kept (author 2026-12-06: all data stays)
         except Exception as e: rec["bare_side"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    if sh and getattr(a, "pat", None):   # work_list 2a (2026-12-09): each cell found, scored on IAM's Law at its unique runs on atlas v3
-        try:
-            import stage_percell_law as _PL
-            print("Each cell on IAM's Law: maintenance error rate and de novo rate at each cell's unique runs (atlas v3)", flush=True)
-            _det = [x["cell"] for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("interval_95") or [0])[0] > 0]   # restored 2026-12-11: only cells the Deconvolver detects (95 % interval above 0); none detected = none scored
-            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det, conv=_conv_of(o))   # 2026-12-12: the meter is the conversion check only
-            o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
-        except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    # >>> FINGERPRINTS (wiring 2026-12-10): the law fingerprint of each found cell against its atlas type's (cell-type consistency check) >>>
-    if isinstance(o.get("each_cell"), dict) and o["each_cell"].get("status") == "OK":
-        try:
-            import stage_lawprint as _LPR
-            print("The law fingerprint of each found cell: its held and bare law numbers against its atlas cell type's (operating range, k = 2), and the types the law's numbers name", flush=True)
-            _LPR.attach(o["each_cell"])
-        except Exception as e: o["each_cell"]["law_fingerprint_reference"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    # <<< FINGERPRINTS <<<
-    # >>> WITHIN-PERSON (P7, 2026-12-10): each cell against the person's own other cells, and the shared-offset check (the derived person share 1/6) >>>
-    if isinstance(o.get("each_cell"), dict) and o["each_cell"].get("status") == "OK":
-        try:
-            import stage_within_person as _WP
-            print("Within the person: each cell against the person's own other cells (the person's sixth cancels), and whether all cells moved together", flush=True)
-            o["each_cell"]["within_person"] = _WP.within_sample(o["each_cell"])
-        except Exception as e: o["each_cell"]["within_person"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    # <<< WITHIN-PERSON <<<
     # ==== HELD-BARE-ENTROPY wiring (2026-12-10; begin): methylation entropy and stray writing at never-marked islands on the atlas v3, the whole-sample
     # maintenance error rate in a mixture, the restore balance of the unmethylated record, the retention energy map. The readings these replace leave the bundle.
     try:
@@ -668,8 +644,6 @@ def _law_sphere(a, cnt, o):
             else: _me = dict(status="NOT_RUN", reason="the law's expected entropy needs cell shares and the per-CpG counts")
             _me["retired_from_bundle"] = _gone; o["methylation_entropy"] = _me
         except Exception as e: o["methylation_entropy"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200], retired_from_bundle=_gone)
-        try: o["maintenance_in_mixture"] = _SE.mixture_maintenance(rec.get("whole") if rec.get("status") == "OK" else None, o.get("each_cell"))
-        except Exception as e: o["maintenance_in_mixture"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
         try:
             _bsd = o.get("bare_side") if isinstance(o.get("bare_side"), dict) else None
             if _bsd is not None and isinstance(_bsd.get("score"), dict): _bsd["score"]["restore_balance"] = _SE.restore_balance(_bsd["score"])
@@ -720,6 +694,35 @@ def _law_sphere(a, cnt, o):
         except Exception as e: o["atlas_layers"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     else: o["atlas_layers"] = dict(status="NOT_RUN", reason="needs the sample's per-CpG counts (--pat)")
     # ===== end ATLAS-LAYERS =====
+    # ===== EACH CELL ON IAM'S LAW (moved 2026-12-13, PERCELL-VISIBILITY): scored AFTER every identification tool (Stage D21's shares, the Deconvolver's
+    # tools, the atlas-layer tools), so the tools that let us see each cell come before it is read =====
+    if sh and getattr(a, "pat", None):   # work_list 2a (2026-12-09): each cell found, scored on IAM's Law at its unique runs on atlas v3
+        try:
+            import stage_percell_law as _PL
+            print("Each cell on IAM's Law: maintenance error rate and de novo rate at each cell's unique runs (atlas v3)", flush=True)
+            _det = [x["cell"] for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("interval_95") or [0])[0] > 0]   # restored 2026-12-11: only cells the Deconvolver detects (95 % interval above 0); none detected = none scored
+            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det, conv=_conv_of(o))   # 2026-12-12: the meter is the conversion check only
+            o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
+        except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    # >>> FINGERPRINTS (wiring 2026-12-10): the law fingerprint of each found cell against its atlas type's (cell-type consistency check) >>>
+    if isinstance(o.get("each_cell"), dict) and o["each_cell"].get("status") == "OK":
+        try:
+            import stage_lawprint as _LPR
+            print("The law fingerprint of each found cell: its held and bare law numbers against its atlas cell type's (operating range, k = 2), and the types the law's numbers name", flush=True)
+            _LPR.attach(o["each_cell"])
+        except Exception as e: o["each_cell"]["law_fingerprint_reference"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    # <<< FINGERPRINTS <<<
+    # >>> WITHIN-PERSON (P7, 2026-12-10): each cell against the person's own other cells, and the shared-offset check (the derived person share 1/6) >>>
+    if isinstance(o.get("each_cell"), dict) and o["each_cell"].get("status") == "OK":
+        try:
+            import stage_within_person as _WP
+            print("Within the person: each cell against the person's own other cells (the person's sixth cancels), and whether all cells moved together", flush=True)
+            o["each_cell"]["within_person"] = _WP.within_sample(o["each_cell"])
+        except Exception as e: o["each_cell"]["within_person"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    # <<< WITHIN-PERSON <<<
+    if _SE is not None:   # the whole-sample maintenance error rate in a mixture, from the Law Sphere and each cell's score (moved here 2026-12-13)
+        try: o["maintenance_in_mixture"] = _SE.mixture_maintenance(rec.get("whole") if rec.get("status") == "OK" else None, o.get("each_cell"))
+        except Exception as e: o["maintenance_in_mixture"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # ===== BEGIN SPHERE-GLOBE WIRING (2026-12-10): the Globe on Atlas_IAMCell v3 pixels (stage_globe_v3); identify by the address =====
     if C is not None:
         try:

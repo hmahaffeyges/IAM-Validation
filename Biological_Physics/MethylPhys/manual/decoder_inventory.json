@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1914,
+   "lines": 1917,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -355,13 +355,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 572,
-     "end": 751,
+     "end": 754,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 180,
+     "lines": 183,
      "doc": "IAM's Law Sphere on Atlas_IAMCell v3. Each pixel read from the sample's molecules by the held-error counter, per CpG, and set against the law's expected point per CpG in the sample's own cell shares (stage_law_sphere.expect_v3, reading_v3). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -376,8 +376,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 753,
-     "end": 811,
+     "line": 756,
+     "end": 814,
      "args": [
       "a",
       "o",
@@ -397,8 +397,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 815,
-     "end": 857,
+     "line": 818,
+     "end": 860,
      "args": [
       "pat"
      ],
@@ -416,8 +416,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 859,
-     "end": 870,
+     "line": 862,
+     "end": 873,
      "args": [
       "a"
      ],
@@ -431,8 +431,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 873,
-     "end": 1907,
+     "line": 876,
+     "end": 1910,
      "args": [],
      "lines": 1035,
      "doc": "",
@@ -466,8 +466,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1167,
-     "end": 1171,
+     "line": 1170,
+     "end": 1174,
      "args": [
       "r"
      ],
@@ -483,8 +483,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1444,
-     "end": 1451,
+     "line": 1447,
+     "end": 1454,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -496,8 +496,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1518,
-     "end": 1520,
+     "line": 1521,
+     "end": 1523,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -509,8 +509,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1754,
-     "end": 1755,
+     "line": 1757,
+     "end": 1758,
      "args": [
       "b",
       "it",
@@ -526,8 +526,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 1868,
-     "end": 1868,
+     "line": 1871,
+     "end": 1871,
      "args": [
       "v"
      ],
@@ -541,8 +541,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 1869,
-     "end": 1877,
+     "line": 1872,
+     "end": 1880,
      "args": [
       "x",
       "depth"

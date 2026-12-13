@@ -498,7 +498,7 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
                 ln = Mlen[mi]; ci = np.repeat(Mst[mi], ln) + (np.arange(int(ln.sum())) - np.repeat(np.cumsum(ln) - ln, ln))
                 so = np.argsort(i, kind="stable"); row = so[np.minimum(np.searchsorted(i, Mpos[ci], sorter=so), len(i) - 1)]; hit = i[row] == Mpos[ci]
                 lvx = np.where(hit[:, None], lv[row][:, jx], np.nan); hx = hit[:, None] & (cl[row][:, jx] == 1) & np.isfinite(lvx)
-                qx = 1 - lvx; qx[hx] = loss_of_eps(qx[hx])   # held: the per-call loss whose isolated losses are the law's eps (the layer holds 1 - eps); no laboratory term
+                qx = 1 - lvx; qx[hx] = loss_of_eps(LC.EPS_LAB(qx[hx]))   # held: the per-call loss of the law's eps on the laboratory's term (T enters on held calls only, where it is measured)
                 Eexact[mi] = expect_molecules(ln, qx, [s[c] for c in ex_cols], step=xstep)
                 qf = np.clip(np.where(np.isfinite(qx), qx, 0.5), 1e-9, 1 - 1e-9); yl = Mlost[ci][:, None]; st_ = np.cumsum(ln) - ln
                 LLc = np.add.reduceat(yl * np.log(qf) + (1 - yl) * np.log(1 - qf), st_, 0)
@@ -557,7 +557,7 @@ def reading_v3(C, X, conv=None):
                      coins_per_restore=round(float(LC.COINS_OF_PUSH(push_for_odds(od))), 4), held_opp=int(opp[mh].sum()))
         rx = exact_ratio(XS, m & ~pile) if XS is not None else None   # F702: the maintenance error rate, observed over the counter's exact expectation
         if rx is not None:
-            r.update(hold_vs_law=round(float(LC.A_CONTROL_FREE(rx["rate_obs"], rx["rate_exp"])), 4), hold_vs_law_se=round(float(LC.A_CONTROL_FREE(rx["raw_se"], 1.0)), 4),
+            r.update(hold_vs_law=round(float(rx["raw"]), 4), hold_vs_law_se=round(float(rx["raw_se"]), 4),
                      hold_vs_law_raw=round(rx["raw"], 4), lab_term=LC.ATLAS_TERM_LAW, held_losses_counted=round(rx["obs"], 3), held_losses_expected=round(rx["exp"], 3),
                      held_chances=round(rx["ch"], 1), held_molecules=round(rx["molecules"], 1), expectation_molecules=round(rx["molecules_with_expectation"], 1), expectation_step=rx["step"])
             if isinstance(X.get("origin"), dict): r["origin"] = X["origin"]   # read by origin: the unnamed share and molecules set apart
