@@ -86,7 +86,7 @@ def _infl(idx, E, n, S2, f, T, cols, r):
     except Exception: return None
 
 
-def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0, unknown_share=None):
+def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0, unknown_share=None, background_share=None, background_level=None):
     """Ccpg: the sample's per-CpG counts (stage_law_sphere.count_pat_cpg: meth_a, calls_a, meth_b, calls_b); shares: {cell: share} from Stage D21
     (called cells); share_sd: {cell: standard error} (from the Deconvolver's bootstrap intervals); r: the atlas v3 folder."""
     import stage_iamcell_atlas as V3, stage_law_sphere as LS
@@ -98,7 +98,8 @@ def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0, unknown_share=None)
     if not cols: return dict(status="NOT_RUN", reason="no called cell matches an atlas v3 cell")
     T = float(LC.ATLAS_TERM_LAW); f = np.array([s[c] for c in cols]); tot = f.sum()
     fu = float(unknown_share) if unknown_share is not None and 0 < float(unknown_share) < 1 else 0.0   # UNKNOWN-CELL: the Deconvolver's unknown share
-    f = f / tot * (1 - fu) if tot > 0 else f
+    fb = float(background_share) if background_share is not None and 0 < float(background_share) < 1 else 0.0   # AT17: the Deconvolver's background share
+    f = f / tot * max(1 - fu - fb, 1e-6) if tot > 0 else f
     sdl = {str(k).strip().lower(): v for k, v in (share_sd or {}).items()}
     sd_f = np.array([sdl.get(c.strip().lower()) if sdl.get(c.strip().lower()) is not None else np.nan for c in cols], float)
     sd_f = None if not np.isfinite(sd_f).any() else np.where(np.isfinite(sd_f), sd_f, 0.0)
@@ -116,9 +117,10 @@ def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0, unknown_share=None)
     if not Es: return dict(status="NOT_ASSESSABLE", reason="no CpG held by every called cell carries calls")
     global INFL
     INFL = _infl(np.concatenate(Is) if Is else None, np.vstack(Es), np.concatenate(ns), np.vstack(Ss), f, T, cols, r)
-    E_ = np.vstack(Es); off = fu * T * E_.mean(1) if fu > 0 else None   # the unknown cell on the law: its held error at the called cells' mean at each site
+    E_ = np.vstack(Es); off = (fu * T * E_.mean(1) if fu > 0 else 0.0) + fb * (1 - (float(background_level) if background_level is not None else 0.0))   # unknown on the law; background at the Deconvolver's own level
+    off = None if np.isscalar(off) and off == 0 else np.broadcast_to(np.asarray(off, float), (E_.shape[0],)).copy()
     res = fit(E_, np.concatenate(ns), np.concatenate(us), f, T, sd_f, S2=np.vstack(Ss), off=off); res["covariance_inflation"] = INFL; INFL = None
-    res["unknown_share_used"] = round(fu, 5)
+    res["unknown_share_used"] = round(fu, 5); res["background_share_used"] = round(fb, 5)
     if res.get("status") == "OK":
         res["cells"] = {cols[k]: dict(share=round(float(f[k]), 4), **v) for k, v in res["cells"].items()}
     res.update(label="each cell on IAM's Law by component separation (every CpG all called cells hold; atlas v3)", laboratory_term=T,

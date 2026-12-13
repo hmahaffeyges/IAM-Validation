@@ -726,7 +726,7 @@ def _law_sphere(a, cnt, o):
             print("Each cell on IAM's Law by component separation (every CpG all called cells hold; the shares' errors carried)", flush=True)
             _sd = {x["cell"]: ((x.get("interval_95") or [None, None])[1] - (x.get("interval_95") or [None, None])[0]) / 3.92
                    for x in ((o.get("cell_shares") or {}).get("cells") or []) if None not in (x.get("interval_95") or [None, None])}
-            _sep = _PSEP.read(_Ccpg, sh, share_sd=_sd, unknown_share=(((o.get("cell_shares") or {}).get("unknown_cell") or {}).get("share")))
+            _sep = _PSEP.read(_Ccpg, sh, share_sd=_sd, unknown_share=(((o.get("cell_shares") or {}).get("unknown_cell") or {}).get("share")), background_share=(((o.get("cell_shares") or {}).get("background") or {}).get("share")), background_level=(((o.get("cell_shares") or {}).get("background") or {}).get("level_median")))
             if isinstance(o.get("each_cell"), dict): o["each_cell"]["separated"] = _sep
             else: o["each_cell"] = dict(status="NOT_RUN", separated=_sep)
         except Exception as e:
