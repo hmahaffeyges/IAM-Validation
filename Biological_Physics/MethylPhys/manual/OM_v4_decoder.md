@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **67 Python files** holding **1078 functions** (nested ones included); 1078 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **67 Python files** holding **1077 functions** (nested ones included); 1077 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,311 | 30 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,153 | 29 | 11 | 10 |
 | `stage_0_intake.py` | 1,313 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -157,7 +157,7 @@ Read from the code at build time: the one command can load **67 Python files** h
 
 ## The one command's options
 
-Read from `run_sample.py`'s own option definitions at build time: **146 options**. Without `--commissioned-only` the full development chain runs on every sample (each development reading flagged); the last column says whether that default turns the option on. A push is refused when an option has no description.
+Read from `run_sample.py`'s own option definitions at build time: **138 options**. Without `--commissioned-only` the full development chain runs on every sample (each development reading flagged); the last column says whether that default turns the option on. A push is refused when an option has no description.
 
 | option | default | on in the default chain | what it does |
 |---|---|---|---|
@@ -196,7 +196,6 @@ Read from `run_sample.py`'s own option definitions at build time: **146 options*
 | `--coverage` | None |  | a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels |
 | `--coverage-format` | 'auto' |  | the --coverage file's format: auto (read from its first line), bismark-cov, cpg-table or level-bedgraph |
 | `--cpg-bed` | os.environ.get('IAM_CPG_BED') |  | the hg19 CpG dictionary (CpG.bed.gz of the aligner index release hg19-bwameth-index-v1); needed with --coverage (or IAM_CPG_BED) |
-| `--curve-cal` | off |  | DEVELOPMENT (2026-11-08, DEV-METAA-HEALTHY-01): arrays only; each probe design's response curve measured on this array's own calibrators (sites where every cell found holds the same atlas level, never islands or domains) and mapped onto IAM-Atlas v2.1 before the cell shares (stage_t_selftare.curve_cal) |
 | `--cycle-hours` | None |  | the measured cell-cycle time in hours; without it the lag's share of held loss is not read |
 | `--cycle-hours-se` | None |  | the standard uncertainty of --cycle-hours |
 | `--deconv-drop` | None |  | DEVELOPMENT, diagnosis only: hold these cells out of the Deconvolver's sequencing reference (the IAM Sequencing Atlas), so their share goes to the cells that remain; flagged in the bundle |
@@ -209,7 +208,6 @@ Read from `run_sample.py`'s own option definitions at build time: **146 options*
 | `--fragment-bam` | None |  | an aligned paired-end BAM of the same library as --pat, read only for fragment ends and lengths (size profile, nucleosome footprint, positioning sharpness, and their check against the Deconvolver's shares); with --bam that same file is read |
 | `--full-chain` | off |  | every development reading beside the commissioned ones |
 | `--genome` | 'hg19' |  | the genome build of --coverage positions: hg19, or hg38 (moved to hg19 with the UCSC chain) |
-| `--genome-globe` | off |  | DEVELOPMENT - not commissioned (DEV-IAMA-GLOBE-01): with --pat, the whole-genome globe (methylation level, held error and the change against the sample's own prediction; with --prior-pat, against an earlier reading too) |
 | `--genome-region` | 1000 |  | with the genome globe: CpGs per region (default 1000) |
 | `--geo-dir` | None |  | where --geo-pat files are written (default: a temporary folder) |
 | `--geo-pat` | None |  | a GEO sample accession (GSM...) whose molecule file is fetched and read as --pat |
@@ -219,7 +217,6 @@ Read from `run_sample.py`'s own option definitions at build time: **146 options*
 | `--iama-position` | off |  | development: read --pat with the retired position reading (Stage Q) instead of the commissioned self-reference (Stage Q2) |
 | `--iama-ref-table` | None |  | same-run control samples to tare the maintenance reading against: the field's comparison |
 | `--id` | None |  | the sample's name in the report and bundle |
-| `--info-sphere` | off |  | DEVELOPMENT - not commissioned (DEV-SPHERE-01): the sample's change on the information sphere (page OUT_info_sphere.html; needs the layout from --build info-globe). On by default. |
 | `--input-floors` | None |  | DEVELOPMENT: an atlas input floors file in the committed format (gsm, cell, half, floor, calls), for synthetics |
 | `--intake-log` | None |  | append intake and integrity records here |
 | `--lambda-bam` | None |  | the same reads aligned to the lambda spike-in genome alone, for the conversion meter on lambda |
@@ -231,7 +228,6 @@ Read from `run_sample.py`'s own option definitions at build time: **146 options*
 | `--law-vary` | None |  | with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range, KEY=LO:HI:N |
 | `--law-vary-cell` | None |  | with --law-vary share=LO:HI:N: the cell whose share is varied |
 | `--ledger` | None |  | append one row per run to this JSONL ledger (default: evidence_ledger.jsonl beside the report) |
-| `--library-floor` | off |  | DEVELOPMENT (decision D14, off the button): the library floor (A07) and its sample floor, until rebased on the law's stray level |
 | `--line-censored` | off | yes | DEVELOPMENT (2026-11-07, DEV-METAA-HEALTHY-01): the array's line at the anchor sites measured with readings at exactly 0 or 1 counted as censored |
 | `--line-wide` | off | yes | DEVELOPMENT (2026-11-08, DEV-METAA-HEALTHY-01): the array's line measured on every site this sample's own mix holds firmly (below 0.05 or above 0.95), the identity sites of the cells found set aside, instead of only the ruler's anchors |
 | `--manifest-dir` | None |  | write the immutable per-sample manifest here |
@@ -247,7 +243,6 @@ Read from `run_sample.py`'s own option definitions at build time: **146 options*
 | `--no-locator` | off |  | skip the Locator (where the sample changed, place by place) |
 | `--no-prefetch` | off |  | run each molecule pass on its own, one after another, instead of side by side (results are identical; uses less memory) |
 | `--no-territories` | none |  | skip the territory readings |
-| `--old-readings` | off |  | DEVELOPMENT (decision D18, off the button): the retired atlas-in-mix entropy ratio and clustering readings, their skies and the older globe, for comparison only |
 | `--out` | 'methylphys_report.html' |  | the report (HTML) to write; the researcher and plain PDFs are written beside it |
 | `--pat` | None |  | a molecule file of a bisulfite or enzymatic sequencing library (wgbstools .pat or .pat.gz, hg19 CpG numbering): every molecule with its CpG pattern |
 | `--patient-id` | None |  | an already-hashed identifier of the person; a cleartext one is hashed here |
@@ -259,7 +254,6 @@ Read from `run_sample.py`'s own option definitions at build time: **146 options*
 | `--prior-geo-pat` | None |  | the same as --prior-pat, fetched from GEO |
 | `--prior-name` | 'the earlier reading' |  | what the earlier file is, as the globe names it |
 | `--prior-pat` | None |  | a molecule file of an earlier sample of the same person or specimen, for the genome globe's comparison |
-| `--provisional` | None |  | DEVELOPMENT (plan 40.18): with the full atlas panel, a second deconvolution with provisional columns (stage_provisional) beside IAM-Atlas v2.1, recorded as cell_shares_provisional and flagged; the atlas's own shares are unchanged |
 | `--q2-counts-out` | None |  | save the maintenance counter's raw tallies, stamped with the counter's fingerprint (kept for re-reading without the molecules) |
 | `--q2-positions` | None |  | the hg19 CpG positions file (hg19_cpg_positions.npz; or IAM_Q2_POSITIONS): the counter also tallies the maintenance error by CpG density |
 | `--red` | none |  | the array's red-channel raw file (IDAT, .gz allowed), given with --grn |
@@ -301,9 +295,7 @@ Read from `run_sample.py`'s own option definitions at build time: **146 options*
 | `--terr-counted` | off |  | DEVELOPMENT: on sequencing, the islands' expectation from the reference's own reads in the sample's mix (expected_H_mix_counts), against --seq-ref-half's donors when given |
 | `--terr-counts` | None |  | DEVELOPMENT: a per-half island counts file in the committed format (cell, probe, mA, nA, mB, nB), for synthetics |
 | `--terr-sites` | off |  | DEVELOPMENT: write each territory set's per-site table beside the bundle (NAME_terr_sites_islands.csv.gz, NAME_terr_sites_domains.csv.gz) |
-| `--territories` | off |  | DEVELOPMENT (plan 48): disorder at cancer's own territories (islands unmarked in every cell type; loosely held domains), against the atlas in the sample's mix. On by default. |
 | `--thin` | None |  | TESTS ONLY (step 40): read a seeded thinned copy of --pat, each molecule kept with this probability (stage_seq_values.thin_pat), so a deep sample stands in for a shallow one; IAM-A and the sequencing values both read the thinned copy; recorded and bannered |
-| `--tiles` | 'table' |  | DEVELOPMENT (plan 14.9): Stage Q2's tiles from the commissioned table (default) or from the genome dictionary's chromosome ranges |
 | `--v21-presence` | off |  | DEVELOPMENT (edit 280): on sequencing, also read which cells are present against IAM-Atlas v2.1 and let cells only v2.1 holds take v2.1 levels. Off by default: on sequenced samples v2.1 misreads blood (presence test, finding and is not a healthy ruler (agreement test, F301); the IAM Sequencing Atlas is the only reference |
 | `--whole-sites` | off |  | DEVELOPMENT: write Met-A for the whole sample's per-site table (level, expectation, reads, weight, disorder, territory) beside the bundle (NAME_whole_sites.csv.gz) |
 | `--workers` | 4 |  | processes used to count --bam |
@@ -1557,7 +1549,7 @@ truncated IDAT: each must stop with a named reason, never a traceback. Release c
 
 The islands meter on atlas v3's never-marked islands (unchanged) and the epiTOC2 clock CpGs from stage_entropy_law.clock_cpgs (decision D15), both as CpG numbers; the older atlas's probe key is no longer read.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 870 (43 lines) · arguments: pat · calls: not called on the traced runs · files named: `_v1.npz`, `pyarrow.parquet`, `units.npz`
+*Code:* `MethylPhys_Interface/run_sample.py` line 842 (43 lines) · arguments: pat · calls: not called on the traced runs · files named: `_v1.npz`, `pyarrow.parquet`, `units.npz`
 
 ### `run_sample.py::_bio_root`
 
@@ -1670,15 +1662,6 @@ The bundle has no 'development' section (2026-12-12). Every reading the one butt
 
 *Code:* `MethylPhys_Interface/run_sample.py` line 599 (180 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_globe_v3.npz`, `_where_places.csv`, `positions.npz`, `s unused_islands_v1.json`
 
-### `run_sample.py::_genome_globe`
-
-`--genome-globe` with `--pat` or `--geo-pat` (development, not commissioned; the file must be hg19, Section 10b): counts the file's molecules into regions of `--genome-region` CpGs on the
-autosomes (`stage_q2_globe.count_pat_regions`) and draws the sample against its own predicted steady-state maintenance error (`self_globe`) and, with `--prior-pat`,
-against that second file (`pair_globe`, named by `--prior-name`). Written under bundle `development.genome_globe`; with `--explorer-spec`,
-the Globe Explorer file. In the full chain it runs on every sequenced sample, including a file fetched from GEO with --geo-pat (edit 209). It draws for mixtures too, each region against the sample's own prediction from its loose share (edit 211).
-
-*Code:* `MethylPhys_Interface/run_sample.py` line 780 (26 lines) · arguments: a, cnt, sid · calls: not called on the traced runs
-
 ### `run_sample.py::_build`
 
 `--build`: the chain builds a reference instead of reading a sample. `info-sphere` (development): the information sphere's layout from a
@@ -1695,7 +1678,7 @@ labeled DEVELOPMENT, and an error in one is caught and recorded. None of them ch
 
 The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 808 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 780 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
 ### `run_sample.py::main`
 
@@ -1733,14 +1716,16 @@ No older sequencing reference by default (2026-12-12): the one button no longer 
 
 Options deleted (2026-12-12): --metaa-specific, --metaa-allsites, --plant-territory, --v21-cells, --allow-partial-atlas, --v21-conv, --globe-v21, --metaa-curve, --deconv-ref, --seq-variant-mask, --seq-spread and --one-scale, with the code each guarded. No job, workflow or check used them; the readings they switched were earlier diagnostics. An incomplete atlas folder now always stops the run.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 928 (1377 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT`, `_STOP` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`
+Eight more options deleted (2026-12-12): --tiles, --territories, --provisional, --genome-globe, --info-sphere, --library-floor, --old-readings and --curve-cal, with the code they guarded (the older IAM-Atlas v2.1 per-cell readings in a mix, the C-score sky, the older globe and information sphere, the whole-genome region globe, the provisional second deconvolution and the calibrator curve). The chain's readings on Atlas_IAMCell v3 and the law replace them.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 900 (1247 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_STOP` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1622 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1583 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1748,13 +1733,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1345 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1306 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2141 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1990 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -2630,6 +2615,8 @@ Loads a file from `Runtime Matrices/Development` once and keeps it; the self-tar
 ### `stage_t_selftare.py::curve_cal`
 
 Each array's response curve, per probe design, measured on its own calibrators and mapped onto IAM-Atlas v2.1 before the cell shares (`run_sample.py --curve-cal`, development). Calibrators: sites where every cell found holds the same atlas level, never the islands or domains (cancer's regions) and never a cell's identity sites; binned by atlas level, one point per bin, made monotone. Added when the GMP share was traced to a laboratory-dependent departure on each probe design, which the two-point line of the self-tare cannot take out. Like a CMB detector calibrated on its own data against known calibrators. Nothing comes from other samples.
+
+Not called by the one button since 2026-12-12: the option that called it was deleted (no job, workflow or check used it). Listed for removal in the release's dead-code sweep.
 
 *Code:* `stage_t_selftare.py` line 58 (31 lines) · arguments: beta, cells, design · calls: not called on the traced runs · constants read: `CURVE_AGREE`, `CURVE_BIN`, `CURVE_MIN_SITES`
 
@@ -3644,6 +3631,8 @@ Writes a table and its stamp beside it, as `<file>.stamp.json`.
 ### `stage_q2_selfref.py::hg19_tiles`
 
 The hg19 tiles of 2,000 consecutive CpGs on each autosome, in CpG-index coordinates; a partial last tile is dropped. With TILE_SOURCE "dictionary" (run_sample.py --tiles dictionary, development, plan 14.9) the tiles follow the genome dictionary's chromosome ranges instead of the table's counts, which are short from chr14 on.
+
+Not called by the one button since 2026-12-12: the option that called it was deleted (no job, workflow or check used it). Listed for removal in the release's dead-code sweep.
 
 *Code:* `stage_q2_selfref.py` line 69 (18 lines) · arguments: none · calls: not called on the traced runs · constants read: `HG19_CPGS`, `TILE_SOURCE` · files named: `hg19_cpg_chrom_ranges.json`, `s range from Runtime Matrices/IAM_A_Positions/hg19_cpg_chrom_ranges.json`
 
@@ -5780,6 +5769,8 @@ of that cell would make there, share × |0.5 − μ| (the chain's own shift rule
 loss, its standard error over sites and its effective number of sites. The standard error is within one sample; how much healthy people
 differ is measured on many healthy samples, not here.
 
+Not called by the one button since 2026-12-12: the option that called it was deleted (no job, workflow or check used it). Listed for removal in the release's dead-code sweep.
+
 *Code:* `stage_metaa_atlas.py` line 788 (30 lines) · arguments: beta, shares · calls: not called on the traced runs · constants read: `MIX_COVER`
 
 ### `stage_metaa_atlas.py::departure_in_mix`
@@ -5855,6 +5846,8 @@ A_rel = A over the median of at least 3 same-run healthy references (never the s
 DEVELOPMENT (to-do 39.9): Met-A's site rule plus one condition, that the cell's atlas value differs by at least a stated amount from every other
 cell of the panel, then the tightest 3,000 a side. The count is recorded and never padded: CD4 and CD8 T cells hold nearly the same sites (at a
 difference of 0.2 they keep 66 and 25 of 6,000). `read_in_mix(..., specific=DELTA)` reads on these sites (`run_sample.py --metaa-specific`).
+
+Not called by the one button since 2026-12-12: the option that called it was deleted (no job, workflow or check used it). Listed for removal in the release's dead-code sweep.
 
 *Code:* `stage_metaa_atlas.py` line 172 (14 lines) · arguments: cell, others, delta · calls: not called on the traced runs · constants read: `RULE`
 
@@ -7491,19 +7484,19 @@ Edit 246: the same correction for one molecule-counted gain rate.
 
 Edit 246: the islands meter and clock counts, counted once and reused by the IAM-A step; the clock's gain rate is also given on the atlas's conversion scale (gain_err_on_atlas_scale).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 914 (12 lines) · arguments: a · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 886 (12 lines) · arguments: a · calls: not called on the traced runs
 
 ### `run_sample.py::main._short`
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2265 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2107 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2266 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2108 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -8336,7 +8329,7 @@ Names the published archive that carries a given manifest file of Atlas_IAMCell 
 
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1718 (3 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1679 (3 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::_maintenance_block`
 

@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2311,
+   "lines": 2153,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -374,27 +374,10 @@
     },
     {
      "file": "MethylPhys_Interface/run_sample.py",
-     "function": "_genome_globe",
-     "name": "_genome_globe",
-     "line": 780,
-     "end": 805,
-     "args": [
-      "a",
-      "cnt",
-      "sid"
-     ],
-     "lines": 26,
-     "doc": "--genome-globe (DEV-IAMA-GLOBE-01, development, not commissioned): the whole genome from the --pat file's molecules, cut into regions of --genome-region CpGs on the autosomes (stage_q2_globe), each drawn on every pixel of its span: the sample against its own predicted held error (its loose share, the self-reference line), and, with --prior-pat, against an earlier reading. Layers: methylation level",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 808,
-     "end": 866,
+     "line": 780,
+     "end": 838,
      "args": [
       "a",
       "o",
@@ -414,8 +397,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 870,
-     "end": 912,
+     "line": 842,
+     "end": 884,
      "args": [
       "pat"
      ],
@@ -433,8 +416,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 914,
-     "end": 925,
+     "line": 886,
+     "end": 897,
      "args": [
       "a"
      ],
@@ -448,17 +431,16 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 928,
-     "end": 2304,
+     "line": 900,
+     "end": 2146,
      "args": [],
-     "lines": 1377,
+     "lines": 1247,
      "doc": "",
      "constants": [
       "BIO",
       "CONTROL_SITES",
       "CONTROL_SITES_ABOUT",
       "ENG",
-      "_ISV_ABOUT",
       "_STOP"
      ],
      "data_files": [
@@ -484,8 +466,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1345,
-     "end": 1349,
+     "line": 1306,
+     "end": 1310,
      "args": [
       "r"
      ],
@@ -501,8 +483,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1622,
-     "end": 1629,
+     "line": 1583,
+     "end": 1590,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -514,8 +496,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1718,
-     "end": 1720,
+     "line": 1679,
+     "end": 1681,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -527,8 +509,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2141,
-     "end": 2142,
+     "line": 1990,
+     "end": 1991,
      "args": [
       "b",
       "it",
@@ -544,8 +526,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2265,
-     "end": 2265,
+     "line": 2107,
+     "end": 2107,
      "args": [
       "v"
      ],
@@ -559,8 +541,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2266,
-     "end": 2274,
+     "line": 2108,
+     "end": 2116,
      "args": [
       "x",
       "depth"
@@ -20609,5 +20591,5 @@
   }
  ],
  "n_files": 67,
- "n_functions": 1078
+ "n_functions": 1077
 }
