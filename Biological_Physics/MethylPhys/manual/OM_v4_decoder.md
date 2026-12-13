@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **68 Python files** holding **1100 functions** (nested ones included); 1099 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **68 Python files** holding **1100 functions** (nested ones included); 1100 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -10004,6 +10004,12 @@ Writes one event to this process's event file, with the time since the start and
 Maps a code object's file name to the chain file it belongs to (real path, cached per name); None for anything outside the chain and for the tracer itself, so the profile hook costs one dictionary lookup per call.
 
 *Code:* `tools/chain_trace.py` line 47 (8 lines) · arguments: fn · calls: not called on the traced runs · constants read: `CHAIN`, `ME`
+
+### `chain_trace.py::_dump_counts`
+
+Writes this process's call counts per chain function (counts_<pid>.json); a forked worker writes its counts when it exits, and _merge adds them to each function's record.
+
+*Code:* `tools/chain_trace.py` line 83 (4 lines) · arguments: none · calls: not called on the traced runs · constants read: `DIR`
 
 ## How the references are split and loaded
 

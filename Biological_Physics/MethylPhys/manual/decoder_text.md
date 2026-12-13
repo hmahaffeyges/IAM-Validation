@@ -6522,3 +6522,6 @@ Writes one event to this process's event file, with the time since the start and
 ### chain_trace.py::_norm
 Maps a code object's file name to the chain file it belongs to (real path, cached per name); None for anything outside the chain and for the tracer itself, so the profile hook costs one dictionary lookup per call.
 
+### chain_trace.py::_dump_counts
+Writes this process's call counts per chain function (counts_<pid>.json); a forked worker writes its counts when it exits, and _merge adds them to each function's record.
+
