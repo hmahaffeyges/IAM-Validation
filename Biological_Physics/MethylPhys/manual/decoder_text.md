@@ -5408,6 +5408,8 @@ Edit 320 (F382): starts the five molecule passes side by side in separate proces
 ### stage_prefetch.py::get
 Edit 320: a pass's result from its side-by-side worker if started, otherwise the stage's own call; a failed worker falls back to the stage's own call (recorded).
 
+With IAM_PASS_CACHE set to a folder (2026-12-12), each molecule pass's finished result is stored there as one whole file (written to a temporary name, then renamed, so an interrupted write leaves nothing partial), and a later run of the same molecule file by the same code loads it instead of counting again. The key is the file's size and the sha256 of its first and last megabyte, with the code of the passes and the stages they call; a different file or a code change makes a new key. The bundle's pipeline_prefetch record lists the passes stored and the passes taken from the cache. Without IAM_PASS_CACHE nothing is stored. Planted check W_PASS_CACHE: identical results fresh and from the cache; another file does not reuse a stored result.
+
 ### stage_prefetch.py::state
 Edit 320: the recorded state (passes started, used, fallen back); closes the worker pool once every started pass is taken.
 
@@ -5416,6 +5418,12 @@ A pass two stages take: the first call takes it from the side-by-side worker (or
 
 ### stage_prefetch.py::_held_molecules
 Added (F702). The side-by-side pass that reads the held-error counter's qualifying molecules (stage_law_sphere.held_molecules) once for the Law Sphere's and the control-free reading's exact expectation.
+
+### stage_prefetch.py::_cached
+Stores or loads one pass's result for get (see stage_prefetch.py::get).
+
+### stage_prefetch.py::_key
+The cache key for get: the molecule file (size, sha256 of its first and last megabyte) and the code of the passes.
 
 ### stage_q2_selfref.py::load_positions
 Edit 332: the hg19 CpG positions (bp) by CpG index, built from the public genome (F383); used only for the development density tally.
@@ -6382,4 +6390,7 @@ Builds the atlas calibration file `Runtime Matrices/Atlas_Law_Calibration/atlas_
 
 ### build_atlas_calibration.py::var_median
 Builds the atlas calibration file `Runtime Matrices/Atlas_Law_Calibration/atlas_law_calibration_v3.json` from the atlas laboratory's per-library maintenance readings, one row per library (each atlas library read by the one button as its own cell type on Atlas_IAMCell v3; a library read twice counts once). Each column's residual is its median reading divided by the law module's ATLAS_TERM_LAW. Its standard uncertainty on the ln scale is SD_PERSON_LN_HELD x sqrt(v_n), where v_n is the variance of the median of n unit normal draws (1, 1/2 and 0.449 for one, two and three libraries). A column is on the law when |ln residual| is at most 2u (k = 2). Built on 2026-12-12 from all 174 libraries of 73 cell types, with term 0.9193 (95 % 0.9091 to 0.9364); 20 columns read off the law. The three megakaryocyte libraries come from another laboratory's sequencing and are not in it.
+
+### wire_checks.py::W_PASS_CACHE
+Planted check of the pass cache: a pass read back from the cache is identical to the pass run fresh; a different molecule file does not reuse a stored result.
 

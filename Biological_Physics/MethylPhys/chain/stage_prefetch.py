@@ -35,6 +35,11 @@ def free_gb():
 
 def start(pat, region, names=None):
     """Starts the passes (all of PASSES, or names) for one .pat file; returns the state recorded in the bundle (pipeline_prefetch)."""
+    _STATE["pat"] = pat; _KEY[0] = None
+    d = os.environ.get(CACHE_ENV)
+    if d:   # passes already stored are not started again
+        names = [k for k in (names or PASSES) if not os.path.exists(os.path.join(d, f"{_key()}_{k}.pkl"))]
+        if not names: _STATE.update(status="FROM_CACHE", reason="every pass stored by an earlier run of the same file and code"); return dict(_STATE)
     fg = free_gb()
     if fg is not None and fg < MIN_FREE_GB:
         _STATE.update(status="NOT_RUN", reason=f"{fg:.1f} GB free, under {MIN_FREE_GB} GB: each pass runs in its own stage"); return dict(_STATE)
@@ -45,13 +50,56 @@ def start(pat, region, names=None):
     except Exception as e: _STATE.update(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     return dict(_STATE)
 
+CACHE_ENV = "IAM_PASS_CACHE"   # 2026-12-12: a folder where each finished pass is stored, so a restarted run (a reclaimed machine) reuses it
+_KEY = [None]
+
+
+def _key():
+    """The cache key: the molecule file (size and the sha256 of its first and last MB), the chain commit and the passes' code (this file and the
+    stages they call), so a stored result is reused only for the same file read by the same code."""
+    if _KEY[0] is None:
+        import hashlib, subprocess
+        pat = _STATE.get("pat"); h = hashlib.sha256()
+        if pat and os.path.exists(pat):
+            n = os.path.getsize(pat); h.update(str(n).encode())
+            with open(pat, "rb") as f:
+                h.update(f.read(1 << 20)); f.seek(max(0, n - (1 << 20))); h.update(f.read(1 << 20))
+        here = os.path.dirname(os.path.abspath(__file__))
+        for m in ("stage_prefetch.py", "stage_v4.py", "stage_law_sphere.py", "stage_q2_globe.py", "stage_where_shape.py", "stage_q2_selfref.py"):
+            q = os.path.join(here, m)
+            if os.path.exists(q): h.update(open(q, "rb").read())
+        _KEY[0] = h.hexdigest()[:24]
+    return _KEY[0]
+
+
+def _cached(name, compute):
+    d = os.environ.get(CACHE_ENV)
+    if not d or not _STATE.get("pat"): return compute()
+    import pickle
+    os.makedirs(d, exist_ok=True); f = os.path.join(d, f"{_key()}_{name}.pkl")
+    if os.path.exists(f):
+        try:
+            with open(f, "rb") as fh: v = pickle.load(fh)
+            _STATE.setdefault("from_cache", []).append(name); return v
+        except Exception as e: _STATE.setdefault("cache_unreadable", []).append(f"{name}: {type(e).__name__}")
+    v = compute()
+    try:
+        with open(f + ".part", "wb") as fh: pickle.dump(v, fh, protocol=5)
+        os.replace(f + ".part", f); _STATE.setdefault("stored", []).append(name)   # whole files only: a reclaim mid-write leaves no partial result
+    except Exception as e: _STATE.setdefault("cache_not_stored", []).append(f"{name}: {type(e).__name__}")
+    return v
+
+
 def get(name, fallback):
-    """The pass's result from the side-by-side worker if started; otherwise (or if the worker failed) the stage's own call, fallback()."""
+    """The pass's result: from the cache when a stored result of the same file and code exists; otherwise from the side-by-side worker if
+    started, or the stage's own call, fallback(); stored to the cache when one is set."""
     if name in _SHARED: return _SHARED.pop(name)   # WIRE-DECONV: the shared pass, handed to its second stage
-    r = _P.pop(name, None)
-    if r is None: return fallback()
-    try: v = r.get(); _STATE.setdefault("used", []).append(name); return v
-    except Exception as e: _STATE.setdefault("fell_back", []).append(f"{name}: {type(e).__name__}"); return fallback()
+    def compute():
+        r = _P.pop(name, None)
+        if r is None: return fallback()
+        try: v = r.get(); _STATE.setdefault("used", []).append(name); return v
+        except Exception as e: _STATE.setdefault("fell_back", []).append(f"{name}: {type(e).__name__}"); return fallback()
+    return _cached(name, compute)
 
 _SHARED = {}
 def share(name, fallback):

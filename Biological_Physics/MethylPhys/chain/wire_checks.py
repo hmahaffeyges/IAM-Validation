@@ -1602,6 +1602,31 @@ def W_PERCELL_ORIGIN(seed=11, reps=40):
 CHECKS["W_PERCELL_ORIGIN"] = W_PERCELL_ORIGIN
 
 
+
+def W_PASS_CACHE(seed=3):
+    """2026-12-12: a molecule pass stored in the cache (IAM_PASS_CACHE) and read back is identical to the pass run fresh; a different molecule
+    file does not reuse it; a run with no cache folder stores nothing."""
+    import tempfile, gzip, pickle, importlib, stage_prefetch as PF
+    rng = np.random.default_rng(seed); d = tempfile.mkdtemp(); cache = os.path.join(d, "cache")
+    def pat(fn, n):
+        with gzip.open(fn, "wt") as f:
+            for k in range(n):
+                L = int(rng.integers(6, 14)); f.write(f"chr1\t{1 + 3 * k}\t{''.join(rng.choice(list('CCCCCCCT'), L))}\t{int(rng.integers(1, 3))}\n")
+    a, b = os.path.join(d, "a.pat.gz"), os.path.join(d, "b.pat.gz"); pat(a, 3000); pat(b, 3000)
+    def once(fn, env):
+        importlib.reload(PF)
+        if env: os.environ[PF.CACHE_ENV] = cache
+        else: os.environ.pop(PF.CACHE_ENV, None)
+        PF._STATE["pat"] = fn; PF._KEY[0] = None
+        v = PF.get("held_molecules", lambda: PF._held_molecules(fn, None)); return v, dict(PF._STATE)
+    fresh, _ = once(a, False); first, s1 = once(a, True); second, s2 = once(a, True); other, s3 = once(b, True)
+    same = pickle.dumps(fresh) == pickle.dumps(first) == pickle.dumps(second)
+    ok = same and "held_molecules" in s1.get("stored", []) and "held_molecules" in s2.get("from_cache", []) and "held_molecules" not in s3.get("from_cache", [])
+    os.environ.pop(PF.CACHE_ENV, None)
+    return ok, dict(identical=same, first_stored=s1.get("stored"), second_from_cache=s2.get("from_cache"), other_file_from_cache=s3.get("from_cache"), files=sorted(os.listdir(cache)))
+CHECKS["W_PASS_CACHE"] = W_PASS_CACHE
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

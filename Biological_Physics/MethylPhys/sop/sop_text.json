@@ -267,6 +267,11 @@
    "text": "The atlas laboratory's term is 0.9193 (95 % 0.9091 to 0.9364). It is the median of the 73 atlas cell types' median maintenance readings, over all 174 libraries that laboratory sequenced, each library read as its own cell type on Atlas_IAMCell v3 with the per-site held error and the counter's exact expectation. The three megakaryocyte libraries come from another laboratory's sequencing and will carry their own term once their molecule files are built. The per-column calibration file is built from the same readings by `tools/build_atlas_calibration.py`. To rebuild after a re-reading: run the one button on every atlas library, collect one row per library, run the builder, and set the term on IAM-Web (lawdb.py set-input ATLAS_TERM_LAW)."
   },
   {
+   "key": "pass_cache",
+   "title": "Long reads: keeping the molecule passes through a restart",
+   "text": "A whole-genome read can run for an hour or more. To keep a reclaimed or stopped machine from losing that work, set IAM_PASS_CACHE to a folder before the one button runs, and copy that folder to storage while it runs. Each molecule pass is stored there as soon as it finishes; when the same file is read again by the same code, the stored passes are used and only the rest is computed. The bundle's pipeline_prefetch record says which passes came from the cache. A different file or a changed chain never reuses a stored pass."
+  },
+  {
    "key": "array_wiring_library_purity_rule_k18",
    "title": "Library purity rule (K18)",
    "text": "Every coefficient the chain reads across a cell type's atlas libraries uses only libraries at purity 0.85 or above. The rule is applied where the chain itself builds such a coefficient: the source of each cell's person variance (atlas_layers.noise_source) and each type's law-fingerprint point (stage_lawprint). Libraries left out are named in the bundle under atlas_layers.purity_rule and lawprint's source.purity_rule. The atlas dictionary's per-cell numbers (loose share L, kappa, person covariance) were built by the atlas v3 from libraries at 0.85 or above. When a library table lists no purity, the bundle says the rule was not checked."

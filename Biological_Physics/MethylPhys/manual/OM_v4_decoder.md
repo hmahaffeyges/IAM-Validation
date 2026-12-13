@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **67 Python files** holding **1074 functions** (nested ones included); 1074 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **67 Python files** holding **1077 functions** (nested ones included); 1076 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,303 | 29 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,320 | 29 | 11 | 10 |
 | `stage_0_intake.py` | 1,313 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -141,7 +141,7 @@ Read from the code at build time: the one command can load **67 Python files** h
 | `stage_where.py` | 262 | 13 | 0 | 0 |
 | `stage_where_groups.py` | 77 | 4 | 0 | 0 |
 | `stage_where_shape.py` | 240 | 15 | 0 | 0 |
-| `stage_prefetch.py` | 67 | 12 | 0 | 0 |
+| `stage_prefetch.py` | 115 | 15 | 0 | 0 |
 | `stage_where_judge.py` | 29 | 2 | 0 | 0 |
 | `MethylPhys_Interface/reference_globes.py` | 279 | 15 | 0 | 0 |
 | `MethylPhys_Interface/run_series.py` | 199 | 7 | 0 | 0 |
@@ -1731,14 +1731,14 @@ Coverage files (2026-12-12). --coverage FILE reads a per-CpG methylation file: B
 
 Array platforms (2026-12-12). EPIC v1, EPIC v2 and 450K arrays are all read. The earlier chain refused every array but EPIC v1, because its whole-sample entropy reading was tared to an EPIC v1 neutrophil reference; that reading is retired here, and every array reading reads IAM-Atlas v2.1 by site name, so each array is read on the sites it carries and the bundle records them under platform_coverage. An EPIC v2 pair passes the same detection gate as EPIC v1: pOOBAH (p <= 0.05 against the array's own out-of-band background) over the probes SeSAMe's quality mask keeps, pass above DETECTION_PASS_FRACTION, borderline from DETECTION_BORDERLINE_FRACTION (intake_thresholds_v2.json); below the borderline the array is quarantined (exit 2). Its control probes (bisulfite conversion, hybridization, extension) are read by methylprep's control decode, whose control addresses EPIC v1 and v2 share (on the GSE286313 pairs EPIC v2 read bisulfite conversion 0.846 against 0.850 for the same DNA on EPIC v1), and graded by the same Stage 0 rules and limits; Stage 0's decision gate then stops a failing array (exit 2).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 905 (1396 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`
+*Code:* `MethylPhys_Interface/run_sample.py` line 905 (1413 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1599 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1616 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1752,7 +1752,7 @@ mismatch was reported as a detection failure).
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2137 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2154 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -7477,13 +7477,13 @@ Edit 246: the islands meter and clock counts, counted once and reused by the IAM
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2261 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2278 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 2262 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 2279 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -8064,31 +8064,45 @@ Edit 320: memory available on the machine (/proc/meminfo MemAvailable), in GB; N
 
 Edit 320 (F382): starts the five molecule passes side by side in separate processes when at least MIN_FREE_GB (10 GB) of memory is free; returns the state recorded as pipeline_prefetch.
 
-*Code:* `stage_prefetch.py` line 36 (11 lines) · arguments: pat, region, names · calls: not called on the traced runs · constants read: `MIN_FREE_GB`, `PASSES`, `_P`, `_POOL`, `_STATE`
+*Code:* `stage_prefetch.py` line 36 (16 lines) · arguments: pat, region, names · calls: not called on the traced runs · constants read: `CACHE_ENV`, `MIN_FREE_GB`, `PASSES`, `_KEY`, `_P`, `_POOL`, `_STATE`
 
 ### `stage_prefetch.py::get`
 
 Edit 320: a pass's result from its side-by-side worker if started, otherwise the stage's own call; a failed worker falls back to the stage's own call (recorded).
 
-*Code:* `stage_prefetch.py` line 48 (7 lines) · arguments: name, fallback · calls: not called on the traced runs · constants read: `_P`, `_SHARED`, `_STATE`
+With IAM_PASS_CACHE set to a folder (2026-12-12), each molecule pass's finished result is stored there as one whole file (written to a temporary name, then renamed, so an interrupted write leaves nothing partial), and a later run of the same molecule file by the same code loads it instead of counting again. The key is the file's size and the sha256 of its first and last megabyte, with the code of the passes and the stages they call; a different file or a code change makes a new key. The bundle's pipeline_prefetch record lists the passes stored and the passes taken from the cache. Without IAM_PASS_CACHE nothing is stored. Planted check W_PASS_CACHE: identical results fresh and from the cache; another file does not reuse a stored result.
+
+*Code:* `stage_prefetch.py` line 93 (10 lines) · arguments: name, fallback · calls: not called on the traced runs · constants read: `_P`, `_SHARED`, `_STATE`
 
 ### `stage_prefetch.py::state`
 
 Edit 320: the recorded state (passes started, used, fallen back); closes the worker pool once every started pass is taken.
 
-*Code:* `stage_prefetch.py` line 63 (4 lines) · arguments: none · calls: not called on the traced runs · constants read: `_P`, `_POOL`, `_STATE`
+*Code:* `stage_prefetch.py` line 111 (4 lines) · arguments: none · calls: not called on the traced runs · constants read: `_P`, `_POOL`, `_STATE`
 
 ### `stage_prefetch.py::share`
 
 A pass two stages take: the first call takes it from the side-by-side worker (or runs it), the second receives the same object. Used for the per-CpG counts, which the Deconvolver (atlas v3 levels) and the Law Sphere both read.
 
-*Code:* `stage_prefetch.py` line 57 (5 lines) · arguments: name, fallback · calls: not called on the traced runs · constants read: `_SHARED`
+*Code:* `stage_prefetch.py` line 105 (5 lines) · arguments: name, fallback · calls: not called on the traced runs · constants read: `_SHARED`
 
 ### `stage_prefetch.py::_held_molecules`
 
 Added (F702). The side-by-side pass that reads the held-error counter's qualifying molecules (stage_law_sphere.held_molecules) once for the Law Sphere's and the control-free reading's exact expectation.
 
 *Code:* `stage_prefetch.py` line 24 (3 lines) · arguments: pat, region · calls: not called on the traced runs
+
+### `stage_prefetch.py::_cached`
+
+Stores or loads one pass's result for get (see stage_prefetch.py::get).
+
+*Code:* `stage_prefetch.py` line 75 (16 lines) · arguments: name, compute · calls: not called on the traced runs · constants read: `CACHE_ENV`, `_STATE`
+
+### `stage_prefetch.py::_key`
+
+The cache key for get: the molecule file (size, sha256 of its first and last megabyte) and the code of the passes.
+
+*Code:* `stage_prefetch.py` line 57 (16 lines) · arguments: none · calls: not called on the traced runs · constants read: `_KEY`, `_STATE`
 
 ### `stage_q2_selfref.py::load_positions`
 
@@ -8296,7 +8310,7 @@ Names the published archive that carries a given manifest file of Atlas_IAMCell 
 
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1705 (3 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1722 (3 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::_maintenance_block`
 

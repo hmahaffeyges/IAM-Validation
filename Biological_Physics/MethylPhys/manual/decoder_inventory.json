@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2303,
+   "lines": 2320,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -428,9 +428,9 @@
      "function": "main",
      "name": "main",
      "line": 905,
-     "end": 2300,
+     "end": 2317,
      "args": [],
-     "lines": 1396,
+     "lines": 1413,
      "doc": "",
      "constants": [
       "BIO",
@@ -479,8 +479,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1599,
-     "end": 1606,
+     "line": 1616,
+     "end": 1623,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -492,8 +492,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1705,
-     "end": 1707,
+     "line": 1722,
+     "end": 1724,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -505,8 +505,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2137,
-     "end": 2138,
+     "line": 2154,
+     "end": 2155,
      "args": [
       "b",
       "it",
@@ -522,8 +522,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2261,
-     "end": 2261,
+     "line": 2278,
+     "end": 2278,
      "args": [
       "v"
      ],
@@ -537,8 +537,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2262,
-     "end": 2270,
+     "line": 2279,
+     "end": 2287,
      "args": [
       "x",
       "depth"
@@ -17034,7 +17034,7 @@
   },
   {
    "file": "stage_prefetch.py",
-   "lines": 67,
+   "lines": 115,
    "functions": [
     {
      "file": "stage_prefetch.py",
@@ -17165,17 +17165,19 @@
      "function": "start",
      "name": "start",
      "line": 36,
-     "end": 46,
+     "end": 51,
      "args": [
       "pat",
       "region",
       "names"
      ],
-     "lines": 11,
+     "lines": 16,
      "doc": "Starts the passes (all of PASSES, or names) for one .pat file; returns the state recorded in the bundle (pipeline_prefetch).",
      "constants": [
+      "CACHE_ENV",
       "MIN_FREE_GB",
       "PASSES",
+      "_KEY",
       "_P",
       "_POOL",
       "_STATE"
@@ -17185,16 +17187,51 @@
     },
     {
      "file": "stage_prefetch.py",
+     "function": "_key",
+     "name": "_key",
+     "line": 57,
+     "end": 72,
+     "args": [],
+     "lines": 16,
+     "doc": "The cache key: the molecule file (size and the sha256 of its first and last MB), the chain commit and the passes' code (this file and the stages they call), so a stored result is reused only for the same file read by the same code.",
+     "constants": [
+      "_KEY",
+      "_STATE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
+     "function": "_cached",
+     "name": "_cached",
+     "line": 75,
+     "end": 90,
+     "args": [
+      "name",
+      "compute"
+     ],
+     "lines": 16,
+     "doc": "",
+     "constants": [
+      "CACHE_ENV",
+      "_STATE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
      "function": "get",
      "name": "get",
-     "line": 48,
-     "end": 54,
+     "line": 93,
+     "end": 102,
      "args": [
       "name",
       "fallback"
      ],
-     "lines": 7,
-     "doc": "The pass's result from the side-by-side worker if started; otherwise (or if the worker failed) the stage's own call, fallback().",
+     "lines": 10,
+     "doc": "The pass's result: from the cache when a stored result of the same file and code exists; otherwise from the side-by-side worker if started, or the stage's own call, fallback(); stored to the cache when one is set.",
      "constants": [
       "_P",
       "_SHARED",
@@ -17205,10 +17242,26 @@
     },
     {
      "file": "stage_prefetch.py",
+     "function": "get.compute",
+     "name": "compute",
+     "line": 97,
+     "end": 101,
+     "args": [],
+     "lines": 5,
+     "doc": "",
+     "constants": [
+      "_P",
+      "_STATE"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_prefetch.py",
      "function": "share",
      "name": "share",
-     "line": 57,
-     "end": 61,
+     "line": 105,
+     "end": 109,
      "args": [
       "name",
       "fallback"
@@ -17225,8 +17278,8 @@
      "file": "stage_prefetch.py",
      "function": "state",
      "name": "state",
-     "line": 63,
-     "end": 66,
+     "line": 111,
+     "end": 114,
      "args": [],
      "lines": 4,
      "doc": "The recorded state; closes the worker pool once every started pass has been taken.",
@@ -20534,5 +20587,5 @@
   }
  ],
  "n_files": 67,
- "n_functions": 1074
+ "n_functions": 1077
 }
