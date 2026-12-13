@@ -12950,6 +12950,346 @@
    "first_entered": null
   },
   {
+   "file": "tools/chain_trace.py",
+   "lines": 198,
+   "functions": [
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_sink",
+     "name": "_sink",
+     "line": 23,
+     "end": 26,
+     "args": [],
+     "lines": 4,
+     "doc": "",
+     "constants": [
+      "DIR"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_emit",
+     "name": "_emit",
+     "line": 29,
+     "end": 33,
+     "args": [
+      "ev"
+     ],
+     "lines": 5,
+     "doc": "",
+     "constants": [
+      "T0"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_rel",
+     "name": "_rel",
+     "line": 36,
+     "end": 37,
+     "args": [
+      "fn"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [
+      "CHAIN"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_chain_frame",
+     "name": "_chain_frame",
+     "line": 40,
+     "end": 45,
+     "args": [
+      "f"
+     ],
+     "lines": 6,
+     "doc": "",
+     "constants": [
+      "CHAIN",
+      "ME"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_key",
+     "name": "_key",
+     "line": 48,
+     "end": 49,
+     "args": [
+      "f"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_prof",
+     "name": "_prof",
+     "line": 52,
+     "end": 59,
+     "args": [
+      "frame",
+      "event",
+      "arg"
+     ],
+     "lines": 8,
+     "doc": "",
+     "constants": [
+      "CHAIN",
+      "ME"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_file",
+     "name": "_file",
+     "line": 62,
+     "end": 71,
+     "args": [
+      "path",
+      "how",
+      "mode"
+     ],
+     "lines": 10,
+     "doc": "",
+     "constants": [
+      "CHAIN",
+      "DIR"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_wrap",
+     "name": "_wrap",
+     "line": 74,
+     "end": 81,
+     "args": [
+      "mod",
+      "name",
+      "how",
+      "argpos",
+      "kw"
+     ],
+     "lines": 8,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_wrap.w",
+     "name": "w",
+     "line": 77,
+     "end": 80,
+     "args": [],
+     "lines": 4,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_wrap_exists",
+     "name": "_wrap_exists",
+     "line": 87,
+     "end": 96,
+     "args": [
+      "mod",
+      "name"
+     ],
+     "lines": 10,
+     "doc": "",
+     "constants": [
+      "REF_HINTS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_wrap_exists.w",
+     "name": "w",
+     "line": 89,
+     "end": 95,
+     "args": [
+      "p"
+     ],
+     "lines": 7,
+     "doc": "",
+     "constants": [
+      "REF_HINTS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_wrap_programs",
+     "name": "_wrap_programs",
+     "line": 99,
+     "end": 106,
+     "args": [],
+     "lines": 8,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_wrap_programs.w",
+     "name": "w",
+     "line": 102,
+     "end": 105,
+     "args": [],
+     "lines": 4,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_Tee.__init__",
+     "name": "__init__",
+     "line": 110,
+     "end": 110,
+     "args": [
+      "self",
+      "s"
+     ],
+     "lines": 1,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_Tee.write",
+     "name": "write",
+     "line": 111,
+     "end": 116,
+     "args": [
+      "self",
+      "x"
+     ],
+     "lines": 6,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_Tee.flush",
+     "name": "flush",
+     "line": 117,
+     "end": 117,
+     "args": [
+      "self"
+     ],
+     "lines": 1,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_install",
+     "name": "_install",
+     "line": 120,
+     "end": 141,
+     "args": [],
+     "lines": 22,
+     "doc": "",
+     "constants": [],
+     "data_files": [
+      "import pyarrow.parquet"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_bundle_path",
+     "name": "_bundle_path",
+     "line": 144,
+     "end": 148,
+     "args": [
+      "argv"
+     ],
+     "lines": 5,
+     "doc": "",
+     "constants": [],
+     "data_files": [
+      "_bundle.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "_merge",
+     "name": "_merge",
+     "line": 151,
+     "end": 177,
+     "args": [
+      "argv",
+      "rc",
+      "wall"
+     ],
+     "lines": 27,
+     "doc": "",
+     "constants": [
+      "CHAIN",
+      "DIR"
+     ],
+     "data_files": [
+      "trace.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "tools/chain_trace.py",
+     "function": "main",
+     "name": "main",
+     "line": 180,
+     "end": 193,
+     "args": [],
+     "lines": 14,
+     "doc": "",
+     "constants": [
+      "CHAIN",
+      "DIR",
+      "RS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
    "file": "stage_neighbor_protection.py",
    "lines": 121,
    "functions": [
@@ -20585,6 +20925,6 @@
    "first_entered": null
   }
  ],
- "n_files": 67,
- "n_functions": 1077
+ "n_files": 68,
+ "n_functions": 1097
 }
