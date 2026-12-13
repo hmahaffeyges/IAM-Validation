@@ -1687,6 +1687,52 @@ def W_NILC(seed=29, reps=40):
 CHECKS["W_NILC"] = W_NILC
 
 
+
+
+def W_EXACT_TERM(seeds=6):
+    """The counter at the laboratory's term (PERCELL-FIX, 2026-12-13). W_EXACT plants held losses at q = eps (a laboratory of term 1). Here the held
+    calls are planted at q = T eps with T = ATLAS_TERM_LAW, as the known-answer harness plants them, on W_EXACT's synthetic atlas (3 cells, 8,000
+    CpGs, 60,000 whole molecules). Read three ways on the same molecules:
+      raw        counted isolated losses over the exact expectation built from the atlas law levels (1 - eps), the chain's hold_vs_law_raw;
+      reported   raw / T, the chain's hold_vs_law;
+      truth      counted over the exact expectation built from the planted levels (1 - T eps): must be 1 (the expectation is exact at any q).
+    Predicted from the counting alone: raw = the ratio of the two expectations (printed as raw_predicted). Passes when truth is within 2 SE of 1
+    and raw within 2 SE of raw_predicted, on the mean over seeds; the numbers decide where the known-answer offset sits."""
+    import stage_law_constants as LC, stage_law_sphere as LS
+    T = float(LC.ATLAS_TERM_LAW); out = []
+    for seed in range(1, seeds + 1):
+        rng = np.random.default_rng(seed)
+        N, B = 8000, 50; nU = N // B; cells = ["cell a", "cell b", "cell c"]; sh = {"cell a": 0.6, "cell b": 0.3, "cell c": 0.1}
+        Lc = (0.15, 0.35, 0.25); kap = (0.8, 0.7, 0.9); pk = ((0.7, 0.2, 0.1), (0.5, 0.15, 0.35), (0.4, 0.5, 0.1))
+        cls = np.zeros((3, N), np.int64); xx = np.zeros((3, N)); lvl = np.zeros((3, N)); lvT = np.zeros((3, N)); per = np.zeros((3, N))
+        for j in range(3):
+            i = 0
+            while i < N:
+                k = int(rng.integers(1, 9)); c = int(rng.choice([1, 2, 3], p=pk[j])); x0 = rng.uniform(0.05, 0.5); cls[j, i:i + k] = c; xx[j, i:i + k] = x0; i += k
+            eps = np.asarray(LC.EPS_DOMAIN(xx[j], Lc[j]), float); st = np.asarray(LC.STRAY_DOMAIN(xx[j], Lc[j], kap[j]), float); lo = rng.uniform(0.55, 0.85, N)
+            lvl[j] = np.where(cls[j] == 1, 1 - eps, np.where(cls[j] == 2, st, lo)); lvT[j] = np.where(cls[j] == 1, 1 - T * eps, lvl[j])
+            per[j] = np.where(cls[j] == 1, 1 - _q_of_eps(T * eps), lvl[j])
+        cpg = np.arange(1, N + 1); nn = np.full((3, N), 30.0); site = (cpg, np.repeat(np.arange(nU) % 3, B).astype(np.int8))
+        d = _atlas_dir(cells, {"law_level": (cpg, lvl), "cls": (cpg, cls), "m": (cpg, np.round(nn * lvl)), "n": (cpg, nn), "sites": site}, {c: {} for c in cells})
+        dT = _atlas_dir(cells, {"law_level": (cpg, lvT), "cls": (cpg, cls), "m": (cpg, np.round(nn * lvT)), "n": (cpg, nn), "sites": site}, {c: {} for c in cells})
+        lines = _draw_whole(rng, per, [sh[c] for c in cells], 60000)
+        umap = LS.unit_map(np.zeros(0, np.int64), np.zeros(0, np.int64), B, N)
+        Cc = LS.count_pat_cpg(lines, N); C = LS.to_units(Cc, umap); M = LS.held_molecules(lines)
+        X = LS.expect_v3(Cc, umap, sh, r=d, mols=M); XT = LS.expect_v3(Cc, umap, sh, r=dT, mols=M)
+        rec, _ = LS.reading_v3(C, X); W = rec["whole"]
+        with _lab(1.0): recT, _ = LS.reading_v3(C, XT)
+        WT = recT["whole"]
+        out.append(dict(raw=W["hold_vs_law_raw"], reported=W["hold_vs_law"], se=W["hold_vs_law_se"], truth=WT["hold_vs_law"], truth_se=WT["hold_vs_law_se"],
+                        raw_predicted=W["held_losses_expected"] and WT["held_losses_expected"] / W["held_losses_expected"]))
+    m = {k: float(np.mean([o[k] for o in out])) for k in ("raw", "reported", "truth", "raw_predicted")}
+    sem = lambda k: float(np.std([o[k] for o in out], ddof=1) / np.sqrt(len(out)))
+    ok_t = abs(m["truth"] - 1) <= 2 * max(sem("truth"), 1e-4); ok_r = abs(m["raw"] - m["raw_predicted"]) <= 2 * max(sem("raw"), 1e-4)
+    return ok_t and ok_r, dict(T=T, seeds=seeds, raw_mean=round(m["raw"], 5), raw_predicted=round(m["raw_predicted"], 5), raw_sem=round(sem("raw"), 5),
+                               reported_mean=round(m["reported"], 5), truth_mean=round(m["truth"], 5), truth_sem=round(sem("truth"), 5),
+                               reported_predicted=round(m["raw_predicted"] / T, 5), checks=dict(truth_is_1=ok_t, raw_as_predicted=ok_r))
+CHECKS["W_EXACT_TERM"] = W_EXACT_TERM
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

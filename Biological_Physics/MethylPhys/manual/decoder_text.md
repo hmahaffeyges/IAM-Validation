@@ -6525,3 +6525,6 @@ Maps a code object's file name to the chain file it belongs to (real path, cache
 ### chain_trace.py::_dump_counts
 Writes this process's call counts per chain function (counts_<pid>.json); a forked worker writes its counts when it exits, and _merge adds them to each function's record.
 
+### wire_checks.py::W_EXACT_TERM
+The counter at the laboratory's term: W_EXACT's synthetic atlas with the held calls planted at q = T eps (T = ATLAS_TERM_LAW), as the known-answer harness plants them. Reads the raw ratio (counted over the expectation from the atlas law levels), the reported ratio (raw / T) and the truth (counted over the expectation from the planted levels, which must be 1), and the raw ratio predicted from counting alone. It locates any offset between the counter, its expectation and the laboratory's term.
+
