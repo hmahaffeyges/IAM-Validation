@@ -1307,6 +1307,8 @@ unless both designs were mapped, reads Met-A against CELL in IAM-Atlas v2.1 (`st
 
 On a sequenced sample (2026-12-12) Met-A is not read: the sample's cell is scored by IAM-A against the law on Atlas_IAMCell_v3 (section each_cell), and the record says so (status NOT_RUN with that reason). Met-A reads arrays against IAM-Atlas v2.1. The older sequencing reference (metaa_seq_reference_v1) is read only when --seq-ref names it, an option kept for the record until the release removes it.
 
+Since 2026-12-12 the sequencing branch is one record: status NOT_RUN, naming IAM-A against the law on Atlas_IAMCell_v3 (each_cell) as the reading that scores a sequenced cell.
+
 ### run_sample.py::_law_sphere
 Decision D3: the Deconvolver's tools receive the islands meter's counts when the laboratory correction ran. Decision D8: after identification by address, apply_set_aside zeroes the set-aside CpGs in the per-CpG counter and the pixel counts are rebuilt from it, so the Law Sphere, the Locator, the Globe, methylation entropy and the unmethylated side read without them; the record is written to bundle key set_aside and handed to the atlas-layer readings.
 
@@ -1366,6 +1368,8 @@ Options deleted (2026-12-12): --metaa-specific, --metaa-allsites, --plant-territ
 Eight more options deleted (2026-12-12): --tiles, --territories, --provisional, --genome-globe, --info-sphere, --library-floor, --old-readings and --curve-cal, with the code they guarded (the older IAM-Atlas v2.1 per-cell readings in a mix, the C-score sky, the older globe and information sphere, the whole-genome region globe, the provisional second deconvolution and the calibrator curve). The chain's readings on Atlas_IAMCell v3 and the law replace them.
 
 One run mode (2026-12-12): --commissioned-only and --full-chain are deleted; every reading that applies to the input runs, and one that cannot is recorded with its reason. The array line is always measured over the full width, censored at the bounds, with the prediction on raw values (stage_metaa_atlas LINE_WIDE, LINE_CENSORED, PRED_RAW set at the start of main); --line-wide, --line-censored and --pred-raw are deleted, and --ruler, which was set and never read, is deleted.
+
+Options of Met-A on sequencing deleted (2026-12-12), with the code they guarded: the older sequencing reference (--seq-ref, --seq-level, --seq-ref-half, --seq-half-cols, --seq-counted-mix, --seq-donors, --terr-counted, --terr-counts, --terr-sites, --whole-sites, --metaa-sites), the library floors (--floor-class, --floor-equal, --input-floors), the copy process (--seq-copies), the self-calibration forms (--seq-self-cal and its seven variants, --seq-end-cal), the rebuilt-atlas folder (--seq-atlas-dir), the IAM-Atlas v2.1 presence read (--v21-presence), the diagnosis-only shares and hold-out (--shares, --deconv-drop), the depth weighting (--seq-noise-weight), the no-op --selftare-ii and the retired position reading (--iama-position). The Law Sphere runs on every molecule input without an option. A sequenced sample's cells are scored by IAM-A against the law on Atlas_IAMCell_v3.
 
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
