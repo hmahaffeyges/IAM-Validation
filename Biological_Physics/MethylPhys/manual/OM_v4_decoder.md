@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **68 Python files** holding **1097 functions** (nested ones included); 1097 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **68 Python files** holding **1100 functions** (nested ones included); 1099 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -128,7 +128,7 @@ Read from the code at build time: the one command can load **68 Python files** h
 | `stage_iamcell_atlas.py` | 112 | 10 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
 | `tools/build_atlas_calibration.py` | 38 | 2 | 0 | 0 |
-| `tools/chain_trace.py` | 198 | 20 | 0 | 0 |
+| `tools/chain_trace.py` | 234 | 23 | 0 | 0 |
 | `stage_neighbor_protection.py` | 121 | 8 | 0 | 0 |
 | `stage_cross_calibration.py` | 72 | 3 | 0 | 0 |
 | `stage_array_law.py` | 638 | 46 | 0 | 0 |
@@ -4411,6 +4411,8 @@ Changed. The plain view names the gauge "Maintenance error rate" and says it is 
 ### `report_v4.py::build`
 
 **Reading the one-button report.** Every reading is placed on IAM's Law. The floor (the least writing a cell can run on, 1/(1 + e^M)) is at the left, 1 (the law's reference point) is in the middle, and the ceiling (every identity site at a coin flip) is at the right. Left of 1 is less writing; right of 1 is more writing toward the full surface. A reading beyond its operating range is an exceedance to monitor and re-check, not a medical finding. Section 3 (each cell on the law) is the answer in a mixture or in plasma; section 4's whole-sample lines are summaries. Every number carries the bundle key it came from, and 'not in this bundle' means the chain did not produce that reading for this sample.
+
+Every reading is read from its own bundle section by name (2026-12-13): section 6 reads copies and the Law Sphere's split halves from their own sections.
 
 *Code:* `MethylPhys_Interface/report_v4.py` line 1023 (29 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `CSS`, `E`, `NIB`
 
@@ -9879,117 +9881,129 @@ Opens this process's own event file (events_<pid>.jsonl) on first use, so forked
 
 ### `chain_trace.py::_emit`
 
-Writes one event (a function, a file, a program or a printed line) with the time since the start and the process id, as it happens.
+Records one event unless the tracer is already at work in this thread (a re-entry guard: the tracer never records, or waits on, its own steps).
 
-*Code:* `tools/chain_trace.py` line 29 (5 lines) · arguments: ev · calls: not called on the traced runs · constants read: `T0`
+*Code:* `tools/chain_trace.py` line 36 (5 lines) · arguments: ev · calls: not called on the traced runs
 
 ### `chain_trace.py::_rel`
 
 Gives a chain file's path relative to the chain folder.
 
-*Code:* `tools/chain_trace.py` line 36 (2 lines) · arguments: fn · calls: not called on the traced runs · constants read: `CHAIN`
+*Code:* `tools/chain_trace.py` line 43 (2 lines) · arguments: fn · calls: not called on the traced runs · constants read: `CHAIN`
 
 ### `chain_trace.py::_chain_frame`
 
 Walks up the call stack to the nearest chain function (outside the tracer): the function a file touch or program is credited to.
 
-*Code:* `tools/chain_trace.py` line 40 (6 lines) · arguments: f · calls: not called on the traced runs · constants read: `CHAIN`, `ME`
+*Code:* `tools/chain_trace.py` line 57 (5 lines) · arguments: f · calls: not called on the traced runs
 
 ### `chain_trace.py::_key`
 
 Names a function as file::qualified name.
 
-*Code:* `tools/chain_trace.py` line 48 (2 lines) · arguments: f · calls: not called on the traced runs
+*Code:* `tools/chain_trace.py` line 64 (2 lines) · arguments: f · calls: not called on the traced runs
 
 ### `chain_trace.py::_prof`
 
 The profile hook: records each chain function the first time it is called, with the chain function that called it. Watches only; changes nothing.
 
-*Code:* `tools/chain_trace.py` line 52 (8 lines) · arguments: frame, event, arg · calls: not called on the traced runs · constants read: `CHAIN`, `ME`
+*Code:* `tools/chain_trace.py` line 68 (13 lines) · arguments: frame, event, arg · calls: not called on the traced runs
 
 ### `chain_trace.py::_file`
 
-Records one file touch (opened, read by numpy, pandas, pyarrow or pysam, or looked for), with the chain function responsible, whether the file exists, and its size; each (file, kind, function) once.
+Records one file touch (opened, read by numpy, pandas, pyarrow or pysam, or looked for), with the chain function responsible, whether the file exists, and its size; each (file, kind, function) once. Runs under the re-entry guard, since it calls the existence check it wraps.
 
-*Code:* `tools/chain_trace.py` line 62 (10 lines) · arguments: path, how, mode · calls: not called on the traced runs · constants read: `CHAIN`, `DIR`
+*Code:* `tools/chain_trace.py` line 89 (13 lines) · arguments: path, how, mode · calls: not called on the traced runs · constants read: `CHAIN`, `DIR`
 
 ### `chain_trace.py::_wrap`
 
 Wraps a file-reading function so that each call records its path before running unchanged.
 
-*Code:* `tools/chain_trace.py` line 74 (8 lines) · arguments: mod, name, how, argpos, kw · calls: not called on the traced runs
+*Code:* `tools/chain_trace.py` line 104 (8 lines) · arguments: mod, name, how, argpos, kw · calls: not called on the traced runs
 
 ### `chain_trace.py::_wrap_exists`
 
 Wraps the existence checks so that a reference path the chain looks for is recorded, found or missing (a fork decided by a missing file shows).
 
-*Code:* `tools/chain_trace.py` line 87 (10 lines) · arguments: mod, name · calls: not called on the traced runs · constants read: `REF_HINTS`
+*Code:* `tools/chain_trace.py` line 117 (10 lines) · arguments: mod, name · calls: not called on the traced runs · constants read: `REF_HINTS`
 
 ### `chain_trace.py::_wrap_programs`
 
 Wraps subprocess so that every outside program the run starts is recorded with its command.
 
-*Code:* `tools/chain_trace.py` line 99 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `tools/chain_trace.py` line 129 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `chain_trace.py::_install`
 
 Installs the watchers: open, gzip, bz2, lzma, numpy, pandas, pyarrow, pysam, the existence checks, subprocess, and the profile hook for every thread.
 
-*Code:* `tools/chain_trace.py` line 120 (22 lines) · arguments: none · calls: not called on the traced runs · files named: `import pyarrow.parquet`
+*Code:* `tools/chain_trace.py` line 150 (22 lines) · arguments: none · calls: not called on the traced runs · files named: `import pyarrow.parquet`
 
 ### `chain_trace.py::_bundle_path`
 
 Finds the bundle the run writes (--bundle, or the report name with _bundle.json).
 
-*Code:* `tools/chain_trace.py` line 144 (5 lines) · arguments: argv · calls: not called on the traced runs · files named: `_bundle.json`
+*Code:* `tools/chain_trace.py` line 174 (5 lines) · arguments: argv · calls: not called on the traced runs · files named: `_bundle.json`
 
 ### `chain_trace.py::_merge`
 
 Stops watching, merges every process's events in time order, summarizes each bundle section (status and reason), and writes trace.json.
 
-*Code:* `tools/chain_trace.py` line 151 (27 lines) · arguments: argv, rc, wall · calls: not called on the traced runs · constants read: `CHAIN`, `DIR` · files named: `trace.json`
+*Code:* `tools/chain_trace.py` line 181 (33 lines) · arguments: argv, rc, wall · calls: not called on the traced runs · constants read: `CHAIN`, `DIR` · files named: `trace.json`
 
 ### `chain_trace.py::main`
 
 chain_trace.py (the chain map's tracer, 2026-12-13). Runs the one button unchanged in this process under the watchers, with the options given after --, and writes the trace whatever the exit.
 
-*Code:* `tools/chain_trace.py` line 180 (14 lines) · arguments: none · calls: not called on the traced runs · constants read: `CHAIN`, `DIR`, `RS`
+*Code:* `tools/chain_trace.py` line 216 (14 lines) · arguments: none · calls: not called on the traced runs · constants read: `CHAIN`, `DIR`, `RS`
 
 ### `chain_trace.py::_wrap.w`
 
 The wrapper: records the path argument, then calls the original reader unchanged.
 
-*Code:* `tools/chain_trace.py` line 77 (4 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `tools/chain_trace.py` line 107 (4 lines) · arguments: none · calls: not called on the traced runs
 
 ### `chain_trace.py::_wrap_exists.w`
 
 The wrapper: calls the original existence check, then records a reference-looking path with its result.
 
-*Code:* `tools/chain_trace.py` line 89 (7 lines) · arguments: p · calls: not called on the traced runs · constants read: `REF_HINTS`
+*Code:* `tools/chain_trace.py` line 119 (7 lines) · arguments: p · calls: not called on the traced runs · constants read: `REF_HINTS`
 
 ### `chain_trace.py::_wrap_programs.w`
 
 The wrapper: records the program's command and the chain function that started it, then starts it unchanged.
 
-*Code:* `tools/chain_trace.py` line 102 (4 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `tools/chain_trace.py` line 132 (4 lines) · arguments: none · calls: not called on the traced runs
 
 ### `chain_trace.py::_Tee.__init__`
 
 Keeps the real screen stream and an empty line buffer.
 
-*Code:* `tools/chain_trace.py` line 110 (1 lines) · arguments: self, s · calls: not called on the traced runs
+*Code:* `tools/chain_trace.py` line 140 (1 lines) · arguments: self, s · calls: not called on the traced runs
 
 ### `chain_trace.py::_Tee.write`
 
 Writes to the screen, and records each complete printed line.
 
-*Code:* `tools/chain_trace.py` line 111 (6 lines) · arguments: self, x · calls: not called on the traced runs
+*Code:* `tools/chain_trace.py` line 141 (6 lines) · arguments: self, x · calls: not called on the traced runs
 
 ### `chain_trace.py::_Tee.flush`
 
 Flushes the screen stream.
 
-*Code:* `tools/chain_trace.py` line 117 (1 lines) · arguments: self · calls: not called on the traced runs
+*Code:* `tools/chain_trace.py` line 147 (1 lines) · arguments: self · calls: not called on the traced runs
+
+### `chain_trace.py::_write`
+
+Writes one event to this process's event file, with the time since the start and the process id.
+
+*Code:* `tools/chain_trace.py` line 29 (5 lines) · arguments: ev · calls: not called on the traced runs · constants read: `T0`
+
+### `chain_trace.py::_norm`
+
+Maps a code object's file name to the chain file it belongs to (real path, cached per name); None for anything outside the chain and for the tracer itself, so the profile hook costs one dictionary lookup per call.
+
+*Code:* `tools/chain_trace.py` line 47 (8 lines) · arguments: fn · calls: not called on the traced runs · constants read: `CHAIN`, `ME`
 
 ## How the references are split and loaded
 

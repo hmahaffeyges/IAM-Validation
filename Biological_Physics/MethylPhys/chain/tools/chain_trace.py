@@ -14,9 +14,9 @@ The one button runs unchanged, in this process. Recorded, in order:
 Nothing is changed in any reading: the tracer only watches. Output: DIR/trace.json (and DIR/events_<pid>.jsonl, the raw events)."""
 import sys, os, json, time, builtins, io, threading, runpy, subprocess as _sp
 
-HERE = os.path.dirname(os.path.abspath(__file__)); CHAIN = os.path.dirname(HERE); ME = os.path.abspath(__file__)
+HERE = os.path.dirname(os.path.realpath(__file__)); CHAIN = os.path.dirname(HERE); ME = os.path.realpath(__file__)
 RS = os.path.join(CHAIN, "MethylPhys_Interface", "run_sample.py")
-T0 = time.time(); _seen = set(); _files_seen = set(); _lock = threading.Lock(); _out = {}; DIR = None
+T0 = time.time(); _seen = set(); _count = {}; _root = os.getpid(); _fin = [False]; _files_seen = set(); _lock = threading.RLock(); _busy = threading.local(); _codes = {}; _out = {}; DIR = None
 _open0 = builtins.open
 
 
@@ -26,49 +26,79 @@ def _sink():
     return _out[pid]
 
 
-def _emit(ev):
+def _write(ev):
     ev["t"] = round(time.time() - T0, 4); ev["pid"] = os.getpid()
     try:
         with _lock: _sink().write(json.dumps(ev, default=str) + "\n")
     except Exception: pass
 
 
+def _emit(ev):
+    if getattr(_busy, "on", False): return   # never record the tracer's own work
+    _busy.on = True
+    try: _write(ev)
+    finally: _busy.on = False
+
+
 def _rel(fn):
     return os.path.relpath(fn, CHAIN) if fn.startswith(CHAIN) else fn
 
 
+def _norm(fn):
+    """The chain file a code object belongs to (real path), or None for anything outside the chain and for the tracer itself."""
+    r = _codes.get(fn, 0)
+    if r == 0:
+        q = os.path.realpath(os.path.abspath(fn)) if fn and not fn.startswith("<") else ""
+        r = q if (q.startswith(CHAIN + os.sep) and q != ME and not q.endswith(os.sep + "chain_trace.py")) else None
+        _codes[fn] = r
+    return r
+
+
 def _chain_frame(f):
     while f is not None:
-        fn = f.f_code.co_filename
-        if fn.startswith(CHAIN) and fn != ME: return f
+        if _norm(f.f_code.co_filename): return f
         f = f.f_back
     return None
 
 
 def _key(f):
-    c = f.f_code; return f"{_rel(c.co_filename)}::{getattr(c, 'co_qualname', c.co_name)}"
+    c = f.f_code; return f"{_rel(_norm(c.co_filename) or c.co_filename)}::{getattr(c, 'co_qualname', c.co_name)}"
 
 
 def _prof(frame, event, arg):
-    if event != "call": return
-    c = frame.f_code; fn = c.co_filename
-    if not fn.startswith(CHAIN) or fn == ME: return
-    k = (fn, c.co_firstlineno)
+    if event != "call" or getattr(_busy, "on", False): return
+    c = frame.f_code; fn = _norm(c.co_filename)
+    if not fn: return
+    k = (fn, c.co_firstlineno); _count[k] = _count.get(k, 0) + 1
+    if not _fin[0] and os.getpid() != _root:   # a forked worker: its counts are written when it exits
+        _fin[0] = True
+        try:
+            import multiprocessing.util as _mu; _mu.Finalize(None, _dump_counts, exitpriority=100)
+        except Exception: pass
     if k in _seen: return
     _seen.add(k); up = _chain_frame(frame.f_back)
     _emit(dict(kind="function", key=_key(frame), line=c.co_firstlineno, caller=_key(up) if up else None))
 
 
+def _dump_counts():
+    try:
+        with _open0(os.path.join(DIR, f"counts_{os.getpid()}.json"), "w") as f: json.dump({f"{_rel(k[0])}:{k[1]}": n for k, n in _count.items()}, f)
+    except Exception: pass
+
+
 def _file(path, how, mode="r"):
+    if getattr(_busy, "on", False): return
+    _busy.on = True
     try:
         p = os.path.abspath(os.fspath(path))
-    except Exception: return
-    if p.startswith(DIR) or "/__pycache__/" in p or p.endswith(".pyc") or p.startswith(("/proc", "/dev", "/sys")): return
-    if p.endswith(".py") and p.startswith(CHAIN): return
-    up = _chain_frame(sys._getframe(2)); by = _key(up) if up else None; k = (p, how, by, mode[:1])
-    if k in _files_seen: return
-    _files_seen.add(k); ex = os.path.exists(p)
-    _emit(dict(kind="file", path=p, how=how, mode=mode, by=by, exists=ex, bytes=(os.path.getsize(p) if ex and os.path.isfile(p) else None)))
+        if p.startswith(DIR) or "/__pycache__/" in p or p.endswith(".pyc") or p.startswith(("/proc", "/dev", "/sys")): return
+        if p.endswith(".py") and p.startswith(CHAIN): return
+        up = _chain_frame(sys._getframe(2)); by = _key(up) if up else None; k = (p, how, by, mode[:1])
+        if k in _files_seen: return
+        _files_seen.add(k); ex = os.path.exists(p)
+        _write(dict(kind="file", path=p, how=how, mode=mode, by=by, exists=ex, bytes=(os.path.getsize(p) if ex and os.path.isfile(p) else None)))
+    except Exception: pass
+    finally: _busy.on = False
 
 
 def _wrap(mod, name, how, argpos=0, kw="path"):
@@ -150,6 +180,10 @@ def _bundle_path(argv):
 
 def _merge(argv, rc, wall):
     sys.setprofile(None); threading.setprofile(None)
+    _dump_counts(); C = {}
+    for n in os.listdir(DIR):
+        if n.startswith("counts_"):
+            for k, v in json.load(_open0(os.path.join(DIR, n))).items(): C[k] = C.get(k, 0) + v
     for f in _out.values():
         try: f.close()
         except Exception: pass
@@ -160,7 +194,9 @@ def _merge(argv, rc, wall):
                 try: ev.append(json.loads(l))
                 except Exception: pass
     ev.sort(key=lambda e: e["t"]); root = os.getpid()
-    for i, e in enumerate(ev): e["i"] = i; e["worker"] = e.pop("pid") != root
+    for i, e in enumerate(ev):
+        e["i"] = i; e["worker"] = e.pop("pid") != root
+        if e["kind"] == "function": e["calls"] = C.get(f"{e['key'].split('::')[0]}:{e['line']}")
     B = {}; bp = _bundle_path(argv)
     if bp and os.path.exists(bp):
         b = json.load(_open0(bp))
@@ -169,7 +205,7 @@ def _merge(argv, rc, wall):
             else: B[k] = dict(value=str(v)[:200])
     try: commit = _sp.run(["git", "-C", CHAIN, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=20).stdout.strip()
     except Exception: commit = None
-    T = dict(tool="chain_trace.py v1", chain_commit=commit, python=sys.version.split()[0], command=["run_sample.py"] + argv, exit_code=rc, wall_seconds=round(wall, 1),
+    T = dict(tool="chain_trace.py v3", chain_commit=commit, python=sys.version.split()[0], command=["run_sample.py"] + argv, exit_code=rc, wall_seconds=round(wall, 1),
              bundle=bp, bundle_sections=B, functions=[e for e in ev if e["kind"] == "function"], files=[e for e in ev if e["kind"] == "file"],
              programs=[e for e in ev if e["kind"] == "program"], printed=[e for e in ev if e["kind"] == "printed"])
     json.dump(T, _open0(os.path.join(DIR, "trace.json"), "w"), indent=1, default=str)
@@ -183,7 +219,7 @@ def main():
     if "--" not in a or "--trace-dir" not in a: sys.exit(__doc__)
     DIR = os.path.abspath(a[a.index("--trace-dir") + 1]); argv = a[a.index("--") + 1:]; os.makedirs(DIR, exist_ok=True)
     for n in os.listdir(DIR):
-        if n.startswith("events_"): os.remove(os.path.join(DIR, n))
+        if n.startswith(("events_", "counts_")): os.remove(os.path.join(DIR, n))
     sys.path.insert(0, os.path.dirname(RS)); sys.path.insert(0, CHAIN); sys.argv = [RS] + argv
     sys.stdout = _Tee(sys.__stdout__); _install(); t = time.time(); rc = 0
     try: runpy.run_path(RS, run_name="__main__")

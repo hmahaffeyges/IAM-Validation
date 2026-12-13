@@ -3254,6 +3254,8 @@ Changed. The plain view names the gauge "Maintenance error rate" and says it is 
 ### report_v4.py::build
 **Reading the one-button report.** Every reading is placed on IAM's Law. The floor (the least writing a cell can run on, 1/(1 + e^M)) is at the left, 1 (the law's reference point) is in the middle, and the ceiling (every identity site at a coin flip) is at the right. Left of 1 is less writing; right of 1 is more writing toward the full surface. A reading beyond its operating range is an exceedance to monitor and re-check, not a medical finding. Section 3 (each cell on the law) is the answer in a mixture or in plasma; section 4's whole-sample lines are summaries. Every number carries the bundle key it came from, and 'not in this bundle' means the chain did not produce that reading for this sample.
 
+Every reading is read from its own bundle section by name (2026-12-13): section 6 reads copies and the Law Sphere's split halves from their own sections.
+
 ### report_v3.py::_gauge
 The gauge as inline HTML, drawn from the gauge marks file.
 
@@ -6455,7 +6457,7 @@ Builds the atlas calibration file `Runtime Matrices/Atlas_Law_Calibration/atlas_
 Opens this process's own event file (events_<pid>.jsonl) on first use, so forked worker processes keep their own record.
 
 ### chain_trace.py::_emit
-Writes one event (a function, a file, a program or a printed line) with the time since the start and the process id, as it happens.
+Records one event unless the tracer is already at work in this thread (a re-entry guard: the tracer never records, or waits on, its own steps).
 
 ### chain_trace.py::_rel
 Gives a chain file's path relative to the chain folder.
@@ -6470,7 +6472,7 @@ Names a function as file::qualified name.
 The profile hook: records each chain function the first time it is called, with the chain function that called it. Watches only; changes nothing.
 
 ### chain_trace.py::_file
-Records one file touch (opened, read by numpy, pandas, pyarrow or pysam, or looked for), with the chain function responsible, whether the file exists, and its size; each (file, kind, function) once.
+Records one file touch (opened, read by numpy, pandas, pyarrow or pysam, or looked for), with the chain function responsible, whether the file exists, and its size; each (file, kind, function) once. Runs under the re-entry guard, since it calls the existence check it wraps.
 
 ### chain_trace.py::_wrap
 Wraps a file-reading function so that each call records its path before running unchanged.
@@ -6513,4 +6515,10 @@ Writes to the screen, and records each complete printed line.
 
 ### chain_trace.py::_Tee.flush
 Flushes the screen stream.
+
+### chain_trace.py::_write
+Writes one event to this process's event file, with the time since the start and the process id.
+
+### chain_trace.py::_norm
+Maps a code object's file name to the chain file it belongs to (real path, cached per name); None for anything outside the chain and for the tracer itself, so the profile hook costs one dictionary lookup per call.
 

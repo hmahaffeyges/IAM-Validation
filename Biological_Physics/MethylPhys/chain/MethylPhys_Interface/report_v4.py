@@ -646,7 +646,7 @@ def cname(c): return CELLNAME.get(str(c), str(c))
 _TLAB = [None]
 def lab_term(o):
     """The laboratory term the bundle's readings were made with (iam_a.laboratory_term, else the Law Sphere's lab_term); the law module's when the bundle has none."""
-    for k in ("iam_a.laboratory_term", "maintenance_in_mixture.laboratory_term", "development.law_sphere.whole.lab_term"):
+    for k in ("iam_a.laboratory_term", "maintenance_in_mixture.laboratory_term", "law_sphere.whole.lab_term"):
         v = bget(o, k)
         if isinstance(v, (int, float)): return float(v), k
     return float(LC.ATLAS_TERM_LAW), "law module ATLAS_TERM_LAW"
@@ -756,11 +756,11 @@ def law_rows(o, sid=None):
                   + (f". Printed as 0 % (bounded at zero; the fit gave a share below 0): " + ", ".join(cname(c["cell"]) for c in zer) if zer else "") + "."))
         tdet = sum(c["share"] for c in det)
         add(("p", f"<b>Sums.</b> The detected cells' shares sum to {100 * tdet:.2f} % (the called cells are refitted alone)."))
-        su = bget(o, "development.law_sphere.shares_used") or bget(o, "methylation_entropy.shares_used") or {}
+        su = bget(o, "law_sphere.shares_used") or bget(o, "methylation_entropy.shares_used") or {}
         if su:
             byc = {c["cell"]: c["share"] for c in cells}; dif = sorted(((abs(su.get(c, 0) - byc.get(c, 0)), c) for c in set(su) | set(byc)), reverse=True)
-            src = words(bget(o, "development.law_sphere.shares_source") or NIB)
-            add(("p", f"<b>Shares the law-referenced stages used</b> (development.law_sphere.shares_used, from {src}; the same shares in methylation_entropy, globe and where): "
+            src = words(bget(o, "law_sphere.shares_source") or NIB)
+            add(("p", f"<b>Shares the law-referenced stages used</b> (law_sphere.shares_used, from {src}; the same shares in methylation_entropy, globe and where): "
                       + "; ".join(f"{cname(c)} {100 * su[c]:.1f} %" for c in sorted(su, key=lambda c: -su[c])[:6]) + f"; {len(su)} cells, sum {100 * sum(su.values()):.2f} %."))
             if dif and dif[0][0] > 0.02:
                 add(("flag", f"The law's expected point in sections 4 and 5 was set with shares that differ from the composition above by up to {100 * dif[0][0]:.1f} points "
@@ -874,13 +874,13 @@ def law_rows(o, sid=None):
         add(("table", ["Reading", "Observed", "Expected", "Observed / expected", "Operating half-width (ln)", "Exceedance"],
              [[words(k).replace("_", " "), _n(x.get("observed")), _n(x.get("expected")), _pm(x.get("reading"), x.get("reading_se_at_law")), _n(x.get("operating_halfwidth_ln")), _n(x.get("exceedance"))]
               for k, x in ws.items() if isinstance(x, dict)], [1.5, 0.9, 0.9, 1.3, 1.3, 0.9]))
-    lw = bget(o, "development.law_sphere.whole") or {}; rb = bs.get("restore_balance") or {}
-    lr = [["Retention energy per methylated CpG (kT)", _n(lw.get("kicks_held")), f"{LC.E_HOLD:.4f} (LC.E_HOLD)", "development.law_sphere.whole.kicks_held"],
-          ["Share of each ATP kept as hold", _n(lw.get("phi")), f"{LC.PHI:.4f} (LC.PHI)", "development.law_sphere.whole.phi"],
-          ["ATP per restore", _n(lw.get("coins_per_restore")), f"{float(LC.COINS_OF_PUSH(LC.W)):.4g} (the law: COINS_OF_PUSH at the paid hold W)", "development.law_sphere.whole.coins_per_restore"],
-          ["State fidelity to the law (cos\u00b2)", _n(lw.get("fidelity_law")), "1", "development.law_sphere.whole.fidelity_law"],
-          ["Bhattacharyya coefficient (power factor)", _n(lw.get("power_factor")), "1", "development.law_sphere.whole.power_factor"],
-          ["Angle to the law (rms, rad)", _n(lw.get("angle_law_rms")), f"counting floor {_n(lw.get('floor_rms'))}", "development.law_sphere.whole.angle_law_rms"],
+    lw = bget(o, "law_sphere.whole") or {}; rb = bs.get("restore_balance") or {}
+    lr = [["Retention energy per methylated CpG (kT)", _n(lw.get("kicks_held")), f"{LC.E_HOLD:.4f} (LC.E_HOLD)", "law_sphere.whole.kicks_held"],
+          ["Share of each ATP kept as hold", _n(lw.get("phi")), f"{LC.PHI:.4f} (LC.PHI)", "law_sphere.whole.phi"],
+          ["ATP per restore", _n(lw.get("coins_per_restore")), f"{float(LC.COINS_OF_PUSH(LC.W)):.4g} (the law: COINS_OF_PUSH at the paid hold W)", "law_sphere.whole.coins_per_restore"],
+          ["State fidelity to the law (cos\u00b2)", _n(lw.get("fidelity_law")), "1", "law_sphere.whole.fidelity_law"],
+          ["Bhattacharyya coefficient (power factor)", _n(lw.get("power_factor")), "1", "law_sphere.whole.power_factor"],
+          ["Angle to the law (rms, rad)", _n(lw.get("angle_law_rms")), f"counting floor {_n(lw.get('floor_rms'))}", "law_sphere.whole.angle_law_rms"],
           ["Restore balance of the unmethylated record, (1 + 1/D)/3 at l* = 1/e", _n(rb.get("restore_balance")), f"{_n(rb.get('restore_balance_law'))} (bundle's law value); pump ceiling {LC.PUMP_CEILING:.4f}", "bare_side.score.restore_balance"]]
     add(("p", "<b>The law's fixed marks beside this sample</b>:")); add(("table", ["Reading", "This sample", "The law", "Bundle key"], lr, [2.4, 0.9, 1.9, 1.9]))
     # ---- 5. where ----
@@ -933,8 +933,8 @@ def law_rows(o, sid=None):
          ["Laboratory term (calibration to the law)", f"{_n(ia.get('laboratory_term'))} (law module {LC.ATLAS_TERM_LAW}, measured by role)", "iam_a.laboratory_term"],
          ["Islands meter (false calls at never-marked islands)", _n(nmi.get("meter_beside")), "never_marked_islands.meter_beside"],
          ["Read-end damage", _n(cnt.get("end_damage")), "iam_a.count.end_damage"],
-         ["Copies (mean; false-call rate)", f"{_n(bget(o, 'development.copies.mean_copies'))}; {_n(bget(o, 'development.copies.false_call_rate'))}", "development.copies"],
-         ["Split-half reproducibility", _n(lw.get("halves")), "development.law_sphere.whole.halves"],
+         ["Copies (mean; false-call rate)", f"{_n(bget(o, 'copies.mean_copies'))}; {_n(bget(o, 'copies.false_call_rate'))}", "copies"],
+         ["Split-half reproducibility", _n(lw.get("halves")), "law_sphere.whole.halves"],
          ["Overdispersion between read halves", _n((g.get("overdispersion") or {}).get("phi")), "globe.overdispersion.phi"],
          ["ATP band: M", f"{_n((abv.get('M') or [None, None])[0])} to {_n((abv.get('M') or [None, None])[1])} (law module M = {LC.M:.4f})", "iamrcell.gauge.atp_band.values.M"],
          ["ATP band: floor", f"{_sci_t((abv.get('FLOOR') or [None, None])[0])} to {_sci_t((abv.get('FLOOR') or [None, None])[1])} (law module {LC.FLOOR:.3e})", "iamrcell.gauge.atp_band.values.FLOOR"],
