@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""dev_stages.py - DEVELOPMENT - not commissioned. Chain v3 development round 2 (2026-10-04): the stages that sit behind development flags
+"""stage_toolkit.py - not yet commissioned. Chain v3 development round 2 (2026-10-04): the stages that sit behind development flags
 (doors/DEV_FLAGS_01.md). Nothing here changes a reading, a gauge or a tare; each function returns a record that run_sample.py writes under
-bundle["development"][<stage>] with the label DEV_LABEL. Exception since 2026-10-04: selftare_map is Stage T step 1, self-tare II, adopted by the
+bundle["development"][<stage>] with the label STATUS_LABEL. Exception since 2026-10-04: selftare_map is Stage T step 1, self-tare II, adopted by the
 author and called by conductor_v3.stage_t_selftare_ii on every reading; --selftare-ii is a no-op alias and selftare_ii() is no longer called by run_sample.py. Physics only: every line is set on the array's own noise or on same-run references;
 nothing is fitted to other arrays.
 
@@ -20,7 +20,7 @@ stage_t_selftare.py and Runtime Matrices/Stage_T/ on 2026-10-22 (F23)."""
 import json, os
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); RM = os.path.join(HERE, "Runtime Matrices"); DEVDIR = os.path.join(RM, "Development")
-DEV_LABEL = "DEVELOPMENT - not commissioned"
+STATUS_LABEL = "not yet commissioned"
 BLOOD8 = ["NEU", "EOS", "BASO", "MONO", "B", "NK", "CD4T", "CD8T"]
 PARENTS = {"NEU": "neutrophils", "EOS": "eosinophils", "BASO": "basophils", "MONO": "monocytes", "B": "b cells", "NK": "nk cells",
            "CD4T": "cd4 t cells", "CD8T": "cd8 t cells"}
@@ -50,7 +50,7 @@ def _bc():
 
 
 def _rec(stage, **kw):
-    return {"stage": stage, "label": DEV_LABEL, **kw}
+    return {"stage": stage, "label": STATUS_LABEL, **kw}
 
 
 # ---------------------------------------------------------------- self-tare on type II fixed sites (DEV-SELFTARE-02)
@@ -322,7 +322,7 @@ def _atlas_e(atlas_parquet):
     import stage_metaa_atlas as _SAk
     if ("AE", atlas_parquet, _SAk.SEQ_ATLAS) in _C: return _C[("AE", atlas_parquet, _SAk.SEQ_ATLAS)]
     if True:
-        import dev_comp_methods as CM
+        import stage_comp_methods as CM
         A = CM.load_atlas(atlas_parquet) if atlas_parquet else atlas_frame(ATLAS_E_CELLS); NS = pd.Index(_bc()["neutrophil_sites"])
         D = CM.build_deconv(A, ATLAS_E_CELLS, NS); Ab = CM.subset_atlas(A, ATLAS_E_CELLS); Ab = Ab.loc[Ab.index.difference(NS)]
         mu = Ab[[f"{c}_mean" for c in ATLAS_E_CELLS]]; v = Ab[[f"{c}_sd" for c in ATLAS_E_CELLS]].values ** 2 + Ab[[f"{c}_donor_sd" for c in ATLAS_E_CELLS]].values ** 2
@@ -368,7 +368,7 @@ def percell_b(beta, fractions, atlas_parquet):
 
 
 # ---------------------------------------------------------------- EPIC v2 through SeSAMe (DEV-EPIC-V2-01)
-SESAME_R = os.path.join(HERE, "dev_epicv2_sesame.R")
+SESAME_R = os.path.join(HERE, "stage_epicv2_sesame.R")
 
 
 def epicv2_calibrate(grn, red, rscript, prep="QCDPB"):

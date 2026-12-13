@@ -1,6 +1,6 @@
 # DEV-SKY-02 - sky map against a within-chromosome block-shuffle null; sky statistics (development, 2026-10-04)
 
-**DEVELOPMENT - not commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
+**not yet commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
 
 **Why (author decision J).** DEV-SKY-01 tested the healthy residual sky against a null that permutes pixel values freely. That null
 destroys the correlation neighbouring sites share along a chromosome; real genomic order keeps it. The null that matches the physics keeps each

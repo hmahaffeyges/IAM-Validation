@@ -112,7 +112,7 @@ def plant_ends(path, end_ct, end_tc, all_ct, dest, seed=20261110):
     return dest, dict(planted="TESTS ONLY", end_ct=end_ct, end_tc=end_tc, all_ct=all_ct, calls=n_in, end_calls=n_end, flipped=flips, seed=seed)
 
 def trim_pat(path, n, dest):
-    """DEVELOPMENT (2026-11-09, DEV-ATLAS-V21-01): a copy of a .pat(.gz) file with the n outermost CpG calls at each end of every molecule
+    """(2026-11-09, DEV-ATLAS-V21-01): a copy of a .pat(.gz) file with the n outermost CpG calls at each end of every molecule
     left out ('.'), the calls where library chemistry at the read ends lands (the floor by molecule position: GSE98837's end calls read 9
     times its interior floor, and the effect reaches about 4 CpGs in). A molecule left with no call is dropped. Returns the path and counts."""
     op = gzip.open if str(path).endswith(".gz") else open; cin = cout = mol = kept = 0
@@ -128,7 +128,7 @@ def trim_pat(path, n, dest):
 
 
 def pat_to_lbeta(path, out, n=0):
-    """DEVELOPMENT (2026-11-09, DEV-ATLAS-V21-01): a molecule file (.pat(.gz), hg19 CpG numbering) counted into a per-CpG count file (.lbeta:
+    """(2026-11-09, DEV-ATLAS-V21-01): a molecule file (.pat(.gz), hg19 CpG numbering) counted into a per-CpG count file (.lbeta:
     uint16 methylated and all calls at every hg19 CpG, the layout stage_seq_atlas.read_block reads), with the n outermost calls at each end
     of every molecule left out, exactly as trim_pat leaves them out, in one pass. With n = 0 it is the plain count (a check: it must equal the
     published .beta of the same molecules, below that file's cap of 255). Used to count the IAM Sequencing Atlas's own donors the same way a

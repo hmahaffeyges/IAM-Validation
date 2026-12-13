@@ -385,7 +385,7 @@
       "intake"
      ],
      "lines": 59,
-     "doc": "Development flags (doors/DEV_FLAGS_01.md): each writes bundle['development'][stage], labelled DEVELOPMENT - not commissioned. None of them changes the reading, the gauge or the tare.",
+     "doc": "Development flags (doors/DEV_FLAGS_01.md): each writes bundle['development'][stage], labelled not yet commissioned. None of them changes the reading, the gauge or the tare.",
      "constants": [],
      "data_files": [],
      "traced_calls": {
@@ -3948,570 +3948,6 @@
    }
   },
   {
-   "file": "dev_stages.py",
-   "lines": 406,
-   "functions": [
-    {
-     "file": "dev_stages.py",
-     "function": "_H",
-     "name": "_H",
-     "line": 33,
-     "end": 35,
-     "args": [
-      "b"
-     ],
-     "lines": 3,
-     "doc": "",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "_json",
-     "name": "_json",
-     "line": 38,
-     "end": 44,
-     "args": [
-      "name"
-     ],
-     "lines": 7,
-     "doc": "",
-     "constants": [
-      "DEVDIR",
-      "_C"
-     ],
-     "data_files": [
-      "dev_selftare_typeII_EPIC_v1.json"
-     ],
-     "traced_calls": {
-      "array": 1
-     }
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "_bc",
-     "name": "_bc",
-     "line": 47,
-     "end": 49,
-     "args": [],
-     "lines": 3,
-     "doc": "",
-     "constants": [
-      "RM",
-      "_C"
-     ],
-     "data_files": [
-      "blood_composition_EPIC_v1.json"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "_rec",
-     "name": "_rec",
-     "line": 52,
-     "end": 53,
-     "args": [
-      "stage"
-     ],
-     "lines": 2,
-     "doc": "",
-     "constants": [
-      "DEV_LABEL"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "selftare_ii",
-     "name": "selftare_ii",
-     "line": 60,
-     "end": 68,
-     "args": [
-      "beta",
-      "specimen"
-     ],
-     "lines": 9,
-     "doc": "Met-A re-read after the type II self-tare: each design mapped onto the reference arrays' scale by this array's own fixed-site anchors (DEV-SELFTARE-02).",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "anchor_range",
-     "name": "anchor_range",
-     "line": 72,
-     "end": 89,
-     "args": [
-      "beta",
-      "f_neu",
-      "refs",
-      "st"
-     ],
-     "lines": 18,
-     "doc": "The span between this array's type II fixed-site anchors, R = U_II - L_II: the number self-tare II divides by, so a loss of a cell's pattern that reaches every site (which self-tare II maps away, DEV_SELFTARE_03_OUTCOME.md) shows here instead. Tared like Met-A against same-run healthy references (at least 3): R_rel = R / median(R_refs). A loss of a fraction p of the neutrophils' pattern at every s",
-     "constants": [],
-     "data_files": [
-      "dev_selftare_typeII_EPIC_v1.json"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "site_uncertainty",
-     "name": "site_uncertainty",
-     "line": 92,
-     "end": 99,
-     "args": [
-      "beta",
-      "st"
-     ],
-     "lines": 8,
-     "doc": "SD of (beta - frozen reference value) over this array's own fixed sites, per design and state. Returns {I_low: sd, ...}.",
-     "constants": [],
-     "data_files": [
-      "dev_selftare_typeII_EPIC_v1.json"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "s_for",
-     "name": "s_for",
-     "line": 102,
-     "end": 107,
-     "args": [
-      "sites",
-      "ref_values",
-      "su",
-      "st"
-     ],
-     "lines": 6,
-     "doc": "Per-site s_i for `sites` given their reference values (design from the runtime file; low state if ref < 0.5).",
-     "constants": [],
-     "data_files": [
-      "dev_selftare_typeII_EPIC_v1.json"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "direction",
-     "name": "direction",
-     "line": 111,
-     "end": 116,
-     "args": [
-      "beta",
-      "ref",
-      "sites"
-     ],
-     "lines": 6,
-     "doc": "D = mean over sites of |r - 0.5| - |beta - 0.5| (> 0: toward 0.5, toward disorder). ref: Series of reference values.",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "direction_record",
-     "name": "direction_record",
-     "line": 119,
-     "end": 133,
-     "args": [
-      "beta",
-      "specimen",
-      "comp",
-      "refs_D"
-     ],
-     "lines": 15,
-     "doc": "Signed move toward or away from 0.5 at the neutrophil identity sites against the cell's own reference, tared on same-run references (DEV-DIRECTION-02).",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "trace_cell",
-     "name": "trace_cell",
-     "line": 137,
-     "end": 151,
-     "args": [
-      "beta",
-      "su",
-      "line"
-     ],
-     "lines": 15,
-     "doc": "3b: another blood group in an isolated-neutrophil specimen, called above 3 x this array's own standard error (DEV-TOOLKIT-ADDED-02).",
-     "constants": [],
-     "data_files": [
-      "dev_selftare_typeII_EPIC_v1.json"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "foreign_cell",
-     "name": "foreign_cell",
-     "line": 155,
-     "end": 176,
-     "args": [
-      "beta",
-      "template",
-      "su",
-      "line"
-     ],
-     "lines": 22,
-     "doc": "3c: a non-blood template in whole blood by NNLS with the blood groups, called above 3 x this array's own standard error (DEV-TOOLKIT-ADDED-02).",
-     "constants": [],
-     "data_files": [
-      "dev_foreign_placenta_EPIC_v1.json",
-      "dev_selftare_typeII_EPIC_v1.json"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "brightness",
-     "name": "brightness",
-     "line": 180,
-     "end": 196,
-     "args": [
-      "beta",
-      "specimen",
-      "comp",
-      "n_draw",
-      "su",
-      "seed"
-     ],
-     "lines": 17,
-     "doc": "11b: 95 % interval on Met-A from the v3 per-site uncertainty (this array's own fixed-site noise), by Monte Carlo (DEV-TOOLKIT-ADDED-02).",
-     "constants": [],
-     "data_files": [
-      "dev_selftare_typeII_EPIC_v1.json"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "_mapping",
-     "name": "_mapping",
-     "line": 200,
-     "end": 205,
-     "args": [],
-     "lines": 6,
-     "doc": "",
-     "constants": [
-      "RM",
-      "_C"
-     ],
-     "data_files": [
-      "iamatlas_cpg_to_healpix_nside128.npz"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "residual_z",
-     "name": "residual_z",
-     "line": 208,
-     "end": 213,
-     "args": [
-      "beta",
-      "fractions",
-      "AP"
-     ],
-     "lines": 6,
-     "doc": "z_i = (beta_i - sum_g f_g mu_g,i) / sqrt(sum_g f_g^2 (sd^2 + s_bp^2) + 0.02^2), s_bp the between-person SD (atlas column `donor_sd`) (DEV-SKY-01 wrapper). AP: atlas parent columns.",
-     "constants": [
-      "PARENTS"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "_pixmap",
-     "name": "_pixmap",
-     "line": 216,
-     "end": 218,
-     "args": [
-      "zs",
-      "pix",
-      "npix"
-     ],
-     "lines": 3,
-     "doc": "",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "block_shuffle_order",
-     "name": "block_shuffle_order",
-     "line": 221,
-     "end": 227,
-     "args": [
-      "chr_keys",
-      "run",
-      "rng"
-     ],
-     "lines": 7,
-     "doc": "Permutation of positions (already in genomic order) that moves whole runs of `run` consecutive sites within each chromosome.",
-     "constants": [
-      "SKY_RUN"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "sky_from_z",
-     "name": "sky_from_z",
-     "line": 230,
-     "end": 243,
-     "args": [
-      "z",
-      "n_null",
-      "n_lee",
-      "seed",
-      "free_null"
-     ],
-     "lines": 14,
-     "doc": "",
-     "constants": [
-      "SKY_LEE_N",
-      "SKY_NULL_N",
-      "SKY_RUN"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "sky_from_z.shuf",
-     "name": "shuf",
-     "line": 235,
-     "end": 236,
-     "args": [],
-     "lines": 2,
-     "doc": "",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "_has_cols",
-     "name": "_has_cols",
-     "line": 246,
-     "end": 249,
-     "args": [
-      "path",
-      "cols"
-     ],
-     "lines": 4,
-     "doc": "",
-     "constants": [],
-     "data_files": [
-      "import pyarrow.parquet"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "atlas_frame",
-     "name": "atlas_frame",
-     "line": 252,
-     "end": 268,
-     "args": [
-      "cells"
-     ],
-     "lines": 17,
-     "doc": "2026-10-30 (the four round-1 tools moved off IAM-Atlas v2, which the repository does not hold): the v2-shaped table these tools read ({cell}_mean, {cell}_sd, {cell}_donor_sd by site), served from the atlas the chain is using: IAM-Atlas v2.1 (sd from its interval, (mu_hi - mu_lo) / 3.92), or, for a sequenced sample, the IAM Sequencing Atlas at v2.1's sites (counted levels: sd 0, donor spread kept).",
-     "constants": [
-      "_C"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "_sky_in_mix_core",
-     "name": "_sky_in_mix_core",
-     "line": 271,
-     "end": 293,
-     "args": [
-      "beta",
-      "shares",
-      "counts"
-     ],
-     "lines": 23,
-     "doc": "2026-10-30 (plan 35.30, development): the residual sky (DEV-SKY-02's block-shuffle null and look-elsewhere statistic, sky_from_z, unchanged) against the sample's own composition: the Deconvolver's shares over the atlas the chain is using. z at each site = (beta - sum f mu) / sqrt(sum f^2 (sd^2 + donor_sd^2) + noise), noise the array's 0.02^2 (DEV-SKY-01) or, on sequencing, the counting variance e(",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "load_atlas_parents",
-     "name": "load_atlas_parents",
-     "line": 296,
-     "end": 304,
-     "args": [
-      "atlas_parquet"
-     ],
-     "lines": 9,
-     "doc": "",
-     "constants": [
-      "PARENTS",
-      "_C"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "sky",
-     "name": "sky",
-     "line": 307,
-     "end": 313,
-     "args": [
-      "beta",
-      "fractions",
-      "atlas_parquet"
-     ],
-     "lines": 7,
-     "doc": "Residual sky with the within-chromosome block-shuffle null and the look-elsewhere statistic by simulation (DEV-SKY-02).",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "_atlas_e",
-     "name": "_atlas_e",
-     "line": 321,
-     "end": 331,
-     "args": [
-      "atlas_parquet"
-     ],
-     "lines": 11,
-     "doc": "",
-     "constants": [
-      "ATLAS_E_CELLS",
-      "_C"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "atlas_e",
-     "name": "atlas_e",
-     "line": 334,
-     "end": 340,
-     "args": [
-      "beta",
-      "atlas_parquet"
-     ],
-     "lines": 7,
-     "doc": "Stage 3 atlas_e composition (12 array-measured circulating atlas v2 cells, DEV-ATLAS-EPIC-02 method), 8-group sums.",
-     "constants": [
-      "BLOOD8"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "nilc_e",
-     "name": "nilc_e",
-     "line": 343,
-     "end": 351,
-     "args": [
-      "beta",
-      "atlas_parquet"
-     ],
-     "lines": 9,
-     "doc": "Stage 4 array composition by a constrained internal linear combination in site space (decision T33, 2026-12-11: no needlet or scale step exists; planted mixtures covered at 0.958 against the 0.954 of a k = 2 interval; fractions not constrained to sum to 1, the sum is reported), on the atlas_e templates, 8-group sums and the noise per fraction. Development until commissioned.",
-     "constants": [
-      "BLOOD8"
-     ],
-     "data_files": [],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "percell_b",
-     "name": "percell_b",
-     "line": 354,
-     "end": 367,
-     "args": [
-      "beta",
-      "fractions",
-      "atlas_parquet"
-     ],
-     "lines": 14,
-     "doc": "Stage 5 B-cell Met-A against the composition-matched expectation on the development B-cell floor (DEV-PERCELL-01 method).",
-     "constants": [
-      "PARENTS",
-      "RM"
-     ],
-     "data_files": [
-      "metA_floors_v1_2_ALLCELLS_development.json"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "epicv2_calibrate",
-     "name": "epicv2_calibrate",
-     "line": 374,
-     "end": 396,
-     "args": [
-      "grn",
-      "red",
-      "rscript",
-      "prep"
-     ],
-     "lines": 23,
-     "doc": "EPIC v2 IDAT pair -> beta Series on EPIC v1 probe names (replicate v2 probes of one CpG averaged). SeSAMe openSesame(prep), pOOBAH-masked probes dropped. Returns (beta, meta).",
-     "constants": [
-      "SESAME_R"
-     ],
-     "data_files": [
-      "betas.csv"
-     ],
-     "traced_calls": {}
-    },
-    {
-     "file": "dev_stages.py",
-     "function": "sky_in_mix",
-     "name": "sky_in_mix",
-     "line": 398,
-     "end": 405,
-     "args": [
-      "beta",
-      "shares",
-      "counts"
-     ],
-     "lines": 8,
-     "doc": "Edit 239: the sky in the sample's own composition (see _sky_in_mix_core), with identification-only cells (stage_metaa_atlas.ID_ONLY) left out of the healthy expectation and recorded as left out.",
-     "constants": [],
-     "data_files": [],
-     "traced_calls": {}
-    }
-   ],
-   "first_entered": {
-    "route": "array",
-    "order": 79
-   }
-  },
-  {
    "file": "stage_v4.py",
    "lines": 197,
    "functions": [
@@ -6667,7 +6103,7 @@
       "dest"
      ],
      "lines": 14,
-     "doc": "DEVELOPMENT (2026-11-09, DEV-ATLAS-V21-01): a copy of a .pat(.gz) file with the n outermost CpG calls at each end of every molecule left out ('.'), the calls where library chemistry at the read ends lands (the floor by molecule position: GSE98837's end calls read 9 times its interior floor, and the effect reaches about 4 CpGs in). A molecule left with no call is dropped. Returns the path and count",
+     "doc": "(2026-11-09, DEV-ATLAS-V21-01): a copy of a .pat(.gz) file with the n outermost CpG calls at each end of every molecule left out ('.'), the calls where library chemistry at the read ends lands (the floor by molecule position: GSE98837's end calls read 9 times its interior floor, and the effect reaches about 4 CpGs in). A molecule left with no call is dropped. Returns the path and counts.",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -6684,7 +6120,7 @@
       "n"
      ],
      "lines": 25,
-     "doc": "DEVELOPMENT (2026-11-09, DEV-ATLAS-V21-01): a molecule file (.pat(.gz), hg19 CpG numbering) counted into a per-CpG count file (.lbeta: uint16 methylated and all calls at every hg19 CpG, the layout stage_seq_atlas.read_block reads), with the n outermost calls at each end of every molecule left out, exactly as trim_pat leaves them out, in one pass. With n = 0 it is the plain count (a check: it must ",
+     "doc": "(2026-11-09, DEV-ATLAS-V21-01): a molecule file (.pat(.gz), hg19 CpG numbering) counted into a per-CpG count file (.lbeta: uint16 methylated and all calls at every hg19 CpG, the layout stage_seq_atlas.read_block reads), with the n outermost calls at each end of every molecule left out, exactly as trim_pat leaves them out, in one pass. With n = 0 it is the plain count (a check: it must equal the pu",
      "constants": [
       "FLAG",
       "HG19_CPGS"
@@ -6798,11 +6234,570 @@
    "first_entered": null
   },
   {
-   "file": "dev_comp_methods.py",
+   "file": "stage_toolkit.py",
+   "lines": 406,
+   "functions": [
+    {
+     "file": "stage_toolkit.py",
+     "function": "_H",
+     "name": "_H",
+     "line": 33,
+     "end": 35,
+     "args": [
+      "b"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "_json",
+     "name": "_json",
+     "line": 38,
+     "end": 44,
+     "args": [
+      "name"
+     ],
+     "lines": 7,
+     "doc": "",
+     "constants": [
+      "DEVDIR",
+      "_C"
+     ],
+     "data_files": [
+      "dev_selftare_typeII_EPIC_v1.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "_bc",
+     "name": "_bc",
+     "line": 47,
+     "end": 49,
+     "args": [],
+     "lines": 3,
+     "doc": "",
+     "constants": [
+      "RM",
+      "_C"
+     ],
+     "data_files": [
+      "blood_composition_EPIC_v1.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "_rec",
+     "name": "_rec",
+     "line": 52,
+     "end": 53,
+     "args": [
+      "stage"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [
+      "STATUS_LABEL"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "selftare_ii",
+     "name": "selftare_ii",
+     "line": 60,
+     "end": 68,
+     "args": [
+      "beta",
+      "specimen"
+     ],
+     "lines": 9,
+     "doc": "Met-A re-read after the type II self-tare: each design mapped onto the reference arrays' scale by this array's own fixed-site anchors (DEV-SELFTARE-02).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "anchor_range",
+     "name": "anchor_range",
+     "line": 72,
+     "end": 89,
+     "args": [
+      "beta",
+      "f_neu",
+      "refs",
+      "st"
+     ],
+     "lines": 18,
+     "doc": "The span between this array's type II fixed-site anchors, R = U_II - L_II: the number self-tare II divides by, so a loss of a cell's pattern that reaches every site (which self-tare II maps away, DEV_SELFTARE_03_OUTCOME.md) shows here instead. Tared like Met-A against same-run healthy references (at least 3): R_rel = R / median(R_refs). A loss of a fraction p of the neutrophils' pattern at every s",
+     "constants": [],
+     "data_files": [
+      "dev_selftare_typeII_EPIC_v1.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "site_uncertainty",
+     "name": "site_uncertainty",
+     "line": 92,
+     "end": 99,
+     "args": [
+      "beta",
+      "st"
+     ],
+     "lines": 8,
+     "doc": "SD of (beta - frozen reference value) over this array's own fixed sites, per design and state. Returns {I_low: sd, ...}.",
+     "constants": [],
+     "data_files": [
+      "dev_selftare_typeII_EPIC_v1.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "s_for",
+     "name": "s_for",
+     "line": 102,
+     "end": 107,
+     "args": [
+      "sites",
+      "ref_values",
+      "su",
+      "st"
+     ],
+     "lines": 6,
+     "doc": "Per-site s_i for `sites` given their reference values (design from the runtime file; low state if ref < 0.5).",
+     "constants": [],
+     "data_files": [
+      "dev_selftare_typeII_EPIC_v1.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "direction",
+     "name": "direction",
+     "line": 111,
+     "end": 116,
+     "args": [
+      "beta",
+      "ref",
+      "sites"
+     ],
+     "lines": 6,
+     "doc": "D = mean over sites of |r - 0.5| - |beta - 0.5| (> 0: toward 0.5, toward disorder). ref: Series of reference values.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "direction_record",
+     "name": "direction_record",
+     "line": 119,
+     "end": 133,
+     "args": [
+      "beta",
+      "specimen",
+      "comp",
+      "refs_D"
+     ],
+     "lines": 15,
+     "doc": "Signed move toward or away from 0.5 at the neutrophil identity sites against the cell's own reference, tared on same-run references (DEV-DIRECTION-02).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "trace_cell",
+     "name": "trace_cell",
+     "line": 137,
+     "end": 151,
+     "args": [
+      "beta",
+      "su",
+      "line"
+     ],
+     "lines": 15,
+     "doc": "3b: another blood group in an isolated-neutrophil specimen, called above 3 x this array's own standard error (DEV-TOOLKIT-ADDED-02).",
+     "constants": [],
+     "data_files": [
+      "dev_selftare_typeII_EPIC_v1.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "foreign_cell",
+     "name": "foreign_cell",
+     "line": 155,
+     "end": 176,
+     "args": [
+      "beta",
+      "template",
+      "su",
+      "line"
+     ],
+     "lines": 22,
+     "doc": "3c: a non-blood template in whole blood by NNLS with the blood groups, called above 3 x this array's own standard error (DEV-TOOLKIT-ADDED-02).",
+     "constants": [],
+     "data_files": [
+      "dev_foreign_placenta_EPIC_v1.json",
+      "dev_selftare_typeII_EPIC_v1.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "brightness",
+     "name": "brightness",
+     "line": 180,
+     "end": 196,
+     "args": [
+      "beta",
+      "specimen",
+      "comp",
+      "n_draw",
+      "su",
+      "seed"
+     ],
+     "lines": 17,
+     "doc": "11b: 95 % interval on Met-A from the v3 per-site uncertainty (this array's own fixed-site noise), by Monte Carlo (DEV-TOOLKIT-ADDED-02).",
+     "constants": [],
+     "data_files": [
+      "dev_selftare_typeII_EPIC_v1.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "_mapping",
+     "name": "_mapping",
+     "line": 200,
+     "end": 205,
+     "args": [],
+     "lines": 6,
+     "doc": "",
+     "constants": [
+      "RM",
+      "_C"
+     ],
+     "data_files": [
+      "iamatlas_cpg_to_healpix_nside128.npz"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "residual_z",
+     "name": "residual_z",
+     "line": 208,
+     "end": 213,
+     "args": [
+      "beta",
+      "fractions",
+      "AP"
+     ],
+     "lines": 6,
+     "doc": "z_i = (beta_i - sum_g f_g mu_g,i) / sqrt(sum_g f_g^2 (sd^2 + s_bp^2) + 0.02^2), s_bp the between-person SD (atlas column `donor_sd`) (DEV-SKY-01 wrapper). AP: atlas parent columns.",
+     "constants": [
+      "PARENTS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "_pixmap",
+     "name": "_pixmap",
+     "line": 216,
+     "end": 218,
+     "args": [
+      "zs",
+      "pix",
+      "npix"
+     ],
+     "lines": 3,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "block_shuffle_order",
+     "name": "block_shuffle_order",
+     "line": 221,
+     "end": 227,
+     "args": [
+      "chr_keys",
+      "run",
+      "rng"
+     ],
+     "lines": 7,
+     "doc": "Permutation of positions (already in genomic order) that moves whole runs of `run` consecutive sites within each chromosome.",
+     "constants": [
+      "SKY_RUN"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "sky_from_z",
+     "name": "sky_from_z",
+     "line": 230,
+     "end": 243,
+     "args": [
+      "z",
+      "n_null",
+      "n_lee",
+      "seed",
+      "free_null"
+     ],
+     "lines": 14,
+     "doc": "",
+     "constants": [
+      "SKY_LEE_N",
+      "SKY_NULL_N",
+      "SKY_RUN"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "sky_from_z.shuf",
+     "name": "shuf",
+     "line": 235,
+     "end": 236,
+     "args": [],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "_has_cols",
+     "name": "_has_cols",
+     "line": 246,
+     "end": 249,
+     "args": [
+      "path",
+      "cols"
+     ],
+     "lines": 4,
+     "doc": "",
+     "constants": [],
+     "data_files": [
+      "import pyarrow.parquet"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "atlas_frame",
+     "name": "atlas_frame",
+     "line": 252,
+     "end": 268,
+     "args": [
+      "cells"
+     ],
+     "lines": 17,
+     "doc": "2026-10-30 (the four round-1 tools moved off IAM-Atlas v2, which the repository does not hold): the v2-shaped table these tools read ({cell}_mean, {cell}_sd, {cell}_donor_sd by site), served from the atlas the chain is using: IAM-Atlas v2.1 (sd from its interval, (mu_hi - mu_lo) / 3.92), or, for a sequenced sample, the IAM Sequencing Atlas at v2.1's sites (counted levels: sd 0, donor spread kept).",
+     "constants": [
+      "_C"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "_sky_in_mix_core",
+     "name": "_sky_in_mix_core",
+     "line": 271,
+     "end": 293,
+     "args": [
+      "beta",
+      "shares",
+      "counts"
+     ],
+     "lines": 23,
+     "doc": "2026-10-30 (plan 35.30, development): the residual sky (DEV-SKY-02's block-shuffle null and look-elsewhere statistic, sky_from_z, unchanged) against the sample's own composition: the Deconvolver's shares over the atlas the chain is using. z at each site = (beta - sum f mu) / sqrt(sum f^2 (sd^2 + donor_sd^2) + noise), noise the array's 0.02^2 (DEV-SKY-01) or, on sequencing, the counting variance e(",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "load_atlas_parents",
+     "name": "load_atlas_parents",
+     "line": 296,
+     "end": 304,
+     "args": [
+      "atlas_parquet"
+     ],
+     "lines": 9,
+     "doc": "",
+     "constants": [
+      "PARENTS",
+      "_C"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "sky",
+     "name": "sky",
+     "line": 307,
+     "end": 313,
+     "args": [
+      "beta",
+      "fractions",
+      "atlas_parquet"
+     ],
+     "lines": 7,
+     "doc": "Residual sky with the within-chromosome block-shuffle null and the look-elsewhere statistic by simulation (DEV-SKY-02).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "_atlas_e",
+     "name": "_atlas_e",
+     "line": 321,
+     "end": 331,
+     "args": [
+      "atlas_parquet"
+     ],
+     "lines": 11,
+     "doc": "",
+     "constants": [
+      "ATLAS_E_CELLS",
+      "_C"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "atlas_e",
+     "name": "atlas_e",
+     "line": 334,
+     "end": 340,
+     "args": [
+      "beta",
+      "atlas_parquet"
+     ],
+     "lines": 7,
+     "doc": "Stage 3 atlas_e composition (12 array-measured circulating atlas v2 cells, DEV-ATLAS-EPIC-02 method), 8-group sums.",
+     "constants": [
+      "BLOOD8"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "nilc_e",
+     "name": "nilc_e",
+     "line": 343,
+     "end": 351,
+     "args": [
+      "beta",
+      "atlas_parquet"
+     ],
+     "lines": 9,
+     "doc": "Stage 4 array composition by a constrained internal linear combination in site space (decision T33, 2026-12-11: no needlet or scale step exists; planted mixtures covered at 0.958 against the 0.954 of a k = 2 interval; fractions not constrained to sum to 1, the sum is reported), on the atlas_e templates, 8-group sums and the noise per fraction. Development until commissioned.",
+     "constants": [
+      "BLOOD8"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "percell_b",
+     "name": "percell_b",
+     "line": 354,
+     "end": 367,
+     "args": [
+      "beta",
+      "fractions",
+      "atlas_parquet"
+     ],
+     "lines": 14,
+     "doc": "Stage 5 B-cell Met-A against the composition-matched expectation on the development B-cell floor (DEV-PERCELL-01 method).",
+     "constants": [
+      "PARENTS",
+      "RM"
+     ],
+     "data_files": [
+      "metA_floors_v1_2_ALLCELLS_development.json"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "epicv2_calibrate",
+     "name": "epicv2_calibrate",
+     "line": 374,
+     "end": 396,
+     "args": [
+      "grn",
+      "red",
+      "rscript",
+      "prep"
+     ],
+     "lines": 23,
+     "doc": "EPIC v2 IDAT pair -> beta Series on EPIC v1 probe names (replicate v2 probes of one CpG averaged). SeSAMe openSesame(prep), pOOBAH-masked probes dropped. Returns (beta, meta).",
+     "constants": [
+      "SESAME_R"
+     ],
+     "data_files": [
+      "betas.csv"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_toolkit.py",
+     "function": "sky_in_mix",
+     "name": "sky_in_mix",
+     "line": 398,
+     "end": 405,
+     "args": [
+      "beta",
+      "shares",
+      "counts"
+     ],
+     "lines": 8,
+     "doc": "Edit 239: the sky in the sample's own composition (see _sky_in_mix_core), with identification-only cells (stage_metaa_atlas.ID_ONLY) left out of the healthy expectation and recorded as left out.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_comp_methods.py",
    "lines": 216,
    "functions": [
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "load_atlas",
      "name": "load_atlas",
      "line": 46,
@@ -6817,7 +6812,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "atlas_cells",
      "name": "atlas_cells",
      "line": 52,
@@ -6832,7 +6827,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "subset_atlas",
      "name": "subset_atlas",
      "line": 56,
@@ -6848,7 +6843,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "build_deconv",
      "name": "build_deconv",
      "line": 61,
@@ -6868,7 +6863,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "twin_merge",
      "name": "twin_merge",
      "line": 67,
@@ -6891,7 +6886,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "mixture_twin",
      "name": "mixture_twin",
      "line": 97,
@@ -6908,7 +6903,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "crlb",
      "name": "crlb",
      "line": 117,
@@ -6925,7 +6920,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "NNLS8.__init__",
      "name": "__init__",
      "line": 130,
@@ -6941,7 +6936,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "NNLS8.deconvolve",
      "name": "deconvolve",
      "line": 132,
@@ -6957,7 +6952,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "ledoit_wolf",
      "name": "ledoit_wolf",
      "line": 138,
@@ -6972,7 +6967,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "NILC.__init__",
      "name": "__init__",
      "line": 150,
@@ -6996,7 +6991,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "NILC._solve",
      "name": "_solve",
      "line": 154,
@@ -7013,7 +7008,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "NILC.deconvolve",
      "name": "deconvolve",
      "line": 165,
@@ -7030,7 +7025,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "to_groups",
      "name": "to_groups",
      "line": 176,
@@ -7047,7 +7042,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "met_a",
      "name": "met_a",
      "line": 185,
@@ -7067,7 +7062,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "ceiling_flag",
      "name": "ceiling_flag",
      "line": 195,
@@ -7085,7 +7080,7 @@
      "traced_calls": {}
     },
     {
-     "file": "dev_comp_methods.py",
+     "file": "stage_comp_methods.py",
      "function": "read_beta",
      "name": "read_beta",
      "line": 213,
@@ -7655,7 +7650,7 @@
       "sample_id"
      ],
      "lines": 22,
-     "doc": "IAM-A same-run tare (author decision 2026-10-09, option a; DEVELOPMENT - not commissioned; doors/DEV_IAMA_KIT_01.md). A_rel = A / median(A of >= MIN_REFS healthy references of the same cell read the same way: same laboratory, same library kit, same pipeline). refs: plain A values, or records {A, id[, pipeline]}; a record whose id equals sample_id is excluded; a record with a different pipeline is ",
+     "doc": "IAM-A same-run tare (author decision 2026-10-09, option a; not yet commissioned; doors/DEV_IAMA_KIT_01.md). A_rel = A / median(A of >= MIN_REFS healthy references of the same cell read the same way: same laboratory, same library kit, same pipeline). refs: plain A values, or records {A, id[, pipeline]}; a record whose id equals sample_id is excluded; a record with a different pipeline is refused. R",
      "constants": [
       "IAMA_BAND_STATE",
       "MIN_REFS"
@@ -8615,7 +8610,7 @@
       "drop"
      ],
      "lines": 44,
-     "doc": "DEVELOPMENT (2026-10-21, author: test the globe on the breast and colon tissue results): one person's sample (a tumor) against the same person's own other sample (its adjacent normal), on the atlas's layout, by the globe's block rule without the atlas: each site's difference, centered and scaled by the pair's own spread (MAD x 1.4826), blocks of BLOCK neighboring measured sites, the block mean in ",
+     "doc": "(2026-10-21, author: test the globe on the breast and colon tissue results): one person's sample (a tumor) against the same person's own other sample (its adjacent normal), on the atlas's layout, by the globe's block rule without the atlas: each site's difference, centered and scaled by the pair's own spread (MAD x 1.4826), blocks of BLOCK neighboring measured sites, the block mean in its own bloc",
      "constants": [
       "ATLAS",
       "BLOCK",
@@ -19636,11 +19631,11 @@
      "doc": "Every Deconvolver tool on one sequenced sample, on Atlas_IAMCell_v3. Ccpg: the chain's per-CpG counts (stage_law_sphere.count_pat_cpg: meth/calls in two read halves); route: the intake's route (recorded); C_units: the sample's pixel counts, used only to measure its copy overdispersion when the marker CpGs alone are too thin; loose_share: the sample's own loose share (the unknown cell's layout); li",
      "constants": [
       "BH_Q",
-      "DEV_LABEL",
       "K_COVER",
       "LAW_REFERENCE_MAIN",
       "LINEAGE_RHO",
-      "PHI"
+      "PHI",
+      "STATUS_LABEL"
      ],
      "data_files": [
       "Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet"

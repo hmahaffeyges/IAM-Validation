@@ -4,7 +4,7 @@ history, NOT CHAIN-VERIFIED, until it is rerun through the chain (CANON/chain_ga
 Generated; checkpoint.sh runs it. Writes Biological_Physics/MethylPhys/NOT_CHAIN_VERIFIED.md."""
 import re, os, glob, json, sys
 def section():
-    D = "Biological_Physics/MethylPhys/doors/"; CI = re.compile(r"(?m)^\s*(from|import)\s+(conductor_v3|stage_\w+|dev_stages|cmb_tools|sky_statistics)\b")
+    D = "Biological_Physics/MethylPhys/doors/"; CI = re.compile(r"(?m)^\s*(from|import)\s+(conductor_v3|stage_\w+|stage_toolkit|cmb_tools|sky_statistics)\b")
     M = json.load(open("CANON/manifest.json"))["rows"]; R = {}
     for r in M:
         if r.get("record"): R.setdefault(r["record"], []).append(r["id"])

@@ -57,34 +57,34 @@ Chain v3 is the only engine; the class-floor engine (v2) was retired on 2026-10-
 | `stage_law_constants.py` | IAM's Law for the cell: every derived constant, COMPUTED from the inputs below by the law's own equations | module present; neither run_sample.py nor conductor_v3.py calls it (toolkit, chain/TOOLKIT.md) |
 | `stage_temperature.py` | Chain stage TL: the temperature law on single molecules (PRED-TEMPERATURE-01, PHY-057). Written 2026-10-17, before any read is opened | module present; neither run_sample.py nor conductor_v3.py calls it (toolkit, chain/TOOLKIT.md) |
 
-## Behind development flags (DEVELOPMENT - not commissioned; never part of a reading)
+## Behind development flags (not yet commissioned; never part of a reading)
 
 | flag | step | implemented in | what it does |
 |---|---|---|---|
-| `--dev-direction` | `dev_stages.direction_record` | `dev_stages.py` | Signed move toward or away from 0.5 at the neutrophil identity sites against the cell's own reference, tared on same-run references (DEV-DIRECTION-02) |
-| `--dev-trace` | `dev_stages.trace_cell` | `dev_stages.py` | 3b: another blood group in an isolated-neutrophil specimen, called above 3 x this array's own standard error (DEV-TOOLKIT-ADDED-02) |
-| `--dev-foreign` | `dev_stages.foreign_cell` | `dev_stages.py` | 3c: a non-blood template in whole blood by NNLS with the blood groups, called above 3 x this array's own standard error (DEV-TOOLKIT-ADDED-02) |
-| `--dev-brightness` | `dev_stages.brightness` | `dev_stages.py` | 11b: 95 % interval on Met-A from the v3 per-site uncertainty (this array's own fixed-site noise), by Monte Carlo (DEV-TOOLKIT-ADDED-02) |
-| `--dev-nilc` | `dev_stages.nilc_e` | `dev_stages.py` | Stage 4 NILC-e composition on the atlas_e templates (DEV-NILC-01 method), 8-group sums and the noise per fraction |
-| `--dev-atlas-e` | `dev_stages.atlas_e` | `dev_stages.py` | Stage 3 atlas_e composition (12 array-measured circulating atlas v2 cells, DEV-ATLAS-EPIC-02 method), 8-group sums |
-| `--dev-percell-b` | `dev_stages.percell_b` | `dev_stages.py` | Stage 5 B-cell Met-A against the composition-matched expectation on the development B-cell floor (DEV-PERCELL-01 method) |
-| `--dev-sky` | `dev_stages.sky` | `dev_stages.py` | Residual sky with the within-chromosome block-shuffle null and the look-elsewhere statistic by simulation (DEV-SKY-02) |
-| `--dev-epic-v2` | `dev_stages.epicv2_calibrate` | `dev_stages.py` | EPIC v2 IDAT pair -> beta Series on EPIC v1 probe names (replicate v2 probes of one CpG averaged). SeSAMe openSesame(prep), pOOBAH-masked |
+| `--dev-direction` | `stage_toolkit.direction_record` | `stage_toolkit.py` | Signed move toward or away from 0.5 at the neutrophil identity sites against the cell's own reference, tared on same-run references (DEV-DIRECTION-02) |
+| `--dev-trace` | `stage_toolkit.trace_cell` | `stage_toolkit.py` | 3b: another blood group in an isolated-neutrophil specimen, called above 3 x this array's own standard error (DEV-TOOLKIT-ADDED-02) |
+| `--dev-foreign` | `stage_toolkit.foreign_cell` | `stage_toolkit.py` | 3c: a non-blood template in whole blood by NNLS with the blood groups, called above 3 x this array's own standard error (DEV-TOOLKIT-ADDED-02) |
+| `--dev-brightness` | `stage_toolkit.brightness` | `stage_toolkit.py` | 11b: 95 % interval on Met-A from the v3 per-site uncertainty (this array's own fixed-site noise), by Monte Carlo (DEV-TOOLKIT-ADDED-02) |
+| `--dev-nilc` | `stage_toolkit.nilc_e` | `stage_toolkit.py` | Stage 4 NILC-e composition on the atlas_e templates (DEV-NILC-01 method), 8-group sums and the noise per fraction |
+| `--dev-atlas-e` | `stage_toolkit.atlas_e` | `stage_toolkit.py` | Stage 3 atlas_e composition (12 array-measured circulating atlas v2 cells, DEV-ATLAS-EPIC-02 method), 8-group sums |
+| `--dev-percell-b` | `stage_toolkit.percell_b` | `stage_toolkit.py` | Stage 5 B-cell Met-A against the composition-matched expectation on the development B-cell floor (DEV-PERCELL-01 method) |
+| `--dev-sky` | `stage_toolkit.sky` | `stage_toolkit.py` | Residual sky with the within-chromosome block-shuffle null and the look-elsewhere statistic by simulation (DEV-SKY-02) |
+| `--dev-epic-v2` | `stage_toolkit.epicv2_calibrate` | `stage_toolkit.py` | EPIC v2 IDAT pair -> beta Series on EPIC v1 probe names (replicate v2 probes of one CpG averaged). SeSAMe openSesame(prep), pOOBAH-masked |
 
 ## The toolkit (chain/TOOLKIT.md) - built; each stage wired only after its check passed
 
 | stage (SOP 2b) | name | module | status |
 |---|---|---|---|
 | 3 | Atlas deconvolution | `chain/deconv_v2.py` | toolkit: not yet wired into chain v3 |
-| 3b | Trace-cell detection | `chain/dev_stages.py` | toolkit: not yet wired into chain v3 |
-| 3c | Foreign-cell detection | `chain/dev_stages.py` | toolkit: not yet wired into chain v3 |
-| 4 | NILC component separation | `chain/dev_stages.py` | toolkit: not yet wired into chain v3 |
+| 3b | Trace-cell detection | `chain/stage_toolkit.py` | toolkit: not yet wired into chain v3 |
+| 3c | Foreign-cell detection | `chain/stage_toolkit.py` | toolkit: not yet wired into chain v3 |
+| 4 | NILC component separation | `chain/stage_toolkit.py` | toolkit: not yet wired into chain v3 |
 | 4 | NILC helper: lineage splitter | `chain/Lineage_Splitter/lineage_splitter.py` | toolkit: not yet wired into chain v3 |
-| 10 | Directional decomposition | `chain/dev_stages.py` | toolkit: not yet wired into chain v3 |
-| 11 | Sky map | `chain/dev_stages.py` | toolkit: not yet wired into chain v3 |
-| 11b | Surface brightness | `chain/dev_stages.py` | toolkit: not yet wired into chain v3 |
+| 10 | Directional decomposition | `chain/stage_toolkit.py` | toolkit: not yet wired into chain v3 |
+| 11 | Sky map | `chain/stage_toolkit.py` | toolkit: not yet wired into chain v3 |
+| 11b | Surface brightness | `chain/stage_toolkit.py` | toolkit: not yet wired into chain v3 |
 | 12 | Sky statistics | `chain/sky_statistics.py` | toolkit: not yet wired into chain v3 |
 | 12b | Difference map | `chain/serial_mode.py` | wired into chain v3 (optional input; see chain/TOOLKIT.md) |
-| 5 | Met-A per cell (B cells) | `chain/dev_stages.py` | toolkit: not yet wired into chain v3 |
-| 8 | Self-tare on type II fixed sites | `chain/dev_stages.py` | wired into chain v3: always runs (Stage T step 1); see chain/TOOLKIT.md |
-| 1 | EPIC v2 calibration | `chain/dev_stages.py` | toolkit: not yet wired into chain v3 |
+| 5 | Met-A per cell (B cells) | `chain/stage_toolkit.py` | toolkit: not yet wired into chain v3 |
+| 8 | Self-tare on type II fixed sites | `chain/stage_toolkit.py` | wired into chain v3: always runs (Stage T step 1); see chain/TOOLKIT.md |
+| 1 | EPIC v2 calibration | `chain/stage_toolkit.py` | toolkit: not yet wired into chain v3 |

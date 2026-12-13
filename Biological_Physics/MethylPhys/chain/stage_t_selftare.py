@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """stage_t_selftare.py - Stage T step 1, the self-tare (self-tare II; adopted 2026-10-04 and run by conductor_v3.stage_t_selftare_ii on every
-reading). Moved here unchanged from dev_stages.py on 2026-10-22 (Decoder finding F23): the step is commissioned and runs on every reading, so it
+reading). Moved here unchanged from stage_toolkit.py on 2026-10-22 (Decoder finding F23): the step is commissioned and runs on every reading, so it
 does not belong in the development module. Its matrix moved unchanged too, from Runtime Matrices/Development/dev_selftare_typeII_EPIC_v1.json
 to Runtime Matrices/Stage_T/selftare_typeII_EPIC_v1.json (same sha256), and is now a frozen input pinned by the release check (F1).
 

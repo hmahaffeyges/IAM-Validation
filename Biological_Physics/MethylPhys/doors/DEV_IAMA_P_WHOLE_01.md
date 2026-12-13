@@ -1,6 +1,6 @@
 # DEV-IAMA-P-WHOLE-01 — the neutrophil IAM-A position P measured on whole files (development, 2026-10-08)
 
-**DEVELOPMENT - not commissioned.** Calibration of a development stage; no locked value and no result changes.
+**not yet commissioned.** Calibration of a development stage; no locked value and no result changes.
 
 **Why.** P (the healthy neutrophil's distance from ε₀, the frozen denominator of IAM-A) was frozen in v1 on the first 60,000,000 bytes of
 each Loyfer granulocyte file (one stretch of chr1). DEV-IAMA-REAL-01 then read the same three healthy files whole: the copy error over the

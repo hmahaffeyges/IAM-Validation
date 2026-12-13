@@ -1,6 +1,6 @@
 # DEV-IAMA-KIT-01 — is the Swift kit's high IAM-A a read-end artefact? (development, 2026-10-09)
 
-**DEVELOPMENT - not commissioned.** Written before the clipped readings below were made.
+**not yet commissioned.** Written before the clipped readings below were made.
 
 **Observation (session 2).** Donor 6's neutrophils: TruSeq / HiSeq X IAM-A 1.047 (Normal); Swift / HiSeq X 1.167 and Swift / NovaSeq 1.159.
 Swift Accel-NGS libraries add a low-complexity tail at one read end, and the bases next to it read artificially unmethylated. At a truly

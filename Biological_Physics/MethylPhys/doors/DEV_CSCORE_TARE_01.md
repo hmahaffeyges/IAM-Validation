@@ -1,6 +1,6 @@
 # DEV-CSCORE-TARE-01 — the Met-A C-score is tared the same way as Met-A (development)
 
-**DEVELOPMENT - not commissioned.** Data: Box Run 1 job C (`s3://…/results/BOXRUN1/C/C_arrays.csv`), 615 healthy arrays, 19 series.
+**not yet commissioned.** Data: Box Run 1 job C (`s3://…/results/BOXRUN1/C/C_arrays.csv`), 615 healthy arrays, 19 series.
 
 **Question.** Job C showed the untared healthy C-score median differs by laboratory (series medians 0.82 to 1.47). Is that the cell or the
 laboratory? If it is the laboratory, the C-score needs the same same-run tare Met-A already uses before any healthy band can be set.

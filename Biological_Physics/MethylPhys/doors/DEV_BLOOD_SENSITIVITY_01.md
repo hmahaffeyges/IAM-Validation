@@ -6,7 +6,7 @@ reading see a change in that cell type? Or is that the kind of group-level illus
 **Why it is not that illusion, and what the real limit is.** An array averages every cell in the tube before anyone reads it, so a
 mixture's disorder already contains the mixing itself - two cell types that differ at a site give an intermediate value, which looks
 like disorder. Knowing the fractions does not let you undo that at the molecule level. The chain handles it the only way an average
-allows: it divides by the disorder the estimated mixture PREDICTS (`dev_comp_methods.met_a`, mean H(beta) / mean H(e), e = sum f_g mu_g),
+allows: it divides by the disorder the estimated mixture PREDICTS (`stage_comp_methods.met_a`, mean H(beta) / mean H(e), e = sum f_g mu_g),
 which answers a one-directional question - is there more disorder than the mixture explains - rather than isolating one cell type.
 That is an identifiability limit, not a fitted-class error: a within-molecule quantity cannot be recovered from a between-cell average.
 

@@ -35,7 +35,7 @@ Checks
   E9  IAM-A C-score (decision C, DEVELOPMENT): constructed independent copy errors give C within 1 +/- 4 sqrt(2/blocks); errors clustered in one
       block of ten give C above that; the E4 report carries the C-score line
   E10 development flags (decision N): the E3 specimen with every development flag gives the same reading (A, state, A_rel, C) as without
-      flags; every development block is labelled DEVELOPMENT - not commissioned (OK, or NOT_RUN with its reason where the atlas is not
+      flags; every development block is labelled not yet commissioned (OK, or NOT_RUN with its reason where the atlas is not
       present); the report has the development section
   M1  the operations manual builds (manual/build_manual_v3.py)
 """

@@ -1,6 +1,6 @@
 # DEV-IAMA-INTAKE-01 — an intake stage for single-molecule files (Stage Q0), specification (development)
 
-**DEVELOPMENT - not commissioned. Specification only; nothing is wired.**
+**not yet commissioned. Specification only; nothing is wired.**
 
 **Why.** An array cannot reach Met-A without Stage 0 (control probes, detection, bead count, call rate, sex check, decision gate) and
 Stage 1 (calibration). A single-molecule file reaches IAM-A (Stage Q) with only one check: it must come from the pipeline the floor

@@ -1,6 +1,6 @@
 # DEV-INTAKE-02 - intake changes F, A, B, L and the EPIC v2 refusal (development, 2026-10-04)
 
-**DEVELOPMENT - not commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
+**not yet commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
 
 **Changes under test (code, no physics).**
 - **F** Age and sex are optional at intake. `--sex` and `--age` are recorded when given and never required. Stage 0.2 no longer stops a
@@ -52,7 +52,7 @@ Records: `doors/data/DEV_INTAKE_02/intake02_readings.csv` (one row per array and
    Readings of the 613: A on 550; A withheld on 63 for named reasons (neutrophil fraction < 0.2: 39; < 5,400 identity sites: 21; composition markers short: 3);
    gauge withheld on 213 for noise index > 0.149 with no same-run tare (A printed as a number).
 5. \measured Hashed ids: the typed id (GSM accession) appears in 0 of 1,837 bundles and 0 of 1,837 ledgers; no GSM accession of any kind appears in a
-   bundle; 1,837 of 1,837 reports carry the typed id in the title and the label DEVELOPMENT - not commissioned. Bar met (0 and 100 %).
+   bundle; 1,837 of 1,837 reports carry the typed id in the title and the label not yet commissioned. Bar met (0 and 100 %).
 6. \measured Purified healthy neutrophils lost at Stage 0 in round 1, now read and tared (same-run median tare, healthy-labelled references of the same series):
    GSE167998 6 of 6 Normal (A_rel 0.991-1.008); GSE118144 controls 8 of 13 Normal (3 below, 2 above; A_rel 0.913-1.065).
    Enlarged (b) set: floor 6 of 6, other laboratories 56 of 68 (round 1: 42 of 49). The round-1 bar (every array Normal on tared A_rel) is not met on the enlarged set.

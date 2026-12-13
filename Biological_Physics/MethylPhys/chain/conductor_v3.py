@@ -239,8 +239,8 @@ def stage_t_selftare_ii(beta):
     """Stage T step 1, self-tare II (adopted 2026-10-04, DEV-SELFTARE-02): per probe design, beta' = Lr + (beta - L)(Ur - Lr)/(U - L) from this
     array's own fixed-site anchors L, U and the reference arrays' Lr, Ur (stage_t_selftare.selftare_map; a design with anchors missing or U - L <= 0.1
     is left unmapped). Returns (beta', record); when the runtime file is missing, (beta, record with status NOT_RUN)."""
-    import dev_stages as DV
-    import stage_t_selftare as _ST; b2, info = _ST.selftare_map(beta)   # 2026-10-22 (F23): moved unchanged from dev_stages
+    import stage_toolkit as DV
+    import stage_t_selftare as _ST; b2, info = _ST.selftare_map(beta)   # 2026-10-22 (F23): moved unchanged from stage_toolkit
     if b2 is None: return beta, {"step": "1 self-tare II", "status": "NOT_RUN", **info}
     return b2, {"step": "1 self-tare II", "status": "OK", **info,
                 "note": "Stages A, M and MC read this array's betas mapped onto the reference arrays' scale by its own fixed-site anchors; the noise index reads the unmapped betas"}
@@ -298,8 +298,8 @@ def run_neutrophil(beta, specimen="whole blood", ref_A=None, array_type=None, sa
     if m.get("A") is not None and _sp == "isolated neutrophils":   # 2026-11-09: healthy only from the atlases; this first commissioning used references from other samples
         m["commissioning_first"] = METAA_COMMISSIONING; m["development"] = ("being re-commissioned against IAM-Atlas v2.1 alone (first commissioned against reference "
                                                                             "arrays from other samples, Stage T); the per-cell readings (cells_found, met_a_each_cell) are the chain's reading")
-    elif m.get("A") is not None and _sp == "buffy coat": m["development"] = "DEVELOPMENT - not commissioned: buffy coat (read on the whole-blood path; Met-A is commissioned on isolated neutrophils, the C-Score on whole blood)"
-    elif m.get("A") is not None: m["development"] = ("DEVELOPMENT - not commissioned: whole blood (composition, bar 7, met only on the reference laboratory's own truth sets; commissioned when met on whole bloods of known composition from an independent laboratory). This person's detection limit at their own neutrophil share is printed with the tare (Stage T).")
+    elif m.get("A") is not None and _sp == "buffy coat": m["development"] = "not yet commissioned: buffy coat (read on the whole-blood path; Met-A is commissioned on isolated neutrophils, the C-Score on whole blood)"
+    elif m.get("A") is not None: m["development"] = ("not yet commissioned: whole blood (composition, bar 7, met only on the reference laboratory's own truth sets; commissioned when met on whole bloods of known composition from an independent laboratory). This person's detection limit at their own neutrophil share is printed with the tare (Stage T).")
     _mc = stage_mc_cscore(z)
     if z is None and _mc.get("C") is None: _mc["reason"] = f"not computed: the C-Score reads Met-A's departure map, and Met-A gave none on this array ({m.get('reason') or m.get('state') or 'no reason recorded'})"
     out["met_a"] = m; out["met_a_cscore"] = stage_t_cscore(_mc, ref_A, sample_id); out["_cscore_z"] = z   # v4 sky; popped before the bundle

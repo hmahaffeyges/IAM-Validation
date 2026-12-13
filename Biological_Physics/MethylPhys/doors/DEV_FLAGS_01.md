@@ -1,12 +1,12 @@
 # DEV-FLAGS-01 - development flags for the stages likely to work, and the stages kept out (development, 2026-10-04)
 
-**DEVELOPMENT - not commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
+**not yet commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
 
 **Author decision N.** Stages likely to work go behind a development flag and are actively worked; stages that cannot work as designed stay
 out and are listed in the SOP with why.
 
 **Flagged (each writes `development.<stage>` into the bundle and a "Development (behind flags)" section into the report, labelled
-DEVELOPMENT - not commissioned; none changes the reading, the gauge or the tare).**
+not yet commissioned; none changes the reading, the gauge or the tare).**
 `--dev-nilc` (NILC-e, stage 4), `--dev-atlas-e` (atlas_e, stage 3; needs `--atlas-v2 <parquet>`), `--dev-percell-b` (stage 5 B cells, development
 floor), `--dev-sky` (stage 11 sky map + stage 12 statistics with the block-shuffle null; needs healpy), `--dev-direction` (stage 10, DEV-DIRECTION-02),
 `--dev-trace` (3b), `--dev-foreign` (3c), `--dev-brightness` (11b), `--selftare-ii` (DEV-SELFTARE-02), `--dev-epic-v2` (EPIC v2 through the

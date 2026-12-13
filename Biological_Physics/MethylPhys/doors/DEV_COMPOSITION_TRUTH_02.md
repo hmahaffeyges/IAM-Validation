@@ -1,6 +1,6 @@
 # DEV-COMPOSITION-TRUTH-02 - an adult reconstructed-mixture truth set for composition, NILC and atlas_e (development, 2026-10-04)
 
-**DEVELOPMENT - not commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
+**not yet commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
 
 **Search (author decision H), done 2026-10-04 before reading any array.** GEO E-utilities over the EPIC platforms (GPL21145, GPL23976) for
 mixture / reconstructed / flow cytometry / FACS / cell count / known proportions / artificial mixture / DNA mixture / titration, and over 450K

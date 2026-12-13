@@ -32,13 +32,13 @@ STAGES_2B = [("0", "Intake", "running (specimen rule; sex and age optional; iden
              ("11b", "Surface brightness", "development flag --dev-brightness"),
              ("12b", "Difference map", "running with --prior-betas (per-address difference; the sky drawing is not built)")]
 # toolkit stages: (stage, name, module, bundle key written when the stage is wired and runs)
-TOOLKIT_STAGES = [("3", "Atlas deconvolution (atlas_e, --dev-atlas-e)", "chain/dev_stages.py", "dev:atlas_e"),
-                  ("3b", "Trace-cell detection (--dev-trace)", "chain/dev_stages.py", "dev:trace"),
-                  ("3c", "Foreign-cell detection (--dev-foreign)", "chain/dev_stages.py", "dev:foreign"),
-                  ("4", "NILC component separation (NILC-e, --dev-nilc)", "chain/dev_stages.py", "dev:nilc"),
-                  ("10", "Directional decomposition (--dev-direction)", "chain/dev_stages.py", "dev:direction"),
-                  ("11", "Sky map (--dev-sky)", "chain/dev_stages.py", "dev:sky"),
-                  ("11b", "Surface brightness (--dev-brightness)", "chain/dev_stages.py", "dev:brightness"),
+TOOLKIT_STAGES = [("3", "Atlas deconvolution (atlas_e, --dev-atlas-e)", "chain/stage_toolkit.py", "dev:atlas_e"),
+                  ("3b", "Trace-cell detection (--dev-trace)", "chain/stage_toolkit.py", "dev:trace"),
+                  ("3c", "Foreign-cell detection (--dev-foreign)", "chain/stage_toolkit.py", "dev:foreign"),
+                  ("4", "NILC component separation (NILC-e, --dev-nilc)", "chain/stage_toolkit.py", "dev:nilc"),
+                  ("10", "Directional decomposition (--dev-direction)", "chain/stage_toolkit.py", "dev:direction"),
+                  ("11", "Sky map (--dev-sky)", "chain/stage_toolkit.py", "dev:sky"),
+                  ("11b", "Surface brightness (--dev-brightness)", "chain/stage_toolkit.py", "dev:brightness"),
                   ("12", "Sky statistics (--dev-sky)", "chain/sky_statistics.py", "dev:sky"),
                   ("12b", "Difference map", "chain/serial_mode.py", "difference_map")]   # 12b wired 2026-10-03; the rest behind development flags since 2026-10-04
 NOT_BUILT = ["apodised mask", "beam smoothing", "cell-type covariance in the separation (GLS)",
@@ -199,7 +199,7 @@ def toolkit_table(o):
         elif isinstance(rec, dict) and rec.get("status") == "ERROR": out.append((st, name, mod, "ERROR", str(rec.get("reason"))[:160]))
         elif isinstance(rec, dict) and (rec.get("error") or rec.get("status") == "FAIL"): out.append((st, name, mod, "FAIL", str(rec.get("error") or rec.get("reason"))[:160]))
         elif isinstance(rec, dict) and rec.get("status") == "REFUSED": out.append((st, name, mod, "REFUSED", str(rec.get("reason"))[:160]))
-        else: out.append((st, name, mod, "RAN" if key.startswith("dev:") else "PASS", ("DEVELOPMENT - not commissioned: ran on this specimen" if key.startswith("dev:") else "ran on this specimen") + (f" ({rec.get('status')})" if isinstance(rec, dict) and rec.get("status") else "")))
+        else: out.append((st, name, mod, "RAN" if key.startswith("dev:") else "PASS", ("not yet commissioned: ran on this specimen" if key.startswith("dev:") else "ran on this specimen") + (f" ({rec.get('status')})" if isinstance(rec, dict) and rec.get("status") else "")))
     out += [("12", n, "-", "NOT_BUILT", "listed under stage 12 as a tool to build") for n in NOT_BUILT]
     return out
 
@@ -241,12 +241,12 @@ def build(o, out, sid):
          f"<p>Tare method: step 1 self-tare II ({e(str((t.get('selftare_ii') or {}).get('status', 'not run')))}), then step 2 {e(str(t.get('method', 'median tare: not run')))}</p>",
          f"<h2 id='sec-noise-gate'>Stage 9 noise gate</h2><p>noise index N {m.get('noise_index')} ({m.get('noise_sites_measured')} of {m.get('noise_sites_total')} noise sites) | N_max {m.get('noise_gate_N_max')} | gate: {e(str(m.get('noise_gate')))}</p>",
          f"<h2 id='sec-cscore'>Stage 6 Met-A C-score</h2><p>C = <b>{c.get('C')}</b> (healthy = 1; healthy held-out range {c.get('healthy_range')}); tared C_rel <b>{c.get('C_rel')}</b> against {c.get('C_n_refs')} same-run references; call: <b>{e(str(c.get('C_call', 'not tared')))}</b>; {e(str(c.get('status', c.get('reason',''))))}</p>"
-         + (f"<p class='commissioned'>COMMISSIONED {e(str((c.get('commissioning') or {}).get('date')))} on {e(', '.join((c.get('commissioning') or {}).get('specimens', [])))}: {e(str((c.get('commissioning') or {}).get('reading_rule')))}; detection limit {e(str((c.get('commissioning') or {}).get('detection_limit')))}</p>" if c.get('commissioning') else "<p>DEVELOPMENT - not commissioned for this specimen</p>"),
+         + (f"<p class='commissioned'>COMMISSIONED {e(str((c.get('commissioning') or {}).get('date')))} on {e(', '.join((c.get('commissioning') or {}).get('specimens', [])))}: {e(str((c.get('commissioning') or {}).get('reading_rule')))}; detection limit {e(str((c.get('commissioning') or {}).get('detection_limit')))}</p>" if c.get('commissioning') else "<p>not yet commissioned for this specimen</p>"),
          (f"<h2 id='sec-iam-a'>Stage 7 maintenance error rate - {e(str(q.get('cell')))}</h2>"
           f"<p>maintenance error rate = <b>{q.get('maintenance_error_rate')}</b> &plusmn; {q.get('maintenance_error_rate_se')} ({e(str(q.get('state') or q.get('refusal', '')))}); "
           f"operating range {q.get('operating_range')}; held error {q.get('measured_held_error')} against IAM's Law {q.get('law_expected_held_error')} on the laboratory's term "
           f"{q.get('laboratory_term')}; held errors counted {q.get('held_errors_counted')}; pipeline {e(str(q.get('pipeline')))}</p>"
-          + (f"<p id='sec-iam-a-cscore'>C-score of the held errors (DEVELOPMENT - not commissioned): C = <b>{(q.get('cscore') or {}).get('C')}</b> over {(q.get('cscore') or {}).get('n_blocks')} blocks of "
+          + (f"<p id='sec-iam-a-cscore'>C-score of the held errors (not yet commissioned): C = <b>{(q.get('cscore') or {}).get('C')}</b> over {(q.get('cscore') or {}).get('n_blocks')} blocks of "
              f"{(q.get('cscore') or {}).get('block_sites')} sites (independent copy errors give 1 within {(q.get('cscore') or {}).get('se_null')}; derived, not from other readings); "
              f"halves A {((q.get('cscore') or {}).get('halves') or {}).get('A', {}).get('C')}, B {((q.get('cscore') or {}).get('halves') or {}).get('B', {}).get('C')}; band not set</p>" if q.get("cscore") else "") if q else ""),
          (f"<h2 id='sec-difference-map'>Stage 12b difference map (two draws of one person)</h2><p>{e(str(o['difference_map'].get('status')))}: "

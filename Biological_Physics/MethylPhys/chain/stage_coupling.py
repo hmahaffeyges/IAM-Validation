@@ -9,7 +9,7 @@ and flagged in development until commissioned."""
 import os, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 REF = os.path.join(HERE, "Runtime Matrices", "Coupling", "coupling_reference_v1.json")
-FLAG = "DEVELOPMENT - not commissioned (nearest-neighbor coupling, plan 49.5)"
+FLAG = "not yet commissioned (nearest-neighbor coupling, plan 49.5)"
 
 def reference(path=REF):
     return json.load(open(path)) if os.path.exists(path) else None

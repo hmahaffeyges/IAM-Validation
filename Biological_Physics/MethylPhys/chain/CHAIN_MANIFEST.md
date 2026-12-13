@@ -9,8 +9,8 @@ The LIVE column is computed by walking imports from the commissioned entry point
 | `cmb_tools.py` | no | tool |
 | `conductor_v3.py` | yes | live |
 | `deconv_v2.py` | yes | live |
-| `dev_comp_methods.py` | yes | live |
-| `dev_stages.py` | yes | live |
+| `stage_comp_methods.py` | yes | live |
+| `stage_toolkit.py` | yes | live |
 | `nilc_celltype_deconvolver.py` | no | class_era |
 | `pat_eps_fast.py` | no | tool |
 | `preflight.py` | no | tool |

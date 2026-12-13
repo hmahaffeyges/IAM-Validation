@@ -1,6 +1,6 @@
 # DEV-TOOLKIT-ADDED-02 - trace cell (3b), foreign cell (3c), surface brightness (11b) on each array's own noise; IAM-A versions (development, 2026-10-04)
 
-**DEVELOPMENT - not commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
+**not yet commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
 
 **Author decision K.** Each line is set on the array's own noise; no line comes from other arrays; beta scale = Stage 1 noob beta (no map);
 a v3 per-site uncertainty.
@@ -33,7 +33,7 @@ the single-molecule data available; they need BAM input. Written into the SOP as
 ---
 ## Outcome (recorded 2026-10-04 after the run; nothing above the line was changed)
 Box jobs 9bcbcf99 (3b, 3c) and 3003767d (11b; the first 11b run, job 9bcbcf99, returned no interval because sites without an expectation were not
-dropped - fixed in `dev_stages.brightness`, then re-run). Runtime file for 3c: `chain/Runtime Matrices/Development/dev_foreign_placenta_EPIC_v1.json`
+dropped - fixed in `stage_toolkit.brightness`, then re-run). Runtime file for 3c: `chain/Runtime Matrices/Development/dev_foreign_placenta_EPIC_v1.json`
 (963 markers + 500 placenta sites). Records: `data/DEV_TOOLKIT_ADDED_02/`.
 
 **v3 per-site uncertainty** (\measured, GSE250556 pooled replicates): SD at this array's own fixed sites, type I 0.004-0.006, type II 0.017-0.019.

@@ -353,7 +353,7 @@ def W6(seed=17):
     ok_c = sp.get("status") == "OK" and sp["kappa_pooled"] and sp["kappa"] == round(float(LC.KAPPA_POOLED), 4) and bool(sp["flags"])
     old = dict(stage="Q2", reading="IAM-A", cell="planted cell", A=0.91, band=dict(lo=0.78, hi=1.06), state="Normal", predicted=0.045, derived_line="derived_line_v1",
                band_derived=dict(lo=0.87, hi=1.18), state_derived="Normal", A_derived=1.0, predicted_derived=0.04, counting=dict(A_95=[0.90, 0.92]),
-               development="DEVELOPMENT - commissioned on healthy blood CD8 T cells", reference="the sample's own loose share (self-reference line v1)",
+               development="commissioned on healthy blood CD8 T cells", reference="the sample's own loose share (self-reference line v1)",
                held_err=float(C["err"].sum() / opp.sum()), loose_share=Lsam, sites=dict(islands={}), A_control_free=cf.get("A_control_free"),
                count=dict(loose_share=Lsam, held_err=float(C["err"].sum() / opp.sum()), held_opp=float(opp.sum())))
     o = dict(iam_a=dict(old), law_sphere=dict(control_free=cf), cell_shares=dict(cells=[dict(cell="planted cell", share=1.0)]))

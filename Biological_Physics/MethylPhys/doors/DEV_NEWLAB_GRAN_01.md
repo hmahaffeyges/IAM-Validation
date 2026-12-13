@@ -1,6 +1,6 @@
 # DEV-NEWLAB-GRAN-01 — a new laboratory's healthy granulocytes: Met-A and the tared C-score band (development, 2026-10-09)
 
-**DEVELOPMENT - not commissioned.** Checks written before any array below was read.
+**not yet commissioned.** Checks written before any array below was read.
 
 **Why.** Bar 10 of the Met-A draft note (the tared C-score band 0.751-1.409 holds on laboratories not used to set it) could not be assessed:
 every held-out healthy series in job B is a specimen the chain refuses. GSE226298 (EPIC v1, Alzheimer's disease study, one laboratory not in

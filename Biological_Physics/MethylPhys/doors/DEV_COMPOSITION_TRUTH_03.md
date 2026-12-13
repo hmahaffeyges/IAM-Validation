@@ -11,7 +11,7 @@ truth and blood. Simulated before download (atlas v2 draws as people, person spr
 truth error for the neutrophil fraction 0.003–0.005 mean, 0.013 at most (`development/sims/atlas_sims_01.py`) — four times tighter than bar 1. (Using each person's own six
 arrays instead gives 0.018 at array noise 0.04, biased low by noise in the templates; not used.)
 
-**Reading.** atlas_e unchanged (chain/dev_stages.py, IAMAtlas_v2.parquet) on each whole blood, 450K sites present; and the current
+**Reading.** atlas_e unchanged (chain/stage_toolkit.py, IAMAtlas_v2.parquet) on each whole blood, 450K sites present; and the current
 blood_composition_EPIC_v1 for bar 2. Neutrophil fraction = CD15 (granulocytes; this laboratory sorts CD15, so eosinophils sit inside the
 truth's 'neutrophil'; atlas_e's neutrophils + eosinophils + basophils are compared with it).
 

@@ -659,7 +659,7 @@ this is a consistency check; the proof is healthy sequenced samples the atlas ne
 ## The sky, NILC, the template split and B cells moved onto the atlases the repository holds (written before the synthetic runs; development)
 
 **Why:** the healthy full-chain pass found these four never run: they read IAM-Atlas v2's single file, which the repository does not hold.
-**The change** (`dev_stages.atlas_frame`, `dev_stages.sky_in_mix`): they now read the atlas the chain is using: IAM-Atlas v2.1 for an array
+**The change** (`stage_toolkit.atlas_frame`, `stage_toolkit.sky_in_mix`): they now read the atlas the chain is using: IAM-Atlas v2.1 for an array
 (its level, its interval as the uncertainty, its donor spread), or the IAM Sequencing Atlas at v2.1's sites for a sequenced sample (counted
 levels, donor spread). The sky, when no v2 file is given, reads each site's departure from the sample's own mix of atlas cells (the
 Deconvolver's shares), with the array's 0.02 noise term on arrays and the counting variance at each site's own reads on sequencing; its

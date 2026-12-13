@@ -451,7 +451,7 @@ PAIR_ABOUT = ("<b>DEVELOPMENT: one person's two samples, not commissioned by our
               "scored from it.")
 
 def build_pair(beta, ref_beta, ref_name, out_html=None, title="This sample against the same person's own other sample", drop=None):
-    """DEVELOPMENT (2026-10-21, author: test the globe on the breast and colon tissue results): one person's sample (a tumor) against the same
+    """(2026-10-21, author: test the globe on the breast and colon tissue results): one person's sample (a tumor) against the same
     person's own other sample (its adjacent normal), on the atlas's layout, by the globe's block rule without the atlas: each site's
     difference, centered and scaled by the pair's own spread (MAD x 1.4826), blocks of BLOCK neighboring measured sites, the block mean in its
     own block spread, changed beyond FW_LINE. Layers: the change (slider quiets the reference sample's map), the sample, the reference.

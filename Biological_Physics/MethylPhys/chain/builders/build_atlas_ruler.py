@@ -42,7 +42,7 @@ for d in ("I", "II"):
         k = m & (des == d); sets[f"{d}_{nm}"] = list(idx[k]); ref[f"{d}_{nm}"] = round(float(np.mean(mu[k])), 6)
 dE = mE["Infinium_Design_Type"].reindex(idx).to_numpy()   # every site's probe design: EPIC v1's where the site is on it, else 450K's
 design = {i: (a if a in ("I", "II") else b) for i, a, b in zip(idx, dE, des) if a in ("I", "II") or b in ("I", "II")}
-J = dict(version="atlas_ruler_v1", label="DEVELOPMENT - not commissioned", rule=__doc__.split("\n\n")[1].replace("\n", " "),
+J = dict(version="atlas_ruler_v1", label="not yet commissioned", rule=__doc__.split("\n\n")[1].replace("\n", " "),
          n={k: len(v) for k, v in sets.items()}, ref_anchors=ref, sets=sets, design=design,
          inputs={"atlas_sites_sha256": sha(os.path.join(AT, "sites.parquet")), **{f: sha(os.path.join(MD, f)) for f in ("HumanMethylation450k_15017482_v3.csv.gz", "HumanMethylationEPIC_manifest_v2.csv.gz", "cpgIslandExt.txt.gz")}})
 os.makedirs(os.path.dirname(OUT), exist_ok=True); json.dump(J, open(OUT, "w")); print(J["n"], J["ref_anchors"], len(design), "designs")

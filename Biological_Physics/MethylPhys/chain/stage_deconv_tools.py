@@ -26,7 +26,7 @@ from scipy.special import ndtr, ndtri
 HERE = os.path.dirname(os.path.abspath(__file__)); REF_DIR = os.path.join(HERE, "Runtime Matrices", "IAMCell_v3"); VERSION = "deconv_reference_v3"
 PHI = 1.0     # edit 380a: the counting floor (binomial, exact). Used ONLY when the sample's own phi cannot be measured (measure_phi), and then flagged
 PHI_B = PHI   # the same, in the zero-boundary sampler
-NB = 50; DEV_LABEL = "development (the Deconvolver's tools on Atlas_IAMCell_v3; not commissioned)"
+NB = 50; STATUS_LABEL = "development (the Deconvolver's tools on Atlas_IAMCell_v3; not commissioned)"
 
 
 # ===== IDENT-V3 (identification family wiring, 2026-12-10): the Deconvolver's development tools on Atlas_IAMCell_v3 =====
@@ -451,10 +451,10 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
     laboratory correction's reference; when given, the sample's levels are put on the atlas's scale by the chain's ONE laboratory correction
     (stage_conv_corr.apply_levels, unclipped) before the fit, and the platform line is metered beside it, never applied."""
     t0 = time.time(); R = ref or load_v3()
-    if R is None: return dict(status="NOT_AVAILABLE", label=DEV_LABEL, reason="Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing")
-    if Ccpg is None: return dict(status="NOT_RUN", label=DEV_LABEL, reason="needs the sample's per-CpG counts (a sequencing molecule file)")
+    if R is None: return dict(status="NOT_AVAILABLE", label=STATUS_LABEL, reason="Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing")
+    if Ccpg is None: return dict(status="NOT_RUN", label=STATUS_LABEL, reason="needs the sample's per-CpG counts (a sequencing molecule file)")
     T = R["cells"]; nC = len(T); c = counts_at(Ccpg, R["cpg"]); m = c["meth_a"] + c["meth_b"]; n = c["calls_a"] + c["calls_b"]; ok = n > 0
-    if ok.sum() < nC + 3: return dict(status="NOT_RUN", label=DEV_LABEL, reason=f"{int(ok.sum())} marker CpGs with calls; the fit needs more than the {nC} cells and the platform line's two numbers")
+    if ok.sum() < nC + 3: return dict(status="NOT_RUN", label=STATUS_LABEL, reason=f"{int(ok.sum())} marker CpGs with calls; the fit needs more than the {nC} cells and the platform line's two numbers")
     PH = measure_phi(c); basis = "the marker CpGs' two read halves"
     if PH["phi"] is None and C_units is not None: PH = measure_phi(C_units); basis = "the sample's pixels' two read halves (the marker CpGs alone too thin)"
     PH["basis"] = basis if PH["phi"] is not None else "not measured: the counting floor used"; ph = PH["phi"] if PH["phi"] is not None else PHI
@@ -506,7 +506,7 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
         if g not in lin:
             sib = [j for j in range(nC) if grp[j] == g]
             lin[g] = dict(members=[T[j] for j in sib], share=round(float(f[sib].sum()), 5), se=round(float(np.sqrt(max(Cj[np.ix_(sib, sib)].sum(), 0.0))), 5))
-    out = dict(status="OK", label=DEV_LABEL, reference=f"Atlas_IAMCell_v3 ({R['version']}, {nC} cell types, {len(R['cpg'])} marker CpGs)", route=route,
+    out = dict(status="OK", label=STATUS_LABEL, reference=f"Atlas_IAMCell_v3 ({R['version']}, {nC} cell types, {len(R['cpg'])} marker CpGs)", route=route,
                markers_read=int(ok.sum()), markers=int(len(R["cpg"])), overdispersion=PH,
                instrument=platform_meter(y, nn, A, S, ph, fm), laboratory_correction=labrec,   # decision D3: the line metered, never applied
                raw_sum=round(fit["raw_sum"], 5), reference_levels=ref_levels, goodness_of_fit=gof, cells=cells, lineages=sorted(lin.values(), key=lambda r: -r["share"]),

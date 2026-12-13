@@ -187,7 +187,7 @@ def compare_cells_sites(rows, values_dir, group_col, a, b, plant=None, seed=2026
         t = d0[k] / se[k] if se[k] > 0 else np.nan
         res[c] = dict(departure_pct=round(100 * d0[k], 4), se_pct=round(100 * se[k], 4), t=round(float(t), 2), call="groups differ" if abs(t) >= 2 else "no difference found",
                       smallest_findable_pct=round(200 * se[k], 4), share_median=round(float(P.loc[ppl, c].median()), 4), identity_sites=int(np.isfinite(T[c]).sum()))
-    return dict(flag="DEVELOPMENT - Group-A per cell, site by site, against IAM-Atlas v2.1 alone", people=len(ppl), n_a=int(gA.sum()), n_b=int((1 - gA).sum()),
+    return dict(flag="Group-A per cell, site by site, against IAM-Atlas v2.1 alone", people=len(ppl), n_a=int(gA.sum()), n_b=int((1 - gA).sum()),
                 sites=int(Xm.shape[1]), weighting="each site by 1 / its residual variance across the people" if WEIGHTED else "equal", cells=res, planted=(dict(cell=plant[0], loss=plant[1], half=plant[2]) if plant else None))
 
 

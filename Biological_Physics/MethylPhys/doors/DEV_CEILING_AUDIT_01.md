@@ -27,7 +27,7 @@ counted as NOT detected - a false negative. The direction of the error is the sa
 tumors leave the healthy range, and cannot overstate it. That argument is about the direction of a known inequality, not an estimate
 of how many were affected, which remains unknown until the arrays are re-read.
 
-**The fix, already in.** `chain/dev_comp_methods.ceiling_flag` records the same diagnostic for the composition-aware reading: the
+**The fix, already in.** `chain/stage_comp_methods.ceiling_flag` records the same diagnostic for the composition-aware reading: the
 mean beta of the sites the estimated MIXTURE expects to be methylated, and whether it has crossed one half. Every future tissue or
 whole-blood reading carries it.
 

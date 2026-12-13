@@ -7,7 +7,7 @@ Usage: python3 sky_seq_diag.py WORKDIR OUT.txt"""
 import sys, os, json, subprocess, numpy as np, pandas as pd, pyarrow.parquet as pq
 W, OUT = sys.argv[1:3]; os.makedirs(W, exist_ok=True)
 C = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "chain"); sys.path.insert(0, C)
-import stage_seq_atlas as Q, stage_seq_values as SV, stage_metaa_atlas as SA, dev_stages as DV
+import stage_seq_atlas as Q, stage_seq_values as SV, stage_metaa_atlas as SA, stage_toolkit as DV
 ids = pq.read_table(os.path.join(SA.ATLAS, "sites.parquet")).column("cpg").to_pylist()
 K = pq.read_table(os.path.join(SA.ATLAS, "sites_sequencing_key.parquet")).to_pandas().drop_duplicates("probe").set_index("probe")["loyfer_cpg_index"]
 cpg = pd.Series(ids, index=ids).map(K).dropna().astype(np.int64)

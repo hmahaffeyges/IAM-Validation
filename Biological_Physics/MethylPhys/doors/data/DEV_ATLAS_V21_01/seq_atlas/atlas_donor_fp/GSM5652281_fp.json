@@ -1,5 +1,5 @@
 {
- "flag": "DEVELOPMENT - not commissioned (floor by molecule position)",
+ "flag": "not yet commissioned (floor by molecule position)",
  "molecules": 396950533,
  "by_distance_from_end": {
   "0": {

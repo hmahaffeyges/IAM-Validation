@@ -31,8 +31,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 CHAIN = "Biological_Physics/MethylPhys/chain"; DOORS = "Biological_Physics/MethylPhys/doors/"; REG = "CANON/chain_versions.json"
 ADDS = re.compile(r"(?i)^\*\*Synthetic test:\*\*|^\*\*Bars?\b|^## Outcome|^\*\*Status: rule|^\*\*Sealed|^## Bars?\b")
 LINE_NUMS = re.compile(r"(?<![\d.])(0\.0298|0\.0555|0\.74128\d*|0\.0402|0\.0347)(?!\d)")
-CHAIN_IMPORT = re.compile(r"(?m)^\s*(from|import)\s+(conductor_v3|stage_\w+|dev_stages|cmb_tools|sky_statistics)\b")
-PIECES = re.compile(r"(?m)(?:^|;)\s*(?:from|import)\s+(conductor_v3|stage_\w+|dev_stages|cmb_tools|sky_statistics|report_globe_v4|globe_viewer|report_v\w+|run_sample)\b")
+CHAIN_IMPORT = re.compile(r"(?m)^\s*(from|import)\s+(conductor_v3|stage_\w+|stage_toolkit|cmb_tools|sky_statistics)\b")
+PIECES = re.compile(r"(?m)(?:^|;)\s*(?:from|import)\s+(conductor_v3|stage_\w+|stage_toolkit|cmb_tools|sky_statistics|report_globe_v4|globe_viewer|report_v\w+|run_sample)\b")
 ONE_COMMAND = re.compile(r"run_sample\.py")
 SCOPE_F = ("Biological_Physics/MethylPhys/doors/data/", "website/art/")
 OWN_PAT = re.compile(r"\\\.pat\\\.gz|\.pat\.gz")

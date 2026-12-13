@@ -1,6 +1,6 @@
 # DEV-METAA-SENS-01 — does Met-A move when the neutrophil loses its pattern? (constructed positive control, development, 2026-10-09)
 
-**DEVELOPMENT - not commissioned.** Checks written before any reading below the line.
+**not yet commissioned.** Checks written before any reading below the line.
 
 **Why.** Every Met-A commissioning bar so far is a specificity bar (healthy reads Normal). A gauge that always printed 1.00 would pass them.
 Job B found no in-scope real positive control: the treated and myeloid sets are cell lines, bone marrow or untared; the infection set's

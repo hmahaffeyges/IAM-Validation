@@ -78,15 +78,15 @@ def derive():
                               "status": "module present; neither run_sample.py nor conductor_v3.py calls it (toolkit, chain/TOOLKIT.md)"})
     tk = _toolkit()
     dev = []
-    if "_dev_run" in rs and os.path.exists(os.path.join(HERE, "dev_stages.py")):   # development flags (2026-10-04, doors/DEV_FLAGS_01.md)
-        dt = ast.parse(open(os.path.join(HERE, "dev_stages.py"), encoding="utf-8").read()); dd = {n.name: n for n in dt.body if isinstance(n, ast.FunctionDef)}
+    if "_dev_run" in rs and os.path.exists(os.path.join(HERE, "stage_toolkit.py")):   # development flags (2026-10-04, doors/DEV_FLAGS_01.md)
+        dt = ast.parse(open(os.path.join(HERE, "stage_toolkit.py"), encoding="utf-8").read()); dd = {n.name: n for n in dt.body if isinstance(n, ast.FunctionDef)}
         # --selftare-ii is a no-op alias since 2026-10-04: self-tare II is Stage T step 1 (conductor_v3.stage_t_selftare_ii, live path)
         for flag, fn in (("--dev-direction", "direction_record"), ("--dev-trace", "trace_cell"), ("--dev-foreign", "foreign_cell"),
                          ("--dev-brightness", "brightness"), ("--dev-nilc", "nilc_e"), ("--dev-atlas-e", "atlas_e"), ("--dev-percell-b", "percell_b"),
                          ("--dev-sky", "sky"), ("--dev-epic-v2", "epicv2_calibrate")):
             if fn in dd and flag in rs:
-                dev.append({"flag": flag, "step": f"dev_stages.{fn}", "where": "dev_stages.py", "implements": _doc(dd[fn]),
-                            "status": "DEVELOPMENT - not commissioned: runs only with the flag; written under bundle['development']; not part of the reading"})
+                dev.append({"flag": flag, "step": f"stage_toolkit.{fn}", "where": "stage_toolkit.py", "implements": _doc(dd[fn]),
+                            "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"})
     return {"engine": "v3", "live_path": live, "not_in_live_path": not_wired, "toolkit": tk, "development_flags": dev,
             "counts": {"live": len(live), "not_wired": len(not_wired), "toolkit_rows": len(tk), "development_flags": len(dev)}}
 
@@ -165,7 +165,7 @@ def write(d):
         for s in d["not_in_live_path"]:
             L.append(f"| `{s['step']}` | {s['implements']} | {s['status']} |")
     if d.get("development_flags"):
-        L += ["", "## Behind development flags (DEVELOPMENT - not commissioned; never part of a reading)", "",
+        L += ["", "## Behind development flags (not yet commissioned; never part of a reading)", "",
               "| flag | step | implemented in | what it does |", "|---|---|---|---|"]
         for s in d["development_flags"]:
             L.append(f"| `{s['flag']}` | `{s['step']}` | `{s['where']}` | {s['implements']} |")

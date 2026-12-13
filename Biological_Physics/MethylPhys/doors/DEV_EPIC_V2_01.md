@@ -1,6 +1,6 @@
 # DEV-EPIC-V2-01 - EPIC v2 support behind a development flag (development, 2026-10-04)
 
-**DEVELOPMENT - not commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
+**not yet commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
 
 **Author decision M.** EPIC v2 is refused at intake now; in development build support: a calibrator that reads EPIC v2, a v2 neutrophil floor,
 a v2 replicate test, behind a flag.

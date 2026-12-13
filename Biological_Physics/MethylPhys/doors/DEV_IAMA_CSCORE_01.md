@@ -1,6 +1,6 @@
 # DEV-IAMA-CSCORE-01 - the IAM-A C-score (development, 2026-10-04)
 
-**DEVELOPMENT - not commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
+**not yet commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
 
 **Definition (author decision C).** For one site table (Stage Q), sites in genomic order (chromosome, CpG index) are cut into blocks of
 1,000 consecutive sites. Per block b: opportunities o_b and isolated copy errors k_b. With the reading's own copy error eps (Stage Q),

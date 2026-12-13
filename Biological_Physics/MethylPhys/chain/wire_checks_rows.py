@@ -131,7 +131,7 @@ def W_D09(seeds=8, L=0.16, kappa=0.8, meter=0.003):
 SU = {"I_low": 0.015, "I_high": 0.02, "II_low": 0.02, "II_high": 0.025}
 
 def W_J03(n=200):
-    """J03 foreign DNA template fit on arrays (dev_stages.foreign_cell). Question: does a template not in the atlas (placenta) explain part of
+    """J03 foreign DNA template fit on arrays (stage_toolkit.foreign_cell). Question: does a template not in the atlas (placenta) explain part of
     an array sample, at which call line? Options: O1 as on main: development flag --dev-foreign, NNLS with the blood groups, called at
     f > 3 se; O2 the same fit called at the agreed k = 2 (f > 2 se); (the law-built unknown column of AT18 was decided against: AT18 B3).
     Planted: the template file's sites, blood groups' profiles and template (Runtime Matrices/Development/dev_foreign_placenta_EPIC_v1.json);
@@ -142,7 +142,7 @@ def W_J03(n=200):
       B2  at share 0.05, coverage of f +/- 2 se compare P_IN within 2 binomial se (the fit's own uncertainty; the same for both lines).
       B3  detection at 0.02 and 0.05 reported; one line is better only if its detection differs from the other's at k = 2.
     Choice rule: lines meeting B1 and B2; main (O1) wins ties; O2 only if O1 fails B1 or O2 is better by B3. Development flag either way."""
-    import pandas as pd, dev_stages as DS
+    import pandas as pd, stage_toolkit as DS
     T = DS._json("dev_foreign_placenta_EPIC_v1.json"); B = DS._bc(); sites = pd.Index(T["sites"])
     prof = pd.DataFrame(T["blood_profiles"], index=sites)[B["groups"]]; tmpl = pd.Series(T["template"], index=sites, dtype="float64")
     ok_ = prof.notna().all(1) & tmpl.notna(); prof, tmpl = prof[ok_], tmpl[ok_]

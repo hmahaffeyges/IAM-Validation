@@ -48,7 +48,7 @@ GSE206709 (National Jewish), read with atlas_e unchanged, bars 1–2 as written.
 taken from each paper before scoring.
 
 ## Correction to the truth-set list (2026-10-09, late; checked against the code and the papers)
-1. **atlas_e holds the 12 circulating blood cells only** (chain/dev_stages.py ATLAS_E_CELLS: no macrophages, no epithelium). Lavage samples
+1. **atlas_e holds the 12 circulating blood cells only** (chain/stage_toolkit.py ATLAS_E_CELLS: no macrophages, no epithelium). Lavage samples
    (~85 % macrophages) cannot be read by atlas_e unchanged; the lavage simulation above used an 11-cell lung panel, a different method.
    Lavage sets therefore test atlas v2's templates in the lung, not atlas_e, and do not count toward bars 1–2.
 2. **GSE122126 (Moss 2018) is not a neutrophil truth set.** Its 9 genomic-DNA mixes put liver, lung, neuron or colon DNA at 0–10 % into one

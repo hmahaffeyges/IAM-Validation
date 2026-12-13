@@ -96,7 +96,6 @@ Read from the code at build time: the one command can load **67 Python files** h
 | `MethylPhys_Interface/report_v4.py` | 1,052 | 66 | 17 | 17 |
 | `MethylPhys_Interface/report_v3.py` | 293 | 9 | 9 | 9 |
 | `MethylPhys_Interface/report_figs_v4.py` | 249 | 13 | 6 | 2 |
-| `dev_stages.py` | 406 | 30 | 1 | 0 |
 | `stage_v4.py` | 197 | 11 | 4 | 2 |
 | `stage_deconv_v21.py` | 221 | 7 | 4 | 0 |
 | `stage_q2_selfref.py` | 696 | 57 | 0 | 11 |
@@ -105,7 +104,8 @@ Read from the code at build time: the one command can load **67 Python files** h
 | `MethylPhys_Interface/info_sphere_viewer.py` | 194 | 5 | 0 | 0 |
 | `stage_t_selftare.py` | 90 | 5 | 0 | 0 |
 | `stage_seq_values.py` | 256 | 14 | 0 | 0 |
-| `dev_comp_methods.py` | 216 | 17 | 0 | 0 |
+| `stage_toolkit.py` | 406 | 30 | 0 | 0 |
+| `stage_comp_methods.py` | 216 | 17 | 0 | 0 |
 | `deconv_v2.py` | 74 | 3 | 0 | 0 |
 | `sky_statistics.py` | 112 | 6 | 0 | 0 |
 | `stage_q0_intake.py` | 225 | 10 | 0 | 0 |
@@ -1219,7 +1219,7 @@ late-copied DNA? The timing is from cell lines, not each type's own.
 
 **What it is:** Atlas_V21/sex_chromosome_sites_v21.json, sky_order_v21.npz, territories_seq_band_v1.json; Celltype_Marker/ (README.md, detection_panel_v3.json, iamatlas_celltype_markers_v0_2.json, iamatlas_celltype_markers_v0_3_TRIAL.json, percell_exclusivity_v0.json, twin_family_thresholds_v1.json); Development/ (dev_foreign_placenta_EPIC_v1.json, dev_metA_450K_neutrophils_v0.json, dev_selftare_450K_v0.json); Directional Panel/ (bidirectional_decomposition.py, directional_panels_v1_0.json); Met_A_Floors/README.md, metA_floors_v1_2_ALLCELLS_development.json, neutrophil_reference_v1_1.json; Patient_CMB/ (README.md, build_healpix_mapping.py, iamatlas_cpg_to_healpix_nside128.npz, presence_floors_v1.json); Report/report_text.json; Stage_T/atlas_ruler_v1.json, selftare_typeII_EPIC_v1.json; trace_detection_panel_v1.json; the README files of the Seq_Atlas folders.
 
-**Physics / equation:** None of these carries a number derived from IAM's Law. They are site lists, display orders, report text, retired references and development panels, read by other modules (`reference_globes.py`, `report_v4.py`, `stage_metaa_atlas.py`, `dev_stages.py`, `stage_t_selftare.py` and others), each described in the Decoder entry of the function that loads it.
+**Physics / equation:** None of these carries a number derived from IAM's Law. They are site lists, display orders, report text, retired references and development panels, read by other modules (`reference_globes.py`, `report_v4.py`, `stage_metaa_atlas.py`, `stage_toolkit.py`, `stage_t_selftare.py` and others), each described in the Decoder entry of the function that loads it.
 
 **How the chain uses it:** Recorded by size and hash in every bundle (`run_sample.py::_versions`). `metA_floors_v1_2_ALLCELLS_development.json` is named by `stage_m_met_a.py` as kept for development and not read there.
 
@@ -2392,7 +2392,7 @@ reference arrays' range, `noise_gate_EPIC_v1.json`), the state is shown only aft
 
 **Label: standard method** (normalization against references run the same way).
 
-- **Step 1, self-tare II** (`dev_stages.selftare_map`, on every reading since 2026-10-04). Each probe design (type I, type II) is mapped
+- **Step 1, self-tare II** (`stage_toolkit.selftare_map`, on every reading since 2026-10-04). Each probe design (type I, type II) is mapped
   onto the 6 reference arrays' scale by this array's own anchors: β' = L_r + (β − L)(U_r − L_r)/(U − L), with L and U this array's mean β
   over its own fixed low and high sites of that design, and L_r and U_r the same means on the reference arrays (type I 0.0186 and 0.9820;
   type II 0.0555 and 0.9486). It maps only the 6,963 sites Stages A and M read (the 6,000 identity sites and the 963 markers). A design
@@ -2543,7 +2543,7 @@ The C-Score's same-run tare and its call against the band (above 1.152 a cluster
 
 ### `conductor_v3.py::stage_t_selftare_ii`
 
-Stage T step 1: runs `dev_stages.selftare_map` on the array and returns the mapped values with the anchors and maps; unmapped values and a
+Stage T step 1: runs `stage_toolkit.selftare_map` on the array and returns the mapped values with the anchors and maps; unmapped values and a
 NOT_RUN record if the map file is missing.
 
 *Code:* `conductor_v3.py` line 238 (9 lines) · arguments: beta · calls: array run 1
@@ -2567,12 +2567,12 @@ The whole conductor, in the order above. Returns the array reading's records (mi
 
 *Code:* `conductor_v3.py` line 259 (54 lines) · arguments: beta, specimen, ref_A, array_type, sample_id · calls: array run 1 · constants read: `BUILD`, `CSCORE_COMMISSIONING`, `METAA_COMMISSIONING`, `MIN_NOISE_FRACTION`
 
-### `dev_stages.py::_json`
+### `stage_toolkit.py::_json`
 
 Loads a file from `Runtime Matrices/Development` once and keeps it; the self-tare matrix's old name reads the moved file
 (`stage_t_selftare._json`), so older scripts still run.
 
-*Code:* `dev_stages.py` line 38 (7 lines) · arguments: name · calls: array run 1 · constants read: `DEVDIR`, `_C` · files named: `dev_selftare_typeII_EPIC_v1.json`
+*Code:* `stage_toolkit.py` line 38 (7 lines) · arguments: name · calls: not called on the traced runs · constants read: `DEVDIR`, `_C` · files named: `dev_selftare_typeII_EPIC_v1.json`
 
 ### `stage_t_selftare.py::curve_cal`
 
@@ -2701,7 +2701,7 @@ This array's mean β over each of the four fixed-site sets (type I low and high,
 ### `stage_t_selftare.py::selftare_map`
 
 Stage T step 1, as described above: maps each design's values by β' = L_r + (β − L)(U_r − L_r)/(U − L) at the sites whose design is
-recorded and returns the maps' anchors and slopes. Moved unchanged from `dev_stages.py` on 2026-10-22 (finding F23); `dev_stages` keeps
+recorded and returns the maps' anchors and slopes. Moved unchanged from `stage_toolkit.py` on 2026-10-22 (finding F23); `stage_toolkit` keeps
 both names for older scripts.
 
 *Code:* `stage_t_selftare.py` line 42 (12 lines) · arguments: beta, st · calls: not called on the traced runs · files named: `Runtime Matrices/Stage_T/selftare_typeII_EPIC_v1.json`
@@ -2967,7 +2967,7 @@ For the second sealed test: a pure array passes when it reads at least 0.80 of i
 
 ## 7b. The Deconvolver's development tools: `stage_deconv_tools.py`
 
-Edit 358, development. Every sequenced sample, on every route (tissue, whole blood, sorted cells, plasma and other cell-free DNA), is also read by the Deconvolver's full development toolset, beside the commissioned Deconvolver of section 7, which stays unchanged until the new one is accepted. It works on the per-unit counts the Law Sphere's counter has already made for the sample (methylated calls and calls in two read halves; held, unwritten and loose molecules), so it adds no pass over the molecules. Its reference (`Runtime Matrices/Deconv_Tools/deconv_tools_ref_v1*`) is built once from the IAM Sequencing Atlas's stored unit counts and the megakaryocyte column: each cell type's level and molecule-class profile per unit, its reference calls, the person-to-person spread from the atlas's deposited noise maps, the lineages the reference cannot separate, and each cell's range in 33 healthy plasmas measured by this same code. Written under bundle `development.deconv_tools` and printed in the report's page 'The Deconvolver's tools: which cells, how sure'. Development, not commissioned: its acceptance test is planned on a dataset it has never seen. Module constants: REF_DIR (Runtime Matrices/Deconv_Tools), VERSION ('deconv_tools_ref_v1'), PHI and PHI_B (the copy overdispersion, 1.5, in the fit and the zero-boundary sampler), NB (50 jackknife blocks) and DEV_LABEL (the development label every reading carries). Reference files: deconv_tools_ref_v1.json (the record: cell types, lineage groups, region factors G, which types carry a measured class profile, the healthy-plasma ranges, the build's sources and each part's SHA-256), deconv_tools_ref_v1_units (the units read and the axis units), deconv_tools_ref_v1_P (levels), deconv_tools_ref_v1_Q_held, deconv_tools_ref_v1_Q_unm and deconv_tools_ref_v1_Q_loose (the held, unwritten and loose molecule profiles), deconv_tools_ref_v1_N (reference calls), deconv_tools_ref_v1_Nc (class counts) and deconv_tools_ref_v1_SIG (person-to-person spread). Built by jobs/deconv_ref_build.py from stored counts; rebuilt, never edited.
+Edit 358, development. Every sequenced sample, on every route (tissue, whole blood, sorted cells, plasma and other cell-free DNA), is also read by the Deconvolver's full development toolset, beside the commissioned Deconvolver of section 7, which stays unchanged until the new one is accepted. It works on the per-unit counts the Law Sphere's counter has already made for the sample (methylated calls and calls in two read halves; held, unwritten and loose molecules), so it adds no pass over the molecules. Its reference (`Runtime Matrices/Deconv_Tools/deconv_tools_ref_v1*`) is built once from the IAM Sequencing Atlas's stored unit counts and the megakaryocyte column: each cell type's level and molecule-class profile per unit, its reference calls, the person-to-person spread from the atlas's deposited noise maps, the lineages the reference cannot separate, and each cell's range in 33 healthy plasmas measured by this same code. Written under bundle `development.deconv_tools` and printed in the report's page 'The Deconvolver's tools: which cells, how sure'. Development, not commissioned: its acceptance test is planned on a dataset it has never seen. Module constants: REF_DIR (Runtime Matrices/Deconv_Tools), VERSION ('deconv_tools_ref_v1'), PHI and PHI_B (the copy overdispersion, 1.5, in the fit and the zero-boundary sampler), NB (50 jackknife blocks) and STATUS_LABEL (the development label every reading carries). Reference files: deconv_tools_ref_v1.json (the record: cell types, lineage groups, region factors G, which types carry a measured class profile, the healthy-plasma ranges, the build's sources and each part's SHA-256), deconv_tools_ref_v1_units (the units read and the axis units), deconv_tools_ref_v1_P (levels), deconv_tools_ref_v1_Q_held, deconv_tools_ref_v1_Q_unm and deconv_tools_ref_v1_Q_loose (the held, unwritten and loose molecule profiles), deconv_tools_ref_v1_N (reference calls), deconv_tools_ref_v1_Nc (class counts) and deconv_tools_ref_v1_SIG (person-to-person spread). Built by jobs/deconv_ref_build.py from stored counts; rebuilt, never edited.
 
 ### `stage_deconv_tools.py::look_elsewhere`
 
@@ -2997,7 +2997,7 @@ The platform meter (instrument) is read against the refit on the called cells wh
 
 The matched filter for each cell takes the other cells out at the shares the bundle reports (the refit on the called cells when it exists), not at the all-cell fit's shares.
 
-*Code:* `stage_deconv_tools.py` line 445 (104 lines) · arguments: Ccpg, route, C_units, loose_share, lines, ref, layout, sweeps, seed, site_counts, lab_ref · calls: not called on the traced runs · constants read: `BH_Q`, `DEV_LABEL`, `K_COVER`, `LAW_REFERENCE_MAIN`, `LINEAGE_RHO`, `PHI` · files named: `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`
+*Code:* `stage_deconv_tools.py` line 445 (104 lines) · arguments: Ccpg, route, C_units, loose_share, lines, ref, layout, sweeps, seed, site_counts, lab_ref · calls: not called on the traced runs · constants read: `BH_Q`, `K_COVER`, `LAW_REFERENCE_MAIN`, `LINEAGE_RHO`, `PHI`, `STATUS_LABEL` · files named: `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`
 
 ### `stage_deconv_tools.py::load_v3`
 
@@ -4915,69 +4915,69 @@ Colors a sky map for the texture with the atlas pages' parchment scale, 0 to 1; 
 
 *Code:* `MethylPhys_Interface/report_globe_v4.py` line 302 (2 lines) · arguments: m · calls: not called on the traced runs
 
-## 15. The development readings: `dev_stages.py`, `dev_comp_methods.py`, `deconv_v2.py`, `sky_statistics.py`
+## 15. The development readings: `stage_toolkit.py`, `stage_comp_methods.py`, `deconv_v2.py`, `sky_statistics.py`
 
 **What they are for.** Readings under development, run only when a `--dev-*` flag asks for them. Each writes its own record under
-`bundle["development"]`, labeled "DEVELOPMENT - not commissioned", and none changes the reading, the gauge or the tare. They are in the
-chain so a development result is made by the same code a researcher can run. The one exception is `dev_stages.selftare_map` (section 5),
+`bundle["development"]`, labeled "not yet commissioned", and none changes the reading, the gauge or the tare. They are in the
+chain so a development result is made by the same code a researcher can run. The one exception is `stage_toolkit.selftare_map` (section 5),
 which has been Stage T step 1 on every reading since 2026-10-04 and still lives in this file.
 
 **Labels.** Direction, brightness and the per-cell B reading follow Met-A's physics; the composition methods and the sky statistics
 are standard methods (deconvolution, the angular power spectrum of a sphere with a shuffled null).
 
-### `dev_stages.py::_H`
+### `stage_toolkit.py::_H`
 
 The entropy of a beta value in bits.
 
-*Code:* `dev_stages.py` line 33 (3 lines) · arguments: b · calls: not called on the traced runs
+*Code:* `stage_toolkit.py` line 33 (3 lines) · arguments: b · calls: not called on the traced runs
 
-### `dev_stages.py::_bc`
+### `stage_toolkit.py::_bc`
 
 Loads the blood composition matrix once.
 
-*Code:* `dev_stages.py` line 47 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `RM`, `_C` · files named: `blood_composition_EPIC_v1.json`
+*Code:* `stage_toolkit.py` line 47 (3 lines) · arguments: none · calls: not called on the traced runs · constants read: `RM`, `_C` · files named: `blood_composition_EPIC_v1.json`
 
-### `dev_stages.py::_rec`
+### `stage_toolkit.py::_rec`
 
 A development record with its label.
 
-*Code:* `dev_stages.py` line 52 (2 lines) · arguments: stage · calls: not called on the traced runs · constants read: `DEV_LABEL`
+*Code:* `stage_toolkit.py` line 52 (2 lines) · arguments: stage · calls: not called on the traced runs · constants read: `STATUS_LABEL`
 
-### `dev_stages.py::selftare_ii`
+### `stage_toolkit.py::selftare_ii`
 
 The development form of self-tare II: Met-A re-read on the mapped values beside the reading. Kept for its earlier records; the one command
 no longer calls it, because step 1 now runs on every reading.
 
-*Code:* `dev_stages.py` line 60 (9 lines) · arguments: beta, specimen · calls: not called on the traced runs
+*Code:* `stage_toolkit.py` line 60 (9 lines) · arguments: beta, specimen · calls: not called on the traced runs
 
-### `dev_stages.py::anchor_range`
+### `stage_toolkit.py::anchor_range`
 
 Development (DEV-SELFTARE-03, preliminary): the span between the array's type II fixed-site anchors, R = U − L, the number the self-tare
 divides by. A loss of the neutrophils' pattern that reaches every site is mapped away by the self-tare but narrows this span: tared against at
 least 3 same-run healthy references, R_rel = R / median(R_refs), and the loss is (1 − R_rel) / f_neu with a limit of 2 × the references' spread /
 f_neu. On synthetic bloods planted 1, 2 and 5 % read back as 0.97, 1.95 and 4.94 %. Not called by the one command yet; changes no reading.
 
-*Code:* `dev_stages.py` line 72 (18 lines) · arguments: beta, f_neu, refs, st · calls: not called on the traced runs · files named: `dev_selftare_typeII_EPIC_v1.json`
+*Code:* `stage_toolkit.py` line 72 (18 lines) · arguments: beta, f_neu, refs, st · calls: not called on the traced runs · files named: `dev_selftare_typeII_EPIC_v1.json`
 
-### `dev_stages.py::site_uncertainty`
+### `stage_toolkit.py::site_uncertainty`
 
 This array's own per-site uncertainty: the SD of β against the reference value over its fixed sites, per design and state.
 
-*Code:* `dev_stages.py` line 92 (8 lines) · arguments: beta, st · calls: not called on the traced runs · files named: `dev_selftare_typeII_EPIC_v1.json`
+*Code:* `stage_toolkit.py` line 92 (8 lines) · arguments: beta, st · calls: not called on the traced runs · files named: `dev_selftare_typeII_EPIC_v1.json`
 
-### `dev_stages.py::s_for`
+### `stage_toolkit.py::s_for`
 
 The per-site uncertainty for a list of sites, by design and state (low when the reference value is below 0.5).
 
-*Code:* `dev_stages.py` line 102 (6 lines) · arguments: sites, ref_values, su, st · calls: not called on the traced runs · files named: `dev_selftare_typeII_EPIC_v1.json`
+*Code:* `stage_toolkit.py` line 102 (6 lines) · arguments: sites, ref_values, su, st · calls: not called on the traced runs · files named: `dev_selftare_typeII_EPIC_v1.json`
 
-### `dev_stages.py::direction`
+### `stage_toolkit.py::direction`
 
 D = mean over the identity sites of |r − 0.5| − |β − 0.5|: above 0, the sites have moved toward 0.5, toward disorder; below 0, away from it.
 
-*Code:* `dev_stages.py` line 111 (6 lines) · arguments: beta, ref, sites · calls: not called on the traced runs
+*Code:* `stage_toolkit.py` line 111 (6 lines) · arguments: beta, ref, sites · calls: not called on the traced runs
 
-### `dev_stages.py::direction_record`
+### `stage_toolkit.py::direction_record`
 
 The direction record at the neutrophil identity sites against the cell's own reference (the expectation in whole blood), tared on the
 same-run references' D.
@@ -4986,103 +4986,103 @@ Decision 2026-12-11: Retired from the one button (decision J01): the array route
 surface) carries the direction on the gauge; in the planted test every called direction (41 of 60 arrays) agreed in sign and was called there too.
 The development flag still runs it.
 
-*Code:* `dev_stages.py` line 119 (15 lines) · arguments: beta, specimen, comp, refs_D · calls: not called on the traced runs
+*Code:* `stage_toolkit.py` line 119 (15 lines) · arguments: beta, specimen, comp, refs_D · calls: not called on the traced runs
 
-### `dev_stages.py::trace_cell`
+### `stage_toolkit.py::trace_cell`
 
 In an isolated-neutrophil specimen, another blood group's contamination, called above 3 × this array's own standard error.
 
 Decision 2026-12-11: Retired from the one button (decision J02): the Deconvolver's presence call found every planted 2 % and 5 % trace with no false call, and this
 tool found no more. The development flag still runs it.
 
-*Code:* `dev_stages.py` line 137 (15 lines) · arguments: beta, su, line · calls: not called on the traced runs · files named: `dev_selftare_typeII_EPIC_v1.json`
+*Code:* `stage_toolkit.py` line 137 (15 lines) · arguments: beta, su, line · calls: not called on the traced runs · files named: `dev_selftare_typeII_EPIC_v1.json`
 
-### `dev_stages.py::foreign_cell`
+### `stage_toolkit.py::foreign_cell`
 
 In whole blood, a non-blood template solved beside the 8 blood groups, called above 3 × this array's own standard error.
 
 Decision 2026-12-11: Kept on the full chain as a development tool (decision J03): the reference-free unknown column did not recover an absent cell (AT18), so the
 template fit stays; its call line of 3 standard errors is stated in its record.
 
-*Code:* `dev_stages.py` line 155 (22 lines) · arguments: beta, template, su, line · calls: not called on the traced runs · files named: `dev_foreign_placenta_EPIC_v1.json`, `dev_selftare_typeII_EPIC_v1.json`
+*Code:* `stage_toolkit.py` line 155 (22 lines) · arguments: beta, template, su, line · calls: not called on the traced runs · files named: `dev_foreign_placenta_EPIC_v1.json`, `dev_selftare_typeII_EPIC_v1.json`
 
-### `dev_stages.py::brightness`
+### `stage_toolkit.py::brightness`
 
 A 95 % interval on Met-A by Monte Carlo from this array's per-site uncertainty.
 
 Decision 2026-12-11: Retired from the one button (decision J04): its Monte Carlo half-width (0.00694 +/- 0.00042) equals the analytic per-site interval (0.0072).
 The development flag still runs it.
 
-*Code:* `dev_stages.py` line 180 (17 lines) · arguments: beta, specimen, comp, n_draw, su, seed · calls: not called on the traced runs · files named: `dev_selftare_typeII_EPIC_v1.json`
+*Code:* `stage_toolkit.py` line 180 (17 lines) · arguments: beta, specimen, comp, n_draw, su, seed · calls: not called on the traced runs · files named: `dev_selftare_typeII_EPIC_v1.json`
 
-### `dev_stages.py::_mapping`
+### `stage_toolkit.py::_mapping`
 
 Loads the CpG-to-HEALPix map of the development sky (NSIDE 128).
 
-*Code:* `dev_stages.py` line 200 (6 lines) · arguments: none · calls: not called on the traced runs · constants read: `RM`, `_C` · files named: `iamatlas_cpg_to_healpix_nside128.npz`
+*Code:* `stage_toolkit.py` line 200 (6 lines) · arguments: none · calls: not called on the traced runs · constants read: `RM`, `_C` · files named: `iamatlas_cpg_to_healpix_nside128.npz`
 
-### `dev_stages.py::residual_z`
+### `stage_toolkit.py::residual_z`
 
 The development sky's per-site departure: z = (β − Σ f_g μ_g) / √(Σ f_g² (sd² + s_bp²) + 0.02²), with s_bp the atlas's between-person SD.
 
-*Code:* `dev_stages.py` line 208 (6 lines) · arguments: beta, fractions, AP · calls: not called on the traced runs · constants read: `PARENTS`
+*Code:* `stage_toolkit.py` line 208 (6 lines) · arguments: beta, fractions, AP · calls: not called on the traced runs · constants read: `PARENTS`
 
-### `dev_stages.py::_pixmap`
+### `stage_toolkit.py::_pixmap`
 
 The mean departure in each pixel.
 
-*Code:* `dev_stages.py` line 216 (3 lines) · arguments: zs, pix, npix · calls: not called on the traced runs
+*Code:* `stage_toolkit.py` line 216 (3 lines) · arguments: zs, pix, npix · calls: not called on the traced runs
 
-### `dev_stages.py::block_shuffle_order`
+### `stage_toolkit.py::block_shuffle_order`
 
 A permutation that moves whole runs of consecutive sites within each chromosome: the null keeps short-range structure along the genome and
 breaks where it sits.
 
-*Code:* `dev_stages.py` line 221 (7 lines) · arguments: chr_keys, run, rng · calls: not called on the traced runs · constants read: `SKY_RUN`
+*Code:* `stage_toolkit.py` line 221 (7 lines) · arguments: chr_keys, run, rng · calls: not called on the traced runs · constants read: `SKY_RUN`
 
-### `dev_stages.py::sky_from_z`
+### `stage_toolkit.py::sky_from_z`
 
 The development sky's band powers against the block-shuffle null and the look-elsewhere statistic by simulation.
 
-*Code:* `dev_stages.py` line 230 (14 lines) · arguments: z, n_null, n_lee, seed, free_null · calls: not called on the traced runs · constants read: `SKY_LEE_N`, `SKY_NULL_N`, `SKY_RUN`
+*Code:* `stage_toolkit.py` line 230 (14 lines) · arguments: z, n_null, n_lee, seed, free_null · calls: not called on the traced runs · constants read: `SKY_LEE_N`, `SKY_NULL_N`, `SKY_RUN`
 
-### `dev_stages.py::sky_from_z.shuf`
+### `stage_toolkit.py::sky_from_z.shuf`
 
 The band powers of one block-shuffled sky.
 
-*Code:* `dev_stages.py` line 235 (2 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `stage_toolkit.py` line 235 (2 lines) · arguments: none · calls: not called on the traced runs
 
-### `dev_stages.py::_has_cols`
+### `stage_toolkit.py::_has_cols`
 
 Whether a parquet file holds the named columns.
 
-*Code:* `dev_stages.py` line 246 (4 lines) · arguments: path, cols · calls: not called on the traced runs · files named: `import pyarrow.parquet`
+*Code:* `stage_toolkit.py` line 246 (4 lines) · arguments: path, cols · calls: not called on the traced runs · files named: `import pyarrow.parquet`
 
-### `dev_stages.py::load_atlas_parents`
+### `stage_toolkit.py::load_atlas_parents`
 
 Loads the atlas v2 parent blood cells' means, SDs and between-person SDs.
 
-*Code:* `dev_stages.py` line 296 (9 lines) · arguments: atlas_parquet · calls: not called on the traced runs · constants read: `PARENTS`, `_C`
+*Code:* `stage_toolkit.py` line 296 (9 lines) · arguments: atlas_parquet · calls: not called on the traced runs · constants read: `PARENTS`, `_C`
 
-### `dev_stages.py::sky`
+### `stage_toolkit.py::sky`
 
 The development residual sky of one whole blood, with its null.
 
-*Code:* `dev_stages.py` line 307 (7 lines) · arguments: beta, fractions, atlas_parquet · calls: not called on the traced runs
+*Code:* `stage_toolkit.py` line 307 (7 lines) · arguments: beta, fractions, atlas_parquet · calls: not called on the traced runs
 
-### `dev_stages.py::_atlas_e`
+### `stage_toolkit.py::_atlas_e`
 
 Builds the atlas_e solver once on the 12 array-measured circulating cells of atlas v2, with the neutrophil identity sites removed.
 
-*Code:* `dev_stages.py` line 321 (11 lines) · arguments: atlas_parquet · calls: not called on the traced runs · constants read: `ATLAS_E_CELLS`, `_C`
+*Code:* `stage_toolkit.py` line 321 (11 lines) · arguments: atlas_parquet · calls: not called on the traced runs · constants read: `ATLAS_E_CELLS`, `_C`
 
-### `dev_stages.py::atlas_e`
+### `stage_toolkit.py::atlas_e`
 
 The atlas_e composition, summed into the 8 blood groups.
 
-*Code:* `dev_stages.py` line 334 (7 lines) · arguments: beta, atlas_parquet · calls: not called on the traced runs · constants read: `BLOOD8`
+*Code:* `stage_toolkit.py` line 334 (7 lines) · arguments: beta, atlas_parquet · calls: not called on the traced runs · constants read: `BLOOD8`
 
-### `dev_stages.py::nilc_e`
+### `stage_toolkit.py::nilc_e`
 
 The NILC-e composition on the atlas_e templates, with each share's noise.
 
@@ -5090,128 +5090,128 @@ Decision 2026-12-11: Array composition by a constrained internal linear combinat
 from the array atlas: 0.958 of the fractions inside +/- 2 noise sd (expected 0.954); the fractions are not constrained to sum to 1 (0.9998-1.0001;
 the sum is reported). Development until commissioned.
 
-*Code:* `dev_stages.py` line 343 (9 lines) · arguments: beta, atlas_parquet · calls: not called on the traced runs · constants read: `BLOOD8`
+*Code:* `stage_toolkit.py` line 343 (9 lines) · arguments: beta, atlas_parquet · calls: not called on the traced runs · constants read: `BLOOD8`
 
-### `dev_stages.py::percell_b`
+### `stage_toolkit.py::percell_b`
 
 A B-cell Met-A against the expectation for this blood's mix, on the development B-cell reference.
 
-*Code:* `dev_stages.py` line 354 (14 lines) · arguments: beta, fractions, atlas_parquet · calls: not called on the traced runs · constants read: `PARENTS`, `RM` · files named: `metA_floors_v1_2_ALLCELLS_development.json`
+*Code:* `stage_toolkit.py` line 354 (14 lines) · arguments: beta, fractions, atlas_parquet · calls: not called on the traced runs · constants read: `PARENTS`, `RM` · files named: `metA_floors_v1_2_ALLCELLS_development.json`
 
-### `dev_stages.py::epicv2_calibrate`
+### `stage_toolkit.py::epicv2_calibrate`
 
 An EPIC v2 IDAT pair through SeSAMe (an R package, run in its own environment) to β values on EPIC v1 probe names, replicate probes of one
 CpG averaged and background-masked probes dropped. Development only: the chain's references are EPIC v1.
 
 Since 2026-12-12 the one button calls this for every EPIC v2 IDAT pair (it is no longer a development option).
 
-SeSAMe runs step by step (dev_epicv2_sesame.R): quality mask, type I channel, non-linear dye bias (linear when the non-linear step fails), pOOBAH, noob. The script records the probes, the quality-masked probes and the probes masked after pOOBAH; the record's detection block carries the detected fraction the intake gates on.
+SeSAMe runs step by step (stage_epicv2_sesame.R): quality mask, type I channel, non-linear dye bias (linear when the non-linear step fails), pOOBAH, noob. The script records the probes, the quality-masked probes and the probes masked after pOOBAH; the record's detection block carries the detected fraction the intake gates on.
 
-*Code:* `dev_stages.py` line 374 (23 lines) · arguments: grn, red, rscript, prep · calls: not called on the traced runs · constants read: `SESAME_R` · files named: `betas.csv`
+*Code:* `stage_toolkit.py` line 374 (23 lines) · arguments: grn, red, rscript, prep · calls: not called on the traced runs · constants read: `SESAME_R` · files named: `betas.csv`
 
-### `dev_comp_methods.py::load_atlas`
+### `stage_comp_methods.py::load_atlas`
 
 Loads an atlas parquet file indexed by site.
 
-*Code:* `dev_comp_methods.py` line 46 (4 lines) · arguments: path · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 46 (4 lines) · arguments: path · calls: not called on the traced runs
 
-### `dev_comp_methods.py::atlas_cells`
+### `stage_comp_methods.py::atlas_cells`
 
 The cell names in an atlas table.
 
-*Code:* `dev_comp_methods.py` line 52 (2 lines) · arguments: A · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 52 (2 lines) · arguments: A · calls: not called on the traced runs
 
-### `dev_comp_methods.py::subset_atlas`
+### `stage_comp_methods.py::subset_atlas`
 
 The columns of the named cells.
 
-*Code:* `dev_comp_methods.py` line 56 (3 lines) · arguments: A, keep · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 56 (3 lines) · arguments: A, keep · calls: not called on the traced runs
 
-### `dev_comp_methods.py::build_deconv`
+### `stage_comp_methods.py::build_deconv`
 
 An atlas v2 solver on the named cells, with the neutrophil identity sites removed from its pool.
 
-*Code:* `dev_comp_methods.py` line 61 (4 lines) · arguments: A, keep, exclude_sites · calls: not called on the traced runs · constants read: `POOL1`, `SOLVER`
+*Code:* `stage_comp_methods.py` line 61 (4 lines) · arguments: A, keep, exclude_sites · calls: not called on the traced runs · constants read: `POOL1`, `SOLVER`
 
-### `dev_comp_methods.py::twin_merge`
+### `stage_comp_methods.py::twin_merge`
 
 The atlas's own twin rule: a cell with no array measurement whose marker profile correlates with an array-measured cell above the
 threshold is that cell on another platform, and the two merge.
 
-*Code:* `dev_comp_methods.py` line 67 (28 lines) · arguments: A, D, roster, twin_tab, thr, candidates · calls: not called on the traced runs · files named: `records/10_twin_test_sample_level.csv`, `twin_family_thresholds_v1.json`
+*Code:* `stage_comp_methods.py` line 67 (28 lines) · arguments: A, D, roster, twin_tab, thr, candidates · calls: not called on the traced runs · files named: `records/10_twin_test_sample_level.csv`, `twin_family_thresholds_v1.json`
 
-### `dev_comp_methods.py::mixture_twin`
+### `stage_comp_methods.py::mixture_twin`
 
 A cell whose template is reproduced by a non-negative, sum-to-1 mix of the other cells, above the twin correlation, cannot be told apart
 from that mix in a specimen.
 
-*Code:* `dev_comp_methods.py` line 97 (18 lines) · arguments: D, candidates, r_thr · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 97 (18 lines) · arguments: D, candidates, r_thr · calls: not called on the traced runs
 
-### `dev_comp_methods.py::crlb`
+### `stage_comp_methods.py::crlb`
 
 The Cramér–Rao bound on each share's SD for a solver's design at its markers.
 
-*Code:* `dev_comp_methods.py` line 117 (10 lines) · arguments: D, f, sigma · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 117 (10 lines) · arguments: D, f, sigma · calls: not called on the traced runs
 
-### `dev_comp_methods.py::NNLS8.__init__`
+### `stage_comp_methods.py::NNLS8.__init__`
 
 Stage A's solver as a class: the 963 markers and 8 groups.
 
-*Code:* `dev_comp_methods.py` line 130 (2 lines) · arguments: self, bc · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 130 (2 lines) · arguments: self, bc · calls: not called on the traced runs
 
-### `dev_comp_methods.py::NNLS8.deconvolve`
+### `stage_comp_methods.py::NNLS8.deconvolve`
 
 Stage A's shares, for comparison with the other methods.
 
-*Code:* `dev_comp_methods.py` line 132 (4 lines) · arguments: self, beta · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 132 (4 lines) · arguments: self, beta · calls: not called on the traced runs
 
-### `dev_comp_methods.py::ledoit_wolf`
+### `stage_comp_methods.py::ledoit_wolf`
 
 Analytic Ledoit–Wolf shrinkage of a covariance toward a multiple of the identity; no parameter to choose.
 
-*Code:* `dev_comp_methods.py` line 138 (7 lines) · arguments: X · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 138 (7 lines) · arguments: X · calls: not called on the traced runs
 
-### `dev_comp_methods.py::NILC.__init__`
+### `stage_comp_methods.py::NILC.__init__`
 
 The NILC solver: sites, cells, means, variances and the noise model.
 
-*Code:* `dev_comp_methods.py` line 150 (4 lines) · arguments: self, sites, cells, mu, v, cov, sigma, tech_var, tech_cov, offset · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 150 (4 lines) · arguments: self, sites, cells, mu, v, cov, sigma, tech_var, tech_cov, offset · calls: not called on the traced runs
 
-### `dev_comp_methods.py::NILC._solve`
+### `stage_comp_methods.py::NILC._solve`
 
 One weighted, constrained solve.
 
-*Code:* `dev_comp_methods.py` line 154 (11 lines) · arguments: self, m, f · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 154 (11 lines) · arguments: self, m, f · calls: not called on the traced runs
 
-### `dev_comp_methods.py::NILC.deconvolve`
+### `stage_comp_methods.py::NILC.deconvolve`
 
 The NILC shares in two passes.
 
-*Code:* `dev_comp_methods.py` line 165 (9 lines) · arguments: self, beta, passes · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 165 (9 lines) · arguments: self, beta, passes · calls: not called on the traced runs
 
-### `dev_comp_methods.py::to_groups`
+### `stage_comp_methods.py::to_groups`
 
 Sums atlas cells into the 8 blood groups.
 
-*Code:* `dev_comp_methods.py` line 176 (7 lines) · arguments: fr · calls: not called on the traced runs · constants read: `SUBGROUP`
+*Code:* `stage_comp_methods.py` line 176 (7 lines) · arguments: fr · calls: not called on the traced runs · constants read: `SUBGROUP`
 
-### `dev_comp_methods.py::met_a`
+### `stage_comp_methods.py::met_a`
 
 Whole-blood Met-A with another method's shares and profiles, for comparison with Stage M.
 
-*Code:* `dev_comp_methods.py` line 185 (8 lines) · arguments: beta, fractions, profiles, ns · calls: not called on the traced runs · constants read: `H`
+*Code:* `stage_comp_methods.py` line 185 (8 lines) · arguments: beta, fractions, profiles, ns · calls: not called on the traced runs · constants read: `H`
 
-### `dev_comp_methods.py::ceiling_flag`
+### `stage_comp_methods.py::ceiling_flag`
 
 The entropy-ceiling flag for that comparison reading.
 
-*Code:* `dev_comp_methods.py` line 195 (16 lines) · arguments: beta, profiles, fractions, ns · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 195 (16 lines) · arguments: beta, profiles, fractions, ns · calls: not called on the traced runs
 
-### `dev_comp_methods.py::read_beta`
+### `stage_comp_methods.py::read_beta`
 
 Reads one β file.
 
-*Code:* `dev_comp_methods.py` line 213 (3 lines) · arguments: path · calls: not called on the traced runs
+*Code:* `stage_comp_methods.py` line 213 (3 lines) · arguments: path · calls: not called on the traced runs
 
 ### `deconv_v2.py::DeconvV2.__init__`
 
@@ -7076,26 +7076,26 @@ not move to one place is dropped and counted), each landing on the hg19 CpG whos
 
 *Code:* `stage_seq_atlas.py` line 110 (29 lines) · arguments: files, out, cpg_bed, chain · calls: not called on the traced runs · constants read: `HG19_CPGS`
 
-### `dev_stages.py::atlas_frame`
+### `stage_toolkit.py::atlas_frame`
 
 The table the round-1 tools read (each cell's level, uncertainty and donor spread by site), served from the atlas the chain is using
 (IAM-Atlas v2.1, or the IAM Sequencing Atlas for a sequenced sample); a cell the active atlas lacks stops the reading with its name.
 
-*Code:* `dev_stages.py` line 252 (17 lines) · arguments: cells · calls: not called on the traced runs · constants read: `_C`
+*Code:* `stage_toolkit.py` line 252 (17 lines) · arguments: cells · calls: not called on the traced runs · constants read: `_C`
 
-### `dev_stages.py::_sky_in_mix_core`
+### `stage_toolkit.py::_sky_in_mix_core`
 
 The residual sky against the sample's own mix of atlas cells (the Deconvolver's shares): each site's departure over its expected scatter
 (the cells' spreads, plus the array's 0.02 or, on sequencing, counting at the site's reads), mapped on the sphere, read against the
 within-chromosome block-shuffle null with the look-elsewhere statistic.
 
-*Code:* `dev_stages.py` line 271 (23 lines) · arguments: beta, shares, counts · calls: not called on the traced runs
+*Code:* `stage_toolkit.py` line 271 (23 lines) · arguments: beta, shares, counts · calls: not called on the traced runs
 
-### `dev_stages.py::sky_in_mix`
+### `stage_toolkit.py::sky_in_mix`
 
 The residual sky against the sample's own mix (edit 239): identification-only cells (stage_metaa_atlas.ID_ONLY, the megakaryocyte column) are left out of the healthy expectation, as in Met-A's mix rule, and recorded under left_out_id_only; the rest is _sky_in_mix_core unchanged.
 
-*Code:* `dev_stages.py` line 398 (8 lines) · arguments: beta, shares, counts · calls: not called on the traced runs
+*Code:* `stage_toolkit.py` line 398 (8 lines) · arguments: beta, shares, counts · calls: not called on the traced runs
 
 ### `stage_seq_atlas.py::iama_in_mix`
 
@@ -9882,7 +9882,7 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Clock_Sites` | 2 | 10 kB | no | no tables | `MethylPhys_Interface/run_sample.py`, `stage_entropy_law.py`, `wire_checks_owed.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Coupling` | 1 | 3 kB | no | no tables | `stage_coupling.py` | none |
 | `chain/Runtime Matrices/Deconv_Tools` | 10 | 83.3 MB | no | no tables | none found by name | none |
-| `chain/Runtime Matrices/Development` | 3 | 2.6 MB | no | no tables | `dev_stages.py`, `stage_t_selftare.py`, `wire_checks_rows.py` | none |
+| `chain/Runtime Matrices/Development` | 3 | 2.6 MB | no | no tables | `stage_t_selftare.py`, `stage_toolkit.py`, `wire_checks_rows.py` | none |
 | `chain/Runtime Matrices/Directional Panel` | 2 | 28 kB | no | no tables | none found by name | none |
 | `chain/Runtime Matrices/Gauge` | 1 | 5 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py` | none |
 | `chain/Runtime Matrices/IAMCell_v3` | 2 | 2.7 MB | no | `deconv_reference_v3.parquet`: 6,646 rows, 149 columns, one column per cell type and field (74 cell types) | `MethylPhys_Interface/run_sample.py`, `reference_door.py`, `stage_deconv_tools.py`, `stage_fragments.py`, `stage_seq_atlas.py`, `wire_checks.py` and 2 more | `MethylPhys_Interface/run_sample.py`, `stage_deconv_tools.py`, `stage_fragments.py`, `stage_seq_atlas.py`, `wire_checks.py` |
@@ -9894,12 +9894,12 @@ Generated from the reference files when this document is built. `chain/Runtime M
 | `chain/Runtime Matrices/Lab_Correction` | 1 | 18 kB | no | no tables | `stage_conv_corr.py`, `wire_checks_owed.py` | none |
 | `chain/Runtime Matrices/Met_A_Floors` | 9 | 5.0 MB | no | no tables | `MethylPhys_Interface/reference_globes.py`, `MethylPhys_Interface/report_globe_v4.py`, `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py`, `MethylPhys_Interface/run_sample.py`, `conductor_v3.py` and 4 more | `MethylPhys_Interface/report_globe_v4.py`, `MethylPhys_Interface/run_sample.py`, `stage_atlas_u3.py` |
 | `chain/Runtime Matrices/Met_A_Widths` | 1 | 5 kB | no | no tables | `stage_metaa_atlas.py` | `stage_metaa_atlas.py` |
-| `chain/Runtime Matrices/Patient_CMB` | 4 | 3.5 MB | no | no tables | `dev_stages.py`, `stage_4_6_patient_cmb.py` | `stage_4_6_patient_cmb.py` |
+| `chain/Runtime Matrices/Patient_CMB` | 4 | 3.5 MB | no | no tables | `stage_4_6_patient_cmb.py`, `stage_toolkit.py` | `stage_4_6_patient_cmb.py` |
 | `chain/Runtime Matrices/Provisional_References` | 4 | 8.4 MB | no | `megakaryocytes_v1.parquet`: 708,961 rows, 4 columns, columns not named by cell type and field; `megakaryocytes_v2.parquet`: 197,580 rows, 4 columns, columns not named by cell type and field | `MethylPhys_Interface/run_sample.py`, `stage_provisional.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Replication_Timing` | 4 | 43 kB | no | no tables | `MethylPhys_Interface/run_sample.py`, `stage_q2_selfref.py` | `MethylPhys_Interface/run_sample.py` |
 | `chain/Runtime Matrices/Report` | 1 | 50 kB | no | no tables | `MethylPhys_Interface/report_v3.py`, `MethylPhys_Interface/report_v4.py`, `build_chain_sequence.py` | none |
 | `chain/Runtime Matrices/Seq_Atlas` | 66 | 689.4 MB | `donor_sd_part*.parquet` (6 parts, split by cell types), `meth_part*.parquet` (3 parts, split by cell types), `mu_hi_part*.parquet` (3 parts, split by cell types), `mu_lo_part*.parquet` (3 parts, split by cell types), `mu_part*.parquet` (6 parts, split by cell types), `mu_se_part*.parquet` (3 parts, split by cell types), `reads_part*.parquet` (3 parts, split by cell types), `seq_sphere_ref_part*.parquet` (4 parts, split by rows) | `deconv_reference_mk_dev.parquet`: 5,799 rows, 117 columns, one column per cell type and field (58 cell types); `deconv_reference_v1.parquet`: 5,699 rows, 115 columns, one column per cell type and field (57 cell types); `donor_sd_part*.parquet`: 813,951 rows, 19 columns, one column per cell type, the cell types split across the parts (57 cell types); `floor_sites_v1.parquet`: 46,947 rows, 3 columns, columns not named by cell type and field; and 16 more tables | `reference_door.py`, `stage_law_sphere.py`, `stage_seq_atlas.py`, `stage_where_shape.py` | `stage_seq_atlas.py` |
-| `chain/Runtime Matrices/Stage_T` | 2 | 26.3 MB | no | no tables | `dev_stages.py`, `release_check_v3.py`, `stage_metaa_atlas.py`, `stage_t_selftare.py` | `stage_metaa_atlas.py` |
+| `chain/Runtime Matrices/Stage_T` | 2 | 26.3 MB | no | no tables | `release_check_v3.py`, `stage_metaa_atlas.py`, `stage_t_selftare.py`, `stage_toolkit.py` | `stage_metaa_atlas.py` |
 | `chain/Runtime Matrices/Variant_Mask` | 3 | 3.1 MB | no | no tables | `stage_q2_selfref.py` | none |
 | `chain/Runtime Matrices/Where` | 30 | 244.6 MB | no | `where_regions_v1.parquet`: 28,218 rows, 9 columns, columns not named by cell type and field; `where_regions_v2.parquet`: 28,218 rows, 20 columns, columns not named by cell type and field; `where_units_v1.parquet`: 592,067 rows, 10 columns, columns not named by cell type and field; `where_units_v2.parquet`: 592,067 rows, 21 columns, columns not named by cell type and field | `stage_where.py`, `stage_where_groups.py` | `stage_where.py` |
 | `atlas/tools` | 8 | 68 kB | no | no tables | `MethylPhys_Interface/reference_globes.py`, `MethylPhys_Interface/report_globe_v4.py`, `MethylPhys_Interface/report_v4.py`, `preflight.py`, `stage_iamcell_atlas.py`, `stage_seq_atlas.py` and 1 more | `MethylPhys_Interface/report_globe_v4.py`, `stage_iamcell_atlas.py`, `stage_seq_atlas.py` |

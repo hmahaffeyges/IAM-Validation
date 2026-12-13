@@ -407,7 +407,7 @@ def _array_blood(cells=None):
     return cells, mu, ((hi - lo) / 3.92), ds
 
 def W_OWED_T33(n_mix=30, noise=0.02):
-    import pandas as pd, dev_comp_methods as CM
+    import pandas as pd, stage_comp_methods as CM
     cells, mu, se, ds = _array_blood(); ok = mu.notna().all(1) & se.notna().all(1) & ds.notna().all(1) & ((mu.max(1) - mu.min(1)) >= 0.2)
     mu, se, ds = mu[ok].to_numpy(float), se[ok].to_numpy(float), ds[ok].to_numpy(float); sites = np.arange(len(mu))
     N = CM.NILC(sites, cells, mu, se ** 2 + ds ** 2, cov="atlas", sigma=noise); rng = np.random.default_rng(SEED); hit = tot = 0; sums = []
@@ -423,7 +423,7 @@ def W_OWED_T33(n_mix=30, noise=0.02):
 SU = {"I_low": 0.015, "I_high": 0.02, "II_low": 0.02, "II_high": 0.025}
 
 def _bc_profiles():
-    import pandas as pd, dev_stages as DS
+    import pandas as pd, stage_toolkit as DS
     B = DS._bc(); S = pd.Index(B["neutrophil_sites"]); P = {g: pd.Series(v, index=S, dtype="float64") for g, v in B["profiles_at_neutrophil_sites"].items()}
     return DS, B, S, P
 
@@ -440,7 +440,7 @@ def W_OWED_J01(n=60, delta=0.04, noise=0.02):
     return bool(called > 0 and agree == called and det == called), dict(arrays=n, D_called=called, sign_agrees=agree, z_called_too=det, sites=len(e), first=rows[:3])
 
 def W_OWED_J02(n=40, noise=0.02):
-    import pandas as pd, dev_stages as DS, stage_deconv_v21 as D
+    import pandas as pd, stage_toolkit as DS, stage_deconv_v21 as D
     B = DS._bc(); M = pd.DataFrame(B["mu_markers"], index=B["markers"])[B["groups"]].dropna(); rng = np.random.default_rng(SEED)
     R = dict(mu=M, sd=pd.DataFrame(0.02, index=M.index, columns=M.columns), cells=list(M.columns), spread="mean_only")
     g = "MONO" if "MONO" in M.columns else [c for c in M.columns if c != "NEU"][0]; out = {}
@@ -458,7 +458,7 @@ def W_OWED_J02(n=40, noise=0.02):
     return True, dict(trace_group=g, rates={str(k): v for k, v in out.items()}, B1_false_calls=B1, B2_better_than_deconvolver={k: better(k) for k in ("J02_line3", "J02_k2")}, markers=len(M))
 
 def W_OWED_J04(seeds=30):
-    import dev_stages as DS, stage_m_met_a as SM
+    import stage_toolkit as DS, stage_m_met_a as SM
     DS_, B, S, P = _bc_profiles(); e = P["NEU"].dropna(); rng = np.random.default_rng(SEED)
     x = (e + rng.normal(0, 0.02, len(e))).clip(0.001, 0.999); hw = []
     for s in range(seeds):

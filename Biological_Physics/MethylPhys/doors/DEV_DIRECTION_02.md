@@ -1,6 +1,6 @@
 # DEV-DIRECTION-02 - directional decomposition rebuilt physics-only (development, 2026-10-04)
 
-**DEVELOPMENT - not commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
+**not yet commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
 
 **Definition (author decision I).** For a cell's identity site i with reference value r_i (the cell's own floor pattern: isolated neutrophils
 r = the purified neutrophil profile of `blood_composition_EPIC_v1.json`; whole blood r = the composition-matched expectation e_i of Stage M), the signed

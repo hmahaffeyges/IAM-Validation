@@ -1,6 +1,6 @@
 # DEV-Q0-HEALTHY-01 — Stage Q0 on the healthy files behind P, and the limits (development, 2026-10-08)
 
-**DEVELOPMENT - not commissioned.** Written after reading the three healthy Loyfer files and BEFORE any GSE128731 (test) file is read.
+**not yet commissioned.** Written after reading the three healthy Loyfer files and BEFORE any GSE128731 (test) file is read.
 
 **Run.** Box job 8c7a87b8 (2026-10-08): `stage_q0_intake.intake` on the three whole hg19 Loyfer granulocyte files (the files P v2 was measured
 on) and on the hg38 copy of GSM5652313 as a real wrong-build control. Records: `doors/data/DEV_Q0_HEALTHY_01/*.q0.json`.

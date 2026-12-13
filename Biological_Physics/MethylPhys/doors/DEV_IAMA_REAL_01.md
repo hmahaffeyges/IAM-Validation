@@ -1,6 +1,6 @@
 # DEV-IAMA-REAL-01 - Stage Q (IAM-A) end to end on real single-molecule blood data (development, 2026-10-04)
 
-**DEVELOPMENT - not commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
+**not yet commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
 
 **Data.** Loyfer 2023 blood granulocyte .pat files (GSM5652313, GSM5652314, GSM5652315; GEO GSE186458), whole files from GEO. These are the
 files the neutrophil position P was measured on (first 60,000,000 bytes of each); the rest of each file is genome the position never saw.

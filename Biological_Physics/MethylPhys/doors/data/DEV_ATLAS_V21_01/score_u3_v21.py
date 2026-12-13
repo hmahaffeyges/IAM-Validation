@@ -1,6 +1,6 @@
 """Atlas v2.1 U3, blood composition (sealed bar B3, amendment_v21b.json; scorer chain Stage A21 u3_neutrophil). Written 2026-10-16 before any
 U3 array is read. The tool, as the sealed rule names it: "the v2.1 composition step built exactly as atlas_e was from v2, on the v2.1 means":
-chain dev_comp_methods (DeconvV2, frozen SOLVER), whole-blood cells (DROP_WB out), only cells measured on arrays in v2.1 (final_samples_v21.csv,
+chain stage_comp_methods (DeconvV2, frozen SOLVER), whole-blood cells (DROP_WB out), only cells measured on arrays in v2.1 (final_samples_v21.csv,
 platform 'array'), the eight blood groups, then the mixture-identifiability rule (twin_r of twin_family_thresholds_v1.json), the 6,000 neutrophil
 identity sites excluded. Truth, fixed here before reading (the project's own earlier decisions):
   GSE127824 (24 cord bloods, flow counts): granulocytes / 100 against the atlas's granulocytes (neutrophils + eosinophils + basophils),
@@ -14,7 +14,7 @@ neutrophils on any set. Usage: python score_u3_v21.py <atlas_v21_summary.parquet
 import os, sys, json, gzip, re, numpy as np, pandas as pd, pyarrow.parquet as pq
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(os.path.join(H, "../../../../.."))
 CH = os.path.join(R, "Biological_Physics/MethylPhys/chain"); sys.path.insert(0, CH)
-import dev_comp_methods as CM, stage_atlas_commission as A21, stage_q2_selfref as Q2
+import stage_comp_methods as CM, stage_atlas_commission as A21, stage_q2_selfref as Q2
 BC = json.load(open(os.path.join(CH, "Runtime Matrices/Met_A_Floors/blood_composition_EPIC_v1.json"))); NS = pd.Index(BC["neutrophil_sites"])
 THR = json.load(open(os.path.join(R, "Biological_Physics/MethylPhys/atlas/v2/inputs/twin_family_thresholds_v1.json")))
 NEU8 = [g for g in BC["groups"] if g.lower().startswith("neu")][0]; GRAN8 = [g for g in BC["groups"] if g.lower()[:3] in ("neu", "eos", "bas")]

@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # One EPIC v2 IDAT pair -> probe,beta CSV with SeSAMe, step by step so the detection counts are recorded (2026-12-12).
-# usage: Rscript dev_epicv2_sesame.R <idat prefix (without _Grn.idat[.gz])> <out.csv>
+# usage: Rscript stage_epicv2_sesame.R <idat prefix (without _Grn.idat[.gz])> <out.csv>
 # Steps: quality mask, infer the type I channel, non-linear dye bias (linear if the non-linear step fails), pOOBAH detection (masked probes -> NA),
 # noob background. Writes <out.csv>.prep (the steps used) and <out.csv>.counts (probes, quality-masked, masked after pOOBAH), the intake's
 # detection fraction being 1 - (masked after pOOBAH - quality-masked) / (probes - quality-masked). Needs sesameDataCache() once.

@@ -129,7 +129,7 @@ Each instrument box carries five things:
 2. **F2. The C-Score:** do the changes cluster along the genome, or are they scattered? Decoder: §5 (Stage MC).
 3. **F3. IAM-A:** the held error against the loose share, from molecules, against the sample's own reference. Decoder: §9.
 4. **F4. The territories** (islands, domains, the rest). Decoder: §15, §16.
-5. **F5. Coupling-A:** is a mark kept site by site, or by a stretch of DNA as a unit? Decoder: §15 (`dev_stages`).
+5. **F5. Coupling-A:** is a mark kept site by site, or by a stretch of DNA as a unit? Decoder: §15 (`stage_toolkit`).
 6. **F6. Group-A:** has a whole group moved? Decoder: §11.
 7. **F7. The tumor ceiling gauge:** how far a sample is from fully scrambled. Decoder: §16, §21.
 8. **The tares: retired.** The same-run tare (arrays from the same slide) and the same-laboratory tare (sequencing) took healthy from

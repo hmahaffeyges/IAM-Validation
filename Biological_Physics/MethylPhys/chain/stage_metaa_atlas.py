@@ -394,7 +394,7 @@ def self_calibrated(cell, level, counts, sc, lo=0.2, hi=0.8):
     mt = pd.Series(sc["all_m"]).reindex(sites).fillna(0).astype("float64"); ni = n - ne; mi = mt - me
     p = (I.meth_inner / I.reads_inner.where(I.reads_inner > 0)).astype("float64"); no_inner = int(p.isna().sum()); p = p.fillna(level.astype("float64"))
     good = p.notna() & (n > 0) & (ne >= 0) & (ni >= 0)
-    out = dict(flag="DEVELOPMENT - each library calibrated on its own molecule-end calls (not commissioned)", sites=int(good.sum()), sites_published_level=no_inner)
+    out = dict(flag="each library calibrated on its own molecule-end calls (not commissioned)", sites=int(good.sum()), sites_published_level=no_inner)
     for side, sel in (("unmarked", good & (p <= lo)), ("marked", good & (p >= hi))):
         E, Ni = ne[sel].sum(), ni[sel].sum()
         if E <= 0 or Ni <= 0: out[side] = dict(end_calls=int(E), inner_calls=int(Ni), excess=0.0); continue

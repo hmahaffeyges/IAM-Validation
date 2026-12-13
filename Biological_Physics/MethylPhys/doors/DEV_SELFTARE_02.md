@@ -1,6 +1,6 @@
 # DEV-SELFTARE-02 - self-tare on type II fixed sites (development, 2026-10-04)
 
-**DEVELOPMENT - not commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
+**not yet commissioned.** Development round 2 of chain v3 (author ruling O: test-only mode; no sealed pre-registration, no verdict words). Checks written 2026-10-04 before any data were read; the outcome goes under the line in this note; nothing above the line changes after reading.
 
 **Why.** DEV-SELFTARE-01: the fixed sites of `noise_sites_EPIC_v1.json` are 99.7 % type I, the identity sites 97.9 % type II, and
 the type II offsets rested on 148 probes. Author decision G: build the self-tare on type II fixed sites.

@@ -1,4 +1,4 @@
-# Chain v3 development round 2 - report (DEVELOPMENT - not commissioned)
+# Chain v3 development round 2 - report (not yet commissioned)
 
 Date 2026-10-04. Repository `hmahaffeyges/IAM-Validation`, base `main` at `185f609`; five local commits on top (not pushed):
 `8ef7d24` check notes written before data, `8f64db3` one source line in a note (placenta series named before data), `7c33552` chain code,

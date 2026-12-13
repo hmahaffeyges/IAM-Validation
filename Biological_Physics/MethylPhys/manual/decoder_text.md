@@ -971,7 +971,7 @@ late-copied DNA? The timing is from cell lines, not each type's own.
 
 **What it is:** Atlas_V21/sex_chromosome_sites_v21.json, sky_order_v21.npz, territories_seq_band_v1.json; Celltype_Marker/ (README.md, detection_panel_v3.json, iamatlas_celltype_markers_v0_2.json, iamatlas_celltype_markers_v0_3_TRIAL.json, percell_exclusivity_v0.json, twin_family_thresholds_v1.json); Development/ (dev_foreign_placenta_EPIC_v1.json, dev_metA_450K_neutrophils_v0.json, dev_selftare_450K_v0.json); Directional Panel/ (bidirectional_decomposition.py, directional_panels_v1_0.json); Met_A_Floors/README.md, metA_floors_v1_2_ALLCELLS_development.json, neutrophil_reference_v1_1.json; Patient_CMB/ (README.md, build_healpix_mapping.py, iamatlas_cpg_to_healpix_nside128.npz, presence_floors_v1.json); Report/report_text.json; Stage_T/atlas_ruler_v1.json, selftare_typeII_EPIC_v1.json; trace_detection_panel_v1.json; the README files of the Seq_Atlas folders.
 
-**Physics / equation:** None of these carries a number derived from IAM's Law. They are site lists, display orders, report text, retired references and development panels, read by other modules (`reference_globes.py`, `report_v4.py`, `stage_metaa_atlas.py`, `dev_stages.py`, `stage_t_selftare.py` and others), each described in the Decoder entry of the function that loads it.
+**Physics / equation:** None of these carries a number derived from IAM's Law. They are site lists, display orders, report text, retired references and development panels, read by other modules (`reference_globes.py`, `report_v4.py`, `stage_metaa_atlas.py`, `stage_toolkit.py`, `stage_t_selftare.py` and others), each described in the Decoder entry of the function that loads it.
 
 **How the chain uses it:** Recorded by size and hash in every bundle (`run_sample.py::_versions`). `metA_floors_v1_2_ALLCELLS_development.json` is named by `stage_m_met_a.py` as kept for development and not read there.
 
@@ -1891,7 +1891,7 @@ reference arrays' range, `noise_gate_EPIC_v1.json`), the state is shown only aft
 
 **Label: standard method** (normalization against references run the same way).
 
-- **Step 1, self-tare II** (`dev_stages.selftare_map`, on every reading since 2026-10-04). Each probe design (type I, type II) is mapped
+- **Step 1, self-tare II** (`stage_toolkit.selftare_map`, on every reading since 2026-10-04). Each probe design (type I, type II) is mapped
   onto the 6 reference arrays' scale by this array's own anchors: β' = L_r + (β − L)(U_r − L_r)/(U − L), with L and U this array's mean β
   over its own fixed low and high sites of that design, and L_r and U_r the same means on the reference arrays (type I 0.0186 and 0.9820;
   type II 0.0555 and 0.9486). It maps only the 6,963 sites Stages A and M read (the 6,000 identity sites and the 963 markers). A design
@@ -1994,7 +1994,7 @@ Stage T step 2: the median tare of Met-A, the reference spread and the detection
 The C-Score's same-run tare and its call against the band (above 1.152 a clustered departure).
 
 ### conductor_v3.py::stage_t_selftare_ii
-Stage T step 1: runs `dev_stages.selftare_map` on the array and returns the mapped values with the anchors and maps; unmapped values and a
+Stage T step 1: runs `stage_toolkit.selftare_map` on the array and returns the mapped values with the anchors and maps; unmapped values and a
 NOT_RUN record if the map file is missing.
 
 ### conductor_v3.py::platform_refusal
@@ -2007,7 +2007,7 @@ neutrophil fraction. Used by the series runner's `--plant neutrophil`; never by 
 ### conductor_v3.py::run_neutrophil
 The whole conductor, in the order above. Returns the array reading's records (mix, Met-A, tare, C-Score) and the departure map for the sky. Since the healthy reference comes only from the atlases, this first-commissioning path runs on every array, flagged: its neutrophil Met-A and whole-blood C-Score carry their first commissioning as `commissioning_first` with the status 'being re-commissioned against IAM-Atlas v2.1 alone', never as a current commissioning; the chain's reading of each cell is `cells_found` and `met_a_each_cell`. Group-A still reads this path's whole-blood Met-A (to be moved to the per-cell readings).
 
-### dev_stages.py::_json
+### stage_toolkit.py::_json
 Loads a file from `Runtime Matrices/Development` once and keeps it; the self-tare matrix's old name reads the moved file
 (`stage_t_selftare._json`), so older scripts still run.
 
@@ -2093,7 +2093,7 @@ This array's mean β over each of the four fixed-site sets (type I low and high,
 
 ### stage_t_selftare.py::selftare_map
 Stage T step 1, as described above: maps each design's values by β' = L_r + (β − L)(U_r − L_r)/(U − L) at the sites whose design is
-recorded and returns the maps' anchors and slopes. Moved unchanged from `dev_stages.py` on 2026-10-22 (finding F23); `dev_stages` keeps
+recorded and returns the maps' anchors and slopes. Moved unchanged from `stage_toolkit.py` on 2026-10-22 (finding F23); `stage_toolkit` keeps
 both names for older scripts.
 
 ### stage_m_met_a.py::derived_baseline
@@ -2277,7 +2277,7 @@ laboratory shift and array noise.
 For the second sealed test: a pure array passes when it reads at least 0.80 of its own cell. Failing arrays are listed and not mixed.
 
 ## 7b. The Deconvolver's development tools: `stage_deconv_tools.py`
-Edit 358, development. Every sequenced sample, on every route (tissue, whole blood, sorted cells, plasma and other cell-free DNA), is also read by the Deconvolver's full development toolset, beside the commissioned Deconvolver of section 7, which stays unchanged until the new one is accepted. It works on the per-unit counts the Law Sphere's counter has already made for the sample (methylated calls and calls in two read halves; held, unwritten and loose molecules), so it adds no pass over the molecules. Its reference (`Runtime Matrices/Deconv_Tools/deconv_tools_ref_v1*`) is built once from the IAM Sequencing Atlas's stored unit counts and the megakaryocyte column: each cell type's level and molecule-class profile per unit, its reference calls, the person-to-person spread from the atlas's deposited noise maps, the lineages the reference cannot separate, and each cell's range in 33 healthy plasmas measured by this same code. Written under bundle `development.deconv_tools` and printed in the report's page 'The Deconvolver's tools: which cells, how sure'. Development, not commissioned: its acceptance test is planned on a dataset it has never seen. Module constants: REF_DIR (Runtime Matrices/Deconv_Tools), VERSION ('deconv_tools_ref_v1'), PHI and PHI_B (the copy overdispersion, 1.5, in the fit and the zero-boundary sampler), NB (50 jackknife blocks) and DEV_LABEL (the development label every reading carries). Reference files: deconv_tools_ref_v1.json (the record: cell types, lineage groups, region factors G, which types carry a measured class profile, the healthy-plasma ranges, the build's sources and each part's SHA-256), deconv_tools_ref_v1_units (the units read and the axis units), deconv_tools_ref_v1_P (levels), deconv_tools_ref_v1_Q_held, deconv_tools_ref_v1_Q_unm and deconv_tools_ref_v1_Q_loose (the held, unwritten and loose molecule profiles), deconv_tools_ref_v1_N (reference calls), deconv_tools_ref_v1_Nc (class counts) and deconv_tools_ref_v1_SIG (person-to-person spread). Built by jobs/deconv_ref_build.py from stored counts; rebuilt, never edited.
+Edit 358, development. Every sequenced sample, on every route (tissue, whole blood, sorted cells, plasma and other cell-free DNA), is also read by the Deconvolver's full development toolset, beside the commissioned Deconvolver of section 7, which stays unchanged until the new one is accepted. It works on the per-unit counts the Law Sphere's counter has already made for the sample (methylated calls and calls in two read halves; held, unwritten and loose molecules), so it adds no pass over the molecules. Its reference (`Runtime Matrices/Deconv_Tools/deconv_tools_ref_v1*`) is built once from the IAM Sequencing Atlas's stored unit counts and the megakaryocyte column: each cell type's level and molecule-class profile per unit, its reference calls, the person-to-person spread from the atlas's deposited noise maps, the lineages the reference cannot separate, and each cell's range in 33 healthy plasmas measured by this same code. Written under bundle `development.deconv_tools` and printed in the report's page 'The Deconvolver's tools: which cells, how sure'. Development, not commissioned: its acceptance test is planned on a dataset it has never seen. Module constants: REF_DIR (Runtime Matrices/Deconv_Tools), VERSION ('deconv_tools_ref_v1'), PHI and PHI_B (the copy overdispersion, 1.5, in the fit and the zero-boundary sampler), NB (50 jackknife blocks) and STATUS_LABEL (the development label every reading carries). Reference files: deconv_tools_ref_v1.json (the record: cell types, lineage groups, region factors G, which types carry a measured class profile, the healthy-plasma ranges, the build's sources and each part's SHA-256), deconv_tools_ref_v1_units (the units read and the axis units), deconv_tools_ref_v1_P (levels), deconv_tools_ref_v1_Q_held, deconv_tools_ref_v1_Q_unm and deconv_tools_ref_v1_Q_loose (the held, unwritten and loose molecule profiles), deconv_tools_ref_v1_N (reference calls), deconv_tools_ref_v1_Nc (class counts) and deconv_tools_ref_v1_SIG (person-to-person spread). Built by jobs/deconv_ref_build.py from stored counts; rebuilt, never edited.
 
 ### stage_deconv_tools.py::look_elsewhere
 Benjamini-Hochberg over all 74 cells searched: z = share / u (one-sided), q-values; called when q <= 0.05 (the false-discovery rate the Locator also uses). Field name: detection with false-discovery control (look-elsewhere correction; particle physics and cosmology credit).
@@ -3575,45 +3575,45 @@ controls and script, no outside library). Returns the record kept in the bundle,
 ### report_globe_v4.py::build.rgb
 Colors a sky map for the texture with the atlas pages' parchment scale, 0 to 1; gray where no site was measured.
 
-## 15. The development readings: `dev_stages.py`, `dev_comp_methods.py`, `deconv_v2.py`, `sky_statistics.py`
+## 15. The development readings: `stage_toolkit.py`, `stage_comp_methods.py`, `deconv_v2.py`, `sky_statistics.py`
 
 **What they are for.** Readings under development, run only when a `--dev-*` flag asks for them. Each writes its own record under
-`bundle["development"]`, labeled "DEVELOPMENT - not commissioned", and none changes the reading, the gauge or the tare. They are in the
-chain so a development result is made by the same code a researcher can run. The one exception is `dev_stages.selftare_map` (section 5),
+`bundle["development"]`, labeled "not yet commissioned", and none changes the reading, the gauge or the tare. They are in the
+chain so a development result is made by the same code a researcher can run. The one exception is `stage_toolkit.selftare_map` (section 5),
 which has been Stage T step 1 on every reading since 2026-10-04 and still lives in this file.
 
 **Labels.** Direction, brightness and the per-cell B reading follow Met-A's physics; the composition methods and the sky statistics
 are standard methods (deconvolution, the angular power spectrum of a sphere with a shuffled null).
 
-### dev_stages.py::_H
+### stage_toolkit.py::_H
 The entropy of a beta value in bits.
 
-### dev_stages.py::_bc
+### stage_toolkit.py::_bc
 Loads the blood composition matrix once.
 
-### dev_stages.py::_rec
+### stage_toolkit.py::_rec
 A development record with its label.
 
-### dev_stages.py::selftare_ii
+### stage_toolkit.py::selftare_ii
 The development form of self-tare II: Met-A re-read on the mapped values beside the reading. Kept for its earlier records; the one command
 no longer calls it, because step 1 now runs on every reading.
 
-### dev_stages.py::anchor_range
+### stage_toolkit.py::anchor_range
 Development (DEV-SELFTARE-03, preliminary): the span between the array's type II fixed-site anchors, R = U − L, the number the self-tare
 divides by. A loss of the neutrophils' pattern that reaches every site is mapped away by the self-tare but narrows this span: tared against at
 least 3 same-run healthy references, R_rel = R / median(R_refs), and the loss is (1 − R_rel) / f_neu with a limit of 2 × the references' spread /
 f_neu. On synthetic bloods planted 1, 2 and 5 % read back as 0.97, 1.95 and 4.94 %. Not called by the one command yet; changes no reading.
 
-### dev_stages.py::site_uncertainty
+### stage_toolkit.py::site_uncertainty
 This array's own per-site uncertainty: the SD of β against the reference value over its fixed sites, per design and state.
 
-### dev_stages.py::s_for
+### stage_toolkit.py::s_for
 The per-site uncertainty for a list of sites, by design and state (low when the reference value is below 0.5).
 
-### dev_stages.py::direction
+### stage_toolkit.py::direction
 D = mean over the identity sites of |r − 0.5| − |β − 0.5|: above 0, the sites have moved toward 0.5, toward disorder; below 0, away from it.
 
-### dev_stages.py::direction_record
+### stage_toolkit.py::direction_record
 The direction record at the neutrophil identity sites against the cell's own reference (the expectation in whole blood), tared on the
 same-run references' D.
 
@@ -3621,127 +3621,127 @@ Decision 2026-12-11: Retired from the one button (decision J01): the array route
 surface) carries the direction on the gauge; in the planted test every called direction (41 of 60 arrays) agreed in sign and was called there too.
 The development flag still runs it.
 
-### dev_stages.py::trace_cell
+### stage_toolkit.py::trace_cell
 In an isolated-neutrophil specimen, another blood group's contamination, called above 3 × this array's own standard error.
 
 Decision 2026-12-11: Retired from the one button (decision J02): the Deconvolver's presence call found every planted 2 % and 5 % trace with no false call, and this
 tool found no more. The development flag still runs it.
 
-### dev_stages.py::foreign_cell
+### stage_toolkit.py::foreign_cell
 In whole blood, a non-blood template solved beside the 8 blood groups, called above 3 × this array's own standard error.
 
 Decision 2026-12-11: Kept on the full chain as a development tool (decision J03): the reference-free unknown column did not recover an absent cell (AT18), so the
 template fit stays; its call line of 3 standard errors is stated in its record.
 
-### dev_stages.py::brightness
+### stage_toolkit.py::brightness
 A 95 % interval on Met-A by Monte Carlo from this array's per-site uncertainty.
 
 Decision 2026-12-11: Retired from the one button (decision J04): its Monte Carlo half-width (0.00694 +/- 0.00042) equals the analytic per-site interval (0.0072).
 The development flag still runs it.
 
-### dev_stages.py::_mapping
+### stage_toolkit.py::_mapping
 Loads the CpG-to-HEALPix map of the development sky (NSIDE 128).
 
-### dev_stages.py::residual_z
+### stage_toolkit.py::residual_z
 The development sky's per-site departure: z = (β − Σ f_g μ_g) / √(Σ f_g² (sd² + s_bp²) + 0.02²), with s_bp the atlas's between-person SD.
 
-### dev_stages.py::_pixmap
+### stage_toolkit.py::_pixmap
 The mean departure in each pixel.
 
-### dev_stages.py::block_shuffle_order
+### stage_toolkit.py::block_shuffle_order
 A permutation that moves whole runs of consecutive sites within each chromosome: the null keeps short-range structure along the genome and
 breaks where it sits.
 
-### dev_stages.py::sky_from_z
+### stage_toolkit.py::sky_from_z
 The development sky's band powers against the block-shuffle null and the look-elsewhere statistic by simulation.
 
-### dev_stages.py::sky_from_z.shuf
+### stage_toolkit.py::sky_from_z.shuf
 The band powers of one block-shuffled sky.
 
-### dev_stages.py::_has_cols
+### stage_toolkit.py::_has_cols
 Whether a parquet file holds the named columns.
 
-### dev_stages.py::load_atlas_parents
+### stage_toolkit.py::load_atlas_parents
 Loads the atlas v2 parent blood cells' means, SDs and between-person SDs.
 
-### dev_stages.py::sky
+### stage_toolkit.py::sky
 The development residual sky of one whole blood, with its null.
 
-### dev_stages.py::_atlas_e
+### stage_toolkit.py::_atlas_e
 Builds the atlas_e solver once on the 12 array-measured circulating cells of atlas v2, with the neutrophil identity sites removed.
 
-### dev_stages.py::atlas_e
+### stage_toolkit.py::atlas_e
 The atlas_e composition, summed into the 8 blood groups.
 
-### dev_stages.py::nilc_e
+### stage_toolkit.py::nilc_e
 The NILC-e composition on the atlas_e templates, with each share's noise.
 
 Decision 2026-12-11: Array composition by a constrained internal linear combination in site space (decision T33; there is no needlet or scale step). Planted mixtures
 from the array atlas: 0.958 of the fractions inside +/- 2 noise sd (expected 0.954); the fractions are not constrained to sum to 1 (0.9998-1.0001;
 the sum is reported). Development until commissioned.
 
-### dev_stages.py::percell_b
+### stage_toolkit.py::percell_b
 A B-cell Met-A against the expectation for this blood's mix, on the development B-cell reference.
 
-### dev_stages.py::epicv2_calibrate
+### stage_toolkit.py::epicv2_calibrate
 An EPIC v2 IDAT pair through SeSAMe (an R package, run in its own environment) to β values on EPIC v1 probe names, replicate probes of one
 CpG averaged and background-masked probes dropped. Development only: the chain's references are EPIC v1.
 
 Since 2026-12-12 the one button calls this for every EPIC v2 IDAT pair (it is no longer a development option).
 
-SeSAMe runs step by step (dev_epicv2_sesame.R): quality mask, type I channel, non-linear dye bias (linear when the non-linear step fails), pOOBAH, noob. The script records the probes, the quality-masked probes and the probes masked after pOOBAH; the record's detection block carries the detected fraction the intake gates on.
+SeSAMe runs step by step (stage_epicv2_sesame.R): quality mask, type I channel, non-linear dye bias (linear when the non-linear step fails), pOOBAH, noob. The script records the probes, the quality-masked probes and the probes masked after pOOBAH; the record's detection block carries the detected fraction the intake gates on.
 
-### dev_comp_methods.py::load_atlas
+### stage_comp_methods.py::load_atlas
 Loads an atlas parquet file indexed by site.
 
-### dev_comp_methods.py::atlas_cells
+### stage_comp_methods.py::atlas_cells
 The cell names in an atlas table.
 
-### dev_comp_methods.py::subset_atlas
+### stage_comp_methods.py::subset_atlas
 The columns of the named cells.
 
-### dev_comp_methods.py::build_deconv
+### stage_comp_methods.py::build_deconv
 An atlas v2 solver on the named cells, with the neutrophil identity sites removed from its pool.
 
-### dev_comp_methods.py::twin_merge
+### stage_comp_methods.py::twin_merge
 The atlas's own twin rule: a cell with no array measurement whose marker profile correlates with an array-measured cell above the
 threshold is that cell on another platform, and the two merge.
 
-### dev_comp_methods.py::mixture_twin
+### stage_comp_methods.py::mixture_twin
 A cell whose template is reproduced by a non-negative, sum-to-1 mix of the other cells, above the twin correlation, cannot be told apart
 from that mix in a specimen.
 
-### dev_comp_methods.py::crlb
+### stage_comp_methods.py::crlb
 The Cramér–Rao bound on each share's SD for a solver's design at its markers.
 
-### dev_comp_methods.py::NNLS8.__init__
+### stage_comp_methods.py::NNLS8.__init__
 Stage A's solver as a class: the 963 markers and 8 groups.
 
-### dev_comp_methods.py::NNLS8.deconvolve
+### stage_comp_methods.py::NNLS8.deconvolve
 Stage A's shares, for comparison with the other methods.
 
-### dev_comp_methods.py::ledoit_wolf
+### stage_comp_methods.py::ledoit_wolf
 Analytic Ledoit–Wolf shrinkage of a covariance toward a multiple of the identity; no parameter to choose.
 
-### dev_comp_methods.py::NILC.__init__
+### stage_comp_methods.py::NILC.__init__
 The NILC solver: sites, cells, means, variances and the noise model.
 
-### dev_comp_methods.py::NILC._solve
+### stage_comp_methods.py::NILC._solve
 One weighted, constrained solve.
 
-### dev_comp_methods.py::NILC.deconvolve
+### stage_comp_methods.py::NILC.deconvolve
 The NILC shares in two passes.
 
-### dev_comp_methods.py::to_groups
+### stage_comp_methods.py::to_groups
 Sums atlas cells into the 8 blood groups.
 
-### dev_comp_methods.py::met_a
+### stage_comp_methods.py::met_a
 Whole-blood Met-A with another method's shares and profiles, for comparison with Stage M.
 
-### dev_comp_methods.py::ceiling_flag
+### stage_comp_methods.py::ceiling_flag
 The entropy-ceiling flag for that comparison reading.
 
-### dev_comp_methods.py::read_beta
+### stage_comp_methods.py::read_beta
 Reads one β file.
 
 ### deconv_v2.py::DeconvV2.__init__
@@ -4907,16 +4907,16 @@ One donor's GRCh38 per-CpG read tables, pooled on GRCh38 and moved to the hg19 n
 not move to one place is dropped and counted), each landing on the hg19 CpG whose C or G it is, so both strands add to one CpG. Written as an
 .lbeta; the report counts positions read, moved and landed. Run by `run_sample.py --build seq-lift`.
 
-### dev_stages.py::atlas_frame
+### stage_toolkit.py::atlas_frame
 The table the round-1 tools read (each cell's level, uncertainty and donor spread by site), served from the atlas the chain is using
 (IAM-Atlas v2.1, or the IAM Sequencing Atlas for a sequenced sample); a cell the active atlas lacks stops the reading with its name.
 
-### dev_stages.py::_sky_in_mix_core
+### stage_toolkit.py::_sky_in_mix_core
 The residual sky against the sample's own mix of atlas cells (the Deconvolver's shares): each site's departure over its expected scatter
 (the cells' spreads, plus the array's 0.02 or, on sequencing, counting at the site's reads), mapped on the sphere, read against the
 within-chromosome block-shuffle null with the look-elsewhere statistic.
 
-### dev_stages.py::sky_in_mix
+### stage_toolkit.py::sky_in_mix
 The residual sky against the sample's own mix (edit 239): identification-only cells (stage_metaa_atlas.ID_ONLY, the megakaryocyte column) are left out of the healthy expectation, as in Met-A's mix rule, and recorded under left_out_id_only; the rest is _sky_in_mix_core unchanged.
 
 ### stage_seq_atlas.py::iama_in_mix

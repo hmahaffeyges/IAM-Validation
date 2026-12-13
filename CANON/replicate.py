@@ -18,7 +18,7 @@ for f in sorted(os.listdir(DOORS)):
             if not x.startswith(("chain/", CH)) and not x.startswith("CANON/"):
                 cand = [DOORS + x, DOORS + "data/" + x, "Biological_Physics/MethylPhys/" + x] + [g for g in (DOORS + "data/" + d + "/" + x for d in os.listdir(DOORS + "data") if os.path.isdir(DOORS + "data/" + d)) if os.path.isfile(g)]
                 hit = next((c for c in cand if os.path.isfile(c)), None)
-                calls = "file not found" if hit is None else ("yes (a driver: feeds data to the chain and records its answer)" if re.search(r"(?m)^\s*(from|import)\s+(conductor_v3|stage_\w+|dev_stages)\b", open(hit, encoding="utf-8", errors="replace").read()) else "no")
+                calls = "file not found" if hit is None else ("yes (a driver: feeds data to the chain and records its answer)" if re.search(r"(?m)^\s*(from|import)\s+(conductor_v3|stage_\w+|stage_toolkit)\b", open(hit, encoding="utf-8", errors="replace").read()) else "no")
                 debt.append((f[:-3], x, calls))
 HOW = ["## How to replicate (chain code only)", "",
        "1. Clone the repository. The chain is `Biological_Physics/MethylPhys/chain/`; set up its environment from",

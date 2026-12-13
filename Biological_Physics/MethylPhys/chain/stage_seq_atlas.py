@@ -294,7 +294,7 @@ def iama_in_mix(tiles, shares, half=None, ref=HELD_REF):
     import pandas as pd
     sh = {c: float(f) for c, f in (shares or {}).items() if f and f > 0}; out = dict(stage="Q2-mix", reading="IAM-A in the sample's mix",
           reference="IAM Sequencing Atlas held-error reference (held_reference_v1)" + (f", donor half {half}" if half else ""), A=None,
-          flag="DEVELOPMENT - not commissioned (plan 35.30)", rule=f"tiles where every cell with a share has at least {HELD_MIN_OPP} opportunities, holding at least 0.99 of the shares")
+          flag="not yet commissioned (plan 35.30)", rule=f"tiles where every cell with a share has at least {HELD_MIN_OPP} opportunities, holding at least 0.99 of the shares")
     if not sh: out["reason"] = "no cell shares"; return out
     if not os.path.exists(ref): out["reason"] = "the held-error reference is not in the chain"; return out
     H = pd.read_parquet(ref).set_index(["chrom", "tile"]); sfx = {"A": "_dA", "B": "_dB"}.get(str(half or "").upper(), "")
@@ -505,7 +505,7 @@ def library_floor(beta, calls, path=FLOOR_SITES):
     unmethylated at marked ones), each side and both pooled, from the sample's own calls (stage_seq_values). Development, flagged."""
     import pandas as pd
     if not os.path.exists(path): return None
-    D = pd.read_parquet(path); out = dict(flag="DEVELOPMENT - not commissioned (library floor, plan 35.30)", sites=int(len(D)))
+    D = pd.read_parquet(path); out = dict(flag="not yet commissioned (library floor, plan 35.30)", sites=int(len(D)))
     tot_o = tot_n = 0
     for side in ("unmarked", "marked"):
         p = D[D.side == side].probe; b = pd.Series(beta).reindex(p); n = pd.Series(calls).reindex(p); g = b.notna() & n.notna() & (n > 0)
@@ -567,7 +567,7 @@ def floor_by_position(pat, path=FLOOR_SITES, max_d=4):
     for sd in ("unmarked", "marked", "both"):
         r_, ns = mh([v for (c, s_), v in SM.items() if sd == "both" or s_ == sd]); sm[sd] = dict(end_over_inner=r_, sites=ns)
     by_side = {sd: {str(k): dict(calls=v[1], opposite=v[0], rate=round(v[0] / v[1], 7) if v[1] else None) for k, v in BS[sd].items()} for sd in BS}
-    return dict(flag="DEVELOPMENT - not commissioned (floor by molecule position)", molecules=mol, by_distance_from_end=rows, by_side=by_side, site_matched=sm,
+    return dict(flag="not yet commissioned (floor by molecule position)", molecules=mol, by_distance_from_end=rows, by_side=by_side, site_matched=sm,
                 end_over_interior=round((end[0] / end[1]) / (inn[0] / inn[1]), 4) if end[1] and inn[1] and inn[0] else None)
 
 METAA_COUNTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "metaa_half_counts")   # metaa_half_counts_v1.parquet, built by --build seq-metaa-counts
