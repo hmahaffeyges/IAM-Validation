@@ -1367,6 +1367,8 @@ No development options (2026-12-12). Every option of the one button has a plain 
 
 No older sequencing reference by default (2026-12-12): the one button no longer sets --seq-ref auto, --seq-level donors or --terr-counted.
 
+Options deleted (2026-12-12): --metaa-specific, --metaa-allsites, --plant-territory, --v21-cells, --allow-partial-atlas, --v21-conv, --globe-v21, --metaa-curve, --deconv-ref, --seq-variant-mask, --seq-spread and --one-scale, with the code each guarded. No job, workflow or check used them; the readings they switched were earlier diagnostics. An incomplete atlas folder now always stops the run.
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.

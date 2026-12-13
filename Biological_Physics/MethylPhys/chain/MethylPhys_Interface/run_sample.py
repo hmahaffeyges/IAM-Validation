@@ -305,9 +305,6 @@ def _metaa_atlas(a, b):
         rec = {"label": DV.DEV_LABEL, "status": "OK" if r.get("A") is not None else "NOT_READ", **r, "values": "sequencing values (stage_seq_values); no self-tare (arrays only)"}
         if a.metaa_atlas_ref_A: rec["tare"] = SA.tare(r.get("A"), [float(x) for x in a.metaa_atlas_ref_A.split(",") if x.strip()])
         return rec
-    if getattr(a, "metaa_curve", False):   # 2026-10-25 (plan 14.14): the atlas as the ruler, on Stage 1's values and the array's own curve
-        r = SA.read_on_curve(b, a.metaa_atlas)
-        return {"label": DV.DEV_LABEL, "status": "OK" if r.get("A") is not None else "NOT_READ", **r, "values": "Stage 1 (no self-tare: the array's own curve is the ruler's map)"}
     import stage_t_selftare as _ST; bs, info = _ST.selftare_map(b)   # Stage T step 1 (F23: stage_t_selftare)
     if bs is None: return {"label": DV.DEV_LABEL, "status": "NOT_RUN", "reason": "Stage T step 1 could not run: " + str(info.get("reason"))}
     maps = info.get("maps") or {}
@@ -955,19 +952,13 @@ def main():
     ap.add_argument("--tiles", default="table", choices=["table", "dictionary"], help="DEVELOPMENT (plan 14.9): Stage Q2's tiles from the commissioned table (default) or from the genome dictionary's chromosome ranges")
     ap.add_argument("--count-tiles", default=None, metavar="OUT.csv[.gz]", help="DEVELOPMENT (DEV-ERASE-01 graded maintenance test, 2026-10-25): with --count-only, also write the held error tile by tile (2,000 consecutive CpGs per tile, two independent halves of the molecules)")
     ap.add_argument("--count-sites", default=None, metavar="CELL", help="a comma list counts each set from the same file (2026-11-16, e.g. islands,epitoc2: the clock and its islands meter in one reading); DEVELOPMENT (DEV-METAA-HEALTHY-01 step 3 version 2): with --count-only, also count the held error only at Met-A's commissioned identity sites of CELL (e.g. neutrophils), by Stage Q2's own rules (stage_q2_selfref.count_pat_sites); CELL = islands (2026-11-15, register T1): the islands territory, both the loss and the stray-mark side; CELL = epitoc2 (register C3): the mitotic clock's 163 CpGs and 25 CpGs either side")
-    ap.add_argument("--metaa-specific", default=None, metavar="DELTA[,DELTA]",
-                    help="DEVELOPMENT (39.9): also read Met-A for each cell on sites held by that cell and differing by at least DELTA from every other cell of the panel")
     ap.add_argument("--seq-beta", default=None, metavar="FILE.beta[.gz]",
                     help="DEVELOPMENT (40.10): read a .beta file of per-CpG counts (hg19 CpG numbering) as values at IAM-Atlas v2.1's sites; "
                          "every reader but IAM-A (no molecules); with --seq-values N, sites with fewer than N reads have no value; "
                          "or CALL.bw,COV.bw, a GRCh38 bigWig pair of per-CpG levels and coverage (2026-10-24)")
-    ap.add_argument("--metaa-allsites", action="store_true",
-                    help="DEVELOPMENT (2026-10-22): also read Met-A for each cell over every atlas site, each weighted by the shift a loss of that cell would make "
-                         "(stage_metaa_atlas.read_in_mix_allsites), recorded beside the identity-site reading")
     ap.add_argument("--territories", action="store_true", default=True, help="DEVELOPMENT (plan 48): disorder at cancer's own territories (islands unmarked in every cell type; loosely held domains), against the atlas in the sample's mix. On by default.")
     ap.add_argument("--ruler", action="store_true", help="DEVELOPMENT (plan 0.2): put the array on IAM-Atlas v2.1's scale (stage_t_selftare.ruler_map) before the whole-sample Met-A and the territories. Off until the many-level ruler passes (the two-anchor line overcorrects: healthy 1.113 untared, 0.938 on it)")
     ap.add_argument("--no-territories", dest="territories", action="store_false", help="skip the territory readings")
-    ap.add_argument("--plant-territory", default=None, metavar="islands|domains:FRACTION:SIZE", help="TESTS ONLY: a constructed gain at islands or loss in domains, planted by the chain")
     ap.add_argument("--plant", default=None, metavar="CELL:LOSS[:all|runs]",
                     help="TESTS ONLY (tests run through the chain): plant a CONSTRUCTED loss of CELL's pattern (an IAM-Atlas v2.1 cell) in this array's values after Stage 1, before every reading, by stage_metaa_atlas.plant; in whole blood the loss is scaled by CELL's share as the IAM-Deconvolver reads it on the unplanted values. Every report and bundle says PLANTED; the bundle records the plant (key 'planted')")
     ap.add_argument("--banner", default=None, help="a statement printed at the top of the report and both PDFs (for example that a change was planted into the sample for a test)")
@@ -1007,10 +998,7 @@ def main():
     ap.add_argument("--geo-dir", default=None, help="where --geo-pat files are written (default: a temporary folder)")
     ap.add_argument("--pat", default=None, help="a molecule file of a bisulfite or enzymatic sequencing library (wgbstools .pat or .pat.gz, hg19 CpG numbering): every molecule with its CpG pattern")
     ap.add_argument("--allow-partial-genome", action="store_true", help="development: skip the genome-coverage intake check (a synthetic that reads part of a genome on purpose); every reading is flagged")
-    ap.add_argument("--v21-cells", default=None, metavar="CELLS", help="DEVELOPMENT (edit 268): on sequencing, read these cells (comma-separated; underscores for spaces) on IAM-Atlas v2.1 in sequencing units even where the IAM Sequencing Atlas holds them: the agreement test before the v2.1 fallback is trusted")
-    ap.add_argument("--allow-partial-atlas", action="store_true", help="DEVELOPMENT: read a sequenced sample on a partial Atlas_IAMCell v3 copy (planted checks on part of the genome only); the bundle records it")
     ap.add_argument("--v21-presence", action="store_true", help="DEVELOPMENT (edit 280): on sequencing, also read which cells are present against IAM-Atlas v2.1 and let cells only v2.1 holds take v2.1 levels. Off by default: on sequenced samples v2.1 misreads blood (presence test, finding and is not a healthy ruler (agreement test, F301); the IAM Sequencing Atlas is the only reference")
-    ap.add_argument("--v21-conv", default=None, choices=("linear", "bounded", "none"), help="DEVELOPMENT (edit 269): how an IAM-Atlas v2.1 level is put in sequencing units for Met-A and the readings built on it: linear (default), bounded (the adopted transfer) or none")
     ap.add_argument("--alignment-qc", default=None, help="a JSON from the alignment step with its conversion rate and duplicate fraction, read by intake")
     ap.add_argument("--iama-ref-table", default=None, help="same-run control samples to tare the maintenance reading against: the field's comparison")
     ap.add_argument("--site-table", default=None, help="the retired per-site table route of the earlier chain")
@@ -1058,9 +1046,7 @@ def main():
     ap.add_argument("--prior-name", default="the earlier reading", help="what the earlier file is, as the globe names it")
     ap.add_argument("--genome-region", type=int, default=1000, help="with the genome globe: CpGs per region (default 1000)")
     ap.add_argument("--info-sphere", action="store_true", default=True, help="DEVELOPMENT - not commissioned (DEV-SPHERE-01): the sample's change on the information sphere (page OUT_info_sphere.html; needs the layout from --build info-globe). On by default.")
-    ap.add_argument("--globe-v21", action="store_true", help="DEVELOPMENT (plan 35.30): draw a sequenced sample's globe and information sphere against IAM-Atlas v2.1 instead of the IAM Sequencing Atlas (for comparison)")
     ap.add_argument("--no-info-sphere", dest="info_sphere", action="store_false", help="skip the information sphere")
-    ap.add_argument("--metaa-curve", action="store_true", help="DEVELOPMENT (plan 14.14, 2026-10-25): with --metaa-atlas CELL, read Met-A with the atlas as the ruler on the array's own response curve (stage_metaa_atlas.read_on_curve) instead of the same-run tare")
     ap.add_argument("--metaa-atlas", default=None, metavar="CELL",
                     help="DEVELOPMENT - not commissioned (DEV-METAA-ATLAS-01, 2026-10-22): Met-A of an isolated CELL (an IAM-Atlas v2.1 cell name, e.g. monocytes) "
                          "against that cell in IAM-Atlas v2.1, read on the self-tared values (Stage T step 1, the same map the commissioned Met-A reads); "
@@ -1068,7 +1054,6 @@ def main():
     ap.add_argument("--metaa-atlas-ref-A", default=None, help="control values to tare an array reading against: the field's comparison")
     ap.add_argument("--seq-ref", default=None, metavar="auto|FILE", help="DEVELOPMENT (plan 35.30): with --metaa-atlas on sequencing values, the healthy levels "
                     "from the IAM Sequencing Atlas's Met-A reference (auto: Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet) instead of IAM-Atlas v2.1")
-    ap.add_argument("--deconv-ref", default=None, metavar="PARQUET", help="DEVELOPMENT, diagnosis only: read a sequenced sample's cell shares against this Deconvolver reference instead of the committed one (e.g. one built with --build-with-mk); flagged in the bundle")
     ap.add_argument("--build-with-mk", action="store_true", help="with --build seq-deconv-ref: keep the megakaryocyte column")
     ap.add_argument("--deconv-drop", default=None, metavar="CELL,...", help="DEVELOPMENT, diagnosis only: hold these cells out of the Deconvolver's "
                     "sequencing reference (the IAM Sequencing Atlas), so their share goes to the cells that remain; flagged in the bundle")
@@ -1089,8 +1074,6 @@ def main():
     ap.add_argument("--terr-counted", action="store_true", help="DEVELOPMENT: on sequencing, the islands' expectation from the reference's own reads in the sample's mix (expected_H_mix_counts), against --seq-ref-half's donors when given")
     ap.add_argument("--seq-copies", action="store_true", help="DEVELOPMENT: on sequencing, count the sample's calls as copies of fewer molecules, by its own copy distribution measured at the library-floor sites (linear-amplification libraries; DEV-ONE-DRAW-01)")
     ap.add_argument("--line-wide", action="store_true", help="DEVELOPMENT (2026-11-08, DEV-METAA-HEALTHY-01): the array's line measured on every site this sample's own mix holds firmly (below 0.05 or above 0.95), the identity sites of the cells found set aside, instead of only the ruler's anchors")
-    ap.add_argument("--seq-variant-mask", action="store_true", help="DEVELOPMENT (edit 289): IAM-A's held errors and chances leave out CpGs that are common single-base variants (dbSNP 151 common, Runtime Matrices/Variant_Mask); a sample and its healthy line read alike")
-    ap.add_argument("--seq-spread", action="store_true", help="DEVELOPMENT (2026-11-27, edit 286): on sequencing, expectations beta-binomial with the atlas's person-to-person spread in the sample's shares, in place of the copy correction, for whole-sample Met-A, the territories and Met-A in the mix")
     ap.add_argument("--line-censored", action="store_true", help="DEVELOPMENT (2026-11-07, DEV-METAA-HEALTHY-01): the array's line at the anchor sites measured with readings at exactly 0 or 1 counted as censored")
     ap.add_argument("--floor-class", action="store_true", help="DEVELOPMENT (2026-11-07): the islands read with the sample's and the reference's floors each counted at the islands read, where the sample's own mix expects them unmarked, both at the higher (stage_metaa_atlas.FLOOR_CLASS)")
     ap.add_argument("--floor-equal", action="store_true", help="DEVELOPMENT: read a sequenced sample and its reference at a common library floor (the higher of the two)")
@@ -1114,7 +1097,6 @@ def main():
     ap.add_argument("--seq-trim-ends", type=int, default=None, metavar="N", help="DEVELOPMENT (2026-11-09): on a .pat input, the N outermost CpG calls at each end of every molecule left out before any reading (library chemistry at read ends; stage_seq_values.trim_pat)")
     ap.add_argument("--seq-noise-weight", action="store_true", help="DEVELOPMENT (2026-11-09): on sequencing, the IAM-Deconvolver weights each site by its own read count's counting noise (from the model's prediction, as each sky pixel by its noise); off until its synthetic is met")
     ap.add_argument("--seq-atlas-dir", default=None, metavar="DIR", help="DEVELOPMENT (2026-11-09): on sequencing, read against a rebuilt IAM Sequencing Atlas in DIR (DIR/array_sites/ for the in-mix readings, DIR/deconv_reference_v1.parquet for the Deconvolver) instead of the committed one; e.g. the atlas counted with the molecules' end calls left out, for samples read with --seq-trim-ends; the bundle names it and the reference door records it as not door-checked")
-    ap.add_argument("--one-scale", action="store_true", help="DEVELOPMENT (2026-11-09): arrays; the per-cell readings (Met-A, C-Score, departures) on Stage 1's values, one scale with the array's own measured line (the self-tare map rescales only its 6,963 anchor probes and leaves the rest raw, so 3 to 7 percent of identity sites were corrected twice); the self-tare path's per-cell Met-A kept beside it as met_a_each_cell_selftare")
     ap.add_argument("--full-chain", action="store_true", help="every development reading beside the commissioned ones")
     ap.add_argument("--atlas-v2", default=os.environ.get("CPG_ATLAS_V2_PARQUET"), help="the earlier atlas v2 for development options")
     ap.add_argument("--sesame-rscript", default=os.environ.get("METHYLPHYS_SESAME_RSCRIPT"), help="the Rscript of an environment with Bioconductor sesame, for EPIC v2 arrays (default: Rscript on the PATH, or METHYLPHYS_SESAME_RSCRIPT)")
@@ -1131,8 +1113,6 @@ def main():
     if getattr(a, "q2_counts_out", None): os.environ["IAM_Q2_COUNTS_OUT"] = os.path.abspath(a.q2_counts_out)   # edit 332: set before the side-by-side passes fork
     if getattr(a, "q2_positions", None): os.environ["IAM_Q2_POSITIONS"] = os.path.abspath(a.q2_positions)
     if getattr(a, "line_wide", False): import stage_metaa_atlas as _SAlw0; _SAlw0.LINE_WIDE = True   # 2026-11-08: every route
-    if getattr(a, "seq_variant_mask", False): import stage_q2_selfref as _Q2vm; _Q2vm.VMASK = _Q2vm.load_variant_mask()   # edit 289
-    if getattr(a, "seq_spread", False): import stage_metaa_atlas as _SAsp0; _SAsp0.SPREAD = True   # edit 286
     if getattr(a, "line_censored", False): import stage_metaa_atlas as _SAlc0; _SAlc0.LINE_CENSORED = True   # 2026-11-07: every route, arrays included (the first placement was inside the sequencing branches; synthetic test 4 ran without it)
     if getattr(a, "pred_raw", False): import stage_metaa_atlas as _SApr0; _SApr0.PRED_RAW = True   # 2026-11-07
     if getattr(a, "seq_atlas_dir", None):   # 2026-11-09 (development): a rebuilt sequencing atlas in place of the committed one
@@ -1149,7 +1129,7 @@ def main():
             sys.exit(7)
     if not getattr(a, "build", None) and any(getattr(a, _k, None) for _k in ("pat", "geo_pat", "bam", "site_table", "seq_beta")):   # FIN-A2 (2026-12-12): a sequenced sample needs the whole Atlas_IAMCell v3
         _v3d = (_rdc.get("atlas_v3") or {})
-        if _v3d.get("state") != "checked" and not getattr(a, "allow_partial_atlas", False):
+        if _v3d.get("state") != "checked":
             _why = ("IAMCELL_ATLAS is not set to an unpacked Atlas_IAMCell v3" if _v3d.get("ok") is None else
                     f"{_v3d.get('missing', 0)} atlas files missing, in: " + ", ".join(_v3d.get("missing_archives") or []))
             print("  ATLAS_INCOMPLETE - a sequenced sample is read on the whole Atlas_IAMCell v3 (10.5281/zenodo.25001829): " + _why +
@@ -1177,7 +1157,7 @@ def main():
         # 2026-11-08 (author: nothing built that has not failed its own test sits switched off; each runs, flagged development):
         a.line_wide = True; import stage_metaa_atlas as _SAfc2; _SAfc2.LINE_WIDE = True; on.append("line_wide")   # width test 3 and the rotation test ran with it
         # 2026-12-12 (P10-2 group E): no older sequencing reference on the button: a sequenced cell is scored by IAM-A against the law on Atlas_IAMCell_v3 (each_cell)
-        # FIN-B8 (2026-12-12): no default --deconv-ref: a sequenced sample is identified on Atlas_IAMCell_v3 (74 types, megakaryocytes included)
+        # FIN-B8 (2026-12-12): a sequenced sample is identified on Atlas_IAMCell_v3 (74 types, megakaryocytes included)
         on += ["sequencing: identified on Atlas_IAMCell_v3 (74 cell types), the counted island expectation (sequencing input only)"]
         # stay off: the common and class library floors (failed their own tests), the measured middle (held until its spent test), --curve-cal (until its synthetic)
         # FIN-B8 (2026-12-12): the provisional megakaryocyte column is off the button; Atlas_IAMCell_v3 holds megakaryocytes
@@ -1647,11 +1627,6 @@ def main():
         cells = [c.strip() for c in p.split(",") if c.strip()]; have = set(_V4c.atlas_panel()); bad = [c for c in cells if c not in have]
         if bad: sys.exit(f"--cell-panel: not IAM-Atlas v2.1 cell names: {bad}")
         return cells
-    if a.plant_territory and beta is not None:   # 2026-10-23 (plan 48): TESTS ONLY, a constructed change at one territory
-        import stage_metaa_atlas as _SAt
-        _tn, _tf, _ts = a.plant_territory.split(":"); _bt, _nt = _SAt.plant_territory(_pd.Series(beta, dtype="float64"), _tn, float(_tf), float(_ts)); beta = _bt.to_dict()
-        a.banner = (a.banner + " | " if a.banner else "") + f"PLANTED (constructed for a test): {_tn} {'gain' if _tn == 'islands' else 'loss'} of {float(_ts):.0%} at {float(_tf):.0%} of the set, {_nt} sites"
-        print(f"PLANTED: {a.banner}", flush=True)
     if a.plant and beta is not None:   # 2026-10-22: a constructed loss planted by the chain itself, so a test is the one command end to end
         import stage_metaa_atlas as _SAp, stage_v4 as _V4p
         _pc, _, _pl = a.plant.partition(":"); _pl, _, _scope = _pl.partition(":"); _pl = float(_pl or 0.01); _scope = _scope or "identity"; _b0 = _pd.Series(beta, dtype="float64")
@@ -1720,9 +1695,6 @@ def main():
         if a._seqv and getattr(a, "seq_ref", None):   # 2026-10-30 (plan 35.30): a sequenced sample split on the IAM Sequencing Atlas, flagged
             import stage_seq_atlas as _SQd, stage_metaa_atlas as _SAd
             if getattr(a, "deconv_drop", None): _SQd.DECONV_DROP = tuple(x.strip().replace("_", " ") for x in a.deconv_drop.split(",") if x.strip())   # underscores for spaces (sample lists pass flags unquoted)   # 2026-11-03: diagnosis only
-            _dref = getattr(a, "deconv_ref", None)   # 2026-11-04: --deconv-ref, development, diagnosis only; a bare name is a file beside the committed reference
-            if _dref and not os.path.exists(_dref): _dref = os.path.join(os.path.dirname(_SQd.DECONV_REF), os.path.basename(_dref))
-            if _dref and not os.path.exists(_dref): print(f"--deconv-ref {a.deconv_ref}: not found"); return 2
             if os.path.exists(os.path.join(_SQd.ARRAY_COLS, "mu_part1.parquet")): _SAd.SEQ_ATLAS = _SQd.ARRAY_COLS   # and its in-mix readings against the sequencing atlas's counted levels
             if getattr(a, "seq_counted_mix", False) or (getattr(a, "seq_half_cols", None) and getattr(a, "seq_ref_half", None)):   # 2026-11-20 (edit 226)
                 _SAd.COUNTED_MIX = True; o["counted_mix"] = "on: in-mix expectations from the reference's own reads at a common depth (edit 226)"
@@ -1733,8 +1705,6 @@ def main():
                 o["seq_half_columns"] = dict(half=a.seq_ref_half, folder=os.path.basename(_hd), flag="development (edit 222): outside the reference door; checksums recorded here",
                     sha256={f: _hl.sha256(open(os.path.join(_hd, f), "rb").read()).hexdigest() for f in sorted(os.listdir(_hd)) if f.endswith(".parquet")},
                     about=(json.load(open(os.path.join(_hd, f"array_sites_half{a.seq_ref_half}.json"))) if os.path.exists(os.path.join(_hd, f"array_sites_half{a.seq_ref_half}.json")) else None))
-            if getattr(a, "v21_cells", None): _SAd.V21_FORCE = {x.strip().replace("_", " ") for x in a.v21_cells.split(",") if x.strip()}   # edit 268
-            if getattr(a, "v21_conv", None): _SAd.V21_CONV = a.v21_conv   # edit 269
             _SAd.V21_FALLBACK = bool(getattr(a, "v21_presence", False))   # edit 280: cells only v2.1 holds take no v2.1 levels unless asked
             _SAd.SEQ_LEVEL = getattr(a, "seq_level", None) or _SAd.SEQ_LEVEL   # 2026-10-31: the expectation's level (pooled by default)
             o["v21_levels"] = _SAd.V21_USED   # edit 268: the cells read on v2.1, filled as the readings run
@@ -1831,8 +1801,6 @@ def main():
         if a._operator_cell: o["operator_cell"] = dict(a._operator_cell, flag="set by the operator, not by the Deconvolver: not a chain reading of what is in the sample")
         if _dsr is not None and getattr(a, "deconv_drop", None) and isinstance(o["cell_shares"], dict):   # 2026-11-03: the hold-out, flagged
             o["cell_shares"]["held_out"] = dict(cells=list(_SQd.DECONV_DROP), flag="DEVELOPMENT, diagnosis only: these cells were held out of the Deconvolver's reference")
-        if _dsr is not None and getattr(a, "deconv_ref", None) and isinstance(o["cell_shares"], dict):   # 2026-11-04: the other reference, flagged
-            o["cell_shares"]["reference_file"] = dict(file=os.path.basename(a.deconv_ref), flag="DEVELOPMENT, diagnosis only: read against this Deconvolver reference, not the committed one")
         if _S0spec.is_plasma(a.specimen):   # 2026-11-02 (DEV-ONE-DRAW-01 absorption test 1): the megakaryocyte stand-in, read against the person's own level
             _SI = ("lung interstitial macrophages", "erythrocyte progenitors", "MEP (bone marrow)", "eosinophils"); _sh = {x["cell"]: x["share"] for x in ((o["cell_shares"] or {}).get("cells") or [])}
             if _dsr: o["megakaryocyte_stand_in"] = dict(status="NOT_READ", reason="measured on IAM-Atlas v2.1; the IAM Sequencing Atlas lacks " + ", ".join(c for c in _SI if c not in _dsr[0]["cells"]))
@@ -1856,15 +1824,11 @@ def main():
             try:
                 import stage_metaa_atlas as SA, stage_t_selftare as _ST
                 _bs, _inf = (None, None) if a._seqv else _ST.selftare_map(_pd.Series(beta, dtype="float64"))   # the self-tare maps array designs; not sequencing
-                if getattr(a, "one_scale", False) and _bs is not None:   # 2026-11-09 (development): one scale; the old path's reading kept beside it
-                    try: o["met_a_each_cell_selftare"] = SA.read_in_mix(_bs, {r["cell"]: r["share"] for r in o["cell_shares"]["cells"]}); o["met_a_each_cell_selftare"]["flag"] = "the self-tare path, for comparison (development)"
-                    except Exception as e: o["met_a_each_cell_selftare"] = {"reason": f"{type(e).__name__}: {str(e)[:160]}"}
-                    _bs = None
                 _shr_d = {r["cell"]: r["share"] for r in o["cell_shares"]["cells"] if r.get("share")}   # edit 236: Met-A's tare on sequencing
                 _tare_on = bool(a._seqv and _S0spec.is_isolated(a.specimen))   # edit 236: sorted, isolated or purified sequenced samples only
                 if _tare_on: _shr_d, o["met_a_tare"] = SA.tare_shares(_shr_d, declared=_S0spec.atlas_cell_of(a.specimen), support={r["cell"]: (r.get("interval_95") or [0, 0])[0] for r in o["cell_shares"]["cells"]})
                 o["met_a_each_cell"] = SA.read_in_mix(_bs if _bs is not None else _pd.Series(beta if _beta_raw is None else _beta_raw, dtype="float64"), _shr_d, counts=getattr(a, "_seqc", None))
-                o["met_a_each_cell"]["values"] = "Stage 1, then Stage T step 1 (self-tare II)" if _bs is not None else ("Stage 1, one scale with the array's own line (--one-scale, development)" if getattr(a, "one_scale", False) else ("sequencing values (stage_seq_values); the self-tare is for arrays only" if getattr(a, "_seqv", None) else "Stage 1 (Stage T step 1 could not run)"))
+                o["met_a_each_cell"]["values"] = "Stage 1, then Stage T step 1 (self-tare II)" if _bs is not None else ("sequencing values (stage_seq_values); the self-tare is for arrays only" if getattr(a, "_seqv", None) else "Stage 1 (Stage T step 1 could not run)")
                 _vals = _bs if _bs is not None else _pd.Series(beta if _beta_raw is None else _beta_raw, dtype="float64"); _shr = {r["cell"]: r["share"] for r in (o.get("cell_shares") or {}).get("cells") or [] if r.get("share")}
                 if _tare_on: _shr = _shr_d   # edit 236: every Met-A reading of a sorted sequenced sample uses Met-A's tare mix
                 # 2026-11-07: removed the 10-28 override that set a 'sorted X' sample's mix to 100 % X; every reading here uses the Deconvolver's shares
@@ -1872,7 +1836,6 @@ def main():
                 a._cell_dep = {r["cell"]: SA.departure_in_mix(_vals, _shr, r["cell"]) for r in o["met_a_each_cell"].get("cells", []) if r.get("A") is not None}   # for the globe (2026-10-22)
                 try: o["cscore_each_cell"] = SA.cscore_limits(SA.cscore_in_mix(_vals, _shr, a._cell_dep), o.get("array_type"))   # 2026-10-23 (41.2, 41.3); 2026-10-27: each reading's healthy limit
                 except Exception as e: o["cscore_each_cell"] = {"flag": "development", "reason": f"{type(e).__name__}: {e}"[:200]}
-                if a.metaa_allsites: o["met_a_each_cell_allsites"] = SA.read_in_mix_allsites(_vals, _shr)
                 _rv, o["atlas_ruler"] = (None, {"reason": "sequencing values are not mapped" if a._seqv else "the atlas ruler is off (--ruler turns it on; development)"}) if (a._seqv or not a.ruler) else _ST.ruler_map(_pd.Series(beta, dtype="float64"))   # 2026-10-23: the atlas ruler
                 _vr = _rv if _rv is not None else _vals
                 SA.WHOLE_SITE_OUT = (re.sub(r"(_bundle)?\.json$", "", a.bundle) + "_whole_sites.csv.gz") if getattr(a, "whole_sites", False) and a.bundle else None   # 2026-10-31
@@ -1890,8 +1853,6 @@ def main():
                     if getattr(a, "_seqc", None) is None and isinstance(o.get("territories"), dict):   # 2026-11-09: the territories get the same healthy prediction (the array's own line and noise)
                         try: o["territories"] = SA.territory_prediction(o["territories"], _vals, _shr, ((o["met_a_whole"] or {}).get("healthy_prediction") or {}).get("blur"))
                         except Exception as e: o["territories"]["prediction_rule"] = f"not made: {type(e).__name__}: {str(e)[:120]}"
-                if a.metaa_specific:   # 2026-10-22 (39.9): the same reading on sites held by each cell and not by the others
-                    o["met_a_each_cell_specific"] = {d.strip(): SA.read_in_mix(_vals, _shr, counts=getattr(a, "_seqc", None), specific=float(d)) for d in a.metaa_specific.split(",") if d.strip()}
             except Exception as e: o["met_a_each_cell"] = {"flag": "development", "reason": f"{type(e).__name__}: {e}"[:200]}
         if getattr(a, "_seqv", None) and getattr(a, "old_readings", False):   # 2026-11-20 (edit 224): on sequencing every atlas-referenced reading states its reference (no same-run tare)
             import stage_metaa_atlas as _SAr; o["reference_changed"] = _SAr.sequencing_reference(o)
@@ -1919,12 +1880,12 @@ def main():
         if getattr(a, "old_readings", False):   # decision D18 (2026-12-10): the older globe and information sphere, off the button
           try:   # the turning globe in the HTML report (2026-10-21, step 13d): sample, its healthy reference, the difference, Met-A's departures
             import report_globe_v4 as RG
-            if getattr(a, "_seqv", False) and getattr(a, "seq_ref", None) and not getattr(a, "globe_v21", False):   # 2026-11-01 (plan 35.30): a sequenced sample's globe and information sphere against the IAM Sequencing Atlas
+            if getattr(a, "_seqv", False) and getattr(a, "seq_ref", None):   # 2026-11-01 (plan 35.30): a sequenced sample's globe and information sphere against the IAM Sequencing Atlas
                 import stage_seq_atlas as _SQg; RG.use_atlas(_SQg.SPHERE_DIR, "IAM Sequencing Atlas (development)")
             _g = RG.build(_pd.Series(beta, dtype="float64"), a.specimen, {r["cell"]: r["share"] for r in (o.get("cell_shares") or {}).get("cells") or []}, z=_z,
                            fractions=(o.get("composition") or {}).get("fractions"),
                            sex=(intake or {}).get("declared_sex") or (intake or {}).get("predicted_sex"), out_html=os.path.splitext(os.path.abspath(a.out))[0] + "_globe.html",
-                           cell_departures=getattr(a, "_cell_dep", None), counts=getattr(a, "_seqc", None) if getattr(a, "seq_ref", None) and not getattr(a, "globe_v21", False) else None)
+                           cell_departures=getattr(a, "_cell_dep", None), counts=getattr(a, "_seqc", None) if getattr(a, "seq_ref", None) else None)
             _bf = _g.pop("_blocks_fixed", None)   # edit 310
             if _bf is not None and getattr(a, "globe_blocks_out", None):
                 import numpy as _npb; _npb.savez_compressed(a.globe_blocks_out, block=_bf["block"], n_measured=_bf["n_measured"], mean_z=_bf["mean_z"], first_site=_bf["first_site"].astype(str)); _g["blocks_file"] = os.path.basename(a.globe_blocks_out)

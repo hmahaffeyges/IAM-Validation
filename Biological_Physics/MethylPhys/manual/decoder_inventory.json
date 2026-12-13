@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2350,
+   "lines": 2311,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -294,12 +294,12 @@
      "function": "_metaa_atlas",
      "name": "_metaa_atlas",
      "line": 283,
-     "end": 321,
+     "end": 318,
      "args": [
       "a",
       "b"
      ],
-     "lines": 39,
+     "lines": 36,
      "doc": "--metaa-atlas (DEV-METAA-ATLAS-01): Met-A against IAM-Atlas v2.1 on the values Stage T step 1 maps (stage_t_selftare.selftare_map, the map the commissioned Met-A reads), then the same-run tare when >= 3 references are given. Development; the reading, gauge and tare are untouched.",
      "constants": [],
      "data_files": [],
@@ -309,8 +309,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_build",
      "name": "_build",
-     "line": 330,
-     "end": 599,
+     "line": 327,
+     "end": 596,
      "args": [
       "a"
      ],
@@ -339,8 +339,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_build._R",
      "name": "_R",
-     "line": 511,
-     "end": 511,
+     "line": 508,
+     "end": 508,
      "args": [
       "m"
      ],
@@ -354,8 +354,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_law_sphere",
      "name": "_law_sphere",
-     "line": 602,
-     "end": 781,
+     "line": 599,
+     "end": 778,
      "args": [
       "a",
       "cnt",
@@ -376,8 +376,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_genome_globe",
      "name": "_genome_globe",
-     "line": 783,
-     "end": 808,
+     "line": 780,
+     "end": 805,
      "args": [
       "a",
       "cnt",
@@ -393,8 +393,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 811,
-     "end": 869,
+     "line": 808,
+     "end": 866,
      "args": [
       "a",
       "o",
@@ -414,8 +414,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 873,
-     "end": 915,
+     "line": 870,
+     "end": 912,
      "args": [
       "pat"
      ],
@@ -433,8 +433,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 917,
-     "end": 928,
+     "line": 914,
+     "end": 925,
      "args": [
       "a"
      ],
@@ -448,10 +448,10 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 931,
-     "end": 2343,
+     "line": 928,
+     "end": 2304,
      "args": [],
-     "lines": 1413,
+     "lines": 1377,
      "doc": "",
      "constants": [
       "BIO",
@@ -484,8 +484,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1365,
-     "end": 1369,
+     "line": 1345,
+     "end": 1349,
      "args": [
       "r"
      ],
@@ -501,8 +501,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1642,
-     "end": 1649,
+     "line": 1622,
+     "end": 1629,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -514,8 +514,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1748,
-     "end": 1750,
+     "line": 1718,
+     "end": 1720,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -527,8 +527,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2180,
-     "end": 2181,
+     "line": 2141,
+     "end": 2142,
      "args": [
       "b",
       "it",
@@ -544,8 +544,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2304,
-     "end": 2304,
+     "line": 2265,
+     "end": 2265,
      "args": [
       "v"
      ],
@@ -559,8 +559,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2305,
-     "end": 2313,
+     "line": 2266,
+     "end": 2274,
      "args": [
       "x",
       "depth"
