@@ -1305,6 +1305,8 @@ unless both designs were mapped, reads Met-A against CELL in IAM-Atlas v2.1 (`st
 3 healthy samples of the same cell run the same way, never this one), tares it (`stage_metaa_atlas.tare`). Written under bundle
 `development.metaa_atlas`; the reading, gauge and tare are untouched.
 
+On a sequenced sample (2026-12-12) Met-A is not read: the sample's cell is scored by IAM-A against the law on Atlas_IAMCell_v3 (section each_cell), and the record says so (status NOT_RUN with that reason). Met-A reads arrays against IAM-Atlas v2.1. The older sequencing reference (metaa_seq_reference_v1) is read only when --seq-ref names it, an option kept for the record until the release removes it.
+
 ### run_sample.py::_law_sphere
 Decision D3: the Deconvolver's tools receive the islands meter's counts when the laboratory correction ran. Decision D8: after identification by address, apply_set_aside zeroes the set-aside CpGs in the per-CpG counter and the pixel counts are rebuilt from it, so the Law Sphere, the Locator, the Globe, methylation entropy and the unmethylated side read without them; the record is written to bundle key set_aside and handed to the atlas-layer readings.
 
@@ -1362,6 +1364,8 @@ Array platforms (2026-12-12). EPIC v1, EPIC v2 and 450K arrays are all read. The
 The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
 
 No development options (2026-12-12). Every option of the one button has a plain name: the former --dev-X options are --X (68 renamed, under review before the release: each becomes a plain documented option, an internal setting, or is deleted). Before parsing, main() stops a run given an old --dev- name and names its new option, so no recorded command silently changes meaning.
+
+No older sequencing reference by default (2026-12-12): the one button no longer sets --seq-ref auto, --seq-level donors or --terr-counted.
 
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for

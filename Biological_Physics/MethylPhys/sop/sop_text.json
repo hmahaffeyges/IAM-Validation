@@ -282,6 +282,11 @@
    "text": "Every reading of the one button is a named section of the bundle: the bundle has no separate development section. A reading that cannot run on the input is recorded in its own section with status NOT_RUN and the reason. The readings table (sop/INPUTS_AND_REFERENCES.md and the instrument database) names each reading's bundle key."
   },
   {
+   "key": "seq_metaa",
+   "title": "Met-A on arrays, IAM-A on sequencing",
+   "text": "A sequenced sample's cells are scored by IAM-A against the law on Atlas_IAMCell_v3 (section each_cell). Met-A is an array reading, against IAM-Atlas v2.1; on a sequenced sample its section records that it was not run and why."
+  },
+  {
    "key": "array_wiring_library_purity_rule_k18",
    "title": "Library purity rule (K18)",
    "text": "Every coefficient the chain reads across a cell type's atlas libraries uses only libraries at purity 0.85 or above. The rule is applied where the chain itself builds such a coefficient: the source of each cell's person variance (atlas_layers.noise_source) and each type's law-fingerprint point (stage_lawprint). Libraries left out are named in the bundle under atlas_layers.purity_rule and lawprint's source.purity_rule. The atlas dictionary's per-cell numbers (loose share L, kappa, person covariance) were built by the atlas v3 from libraries at 0.85 or above. When a library table lists no purity, the bundle says the rule was not checked."

@@ -285,6 +285,9 @@ def _metaa_atlas(a, b):
     commissioned Met-A reads), then the same-run tare when >= 3 references are given. Development; the reading, gauge and tare are untouched."""
     import dev_stages as DV, stage_metaa_atlas as SA
     if getattr(a, "_seqv", None):   # 2026-10-22 (step 40): sequencing values; the self-tare maps the two array designs, so it does not apply
+        if not getattr(a, "seq_ref", None):   # 2026-12-12 (P10-2 group E): Met-A reads arrays; on sequencing each cell is scored by IAM-A against the law
+            return {"status": "NOT_RUN", "reason": "a sequenced sample's cell is scored by IAM-A against the law on Atlas_IAMCell_v3 (section each_cell); "
+                    "Met-A reads arrays against IAM-Atlas v2.1, its own platform"}
         SA.SEQ_LEVEL = getattr(a, "seq_level", None) or SA.SEQ_LEVEL   # 2026-10-31: pooled (default) or median, the healthy level on sequencing
         if getattr(a, "seq_donors", None): import stage_seq_atlas as _SQdf; _SQdf.DONORS_FILE = a.seq_donors   # 2026-10-31: a constructed donor file
         if getattr(a, "input_floors", None): import stage_seq_atlas as _SQff; _SQff.FLOORS_FILE = a.input_floors   # 2026-11-02: a constructed floors file
@@ -1173,9 +1176,7 @@ def main():
         # decision D18 (2026-12-10): the territories and the information sphere on the older atlas are off the button (--territories, --info-sphere)
         # 2026-11-08 (author: nothing built that has not failed its own test sits switched off; each runs, flagged development):
         a.line_wide = True; import stage_metaa_atlas as _SAfc2; _SAfc2.LINE_WIDE = True; on.append("line_wide")   # width test 3 and the rotation test ran with it
-        if not a.seq_ref: a.seq_ref = "auto"
-        if not a.seq_level: a.seq_level = "donors"
-        a.terr_counted = True   # decision D14 (2026-12-10): the copy structure stays development, off the button (--seq-copies), until rebased on the law's stray level
+        # 2026-12-12 (P10-2 group E): no older sequencing reference on the button: a sequenced cell is scored by IAM-A against the law on Atlas_IAMCell_v3 (each_cell)
         # FIN-B8 (2026-12-12): no default --deconv-ref: a sequenced sample is identified on Atlas_IAMCell_v3 (74 types, megakaryocytes included)
         on += ["sequencing: identified on Atlas_IAMCell_v3 (74 cell types), the counted island expectation (sequencing input only)"]
         # stay off: the common and class library floors (failed their own tests), the measured middle (held until its spent test), --curve-cal (until its synthetic)

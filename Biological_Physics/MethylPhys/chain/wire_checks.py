@@ -1652,6 +1652,19 @@ def W_NO_DEV_OPTIONS():
 CHECKS["W_NO_DEV_OPTIONS"] = W_NO_DEV_OPTIONS
 
 
+def W_SEQ_NO_OLDREF():
+    """2026-12-12 (P10-2 group E): the one button sets no older sequencing reference, and a sequenced sorted cell's Met-A is not read against one:
+    it returns NOT_RUN naming the reading that scores the cell (IAM-A against the law on Atlas_IAMCell_v3, section each_cell)."""
+    import importlib, types
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "MethylPhys_Interface")); RS = importlib.import_module("run_sample")
+    src = open(RS.__file__).read()
+    ok_a = 'a.seq_ref = "auto"' not in src and 'a.seq_level = "donors"' not in src and "a.terr_counted = True" not in src
+    a = types.SimpleNamespace(_seqv=1, seq_ref=None, metaa_atlas="b cells", specimen="sorted cells")
+    r = RS._metaa_atlas(a, None); ok_b = r.get("status") == "NOT_RUN" and "each_cell" in r.get("reason", "")
+    return ok_a and ok_b, dict(no_defaults=ok_a, sequenced_metaa=r)
+CHECKS["W_SEQ_NO_OLDREF"] = W_SEQ_NO_OLDREF
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:
