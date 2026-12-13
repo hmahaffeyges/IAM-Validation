@@ -8580,3 +8580,74 @@ Method review for the day: before any wiring change, compare the function with i
 - the one-button workflow in the cloud;
 - the remaining rows to build and the decisions owed;
 - then the whole-chain known-answer run, and only after it, real data.
+
+### 2026-12-12 · Day summary
+**Set out:** Finish building and wiring the chain on the information-sphere branch before any known-answer run on real data. The aims were:
+
+- put the Deconvolver's called-cell refit on the one button's path and fix the failing planted checks by their cause;
+- read each molecule by its origin, so an unnamed cell's molecules are never taken as a named cell's losses;
+- re-measure the atlas laboratory's term on every atlas library;
+- audit every input the chain accepts and record each one, with every reference file, on IAM-Web;
+- remove the development options, so a finished chain runs one way;
+- run the whole-genome synthetic canaries on the branch head.
+
+The 12-11 day log was written and published first, as the gate requires.
+
+**Ran, and how each came out:**
+
+- Full planted-check run on the branch: W5 read 62 of 169 planted shares inside their intervals, the same as before the refit. The cause was that the one button reached the sequencing solver through stage_v4.stage_d21, which still called main's solver. stage_d21 now sends the Atlas_IAMCell v3 case to deconvolve_v3.
+- The platform meter and the shares check now read against the refit on the called cells. W_END_DAMAGE detected planted end damage 16 of 16; its 'ok in every replicate' condition was a design error, and it was corrected to the false-flag rate the meter's own scatter predicts.
+- Per-cell EM read by origin: a full-surface component (every call at a coin flip) was added, so an unnamed cell's molecules are counted, never read as losses. The new check W_PERCELL_ORIGIN passes. The false-mark meter now removes only measured conversion failure, and island excess is kept as a reading.
+- Atlas laboratory term re-measured on 174 atlas libraries covering 73 cell types: 0.9193 (95 % 0.909 to 0.936).
+- Array transfer curve: eight estimators were tried and none was chosen. That code was reverted, the methods were recorded, and array readings stay on the measured array atlas, IAM-Atlas v2.1.
+- FASTQ route: every alignment failed with exit 31 because the aligner's batch-size value was read as a third read file. Writing the option as one token (-K100000000) fixed it.
+- Development options: four waves of removal, each with its Decoder and SOP text. The older sequencing reference was taken off the button (W_SEQ_NO_OLDREF), twenty unused options were deleted, and one run mode remains.
+- Whole-genome known-answer canaries, planted and at the law: both ran the one button end to end in about 63 minutes on 30.5 million lines. At the law, the per-cell maintenance readings were 1.48 to 2.68 against a planted 1, and the whole-sample hold read 1.061 against 1.0005. The harness or the chain is off, and this is open.
+
+**Successes:**
+
+- The called-cell refit is on the button's path.
+- Per-molecule origin reading and the conversion-only meter are built and checked.
+- The laboratory term is re-measured on every atlas library.
+- The FASTQ route aligns again.
+- The one button ran end to end on a whole-genome synthetic sample.
+
+**Learned:**
+
+- A tool is not wired until the one button's own path calls it. A job that calls the tool directly says nothing about the button.
+- Absent cells' small shares, normalized away, pull present cells' shares low.
+- A check condition must hold for a perfect instrument before it can judge a real one.
+
+**Errors (the agent's own), and what caught each:**
+
+- The refit was marked wired from a job that called it directly; the full check run caught it.
+- The W_END_DAMAGE condition fails about 80 % of the time even for a perfect meter; its own arithmetic caught it.
+- Jobs ran on regular-priced machines for several days after a job bug was mistaken for spot reclaims; the machine audit caught it, and the launcher now refuses anything but spot.
+- The laboratory term was first measured on 56 of the atlas's cell types; a review of the term caught it.
+- A public README still named the lab's storage; a direct search of the public files caught it, and a guard now refuses such a commit.
+
+**The author's instructions and corrections:**
+
+- Building and wiring checks are fixed and rerun, not commissioned.
+- Researchers run the chain on their own machine or their own GitHub fork, with the atlas from Zenodo.
+- Cloud machines run on spot pricing only.
+- A finished chain has no development route.
+- Every input is confirmed as part of the first tests.
+
+**Path changes:** The array transfer curve was set aside for this release. The chain map, traced route by route, was added as the way to confirm every route and reference file.
+
+**Data:** Synthetic whole-genome samples (planted and at the law) drawn on Atlas_IAMCell v3; the atlas libraries for the laboratory term; public sorted-cell array samples for the input tests.
+
+**Machines:**
+
+- Google spot, Toronto (4-CPU): the full check run, the canaries and the input test.
+- AWS spot, us-west-2: the sorted-cell array runs.
+- GitHub runners: the planted checks and the FASTQ alignments.
+
+**Open at turnover:**
+
+- The known-answer offsets per cell and on the whole sample.
+- The failing checks W_PLATFORM_METER, W_RETIRED, W_DOMAINS, W_ARRAY_LAWTEST and W_LAWREF.
+- The chain map, traced for every route.
+- The report generated from the instrument database.
+- The move to the new repository.

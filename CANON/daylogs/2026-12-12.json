@@ -1,0 +1,53 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-12",
+ "title": "The called-cell refit put on the button's path; molecules read by origin; the laboratory term on every atlas library; development options removed; the whole-genome canaries run end to end",
+ "set_out": "Finish building and wiring the chain on the branch; the refit on the button's path; read molecules by origin; re-measure the laboratory term; audit every input; remove development options; run the whole-genome canaries",
+ "open_at_turnover": "The known-answer offsets per cell and whole sample; W_PLATFORM_METER, W_RETIRED, W_DOMAINS, W_ARRAY_LAWTEST, W_LAWREF; the chain map; the report from the instrument database; the move to the new repository",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "entries": [
+    {
+     "title": "Deconvolver refit on the button's path",
+     "what": "Deconvolver refit on the button's path",
+     "status": "development",
+     "outcome": "stage_d21 sends the v3 case to deconvolve_v3; W5 to be reread",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Per-cell reading by origin",
+     "what": "Per-cell reading by origin",
+     "status": "development",
+     "outcome": "full-surface component added; W_PERCELL_ORIGIN passes; meter on conversion only",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Atlas laboratory term on every atlas library",
+     "what": "Atlas laboratory term on every atlas library",
+     "status": "development",
+     "outcome": "0.9193 (95 % 0.909 to 0.936), 174 libraries, 73 cell types",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Whole-genome known-answer canaries",
+     "what": "Whole-genome known-answer canaries",
+     "status": "development",
+     "outcome": "ran end to end (about 63 min); per-cell readings 1.48 to 2.68 against a planted 1: open",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    }
+   ],
+   "heading": "Ran, and how each came out"
+  }
+ ]
+}
