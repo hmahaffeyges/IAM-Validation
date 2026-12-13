@@ -1807,6 +1807,12 @@ def main():
             print("The fragment family: fragment ends and lengths (an aligned paired-end BAM) and each molecule's readings on IAM's Law (.pat)", flush=True)
             o["fragment_channel"] = _SF.channel(a, o, locals().get("_cnt"))
         except Exception as _e_sf: o["fragment_channel"] = dict(stage="fragments", status="ERROR", reason=f"{type(_e_sf).__name__}: {_e_sf}"[:300])
+    try:   # the plasma background (AT17) read two ways (2026-12-13): the separated per-cell reading's unexplained loss at all-held CpGs, and the fragment channel's background at all-bare CpGs
+        _sp = ((o.get("each_cell") or {}).get("separated") or {}); _bg = ((o.get("fragment_channel") or {}).get("background") or {})
+        if _sp.get("status") == "OK": _sp["background_cross_check"] = dict(held_side_unexplained_loss=_sp.get("unexplained_loss"), held_side_se=_sp.get("unexplained_loss_se"),
+            bare_side_written_per_million=_bg.get("written_calls_per_million"), bare_side_status=_bg.get("status"),
+            what="a fully unmethylated background adds the same loss at every all-held CpG (its share) and is seen as excess writing at none of the all-bare CpGs; a methylated foreign source shows on the bare side instead")
+    except Exception: pass
     # ===== END FRAGMENT FAMILY =====
     # >>> WIRE_ROWS (2026-12-12): the Law Sphere's input layers on every sample (stage_sphere_inputs; rows V01, V03, V04, V05), under
     # bundle sphere_inputs; an input layer is printed beside the readings and moves no score; a layer without its measured input is written

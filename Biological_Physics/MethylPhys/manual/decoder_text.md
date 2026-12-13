@@ -1377,6 +1377,8 @@ Options of Met-A on sequencing deleted (2026-12-12), with the code they guarded:
 
 Options removed with their code (2026-12-12): the same-run control tares (--slide-ref-A, --slide-ref-table, --iama-ref-table, --metaa-atlas-ref-A), since IAM's gauge is fixed by the law and needs no control samples; the retired per-site table route (--site-table, --seq-pipeline) with the retired position reading (Stage Q) that only it reached; the earlier atlas v2 (--atlas-v2); --engine; --no-floor-class; and --no-lab-correction (the laboratory correction always applies). The lambda spike-in inputs (--lambda-bam, --lambda-fasta) stay: they feed the conversion meter.
 
+Plasma background read two ways (2026-12-13): after the fragment channel, each_cell.separated.background_cross_check sets the separated reading's unexplained loss at all-held CpGs (a fully unmethylated background's share) beside the fragment channel's background at all-bare CpGs.
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
