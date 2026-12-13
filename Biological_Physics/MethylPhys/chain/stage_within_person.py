@@ -64,7 +64,7 @@ def change(earlier, later):
     """Two bundles of one person (earlier, later), each made by the one button. The whole-sample maintenance error rate (C01) and each cell's
     scores, later against earlier, half-width WITHIN_PERSON_HALFWIDTH(se, W, 1). Returns the within-person change record (I01)."""
     def whole(b):
-        w = ((b.get("development") or {}).get("law_sphere") or {}).get("whole") or {}
+        w = (b.get("law_sphere") or {}).get("whole") or {}
         v, se = w.get("hold_vs_law"), w.get("hold_vs_law_se")
         return (math.log(v), se / v) if v and se and v > 0 else None
     out = dict(status="OK", person_share=LC.PERSON_SHARE, rule="later minus earlier in ln; the person's sixth cancels (WITHIN_PERSON_HALFWIDTH with K = 1, k = 2)")

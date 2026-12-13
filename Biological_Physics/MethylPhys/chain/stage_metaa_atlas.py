@@ -60,7 +60,7 @@ def sequencing_reference(o):
         elif isinstance(d, list):
             for v in d: deep(v, name)
     for k in ("met_a_whole", "met_a_each_cell", "territories", "cscore_each_cell"): deep(o.get(k), k)
-    fix((o.get("development") or {}).get("metaa_atlas"), "development.metaa_atlas")
+    fix(o.get("metaa_atlas"), "metaa_atlas")
     o["reference_rule"] = SEQ_REFERENCE_RULE
     return changed
 

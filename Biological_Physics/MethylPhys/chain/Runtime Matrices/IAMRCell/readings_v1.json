@@ -64,7 +64,7 @@
    "reference": "n/a (sets the counting band)",
    "basis": "measured",
    "law_link": "not the law: instrument",
-   "chain_key": "sequencing_values; development.law_sphere.whole.units",
+   "chain_key": "sequencing_values; law_sphere.whole.units",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -103,7 +103,7 @@
    "reference": "= the meter (reference writer ~0 there)",
    "basis": "measured",
    "law_link": "not the law: meter (the in-sample conversion control)",
-   "chain_key": "maintenance.sites.islands; development.library_floor",
+   "chain_key": "maintenance.sites.islands; library_floor",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -129,7 +129,7 @@
    "reference": "library-dependent",
    "basis": "measured",
    "law_link": "not the law: instrument",
-   "chain_key": "development.copies",
+   "chain_key": "copies",
    "status": "in chain (development key)",
    "platform": "sequencing"
   },
@@ -142,7 +142,7 @@
    "reference": "1",
    "basis": "statistics",
    "law_link": "not the law: statistics",
-   "chain_key": "development.law_sphere.whole.halves, halves_excess",
+   "chain_key": "law_sphere.whole.halves, halves_excess",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -194,7 +194,7 @@
    "reference": "the sample's true shares",
    "basis": "measured",
    "law_link": "not the law itself: identity (layout), measured",
-   "chain_key": "cell_shares; development.deconv_tools.cells",
+   "chain_key": "cell_shares; deconv_tools.cells",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -207,7 +207,7 @@
    "reference": "only true types present",
    "basis": "statistics",
    "law_link": "not the law: statistics",
-   "chain_key": "development.deconv_tools.present; cells.q",
+   "chain_key": "deconv_tools.present; cells.q",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -220,7 +220,7 @@
    "reference": "interval includes the true share",
    "basis": "statistics",
    "law_link": "not the law: statistics",
-   "chain_key": "development.deconv_tools.cells.*",
+   "chain_key": "deconv_tools.cells.*",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -233,7 +233,7 @@
    "reference": "the lineage's true share",
    "basis": "statistics",
    "law_link": "not the law: statistics",
-   "chain_key": "development.deconv_tools.lineages",
+   "chain_key": "deconv_tools.lineages",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -246,7 +246,7 @@
    "reference": "the type's true share",
    "basis": "statistics",
    "law_link": "not the law: statistics (CMB component separation)",
-   "chain_key": "development.deconv_tools.cells.filter_share; development.deconv_tools.cells.filter_excess_z; development.deconv_tools.cells.filter_se",
+   "chain_key": "deconv_tools.cells.filter_share; deconv_tools.cells.filter_excess_z; deconv_tools.cells.filter_se",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -259,7 +259,7 @@
    "reference": "~1",
    "basis": "statistics",
    "law_link": "not the law: statistics",
-   "chain_key": "development.deconv_tools.goodness_of_fit",
+   "chain_key": "deconv_tools.goodness_of_fit",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -272,7 +272,7 @@
    "reference": "a = 0, b = 1",
    "basis": "measured by role",
    "law_link": "not the law: the instrument's line (with A11)",
-   "chain_key": "development.deconv_tools.instrument",
+   "chain_key": "deconv_tools.instrument",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -285,7 +285,7 @@
    "reference": "within the reference plasma range",
    "basis": "measured",
    "law_link": "not the law: measured range",
-   "chain_key": "development.deconv_tools.cells.*",
+   "chain_key": "deconv_tools.cells.*",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -350,7 +350,7 @@
    "reference": "the true shares",
    "basis": "measured (today); derived levels after W12",
    "law_link": "IAM's Law after W12 (eq:EPS_DOMAIN, eq:LND_SHIFT via at:AT03); today none",
-   "chain_key": "development.deconv_tools (fit_all)",
+   "chain_key": "deconv_tools (fit_all)",
    "status": "in chain (development): measured channels; law levels with W12",
    "platform": "sequencing"
   },
@@ -389,7 +389,7 @@
    "reference": "1",
    "basis": "derived (laboratory term measured by role)",
    "law_link": "IAM's Law, link 1d with the domain law",
-   "chain_key": "development.law_sphere.percell_law.cells[].A_cell",
+   "chain_key": "law_sphere.percell_law.cells[].A_cell",
    "status": "WIRED on the information-sphere branch (wiring steps 2, 4; reference = atlas v3 tier 0; planted check W2); not yet on main",
    "platform": "sequencing"
   },
@@ -402,7 +402,7 @@
    "reference": "1",
    "basis": "derived (kappa, L by role)",
    "law_link": "IAM's Law, links 2-3",
-   "chain_key": "development.law_sphere.percell_law.cells[].B_cell",
+   "chain_key": "law_sphere.percell_law.cells[].B_cell",
    "status": "WIRED on the information-sphere branch (wiring steps 2, 4; planted checks W2, W4); not yet on main",
    "platform": "sequencing"
   },
@@ -415,7 +415,7 @@
    "reference": "binomial tail only",
    "basis": "derived expectation",
    "law_link": "IAM's Law, links 2-3",
-   "chain_key": "development.law_sphere.percell_law.blocks",
+   "chain_key": "law_sphere.percell_law.blocks",
    "status": "WIRED on the information-sphere branch (score first, stage_percell_law; step 4b fixed the all-bare case); not yet on main",
    "platform": "sequencing"
   },
@@ -428,7 +428,7 @@
    "reference": "n/a",
    "basis": "statistics",
    "law_link": "not the law: detection",
-   "chain_key": "development.law_sphere.percell_law.cells[].stack_z",
+   "chain_key": "law_sphere.percell_law.cells[].stack_z",
    "status": "TO BUILD (3.13)",
    "platform": "sequencing"
   },
@@ -441,7 +441,7 @@
    "reference": "within the type's operating range",
    "basis": "measured (type points)",
    "law_link": "IAM's Law (both sides)",
-   "chain_key": "development.law_sphere.percell_law.cells[].lawprint",
+   "chain_key": "law_sphere.percell_law.cells[].lawprint",
    "status": "TO BUILD (3.14; F683)",
    "platform": "sequencing"
   },
@@ -454,7 +454,7 @@
    "reference": "n/a",
    "basis": "derived levels",
    "law_link": "IAM's Law links 1d, 2-3",
-   "chain_key": "development.deconv_tools.catch_all",
+   "chain_key": "deconv_tools.catch_all",
    "status": "TO BUILD (3.9)",
    "platform": "sequencing"
   },
@@ -532,7 +532,7 @@
    "reference": "the declared cell",
    "basis": "measured",
    "law_link": "not the law: identity",
-   "chain_key": "cell_shares (top row) / development.deconv_tools.cells[0]",
+   "chain_key": "cell_shares (top row) / deconv_tools.cells[0]",
    "status": "in chain (first share row); own key with the wiring edit",
    "platform": "sequencing"
   },
@@ -545,7 +545,7 @@
    "reference": "the law's expectation",
    "basis": "derived expectation",
    "law_link": "IAM's Law, link 1d (score first, left of 1)",
-   "chain_key": "development.law_sphere.percell_law.score_first.left",
+   "chain_key": "law_sphere.percell_law.score_first.left",
    "status": "TO BUILD (needs the all-held set AT24)",
    "platform": "sequencing"
   },
@@ -558,7 +558,7 @@
    "reference": "1",
    "basis": "derived (laboratory term measured by role)",
    "law_link": "IAM's Law, link 1d (the hold is the slow-write rule) with the domain law",
-   "chain_key": "development.law_sphere.control_free (edit 370: stage_law_expect)",
+   "chain_key": "law_sphere.control_free (edit 370: stage_law_expect)",
    "status": "in chain (edit 370)",
    "platform": "sequencing"
   },
@@ -584,7 +584,7 @@
    "reference": "3.066 kT",
    "basis": "derived",
    "law_link": "IAM's Law, link 1d",
-   "chain_key": "development.law_sphere.whole.kicks_held",
+   "chain_key": "law_sphere.whole.kicks_held",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -597,7 +597,7 @@
    "reference": "0.1464 (= ln M / M within 1 %)",
    "basis": "derived",
    "law_link": "IAM's Law, link 3 (the cell's share of each coin)",
-   "chain_key": "development.law_sphere.whole.phi",
+   "chain_key": "law_sphere.whole.phi",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -610,7 +610,7 @@
    "reference": "2 coins",
    "basis": "derived",
    "law_link": "IAM's Law, link 2b (the funding)",
-   "chain_key": "development.law_sphere.whole.coins_per_restore",
+   "chain_key": "law_sphere.whole.coins_per_restore",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -636,7 +636,7 @@
    "reference": "|z| < 2",
    "basis": "statistics",
    "law_link": "not the law: statistics on the law's reading",
-   "chain_key": "development.law_sphere.hold_alarm",
+   "chain_key": "law_sphere.hold_alarm",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -714,7 +714,7 @@
    "reference": "the type's L_ref (layout)",
    "basis": "measured (sample) / layout (type)",
    "law_link": "input to the law (the held share 1 - L)",
-   "chain_key": "maintenance.loose_share; development.law_sphere.loose_share",
+   "chain_key": "maintenance.loose_share; law_sphere.loose_share",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -805,7 +805,7 @@
    "reference": "1/(1 + D) ~ 0.012 at D ~ 80",
    "basis": "derived (level and slope)",
    "law_link": "IAM's Law, link 1 (one sudden write: the writer's selection)",
-   "chain_key": "development.law_sphere.bare_side; bare_side; development.law_sphere.law_stray_as_read; development.law_sphere.whole.write_vs_law",
+   "chain_key": "law_sphere.bare_side; bare_side; law_sphere.law_stray_as_read; law_sphere.whole.write_vs_law",
    "status": "in chain (edits 364, 373); on the branch read against the atlas v3 law level (wiring step 4)",
    "platform": "sequencing"
   },
@@ -883,7 +883,7 @@
    "reference": "the meter (reference ~0)",
    "basis": "derived level (to wire), measured",
    "law_link": "IAM's Law, link 1; link 7 (a new surface: early cancer)",
-   "chain_key": "development.law_sphere.unused_islands (all, off_array)",
+   "chain_key": "law_sphere.unused_islands (all, off_array)",
    "status": "in chain (level from the law to wire)",
    "platform": "sequencing"
   },
@@ -1013,7 +1013,7 @@
    "reference": "1 (alarm)",
    "basis": "derived reference",
    "law_link": "IAM's Law (both sides' reference levels)",
-   "chain_key": "development.law_sphere.whole.angle_law_rms, alarm_law",
+   "chain_key": "law_sphere.whole.angle_law_rms, alarm_law",
    "status": "in chain; on the branch the expected point from the atlas v3 per CpG (wiring step 3)",
    "platform": "sequencing"
   },
@@ -1026,7 +1026,7 @@
    "reference": "~1",
    "basis": "derived reference",
    "law_link": "IAM's Law",
-   "chain_key": "development.law_sphere.whole.fidelity_law",
+   "chain_key": "law_sphere.whole.fidelity_law",
    "status": "in chain; on the branch from the atlas v3 per CpG (wiring step 3)",
    "platform": "sequencing"
   },
@@ -1039,7 +1039,7 @@
    "reference": "~1",
    "basis": "derived reference",
    "law_link": "IAM's Law",
-   "chain_key": "development.law_sphere.whole.power_factor",
+   "chain_key": "law_sphere.whole.power_factor",
    "status": "in chain; on the branch from the atlas v3 per CpG (wiring step 3)",
    "platform": "sequencing"
   },
@@ -1052,7 +1052,7 @@
    "reference": "within the floor; law-atlas -> 0",
    "basis": "measured",
    "law_link": "not the law: comparison with the measured atlas",
-   "chain_key": "development.law_sphere.whole.angle_atlas_rms; development.law_sphere.whole.angle_law_atlas_rms",
+   "chain_key": "law_sphere.whole.angle_atlas_rms; law_sphere.whole.angle_law_atlas_rms",
    "status": "in chain (law-atlas kept as a check)",
    "platform": "sequencing"
   },
@@ -1065,7 +1065,7 @@
    "reference": "Q_cell = 0.3489",
    "basis": "derived given identification",
    "law_link": "IAM's Law, link 4 (Koide: the record's compression)",
-   "chain_key": "development.law_sphere.whole.koide_q; development.law_sphere.jobs",
+   "chain_key": "law_sphere.whole.koide_q; law_sphere.jobs",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1078,7 +1078,7 @@
    "reference": "per family",
    "basis": "mixed",
    "law_link": "as each reading",
-   "chain_key": "development.law_sphere.jobs",
+   "chain_key": "law_sphere.jobs",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1130,7 +1130,7 @@
    "reference": "null",
    "basis": "statistics",
    "law_link": "not the law: statistics (CMB MASTER)",
-   "chain_key": "development.sky",
+   "chain_key": "sky",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1156,7 +1156,7 @@
    "reference": "",
    "basis": "statistics",
    "law_link": "",
-   "chain_key": "development.genome_globe.self",
+   "chain_key": "genome_globe.self",
    "status": "MERGE into G05",
    "platform": "sequencing"
   },
@@ -1299,7 +1299,7 @@
    "reference": "20.94",
    "basis": "derived (two measured inputs)",
    "law_link": "IAM's Law, link 2 (the price at the surface's own temperature)",
-   "chain_key": "development.law_sphere.law.M",
+   "chain_key": "law_sphere.law.M",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1312,7 +1312,7 @@
    "reference": "8e-10",
    "basis": "derived",
    "law_link": "IAM's Law, link 2",
-   "chain_key": "development.law_sphere.law.floor",
+   "chain_key": "law_sphere.law.floor",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1325,7 +1325,7 @@
    "reference": "41.88 kT",
    "basis": "derived",
    "law_link": "IAM's Law, link 2b (the funding)",
-   "chain_key": "development.law_sphere.law.push",
+   "chain_key": "law_sphere.law.push",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1338,7 +1338,7 @@
    "reference": "0.04454",
    "basis": "derived",
    "law_link": "IAM's Law, link 1d",
-   "chain_key": "development.law_sphere.law.eps",
+   "chain_key": "law_sphere.law.eps",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1351,7 +1351,7 @@
    "reference": "3.066 kT",
    "basis": "derived",
    "law_link": "IAM's Law, link 1d",
-   "chain_key": "development.law_sphere.law.kicks_held; development.law_sphere.whole.kicks_held",
+   "chain_key": "law_sphere.law.kicks_held; law_sphere.whole.kicks_held",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1364,7 +1364,7 @@
    "reference": "21.45",
    "basis": "derived",
    "law_link": "IAM's Law, link 1d (the slow-write rule)",
-   "chain_key": "development.law_sphere.law.held_to_lost",
+   "chain_key": "law_sphere.law.held_to_lost",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1377,7 +1377,7 @@
    "reference": "0.3489",
    "basis": "derived given identification",
    "law_link": "IAM's Law, link 4",
-   "chain_key": "development.law_sphere.law.koide_q",
+   "chain_key": "law_sphere.law.koide_q",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1390,7 +1390,7 @@
    "reference": "0.3679",
    "basis": "derived",
    "law_link": "IAM's Law, link 1d (domain law intercept)",
-   "chain_key": "development.law_sphere.control_free.derived_level",
+   "chain_key": "law_sphere.control_free.derived_level",
    "status": "in chain",
    "platform": "sequencing"
   },
@@ -1468,7 +1468,7 @@
    "reference": "none",
    "basis": "measured",
    "law_link": "review (Deconvolver GOF and lineages may cover it)",
-   "chain_key": "development.direction",
+   "chain_key": "direction",
    "status": "REVIEW",
    "platform": "sequencing"
   },
@@ -1481,7 +1481,7 @@
    "reference": "",
    "basis": "statistics",
    "law_link": "merge into B",
-   "chain_key": "development.trace",
+   "chain_key": "trace",
    "status": "MERGE into B",
    "platform": "sequencing"
   },
@@ -1494,7 +1494,7 @@
    "reference": "",
    "basis": "statistics",
    "law_link": "merge into B10",
-   "chain_key": "development.foreign",
+   "chain_key": "foreign",
    "status": "MERGE into B",
    "platform": "sequencing"
   },
@@ -1507,7 +1507,7 @@
    "reference": "",
    "basis": "measured",
    "law_link": "merge into A11",
-   "chain_key": "development.brightness",
+   "chain_key": "brightness",
    "status": "MERGE into A11",
    "platform": "sequencing"
   },
@@ -1694,5 +1694,5 @@
    "platform": "sequencing"
   }
  ],
- "sha256_12": "4304ff0ad798"
+ "sha256_12": "3ba62a243950"
 }

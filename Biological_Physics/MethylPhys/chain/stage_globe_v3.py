@@ -409,6 +409,5 @@ def retire_old(o, globe):
     Globe record itself is replaced in place by the caller."""
     if not isinstance(globe, dict) or not str(globe.get("stage", "")).startswith(STAGE[:30]): return []
     gone = [k for k in OLD_KEYS if o.pop(k, None) is not None]
-    dv = o.get("development") or {}
-    gone += ["development." + k for k in OLD_DEV_KEYS if dv.pop(k, None) is not None]
+    gone += [k for k in OLD_DEV_KEYS if o.pop(k, None) is not None]
     return gone

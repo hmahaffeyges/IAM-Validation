@@ -13,7 +13,7 @@ Usage: plant_law_copy.py ATLAS_DIR IN.pat.gz BUNDLE.json OUT.pat.gz T   (writes 
 import sys, os, gzip, json, csv
 import numpy as np, pyarrow.parquet as pq
 A, IN, BU, OUT, T = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], float(sys.argv[5])
-B = json.load(open(BU)); LSr = (B.get("development") or {}).get("law_sphere") or {}
+B = json.load(open(BU)); LSr = B.get("law_sphere") or {}
 sh = LSr.get("shares_used") or {}
 assert sh, "the run's Law Sphere record has no shares_used"
 cols = sorted(c for c in sh if sh[c] >= 0.001); w = np.array([sh[c] for c in cols], float); w = w / w.sum()

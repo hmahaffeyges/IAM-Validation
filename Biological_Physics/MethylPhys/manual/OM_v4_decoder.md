@@ -94,7 +94,7 @@ Read from the code at build time: the one command can load **67 Python files** h
 | `conductor_v3.py` | 321 | 20 | 18 | 0 |
 | `stage_m_met_a.py` | 102 | 7 | 3 | 0 |
 | `MethylPhys_Interface/report_v4.py` | 1,052 | 66 | 17 | 17 |
-| `MethylPhys_Interface/report_v3.py` | 298 | 9 | 9 | 9 |
+| `MethylPhys_Interface/report_v3.py` | 293 | 9 | 9 | 9 |
 | `MethylPhys_Interface/report_figs_v4.py` | 249 | 13 | 6 | 2 |
 | `dev_stages.py` | 406 | 30 | 1 | 0 |
 | `stage_v4.py` | 197 | 11 | 4 | 2 |
@@ -132,7 +132,7 @@ Read from the code at build time: the one command can load **67 Python files** h
 | `stage_cross_calibration.py` | 72 | 3 | 0 | 0 |
 | `stage_array_law.py` | 638 | 46 | 0 | 0 |
 | `stage_lawprint.py` | 171 | 8 | 0 | 0 |
-| `stage_globe_v3.py` | 415 | 25 | 0 | 0 |
+| `stage_globe_v3.py` | 414 | 25 | 0 | 0 |
 | `stage_fragments.py` | 634 | 32 | 0 | 0 |
 | `stage_entropy_law.py` | 330 | 16 | 0 | 0 |
 | `stage_atlas_layers.py` | 626 | 31 | 0 | 0 |
@@ -1676,6 +1676,8 @@ One set of shares: the law's expected point and every share-dependent reading ta
 
 Changed 2026-12-11: the Law Sphere's input card is gone (`--law-set`, `--law-card` retired with the older reading path); `conversion_used.source` says 'none' when the sample's islands meter gave no conversion.
 
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
 *Code:* `MethylPhys_Interface/run_sample.py` line 599 (180 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_globe_v3.npz`, `_where_places.csv`, `positions.npz`, `s unused_islands_v1.json`
 
 ### `run_sample.py::_genome_globe`
@@ -1700,6 +1702,8 @@ site group's concentration against random groups) to `--bundle` and the layout t
 Runs the development readings named by `--dev-*` flags (direction, trace cell, foreign cell, brightness interval, NILC-e, atlas e,
 B-cell reading, sky with the block-shuffle null, EPIC v2 through SeSAMe). Each writes its own record under `bundle["development"]`,
 labeled DEVELOPMENT, and an error in one is caught and recorded. None of them changes the reading, the gauge or the tare.
+
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
 
 *Code:* `MethylPhys_Interface/run_sample.py` line 808 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
@@ -1730,6 +1734,8 @@ EPIC v2 (2026-12-12). An IDAT pair whose header says EPIC v2 is calibrated by Se
 Coverage files (2026-12-12). --coverage FILE reads a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels, on hg19 or hg38 (--genome; hg38 positions are moved to hg19). The format is read from the file's first line unless --coverage-format names it. The file is written onto the hg19 CpG numbering by stage_seq_atlas.table_to_lbeta (both strands of a CpG added; the dictionary --cpg-bed is the aligner index release's CpG.bed.gz) and read as per-CpG sequencing values: every reading made from per-CpG counts runs (the Deconvolver, territories, the globes, the residual sky). The readings that need whole molecules (the maintenance error by the counter, coupling, run lengths, reading by origin) are not computed, because the file keeps no molecule linkage, and the bundle says so. A bedGraph of levels carries no read counts and is read as LEVEL_N reads per CpG, flagged.
 
 Array platforms (2026-12-12). EPIC v1, EPIC v2 and 450K arrays are all read. The earlier chain refused every array but EPIC v1, because its whole-sample entropy reading was tared to an EPIC v1 neutrophil reference; that reading is retired here, and every array reading reads IAM-Atlas v2.1 by site name, so each array is read on the sites it carries and the bundle records them under platform_coverage. An EPIC v2 pair passes the same detection gate as EPIC v1: pOOBAH (p <= 0.05 against the array's own out-of-band background) over the probes SeSAMe's quality mask keeps, pass above DETECTION_PASS_FRACTION, borderline from DETECTION_BORDERLINE_FRACTION (intake_thresholds_v2.json); below the borderline the array is quarantined (exit 2). Its control probes (bisulfite conversion, hybridization, extension) are read by methylprep's control decode, whose control addresses EPIC v1 and v2 share (on the GSE286313 pairs EPIC v2 read bisulfite conversion 0.846 against 0.850 for the same DNA on EPIC v1), and graded by the same Stage 0 rules and limits; Stage 0's decision gate then stops a failing array (exit 2).
+
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
 
 *Code:* `MethylPhys_Interface/run_sample.py` line 928 (1414 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_ISV_ABOUT`, `_STOP` · files named: `.gz`, `DIR/deconv_reference_v1.parquet`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `Runtime Matrices/Seq_Atlas/metaa_seq_reference_v1.parquet`, `_array_globe.npz`
 
@@ -3840,6 +3846,8 @@ below Normal on band v2) and the band it used, marked 'in commissioning'.
 
 For a sequenced sample, replaces the legacy state 'untared' in every atlas-referenced reading (Met-A sequencing, the regions, the Met-A-side C-Score) with what the reading is referenced to (the atlas ruler, the laboratory part from the sample's own reads) and puts SEQ_REFERENCE_RULE, one line per sequencing instrument, in the bundle as reference_rule; numbers are unchanged.
 
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
 *Code:* `stage_metaa_atlas.py` line 45 (21 lines) · arguments: o · calls: not called on the traced runs · constants read: `SEQ_REFERENCE_RULE`, `SEQ_REFERENCE_STATE`
 
 ### `stage_metaa_atlas.py::sequencing_reference.fix`
@@ -4106,6 +4114,8 @@ The two groups' means, counts, difference, standard error and t.
 
 Tares, compares and calls the result, with the smallest findable difference and the commissioning label.
 
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
 *Code:* `stage_groupa.py` line 71 (17 lines) · arguments: rows, group_col, a, b, healthy, specimen, platform · calls: not called on the traced runs · constants read: `PRELIMINARY`
 
 ### `stage_groupa.py::collect`
@@ -4301,6 +4311,8 @@ The report's IAM's Law Sphere section (edit 206): every Law Sphere output for th
 (law) value, its unit and its basis (derived, calculated, measured), and the whole-genome globe's numbers; 'not run' with
 the reason when the sample has no molecule file. Changed 2026-12-11: the retired layers (hold against the self-reference line, stray marks, loose share) leave its table; the restore balance is named by its math.
 
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
 *Code:* `MethylPhys_Interface/report_v4.py` line 508 (25 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`, `LS_BASIS`
 
 ### `report_v4.py::_tl`
@@ -4476,31 +4488,35 @@ Loads a chain file, or nothing if it is missing.
 
 Changed. The stop flag raised when the maintenance block carries a refusal is now named MAINTENANCE_NOT_READ. No other chain file reads the flag's name.
 
-*Code:* `MethylPhys_Interface/report_v3.py` line 101 (26 lines) · arguments: o · calls: array run 1, bam run 1
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
+*Code:* `MethylPhys_Interface/report_v3.py` line 101 (25 lines) · arguments: o · calls: array run 1, bam run 1
 
 ### `report_v3.py::safeguards`
 
 The safeguards listed above.
 
-*Code:* `MethylPhys_Interface/report_v3.py` line 129 (44 lines) · arguments: o, prose · calls: array run 1, bam run 1 · constants read: `CLAIM_SCAN` · files named: `Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `Runtime Matrices/Met_A_Floors/neutrophil_reference_v1_2.json`, `Runtime Matrices/Met_A_Floors/noise_gate_EPIC_v1.json`
+*Code:* `MethylPhys_Interface/report_v3.py` line 128 (44 lines) · arguments: o, prose · calls: array run 1, bam run 1 · constants read: `CLAIM_SCAN` · files named: `Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `Runtime Matrices/Met_A_Floors/neutrophil_reference_v1_2.json`, `Runtime Matrices/Met_A_Floors/noise_gate_EPIC_v1.json`
 
 ### `report_v3.py::troubleshooting`
 
 For each stop on this run, what it usually means and what to do.
 
-*Code:* `MethylPhys_Interface/report_v3.py` line 175 (17 lines) · arguments: o · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/report_v3.py` line 174 (17 lines) · arguments: o · calls: array run 1, bam run 1
 
 ### `report_v3.py::toolkit_table`
 
 The development stages and whether each ran on this sample.
 
-*Code:* `MethylPhys_Interface/report_v3.py` line 194 (12 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `NOT_BUILT`, `TOOLKIT_STAGES`
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
+*Code:* `MethylPhys_Interface/report_v3.py` line 193 (12 lines) · arguments: o · calls: array run 1, bam run 1 · constants read: `NOT_BUILT`, `TOOLKIT_STAGES`
 
 ### `report_v3.py::_table`
 
 A plain HTML table.
 
-*Code:* `MethylPhys_Interface/report_v3.py` line 208 (4 lines) · arguments: rows, head · calls: array run 7, bam run 7
+*Code:* `MethylPhys_Interface/report_v3.py` line 207 (4 lines) · arguments: rows, head · calls: array run 7, bam run 7
 
 ### `report_v3.py::build`
 
@@ -4510,7 +4526,9 @@ Changed. The technical record's stage 7 paragraph prints:
 - the steady-state maintenance errors counted and the pipeline.
 The old gauge call on the retired A is removed. The clustering paragraph is named by what it clusters.
 
-*Code:* `MethylPhys_Interface/report_v3.py` line 214 (84 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `FLAG_ORDER`, `STAGES_2B` · files named: `cell_gauge_marks_v1.json`
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
+*Code:* `MethylPhys_Interface/report_v3.py` line 213 (80 lines) · arguments: o, out, sid · calls: array run 1, bam run 1 · constants read: `FLAG_ORDER`, `STAGES_2B` · files named: `cell_gauge_marks_v1.json`
 
 ### `report_figs_v4.py::sci`
 
@@ -6639,6 +6657,8 @@ command's reference inputs; never the array itself.
 
 One bundle's numbers for the table: Met-A, its tare, the C-Score, atlas Met-A and its tare, the intake verdict, the reason when not read.
 
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
 *Code:* `MethylPhys_Interface/run_series.py` line 91 (6 lines) · arguments: p · calls: not called on the traced runs
 
 ### `run_series.py::read`
@@ -6781,6 +6801,8 @@ flagged in development, with its gauge; without a reference, the coupling and th
 
 The tools' report section: reference and markers read, the platform calibration line with its errors, goodness of fit with its part no atlas cell explains, a table per cell (share, error, 5-95 % interval, matched filter, stacked signal, q, lineage share), the unknown cell, the law channel, read-level origin. No retired wording.
 
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
 *Code:* `MethylPhys_Interface/report_v4.py` line 534 (35 lines) · arguments: o · calls: not called on the traced runs · constants read: `E`
 
 ### `report_v4.py::law_rows`
@@ -6788,6 +6810,8 @@ The tools' report section: reference and markers read, the platform calibration 
 **Shares.** The report never prints a negative share or an interval below zero. When the bundle carries the Deconvolver's posterior, the 5-95 % posterior is printed. Otherwise the fitted share is clipped at zero and marked 'bounded at zero'. The released chain fits by weighted non-negative least squares, whose shares are never negative and sum to one. A bundle made by a sign-unconstrained fit shows a bounded sum above 100 %, and the report flags it rather than renormalising.
 
 Cell composition (2026-12-12): the detected cells are the Deconvolver's called cells (cell_shares.cells_called), with their shares and whole-procedure bootstrap intervals from the refit on the called cells; the sentences about a sign-unconstrained fit are removed (the solver is main's weighted non-negative fit).
+
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
 
 *Code:* `MethylPhys_Interface/report_v4.py` line 686 (284 lines) · arguments: o, sid · calls: not called on the traced runs · constants read: `NIB`, `_TLAB`
 
@@ -8322,6 +8346,8 @@ The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was
 
 Added. Called once in `main()`, after every stage that writes the maintenance block and the Law Sphere have run and before the report is built. It replaces `o['iam_a']` with `stage_law_expect.maintenance_block(o['iam_a'], control-free record)`. The bundle key `iam_a` keeps its name because the IAMRCell gatherer's paths (`iam_a.count.*`, `iam_a.sites.*`, `iam_a.loose_share`) point to it. The key is never printed.
 
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
 *Code:* `MethylPhys_Interface/run_sample.py` line 68 (9 lines) · arguments: o · calls: not called on the traced runs
 
 ### `run_sample.py::_summary_line`
@@ -8999,7 +9025,9 @@ Two samples of one person (`--prior-pat`), pixel by pixel on the same side of th
 
 Nothing old: where the v3 Globe ran on a sequencing sample, the readings it replaces leave the bundle: the information sphere on IAM-Atlas v2.1, the departure sky, the clustering on the older sequencing atlas, the old Globe's page fragments, `development.genome_globe` (regions with the self-reference line) and `development.sky` (the residual sky on the older atlas).
 
-*Code:* `stage_globe_v3.py` line 405 (10 lines) · arguments: o, globe · calls: not called on the traced runs · constants read: `OLD_DEV_KEYS`, `OLD_KEYS`, `STAGE`
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
+
+*Code:* `stage_globe_v3.py` line 405 (9 lines) · arguments: o, globe · calls: not called on the traced runs · constants read: `OLD_DEV_KEYS`, `OLD_KEYS`, `STAGE`
 
 ### `stage_globe_v3.py::null_p_left`
 
@@ -9120,6 +9148,8 @@ Within one sample, on each side: every cell against the mean of the person's oth
 ### `stage_within_person.py::change`
 
 Two bundles of one person (earlier, later): the whole-sample maintenance error rate and each cell found in both, later minus earlier in ln, against WITHIN_PERSON_HALFWIDTH with K = 1 (the person's sixth cancels between two samples of the same person). Run from the command line with the two bundles the button wrote. This is the within-person change reading (database row I01).
+
+The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
 
 *Code:* `stage_within_person.py` line 63 (26 lines) · arguments: earlier, later · calls: not called on the traced runs
 

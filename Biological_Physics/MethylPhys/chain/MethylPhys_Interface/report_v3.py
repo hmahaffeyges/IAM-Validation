@@ -121,7 +121,6 @@ def red_flags(o):
     if c.get("C_call", "").startswith("above the band"): add("FLAG", "CSCORE_CLUSTERED", f"C-score {c.get('C_rel')} above the healthy band (1.152): clustered departure")
     if c.get("C") is not None and not c.get("commissioning"): add("NOTE", "CSCORE_DEVELOPMENT", "C-score printed for development: specimen outside the commissioned scope (whole blood, EPIC v1) or untared")
     if (q.get("cscore") or {}).get("C") is not None: add("NOTE", "IAMA_CSCORE_DEVELOPMENT", "IAM-A C-score printed for development (independent errors = 1, derived); band not set")
-    if o.get("development"): add("NOTE", "DEVELOPMENT_FLAGS", "development stages ran behind flags: " + ", ".join(o["development"].get("flags", [])) + "; they are not part of the reading")
     add("NOTE", "DEVELOPMENT_BUILD", str(o.get("build", "development build")) + "; not a diagnostic test")
     return F
 
@@ -194,7 +193,7 @@ def troubleshooting(o):
 def toolkit_table(o):
     out = []
     for st, name, mod, key in TOOLKIT_STAGES:
-        rec = (o.get("development") or {}).get(key[4:]) if key.startswith("dev:") else o.get(key)
+        rec = o.get(key[4:]) if key.startswith("dev:") else o.get(key)
         if rec is None: out.append((st, name, mod, "NOT_RUN", "behind a development flag (not given), or not run on this specimen" if key.startswith("dev:") else "built; not run on this specimen"))
         elif isinstance(rec, dict) and rec.get("status") == "NOT_RUN": out.append((st, name, mod, "NOT_RUN", str(rec.get("reason"))[:160]))
         elif isinstance(rec, dict) and rec.get("status") == "ERROR": out.append((st, name, mod, "ERROR", str(rec.get("reason"))[:160]))
@@ -255,11 +254,7 @@ def build(o, out, sid):
              f"q99 |delta beta| {o['difference_map'].get('q99_abs_dbeta')}; prior run {e(str(o['difference_map'].get('prior_run_id')))}. {e(o['difference_map'].get('note', ''))}"
              if o["difference_map"].get("status") == "OK" else e(str(o["difference_map"].get("reason")))) + "</p>" if o.get("difference_map") else ""),
          "<h2 id='sec-withheld'>Withheld</h2><ul>" + "".join(f"<li>{e(w)}</li>" for w in o.get("withheld", [])) + "</ul>",
-         (("<h2 id='sec-development'>Development stages (behind flags) - DEVELOPMENT - not commissioned</h2><p>These ran because a development flag was given. "
-           "None of them is part of the reading above, the gauge or the tare.</p>"
-           + _table([(k, (v or {}).get("status"), json.dumps({x: y for x, y in (v or {}).items() if x not in ("label", "status", "tb")}, default=str)[:400])
-                     for k, v in o["development"].items() if isinstance(v, dict)], ("stage", "status", "record (truncated; full record in the bundle)")))
-          if o.get("development") else "")]
+         ""]
     F = red_flags(o); o["red_flags"] = F
     P.append("<h2 id='sec-red-flags'>Red flags</h2>" + _table([(f["level"], f["code"], f["text"]) for f in sorted(F, key=lambda f: FLAG_ORDER.index(f["level"]))], ("level", "code", "what")))
     TS = troubleshooting(o)

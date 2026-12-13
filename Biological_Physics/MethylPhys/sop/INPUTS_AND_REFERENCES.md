@@ -304,7 +304,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
-| readings_v1.json | 52,875 | `6d8821cfe906c731` | JSON, keys: version, families, readings, sha256_12 | stage_iamrcell.py, wire_checks.py |
+| readings_v1.json | 52,203 | `f673a87aa8aa6e21` | JSON, keys: version, families, readings, sha256_12 | stage_iamrcell.py, wire_checks.py |
 
 #### IAM_A_Positions: each type's position on the derived line (3 files)
 

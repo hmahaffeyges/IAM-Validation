@@ -176,7 +176,7 @@ def W_PLANT_TOOL(seed=41, N=4000, n_mol=3000):
     for nm, arr in (("law_level", lvl), ("cls", np.ones(N, np.int8))):
         os.makedirs(f"{d}/tier1/{nm}"); pd.DataFrame(dict(cpg=cpg, pos=cpg * 9, **{"b cells": arr})).to_parquet(f"{d}/tier1/{nm}/{nm}_chr1.parquet")
     _manifest(d, {"tier1/law_level/law_level_chr1.parquet": dict(cpg_last=N)})
-    bu = os.path.join(d, "bundle.json"); json.dump({"development": {"law_sphere": {"shares_used": {"b cells": 1.0}}}}, open(bu, "w"))
+    bu = os.path.join(d, "bundle.json"); json.dump({"law_sphere": {"shares_used": {"b cells": 1.0}}}, open(bu, "w"))
     st = rng.integers(1, N - 20, n_mol); Lm = rng.integers(6, 15, n_mol); lines = []
     for s_, l_ in zip(st, Lm):
         pat = "".join("." if rng.random() < 0.1 else rng.choice(["C", "T"]) for _ in range(l_)); lines.append(f"chr1\t{s_}\t{pat}\t{int(rng.integers(1, 4))}")

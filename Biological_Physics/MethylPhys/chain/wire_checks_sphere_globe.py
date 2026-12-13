@@ -161,8 +161,8 @@ def W_GLOBE(seed=29):
     d_ok = dict(at_law=not tt[0]["changed"], right=tt[1]["changed"] and tt[1]["direction"].startswith("right"), left=tt[2]["changed"] and tt[2]["direction"].startswith("left"))
     info["territories"] = d_ok
     # (e) the old readings leave; no retired word
-    o = {"globe": R0, "info_sphere": {}, "cscore_sky": {}, "cscore_each_cell": {}, "_globe_html": "x", "development": {"genome_globe": {}, "sky": {}, "law_sphere": {}}}
-    gone = G.retire_old(o, R0); e_ok = dict(old_gone=len(gone) == 6 and set(o) == {"globe", "development"} and set(o["development"]) == {"law_sphere"}, words=_words_ok(R0) and _words_ok(R1))
+    o = {"globe": R0, "info_sphere": {}, "cscore_sky": {}, "cscore_each_cell": {}, "_globe_html": "x", "genome_globe": {}, "sky": {}, "law_sphere": {}}
+    gone = G.retire_old(o, R0); e_ok = dict(old_gone=len(gone) == 6 and set(o) == {"globe", "law_sphere"}, words=_words_ok(R0) and _words_ok(R1))
     info["nothing_old"] = e_ok
     # (f) the measured monopole and dipole: kept in the tilt record, removed before the clustering, the spectrum and the morphology (2026-12-11)
     import healpy as hp

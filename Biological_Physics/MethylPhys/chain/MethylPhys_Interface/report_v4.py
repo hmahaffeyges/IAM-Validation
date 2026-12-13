@@ -507,7 +507,7 @@ LS_BASIS = {"angle_law": ("about the floor", "calculated: measured state against
             "koide_q": (f"{LC.Q_CELL:.4f}", LC.TAGS["Q_CELL"].lower() + " (the restore balance)"), "halves": ("1", "instrument check (calculated)"), "depth": ("", "measured")}
 def _law_sphere_sec(o):
     """Edit 206: IAM's Law Sphere in the report: every output, whole and per job, beside its reference (law) value and its basis."""
-    ls = (o.get("development") or {}).get("law_sphere") or {}; gg = (o.get("development") or {}).get("genome_globe") or {}
+    ls = o.get("law_sphere") or {}; gg = o.get("genome_globe") or {}
     h = "<h2 id='v4-law-sphere'>IAM's Law Sphere: the sample against the law</h2>"
     if ls.get("status") != "OK":
         return h + f"<p>{chip('not run')} {E(str(ls.get('reason') or 'not run on this sample (it needs a sequencing molecule file)'))}</p>"
@@ -535,7 +535,7 @@ def _deconv_tools_sec(o):
     """The Deconvolver's development tools on Atlas_IAMCell_v3 (identification family wiring 2026-12-10): every cell's share with its block-jackknife
     error, the small-share interval, the matched filter, the stacked signal and look-elsewhere q; lineages; the platform calibration line; the
     goodness of fit; the unknown cell; the law channel; read-level origin."""
-    d = (o.get("development") or {}).get("deconv_tools") or {}
+    d = o.get("deconv_tools") or {}
     h = "<h2 id='v4-deconv-tools'>The Deconvolver's tools: which cells, how sure</h2>"
     if d.get("status") != "OK": return h + f"<p>{chip('not run')} {E(str(d.get('reason') or 'not run on this sample (it needs a sequencing molecule file)'))}</p>"
     I = d.get("instrument") or {}; g = d.get("goodness_of_fit") or {}
@@ -959,7 +959,7 @@ def law_rows(o, sid=None):
     if na: add(("table", ["Family", "Reading", "Status"], na, [1.8, 3.9, 1.4])); add(("note", f"From iamrcell.families (readings {words(bget(o, 'iamrcell.readings_version'))}): every reading with a status; {_n(bget(o, 'iamrcell.not_gathered'))} not gathered for this sample."))
     else: add(("p", f"The readings index (iamrcell): {NIB}."))
     st = []
-    for k, x in list(o.items()) + [(f"development.{k2}", x2) for k2, x2 in (o.get("development") or {}).items()]:
+    for k, x in o.items():
         if isinstance(x, dict) and str(x.get("status", "")).upper() in ("NOT_RUN", "NOT_READ", "ERROR", "REFUSED", "SKIPPED"):
             st.append([k, words(x.get("status")).lower(), words(x.get("reason") or x.get("refusal") or "")[:400]])
     if st: add(("table", ["Stage (bundle key)", "Status", "Reason"], st, [1.8, 0.8, 4.5]))

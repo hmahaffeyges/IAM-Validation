@@ -3490,7 +3490,7 @@
   },
   {
    "file": "MethylPhys_Interface/report_v3.py",
-   "lines": 298,
+   "lines": 293,
    "functions": [
     {
      "file": "MethylPhys_Interface/report_v3.py",
@@ -3563,11 +3563,11 @@
      "function": "red_flags",
      "name": "red_flags",
      "line": 101,
-     "end": 126,
+     "end": 125,
      "args": [
       "o"
      ],
-     "lines": 26,
+     "lines": 25,
      "doc": "STOP / FLAG / WITHHELD / CAUTION / NOTE, from the bundle only. Returned as a list of {level, code, text}.",
      "constants": [],
      "data_files": [],
@@ -3580,8 +3580,8 @@
      "file": "MethylPhys_Interface/report_v3.py",
      "function": "safeguards",
      "name": "safeguards",
-     "line": 129,
-     "end": 172,
+     "line": 128,
+     "end": 171,
      "args": [
       "o",
       "prose"
@@ -3605,8 +3605,8 @@
      "file": "MethylPhys_Interface/report_v3.py",
      "function": "troubleshooting",
      "name": "troubleshooting",
-     "line": 175,
-     "end": 191,
+     "line": 174,
+     "end": 190,
      "args": [
       "o"
      ],
@@ -3623,8 +3623,8 @@
      "file": "MethylPhys_Interface/report_v3.py",
      "function": "toolkit_table",
      "name": "toolkit_table",
-     "line": 194,
-     "end": 205,
+     "line": 193,
+     "end": 204,
      "args": [
       "o"
      ],
@@ -3644,8 +3644,8 @@
      "file": "MethylPhys_Interface/report_v3.py",
      "function": "_table",
      "name": "_table",
-     "line": 208,
-     "end": 211,
+     "line": 207,
+     "end": 210,
      "args": [
       "rows",
       "head"
@@ -3663,14 +3663,14 @@
      "file": "MethylPhys_Interface/report_v3.py",
      "function": "build",
      "name": "build",
-     "line": 214,
-     "end": 297,
+     "line": 213,
+     "end": 292,
      "args": [
       "o",
       "out",
       "sid"
      ],
-     "lines": 84,
+     "lines": 80,
      "doc": "",
      "constants": [
       "FLAG_ORDER",
@@ -14224,7 +14224,7 @@
   },
   {
    "file": "stage_globe_v3.py",
-   "lines": 415,
+   "lines": 414,
    "functions": [
     {
      "file": "stage_globe_v3.py",
@@ -14673,12 +14673,12 @@
      "function": "retire_old",
      "name": "retire_old",
      "line": 405,
-     "end": 414,
+     "end": 413,
      "args": [
       "o",
       "globe"
      ],
-     "lines": 10,
+     "lines": 9,
      "doc": "Nothing old: on a sequencing sample where this Globe ran (whatever its status: a Globe that could not be read says why, it never falls back to an older atlas), the readings it replaces leave the output (git history keeps them): the information sphere on the old atlas, the departure sky, the clustering on the old atlas, the old Globe's page fragments, the whole-genome region globe and the residual ",
      "constants": [
       "OLD_DEV_KEYS",

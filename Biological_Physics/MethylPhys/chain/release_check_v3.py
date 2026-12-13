@@ -340,9 +340,9 @@ def E10(tmp):
     code, log = run([PY, RS, "--betas", csv, "--id", "E10", "--out", o1] + L + fl)
     a, b = _bundle(o0) or {}, _bundle(o1) or {}
     key = lambda o: ((o.get("met_a") or {}).get("A"), (o.get("met_a") or {}).get("state"), (o.get("tare") or {}).get("A_rel"), (o.get("met_a_cscore") or {}).get("C"))
-    dev = b.get("development") or {}; blocks = {k: v for k, v in dev.items() if isinstance(v, dict)}
-    ok = (code == 0 and key(a) == key(b) and len(blocks) == len(fl) and all(v.get("label") == "DEVELOPMENT - not commissioned" for v in blocks.values())
-          and "sec-development" in open(o1).read() and all(v.get("status") in ("OK", "NOT_RUN") for v in blocks.values()))
+    blocks = {k: b.get(k) for k in (f[6:].replace("-", "_") for f in fl) if isinstance(b.get(k), dict)}   # 2026-12-12: each stage its own section
+    ok = (code == 0 and key(a) == key(b) and len(blocks) == len(fl)
+          and all(v.get("status") in ("OK", "NOT_RUN") for v in blocks.values()))
     rec("E10", ok, f"reading identical: {key(a) == key(b)}; blocks: " + ", ".join(f"{k} {v.get('status')}" for k, v in blocks.items())
         + ("" if ok else " | " + " / ".join(log.strip().splitlines()[-3:])[:300]))
 

@@ -88,7 +88,7 @@ def compare(rows, group_col, a, b, healthy=None, specimen="whole blood", platfor
 
 READINGS = {   # 2026-11-02 (sequencing atlas checklist B9, development): which reading of the bundle a group is compared on
     "met_a": lambda b: (b.get("met_a") or {}, b.get("met_a_cscore") or {}),   # arrays (commissioned): whole-blood Met-A and its C-Score
-    "sorted": lambda b: ((b.get("development") or {}).get("metaa_atlas") or {}, ((b.get("cscore_each_cell") or {}).get("whole_genome") or {})),
+    "sorted": lambda b: (b.get("metaa_atlas") or {}, ((b.get("cscore_each_cell") or {}).get("whole_genome") or {})),
     "whole": lambda b: (b.get("met_a_whole") or {}, ((b.get("cscore_each_cell") or {}).get("whole_genome") or {})),
     "islands": lambda b: ((((b.get("territories") or {}).get("sets") or {}).get("islands")) or {}, ((b.get("cscore_each_cell") or {}).get("whole_genome") or {}))}
 

@@ -14,10 +14,10 @@ input is given. Every stage, gate and function is explained in the Chain Decoder
     # specimens: whole blood, buffy coat (whole-blood path, preliminary), isolated / sorted / purified neutrophils, constructed DNA mixtures of
     # blood cells (test material). Any other specimen is refused at intake with the reason.
     # identifiers: the bundle and the ledger carry the sha256 hash of --id (and of --patient-id); the printed report keeps the typed id.
-    # development flags (DEVELOPMENT - not commissioned; written under bundle["development"], never part of the reading):
+    # options that add stages (each written as its own section of the bundle):
     #   --dev-direction --dev-trace --dev-foreign --dev-brightness --dev-nilc --dev-atlas-e --dev-percell-b --dev-sky
     #   --dev-selftare-ii is a no-op alias (2026-10-04): self-tare II is Stage T step 1 and always runs; the flag only copies its record
-    #   to bundle["development"]["selftare_ii"], so recorded commands still run
+    #   to bundle["selftare_ii"], so recorded commands still run
     #   (--dev-nilc/--dev-atlas-e/--dev-percell-b/--dev-sky need --atlas-v2 <IAMAtlas_v2.parquet>; --dev-sky needs healpy)
     #   --dev-epic-v2 (an EPIC v2 IDAT pair through SeSAMe; needs --sesame-rscript <Rscript of an env with sesame>)
 
@@ -72,8 +72,8 @@ def _maintenance_block(o):
     derived-line fields are dropped; the raw counts stay. Built once, after every stage that writes the block and before the report reads it."""
     import stage_law_expect as _LE
     if not isinstance(o.get("iam_a"), dict): return
-    cf = ((o.get("development") or {}).get("law_sphere") or {}).get("control_free") or {}
-    o["iam_a"] = _LE.maintenance_block(o["iam_a"], cf, whole=((o.get("development") or {}).get("law_sphere") or {}).get("whole"))
+    cf = (o.get("law_sphere") or {}).get("control_free") or {}
+    o["iam_a"] = _LE.maintenance_block(o["iam_a"], cf, whole=(o.get("law_sphere") or {}).get("whole"))
 
 
 PUBLIC_NAMES = (("iam_a_intake", "sequencing_intake"), ("iam_a", "maintenance"), ("met_a", "entropy_ratio_array"), ("met_a_cscore", "departure_clustering_array"))   # FIN-B8 (2026-12-12): the bundle's sections by what they read
@@ -617,8 +617,8 @@ def _law_sphere(a, cnt, o):
         _lsdt = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share"))
         print("Development: the Deconvolver's tools on Atlas_IAMCell_v3 (shares with block-jackknife errors, platform calibration line, lineages, small-share interval, "
               "matched filter per cell, look-elsewhere, goodness of fit, unknown cell, law channel, stacked per-cell signal, read-level origin)", flush=True)
-        with op(a.pat) as _fhdt: o.setdefault("development", {})["deconv_tools"] = _DT.read(_Ccpg, route=_rt, C_units=C, loose_share=_lsdt, lines=_fhdt, site_counts=(getattr(a, "_site_counts", None) if (o.get("lab_correction") or {}).get("applied") else None))   # decision D3: one correction
-    except Exception as e: o.setdefault("development", {})["deconv_tools"] = dict(status="ERROR", label="development (the Deconvolver's tools on Atlas_IAMCell_v3)", reason=f"{type(e).__name__}: {e}"[:200])
+        with op(a.pat) as _fhdt: o["deconv_tools"] = _DT.read(_Ccpg, route=_rt, C_units=C, loose_share=_lsdt, lines=_fhdt, site_counts=(getattr(a, "_site_counts", None) if (o.get("lab_correction") or {}).get("applied") else None))   # decision D3: one correction
+    except Exception as e: o["deconv_tools"] = dict(status="ERROR", label="development (the Deconvolver's tools on Atlas_IAMCell_v3)", reason=f"{type(e).__name__}: {e}"[:200])
     # ===== end IDENT-TOOLS =====
     # ===== SET-ASIDE (decision D8, 2026-12-10): the sex chromosomes, chrM and allelic candidates leave every per-CpG law reading (Law Sphere,
     # Locator, Globe, entropy, bare side); identification by address above has read them; their calls are recorded first =====
@@ -813,7 +813,7 @@ def _dev_run(a, o, beta, intake):
     if getattr(a, "dev_metaa_atlas", None): flags.append("metaa_atlas")
     if not flags: return
     import pandas as _pd, dev_stages as DV, traceback as _tb
-    dev = o.setdefault("development", {"label": DV.DEV_LABEL, "flags": flags})
+    dev = o   # 2026-12-12 (P10-2 wave 1): each stage is its own section of the bundle
     if "epic_v2" in flags:
         if not (a.grn and a.red): dev["epic_v2"] = {"label": DV.DEV_LABEL, "status": "NOT_RUN", "reason": "needs an IDAT pair"}
         elif not a.sesame_rscript: dev["epic_v2"] = {"label": DV.DEV_LABEL, "status": "NOT_RUN", "reason": "--sesame-rscript not given"}
@@ -2111,14 +2111,14 @@ def main():
             else: o["iam_a"]["refusal"] = "no qualifying molecules or tiles in this file: the maintenance error rate is not read"
             if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites, in every reading
             if a.dev_genome_globe and a.pat:   # edit 211: the whole-genome globe on mixtures too
-                o.setdefault("development", {})["genome_globe"] = _genome_globe(a, _cnt, sid)
+                o["genome_globe"] = _genome_globe(a, _cnt, sid)
             if qi.get("refusal_code") == "MIXED_SAMPLE":   # 2026-12-06: the mixture's own record beside the reading; per-cell scores are the open part
                 o["iam_a"].update(mixture=o.get("mixture_check"), cell="mixture (" + ", ".join(f"{g['group']} {g['share']:.0%}" for g in (o.get("mixture_check") or {}).get("groups", [])[:4]) + ")",
                                   per_cell="each found cell's own score on the law is not yet reliable in a mixture (unmixing held error between cells is biased; molecule-level assignment owed); "
                                            "this is the WHOLE-SAMPLE reading against the law at the sample's own loose share, a summary line")
             if getattr(a, "dev_law_sphere", False) and (a.pat or a.bam):   # 2026-12-06: IAM's Law Sphere (A8's control-free reading) on mixtures and mixed specimens too
-                try: o.setdefault("development", {})["law_sphere"] = _law_sphere(a, _cnt, o)
-                except Exception as _e: o.setdefault("development", {})["law_sphere"] = {"status": "NOT_RUN", "reason": f"{type(_e).__name__}: {_e}"[:240]}
+                try: o["law_sphere"] = _law_sphere(a, _cnt, o)
+                except Exception as _e: o["law_sphere"] = {"status": "NOT_RUN", "reason": f"{type(_e).__name__}: {_e}"[:240]}
         elif qi.get("refusal_code"):
             o["iam_a"] = {"stage": "Q2", "reading": "maintenance error rate", "cell": a.seq_cell, "A": None, "refusal_code": qi["refusal_code"], "refusal": (f"maintenance error rate not read: {qi['refusal']}" if qi.get('refusal_code') in ('NO_CHAIN_CELL', 'MIXED_SAMPLE') else f"Stage Q0 stopped the file: {qi['refusal']}"), "input": src}
             if qi.get("refusal_code") == "MIXED_SAMPLE" and (a.pat or a.bam):   # edit 239: IAM-A refused as a mixture; every other molecule reading still runs
@@ -2126,7 +2126,7 @@ def main():
                 o["iam_a"]["count"] = {k: _cnt.get(k) for k in ("loose_share", "held_err", "held_opp", "tiles", "tile_p10", "gain_err", "gain_opp", "mol_n", "loss_runs", "loss_run_ratio", "loss_run_excess_2", "loss_run_excess_3")}
                 o["iam_a"]["count_note"] = "molecules counted for the other instruments (edit 239); for a mixture the maintenance error rate is a whole-sample summary line (each cell's own score on the law is the answer)"
                 if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites
-                if a.dev_genome_globe and a.pat: o.setdefault("development", {})["genome_globe"] = _genome_globe(a, _cnt, sid)
+                if a.dev_genome_globe and a.pat: o["genome_globe"] = _genome_globe(a, _cnt, sid)
         else:
             print(f"Stage Q2: counting {os.path.basename(a.pat or a.bam)} (held error and loose share, one pass)", flush=True)
             _cnt = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)) if a.pat and not a.bam else V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
@@ -2134,9 +2134,9 @@ def main():
             import stage_coupling as _CP; o["coupling_a"] = _CP.read(o["iam_a"], a.seq_cell)   # 2026-10-28: coupling-A, in development (plan 49.5)
             if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites, in every reading
             if a.dev_genome_globe:   # 2026-10-22: the whole-genome globe, drawn by the one command (development)
-                o.setdefault("development", {})["genome_globe"] = _genome_globe(a, _cnt, sid)
+                o["genome_globe"] = _genome_globe(a, _cnt, sid)
             if getattr(a, "dev_law_sphere", False):   # edit 205: IAM's Law Sphere (development)
-                o.setdefault("development", {})["law_sphere"] = _law_sphere(a, _cnt, o)
+                o["law_sphere"] = _law_sphere(a, _cnt, o)
     elif seq:   # Stage Q (v3, retired position reading): --site-table, or --pat with --dev-iama-position
         import stage_q_iam_a as Q
         if a.pat:
@@ -2165,9 +2165,9 @@ def main():
                 _rr = [{k: (None if _pd.isna(r.get(k)) else r.get(k)) for k in ("A", "id", "pipeline") if k in _rt.columns} for r in _rt.to_dict("records")]
                 o["iam_a"]["tare"] = Q.tare(o["iam_a"], _rr, sample_id=a.id)
             if not a.pat: o["iam_a"]["intake"] = "Stage Q0 not run: a site table carries no molecules to check"
-    if getattr(a, "dev_law_sphere", False) and a.pat and "law_sphere" not in (o.get("development") or {}):   # edit 210: samples IAM-A does not read (mixtures)
-        try: o.setdefault("development", {})["law_sphere"] = _law_sphere(a, {}, o)
-        except Exception as e: o.setdefault("development", {})["law_sphere"] = {"status": "FAILED", "reason": f"{type(e).__name__}: {e}"[:200]}
+    if getattr(a, "dev_law_sphere", False) and a.pat and "law_sphere" not in o:   # edit 210: samples IAM-A does not read (mixtures)
+        try: o["law_sphere"] = _law_sphere(a, {}, o)
+        except Exception as e: o["law_sphere"] = {"status": "FAILED", "reason": f"{type(e).__name__}: {e}"[:200]}
     # what stage 12b needs from every draw (recorded on every run so a later draw can be compared): the identifier hash and the pipeline
     if a.betas: o["pipeline"] = "chain Stage 1 (beta table)"
     if getattr(a, "_coverage", None): o["pipeline"] = "per-CpG coverage file (counts per CpG; no molecules)"; o["coverage_input"] = a._coverage
@@ -2191,7 +2191,7 @@ def main():
                                    "note": "per-address beta difference on the addresses both draws measured; no expectation, no sigma; the difference drawn as a sky is not built"}
     _dev_run(a, o, beta, intake)
     # ===== BEGIN SPHERE-GLOBE WIRING (2026-12-10): where the v3 Globe was read, the residual sky on the older atlas leaves the output =====
-    if str((o.get("globe") or {}).get("stage", "")).startswith("The Globe on Atlas_IAMCell v3"): (o.get("development") or {}).pop("sky", None)
+    if str((o.get("globe") or {}).get("stage", "")).startswith("The Globe on Atlas_IAMCell v3"): o.pop("sky", None)
     # ===== END SPHERE-GLOBE WIRING =====
     if a.save_betas and beta is not None:   # operator option: the calibrated vector this reading was made from, for re-reading without re-calibrating
         _bs = _pd.Series(beta, dtype="float32").rename("beta"); _bs.index.name = "cpg_id"
@@ -2277,12 +2277,12 @@ def main():
     except Exception as _ek: o["array_atlas_keys"] = dict(status="ERROR", reason=f"{type(_ek).__name__}: {_ek}"[:200])
     # <<< WIRE_ARRAY_ATLAS
     if a._full_chain: o["full_chain"] = a._full_chain
-    if getattr(a, "_copies", None): o.setdefault("development", {})["copies"] = a._copies
+    if getattr(a, "_copies", None): o["copies"] = a._copies
     if getattr(a, "_seqc", None) is not None and getattr(a, "betas", None) and getattr(a, "dev_library_floor", False):   # decision D14: off the button;   # 2026-10-29 (plan 35.30): the library floor of every sequenced sample, flagged
         try:
             import stage_seq_atlas as _SQf, pandas as _pdf; _bf = _pdf.read_csv(a.betas, index_col=0).iloc[:, 0]; _lf = _SQf.library_floor(_bf, a._seqc)
-            if _lf: o.setdefault("development", {})["library_floor"] = _lf
-        except Exception as _e: o.setdefault("development", {})["library_floor"] = dict(status="NOT_RUN", reason=f"{type(_e).__name__}: {str(_e)[:160]}")
+            if _lf: o["library_floor"] = _lf
+        except Exception as _e: o["library_floor"] = dict(status="NOT_RUN", reason=f"{type(_e).__name__}: {str(_e)[:160]}")
     try: import stage_metaa_atlas as _SAcf; o["cells_found"] = _SAcf.cells_found(o)   # 2026-11-07: the result, cell by cell (author)
     except Exception as _e: o["cells_found"] = dict(status="NOT_ASSEMBLED", reason=f"{type(_e).__name__}: {str(_e)[:160]}")
     if getattr(a, "_seqv", None) and getattr(a, "dev_old_readings", False):   # 2026-11-20 (edit 224): again after the development stages (sorted-cell Met-A), before the bundle is written

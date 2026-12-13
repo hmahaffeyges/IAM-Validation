@@ -145,7 +145,7 @@ def _chk_apodised_sky(o):
     (bundle "development" -> "sky"): the apodised spectrum sits at the top level when the record was made with mask="apodised", or under
     an "apodised" key when the hard and apodised masks are run side by side. PASS when it has finite band powers and 0 < w2 <= 1;
     FAIL when it is there and does not; NOT_RUN otherwise."""
-    rec = (o.get("development") or {}).get("sky")
+    rec = o.get("sky")
     if not isinstance(rec, dict) or rec.get("status") != "OK":
         return ("NOT_RUN", "no --dev-sky record on this bundle" if not isinstance(rec, dict) else str(rec.get("reason") or rec.get("status")))
     ap = rec.get("apodised") if isinstance(rec.get("apodised"), dict) else (rec if "w2" in rec else None)

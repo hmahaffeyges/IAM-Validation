@@ -89,7 +89,7 @@ def refs_for(gsm, slide, P1, scope, out):
     return t, len(R.A.dropna()), at
 
 def bundle_row(p):
-    b = json.load(open(p)); m = b.get("met_a") or {}; t = b.get("tare") or {}; c = b.get("met_a_cscore") or {}; d = (b.get("development") or {}).get("metaa_atlas") or {}
+    b = json.load(open(p)); m = b.get("met_a") or {}; t = b.get("tare") or {}; c = b.get("met_a_cscore") or {}; d = b.get("metaa_atlas") or {}
     dt = d.get("tare") or {}
     return dict(A=m.get("A"), A_rel=t.get("A_rel"), f_neu=m.get("fraction"), n_refs=t.get("n_refs"), state=m.get("state"), C=c.get("C"), C_rel=c.get("C_rel"),
                 A_atlas=d.get("A"), A_atlas_rel=dt.get("A_rel"), state_atlas=dt.get("state") or d.get("state"), n_refs_atlas=dt.get("n_refs"),
