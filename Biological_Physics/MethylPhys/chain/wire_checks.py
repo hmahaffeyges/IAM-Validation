@@ -356,16 +356,16 @@ def W6(seed=17):
                development="DEVELOPMENT - commissioned on healthy blood CD8 T cells", reference="the sample's own loose share (self-reference line v1)",
                held_err=float(C["err"].sum() / opp.sum()), loose_share=Lsam, sites=dict(islands={}), A_control_free=cf.get("A_control_free"),
                count=dict(loose_share=Lsam, held_err=float(C["err"].sum() / opp.sum()), held_opp=float(opp.sum())))
-    o = dict(iam_a=dict(old), development=dict(law_sphere=dict(control_free=cf)), cell_shares=dict(cells=[dict(cell="planted cell", share=1.0)]))
+    o = dict(iam_a=dict(old), law_sphere=dict(control_free=cf), cell_shares=dict(cells=[dict(cell="planted cell", share=1.0)]))
     with _lab(1.0): RS._maintenance_block(o)
     q = o["iam_a"]
     ok_a = q.get("maintenance_error_rate") is not None and abs(q["maintenance_error_rate"] - 1) <= 2 * q["maintenance_error_rate_se"] and q["state"] == "inside the operating range"
-    with _lab(1.0): o2 = dict(iam_a=dict(old), development=dict(law_sphere=dict(control_free=LE.read(C, ref, Lsam, mols=LS.held_molecules(lines2), umap=umap)))); RS._maintenance_block(o2)
+    with _lab(1.0): o2 = dict(iam_a=dict(old), law_sphere=dict(control_free=LE.read(C, ref, Lsam, mols=LS.held_molecules(lines2), umap=umap))); RS._maintenance_block(o2)
     q2 = o2["iam_a"]
     ok_d = q2.get("maintenance_error_rate") is not None and abs(q2["maintenance_error_rate"] - K2) <= 2 * q2["maintenance_error_rate_se"] and q2["state"] == "exceedance above"
     gone = ("A", "band", "predicted", "derived_line", "band_derived", "state_derived", "A_derived", "predicted_derived", "counting", "development", "reference", "A_control_free")
     o3 = dict(iam_a=dict(stage="Q2", reading="IAM-A", cell="planted cell", A=None, refusal_code="Q01_FILE", refusal="Stage Q0 stopped the file: IAM-A cannot read a truncated file"),
-              development=dict(law_sphere=dict(control_free=cf)))
+              law_sphere=dict(control_free=cf))
     RS._maintenance_block(o3); q3 = o3["iam_a"]
     ok_e = (not any(k in q for k in gone) and q["count"] == old["count"] and q["reading"] == "maintenance error rate" and q["sites"] == old["sites"]
             and q3["maintenance_error_rate"] is None and "IAM-A" not in str(q3.get("refusal")))

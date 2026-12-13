@@ -1071,6 +1071,8 @@ this rule retired; on sequencing neither applies, and "untared" never meant a mi
 
 The bundle's reference block lists the atlases read under reference_atlases, with the rule that the atlases are the only reference in every instrument: no reading is tared with other samples.
 
+Each reading's reference is read from the reading's own section of the bundle (2026-12-12: the bundle has no development section).
+
 ### reference_door.py::_v3_files
 The files in Runtime Matrices/IAMCell_v3 (the references the chain builds from Atlas_IAMCell_v3, the Deconvolver's first): each must be listed with its size and sha256 in reference_manifest.json under iamcell_v3, or the door refuses the run.
 

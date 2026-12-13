@@ -81,7 +81,7 @@ def record(o):
     t = (o or {}).get("tare") or {}
     if t.get("A_rel") is not None: tares.append(dict(reading="Met-A (neutrophils)", tare=t.get("state", "tared"), on="same-run healthy arrays (commissioned before the atlas-only rule; being re-commissioned)"))
     for k in ("met_a_whole", "metaa_atlas"):
-        x = (o or {}).get(k) or ((o or {}).get("development") or {}).get(k) or {}
+        x = (o or {}).get(k) or {}
         if isinstance(x, dict) and x.get("A_rel") is not None: tares.append(dict(reading=k, tare=x.get("state", "tared"), on="the healthy samples given with --refs"))
     cal = []   # 2026-11-07: a limit term calibrated on outside healthy samples is named too (the 450K C-Score platform term)
     for k in ("met_a_cscore", "cscore_each_cell"):
