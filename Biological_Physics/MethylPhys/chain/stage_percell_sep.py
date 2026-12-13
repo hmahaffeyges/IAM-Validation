@@ -12,7 +12,9 @@ and b the loss no called cell explains (an unnamed cell's writing, conversion). 
 its own domain looseness, so a weighted least-squares fit of y on the eps patterns and a constant separates the cells (the constrained linear
 combination of component separation, with known mixing). a_c = g_c / (T f_c).
 
-Uncertainty: counting, from the fit's covariance scaled by the Pearson dispersion (sites vary beyond binomial); shares, from each share's standard
+Weights: each site's counting variance q(1 - q)/n plus the person term sum_c f_c^2 sigma2_c,i from noise map 1 (the atlas's donor halves less
+their counting part, tier1 sigma2). With both, the Pearson dispersion should read near 1; it is reported as the check that the noise maps do their job.
+Uncertainty: counting, from the fit's covariance scaled by the Pearson dispersion when it exceeds 1; shares, from each share's standard
 error carried through a_c = g_c / (T f_c) (the shares' covariance enters only through f_c; the fit itself does not depend on the shares).
 A cell is reported NOT ASSESSABLE when its eps pattern is not separable from the others' (its own variance inflation above VIF_MAX).
 """
@@ -24,16 +26,18 @@ VIF_MAX = 50.0            # a cell whose eps pattern is this collinear with the 
 MIN_CALLS = 1
 
 
-def fit(E, n, u, f, T, sd_f=None):
+def fit(E, n, u, f, T, sd_f=None, S2=None):
     """Core. E: sites x K law held errors of the K called cells (all held at every site); n: calls per site; u: unmethylated calls per site;
     f: the K shares; T: the laboratory's term; sd_f: the shares' standard errors (or None). Returns a_c with counting and share errors."""
     E = np.asarray(E, float); n = np.asarray(n, float); u = np.asarray(u, float); f = np.asarray(f, float); K = E.shape[1]
     ok = (n >= MIN_CALLS) & np.all(np.isfinite(E), 1)
     E, n, u = E[ok], n[ok], u[ok]
+    S2 = None if S2 is None else np.clip(np.nan_to_num(np.asarray(S2, float)[ok], nan=0.0), 0.0, None)   # noise map 1's person variance per site and cell (floored at 0 per site)
     if len(n) < MIN_SITES: return dict(status="NOT_ASSESSABLE", reason=f"{len(n)} all-held CpGs with calls; at least {MIN_SITES} needed", sites=int(len(n)))
     y = u / n
     q0 = np.clip(T * E @ f, 1e-5, 0.5)                       # the law's expected loss at each site (a = 1, b = 0): the weights' variance
-    w = n / (q0 * (1 - q0))
+    vp = (S2 ** 1 @ (f ** 2)) if S2 is not None else 0.0          # the person term: sum_c f_c^2 sigma2_c,i (noise map 1)
+    w = 1.0 / (q0 * (1 - q0) / n + vp)
     X = np.column_stack([E, np.ones(len(y))])                 # K cells and the unexplained loss b
     XtW = X.T * w; A = XtW @ X; bvec = XtW @ y
     try: Ai = np.linalg.inv(A)
@@ -57,7 +61,7 @@ def fit(E, n, u, f, T, sd_f=None):
                       se_share=None if se_share is None else round(float(se_share), 4), vif=round(float(vif[c]), 2),
                       **({} if st == "OK" else dict(reason=f"held-error pattern collinear with the other cells' (variance inflation {vif[c]:.0f} > {VIF_MAX:.0f})")))
     return dict(status="OK", cells=out, unexplained_loss=round(float(beta[K]), 6), unexplained_loss_se=round(float(np.sqrt(cov[K, K])), 6),
-                dispersion=round(phi, 3), sites=int(len(y)), calls=float(n.sum()))
+                dispersion=round(phi, 3), person_term=S2 is not None, sites=int(len(y)), calls=float(n.sum()))
 
 
 def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0):
@@ -75,18 +79,18 @@ def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0):
     sd_f = np.array([sdl.get(c.strip().lower()) if sdl.get(c.strip().lower()) is not None else np.nan for c in cols], float)
     sd_f = None if not np.isfinite(sd_f).any() else np.where(np.isfinite(sd_f), sd_f, 0.0)
     calls = Ccpg["calls_a"] + Ccpg["calls_b"]; meth = Ccpg["meth_a"] + Ccpg["meth_b"]
-    Es, ns, us = [], [], []
+    Es, ns, us, Ss = [], [], [], []
     chroms = sorted({p.split("/")[-1][len("law_level_"):-len(".parquet")] for p in V3.manifest(r) if p.startswith("tier1/law_level/")})
     for ch in chroms:
-        L = V3.layer("law_level", ch, cols, r=r); K = V3.layer("cls", ch, cols, r=r)
+        L = V3.layer("law_level", ch, cols, r=r); K = V3.layer("cls", ch, cols, r=r); SG = V3.layer("sigma2", ch, cols, r=r)   # noise map 1's person variance
         i = L["cpg"].to_numpy(np.int64); ok = (i >= 1) & (i < len(calls))
         lv = L[cols].to_numpy(float); cl = K[cols].to_numpy(np.int64)
         held = np.all(cl == 1, 1) & np.all(np.isfinite(lv), 1) & ok
         if not held.any(): continue
         ii = i[held]; nn = calls[ii]; keep = nn > 0
-        Es.append(1 - lv[held][keep]); ns.append(nn[keep]); us.append((calls[ii] - meth[ii])[keep])
+        Es.append(1 - lv[held][keep]); ns.append(nn[keep]); us.append((calls[ii] - meth[ii])[keep]); Ss.append(SG[cols].to_numpy(float)[held][keep])
     if not Es: return dict(status="NOT_ASSESSABLE", reason="no CpG held by every called cell carries calls")
-    res = fit(np.vstack(Es), np.concatenate(ns), np.concatenate(us), f, T, sd_f)
+    res = fit(np.vstack(Es), np.concatenate(ns), np.concatenate(us), f, T, sd_f, S2=np.vstack(Ss))
     if res.get("status") == "OK":
         res["cells"] = {cols[k]: dict(share=round(float(f[k]), 4), **v) for k, v in res["cells"].items()}
     res.update(label="each cell on IAM's Law by component separation (every CpG all called cells hold; atlas v3)", laboratory_term=T,

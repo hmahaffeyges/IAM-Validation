@@ -1767,6 +1767,38 @@ def W_PERCELL_SEP(seeds=20):
 CHECKS["W_PERCELL_SEP"] = W_PERCELL_SEP
 
 
+
+
+def W_PERCELL_SEP_NOISE(seeds=20):
+    """Noise map 1 does its job in the separated reading (PERCELL-MAPS, 2026-12-13). As W_PERCELL_SEP (four cells, 300,000 all-held CpGs, depth
+    20, T on held calls, an unnamed cell's loss), with each cell's level at each CpG departing person to person: a draw from N(0, sigma2_c,i),
+    sigma2 per site lognormal around 0.0015 (person sd about 0.04 on the level). Read with the person term (S2 = the planted sigma2, as noise
+    map 1 gives it) and without. Passes when, with the person term: the Pearson dispersion is within 0.9 to 1.1 (the maps explain the scatter),
+    every cell's mean a is within 2 SE of its planted value and each 2-SE interval covers in at least 85 % of seeds; and without it the
+    dispersion exceeds 1.1 (the person term is needed)."""
+    import stage_percell_sep as SEP, stage_law_constants as LC
+    T = float(LC.ATLAS_TERM_LAW); f0 = np.array([0.55, 0.2, 0.15, 0.1]); Lc = np.array([0.08, 0.15, 0.25, 0.35]); K = 4; N = 300_000; b0 = 0.002
+    a_true = np.array([1.0, 1.4, 0.8, 1.2]); A, COV, PH, PH0 = [], [], [], []
+    for sd in range(seeds):
+        rng = np.random.default_rng(500 + sd)
+        z0 = rng.uniform(0.05, 0.5, N); x = np.clip(0.7 * z0[:, None] + 0.3 * rng.uniform(0.05, 0.5, (N, K)), 0.02, 0.9)
+        E = np.column_stack([np.asarray(LC.EPS_DOMAIN(x[:, c], Lc[c]), float) for c in range(K)])
+        S2 = 0.0015 * np.exp(rng.normal(0, 0.5, (N, K)) - 0.125)
+        dev = rng.normal(0, np.sqrt(S2))                                     # each cell's person departure in level at each CpG
+        q = np.clip(b0 + T * E @ (f0 * a_true) - dev @ f0, 1e-5, 0.999)       # level up = fewer losses
+        n = rng.poisson(20, N).astype(float); u = rng.binomial(n.astype(int), q).astype(float)
+        fh = np.clip(f0 + rng.normal(0, 0.02, K), 0.01, None)
+        r = SEP.fit(E, n, u, fh, T, sd_f=np.full(K, 0.02), S2=S2); r0 = SEP.fit(E, n, u, fh, T, sd_f=np.full(K, 0.02))
+        A.append([r["cells"][c]["A_sep"] for c in range(K)]); COV.append([abs(r["cells"][c]["A_sep"] - a_true[c]) <= 2 * r["cells"][c]["A_se"] for c in range(K)])
+        PH.append(r["dispersion"]); PH0.append(r0["dispersion"])
+    A = np.array(A); COV = np.array(COV); sem = A.std(0, ddof=1) / np.sqrt(seeds)
+    ok_d = 0.9 <= np.mean(PH) <= 1.1; ok_m = bool(np.all(np.abs(A.mean(0) - a_true) <= 2 * sem)); ok_c = bool(np.all(COV.mean(0) >= 0.85)); ok_0 = np.mean(PH0) > 1.1
+    return ok_d and ok_m and ok_c and ok_0, dict(planted=a_true.tolist(), mean=np.round(A.mean(0), 4).tolist(), sem=np.round(sem, 4).tolist(), coverage=np.round(COV.mean(0), 3).tolist(),
+                                                 dispersion_with_person_term=round(float(np.mean(PH)), 3), dispersion_without=round(float(np.mean(PH0)), 3),
+                                                 checks=dict(dispersion_near_1=ok_d, means=ok_m, coverage=ok_c, person_term_needed=ok_0))
+CHECKS["W_PERCELL_SEP_NOISE"] = W_PERCELL_SEP_NOISE
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

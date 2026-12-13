@@ -10020,6 +10020,8 @@ Writes this process's call counts per chain function (counts_<pid>.json); a fork
 
 The core of component separation. At CpGs every called cell holds, the sample's unmethylated fraction is fitted by weighted least squares as a constant (loss no called cell explains: an unnamed cell, conversion) plus each cell's law held-error pattern times g_c = T f_c a_c; weights are calls over the law's binomial variance. a_c = g_c / (T f_c). Counting error from the fit's covariance scaled by the Pearson dispersion (never below binomial); the share's standard error carried through f_c; a cell whose pattern is collinear with the others' (variance inflation above 50) is not assessable.
 
+Person term (2026-12-13): each site's weight is 1 / (q(1 - q)/n + sum_c f_c^2 sigma2_c,i), sigma2 from noise map 1 (the atlas's donor halves less their counting part, tier1 sigma2, floored at 0 per site). With it the dispersion should read near 1, the check that the noise maps do their job; the dispersion scales the errors only when it exceeds 1.
+
 *Code:* `stage_percell_sep.py` line 27 (34 lines) · arguments: E, n, u, f, T, sd_f · calls: not called on the traced runs · constants read: `MIN_CALLS`, `MIN_SITES`, `VIF_MAX`
 
 ### `stage_percell_sep.py::read`
