@@ -1351,6 +1351,8 @@ Former development and testing tools: the one button carries switches named --de
 
 EPIC v2 (2026-12-12). An IDAT pair whose header says EPIC v2 is calibrated by SeSAMe (quality mask, type I channel inference, dye bias, pOOBAH, noob; the steps used are recorded under epic_v2). Replicate v2 probes of one CpG are averaged onto the EPIC v1 name, and the values go down the beta-table path into every reading, on the CpGs both arrays carry. The EPIC v1 QC decode (methylprep) does not apply to EPIC v2. A machine without R and Bioconductor sesame stops with ENVIRONMENT_MISSING_SESAME (exit 3); a pair SeSAMe cannot calibrate is quarantined (exit 2).
 
+Coverage files (2026-12-12). --coverage FILE reads a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels, on hg19 or hg38 (--genome; hg38 positions are moved to hg19). The format is read from the file's first line unless --coverage-format names it. The file is written onto the hg19 CpG numbering by stage_seq_atlas.table_to_lbeta (both strands of a CpG added; the dictionary --cpg-bed is the aligner index release's CpG.bed.gz) and read as per-CpG sequencing values: every reading made from per-CpG counts runs (the Deconvolver, territories, the globes, the residual sky). The readings that need whole molecules (the maintenance error by the counter, coupling, run lengths, reading by origin) are not computed, because the file keeps no molecule linkage, and the bundle says so. A bedGraph of levels carries no read counts and is read as LEVEL_N reads per CpG, flagged.
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
@@ -5179,6 +5181,9 @@ Inner helper: the cells called present at a set of shares (Benjamini-Hochberg q 
 
 ### stage_seq_atlas.py::deconvolve_called.refit
 Inner helper: the called cells refitted alone by main's weighted non-negative solver and normalized; uncalled cells read 0.
+
+### stage_seq_atlas.py::detect_table_format
+The format of a per-CpG file from its first data line: six columns = Bismark coverage; four columns with a decimal fourth value, or a third column one or two past the second with a fourth of at most 100 = a bedGraph of levels; four whole numbers = a CpG table (chrom, position, methylated, all reads). Track and comment lines are skipped. A file it cannot place stops with a plain message asking for --coverage-format.
 
 ### stage_metaa_atlas.py::expected_H_spread
 Edit 286 (development, run_sample.py's spread option; findings F313-F319): the expected disorder at each site of a sequenced sample when its level is drawn around the healthy level with the atlas's person-to-person spread (variance v) and then read as k of n reads, k ~ BetaBinomial; the exact binomial where v is 0. With SPREAD on it replaces the copy correction for whole-sample Met-A, the regions and Met-A in the mix: the copy correction read uneven floor sites as copies where there were none, and a conversion error moved it; the spread is measured by the atlas itself.

@@ -970,6 +970,11 @@ def main():
     ap.add_argument("--lambda-bam", default=None, help="PHY-091 amendment 3 (development): the same reads aligned to the lambda spike-in genome alone; with --lambda-fasta, the meter read on lambda")
     ap.add_argument("--lambda-fasta", default=None, help="the lambda genome FASTA (NC_001416.1) for --lambda-bam")
     # ===== BEGIN FRAGMENT FAMILY ARGUMENT (wiring 2026-12-10; stage_fragments) =====
+    ap.add_argument("--coverage", default=None, help="a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels; "
+                    "every reading made from per-CpG counts is run; readings that need whole molecules say so")
+    ap.add_argument("--coverage-format", default="auto", choices=["auto", "bismark-cov", "cpg-table", "level-bedgraph"], help="the --coverage file's format (auto: read from its first line)")
+    ap.add_argument("--genome", default="hg19", choices=["hg19", "hg38"], help="the genome build of --coverage positions (hg38 is moved to hg19)")
+    ap.add_argument("--cpg-bed", default=os.environ.get("IAM_CPG_BED"), help="the hg19 CpG dictionary (CpG.bed.gz of the aligner index release); needed with --coverage")
     ap.add_argument("--fragment-bam", default=None, help="the fragment family: an aligned paired-end BAM of the same library as --pat, read only for fragment ends and lengths (size profile, nucleosome footprint, positioning sharpness, and their check against the Deconvolver's shares); with --bam that same file is read")
     # ===== END FRAGMENT FAMILY ARGUMENT =====
     ap.add_argument("--seq-chemistry", default="whole-genome bisulfite", help="chemistry of the sequencing input (IAM-A is commissioned on whole-genome bisulfite)")
@@ -1216,6 +1221,14 @@ def main():
         a._thin["source"] = os.path.basename(a.pat); a.pat = _tp
         a.banner = (a.banner + " | " if a.banner else "") + f"THINNED (constructed for a test): {a.dev_thin:g} of the molecules kept ({a._thin['molecules_kept']:,} of {a._thin['molecules_in']:,})"
         print(a.banner, flush=True)
+    if a.coverage:   # 2026-12-12: a per-CpG methylation file read through the chain's own converter, then as per-CpG sequencing values
+        if a.betas or a.grn or a.pat or a.bam or a.dev_seq_beta: ap.error("--coverage is one input; do not also give --betas, IDATs, --pat, --bam or --dev-seq-beta")
+        if not a.cpg_bed or not os.path.exists(a.cpg_bed): ap.error("--coverage needs the hg19 CpG dictionary: --cpg-bed CpG.bed.gz (or IAM_CPG_BED), from the aligner index release")
+        import stage_seq_atlas as _SQc, tempfile as _tfc
+        fm = a.coverage_format if a.coverage_format != "auto" else _SQc.detect_table_format(a.coverage)
+        _lb = os.path.join(_tfc.mkdtemp(), "coverage.lbeta"); a._coverage = dict(_SQc.table_to_lbeta(a.coverage, _lb, a.cpg_bed, fm, a.genome), file=os.path.basename(a.coverage))
+        print(f"Coverage file {os.path.basename(a.coverage)} ({fm}, {a.genome}): {a._coverage.get('cpgs_with_reads', 0):,} CpGs with reads", flush=True)
+        a.dev_seq_beta = _lb; a.dev_seq_values = a.dev_seq_values or 1
     if a.dev_seq_beta:   # 2026-10-22 (40.10): a .beta file of per-CpG counts; values at the atlas sites, no molecules (IAM-A not read)
         if a.betas or a.grn or a.pat: ap.error("--dev-seq-beta makes the values itself; do not also give --betas, IDATs or --pat")
         import stage_seq_values as _SV, tempfile as _tf
@@ -2116,6 +2129,7 @@ def main():
         except Exception as e: o.setdefault("development", {})["law_sphere"] = {"status": "FAILED", "reason": f"{type(e).__name__}: {e}"[:200]}
     # what stage 12b needs from every draw (recorded on every run so a later draw can be compared): the identifier hash and the pipeline
     if a.betas: o["pipeline"] = "chain Stage 1 (beta table)"
+    if getattr(a, "_coverage", None): o["pipeline"] = "per-CpG coverage file (counts per CpG; no molecules)"; o["coverage_input"] = a._coverage
     if getattr(a, "_epic_v2", None): o["pipeline"] = "EPIC v2 IDAT pair, calibrated by SeSAMe"; o["epic_v2"] = a._epic_v2
     if a.betas and a.patient_id: o["patient_hash"] = a.patient_id if (len(a.patient_id) >= 16 and a.patient_id.isalnum()) else __import__("hashlib").sha256(a.patient_id.encode()).hexdigest()[:32]
     if a.prior_betas:   # stage 12b - difference map (per-address difference of two draws of one person; the sky drawing is not built)

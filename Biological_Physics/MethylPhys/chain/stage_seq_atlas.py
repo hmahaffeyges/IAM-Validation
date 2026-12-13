@@ -52,6 +52,25 @@ def hg19_dictionary(cpg_bed):
     return {c: (g.pos.to_numpy(), g.idx.to_numpy()) for c, g in D.groupby("chr", sort=False)}
 
 TABLE_FORMATS = ("cpg-table", "bismark-cov", "level-bedgraph")
+
+def detect_table_format(src):
+    """The format of a per-CpG file from its first data line (2026-12-12): six columns with a percent in the fourth = Bismark coverage; four
+    columns whose fourth holds a decimal point, or whose third is the second plus 1 or 2 with a fourth of at most 100 = a bedGraph of levels;
+    four whole-number columns with the third at most the fourth = a CpG table (chrom, position, methylated, all reads)."""
+    import gzip as _g
+    op = _g.open if str(src).endswith(".gz") else open
+    with op(src, "rt") as f:
+        for line in f:
+            if not line.strip() or line.startswith(("track", "browser", "#")): continue
+            x = line.split()
+            if len(x) >= 6: return "bismark-cov"
+            if len(x) == 4:
+                if "." in x[3]: return "level-bedgraph"
+                a2, a3, a4 = int(x[1]), int(x[2]), float(x[3])
+                if a3 - a2 in (1, 2) and a4 <= 100 and a3 > a4: return "level-bedgraph"
+                return "cpg-table"
+            break
+    raise ValueError(f"{os.path.basename(str(src))}: not a recognized per-CpG format (Bismark coverage, CpG table or bedGraph); give --coverage-format")
 LEVEL_N = 1000   # 2026-11-06 (DEV-ATLAS-V21-01, plan 60.24; stated): a published level track with no read counts (level-bedgraph) is written as LEVEL_N
                  # reads at every CpG it holds, so the comparison reads it as a deep sample whose own counting scatter is negligible; flagged
 

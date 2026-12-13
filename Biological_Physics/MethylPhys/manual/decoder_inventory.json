@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2275,
+   "lines": 2303,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -428,9 +428,9 @@
      "function": "main",
      "name": "main",
      "line": 905,
-     "end": 2272,
+     "end": 2300,
      "args": [],
-     "lines": 1368,
+     "lines": 1396,
      "doc": "",
      "constants": [
       "BIO",
@@ -462,8 +462,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1339,
-     "end": 1343,
+     "line": 1352,
+     "end": 1356,
      "args": [
       "r"
      ],
@@ -479,8 +479,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1574,
-     "end": 1581,
+     "line": 1600,
+     "end": 1607,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -492,8 +492,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1679,
-     "end": 1681,
+     "line": 1705,
+     "end": 1707,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -505,8 +505,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 2109,
-     "end": 2110,
+     "line": 2137,
+     "end": 2138,
      "args": [
       "b",
       "it",
@@ -522,8 +522,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 2233,
-     "end": 2233,
+     "line": 2261,
+     "end": 2261,
      "args": [
       "v"
      ],
@@ -537,8 +537,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 2234,
-     "end": 2242,
+     "line": 2262,
+     "end": 2270,
      "args": [
       "x",
       "depth"
@@ -17790,7 +17790,7 @@
   },
   {
    "file": "stage_seq_atlas.py",
-   "lines": 1102,
+   "lines": 1121,
    "functions": [
     {
      "file": "stage_seq_atlas.py",
@@ -17830,10 +17830,25 @@
     },
     {
      "file": "stage_seq_atlas.py",
+     "function": "detect_table_format",
+     "name": "detect_table_format",
+     "line": 56,
+     "end": 73,
+     "args": [
+      "src"
+     ],
+     "lines": 18,
+     "doc": "The format of a per-CpG file from its first data line (2026-12-12): six columns with a percent in the fourth = Bismark coverage; four columns whose fourth holds a decimal point, or whose third is the second plus 1 or 2 with a fourth of at most 100 = a bedGraph of levels; four whole-number columns with the third at most the fourth = a CpG table (chrom, position, methylated, all reads).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_seq_atlas.py",
      "function": "table_to_lbeta",
      "name": "table_to_lbeta",
-     "line": 58,
-     "end": 89,
+     "line": 77,
+     "end": 108,
      "args": [
       "src",
       "out",
@@ -17855,8 +17870,8 @@
      "file": "stage_seq_atlas.py",
      "function": "lift_to_hg19",
      "name": "lift_to_hg19",
-     "line": 91,
-     "end": 119,
+     "line": 110,
+     "end": 138,
      "args": [
       "files",
       "out",
@@ -17875,8 +17890,8 @@
      "file": "stage_seq_atlas.py",
      "function": "_u16",
      "name": "_u16",
-     "line": 121,
-     "end": 122,
+     "line": 140,
+     "end": 141,
      "args": [
       "x",
       "scale"
@@ -17893,8 +17908,8 @@
      "file": "stage_seq_atlas.py",
      "function": "_H",
      "name": "_H",
-     "line": 124,
-     "end": 127,
+     "line": 143,
+     "end": 146,
      "args": [
       "p"
      ],
@@ -17908,8 +17923,8 @@
      "file": "stage_seq_atlas.py",
      "function": "build_block",
      "name": "build_block",
-     "line": 129,
-     "end": 155,
+     "line": 148,
+     "end": 174,
      "args": [
       "samples",
       "start",
@@ -17929,8 +17944,8 @@
      "file": "stage_seq_atlas.py",
      "function": "build_block.pooled",
      "name": "pooled",
-     "line": 143,
-     "end": 145,
+     "line": 162,
+     "end": 164,
      "args": [
       "sel"
      ],
@@ -17944,8 +17959,8 @@
      "file": "stage_seq_atlas.py",
      "function": "domain_disorder",
      "name": "domain_disorder",
-     "line": 163,
-     "end": 175,
+     "line": 182,
+     "end": 194,
      "args": [],
      "lines": 13,
      "doc": "2026-11-03 (development; plasma's domains): for every cell of the IAM Sequencing Atlas, at the domains (stage_metaa_atlas.territory_sets): the mean pooled level, the mean binary entropy of that level (the disorder a person at that level carries), and the mean donor spread, from the committed array-site columns. Returns one row per cell.",
@@ -17961,8 +17976,8 @@
      "file": "stage_seq_atlas.py",
      "function": "merge_pieces",
      "name": "merge_pieces",
-     "line": 177,
-     "end": 198,
+     "line": 196,
+     "end": 217,
      "args": [
       "piece_dirs",
       "out_dir"
@@ -17979,8 +17994,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconv_reference",
      "name": "deconv_reference",
-     "line": 200,
-     "end": 228,
+     "line": 219,
+     "end": 247,
      "args": [
       "piece_dirs",
       "out",
@@ -18003,8 +18018,8 @@
      "file": "stage_seq_atlas.py",
      "function": "array_columns",
      "name": "array_columns",
-     "line": 235,
-     "end": 263,
+     "line": 254,
+     "end": 282,
      "args": [
       "piece_dirs",
       "outdir",
@@ -18028,8 +18043,8 @@
      "file": "stage_seq_atlas.py",
      "function": "iama_in_mix",
      "name": "iama_in_mix",
-     "line": 268,
-     "end": 293,
+     "line": 287,
+     "end": 312,
      "args": [
       "tiles",
       "shares",
@@ -18049,8 +18064,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconv_reference_of",
      "name": "deconv_reference_of",
-     "line": 295,
-     "end": 302,
+     "line": 314,
+     "end": 321,
      "args": [
       "path"
      ],
@@ -18067,8 +18082,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconv_reference_v3",
      "name": "deconv_reference_v3",
-     "line": 306,
-     "end": 309,
+     "line": 325,
+     "end": 328,
      "args": [
       "path"
      ],
@@ -18084,8 +18099,8 @@
      "file": "stage_seq_atlas.py",
      "function": "levels_at",
      "name": "levels_at",
-     "line": 311,
-     "end": 318,
+     "line": 330,
+     "end": 337,
      "args": [
       "markers",
       "Ccpg",
@@ -18101,8 +18116,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_v3",
      "name": "deconvolve_v3",
-     "line": 320,
-     "end": 332,
+     "line": 339,
+     "end": 351,
      "args": [
       "beta",
       "R",
@@ -18121,8 +18136,8 @@
      "file": "stage_seq_atlas.py",
      "function": "_bh_called",
      "name": "_bh_called",
-     "line": 335,
-     "end": 338,
+     "line": 354,
+     "end": 357,
      "args": [
       "p",
       "q"
@@ -18137,8 +18152,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called",
      "name": "deconvolve_called",
-     "line": 341,
-     "end": 387,
+     "line": 360,
+     "end": 406,
      "args": [
       "beta",
       "R",
@@ -18158,8 +18173,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called.call",
      "name": "call",
-     "line": 367,
-     "end": 367,
+     "line": 386,
+     "end": 386,
      "args": [
       "fa"
      ],
@@ -18173,8 +18188,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called.refit",
      "name": "refit",
-     "line": 368,
-     "end": 371,
+     "line": 387,
+     "end": 390,
      "args": [
       "yv",
       "Av",
@@ -18192,8 +18207,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_reference",
      "name": "metaa_reference",
-     "line": 391,
-     "end": 417,
+     "line": 410,
+     "end": 436,
      "args": [
       "piece_dirs",
       "out"
@@ -18213,8 +18228,8 @@
      "file": "stage_seq_atlas.py",
      "function": "floor_sites",
      "name": "floor_sites",
-     "line": 422,
-     "end": 445,
+     "line": 441,
+     "end": 464,
      "args": [
       "piece_dirs",
       "out",
@@ -18236,8 +18251,8 @@
      "file": "stage_seq_atlas.py",
      "function": "input_floors",
      "name": "input_floors",
-     "line": 450,
-     "end": 466,
+     "line": 469,
+     "end": 485,
      "args": [
       "samples_csv",
       "out"
@@ -18254,8 +18269,8 @@
      "file": "stage_seq_atlas.py",
      "function": "floors_of",
      "name": "floors_of",
-     "line": 468,
-     "end": 473,
+     "line": 487,
+     "end": 492,
      "args": [
       "gsms"
      ],
@@ -18274,8 +18289,8 @@
      "file": "stage_seq_atlas.py",
      "function": "half_floor",
      "name": "half_floor",
-     "line": 475,
-     "end": 482,
+     "line": 494,
+     "end": 501,
      "args": [
       "half"
      ],
@@ -18292,8 +18307,8 @@
      "file": "stage_seq_atlas.py",
      "function": "library_floor",
      "name": "library_floor",
-     "line": 484,
-     "end": 495,
+     "line": 503,
+     "end": 514,
      "args": [
       "beta",
       "calls",
@@ -18311,8 +18326,8 @@
      "file": "stage_seq_atlas.py",
      "function": "identity_side_table",
      "name": "identity_side_table",
-     "line": 497,
-     "end": 506,
+     "line": 516,
+     "end": 525,
      "args": [
       "cell",
       "out",
@@ -18333,8 +18348,8 @@
      "file": "stage_seq_atlas.py",
      "function": "floor_by_position",
      "name": "floor_by_position",
-     "line": 508,
-     "end": 552,
+     "line": 527,
+     "end": 571,
      "args": [
       "pat",
       "path",
@@ -18352,8 +18367,8 @@
      "file": "stage_seq_atlas.py",
      "function": "floor_by_position.mh",
      "name": "mh",
-     "line": 542,
-     "end": 546,
+     "line": 561,
+     "end": 565,
      "args": [
       "items"
      ],
@@ -18367,8 +18382,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_half_counts",
      "name": "metaa_half_counts",
-     "line": 556,
-     "end": 575,
+     "line": 575,
+     "end": 594,
      "args": [
       "samples_csv",
       "out",
@@ -18389,8 +18404,8 @@
      "file": "stage_seq_atlas.py",
      "function": "range_of_average",
      "name": "range_of_average",
-     "line": 579,
-     "end": 597,
+     "line": 598,
+     "end": 616,
      "args": [
       "meth",
       "reads",
@@ -18407,8 +18422,8 @@
      "file": "stage_seq_atlas.py",
      "function": "sphere_columns",
      "name": "sphere_columns",
-     "line": 599,
-     "end": 618,
+     "line": 618,
+     "end": 637,
      "args": [
       "out",
       "cols",
@@ -18432,8 +18447,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_maps",
      "name": "noise_maps",
-     "line": 622,
-     "end": 638,
+     "line": 641,
+     "end": 657,
      "args": [
       "cols"
      ],
@@ -18452,8 +18467,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_check",
      "name": "noise_check",
-     "line": 640,
-     "end": 654,
+     "line": 659,
+     "end": 673,
      "args": [
       "cols",
       "ref"
@@ -18475,8 +18490,8 @@
      "file": "stage_seq_atlas.py",
      "function": "sky_mask_sites",
      "name": "sky_mask_sites",
-     "line": 658,
-     "end": 664,
+     "line": 677,
+     "end": 683,
      "args": [
       "ids"
      ],
@@ -18495,8 +18510,8 @@
      "file": "stage_seq_atlas.py",
      "function": "sky_null",
      "name": "sky_null",
-     "line": 666,
-     "end": 679,
+     "line": 685,
+     "end": 698,
      "args": [
       "v",
       "order",
@@ -18514,8 +18529,8 @@
      "file": "stage_seq_atlas.py",
      "function": "minkowski",
      "name": "minkowski",
-     "line": 683,
-     "end": 700,
+     "line": 702,
+     "end": 719,
      "args": [
       "ring",
       "nu"
@@ -18532,8 +18547,8 @@
      "file": "stage_seq_atlas.py",
      "function": "minkowski.comps",
      "name": "comps",
-     "line": 696,
-     "end": 698,
+     "line": 715,
+     "end": 717,
      "args": [
       "sel"
      ],
@@ -18547,8 +18562,8 @@
      "file": "stage_seq_atlas.py",
      "function": "sky_minkowski",
      "name": "sky_minkowski",
-     "line": 702,
-     "end": 725,
+     "line": 721,
+     "end": 744,
      "args": [
       "v",
       "order",
@@ -18566,8 +18581,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_minkowski",
      "name": "noise_minkowski",
-     "line": 727,
-     "end": 738,
+     "line": 746,
+     "end": 757,
      "args": [
       "cols",
       "man",
@@ -18588,8 +18603,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_null",
      "name": "noise_null",
-     "line": 740,
-     "end": 750,
+     "line": 759,
+     "end": 769,
      "args": [
       "cols",
       "man"
@@ -18609,8 +18624,8 @@
      "file": "stage_seq_atlas.py",
      "function": "bridge",
      "name": "bridge",
-     "line": 752,
-     "end": 770,
+     "line": 771,
+     "end": 789,
      "args": [
       "cols"
      ],
@@ -18629,8 +18644,8 @@
      "file": "stage_seq_atlas.py",
      "function": "genome_spectrum",
      "name": "genome_spectrum",
-     "line": 775,
-     "end": 787,
+     "line": 794,
+     "end": 806,
      "args": [
       "v",
       "chrom",
@@ -18651,8 +18666,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_spectrum",
      "name": "noise_spectrum",
-     "line": 789,
-     "end": 799,
+     "line": 808,
+     "end": 818,
      "args": [
       "cols"
      ],
@@ -18670,8 +18685,8 @@
      "file": "stage_seq_atlas.py",
      "function": "terr_half_counts",
      "name": "terr_half_counts",
-     "line": 804,
-     "end": 817,
+     "line": 823,
+     "end": 836,
      "args": [
       "samples_csv",
       "out"
@@ -18692,8 +18707,8 @@
      "file": "stage_seq_atlas.py",
      "function": "terr_counts_of",
      "name": "terr_counts_of",
-     "line": 819,
-     "end": 835,
+     "line": 838,
+     "end": 854,
      "args": [
       "cells",
       "half",
@@ -18715,8 +18730,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_donor_counts",
      "name": "metaa_donor_counts",
-     "line": 840,
-     "end": 853,
+     "line": 859,
+     "end": 872,
      "args": [
       "samples_csv",
       "out",
@@ -18735,8 +18750,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_inner_reference",
      "name": "metaa_inner_reference",
-     "line": 857,
-     "end": 871,
+     "line": 876,
+     "end": 890,
      "args": [
       "trimmed_counts",
       "out",
@@ -18756,8 +18771,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_inner_of",
      "name": "metaa_inner_of",
-     "line": 873,
-     "end": 878,
+     "line": 892,
+     "end": 897,
      "args": [
       "cell",
       "path"
@@ -18774,8 +18789,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_donors_of",
      "name": "metaa_donors_of",
-     "line": 880,
-     "end": 890,
+     "line": 899,
+     "end": 909,
      "args": [
       "cell",
       "half",
@@ -18796,8 +18811,8 @@
      "file": "stage_seq_atlas.py",
      "function": "beta_vs_pat",
      "name": "beta_vs_pat",
-     "line": 892,
-     "end": 920,
+     "line": 911,
+     "end": 939,
      "args": [
       "beta_src",
       "pat_path",
@@ -18817,8 +18832,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_at_identity",
      "name": "noise_at_identity",
-     "line": 922,
-     "end": 943,
+     "line": 941,
+     "end": 962,
      "args": [
       "path"
      ],
@@ -18838,8 +18853,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_reference_of",
      "name": "metaa_reference_of",
-     "line": 945,
-     "end": 960,
+     "line": 964,
+     "end": 979,
      "args": [
       "cell",
       "path"
@@ -18860,8 +18875,8 @@
      "file": "stage_seq_atlas.py",
      "function": "held_reference",
      "name": "held_reference",
-     "line": 962,
-     "end": 986,
+     "line": 981,
+     "end": 1005,
      "args": [
       "samples",
       "out"
@@ -18876,8 +18891,8 @@
      "file": "stage_seq_atlas.py",
      "function": "compare_pair",
      "name": "compare_pair",
-     "line": 988,
-     "end": 1003,
+     "line": 1007,
+     "end": 1022,
      "args": [
       "a_path",
       "b_path",
@@ -18895,8 +18910,8 @@
      "file": "stage_seq_atlas.py",
      "function": "compare",
      "name": "compare",
-     "line": 1005,
-     "end": 1057,
+     "line": 1024,
+     "end": 1076,
      "args": [
       "lbeta",
       "piece_dirs",
@@ -18917,8 +18932,8 @@
      "file": "stage_seq_atlas.py",
      "function": "geo_url",
      "name": "geo_url",
-     "line": 1059,
-     "end": 1061,
+     "line": 1078,
+     "end": 1080,
      "args": [
       "gsm",
       "title"
@@ -18933,8 +18948,8 @@
      "file": "stage_seq_atlas.py",
      "function": "ref_compare",
      "name": "ref_compare",
-     "line": 1064,
-     "end": 1081,
+     "line": 1083,
+     "end": 1100,
      "args": [
       "cell",
       "seq_cell",
@@ -18950,8 +18965,8 @@
      "file": "stage_seq_atlas.py",
      "function": "swap_dir",
      "name": "swap_dir",
-     "line": 1087,
-     "end": 1101,
+     "line": 1106,
+     "end": 1120,
      "args": [
       "d"
      ],
@@ -20479,5 +20494,5 @@
   }
  ],
  "n_files": 66,
- "n_functions": 1071
+ "n_functions": 1072
 }
