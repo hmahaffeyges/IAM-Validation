@@ -1735,6 +1735,38 @@ def W_EXACT_TERM(seeds=6):
 CHECKS["W_EXACT_TERM"] = W_EXACT_TERM
 
 
+
+
+def W_PERCELL_SEP(seeds=20):
+    """Each cell by component separation (PERCELL-VISIBILITY, 2026-12-13), planted per-CpG counts. Four called cells (shares 0.55, 0.2, 0.15, 0.1),
+    300,000 CpGs held by all, depth 20; each cell's domain looseness x at a CpG shares a common part with the others (correlation about 0.7, as
+    neighbouring cells share domains), eps = EPS_DOMAIN(x, L_c); the laboratory's term T = ATLAS_TERM_LAW on held calls; unexplained loss
+    b = 0.002 (an unnamed cell). Planted readings: (a) every cell on the law (a = 1); (b) a = (1, 1.4, 0.8, 1.2). Each seed's shares are
+    perturbed by their stated standard errors (0.02) before the fit, as the Deconvolver's would be. Passes when, over the seeds, every cell's mean
+    a lies within 2 SE of the mean of its planted value, each cell's 2-SE interval covers its planted value in at least 85 % of seeds, and b is
+    recovered within 2 SE of the mean."""
+    import stage_percell_sep as SEP, stage_law_constants as LC
+    T = float(LC.ATLAS_TERM_LAW); f0 = np.array([0.55, 0.2, 0.15, 0.1]); Lc = np.array([0.08, 0.15, 0.25, 0.35]); K = 4; N = 300_000; b0 = 0.002
+    res = {}
+    for case, a_true in (("on_the_law", np.ones(K)), ("planted", np.array([1.0, 1.4, 0.8, 1.2]))):
+        A, COV, B = [], [], []
+        for sd in range(seeds):
+            rng = np.random.default_rng(100 * sd + (case == "planted"))
+            z0 = rng.uniform(0.05, 0.5, N); x = np.clip(0.7 * z0[:, None] + 0.3 * rng.uniform(0.05, 0.5, (N, K)), 0.02, 0.9)
+            E = np.column_stack([np.asarray(LC.EPS_DOMAIN(x[:, c], Lc[c]), float) for c in range(K)])
+            q = np.clip(b0 + T * E @ (f0 * a_true), 0, 1); n = rng.poisson(20, N).astype(float); u = rng.binomial(n.astype(int), q).astype(float)
+            fh = np.clip(f0 + rng.normal(0, 0.02, K), 0.01, None)
+            r = SEP.fit(E, n, u, fh, T, sd_f=np.full(K, 0.02))
+            A.append([r["cells"][c]["A_sep"] for c in range(K)]); COV.append([abs(r["cells"][c]["A_sep"] - a_true[c]) <= 2 * r["cells"][c]["A_se"] for c in range(K)]); B.append(r["unexplained_loss"])
+        A = np.array(A); COV = np.array(COV); sem = A.std(0, ddof=1) / np.sqrt(seeds)
+        okm = bool(np.all(np.abs(A.mean(0) - a_true) <= 2 * sem)); okc = bool(np.all(COV.mean(0) >= 0.85))
+        okb = abs(np.mean(B) - b0) <= 2 * np.std(B, ddof=1) / np.sqrt(seeds)
+        res[case] = dict(planted=a_true.tolist(), mean=np.round(A.mean(0), 4).tolist(), sem=np.round(sem, 4).tolist(), coverage=np.round(COV.mean(0), 3).tolist(),
+                         b_mean=round(float(np.mean(B)), 5), ok=okm and okc and okb)
+    return all(v["ok"] for v in res.values()), res
+CHECKS["W_PERCELL_SEP"] = W_PERCELL_SEP
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

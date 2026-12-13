@@ -720,6 +720,17 @@ def _law_sphere(a, cnt, o):
             o["each_cell"]["within_person"] = _WP.within_sample(o["each_cell"])
         except Exception as e: o["each_cell"]["within_person"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # <<< WITHIN-PERSON <<<
+    if sh and _Ccpg is not None:   # PERCELL-VISIBILITY (2026-12-13): each cell by component separation at every CpG all called cells hold, after every tool
+        try:
+            import stage_percell_sep as _PSEP
+            print("Each cell on IAM's Law by component separation (every CpG all called cells hold; the shares' errors carried)", flush=True)
+            _sd = {x["cell"]: ((x.get("interval_95") or [None, None])[1] - (x.get("interval_95") or [None, None])[0]) / 3.92
+                   for x in ((o.get("cell_shares") or {}).get("cells") or []) if None not in (x.get("interval_95") or [None, None])}
+            _sep = _PSEP.read(_Ccpg, sh, share_sd=_sd)
+            if isinstance(o.get("each_cell"), dict): o["each_cell"]["separated"] = _sep
+            else: o["each_cell"] = dict(status="NOT_RUN", separated=_sep)
+        except Exception as e:
+            if isinstance(o.get("each_cell"), dict): o["each_cell"]["separated"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if _SE is not None:   # the whole-sample maintenance error rate in a mixture, from the Law Sphere and each cell's score (moved here 2026-12-13)
         try: o["maintenance_in_mixture"] = _SE.mixture_maintenance(rec.get("whole") if rec.get("status") == "OK" else None, o.get("each_cell"))
         except Exception as e: o["maintenance_in_mixture"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])

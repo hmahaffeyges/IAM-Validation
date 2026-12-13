@@ -6532,3 +6532,12 @@ Writes this process's call counts per chain function (counts_<pid>.json); a fork
 ### wire_checks.py::W_EXACT_TERM
 The counter at the laboratory's term: W_EXACT's synthetic atlas with the held calls planted at q = T eps (T = ATLAS_TERM_LAW), as the known-answer harness plants them. Reads the raw ratio (counted over the expectation from the atlas law levels), the reported ratio (raw / T) and the truth (counted over the expectation from the planted levels, which must be 1), and the raw ratio predicted from counting alone. It locates any offset between the counter, its expectation and the laboratory's term.
 
+### wire_checks.py::W_PERCELL_SEP
+Planted check of component separation: four cells on 300,000 all-held CpGs with correlated domain looseness, the laboratory's term on held calls, an unnamed cell's loss, shares perturbed by their errors; on the law and with planted readings (1, 1.4, 0.8, 1.2). Passes when each mean is within 2 SE of its planted value, each interval covers in at least 85 % of seeds, and the unnamed loss is recovered.
+
+### stage_percell_sep.py::fit
+The core of component separation. At CpGs every called cell holds, the sample's unmethylated fraction is fitted by weighted least squares as a constant (loss no called cell explains: an unnamed cell, conversion) plus each cell's law held-error pattern times g_c = T f_c a_c; weights are calls over the law's binomial variance. a_c = g_c / (T f_c). Counting error from the fit's covariance scaled by the Pearson dispersion (never below binomial); the share's standard error carried through f_c; a cell whose pattern is collinear with the others' (variance inflation above 50) is not assessable.
+
+### stage_percell_sep.py::read
+Reads each called cell's maintenance on the law by component separation: loads the atlas v3 law_level and cls layers for the called cells chromosome by chromosome, keeps CpGs all of them hold, takes the sample's calls and unmethylated calls there from the per-CpG counts, and calls fit with the Deconvolver's shares and their standard errors (from the bootstrap intervals). Runs after every identification tool; reported beside the unique-runs reading as each_cell.separated.
+

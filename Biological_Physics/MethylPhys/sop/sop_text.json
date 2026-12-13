@@ -342,6 +342,11 @@
    "text": "The chain map is made by running the one button under tools/chain_trace.py on one sample of each route (specimen and input format): python3 tools/chain_trace.py --trace-dir DIR -- <the run_sample.py options>. The tracer only watches. It records every chain function in the order first called, with its caller; every file opened or looked for, with the function responsible; every outside program; every printed line; and every bundle section with its status and reason. trace.json is the input of the map and the flowchart."
   },
   {
+   "key": "percell_order",
+   "title": "Each cell after every tool: two readings",
+   "text": "Each cell is scored after every identification tool: the Deconvolver's shares, the Deconvolver's tools and the atlas-layer tools come first. Two readings are reported side by side: the unique-runs reading (each cell where no other called cell holds the CpG, molecules read by origin) and the component-separation reading (every CpG all called cells hold, the cells separated by their own held-error patterns, the share's error carried into each score). The laboratory's term enters on held calls only. The reading kept for the report is the one that reads 1 when 1 is planted on the known-answer samples."
+  },
+  {
    "key": "run_checks",
    "title": "Running every planted check in parallel",
    "text": "Every planted check can be run in parallel. `tools/run_checks.py --names W1,W2,...` runs the named checks, each in its own process with a time limit, and writes one line per check (PASS, FAIL, TIMEOUT, ERROR, or NEEDS_ATLAS for a check that needs the full Atlas_IAMCell v3 on its machine). The check fan-out gives each batch of a few checks its own GitHub machine, all at once, on the branch's own code, and gathers every machine's lines into one table. Checks marked NEEDS_ATLAS are run on a machine that holds the atlas. The lines are the same as one machine running every check in turn."

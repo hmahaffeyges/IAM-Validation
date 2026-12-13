@@ -1,0 +1,95 @@
+"""Each cell on IAM's Law by component separation (PERCELL-VISIBILITY, 2026-12-13).
+
+The unique-runs reading (stage_percell_law) scores each cell only where no other called cell holds the CpG, so on cell-free DNA few molecules count.
+Here every CpG that all called cells hold is used. At such a CpG the sample's expected unmethylated fraction is a linear mix of the cells' held
+errors on the law:
+
+    y_i = b + sum_c g_c eps_c,i ,   g_c = T f_c a_c
+
+eps_c,i the law's held error of cell c at CpG i (the atlas v3 law_level layer holds 1 - eps at held CpGs), f_c the Deconvolver's share, T the
+atlas laboratory's term on held calls (ATLAS_TERM_LAW), a_c the cell's maintenance reading on the law (1 = on the law; right of 1 more loss),
+and b the loss no called cell explains (an unnamed cell's writing, conversion). The cells' eps patterns differ across CpGs because each cell has
+its own domain looseness, so a weighted least-squares fit of y on the eps patterns and a constant separates the cells (the constrained linear
+combination of component separation, with known mixing). a_c = g_c / (T f_c).
+
+Uncertainty: counting, from the fit's covariance scaled by the Pearson dispersion (sites vary beyond binomial); shares, from each share's standard
+error carried through a_c = g_c / (T f_c) (the shares' covariance enters only through f_c; the fit itself does not depend on the shares).
+A cell is reported NOT ASSESSABLE when its eps pattern is not separable from the others' (its own variance inflation above VIF_MAX).
+"""
+import numpy as np
+import stage_law_constants as LC
+
+MIN_SITES = 1000          # all-held CpGs with calls
+VIF_MAX = 50.0            # a cell whose eps pattern is this collinear with the others' is not separable
+MIN_CALLS = 1
+
+
+def fit(E, n, u, f, T, sd_f=None):
+    """Core. E: sites x K law held errors of the K called cells (all held at every site); n: calls per site; u: unmethylated calls per site;
+    f: the K shares; T: the laboratory's term; sd_f: the shares' standard errors (or None). Returns a_c with counting and share errors."""
+    E = np.asarray(E, float); n = np.asarray(n, float); u = np.asarray(u, float); f = np.asarray(f, float); K = E.shape[1]
+    ok = (n >= MIN_CALLS) & np.all(np.isfinite(E), 1)
+    E, n, u = E[ok], n[ok], u[ok]
+    if len(n) < MIN_SITES: return dict(status="NOT_ASSESSABLE", reason=f"{len(n)} all-held CpGs with calls; at least {MIN_SITES} needed", sites=int(len(n)))
+    y = u / n
+    q0 = np.clip(T * E @ f, 1e-5, 0.5)                       # the law's expected loss at each site (a = 1, b = 0): the weights' variance
+    w = n / (q0 * (1 - q0))
+    X = np.column_stack([E, np.ones(len(y))])                 # K cells and the unexplained loss b
+    XtW = X.T * w; A = XtW @ X; bvec = XtW @ y
+    try: Ai = np.linalg.inv(A)
+    except np.linalg.LinAlgError: return dict(status="NOT_ASSESSABLE", reason="the cells' held-error patterns are not separable (singular)", sites=int(len(n)))
+    beta = Ai @ bvec; r = y - X @ beta
+    dof = max(len(y) - K - 1, 1); phi = float(max(1.0, (w * r * r).sum() / dof))    # Pearson dispersion, never below binomial
+    cov = phi * Ai
+    # separability: each cell's variance inflation from the weighted, centred design
+    Xc = E - np.average(E, axis=0, weights=w); C = (Xc.T * w) @ Xc; d = np.sqrt(np.diag(C))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        R = C / np.outer(d, d); vif = np.diag(np.linalg.pinv(R)) if K > 1 else np.ones(1)
+    out = {}
+    for c in range(K):
+        g, sg = beta[c], float(np.sqrt(cov[c, c]))
+        if f[c] <= 0: out[c] = dict(status="NOT_ASSESSABLE", reason="share 0"); continue
+        a = g / (T * f[c]); se_count = sg / (T * f[c])
+        se_share = abs(a) * (float(sd_f[c]) / f[c]) if sd_f is not None and sd_f[c] is not None else None
+        se = float(np.sqrt(se_count ** 2 + (se_share or 0.0) ** 2))
+        st = "OK" if vif[c] <= VIF_MAX else "NOT_ASSESSABLE"
+        out[c] = dict(status=st, A_sep=round(float(a), 4), A_se=round(se, 4), se_counting=round(float(se_count), 4),
+                      se_share=None if se_share is None else round(float(se_share), 4), vif=round(float(vif[c]), 2),
+                      **({} if st == "OK" else dict(reason=f"held-error pattern collinear with the other cells' (variance inflation {vif[c]:.0f} > {VIF_MAX:.0f})")))
+    return dict(status="OK", cells=out, unexplained_loss=round(float(beta[K]), 6), unexplained_loss_se=round(float(np.sqrt(cov[K, K])), 6),
+                dispersion=round(phi, 3), sites=int(len(y)), calls=float(n.sum()))
+
+
+def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0):
+    """Ccpg: the sample's per-CpG counts (stage_law_sphere.count_pat_cpg: meth_a, calls_a, meth_b, calls_b); shares: {cell: share} from Stage D21
+    (called cells); share_sd: {cell: standard error} (from the Deconvolver's bootstrap intervals); r: the atlas v3 folder."""
+    import stage_iamcell_atlas as V3, stage_law_sphere as LS
+    r = V3.root(r)
+    if r is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available (set IAMCELL_ATLAS)")
+    if Ccpg is None: return dict(status="NOT_RUN", reason="needs the sample's per-CpG counts (a sequencing molecule file)")
+    s, miss = LS.match_cells(shares, V3.cells(r))
+    cols = [c for c, v in s.items() if v > min_share]
+    if not cols: return dict(status="NOT_RUN", reason="no called cell matches an atlas v3 cell")
+    T = float(LC.ATLAS_TERM_LAW); f = np.array([s[c] for c in cols]); tot = f.sum(); f = f / tot if tot > 0 else f
+    sdl = {str(k).strip().lower(): v for k, v in (share_sd or {}).items()}
+    sd_f = np.array([sdl.get(c.strip().lower()) if sdl.get(c.strip().lower()) is not None else np.nan for c in cols], float)
+    sd_f = None if not np.isfinite(sd_f).any() else np.where(np.isfinite(sd_f), sd_f, 0.0)
+    calls = Ccpg["calls_a"] + Ccpg["calls_b"]; meth = Ccpg["meth_a"] + Ccpg["meth_b"]
+    Es, ns, us = [], [], []
+    chroms = sorted({p.split("/")[-1][len("law_level_"):-len(".parquet")] for p in V3.manifest(r) if p.startswith("tier1/law_level/")})
+    for ch in chroms:
+        L = V3.layer("law_level", ch, cols, r=r); K = V3.layer("cls", ch, cols, r=r)
+        i = L["cpg"].to_numpy(np.int64); ok = (i >= 1) & (i < len(calls))
+        lv = L[cols].to_numpy(float); cl = K[cols].to_numpy(np.int64)
+        held = np.all(cl == 1, 1) & np.all(np.isfinite(lv), 1) & ok
+        if not held.any(): continue
+        ii = i[held]; nn = calls[ii]; keep = nn > 0
+        Es.append(1 - lv[held][keep]); ns.append(nn[keep]); us.append((calls[ii] - meth[ii])[keep])
+    if not Es: return dict(status="NOT_ASSESSABLE", reason="no CpG held by every called cell carries calls")
+    res = fit(np.vstack(Es), np.concatenate(ns), np.concatenate(us), f, T, sd_f)
+    if res.get("status") == "OK":
+        res["cells"] = {cols[k]: dict(share=round(float(f[k]), 4), **v) for k, v in res["cells"].items()}
+    res.update(label="each cell on IAM's Law by component separation (every CpG all called cells hold; atlas v3)", laboratory_term=T,
+               unmatched_cells=miss, rule="y = b + sum_c T f_c a_c eps_c at all-held CpGs, weighted least squares; a_c = g_c / (T f_c); "
+               "counting error scaled by the Pearson dispersion; the share's standard error carried through f_c")
+    return res
