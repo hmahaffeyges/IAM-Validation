@@ -1298,7 +1298,7 @@ def main():
     except ImportError:
         sys.path.insert(0, os.path.join(BIO, "MethylPhys/chain")); import stage_0_intake as _S0spec
     if not seq or a.betas or (a.grn and a.red):
-        specimen_stop = _S0spec.specimen_refusal(a.specimen)   # author decision L (2026-10-04): refused at intake, before anything is read
+        specimen_stop = _S0spec.specimen_refusal(a.specimen)   # 2026-12-06: no specimen is refused for its type (always None); kept as the stop check before anything is read
         if specimen_stop:
             print("  SPECIMEN_REFUSED - " + specimen_stop, flush=True)
             intake = {"status": "SPECIMEN_REFUSED", "stage0_verdict": "REFUSED_SPECIMEN", "substrate": a.specimen,

@@ -64,13 +64,8 @@ ACCEPTED_SPECIMENS = {
     "constructed dna mixture": "constructed DNA mixture",   # test material: DNA of purified blood cells mixed in known amounts; read as whole blood
     "buffy coat": "buffy coat",   # 2026-10-18: the white-cell layer of whole blood; read on the whole-blood path, labeled as its own specimen (not commissioned)
 }
-REFUSED_SPECIMEN_REASONS = (
-    (("pbmc", "mononuclear"), "PBMC (peripheral blood mononuclear cells) has no reference in the chain: the neutrophil reading needs whole blood or isolated neutrophils"),
-    (("sorted", "purified", "isolated", "gmdsc", "mdsc", "cd4", "cd8", "t cells", "b cells", "nk cells", "monocytes", "basophils", "eosinophils"),
-     "a sorted cell fraction other than neutrophils has no reference in the chain yet; each cell type is added only after the three new-cell tests (SOP section 2b)"),
-    (("cell line", "cultured", "culture"), "a cell line has no reference in the chain"),
-    (("unspecified", "unknown", "not given", ""), "the specimen is not stated: intake reads only a stated specimen it has a reference for"),
-)
+# 2026-12-12: no specimen is refused for its type (the 2026-12-06 three-route rule); the earlier refusal reasons are removed.
+
 
 
 def normalise_specimen(specimen):
@@ -238,14 +233,10 @@ def is_isolated(specimen):
                                 r"monocytes?|macrophages?|granulocytes?|erythro\w*|megakaryocytes?|hepatocytes?|cardiomyocytes?|oligodendrocytes?|muscle)\b", s))
 
 def specimen_refusal(specimen):
-    """None when intake accepts the specimen (ACCEPTED_SPECIMENS, or an isolated IAM-Atlas v2.1 cell); otherwise the plain refusal text naming the specimen (decision L)."""
-    s = normalise_specimen(specimen)
-    if s in ACCEPTED_SPECIMENS or is_isolated(specimen) or is_plasma(specimen) or is_tissue(specimen) or atlas_cell_of(specimen): return None
-    why = next((r for keys, r in REFUSED_SPECIMEN_REASONS if any(k and k in s for k in keys) or (s == "" and "" in keys)), None)
-    why = why or f"'{specimen}' is not a blood specimen the chain has a reference for (tissue, placenta and other specimens each need their own reference)"
-    return (f"specimen '{specimen}' refused at intake: {why}. Accepted: whole blood, buffy coat, isolated / sorted / purified neutrophils, constructed DNA mixtures of blood cells (test material), and "
-            f"isolated / sorted / purified cells of any IAM-Atlas v2.1 type (read by Met-A against the atlas, not commissioned). "
-            f"Nothing is read; this specimen can be read once it has its own reference.")
+    """Always None: no specimen is refused for its type (2026-12-06). Every specimen lands on a route (whole blood, buffy coat, isolated cells,
+    cell-free DNA, or the cellular-mixture route that takes every other word, an unnamed specimen included); the Deconvolver says what is in
+    the sample. A sample is stopped only for a defect in its data (Stage Q0). Kept so the callers' stop check reads the same."""
+    return None
 
 VALID_ARRAY_TYPES = ("HM450K", "EPIC_v1", "EPIC_v2")
 
