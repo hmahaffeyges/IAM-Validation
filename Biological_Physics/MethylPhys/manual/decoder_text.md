@@ -5425,6 +5425,9 @@ Stores or loads one pass's result for get (see stage_prefetch.py::get).
 ### stage_prefetch.py::_key
 The cache key for get: the molecule file (size, sha256 of its first and last megabyte) and the code of the passes.
 
+### stage_prefetch.py::get.compute
+Inside get: the pass's result from the side-by-side worker if it was started, otherwise the stage's own call; the cache (see get) wraps it.
+
 ### stage_q2_selfref.py::load_positions
 Edit 332: the hg19 CpG positions (bp) by CpG index, built from the public genome (F383); used only for the development density tally.
 
@@ -6390,7 +6393,4 @@ Builds the atlas calibration file `Runtime Matrices/Atlas_Law_Calibration/atlas_
 
 ### build_atlas_calibration.py::var_median
 Builds the atlas calibration file `Runtime Matrices/Atlas_Law_Calibration/atlas_law_calibration_v3.json` from the atlas laboratory's per-library maintenance readings, one row per library (each atlas library read by the one button as its own cell type on Atlas_IAMCell v3; a library read twice counts once). Each column's residual is its median reading divided by the law module's ATLAS_TERM_LAW. Its standard uncertainty on the ln scale is SD_PERSON_LN_HELD x sqrt(v_n), where v_n is the variance of the median of n unit normal draws (1, 1/2 and 0.449 for one, two and three libraries). A column is on the law when |ln residual| is at most 2u (k = 2). Built on 2026-12-12 from all 174 libraries of 73 cell types, with term 0.9193 (95 % 0.9091 to 0.9364); 20 columns read off the law. The three megakaryocyte libraries come from another laboratory's sequencing and are not in it.
-
-### wire_checks.py::W_PASS_CACHE
-Planted check of the pass cache: a pass read back from the cache is identical to the pass run fresh; a different molecule file does not reuse a stored result.
 

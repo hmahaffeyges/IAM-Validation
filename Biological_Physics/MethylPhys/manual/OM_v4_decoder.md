@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **67 Python files** holding **1077 functions** (nested ones included); 1076 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **67 Python files** holding **1077 functions** (nested ones included); 1077 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -8103,6 +8103,12 @@ Stores or loads one pass's result for get (see stage_prefetch.py::get).
 The cache key for get: the molecule file (size, sha256 of its first and last megabyte) and the code of the passes.
 
 *Code:* `stage_prefetch.py` line 57 (16 lines) · arguments: none · calls: not called on the traced runs · constants read: `_KEY`, `_STATE`
+
+### `stage_prefetch.py::get.compute`
+
+Inside get: the pass's result from the side-by-side worker if it was started, otherwise the stage's own call; the cache (see get) wraps it.
+
+*Code:* `stage_prefetch.py` line 97 (5 lines) · arguments: none · calls: not called on the traced runs · constants read: `_P`, `_STATE`
 
 ### `stage_q2_selfref.py::load_positions`
 
