@@ -1524,7 +1524,7 @@ def main():
     if beta is not None and (not o.get("refusal") or _450):   # chain v4: the cell shares (D21) and the C-Score drawn on the sphere
         import stage_v4 as V4
         _dsr = None
-        _bv3 = _nv3 = _bv3_fit = None
+        _bv3 = _nv3 = _bv3_fit = None; _prep = None
         if a._seqv and a.pat:   # WIRE-DECONV (2026-12-09; author: 'no old atlas, no old anything'): every sequencing sample identified on Atlas_IAMCell_v3,
             import stage_seq_atlas as _SQv3, stage_law_sphere as _LSv3   # its levels from the chain's own per-CpG counts (the same counts the Law Sphere reads)
             _dsr = _SQv3.deconv_reference_v3()
@@ -1534,6 +1534,10 @@ def main():
                     _cc = _LSv3.count_pat_cpg(_gz.open(a.pat, "rt") if a.pat.endswith(".gz") else open(a.pat), _r["n"]); _C = _LSv3.to_units(_cc, _um); _C["_cpg"] = _cc; return _C
                 _Cv3 = __import__("stage_prefetch").share("law_sphere", _cnt_v3)
                 _bv3, _nv3 = _SQv3.levels_at(_dsr[1], _Cv3["_cpg"])
+                try:   # ID-TOOLBOX (2026-12-13), Planck's order: masks, the calibration line on the axis CpGs, the sample's own noise, before the call
+                    _prep = _SQv3.prepare_v3(_Cv3["_cpg"], _dsr[1], cells=[str(c) for c in _dsr[0]["cells"]]); _bv3, _nv3 = _prep["levels"], _prep["counts"]; _dsr = (_dsr[0], _prep["markers"])
+                    o["identification_prep"] = _prep["record"]
+                except Exception as _e_pr: _prep = None; o["identification_prep"] = dict(status="ERROR", reason=f"{type(_e_pr).__name__}: {_e_pr}"[:200])
             o["sequencing_ruler"] = dict(deconvolver="Atlas_IAMCell_v3 (74 cell types)" if _dsr is not None else "NOT AVAILABLE: Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing",
                                          markers=(len(_dsr[1]) if _dsr is not None else 0), markers_read=(len(_bv3) if _bv3 else 0))
         print("Stage D21: cell shares against " + ("Atlas_IAMCell_v3" if _dsr else "IAM-Atlas v2.1 (arrays)"), flush=True)
@@ -1553,13 +1557,14 @@ def main():
         if _bv3 is not None:   # WIRE-DECONV: the same laboratory correction on the v3 levels (unclipped for the fit, as edit 276)
             if (o.get("lab_correction") or {}).get("applied"): _bv3_fit, _ = _CCv.apply_levels(_bv3, a._site_counts, _CCv.load_ref(), clip=False)
             else: _bv3_fit = _bv3
+            if _prep and not (o.get("lab_correction") or {}).get("applied"): _bv3_fit = _SQv3.apply_line(_bv3_fit, _prep["line"])   # stage 2 applied (the conversion correction, when applied, already took the offset)
         _dsr_id, _lawref = _dsr, None
         if _dsr is not None and _bv3 is not None:   # decision D2 (W_LAWREF met): the main Deconvolver identifies on the law-level reference
             try:
                 import stage_deconv_tools as _DTm
                 if _DTm.LAW_REFERENCE_MAIN: _dsr_id, _lawref = _DTm.law_reference_v3(_dsr)
             except Exception as _e2: _lawref = dict(reference="measured levels", reason=f"law reference not built: {type(_e2).__name__}: {str(_e2)[:160]}")
-        o["cell_shares"] = V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_dsr_id, counts=None)   # main's weighting: the calls enter the site weights only with --seq-noise-weight (restored 2026-12-11)
+        o["cell_shares"] = V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_dsr_id, counts=(_nv3 if (_dsr_id is not None and _bv3 is not None) else None))   # main's weighting: the calls enter the site weights only with --seq-noise-weight (restored 2026-12-11)
         if _lawref is not None and isinstance(o.get("cell_shares"), dict): o["cell_shares"]["reference_levels"] = _lawref
         if a._seqv and _dsr is not None:   # edit 280: the IAM Sequencing Atlas only
             o["cell_shares_v21"] = dict(status="NOT_RUN", reason="sequenced samples are read against the IAM Sequencing Atlas only; IAM-Atlas v2.1 is the array atlas (on sequenced blood it misreads monocytes and NK as tissue macrophages, presence test its levels are not a healthy ruler for sequencing, F301); development option --v21-presence")

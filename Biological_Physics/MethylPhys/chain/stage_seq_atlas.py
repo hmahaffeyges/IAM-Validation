@@ -399,6 +399,80 @@ def background_level_v3(M):
     return None if u is None else u.reindex([str(m) for m in M])
 
 
+def prepare_v3(Ccpg, M, r=None, axis_max=200000, law_axis=None, cells=None):
+    """Stages 1-3 of identification, before the call (ID-TOOLBOX, 2026-12-13; Planck's order: mask, calibrate on a signal known from physics,
+    noise model from the data's own splits). Ccpg: the per-CpG counter (stage_law_sphere.count_pat_cpg); M: the Deconvolver's marker CpGs.
+      1. Masks (AT16): markers on a set-aside bit (sex chromosomes, chrM, allelic candidates) leave the call, as Planck masks the Galactic plane
+         before it calibrates. The axis CpGs below are masked the same way.
+      2. The platform calibration line (B07 with A11): level_read = a + b level_law, read on the atlas's all-held and all-bare CpGs (AT24),
+         which every cell holds alike and so carry no identity; their expected levels are the law's (tier1 law_level, median over the cells).
+         b < 1 is a gain below 1 or an admixture of fully unmethylated DNA (the plasma background): on bisulfite levels the two act the same,
+         y = (1 - beta) level + beta stray, so the line removes the background before the call. a is the false-mark offset.
+      3. Noise: the sample's own overdispersion phi from its two read halves at the markers (measure_phi); each marker's calls enter the call's
+         weights as calls / phi.
+    Returns dict(markers, levels, counts, line, record). law_axis: (held level, bare level) to use instead of the atlas layer (planted checks)."""
+    import stage_atlas_layers as SAL, stage_iamcell_atlas as V3, stage_deconv_tools as DT
+    rec = dict(stage="identification, stages 1-3 (mask, calibration line, noise)")
+    idx = np.array([int(k) for k in M], np.int64)
+    meth = np.asarray(Ccpg["meth_a"], float) + np.asarray(Ccpg["meth_b"], float)
+    calls = np.asarray(Ccpg["calls_a"], float) + np.asarray(Ccpg["calls_b"], float); n = len(calls) - 2
+    root = V3.root(r) if law_axis is None else None
+    mk = aside = None
+    if root is not None:
+        try: _, aside = SAL.mask_bits(root); mk, _ = SAL.mask_index(root, n)
+        except Exception as e: rec["mask"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:160])
+    if mk is not None:
+        bad = (mk[np.clip(idx, 0, len(mk) - 1)] & aside) > 0
+        rec["mask"] = dict(status="OK", markers_in=int(len(idx)), markers_masked=int(bad.sum()))
+        idx = idx[~bad]
+    else: rec.setdefault("mask", dict(status="NOT_AVAILABLE", reason="no atlas mask layer: every marker kept"))
+    line = dict(status="NOT_AVAILABLE", a=0.0, b=1.0, applied=False)
+    try:
+        if law_axis is not None: ah, ab, lh, lb = law_axis["held"], law_axis["bare"], law_axis["law_held"], law_axis["law_bare"]
+        else:
+            Z = np.load(V3.tier0("percell_ref_v3.npz", r=root)); ah = np.asarray(Z["allheld"], np.int64); ab = np.asarray(Z["allbare"], np.int64)
+            ah = ah[(ah >= 1) & (ah <= n)]; ab = ab[(ab >= 1) & (ab <= n)]
+            if mk is not None: ah = ah[(mk[ah] & aside) == 0]; ab = ab[(mk[ab] & aside) == 0]
+            ah = ah[calls[ah] > 0]; ab = ab[calls[ab] > 0]
+            ah = ah[:: max(1, len(ah) // axis_max)]; ab = ab[:: max(1, len(ab) // axis_max)]
+            Lh = SAL._levels_at(root, ah, cells); Lb = SAL._levels_at(root, ab, cells)
+            lh = Lh.median(1).reindex(ah).to_numpy(float); lb = Lb.median(1).reindex(ab).to_numpy(float)
+        ah, ab = np.asarray(ah, np.int64), np.asarray(ab, np.int64); lh, lb = np.asarray(lh, float), np.asarray(lb, float)
+        kh, kb = np.isfinite(lh) & (calls[ah] > 0), np.isfinite(lb) & (calls[ab] > 0)
+        Nh, Nb = calls[ah][kh].sum(), calls[ab][kb].sum()
+        if Nh < 1000 or Nb < 1000: raise ValueError(f"too few calls on the axis CpGs (held {Nh:.0f}, bare {Nb:.0f}; at least 1,000 each)")
+        ho, bo = meth[ah][kh].sum() / Nh, meth[ab][kb].sum() / Nb
+        hl = float((lh[kh] * calls[ah][kh]).sum() / Nh); bl = float((lb[kb] * calls[ab][kb]).sum() / Nb)
+        b = (ho - bo) / (hl - bl); a = bo - b * bl
+        sh, sb = np.sqrt(ho * (1 - ho) / Nh), np.sqrt(bo * (1 - bo) / Nb)
+        se_b = float(np.sqrt(sh ** 2 + sb ** 2) / (hl - bl)); se_a = float(np.sqrt(sb ** 2 + (bl * se_b) ** 2))
+        line = dict(status="OK", a=round(float(a), 6), b=round(float(b), 6), se_a=round(se_a, 6), se_b=round(se_b, 6), applied=True,
+                    held_axis=dict(cpgs=int(kh.sum()), calls=int(Nh), read=round(float(ho), 6), law=round(hl, 6)),
+                    bare_axis=dict(cpgs=int(kb.sum()), calls=int(Nb), read=round(float(bo), 6), law=round(bl, 6)),
+                    unmethylated_admixture_or_gain=round(float(1 - b), 6),
+                    what="level_read = a + b level_law on CpGs every cell holds alike; the call reads (level - a) / b")
+    except Exception as e: line = dict(status="NOT_AVAILABLE", a=0.0, b=1.0, applied=False, reason=f"{type(e).__name__}: {e}"[:200])
+    try:
+        sub = dict(meth_a=np.asarray(Ccpg["meth_a"], float)[idx], calls_a=np.asarray(Ccpg["calls_a"], float)[idx],
+                   meth_b=np.asarray(Ccpg["meth_b"], float)[idx], calls_b=np.asarray(Ccpg["calls_b"], float)[idx])
+        _m = DT.measure_phi(sub, min_calls=2); ph = float(_m.get("phi") or 1.0)
+        ph = max(1.0, ph) if np.isfinite(ph) else 1.0; rec["noise"] = dict(status="OK", phi=round(ph, 4), source="the sample's two read halves at the markers")
+    except Exception as e: ph = 1.0; rec["noise"] = dict(status="NOT_AVAILABLE", phi=1.0, reason=f"{type(e).__name__}: {e}"[:160])
+    nn = calls[idx]; ok = nn > 0; idx, nn = idx[ok], nn[ok]
+    y = meth[idx] / nn
+    rec.update(line=line, markers_used=int(len(idx)))
+    return dict(markers=[str(k) for k in idx], levels={str(k): float(v) for k, v in zip(idx, y)}, counts={str(k): float(v / ph) for k, v in zip(idx, nn)},
+                line=line, record=rec)
+
+
+def apply_line(levels, line):
+    """Stage 2 applied: the call reads (level - a) / b, clipped to [0, 1], when the line was read; levels unchanged otherwise."""
+    if not line or not line.get("applied"): return levels
+    a, b = float(line["a"]), float(line["b"])
+    if not (b > 0.2): return levels
+    return {k: float(min(1.0, max(0.0, (v - a) / b))) for k, v in levels.items()}
+
+
 def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02, ucol=None, bcol=None):
     """The Deconvolver's sequencing solver (register DECONV-SOLVER OPTION E RESULT, 2026-12-11; W5's bars met: pure 74/74, absent-cell intervals
     contain 0 in 100 %, planted shares inside 94.7 %, no share below 0, sum 1).
@@ -442,7 +516,30 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
         out = np.zeros(KU); sup = np.flatnonzero(sel)
         if len(sup) == 0: return out
         g = D21._solve(yv, Av[:, sup], Sv[:, sup], lab_w, n=nv); out[sup] = norm1(g); return out
-    c0 = call(sh); point = refit(yy, A, S, nn, c0) if c0[:K].any() else sh.copy()
+    c0 = call(sh)
+    def _var(yv, Av, Sv, nv, g, sup):   # each marker's variance at the fitted mixture: the cells' person spread, the laboratory term, counting
+        p = np.clip(Av[:, sup] @ g, 1e-4, 1 - 1e-4) if len(sup) else np.full(len(yv), 0.5)
+        v = (Sv[:, sup] ** 2 * g[None, :] ** 2).sum(1) + lab_w ** 2 if len(sup) else np.full(len(yv), lab_w ** 2)
+        return p, v + (p * (1 - p) / np.maximum(nv, 1.0) if nv is not None else 0.0)
+    def confirm(yv, Av, Sv, nv, sel):   # stage 6 (ID-TOOLBOX): each called atlas cell kept only on its own stacked evidence, independent of its share
+        keep = sel.copy(); z_of = {}
+        for k in np.flatnonzero(sel[:K]):
+            o_ = keep.copy(); o_[k] = False; sup = np.flatnonzero(o_)
+            g = D21._solve(yv, Av[:, sup], Sv[:, sup], lab_w, n=nv) if len(sup) else np.zeros(0)
+            p, v = _var(yv, Av, Sv, nv, g, sup); d = Av[:, k] - p   # k's contrast against what the others predict there (stacking, matched weights)
+            den = float(np.sqrt((d ** 2 / v).sum())); z = float((d * (yv - p) / v).sum() / den) if den > 0 else 0.0
+            z_of[cells[k]] = round(z, 3)
+            if z < 2: keep[k] = False
+        return keep, z_of
+    c0, Zc = confirm(yy, A, S, nn, c0); rejected = call(sh) & ~c0; rejected[K:] = False
+    point = refit(yy, A, S, nn, c0) if c0[:K].any() else sh.copy()
+    _sp = np.flatnonzero(point > 0); _p, _v = _var(yy, A, S, nn, point[_sp], _sp); _zr = (yy - _p) / np.sqrt(_v)   # stage 5: the confidence map
+    _fl = np.abs(_zr) > 3.89   # two-sided 1e-4 per marker (Commander's chi2 confidence mask): where the named cells cannot explain the sample
+    conf = dict(markers=int(len(yy)), flagged=int(_fl.sum()), flagged_share=round(float(_fl.mean()), 5), expected_share=1e-4,
+                flagged_markers=[str(x) for x in sites[_fl][:200]], chi2_per_marker=round(float((_zr ** 2).mean()), 4),
+                what="markers whose level the called cells, the unknown cell and the noise model cannot explain (|z| > 3.89): an unnamed writer, or the person's own departure")
+    confirmation = dict(rule="a called atlas cell is kept only when its own stacked evidence, against the mixture the other called cells predict, reads z >= 2 (k = 2)",
+                        z=Zc, rejected=[cells[k] for k in np.flatnonzero(rejected[:K])])
     def _unk(pt, lo_=None, hi_=None):
         if U is None: return dict(status="NOT_AVAILABLE", reason="the atlas layout is not available: no unknown-cell column")
         d = dict(status="OK", share=round(float(pt[K]), 5), all_cell_fit=round(float(sh[K]), 5), name="unknown cell type (the law's levels in the majority state at each marker)")
@@ -451,19 +548,19 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
     if boot <= 0:   # the point estimate only (as main's boot = 0)
         return dict(shares={c: float(v) for c, v in zip(cells, point)}, raw_sum=tot, interval_95={c: [float(v), float(v)] for c, v in zip(cells, point)},
                     all_cell_fit={c: float(v) for c, v in zip(cells, sh)}, called=[cells[k] for k in np.flatnonzero(c0[:K])], sites_used=int(m.sum()), boot=0, unknown_cell=_unk(point),
-                    share_sum=float(point.sum()), min_share=float(point.min()), solver="called-cell refit (point only)")
+                    share_sum=float(point.sum()), min_share=float(point.min()), solver="called-cell refit (point only)", confirmation=confirmation, confidence_map=conf)
     rng2 = np.random.default_rng(seed + 2); Bs = []
     for _ in range(boot):
         i = rng2.integers(0, len(yy), len(yy)); Ai = A[i]; Si = S[i]; ni = None if nn is None else nn[i]
         if full: Ai = np.clip(Ai + rng2.normal(0, 1, Ai.shape) * Si, 0, 1)
-        fa = norm1(D21._solve(yy[i], Ai, Si, lab_w, n=ni)); ci = call(fa); Bs.append(refit(yy[i], Ai, Si, ni, ci) if ci[:K].any() else fa)
+        fa = norm1(D21._solve(yy[i], Ai, Si, lab_w, n=ni)); ci = call(fa) & ~rejected; Bs.append(refit(yy[i], Ai, Si, ni, ci) if ci[:K].any() else fa)
     Bs = np.array(Bs); mB = np.median(Bs, 0)
     l2 = np.maximum(point + np.percentile(Bs, 2.5, 0) - mB, 0.0); h2 = np.maximum(point + np.percentile(Bs, 97.5, 0) - mB, 0.0)
     return dict(shares={c: float(v) for c, v in zip(cells, point)}, raw_sum=tot, interval_95={c: [float(a), float(b)] for c, a, b in zip(cells, l2, h2)},
                 all_cell_fit={c: float(v) for c, v in zip(cells, sh)}, called=[cells[k] for k in np.flatnonzero(c0[:K])], sites_used=int(m.sum()),
                 unknown_cell=_unk(point, l2, h2), background=(None if Bg is None else dict(status="OK", share=round(float(point[KB]), 5), all_cell_fit=round(float(sh[KB]), 5),
                     interval_95=[round(float(l2[KB]), 5), round(float(h2[KB]), 5)], detected=bool(l2[KB] > 0), level_median=round(float(np.median(Bg)), 5), name="plasma background (fully unmethylated, at the law's stray level)")), lab_sd=R.get("lab_sd", lab_sd), spread=R.get("spread", "mean_only"), boot=boot, share_sum=float(point.sum()), min_share=float(point.min()),
-                solver="called-cell refit with whole-procedure bootstrap (option E)")
+                solver="called-cell refit with whole-procedure bootstrap (option E), candidates confirmed by their own stacked evidence", confirmation=confirmation, confidence_map=conf)
 
 DECONV_DROP = ()   # 2026-11-03 (run_sample.py --deconv-drop; development, diagnosis only): cells held out of the Deconvolver's sequencing reference
 

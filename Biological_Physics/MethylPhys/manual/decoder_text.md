@@ -1379,6 +1379,8 @@ Options removed with their code (2026-12-12): the same-run control tares (--slid
 
 Plasma background read two ways (2026-12-13): after the fragment channel, each_cell.separated.background_cross_check sets the separated reading's unexplained loss at all-held CpGs (a fully unmethylated background's share) beside the fragment channel's background at all-bare CpGs.
 
+Identification in Planck's order (2026-12-13): on a sequenced sample, after the levels are read at the markers, prepare_v3 masks the markers, reads the calibration line on the axis CpGs and the noise from the read halves (identification_prep); the line is applied to the levels unless the conversion correction from non-CpG calls was applied (that correction already took the offset); the markers' effective calls enter Stage D21's weights.
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
@@ -5237,6 +5239,8 @@ The unknown cell's column (2026-12-13). When the atlas layout is present, the un
 
 The plasma background (2026-12-13): when the atlas layout is present, the background's column (background_level_v3) is one more column in every fit, beside the unknown cell's, always kept and never called away; its person spread is 0. Without it, an unmethylated background of a few percent in plasma is absorbed by absent cells whose markers are unmethylated (pd01: pancreatic delta and lung bronchus smooth muscle called at about 0.06 each, unexplained held-side loss 0.085). The record gives background: its share, its all-cell fit, its 95 % interval and detected.
 
+Planck's order (2026-12-13): the call reads levels already masked, calibrated by the line on the axis CpGs and weighted by the sample's own noise (prepare_v3, apply_line). After the Benjamini-Hochberg call, every called atlas cell must stand on its own stacked evidence (confirm, z >= 2) before it is kept. After the refit, the confidence map: each marker's standardized residual at the final mixture; markers beyond |z| = 3.89 (two-sided 1e-4, Commander's chi-square confidence mask) are flagged and listed (confidence_map), where the named cells cannot explain the sample. The record carries confirmation (each candidate's z and the rejected cells) and confidence_map.
+
 ### stage_seq_atlas.py::_bh_called
 Benjamini-Hochberg at q = 0.05 on one-sided p-values: True for the cells called present.
 
@@ -5257,6 +5261,18 @@ The unknown cell's record from a share vector: its share, its all-cell fit, and,
 
 ### stage_seq_atlas.py::background_level_v3
 The plasma background's level at each v3 marker (AT17, the CMB foreground template): a fully unmethylated writer, at the law's stray level 1/(1 + D(x, L, kappa)) at the marker's median looseness over the atlas cells and their median loose share, kappa pooled. Cached per atlas; None without the atlas layout.
+
+### stage_seq_atlas.py::prepare_v3
+Stages 1-3 of identification, before the call, in Planck's order. 1. Masks: markers on a set-aside bit (sex chromosomes, chrM, allelic candidates) leave the call, as Planck masks the Galactic plane before calibrating. 2. The platform calibration line: level_read = a + b level_law, read on the atlas's all-held and all-bare CpGs (percell_ref_v3.npz), which every cell holds alike and so carry no identity; their expected levels are the law's (tier1 law_level, median over the cells, weighted by the sample's calls). Two points give b = (held read - bare read) / (held law - bare law) and a = bare read - b x bare law, each with its binomial standard error. b below 1 is a gain below 1 or an admixture of fully unmethylated DNA (the plasma background): on bisulfite levels they act the same, so the line removes the background before the call; a is the false-mark offset. 3. Noise: the sample's own overdispersion phi from its two read halves at the markers (measure_phi); each marker's calls enter the call's weights as calls / phi. Returns the kept markers, their levels and effective calls, the line and the record (bundle identification_prep).
+
+### stage_seq_atlas.py::apply_line
+The calibration line applied: the call reads (level - a) / b, clipped to [0, 1]. Levels pass unchanged when the line was not read, or when b is implausibly small (0.2 or less).
+
+### stage_seq_atlas.py::deconvolve_called._var
+Each marker's variance at a fitted mixture: the cells' person spread at their shares, the laboratory term, and counting p(1 - p)/n at the mixture's predicted level; and the predicted level itself.
+
+### stage_seq_atlas.py::deconvolve_called.confirm
+Stage 6, each candidate confirmed on its own evidence: for every called atlas cell, the other called cells (and the unknown cell) are refitted without it, and the cell's contrast against what they predict, d = its reference level - the prediction, is stacked over every marker with matched weights 1/variance: z = sum d (level - prediction) / v / sqrt(sum d^2 / v). The cell is kept only when z >= 2 (k = 2). A cell that fails is not called, in the point and in every bootstrap replicate, and its share returns to the cells that remain and the unknown cell. This evidence does not use the cell's fitted share, so an absent cell that only absorbs what nothing else explains is not kept.
 
 ### stage_metaa_atlas.py::expected_H_spread
 Edit 286 (development, run_sample.py's spread option; findings F313-F319): the expected disorder at each site of a sequenced sample when its level is drawn around the healthy level with the atlas's person-to-person spread (variance v) and then read as k of n reads, k ~ BetaBinomial; the exact binomial where v is 0. With SPREAD on it replaces the copy correction for whole-sample Met-A, the regions and Met-A in the mix: the copy correction read uneven floor sites as copies where there were none, and a conversion error moved it; the spread is measured by the atlas itself.

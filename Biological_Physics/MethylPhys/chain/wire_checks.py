@@ -1829,6 +1829,62 @@ def W_PERCELL_MAPS(seeds=400):
 CHECKS["W_PERCELL_MAPS"] = W_PERCELL_MAPS
 
 
+
+
+def W_ID_ORDER(seed=5):
+    """Identification in Planck's order, end to end on a small planted sky (ID-TOOLBOX, 2026-12-13). Eight cells on 2,400 markers (each cell
+    unmethylated at its own 300, held elsewhere), held axis CpGs (law 0.955) and bare axis CpGs (law 0.013). The sample: cells 0, 1, 2 at
+    0.6, 0.2, 0.1 of the cellular DNA, plus a fully unmethylated background at 0.1 of all DNA and a false-mark offset 0.005, depth 20.
+    (a) the calibration line recovers b = 0.9 and a = 0.1 x 0.013 + 0.005 within 2 SE;
+    (b) after the line, the call names exactly cells 0, 1, 2 and each planted share (0.667, 0.222, 0.111) lies inside its 95 % interval;
+    (c) no planted cell is rejected by its own stacked evidence (z >= 2), and an absent cell's z stays below 2;
+    (d) the confidence map flags at most 0.5 % of markers on this clean sample, and more than twice that when an unnamed cell (0.1, its own
+        unmethylated markers at 300 random sites) is added; the unknown column's share then rises above 0.
+    Without the line (the background left in), the planted shares are reported beside it."""
+    import pandas as pd, stage_seq_atlas as SQ
+    rng = np.random.default_rng(seed); K, per, dep = 8, 300, 20
+    Mk = np.arange(1, K * per + 1); mu = np.full((K * per, K), 0.9)
+    for k in range(K): mu[k * per:(k + 1) * per, k] = 0.05
+    mu = np.clip(mu + rng.normal(0, 0.02, mu.shape), 0.01, 0.99); sd = np.full(mu.shape, 0.03)
+    cells = [f"c{k}" for k in range(K)]; Ms = [str(x) for x in Mk]
+    R = dict(cells=cells, mu=pd.DataFrame(mu, index=Ms, columns=cells), sd=pd.DataFrame(sd, index=Ms, columns=cells), spread="mean_only")
+    nH, nB = 20000, 20000; H = np.arange(K * per + 1, K * per + 1 + nH); B = H[-1] + 1 + np.arange(nB); n = int(B[-1])
+    f_true = np.zeros(K); f_true[:3] = [0.6, 0.2, 0.1]; beta, a0, stray = 0.1, 0.005, 0.013
+    def sample(unk=0.0):
+        lev = np.zeros(n + 2); fc = f_true / f_true.sum() * (1 - unk)
+        lm = mu @ fc
+        if unk:
+            u = np.full(K * per, 0.9); u[rng.choice(K * per, 300, replace=False)] = 0.05; lm = lm + unk * u
+        lev[Mk] = lm; lev[H] = 0.955; lev[B] = stray
+        lev = (1 - beta) * lev + beta * stray; lev = a0 + (1 - a0) * lev
+        calls = np.zeros(n + 2); calls[1:n + 1] = rng.poisson(dep, n); m = rng.binomial(calls.astype(int), np.clip(lev, 0, 1))
+        ca = rng.binomial(calls.astype(int), 0.5)
+        ma = rng.binomial(m, np.where(calls > 0, ca / np.maximum(calls, 1), 0))
+        return dict(meth_a=ma.astype(float), calls_a=ca.astype(float), meth_b=(m - ma).astype(float), calls_b=(calls - ca).astype(float), opp=np.zeros(n + 2))
+    law_axis = dict(held=H, bare=B, law_held=np.full(nH, 0.955), law_bare=np.full(nB, stray))
+    ucol = pd.Series(np.where((mu > 0.5).mean(1) > 0.5, 0.9, 0.05), index=Ms)
+    def run(Cc, line=True):
+        P = SQ.prepare_v3(Cc, Ms, law_axis=law_axis); y = SQ.apply_line(P["levels"], P["line"]) if line else P["levels"]
+        d = SQ.deconvolve_called(pd.Series(y), R, P["markers"], counts=pd.Series(P["counts"]), boot=60, seed=seed, ucol=ucol)
+        return P, d
+    P, d = run(sample()); L = P["line"]
+    b_true = (1 - beta) * (1 - a0); a_true = a0 + (1 - a0) * beta * stray
+    ok_a = L["status"] == "OK" and abs(L["b"] - b_true) <= 2 * L["se_b"] + 1e-3 and abs(L["a"] - a_true) <= 2 * L["se_a"] + 1e-3
+    tgt = f_true / f_true.sum(); inside = [d["interval_95"][cells[k]][0] - 1e-3 <= tgt[k] <= d["interval_95"][cells[k]][1] + 1e-3 for k in range(3)]
+    ok_b = set(d["called"]) == {"c0", "c1", "c2"} and all(inside)
+    z = d["confirmation"]["z"]; ok_c = not (set(d["confirmation"]["rejected"]) & {"c0", "c1", "c2"}) and all(z.get(c, 0) >= 2 for c in ("c0", "c1", "c2"))
+    clean = d["confidence_map"]["flagged_share"]
+    P2, d2 = run(sample(unk=0.1)); dirty = d2["confidence_map"]["flagged_share"]; u2 = (d2.get("unknown_cell") or {}).get("share", 0)
+    ok_d = clean <= 0.005 and dirty > 2 * max(clean, 1e-4) and u2 > 0
+    _, d0 = run(sample(), line=False)
+    return ok_a and ok_b and ok_c and ok_d, dict(line=dict(a=L["a"], b=L["b"], se_a=L["se_a"], se_b=L["se_b"], a_true=round(a_true, 6), b_true=round(b_true, 6)),
+        called=d["called"], shares={c: round(d["shares"][c], 4) for c in cells[:4]}, inside=inside, z=z, rejected=d["confirmation"]["rejected"],
+        flagged_clean=clean, flagged_with_unnamed=dirty, unknown_with_unnamed=u2, called_with_unnamed=d2["called"],
+        without_line=dict(called=d0["called"], shares={c: round(d0["shares"][c], 4) for c in cells[:4]}, unknown=(d0.get("unknown_cell") or {}).get("share")),
+        checks=dict(line=ok_a, call=ok_b, confirmation=ok_c, confidence_map=ok_d))
+CHECKS["W_ID_ORDER"] = W_ID_ORDER
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:
