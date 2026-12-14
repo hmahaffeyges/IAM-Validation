@@ -1842,6 +1842,7 @@ def W_ID_ORDER(seed=5):
         its own unmethylated markers at 300 random sites: a departure of about 0.2 there, 4 standard errors) is added; the unknown column's share
         then rises above 0. (At 0.1 and depth 20 the same departure is about 1.3 standard errors per marker, below the map's 3.89: the unknown
         column takes the cell's share, 0.109 against 0.1 planted, and no single marker is flagged.)
+    (e) the banana reads the three planted cells as detected and the absent unknown cell as not detected (an upper limit).
     Without the line (the background left in), the planted shares are reported beside it."""
     import pandas as pd, stage_seq_atlas as SQ
     rng = np.random.default_rng(seed); K, per, dep = 8, 300, 20
@@ -1878,12 +1879,14 @@ def W_ID_ORDER(seed=5):
     clean = d["confidence_map"]["flagged_share"]
     P2, d2 = run(sample(unk=0.25, depth=60)); dirty = d2["confidence_map"]["flagged_share"]; u2 = (d2.get("unknown_cell") or {}).get("share", 0)
     ok_d = clean <= 0.005 and dirty > 2 * max(clean, 1e-4) and u2 > 0
+    bn = d["confirmation"].get("banana") or {}; bc = bn.get("cells") or {}
+    ok_e = bn.get("status") == "OK" and all((bc.get(c) or {}).get("reading") == "detected" for c in ("c0", "c1", "c2")) and (bc.get("unknown cell") or {}).get("reading") == "not detected"
     _, d0 = run(sample(), line=False)
-    return ok_a and ok_b and ok_c and ok_d, dict(line=dict(a=L["a"], b=L["b"], se_a=L["se_a"], se_b=L["se_b"], a_true=round(a_true, 6), b_true=round(b_true, 6)),
+    return ok_a and ok_b and ok_c and ok_d and ok_e, dict(banana={k: v for k, v in list(bc.items())[:5]}, line=dict(a=L["a"], b=L["b"], se_a=L["se_a"], se_b=L["se_b"], a_true=round(a_true, 6), b_true=round(b_true, 6)),
         called=d["called"], shares={c: round(d["shares"][c], 4) for c in cells[:4]}, inside=inside, z=z, rejected=d["confirmation"]["rejected"],
         flagged_clean=clean, flagged_with_unnamed=dirty, unknown_with_unnamed=u2, called_with_unnamed=d2["called"],
         without_line=dict(called=d0["called"], shares={c: round(d0["shares"][c], 4) for c in cells[:4]}, unknown=(d0.get("unknown_cell") or {}).get("share")),
-        checks=dict(line=ok_a, call=ok_b, confirmation=ok_c, confidence_map=ok_d))
+        checks=dict(line=ok_a, call=ok_b, confirmation=ok_c, confidence_map=ok_d, banana=ok_e))
 CHECKS["W_ID_ORDER"] = W_ID_ORDER
 
 

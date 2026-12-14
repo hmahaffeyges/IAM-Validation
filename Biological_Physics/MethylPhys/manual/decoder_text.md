@@ -1381,6 +1381,8 @@ Plasma background read two ways (2026-12-13): after the fragment channel, each_c
 
 Identification in Planck's order (2026-12-13): on a sequenced sample, after the levels are read at the markers, prepare_v3 masks the markers, reads the calibration line on the axis CpGs and the noise from the read halves (identification_prep); the line is applied to the levels unless the conversion correction from non-CpG calls was applied (that correction already took the offset); the markers' effective calls enter Stage D21's weights.
 
+The candidates' independent witnesses (2026-12-13), after each cell's score is read and before the mixture's maintenance: for every called cell, its birthmarks stacked with brilliance weights (atlas_layers.identifier_stack, z >= 2), its own unique runs (its molecules' share at least 2 standard errors above 0, held and bare), and LAWPRINT naming its type (law_fingerprint.consistent_with_type). A cell two witnesses speak against is not confirmed: each_cell.cells[cell].confirmed = False and its separated score's status NOT_CONFIRMED. The record is candidate_witnesses. The laboratory-split maps calibrate the laboratory term; a per-candidate laboratory split is owed.
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
@@ -5241,6 +5243,8 @@ The plasma background (2026-12-13): when the atlas layout is present, the backgr
 
 Planck's order (2026-12-13): the call reads levels already masked, calibrated by the line on the axis CpGs and weighted by the sample's own noise (prepare_v3, apply_line). After the Benjamini-Hochberg call, every called atlas cell must stand on its own stacked evidence (confirm, z >= 2) before it is kept. After the refit, the confidence map: each marker's standardized residual at the final mixture; markers beyond |z| = 3.89 (two-sided 1e-4, Commander's chi-square confidence mask) are flagged and listed (confidence_map), where the named cells cannot explain the sample. The record carries confirmation (each candidate's z and the rejected cells) and confidence_map.
 
+Faint shares and inseparable cells (2026-12-13). After the confirmation, the shares' posterior on the simplex is drawn (stage_deconv_tools.sample_simplex: flat prior, the zero wall kept; CosmoMC's bounded intervals, the banana), with each marker weighted at the all-cell mixture. Every called cell, the unknown cell and any cell with an all-cell share above 0.001 is read on it: detected when its posterior mean is at least 2 posterior standard deviations above 0, otherwise reported as not detected with its 95 % upper limit. A called cell the posterior does not hold above zero is not called. Called cells whose posterior shares correlate at or below the lineage convention (LINEAGE_RHO) are grouped (lineages, the Fisher directions the data cannot separate); a group's summed share and interval are the reading. Both are in confirmation.banana and confirmation.lineages.
+
 ### stage_seq_atlas.py::_bh_called
 Benjamini-Hochberg at q = 0.05 on one-sided p-values: True for the cells called present.
 
@@ -5273,6 +5277,9 @@ Each marker's variance at a fitted mixture: the cells' person spread at their sh
 
 ### stage_seq_atlas.py::deconvolve_called.confirm
 Stage 6, each candidate confirmed on its own evidence: for every called atlas cell, the other called cells (and the unknown cell) are refitted without it, and the cell's contrast against what they predict, d = its reference level - the prediction, is stacked over every marker with matched weights 1/variance: z = sum d (level - prediction) / v / sqrt(sum d^2 / v). The cell is kept only when z >= 2 (k = 2). A cell that fails is not called, in the point and in every bootstrap replicate, and its share returns to the cells that remain and the unknown cell. This evidence does not use the cell's fitted share, so an absent cell that only absorbs what nothing else explains is not kept.
+
+### stage_seq_atlas.py::deconvolve_called._f
+The union-find root of a called cell in the lineage grouping (path halving).
 
 ### stage_metaa_atlas.py::expected_H_spread
 Edit 286 (development, run_sample.py's spread option; findings F313-F319): the expected disorder at each site of a sequenced sample when its level is drawn around the healthy level with the atlas's person-to-person spread (variance v) and then read as k of n reads, k ~ BetaBinomial; the exact binomial where v is 0. With SPREAD on it replaces the copy correction for whole-sample Met-A, the regions and Met-A in the mix: the copy correction read uneven floor sites as copies where there were none, and a conversion error moved it; the spread is measured by the atlas itself.

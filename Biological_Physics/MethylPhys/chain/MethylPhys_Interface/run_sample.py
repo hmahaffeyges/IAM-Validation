@@ -731,6 +731,30 @@ def _law_sphere(a, cnt, o):
             else: o["each_cell"] = dict(status="NOT_RUN", separated=_sep)
         except Exception as e:
             if isinstance(o.get("each_cell"), dict): o["each_cell"]["separated"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+    try:   # stage 6, the candidates' independent witnesses (ID-TOOLBOX, 2026-12-13), before any cell's score is reported
+        _ec = o.get("each_cell") if isinstance(o.get("each_cell"), dict) else {}
+        _st = (((o.get("atlas_layers") or {}).get("identifier_stack") or {}).get("cells") or {})
+        _W = {}; _unconf = []
+        for _c, _row in (_ec.get("cells") or {}).items():
+            w = {}
+            s_ = _st.get(_c) or {}
+            if s_.get("stacked_share_over_se") is not None: w["birthmarks_stacked"] = bool(s_["stacked_share_over_se"] >= 2)
+            bd = (_row.get("bare") or {}); hd = (_row.get("held") or {})
+            for nm, d in (("own_unique_runs_bare", bd), ("own_unique_runs_held", hd)):
+                if d.get("status") == "OK" and d.get("pi") is not None and d.get("se"): w[nm] = bool(d["pi"] >= 2 * d["se"])
+            lf = _row.get("law_fingerprint") or {}
+            if lf.get("consistent_with_type") is not None: w["lawprint_names_the_type"] = bool(lf["consistent_with_type"])
+            nfail = sum(1 for v in w.values() if v is False)
+            _W[_c] = dict(witnesses=w, against=nfail, confirmed=bool(nfail < 2))
+            if nfail >= 2: _unconf.append(_c)
+        o["candidate_witnesses"] = dict(status="OK", rule="each called cell's independent witnesses: its birthmarks stacked with brilliance weights (z >= 2), its own unique runs (its molecules' share at least 2 SE above 0), LAWPRINT naming its type; a cell two witnesses speak against is not confirmed and its scores are withheld",
+                                        cells=_W, not_confirmed=_unconf,
+                                        laboratory_split="the laboratory-split maps calibrate the laboratory term (atlas_layers.lab_split); a per-candidate split needs the call run on each laboratory's reference: owed")
+        for _c in _unconf:
+            if isinstance(_ec.get("cells", {}).get(_c), dict): _ec["cells"][_c]["confirmed"] = False
+            _sp = (_ec.get("separated") or {}).get("cells") or {}
+            if isinstance(_sp.get(_c), dict): _sp[_c]["status"] = "NOT_CONFIRMED"; _sp[_c]["reason"] = "two independent witnesses speak against this cell's presence (candidate_witnesses)"
+    except Exception as e: o["candidate_witnesses"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if _SE is not None:   # the whole-sample maintenance error rate in a mixture, from the Law Sphere and each cell's score (moved here 2026-12-13)
         try: o["maintenance_in_mixture"] = _SE.mixture_maintenance(rec.get("whole") if rec.get("status") == "OK" else None, o.get("each_cell"))
         except Exception as e: o["maintenance_in_mixture"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])

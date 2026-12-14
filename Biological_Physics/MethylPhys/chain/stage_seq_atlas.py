@@ -532,6 +532,40 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
             if z < 2: keep[k] = False
         return keep, z_of
     c0, Zc = confirm(yy, A, S, nn, c0); rejected = call(sh) & ~c0; rejected[K:] = False
+    banana = dict(status="NOT_RUN"); lineages = []
+    try:   # stage 6, faint shares (the banana: CosmoMC's bounded posterior at the zero wall) and cells the data cannot separate (lineages, Fisher)
+        import stage_deconv_tools as _DT
+        _s = np.flatnonzero(sh > 0); _p, _v = _var(yy, A, S, nn, sh[_s], _s); W_ = 1.0 / _v
+        Hf = A.T @ (A * W_[:, None]); bf = A.T @ (W_ * yy)
+        Dr = _DT.sample_simplex(Hf, bf, np.clip(sh, 1e-6, None), n_sweeps=300, burn=75, thin=3, seed=seed)
+        pm, psd = Dr.mean(0), Dr.std(0); q95 = np.percentile(Dr, 95, 0); lo_, hi_ = np.percentile(Dr, 2.5, 0), np.percentile(Dr, 97.5, 0)
+        names = cells + (["unknown cell"] if U is not None else []) + (["plasma background"] if Bg is not None else [])
+        rd = {}
+        for k in range(KU):
+            if not (c0[k] or k >= K or sh[k] > 1e-3): continue
+            det = bool(psd[k] > 0 and pm[k] / psd[k] >= 2)
+            rd[names[k]] = (dict(reading="detected", mean=round(float(pm[k]), 5), interval_95=[round(float(lo_[k]), 5), round(float(hi_[k]), 5)]) if det
+                            else dict(reading="not detected", upper_limit_95=round(float(q95[k]), 5), mean=round(float(pm[k]), 5)))
+            if k < K and c0[k] and not det: c0[k] = False; rejected[k] = True   # a faint called cell the bounded posterior does not hold above zero
+        banana = dict(status="OK", rule="each faint share read on the simplex posterior (flat prior, the zero wall kept): detected when its mean is at least 2 posterior standard deviations above 0; otherwise reported as an upper limit (95 %) and not called",
+                      draws=int(len(Dr)), cells=rd)
+        cl = [k for k in range(K) if c0[k]]
+        if len(cl) >= 2:
+            Rr = np.corrcoef(Dr[:, cl].T); par = list(range(len(cl)))
+            def _f(i):
+                while par[i] != i: par[i] = par[par[i]]; i = par[i]
+                return i
+            for i in range(len(cl)):
+                for j in range(i + 1, len(cl)):
+                    if np.isfinite(Rr[i, j]) and Rr[i, j] <= _DT.LINEAGE_RHO: par[_f(i)] = _f(j)
+            G = {}
+            for i in range(len(cl)): G.setdefault(_f(i), []).append(cl[i])
+            for g in G.values():
+                if len(g) < 2: continue
+                ssum = Dr[:, g].sum(1)
+                lineages.append(dict(cells=[cells[k] for k in g], share=round(float(ssum.mean()), 5), interval_95=[round(float(np.percentile(ssum, 2.5)), 5), round(float(np.percentile(ssum, 97.5)), 5)],
+                                     what="cells whose shares the data cannot separate (posterior correlation at or below the lineage convention): their summed share is the reading; each one's share is not"))
+    except Exception as _e_b: banana = dict(status="ERROR", reason=f"{type(_e_b).__name__}: {_e_b}"[:200])
     point = refit(yy, A, S, nn, c0) if c0[:K].any() else sh.copy()
     _sp = np.flatnonzero(point > 0); _p, _v = _var(yy, A, S, nn, point[_sp], _sp); _zr = (yy - _p) / np.sqrt(_v)   # stage 5: the confidence map
     _fl = np.abs(_zr) > 3.89   # two-sided 1e-4 per marker (Commander's chi2 confidence mask): where the named cells cannot explain the sample
@@ -539,7 +573,7 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
                 flagged_markers=[str(x) for x in sites[_fl][:200]], chi2_per_marker=round(float((_zr ** 2).mean()), 4),
                 what="markers whose level the called cells, the unknown cell and the noise model cannot explain (|z| > 3.89): an unnamed writer, or the person's own departure")
     confirmation = dict(rule="a called atlas cell is kept only when its own stacked evidence, against the mixture the other called cells predict, reads z >= 2 (k = 2)",
-                        z=Zc, rejected=[cells[k] for k in np.flatnonzero(rejected[:K])])
+                        z=Zc, rejected=[cells[k] for k in np.flatnonzero(rejected[:K])], banana=banana, lineages=lineages)
     def _unk(pt, lo_=None, hi_=None):
         if U is None: return dict(status="NOT_AVAILABLE", reason="the atlas layout is not available: no unknown-cell column")
         d = dict(status="OK", share=round(float(pt[K]), 5), all_cell_fit=round(float(sh[K]), 5), name="unknown cell type (the law's levels in the majority state at each marker)")
