@@ -1385,6 +1385,8 @@ The candidates' independent witnesses (2026-12-13), after each cell's score is r
 
 More witnesses (2026-12-13): each called cell is also read by the ILC matched filter with brilliance weights (deconv_tools filter_share at least 2 SE), the tools' stack (stack_z >= 2), its molecules read by origin (read_share at least 2 SE) and, when the fragment channel ran, its read-level assignment; candidate_witnesses carries each and the cell's reliability by injection. The separated score takes the calibration line's unmethylated admixture as its background part.
 
+The second method's agreement is one more witness for each called cell (second_method_gls).
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
@@ -5248,6 +5250,8 @@ Planck's order (2026-12-13): the call reads levels already masked, calibrated by
 Faint shares and inseparable cells (2026-12-13). After the confirmation, the shares' posterior on the simplex is drawn (stage_deconv_tools.sample_simplex: flat prior, the zero wall kept; CosmoMC's bounded intervals, the banana), with each marker weighted at the all-cell mixture. Every called cell, the unknown cell and any cell with an all-cell share above 0.001 is read on it: detected when its posterior mean is at least 2 posterior standard deviations above 0, otherwise reported as not detected with its 95 % upper limit. A called cell the posterior does not hold above zero is not called. Called cells whose posterior shares correlate at or below the lineage convention (LINEAGE_RHO) are grouped (lineages, the Fisher directions the data cannot separate); a group's summed share and interval are the reading. Both are in confirmation.banana and confirmation.lineages.
 
 Reliability by injection and the genome's covariance (2026-12-13): each called cell's reliability is the share of 20 redraws of the fitted mixture, at the sample's own calls, in which the confirmation still keeps it (Planck's Monte Carlo quality assessment). The whole-procedure bootstrap draws markers in blocks of 50 in genomic order, so the intervals carry the covariance along the genome.
+
+A second method beside the call (2026-12-13), as Planck runs NILC beside Commander: the unconstrained inverse-variance (GLS, ILC-type) solution on every column, weighted at the final mixture; each called cell's GLS share and standard error are recorded (confirmation.second_method), and it agrees when its GLS share is at least 2 standard errors above 0.
 
 ### stage_seq_atlas.py::_bh_called
 Benjamini-Hochberg at q = 0.05 on one-sided p-values: True for the cells called present.

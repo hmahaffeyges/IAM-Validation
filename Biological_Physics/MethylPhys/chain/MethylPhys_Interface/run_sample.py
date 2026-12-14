@@ -765,6 +765,8 @@ def _law_sphere(a, cnt, o):
             _fa = ((((o.get("fragment_channel") or {}).get("assignment") or {}).get("cells") or {}).get(_c) or {})
             if _fa.get("assigned_share") is not None and _fa.get("assigned_share_se"): w["fragments_assigned"] = bool(_fa["assigned_share"] >= 2 * _fa["assigned_share_se"])
             if (_vw.get(_c) or {}).get("status") == "OK": w["own_valleys"] = bool(_vw[_c]["supports"])
+            _sm = ((((o.get("cell_shares") or {}).get("confirmation") or {}).get("second_method") or {}).get(_c) or {})
+            if isinstance(_sm, dict) and _sm.get("agrees") is not None: w["second_method_gls"] = bool(_sm["agrees"])
             lf = _row.get("law_fingerprint") or {}
             if lf.get("consistent_with_type") is not None: w["lawprint_names_the_type"] = bool(lf["consistent_with_type"])
             nfail = sum(1 for v in w.values() if v is False)

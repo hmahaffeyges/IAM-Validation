@@ -576,6 +576,12 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
     conf = dict(markers=int(len(yy)), flagged=int(_fl.sum()), flagged_share=round(float(_fl.mean()), 5), expected_share=1e-4,
                 flagged_markers=[str(x) for x in sites[_fl][:200]], chi2_per_marker=round(float((_zr ** 2).mean()), 4),
                 what="markers whose level the called cells, the unknown cell and the noise model cannot explain (|z| > 3.89): an unnamed writer, or the person's own departure")
+    second = {}
+    try:   # stage 5, a second method beside the call (as Planck runs NILC beside Commander): the unconstrained inverse-variance (GLS, ILC-type) solution
+        _w2 = 1.0 / _v; _H = A.T @ (A * _w2[:, None]); _Hi = np.linalg.pinv(_H); _g = _Hi @ (A.T @ (_w2 * yy)); _gs = np.sqrt(np.clip(np.diag(_Hi), 0, None))
+        for k in np.flatnonzero(c0[:K]):
+            second[cells[k]] = dict(share=round(float(_g[k]), 5), se=round(float(_gs[k]), 5), agrees=bool(_g[k] >= 2 * _gs[k]))
+    except Exception as _e_s: second = dict(status="ERROR", reason=f"{type(_e_s).__name__}: {_e_s}"[:160])
     rel = {}
     try:   # stage 4: each called cell's reliability by injection (Planck's Monte Carlo quality assessment): the fitted mixture redrawn at the sample's own calls, the cell at its share
         _rg = np.random.default_rng(seed + 7); _nn = np.maximum(nn if nn is not None else np.full(len(yy), 20.0), 1).astype(int); _pp = np.clip(A[:, _sp] @ point[_sp], 0, 1)
@@ -585,7 +591,7 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
                 ys = _rg.binomial(_nn, _pp) / _nn; kk, zz = confirm(ys, A, S, nn, c0.copy()); hit += bool(kk[k])
             rel[cells[k]] = round(hit / 20, 2)
     except Exception as _e_r: rel = dict(status="ERROR", reason=f"{type(_e_r).__name__}: {_e_r}"[:160])
-    confirmation = dict(rule="a called atlas cell is kept only when its own stacked evidence, against the mixture the other called cells predict, reads z >= 2 (k = 2)", reliability_by_injection=rel,
+    confirmation = dict(rule="a called atlas cell is kept only when its own stacked evidence, against the mixture the other called cells predict, reads z >= 2 (k = 2)", reliability_by_injection=rel, second_method=second,
                         z=Zc, rejected=[cells[k] for k in np.flatnonzero(rejected[:K])], banana=banana, lineages=lineages)
     def _unk(pt, lo_=None, hi_=None):
         if U is None: return dict(status="NOT_AVAILABLE", reason="the atlas layout is not available: no unknown-cell column")
