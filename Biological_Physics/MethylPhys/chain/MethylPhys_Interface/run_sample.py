@@ -1976,6 +1976,11 @@ def main():
         # <<< SAMPLE_SEX_FIRST
         bundle_path = a.bundle or (os.path.splitext(a.out)[0] + "_bundle.json")
         _json.dump(o, open(bundle_path, "w"), default=str)
+        try:   # REPORT-SAMPLE-MODE (2026-12-14): the per-sample report, every result of report_catalog.json in its place, read from this bundle
+            import report_hb as _RHB
+            _rr = _RHB.render(bundle_path, os.path.splitext(bundle_path)[0].replace("_bundle", "") + "_results.html")
+            print(f"results report: {_rr['shown']} results read, {_rr['not_assessed']} not assessed (each with its reason), {_rr['other_route']} of the other route", flush=True)
+        except Exception as _e_rhb: print(f"results report: not written ({type(_e_rhb).__name__}: {str(_e_rhb)[:200]})", flush=True)
         row = {"run_id": o["run_id"], "engine": "v4 (conductor_v3)", "sample_id": hid, "utc": _dt.datetime.utcnow().isoformat(timespec="seconds"),
                "report": _redact(os.path.abspath(a.out), typed, hid), "bundle": _redact(os.path.abspath(bundle_path), typed, hid), "specimen": a.specimen,
                "label": C3.BUILD, "refusal_code": o.get("refusal_code"),

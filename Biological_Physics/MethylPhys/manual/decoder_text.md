@@ -6773,3 +6773,96 @@ The array's level scale read on its own fixed probes: probes every atlas cell ho
 ### stage_array_identify.py::array_needed
 The needed-share test on an array (ID-CONFIRM-STRICT). For each called cell c, the probes where c is unmethylated (atlas level at most 0.2) and every other atlas cell holds (at least 0.7). With the other called cells' share-weighted level h_p and the array's level y_p on its own fixed-probe line, each probe gives c's share s_p = (h_p - y_p)/(h_p - mu_cp). The cell is needed when the mean share is not more than 2 combined SE below its called share (probe-mean SE from a jackknife over 20 blocks, share SE from its 95 % interval). Cells that fail are listed in refit_without; the one button refits the call without them before every reading that uses the shares.
 
+### report_hb.py::_anch
+The anchor of a result's entry in the report and the Handbook (res- plus the bundle key).
+
+### report_hb.py::_merge
+The bundle with any older 'development' section folded in at the top level (old bundles only).
+
+### report_hb.py::route_of
+The route of a bundle: sequencing when the run read molecules (Law Sphere, each cell, maintenance), otherwise an array.
+
+### report_hb.py::_num
+A finite float, or None.
+
+### report_hb.py::_fmt
+A number written for the report (four significant figures; thousands separated; scientific below 0.001).
+
+### report_hb.py::headline
+The one reading a node carries: its value, its standard error and its 95 % interval, from the bundle's own field names.
+
+### report_hb.py::_law
+The law module (stage_law_constants), or None.
+
+### report_hb.py::gauge_svg
+An older full-range gauge drawing (kept for callers); gauge_block is the report's gauge.
+
+### report_hb.py::shares_svg
+Composition as bars with their 95 % intervals; a cell called but not confirmed is drawn gray (its score is withheld).
+
+### report_hb.py::table
+A compact table of a bundle node (a list of rows, a table of named parts, or a flat record).
+
+### report_hb.py::law_scale
+Whether a result is a reading on the law's scale (1 = the law's point), and its side: held (maintenance; W = SD_PERSON_LN_HELD), bare (de novo writing; W = SD_PERSON_LND_BARE) or another ratio on the law (counting uncertainty only).
+
+### report_hb.py::bands
+The two operating ranges at k = 2 (GUM), around 1 in ln: against the law 2 sqrt(u^2 + W^2) (OPERATING_HALFWIDTH), and against the same person's earlier sample 2 sqrt(u^2 + (5/6) W^2 (1 + 1/K)) with K = 1 (WITHIN_PERSON_HALFWIDTH: the person's sixth cancels); u = SE / reading.
+
+### report_hb.py::marks
+The gauge's fixed points on a maintenance reading's own scale: GAUGE_LOW_HELD and GAUGE_HIGH_HELD at the atlas laboratory's term and the law's held error.
+
+### report_hb.py::gauge_block
+The gauge for one reading: the full strip (floor, 1, full surface, log scale) with the reading and its 2 SE; a zoom around 1 with both operating ranges; and the sentence that places it (inside the operating range, or an exceedance right or left of 1: re-checked and monitored, never a diagnosis).
+
+### report_hb.py::sibling_se
+The standard error stored beside a bare value (key_se, or the parent's se).
+
+### report_hb.py::_status
+A node's status and reason when it is not OK (not assessed, not available, not run).
+
+### report_hb.py::resolve
+The bundle's node for a catalog result. Under a per-cell table the result is collected over every cell's name; the Information Sphere's per-unit layers are read from the run's layers file and summarized (units read, median, 5-95 %).
+
+### report_hb.py::render
+The per-sample report (REPORT-SAMPLE-MODE): every result of report_catalog.json (the IAM-Web results table, the Handbook's 'Everything IAMCell reports') placed in one of three ways: read on this sample (value, uncertainty, gauge and operating range where it is on the law's scale, tables, composition bars), not assessed on this run (with the run's own reason), or a result of the other route. Opens with a contents list naming every result under its kind and route, then 'Every result at a glance'; the Globe and the Information Sphere as pictures and in the webpage's viewers from the run's own map and layers files. Refuses to finish if any catalog result has no place. Nothing is computed: every number is the chain's own, from the bundle.
+
+### report_hb.py::percell_gauges
+Each called cell on IAM's Law: its methylated-side and unmethylated-side readings, each with its gauge and both operating ranges; a cell not confirmed is listed as withheld.
+
+### report_globes.py::_xyz_nest
+Unit vectors of every HEALPix NESTED pixel at NSIDE (the chain's own nest_pix2ang; no healpy).
+
+### report_globes.py::_rot
+Rotation that turns a longitude and latitude toward the viewer.
+
+### report_globes.py::_view
+The view rotation for a hemisphere centered on a longitude and latitude.
+
+### report_globes.py::bin_to_grid
+The picture only: values averaged onto fixed half-degree cells, chunked (kept for callers; the pictures now use the nearest-point lookup).
+
+### report_globes.py::_disc
+One filled orthographic hemisphere, each image point taking the value at its direction, lightly limb-shaded, as the published microwave-sky globes are drawn.
+
+### report_globes.py::_lookup
+The value at each direction: the nearest map pixel, or for the Sphere the mean of the 12 nearest read units (the picture's smoothing; the readings stay per unit), within a set angle.
+
+### report_globes.py::_figure
+Near and far hemispheres side by side with the color scale (the Planck maps' scale) and a footnote.
+
+### report_globes.py::globe_png
+The Globe picture from the run's map file: each pixel's departure from the law's point in standard errors (fixed range +/- 3), gray where no reading (chrX, chrY, chrM and unplaced CpGs are set aside before every reading). The Globe is not changed.
+
+### report_globes.py::sphere_png
+The Information Sphere picture from the run's layers file on the Sphere's positions (the units whose behavior differs between cell types; the rest are on the Globe). Ratios centered at 1; angles on a one-sided scale from 0 (on the law). The Sphere is not changed.
+
+### report_globes.py::globe_spec
+The Globe in the webpage's viewer (globe_viewer.py), its layers as the viewer's fixed-size textures from the run's own map file.
+
+### report_globes.py::viewer_frame
+One webpage viewer inside the report as a self-contained frame (the report stays one file that works offline).
+
+### report_globes.py::sphere_spec
+The Law Sphere in the same viewer, from the run's layers file, through the one button's own spec builder (stage_law_sphere.spec).
+

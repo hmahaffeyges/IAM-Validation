@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2002,
+   "lines": 2007,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -447,9 +447,9 @@
      "function": "main",
      "name": "main",
      "line": 903,
-     "end": 1995,
+     "end": 2000,
      "args": [],
-     "lines": 1093,
+     "lines": 1098,
      "doc": "",
      "constants": [
       "BIO",

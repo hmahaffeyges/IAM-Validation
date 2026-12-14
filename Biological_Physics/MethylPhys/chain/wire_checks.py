@@ -2146,6 +2146,33 @@ def W_ID_NEEDED(seed=7):
 CHECKS["W_ID_NEEDED"] = W_ID_NEEDED
 
 
+
+
+def W_REPORT_PLACES(seed=11):
+    """The per-sample report (REPORT-SAMPLE-MODE, 2026-12-14). A small bundle with planted readings: (a) every result of report_catalog.json has
+    a place (an entry, not assessed with its reason, or the other route) and the build refuses otherwise; (b) a maintenance reading planted at 1.00
+    with SE 0.011 reads inside its operating range, 2 sqrt(u^2 + W^2) with W = SD_PERSON_LN_HELD; (c) one planted at 1.30 reads as an exceedance
+    right of 1; (d) the band against the same person's earlier sample (K = 1) is wider than the band against the law (the person's sixth cancels,
+    each sample keeps its five sixths); (e) a per-cell field resolves under every cell's name."""
+    import os, tempfile, sys, math
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "MethylPhys_Interface"))
+    import report_hb as RH, stage_law_constants as L
+    B = dict(sample_id="planted", law_sphere=dict(whole=dict(hold_vs_law=1.0, hold_vs_law_se=0.011)),
+             maintenance=dict(maintenance_error_rate=1.30, maintenance_error_rate_se=0.011),
+             each_cell=dict(cells={"c1": dict(held=dict(A_cell=1.0, A_se=0.02)), "c2": dict(held=dict(A_cell=0.9, A_se=0.03))}))
+    d = tempfile.mkdtemp(); f = os.path.join(d, "planted_bundle.json"); json.dump(B, open(f, "w"))
+    r = RH.render(f, os.path.join(d, "r.html")); h = open(os.path.join(d, "r.html")).read()
+    n = len(json.load(open(os.path.join(os.path.dirname(RH.__file__), "report_catalog.json")))["results"])
+    ok_a = r["entries"] == n
+    (a1, b1), (a2, b2), u = RH.bands(1.0, 0.011, L.SD_PERSON_LN_HELD)
+    ok_b = a1 <= 1.0 <= b1 and abs(math.log(b1) - 2 * math.sqrt(0.011 ** 2 + L.SD_PERSON_LN_HELD ** 2)) < 1e-9
+    (c1, d1), _x, _u = RH.bands(1.30, 0.011, L.SD_PERSON_LN_HELD); ok_c = 1.30 > d1 and "exceedance, right of 1" in h
+    ok_d = (b2 - a2) > (b1 - a1)
+    x = RH.resolve(RH._merge(B), "each_cell.cells.held"); ok_e = isinstance(x, dict) and set(x) == {"c1", "c2"}
+    return ok_a and ok_b and ok_c and ok_d and ok_e, dict(entries=r["entries"], catalog=n, band_law=[round(a1, 4), round(b1, 4)], band_same_person=[round(a2, 4), round(b2, 4)],
+                                                        checks=dict(places=ok_a, inside=ok_b, exceedance=ok_c, sixth=ok_d, per_cell=ok_e))
+CHECKS["W_REPORT_PLACES"] = W_REPORT_PLACES
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:
