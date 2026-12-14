@@ -198,7 +198,7 @@ def _levels_at(r, cpgs, cells):
     for rel, v in M.items():
         if not (rel.startswith("tier1/law_level/") and rel.endswith(".parquet")): continue
         chrom = rel.rsplit("/", 1)[-1][len("law_level_"):-len(".parquet")]
-        lo, hi = (int(v["cpg_first"]), int(v["cpg_last"])) if v.get("cpg_first") and v.get("cpg_last") else (None, None)
+        lo, hi = (int(float(v["cpg_first"])), int(float(v["cpg_last"]))) if v.get("cpg_first") and v.get("cpg_last") else (None, None)
         want = cpgs if lo is None else cpgs[(cpgs >= lo) & (cpgs <= hi)]
         if not len(want): continue
         T = V3.layer("law_level", chrom, cols=list(cells), r=r, cpg_range=None if lo is None else (int(want.min()), int(want.max())))

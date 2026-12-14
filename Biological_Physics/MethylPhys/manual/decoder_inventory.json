@@ -12677,7 +12677,7 @@
   },
   {
    "file": "stage_iamcell_atlas.py",
-   "lines": 112,
+   "lines": 120,
    "functions": [
     {
      "file": "stage_iamcell_atlas.py",
@@ -12699,10 +12699,25 @@
     },
     {
      "file": "stage_iamcell_atlas.py",
+     "function": "_cpgnum",
+     "name": "_cpgnum",
+     "line": 27,
+     "end": 32,
+     "args": [
+      "x"
+     ],
+     "lines": 6,
+     "doc": "A CpG number from the manifest as an integer string ('12.0' and '12' both give '12'; empty gives None): the published manifest writes some ranges in float format (2026-12-14: int('1.0') stopped the calibration line on the full atlas).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_iamcell_atlas.py",
      "function": "manifest",
      "name": "manifest",
-     "line": 27,
-     "end": 34,
+     "line": 35,
+     "end": 42,
      "args": [
       "r"
      ],
@@ -12718,8 +12733,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "_sha",
      "name": "_sha",
-     "line": 37,
-     "end": 41,
+     "line": 45,
+     "end": 49,
      "args": [
       "p"
      ],
@@ -12733,8 +12748,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "_where",
      "name": "_where",
-     "line": 44,
-     "end": 50,
+     "line": 52,
+     "end": 58,
      "args": [
       "r",
       "rel"
@@ -12749,8 +12764,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "checked",
      "name": "checked",
-     "line": 53,
-     "end": 61,
+     "line": 61,
+     "end": 69,
      "args": [
       "r",
       "rel",
@@ -12766,8 +12781,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "door",
      "name": "door",
-     "line": 68,
-     "end": 81,
+     "line": 76,
+     "end": 89,
      "args": [
       "r"
      ],
@@ -12784,8 +12799,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "archive_of",
      "name": "archive_of",
-     "line": 84,
-     "end": 90,
+     "line": 92,
+     "end": 98,
      "args": [
       "rel"
      ],
@@ -12799,8 +12814,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "cells",
      "name": "cells",
-     "line": 93,
-     "end": 95,
+     "line": 101,
+     "end": 103,
      "args": [
       "r"
      ],
@@ -12817,8 +12832,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "layer",
      "name": "layer",
-     "line": 98,
-     "end": 106,
+     "line": 106,
+     "end": 114,
      "args": [
       "name",
       "chrom",
@@ -12838,8 +12853,8 @@
      "file": "stage_iamcell_atlas.py",
      "function": "tier0",
      "name": "tier0",
-     "line": 109,
-     "end": 111,
+     "line": 117,
+     "end": 119,
      "args": [
       "rel",
       "r"
@@ -21336,5 +21351,5 @@
   }
  ],
  "n_files": 70,
- "n_functions": 1119
+ "n_functions": 1120
 }

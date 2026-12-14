@@ -24,13 +24,21 @@ def root(path=None):
     return p if p and os.path.exists(os.path.join(p, "manifest.csv")) else None
 
 
+def _cpgnum(x):
+    """A CpG number from the manifest as an integer string ('12.0' and '12' both give '12'; empty gives None): the published manifest
+    writes some ranges in float format (2026-12-14: int('1.0') stopped the calibration line on the full atlas)."""
+    if x in (None, ""): return None
+    try: return str(int(float(x)))
+    except ValueError: return None
+
+
 def manifest(r):
     """manifest.csv as {relative path: dict(bytes, sha256, rows, cpg_first, cpg_last)}."""
     out = {}
     with open(os.path.join(r, "manifest.csv"), newline="") as f:
         for row in csv.DictReader(f):
             out[row["file"]] = dict(bytes=int(row["bytes"]), sha256=row["sha256"], rows=row.get("rows") or None,
-                                    cpg_first=row.get("cpg_first") or None, cpg_last=row.get("cpg_last") or None)
+                                    cpg_first=_cpgnum(row.get("cpg_first")), cpg_last=_cpgnum(row.get("cpg_last")))
     return out
 
 

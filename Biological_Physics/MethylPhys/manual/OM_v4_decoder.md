@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **70 Python files** holding **1119 functions** (nested ones included); 1119 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **70 Python files** holding **1120 functions** (nested ones included); 1120 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -125,7 +125,7 @@ Read from the code at build time: the one command can load **70 Python files** h
 | `stage_law_constants.py` | 203 | 31 | 0 | 0 |
 | `stage_bare_side.py` | 218 | 12 | 0 | 0 |
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
-| `stage_iamcell_atlas.py` | 112 | 10 | 0 | 0 |
+| `stage_iamcell_atlas.py` | 120 | 11 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
 | `stage_witnesses.py` | 54 | 1 | 0 | 0 |
 | `tools/build_atlas_calibration.py` | 38 | 2 | 0 | 0 |
@@ -8362,19 +8362,19 @@ Returns the atlas folder: the path given, else IAMCELL_ATLAS; nothing when neith
 
 Reads manifest.csv (written by the package step, Decoder 21b): for every file its bytes, sha256, rows and first and last CpG index.
 
-*Code:* `stage_iamcell_atlas.py` line 27 (8 lines) · arguments: r · calls: not called on the traced runs · files named: `manifest.csv`
+*Code:* `stage_iamcell_atlas.py` line 35 (8 lines) · arguments: r · calls: not called on the traced runs · files named: `manifest.csv`
 
 ### `stage_iamcell_atlas.py::_sha`
 
 The sha256 of one file, read in 4 MB pieces.
 
-*Code:* `stage_iamcell_atlas.py` line 37 (5 lines) · arguments: p · calls: not called on the traced runs
+*Code:* `stage_iamcell_atlas.py` line 45 (5 lines) · arguments: p · calls: not called on the traced runs
 
 ### `stage_iamcell_atlas.py::checked`
 
 The full path of one atlas file after its check: present, listed in the manifest, the right size, and (once per run) the right sha256. A file that fails raises an error naming the file and the reason, and nothing is read from it. Planted check (wiring edit): a one-bit change in a law-level file is refused.
 
-*Code:* `stage_iamcell_atlas.py` line 53 (9 lines) · arguments: r, rel, M · calls: not called on the traced runs
+*Code:* `stage_iamcell_atlas.py` line 61 (9 lines) · arguments: r, rel, M · calls: not called on the traced runs
 
 ### `stage_iamcell_atlas.py::door`
 
@@ -8382,37 +8382,43 @@ The reference door's check for Atlas_IAMCell v3: every file in the atlas's manif
 
 When data files are missing, the door names the archives that carry them (archive_of) and gives the fetch command (FETCH_COMMAND): The command printed whenever the atlas is missing or incomplete: `python3 Biological_Physics/MethylPhys/atlas/tools/fetch_atlas_v3.py ATLAS_FOLDER`, then set IAMCELL_ATLAS to that folder.
 
-*Code:* `stage_iamcell_atlas.py` line 68 (14 lines) · arguments: r · calls: not called on the traced runs · constants read: `BUILD_MARKERS`, `FETCH_COMMAND`
+*Code:* `stage_iamcell_atlas.py` line 76 (14 lines) · arguments: r · calls: not called on the traced runs · constants read: `BUILD_MARKERS`, `FETCH_COMMAND`
 
 ### `stage_iamcell_atlas.py::cells`
 
 The atlas's 74 cell names, which are the column names of every tier-1 layer, from tier0/dictionary.json.
 
-*Code:* `stage_iamcell_atlas.py` line 93 (3 lines) · arguments: r · calls: not called on the traced runs · files named: `from tier0/dictionary.json`, `tier0/dictionary.json`
+*Code:* `stage_iamcell_atlas.py` line 101 (3 lines) · arguments: r · calls: not called on the traced runs · files named: `from tier0/dictionary.json`, `tier0/dictionary.json`
 
 ### `stage_iamcell_atlas.py::layer`
 
 One layer on one chromosome as a table (cpg, pos and the cells asked for). With a CpG index range, only the row groups holding it are read (row groups of 250,000 CpGs), so a stage that needs a region never loads a whole chromosome.
 
-*Code:* `stage_iamcell_atlas.py` line 98 (9 lines) · arguments: name, chrom, cols, r, cpg_range · calls: not called on the traced runs · files named: `import pyarrow.parquet`
+*Code:* `stage_iamcell_atlas.py` line 106 (9 lines) · arguments: name, chrom, cols, r, cpg_range · calls: not called on the traced runs · files named: `import pyarrow.parquet`
 
 ### `stage_iamcell_atlas.py::tier0`
 
 The checked path of one tier-0 file (the dictionary, the per-cell reference percell_ref_v3.npz, runs, loose domains, the Law Sphere's unit tables, the laboratory-split map).
 
-*Code:* `stage_iamcell_atlas.py` line 109 (3 lines) · arguments: rel, r · calls: not called on the traced runs · files named: `percell_ref_v3.npz`
+*Code:* `stage_iamcell_atlas.py` line 117 (3 lines) · arguments: rel, r · calls: not called on the traced runs · files named: `percell_ref_v3.npz`
 
 ### `stage_iamcell_atlas.py::_where`
 
 Where an atlas file is on disk: FOLDER/<relative path>, or for a tier-1 layer FOLDER/<layer>/<file>, because the published layer archives unpack without the tier1 folder. The file found is checked against the manifest the same way in either place (wire_checks W1 reads both).
 
-*Code:* `stage_iamcell_atlas.py` line 44 (7 lines) · arguments: r, rel · calls: not called on the traced runs
+*Code:* `stage_iamcell_atlas.py` line 52 (7 lines) · arguments: r, rel · calls: not called on the traced runs
 
 ### `stage_iamcell_atlas.py::archive_of`
 
 Names the published archive that carries a given manifest file of Atlas_IAMCell v3: files under tier0/ come in Atlas_IAMCell_v3_tier0.tar, and files under tier1/<layer>/ come in Atlas_IAMCell_v3_tier1_<layer>.tar. The door uses it to tell the user exactly which archives a partial copy is missing.
 
-*Code:* `stage_iamcell_atlas.py` line 84 (7 lines) · arguments: rel · calls: not called on the traced runs
+*Code:* `stage_iamcell_atlas.py` line 92 (7 lines) · arguments: rel · calls: not called on the traced runs
+
+### `stage_iamcell_atlas.py::_cpgnum`
+
+A CpG number from the atlas manifest as an integer string: '12.0' and '12' both give '12', an empty field gives None. The published manifest writes some CpG ranges in float format; reading them with int() stopped the identification calibration line on the full atlas (the known-answer run of 2026-12-14 recorded the line as NOT_AVAILABLE with that error).
+
+*Code:* `stage_iamcell_atlas.py` line 27 (6 lines) · arguments: x · calls: not called on the traced runs
 
 ### `run_sample.py::main._cnt_v3`
 

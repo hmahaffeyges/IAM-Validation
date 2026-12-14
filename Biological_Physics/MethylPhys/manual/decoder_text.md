@@ -5676,6 +5676,9 @@ Where an atlas file is on disk: FOLDER/<relative path>, or for a tier-1 layer FO
 ### stage_iamcell_atlas.py::archive_of
 Names the published archive that carries a given manifest file of Atlas_IAMCell v3: files under tier0/ come in Atlas_IAMCell_v3_tier0.tar, and files under tier1/<layer>/ come in Atlas_IAMCell_v3_tier1_<layer>.tar. The door uses it to tell the user exactly which archives a partial copy is missing.
 
+### stage_iamcell_atlas.py::_cpgnum
+A CpG number from the atlas manifest as an integer string: '12.0' and '12' both give '12', an empty field gives None. The published manifest writes some CpG ranges in float format; reading them with int() stopped the identification calibration line on the full atlas (the known-answer run of 2026-12-14 recorded the line as NOT_AVAILABLE with that error).
+
 ### run_sample.py::main._cnt_v3
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 
