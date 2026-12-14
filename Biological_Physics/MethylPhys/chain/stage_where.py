@@ -196,42 +196,62 @@ def name(out):
     return out
 
 
+def _lib(chs):
+    import pyarrow.parquet as pq, pandas as pd
+    path = os.path.join(REF_DIR, POSITIONS)
+    if not os.path.exists(path): return None
+    return pq.read_table(path, columns=NAME_COLS, filters=[("chr", "in", sorted(chs))]).to_pandas() if chs else pd.DataFrame(columns=NAME_COLS)
+
+
+def name_positions(items, near_bp=10000):
+    """{key: (chr, start, end)} -> {key: the gene-library place overlapping the span (or the nearest on the chromosome within near_bp), with its
+    nearest genes (NCBI RefSeq and UCSC), promoter or body relation, island and CpG context, and distance_bp}; unplaced keys carry a reason."""
+    out = {k: {} for k in items}
+    T = _lib({v[0] for v in items.values() if v and v[0]})
+    if T is None:
+        for v in out.values(): v["reason"] = f"no gene library ({POSITIONS})"
+        return out
+    for k, (ch, a, b) in items.items():
+        U = T[T["chr"] == ch]
+        if not len(U): out[k]["reason"] = "no gene-library place on this chromosome"; continue
+        d = np.where((U["start"] <= b) & (U["end"] >= a), 0, np.minimum(abs(U["start"] - b), abs(U["end"] - a)))
+        j = int(np.argmin(d))
+        if d[j] > near_bp: out[k]["reason"] = f"no gene-library place within {near_bp} bp"; continue
+        out[k].update({kk: (vv.item() if hasattr(vv, "item") else vv) for kk, vv in U.iloc[j].items()}); out[k]["distance_bp"] = int(d[j])
+    return out
+
+
+def name_units(units):
+    """{unit: the gene-library row of that pixel id} (Globe and region-family places carry pixel ids)."""
+    import pyarrow.parquet as pq
+    path = os.path.join(REF_DIR, POSITIONS); u = sorted({int(x) for x in units})
+    if not (u and os.path.exists(path)): return {}
+    T = pq.read_table(path, columns=NAME_COLS, filters=[("unit", "in", u)]).to_pandas()
+    return {int(r["unit"]): {k: (v.item() if hasattr(v, "item") else v) for k, v in r.items()} for _, r in T.iterrows()}
+
+
 def name_cpgs(cpgs, r=None, near_bp=10000):
-    """Names CpGs by their number (wgbstools numbering) from the gene library (2026-12-14): chromosome from the atlas manifest's CpG ranges,
-    hg19 position from the positions file (IAM_Q2_POSITIONS), then the gene-library place that contains it, or the nearest one on the same
-    chromosome within near_bp. Returns {cpg: dict(chr, pos, unit, distance_bp, nearest_gene_refseq, relation_refseq, ...)}; a CpG that cannot be
-    placed carries its reason."""
-    import stage_iamcell_atlas as V3, pandas as pd
-    cp = sorted({int(x) for x in cpgs}); out = {c: {} for c in cp}
-    rt = V3.root(r); rng = []
+    """Names CpGs by their number (wgbstools numbering): chromosome and hg19 position from the atlas's own per-chromosome CpG tables
+    (tier1/x250, columns cpg and pos), else from the positions file (IAM_Q2_POSITIONS); then name_positions. Unplaced CpGs carry a reason."""
+    import stage_iamcell_atlas as V3, pyarrow.parquet as pq
+    cp = sorted({int(x) for x in cpgs}); loc = {}
+    rt = V3.root(r)
     if rt:
         for rel, v in V3.manifest(rt).items():
-            if rel.startswith("tier1/law_level/") and v.get("cpg_first") and v.get("cpg_last"):
-                rng.append((int(v["cpg_first"]), int(v["cpg_last"]), rel.rsplit("/", 1)[-1][len("law_level_"):-len(".parquet")]))
-    for c in cp:
-        ch = [x[2] for x in rng if x[0] <= c <= x[1]]
-        out[c]["chr"] = ch[0] if ch else None
+            if not (rel.startswith("tier1/x250/") and v.get("cpg_first") and v.get("cpg_last")): continue
+            want = [c for c in cp if int(v["cpg_first"]) <= c <= int(v["cpg_last"])]
+            if not want: continue
+            ch = rel.rsplit("/", 1)[-1][len("x250_"):-len(".parquet")]
+            T = pq.read_table(V3.checked(rt, rel), columns=["cpg", "pos"], filters=[("cpg", "in", want)]).to_pandas()
+            for c, p_ in zip(T["cpg"], T["pos"]): loc[int(c)] = (ch, int(p_))
     pf = os.environ.get("IAM_Q2_POSITIONS")
-    if not (pf and os.path.exists(pf)):
-        for c in cp: out[c]["reason"] = "no positions file (IAM_Q2_POSITIONS): chromosome only"
-        return out
-    P = np.load(pf)["pos"]
-    for c in cp: out[c]["pos"] = int(P[c - 1]) if 0 < c <= len(P) else None
-    path = os.path.join(REF_DIR, POSITIONS)
-    if not os.path.exists(path):
-        for c in cp: out[c]["reason"] = f"no gene library ({POSITIONS})"
-        return out
-    import pyarrow.parquet as pq
-    chs = sorted({v["chr"] for v in out.values() if v.get("chr")})
-    T = pq.read_table(path, columns=NAME_COLS, filters=[("chr", "in", chs)]).to_pandas() if chs else pd.DataFrame(columns=NAME_COLS)
-    for c, v in out.items():
-        if v.get("pos") is None or not v.get("chr"): v.setdefault("reason", "not placed"); continue
-        U = T[T["chr"] == v["chr"]]
-        if not len(U): v["reason"] = "no gene-library place on this chromosome"; continue
-        d = np.where((U["start"] <= v["pos"]) & (U["end"] >= v["pos"]), 0, np.minimum(abs(U["start"] - v["pos"]), abs(U["end"] - v["pos"])))
-        k = int(np.argmin(d))
-        if d[k] > near_bp: v["reason"] = f"no gene-library place within {near_bp} bp"; continue
-        row = U.iloc[k]; v.update({kk: (vv.item() if hasattr(vv, "item") else vv) for kk, vv in row.items() if kk != "chr"}); v["distance_bp"] = int(d[k])
+    if len(loc) < len(cp) and pf and os.path.exists(pf):
+        P = np.load(pf)["pos"]
+        for c in cp:
+            if c not in loc and 0 < c <= len(P): loc[c] = (None, int(P[c - 1]))
+    out = {c: dict(chr=loc[c][0], pos=loc[c][1]) if c in loc else dict(reason="not placed: no atlas CpG table or positions file covers it") for c in cp}
+    N = name_positions({c: (v["chr"], v["pos"], v["pos"]) for c, v in out.items() if v.get("chr") and v.get("pos") is not None}, near_bp)
+    for c, v in N.items(): out[c].update(v)
     return out
 
 

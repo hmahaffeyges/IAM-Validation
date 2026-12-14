@@ -1942,15 +1942,27 @@ CHECKS["W_ID_COMPARE"] = W_ID_COMPARE
 
 
 def W_WHERE_COMPARE():
-    """The where table (2026-12-14) on a planted record: place P flagged by the Locator (gain) and by a confidence-map marker inside it (two
-    readings, first in the table); place Q by the Locator only; one marker that cannot be placed is listed with its reason."""
-    import stage_compare as SC
+    """The where table (2026-12-14) on a planted record, every place source: place 1 flagged by the Locator (gain), the Globe (right), a region
+    family and a confidence-map marker (four readings, first); place 2 by the Locator only; place 3 by an unmethylated run only; one marker
+    that cannot be placed is listed with its reason. (b) run_places calls a planted run with ten times the stray marks and not its neighbours.
+    (c) the real gene library names chr17:42295862-42296000 as the UBTF promoter island."""
+    import stage_compare as SC, stage_atlas_layers as AL, stage_where as SW
     pl = lambda u, st, en, z: dict(unit=u, chr="chr1", start=st, end=en, kind="island", nearest_gene_refseq="G" + str(u), z=z, times_expected=3.0, q=1e-6)
-    o = dict(where=dict(gain=dict(places=[pl(1, 100, 200, 5.0), pl(2, 1000, 1100, 9.0)])), cell_shares=dict(confidence_map=dict(flagged_markers=["7", "8"])))
-    nm = lambda fl: {7: dict(chr="chr1", pos=150, unit=1, start=100, end=200, distance_bp=0), 8: dict(chr="chr1", reason="no positions file")}
-    R = SC.where_table(o, name=nm); P = R["places"]
-    ok = P[0]["unit"] == 1 and P[0]["readings"] == 2 and P[1]["unit"] == 2 and R["places_flagged_by_two_or_more"] == 1 and R["unplaced"][0]["cpg"] == 8
-    return ok, dict(order=[(x["unit"], x["readings"]) for x in P], unplaced=R["unplaced"])
+    lib = {1: pl(1, 100, 200, 0), 2: pl(2, 1000, 1100, 0), 3: pl(3, 5000, 5100, 0)}
+    o = dict(where=dict(gain=dict(places=[pl(1, 100, 200, 5.0), pl(2, 1000, 1100, 9.0)])), cell_shares=dict(confidence_map=dict(flagged_markers=["7", "8"])),
+             globe=dict(places=[dict(unit=1, direction="right", side="held", z=6.0)]),
+             where_regions=dict(families=dict(default=dict(clock_sites=dict(places=[dict(group=0, units=[1], times_expected=2.0, z=4.0, q=0.01)])))),
+             atlas_layers=dict(bare_runs=dict(places=[dict(chr="chr1", start=5010, end=5050, times_expected=4.0, z=7.0)])))
+    nm = lambda fl: {7: dict(lib[1], pos=150, distance_bp=0), 8: dict(chr="chr1", reason="no positions file")}
+    nu = lambda us: {int(u): lib[int(u)] for u in us if int(u) in lib}
+    npos = lambda items: {k: dict(lib[3], distance_bp=0) for k in items}
+    R = SC.where_table(o, name=nm, name_units=nu, name_pos=npos); P = R["places"]
+    ok_a = P[0]["unit"] == 1 and P[0]["readings"] == 4 and {x["unit"] for x in P} == {1, 2, 3} and len(R["unplaced"]) == 1 and R["places_flagged_by_two_or_more"] == 1
+    RP = [("chr1", 10 * k, 10 * k + 9, k, k + 3, (50.0 if k == 5 else 5.0), 400.0, 4.0) for k in range(40)]
+    rp = AL.run_places(RP); ok_b = [x["cpg_first"] for x in rp["places"]] == [5]
+    try: v = SW.name_positions({0: ("chr17", 42295862, 42296000)})[0]; ok_c = v.get("nearest_gene_refseq") == "UBTF" and v.get("distance_bp") == 0
+    except Exception as e: v = dict(error=str(e)[:120]); ok_c = False
+    return ok_a and ok_b and ok_c, dict(order=[(x["unit"], x["readings"]) for x in P], runs_called=[x["cpg_first"] for x in rp["places"]], gene=v.get("nearest_gene_refseq"), checks=dict(table=ok_a, runs=ok_b, library=ok_c))
 CHECKS["W_WHERE_COMPARE"] = W_WHERE_COMPARE
 
 

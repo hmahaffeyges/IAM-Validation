@@ -5228,7 +5228,16 @@ Returns, for each pixel, the calls, the methylated calls, the law's expected lev
 P(X >= x) for a beta-binomial on n calls, summed in log space over the tail that does not contain the mean, in blocks of 4,096 terms, until a term falls below 1e-17 of the running sum; the complement is taken for a lower tail. Checked against a 50-digit computation: it agrees to about ten significant figures, including tails near 1e-24 that scipy's generic sf returns as 0.
 
 ### stage_where.py::name_cpgs
-Names CpGs by their number from the gene library: the chromosome from the atlas manifest's CpG ranges, the hg19 position from the positions file, then the gene-library place that contains it (or the nearest on the same chromosome within 10 kb), with its nearest genes (NCBI RefSeq and UCSC), promoter or body relation, island and CpG context. A CpG that cannot be placed carries its reason.
+Names CpGs by their number: chromosome and hg19 position from the atlas's own per-chromosome CpG tables (tier1/x250), else from the positions file; then name_positions. No separate positions file is needed when the atlas is mounted.
+
+### stage_where.py::_lib
+Reads the gene library's rows for the given chromosomes.
+
+### stage_where.py::name_positions
+Names genome spans from the gene library: the place overlapping the span, or the nearest on the same chromosome within 10 kb, with its nearest genes (NCBI RefSeq and UCSC), promoter or body relation, island and CpG context, and the distance in bp. Unplaced spans carry a reason.
+
+### stage_where.py::name_units
+The gene-library row of each pixel id (the Globe's and the region families' places carry pixel ids).
 
 ### Atlas route on sequenced samples (edit 280)
 Sequenced samples are read against the IAM Sequencing Atlas only: which cells are present, their shares, every level reading and every healthy range. IAM-Atlas v2.1 is the array atlas, built on array sites and the array scale. Two tests decided this. The presence test (six in-silico mixtures of real healthy molecules through the one button, finding F307): the Sequencing Atlas read granulocytes 0.59-0.64 of a planted 0.60, T cells 0.22-0.25 of 0.25, monocytes 0.05-0.11 of 0.08, NK 0.05-0.07 of 0.07, with no false presence, also at plasma depth; v2.1 on the same samples read monocytes and NK at 0 and lung macrophages at 0.26-0.36 in every blood mixture. The agreement test (51 reads of 17 never-used healthy libraries, F301): a sequenced sample's level on v2.1's scale differs from the Sequencing Atlas by an amount that depends on the cell type (about 2-3 % for cardiomyocytes, up to 23 % for cortical neurons), so no single conversion makes v2.1 a healthy ruler for sequencing. The v2.1 side reading and the v2.1 level fallback remain as the development option --v21-presence for later tests. Cells only v2.1 holds (marrow progenitors, eosinophils, basophils, some T and NK subsets) have no open sequenced data of their own; the report says so under 'What we could not test, and why'.
@@ -5823,6 +5832,9 @@ Reads the law level of each named cell at given CpG numbers from the atlas's law
 ### stage_atlas_layers.py::valley_witness
 A witness for each called cell (stage 6, 2026-12-13): the sample's level over the cell's own unique bare valleys (the atlas's runs table: bare runs of at least 5 kb that only this cell keeps unmethylated), where every other cell holds. Present at share f, the cell lowers that level from the held axis's read (the calibration line's held axis in this sample, which carries any background) toward the stray level by about f(held - stray). drop = held read - level, z = drop / its binomial standard error; the witness supports the cell when z >= 2, and the share the drop implies is reported beside it.
 
+### stage_atlas_layers.py::run_places
+Each unmethylated run as a place: stray marks observed against the law's stray level mixed in the shares (plus the conversion meter), a counting z, Benjamini-Hochberg at 5 % on the gain side; the 300 strongest runs with chromosome and hg19 span go into the record for the where table. The z is counting only (the person-to-person width and overdispersion are not in it), and the record says so.
+
 ### stage_fragments.py::windows
 Reads one chromosome's sorted CpG positions (bp). For each CpG it returns the first and one-past-last index of the CpGs within ±83 bp (FRAGMENT_BP 167 // 2), i.e. the CpGs one 167 bp cell-free fragment centered on it can carry together. Geometry only (chromatosome, Lo et al. 2010; Snyder et al. 2016); no law piece. Output: two index arrays.
 
@@ -6058,6 +6070,8 @@ Reads the sample's pixel counts and the law's expected point per pixel (`expect_
 ### stage_globe_v3.py::read
 The Globe, one call. Reads the pixel counts, the law's expected point, the pixel map, the Law Sphere record (regions), the sample's overdispersion and, optionally, an earlier sample of the same person. Writes bundle key `globe`: `stage`, `status`, `drawn`, `atlas`, `reference`, `layout`, `pixels_read`, `orientation`, `blocks`, `blocks_changed`, `blocks_changed_on_XY`, `blocks_changed_by` (right / left, called by Benjamini-Hochberg 5 % per direction and side, beyond the operating limit, by autosomes / chrX / chrY), `cell_blocks_changed` (NOT_RUN: the per-cell stage reads each cell), `epimutation_load`, `clustering`, `overdispersion_between_pixels`, `entropy`, `spectrum`, `tilt`, `morphology`, `territories`, `pair` (with an earlier sample), `map_file` (the Globe map, `<out>_globe_v3.npz`).
 Changed 2026-12-11: the map is painted before the clustering; the measured monopole and dipole are fitted on it (`tilt_fit`) and removed from each pixel's z and the map (`remove_tilt`) before the clustering, the spectrum and the morphology read them; the tilt itself is read on the measured map and keeps the measured values, with `globe.tilt.removed_before`. The map file also carries `sky_nested_tilt_removed`. The random draws of every null are taken in the same order as before.
+
+Places (2026-12-14): the 300 strongest called pixels in each direction go into the record (globe.places: unit, direction, side, z) for the where table; every called pixel stays in the map file.
 
 ### stage_globe_v3.py::overdispersion
 Reads steady-state maintenance errors and their opportunities per pixel and the law's steady-state maintenance error there. Law piece: `EPS_LAB` (the laboratory's term enters on held molecules). Index of dispersion against the law's point and around the sample's own level, its standard error from the binomial fourth moment, and rho, the between-pixel squared coefficient of variation (0 when losses are independent), also beyond the sample's copy overdispersion. Keys `globe.overdispersion_between_pixels.*`.
@@ -6664,8 +6678,8 @@ The standard error implied by a 95 % interval (its width over 3.92).
 Adds one tool's share and standard error to the row, and records whether it agrees with the Deconvolver's share within 2 combined standard errors.
 
 ### stage_compare.py::where_table
-Every place a reading flags, side by side: one row per gene-library place with each reading that flagged it (the Locator's loss and gain places, the identification confidence map's flagged markers named through name_cpgs), places flagged by several readings first. Readings over sets (never-marked islands, region families, the Globe's block counts) are listed beside the table with their totals.
+Every place a reading flags, side by side: one row per gene-library place with each reading that flagged it: the Locator's loss and gain places, the Globe's strongest called pixels, the region families' called groups (copy timing, clock sites, island territories, islands-meter runs, domain runs), unmethylated runs above the law's stray level, and the identification confidence map's markers. Places flagged by more readings come first. Readings over whole sets (never-marked islands, the Globe's totals, loose and firm domains per cell, the fragment channel's runs and blocks) are listed beside it with their totals.
 
 ### stage_compare.py::where_table.put
-Adds one reading's flag to a place's row, creating the row from the place's gene-library fields.
+Adds one reading's flag to a place's row (a second flag from the same reading is added to its list).
 

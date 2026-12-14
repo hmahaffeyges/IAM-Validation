@@ -61,6 +61,8 @@ OLD_KEYS = ("info_sphere", "cscore_sky", "cscore_each_cell", "_globe_html", "_gl
 OLD_DEV_KEYS = ("genome_globe", "sky")
 
 
+GLOBE_PLACES = 300   # called pixels carried in the bundle per direction (2026-12-14)
+
 def genome_rank(umap, nU):
     """Each pixel's rank in genome order (by its first CpG index; pixels with no CpG go last). Address only."""
     u = np.asarray(umap[1:len(umap) - 1], np.int64); n = len(u)
@@ -369,6 +371,11 @@ def read(C, X, umap, rec=None, phi=None, prior=None, nside=NSIDE, seed=SEED, map
     out["blocks_changed_on_XY"] = int(sum(bc[d]["by_chromosome"]["chrX"] + bc[d]["by_chromosome"]["chrY"] for d in bc))
     out["blocks_changed_by"] = {d: {k: v for k, v in bc[d].items() if not k.startswith("_")} for d in bc}
     out["blocks_changed_by"]["read_on_chromosome"] = grp(t)
+    _pl = []   # 2026-12-14: the called pixels as places (unit ids = the gene library's), strongest first, for the where table
+    for dname, sgn in (("right", 1.0), ("left", -1.0)):
+        ix = np.flatnonzero(bc[dname]["_call"]); ix = ix[np.argsort(-sgn * D["z"][ix])][:GLOBE_PLACES]
+        _pl += [dict(unit=int(u), direction=dname, side=("held" if D["side"][u] == 1 else "unmethylated"), z=round(float(D["z"][u]), 2), chrom=str(chrom_of[u])) for u in ix]
+    out["places"] = _pl; out["places_rule"] = f"the {GLOBE_PLACES} strongest called pixels in each direction (all called pixels are in the map file)"
     out["cell_blocks_changed"] = dict(status="NOT_RUN", reason="each cell's own changed pixels are read by the per-cell stage (stage_percell_law), not by the Globe")
     tail = float(norm.sf(SEM_K)); pr, pl_ = D["p_right"][idx], D["p_left"][idx]
     out["epimutation_load"] = dict(threshold_sigma=SEM_K, tail_probability=round(tail, 6), right=round(float(np.mean(pr < tail)), 6), left=round(float(np.mean(pl_ < tail)), 6),

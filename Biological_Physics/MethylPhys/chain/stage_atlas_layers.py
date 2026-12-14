@@ -425,6 +425,22 @@ def bare_runs_of(cls_row, min_cpgs=RUN_MIN_CPGS):
     return [(int(idx[x]), int(idx[y - 1])) for x, y in zip(a, b) if y - x >= min_cpgs]
 
 
+def run_places(RP, meter=0.0, top=300, fdr=0.05):
+    """Each unmethylated run as a place (2026-12-14): stray marks observed against the law's stray level mixed in the shares (plus the
+    conversion meter), counting z with a binomial variance, Benjamini-Hochberg at fdr on the gain side; the top runs by z, with chromosome and
+    hg19 span, for the where table. Counting only: the person-to-person width and overdispersion are not in this z (marked)."""
+    from scipy.stats import norm
+    R = [x for x in RP if x[6] > 0 and x[7] > 0]
+    if not R: return dict(places=[], runs_tested=0)
+    M = np.array([x[5] for x in R]); N = np.array([x[6] for x in R]); E = np.array([x[7] for x in R]) + meter * N
+    pe = np.clip(E / N, 1e-9, 1 - 1e-9); z = (M - E) / np.sqrt(N * pe * (1 - pe)); p = norm.sf(z)
+    o = np.argsort(p); m = len(p); thr = fdr * (np.arange(1, m + 1) / m); ok = p[o] <= thr; k = int(np.max(np.nonzero(ok)[0]) + 1) if ok.any() else 0
+    sel = o[:k]; sel = sel[np.argsort(-z[sel])][:top]
+    pl = [dict(chr=R[j][0], start=R[j][1], end=R[j][2], cpg_first=R[j][3], cpg_last=R[j][4], calls=int(N[j]), observed=int(M[j]), expected=round(float(E[j]), 2),
+               times_expected=round(float(M[j] / E[j]), 2), z=round(float(z[j]), 2), p=float(p[j])) for j in sel]
+    return dict(places=pl, runs_tested=int(m), runs_called=int(k), places_rule=f"runs with more stray marks than the law's stray level (Benjamini-Hochberg {fdr}), the {top} strongest; counting z only")
+
+
 def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=None):
     """AT11 and AT12 on the sample, from the atlas v3 layout of its present cells (tier1 x250, cls, law_level; tier0 percell_ref_v3.npz).
     loose_firm_domains  EACH present cell on its OWN layout (A5, wiring 2026-12-11): the cell's loose domains are stretches where its own domain
@@ -448,7 +464,7 @@ def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=Non
     meth = np.asarray(Ccpg["meth_a"], float) + np.asarray(Ccpg["meth_b"], float); calls = np.asarray(Ccpg["calls_a"], float) + np.asarray(Ccpg["calls_b"], float)
     n = len(calls) - 2
     acc = {c: {k: dict(domains=0, cpgs_in_domains=0, held_cpgs=0, idx=[]) for k in ("loose", "firm")} for c in sorted(fx)}
-    R = dict(runs=0, cpgs=0, M=0.0, N=0.0, MN=0.0)
+    R = dict(runs=0, cpgs=0, M=0.0, N=0.0, MN=0.0); RP = []   # RP: each run as a place (2026-12-14)
     have = mols is not None and len(mols["length"]) > 0
     if have: n_mol = len(mols["length"]); E = np.full(n_mol, np.nan); step = LS.exact_step(n_mol)
     chroms = sorted(f_.split("/")[-1][len("x250_"):-len(".parquet")] for f_ in V3.manifest(r) if f_.startswith("tier1/x250/"))
@@ -481,6 +497,7 @@ def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=Non
         for a, b in bare_runs_of(cmix):
             if rC[b + 1] - rC[a] <= 0: continue
             R["runs"] += 1; R["cpgs"] += int(rC[b + 1] - rC[a]); R["M"] += rM[b + 1] - rM[a]; R["N"] += rN[b + 1] - rN[a]; R["MN"] += rMN[b + 1] - rMN[a]
+            RP.append((ch, int(pos[a]), int(pos[b]), int(i[a]), int(i[b]), float(rM[b + 1] - rM[a]), float(rN[b + 1] - rN[a]), float(rMN[b + 1] - rMN[a])))
     dom = dict(status="OK", label="loose and firm domains (PMDs and HMDs) of each present cell at the law's looseness l* = 1/e, read on the law",
                rule=f"each cell's own looseness x_c (its x250): loose x_c > L_STAR, firm x_c < L_STAR, spanning >= {DOMAIN_MIN_BP:,} bp; read at the CpGs the cell holds",
                reference=("the counter's exact expectation (F702) on the sample's qualifying molecules lying wholly in the cell's held CpGs of each kind, every "
@@ -505,6 +522,7 @@ def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=Non
         mt = PL.meter_conversion(conv)   # 2026-12-12: only the conversion check is removed
     except Exception as e: mt = dict(meter=0.0, status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     runs["meter"] = mt
+    runs.update(run_places(RP, float(mt.get("meter") or 0.0)))
     if R["N"] > 0 and R["MN"] > 0:
         q = R["M"] / R["N"]; ql = R["MN"] / R["N"]; se = float(np.sqrt(max(q * (1 - q), 0.0) / R["N"])); m = float(mt.get("meter") or 0.0)
         runs.update(status="OK", stray_rate=q, meter_removed=m, law_stray_rate=ql, reading=round((q - m) / ql, 4), reading_se=round(se / ql, 4), law_value=1.0)
