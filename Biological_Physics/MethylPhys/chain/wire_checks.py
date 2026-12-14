@@ -1844,6 +1844,7 @@ def W_ID_ORDER(seed=5):
         column takes the cell's share, 0.109 against 0.1 planted, and no single marker is flagged.)
     (f) each planted cell's reliability by injection is at least 0.9, the read halves pass their null test, and the certificate carries the
         held-axis loss ratio.
+    (g) the second method (unconstrained inverse-variance solution) agrees on each planted cell.
     (e) the banana reads the three planted cells as detected and the absent unknown cell as not detected (an upper limit).
     Without the line (the background left in), the planted shares are reported beside it."""
     import pandas as pd, stage_seq_atlas as SQ
@@ -1884,12 +1885,13 @@ def W_ID_ORDER(seed=5):
     ok_e = bn.get("status") == "OK" and all((bc.get(c) or {}).get("reading") == "detected" for c in ("c0", "c1", "c2")) and (bc.get("unknown cell") or {}).get("reading") == "not detected"
     rl = d["confirmation"].get("reliability_by_injection") or {}; nt = (P["record"].get("noise") or {}).get("null_test") or {}
     ok_f = all((rl.get(c) or 0) >= 0.9 for c in ("c0", "c1", "c2")) and bool(nt.get("passed")) and P["line"].get("held_axis_loss_ratio") is not None
+    sm = d["confirmation"].get("second_method") or {}; ok_g = all((sm.get(c) or {}).get("agrees") for c in ("c0", "c1", "c2"))
     _, d0 = run(sample(), line=False)
-    return ok_a and ok_b and ok_c and ok_d and ok_e and ok_f, dict(reliability=rl, null_test=nt, held_axis_loss_ratio=P["line"].get("held_axis_loss_ratio"), banana={k: v for k, v in list(bc.items())[:5]}, line=dict(a=L["a"], b=L["b"], se_a=L["se_a"], se_b=L["se_b"], a_true=round(a_true, 6), b_true=round(b_true, 6)),
+    return ok_a and ok_b and ok_c and ok_d and ok_e and ok_f and ok_g, dict(second_method=sm, reliability=rl, null_test=nt, held_axis_loss_ratio=P["line"].get("held_axis_loss_ratio"), banana={k: v for k, v in list(bc.items())[:5]}, line=dict(a=L["a"], b=L["b"], se_a=L["se_a"], se_b=L["se_b"], a_true=round(a_true, 6), b_true=round(b_true, 6)),
         called=d["called"], shares={c: round(d["shares"][c], 4) for c in cells[:4]}, inside=inside, z=z, rejected=d["confirmation"]["rejected"],
         flagged_clean=clean, flagged_with_unnamed=dirty, unknown_with_unnamed=u2, called_with_unnamed=d2["called"],
         without_line=dict(called=d0["called"], shares={c: round(d0["shares"][c], 4) for c in cells[:4]}, unknown=(d0.get("unknown_cell") or {}).get("share")),
-        checks=dict(line=ok_a, call=ok_b, confirmation=ok_c, confidence_map=ok_d, banana=ok_e, reliability_null_certificate=ok_f))
+        checks=dict(line=ok_a, call=ok_b, confirmation=ok_c, confidence_map=ok_d, banana=ok_e, reliability_null_certificate=ok_f, second_method=ok_g))
 CHECKS["W_ID_ORDER"] = W_ID_ORDER
 
 
