@@ -1870,7 +1870,7 @@ def W_ID_ORDER(seed=5):
     ucol = pd.Series(np.where((mu > 0.5).mean(1) > 0.5, 0.9, 0.05), index=Ms)
     def run(Cc, line=True):
         P = SQ.prepare_v3(Cc, Ms, law_axis=law_axis); y = SQ.apply_line(P["levels"], P["line"]) if line else P["levels"]
-        d = SQ.deconvolve_called(pd.Series(y), R, P["markers"], counts=pd.Series(P["counts"]), boot=60, seed=seed, ucol=ucol)
+        d = SQ.deconvolve_called(pd.Series(y), R, P["markers"], counts=pd.Series(SQ.counts_on_line(P["counts"], P["line"]) if line else P["counts"]), boot=60, seed=seed, ucol=ucol)
         return P, d
     P, d = run(sample()); L = P["line"]
     b_true = (1 - beta) * (1 - a0); a_true = a0 + (1 - a0) * beta * stray

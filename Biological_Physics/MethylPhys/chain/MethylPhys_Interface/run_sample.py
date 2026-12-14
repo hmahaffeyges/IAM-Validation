@@ -1606,7 +1606,7 @@ def main():
         if _bv3 is not None:   # WIRE-DECONV: the same laboratory correction on the v3 levels (unclipped for the fit, as edit 276)
             if (o.get("lab_correction") or {}).get("applied"): _bv3_fit, _ = _CCv.apply_levels(_bv3, a._site_counts, _CCv.load_ref(), clip=False)
             else: _bv3_fit = _bv3
-            if _prep and not (o.get("lab_correction") or {}).get("applied"): _bv3_fit = _SQv3.apply_line(_bv3_fit, _prep["line"])   # stage 2 applied (the conversion correction, when applied, already took the offset)
+            if _prep and not (o.get("lab_correction") or {}).get("applied"): _bv3_fit = _SQv3.apply_line(_bv3_fit, _prep["line"]); _nv3 = _SQv3.counts_on_line(_nv3, _prep["line"])   # stage 2 applied (the conversion correction, when applied, already took the offset)
         _dsr_id, _lawref = _dsr, None
         if _dsr is not None and _bv3 is not None:   # decision D2 (W_LAWREF met): the main Deconvolver identifies on the law-level reference
             try:

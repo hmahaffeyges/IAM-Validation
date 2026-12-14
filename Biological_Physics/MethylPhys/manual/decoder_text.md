@@ -1387,6 +1387,8 @@ More witnesses (2026-12-13): each called cell is also read by the ILC matched fi
 
 The second method's agreement is one more witness for each called cell (second_method_gls).
 
+When the calibration line is applied, the markers' effective calls are put on the calibrated scale as well (counts_on_line: n b^2).
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
@@ -5253,6 +5255,8 @@ Reliability by injection and the genome's covariance (2026-12-13): each called c
 
 A second method beside the call (2026-12-13), as Planck runs NILC beside Commander: the unconstrained inverse-variance (GLS, ILC-type) solution on every column, weighted at the final mixture; each called cell's GLS share and standard error are recorded (confirmation.second_method), and it agrees when its GLS share is at least 2 standard errors above 0.
 
+Each called share's 95 % interval (2026-12-13) is the wider of its two evaluations of the same quantity: the whole-procedure block bootstrap and the bounded posterior on the simplex (the banana), as the share's uncertainty is the larger of its Type A and Type B evaluations elsewhere in the chain. The bootstrap alone missed the trade between a small called cell and the unknown-cell column.
+
 ### stage_seq_atlas.py::_bh_called
 Benjamini-Hochberg at q = 0.05 on one-sided p-values: True for the cells called present.
 
@@ -5293,6 +5297,9 @@ The union-find root of a called cell in the lineage grouping (path halving).
 
 ### stage_seq_atlas.py::deconvolve_called._blocks
 One bootstrap draw of the markers in blocks of 50 consecutive markers in genomic order (a block bootstrap), so the call's intervals carry the person-to-person covariance along the genome.
+
+### stage_seq_atlas.py::counts_on_line
+The effective calls on the calibrated scale: a level divided by the line's gain b has its counting variance multiplied by 1/b^2, so each marker's effective calls become n b^2. Unchanged when the line was not applied. Without it the call's weights were too large by 1/b^2 on any sample with b below 1 (every plasma sample), which showed as a chi-square per marker of 1.49 on the planted check (1.23 after) and as false flags in the confidence map.
 
 ### stage_metaa_atlas.py::expected_H_spread
 Edit 286 (development, run_sample.py's spread option; findings F313-F319): the expected disorder at each site of a sequenced sample when its level is drawn around the healthy level with the atlas's person-to-person spread (variance v) and then read as k of n reads, k ~ BetaBinomial; the exact binomial where v is 0. With SPREAD on it replaces the copy correction for whole-sample Met-A, the regions and Met-A in the mix: the copy correction read uneven floor sites as copies where there were none, and a conversion error moved it; the spread is measured by the atlas itself.

@@ -477,6 +477,15 @@ def apply_line(levels, line):
     return {k: float(min(1.0, max(0.0, (v - a) / b))) for k, v in levels.items()}
 
 
+
+def counts_on_line(counts, line):
+    """The effective calls on the calibrated scale: a level divided by b has its counting variance multiplied by 1/b^2, so each marker's
+    effective calls are n b^2 (the weights then carry the calibration's own stretch of the noise). Unchanged when the line was not applied."""
+    if not line or not line.get("applied") or counts is None: return counts
+    b = float(line["b"])
+    if not (b > 0.2): return counts
+    return {k: float(v) * b * b for k, v in counts.items()} if isinstance(counts, dict) else counts * (b * b)
+
 def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02, ucol=None, bcol=None):
     """The Deconvolver's sequencing solver (register DECONV-SOLVER OPTION E RESULT, 2026-12-11; W5's bars met: pure 74/74, absent-cell intervals
     contain 0 in 100 %, planted shares inside 94.7 %, no share below 0, sum 1).
@@ -536,13 +545,13 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
             if z < 2: keep[k] = False
         return keep, z_of
     c0, Zc = confirm(yy, A, S, nn, c0); rejected = call(sh) & ~c0; rejected[K:] = False
-    banana = dict(status="NOT_RUN"); lineages = []
+    banana = dict(status="NOT_RUN"); lineages = []; _blo = _bhi = None
     try:   # stage 6, faint shares (the banana: CosmoMC's bounded posterior at the zero wall) and cells the data cannot separate (lineages, Fisher)
         import stage_deconv_tools as _DT
         _s = np.flatnonzero(sh > 0); _p, _v = _var(yy, A, S, nn, sh[_s], _s); W_ = 1.0 / _v
         Hf = A.T @ (A * W_[:, None]); bf = A.T @ (W_ * yy)
         Dr = _DT.sample_simplex(Hf, bf, np.clip(sh, 1e-6, None), n_sweeps=300, burn=75, thin=3, seed=seed)
-        pm, psd = Dr.mean(0), Dr.std(0); q95 = np.percentile(Dr, 95, 0); lo_, hi_ = np.percentile(Dr, 2.5, 0), np.percentile(Dr, 97.5, 0)
+        pm, psd = Dr.mean(0), Dr.std(0); q95 = np.percentile(Dr, 95, 0); lo_, hi_ = np.percentile(Dr, 2.5, 0), np.percentile(Dr, 97.5, 0); _blo, _bhi = lo_, hi_
         names = cells + (["unknown cell"] if U is not None else []) + (["plasma background"] if Bg is not None else [])
         rd = {}
         for k in range(KU):
@@ -613,6 +622,8 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
         fa = norm1(D21._solve(yy[i], Ai, Si, lab_w, n=ni)); ci = call(fa) & ~rejected; Bs.append(refit(yy[i], Ai, Si, ni, ci) if ci[:K].any() else fa)
     Bs = np.array(Bs); mB = np.median(Bs, 0)
     l2 = np.maximum(point + np.percentile(Bs, 2.5, 0) - mB, 0.0); h2 = np.maximum(point + np.percentile(Bs, 97.5, 0) - mB, 0.0)
+    if _blo is not None:   # each called share's interval: the wider of its two evaluations, the whole-procedure block bootstrap and the bounded posterior
+        for k in np.flatnonzero(c0[:K]): l2[k] = min(l2[k], max(float(_blo[k]), 0.0)); h2[k] = max(h2[k], float(_bhi[k]))
     return dict(shares={c: float(v) for c, v in zip(cells, point)}, raw_sum=tot, interval_95={c: [float(a), float(b)] for c, a, b in zip(cells, l2, h2)},
                 all_cell_fit={c: float(v) for c, v in zip(cells, sh)}, called=[cells[k] for k in np.flatnonzero(c0[:K])], sites_used=int(m.sum()),
                 unknown_cell=_unk(point, l2, h2), background=(None if Bg is None else dict(status="OK", share=round(float(point[KB]), 5), all_cell_fit=round(float(sh[KB]), 5),
