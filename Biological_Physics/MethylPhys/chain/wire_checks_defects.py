@@ -54,8 +54,10 @@ def W_SPHERE_TOOLS(seed=23):
     ok_b = json.dumps(S0[0]["whole"], sort_keys=True, default=str) == json.dumps(rec["whole"], sort_keys=True, default=str) and \
         json.dumps(S0[0]["jobs"], sort_keys=True, default=str) == json.dumps(rec["jobs"], sort_keys=True, default=str)
     Ts = [0.8, 1.0, 1.2]; S = LS.sweep_v3(Cc, umap, sh, "ATLAS_TERM_LAW", Ts, mols=HM, r=d, C=C)
-    rel = [abs(x["whole"]["hold_vs_law"] * t / x["whole"]["hold_vs_law_raw"] - 1) for x, t in zip(S, Ts)]
-    ok_c = all(r_ <= 1e-3 for r_ in rel)
+    # 2026-12-13 (register THE LABORATORY TERM ACTS ON HELD CALLS): T sits in the expectation on held calls, so the reading is never divided by T
+    # (hold_vs_law equals hold_vs_law_raw at every T) and a larger T raises the expected losses, so the reading falls as T rises
+    rel = [abs(x["whole"]["hold_vs_law"] / x["whole"]["hold_vs_law_raw"] - 1) for x in S]; hv = [x["whole"]["hold_vs_law"] for x in S]
+    ok_c = all(r_ <= 1e-3 for r_ in rel) and all(hv[i] > hv[i + 1] for i in range(len(hv) - 1))
     ok_d = LC.ATLAS_TERM_LAW == before
     try: LS.sweep_v3(Cc, umap, sh, "DG_ATP", [1.0], mols=HM, r=d, C=C); ok_e = False
     except ValueError: ok_e = True
