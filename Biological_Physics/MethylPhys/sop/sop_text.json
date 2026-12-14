@@ -352,6 +352,11 @@
    "text": "Evidence families. A candidate cell is confirmed only when the call holds (family 1: the same markers through different methods) and evidence from other CpGs (family 2: the two marker halves, birthmarks stacked genome-wide, its own unique runs and valleys) or from different physics (family 3: the law fingerprint, the restore balance on its own molecules, the Information Sphere's angle with and without it, molecules read by origin, fragments) backs it, with no more independent witnesses against than for. Agreement within family 1 alone is not evidence; it shows the answer does not hinge on one method. The identification comparison table shows each family's readings and the verdict."
   },
   {
+   "key": "id_arrays",
+   "title": "Identification on arrays",
+   "text": "Identification on arrays. An array sample is identified in the same order as a sequenced one, with what an array can support: probes on chrX, chrY or unplaced set aside; no calibration line (the array transfer curve is not solved, so arrays stay on IAM-Atlas v2.1, measured on purified cells); each probe weighted by the reference's spread and the laboratory term; the call with the unknown-cell column, confirmation, the bounded posterior, lineages, the second method, reliability and the confidence map; then the witnesses an array can give: the marker halves and the birthmark stack at the probes that carry each cell's identifiers (different CpGs) and the Information Sphere's angle with and without each cell on the probes outside the call (different physics). Arrays carry one level per probe and no molecules, so the restore balance, molecules by origin, fragments and the law fingerprint are not available; the evidence-family rule then rests on the call, the other CpGs and the Sphere. Main's commissioned array solver's shares are printed beside for comparison."
+  },
+  {
    "key": "id_compare",
    "title": "Every tool side by side for each candidate cell",
    "text": "After the witnesses, the one button writes identification_compare: one row per candidate cell with every identification tool's reading beside the others and how many agree with the Deconvolver. Read it before the scores. When the tools that share the Deconvolver's markers agree but the birthmark stack disagrees, the cell's presence rests on one set of markers only."

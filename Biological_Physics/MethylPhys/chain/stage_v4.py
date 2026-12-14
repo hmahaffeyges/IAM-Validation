@@ -31,6 +31,8 @@ def atlas_panel():
     import pyarrow.parquet as pq
     return [n for k in (1, 2, 3) for n in pq.ParquetFile(os.path.join(D21.ATLAS, f"mu_part{k}.parquet")).schema_arrow.names if n not in ("cpg", "__index_level_0__")]
 
+ARRAY_PLANCK_ORDER = True   # 2026-12-14: arrays through identification in Planck's order (stage_array_identify)
+
 def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None):
     if seqref is not None:   # 2026-10-30 (plan 35.30, development): a sequenced sample split on the IAM Sequencing Atlas (stage_seq_atlas.deconv_reference_of)
         R, M = seqref; panel = list(R["cells"]); ref = "Atlas_IAMCell_v3"   # WIRE-DECONV 2026-12-09
@@ -56,6 +58,14 @@ def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None):
         import stage_seq_atlas as _SQv3; d = _SQv3.deconvolve_v3(b, R, M, counts=counts)
         rec.update(solver="main's weighted non-negative fit, cells called present (Benjamini-Hochberg 5 %, share >= 2 SE), the called cells refitted; "
                           "intervals from bootstrapping the whole procedure", cells_called=d.get("called"), all_cell_fit=d.get("all_cell_fit"), unknown_cell=d.get("unknown_cell"), confirmation=d.get("confirmation"), confidence_map=d.get("confidence_map"), background=d.get("background"))   # UNKNOWN-CELL, AT17 (2026-12-13)
+    elif ARRAY_PLANCK_ORDER and not sequencing:   # 2026-12-14: arrays identified in Planck's order (stage_array_identify), on IAM-Atlas v2.1
+        import stage_array_identify as _AID; d = _AID.identify(b, R, M)
+        rec.update(solver="main's weighted non-negative fit on IAM-Atlas v2.1, probes on chrX, chrY and unplaced set aside, the unknown-cell column, cells called present (Benjamini-Hochberg 5 %, share >= 2 SE) and confirmed by their own stacked contrast, the called cells refitted; intervals from bootstrapping the whole procedure",
+                   cells_called=d.get("called"), all_cell_fit=d.get("all_cell_fit"), unknown_cell=d.get("unknown_cell"), confirmation=d.get("confirmation"), confidence_map=d.get("confidence_map"),
+                   array_identification=d.get("array"), marker_ids=d.get("marker_ids"))
+        try:   # main's commissioned array solver beside, for comparison on the same sample (never in place of the call)
+            _dm = D21.deconvolve(b, R, M); rec["main_solver_beside"] = {c: round(float(v), 4) for c, v in _dm["shares"].items()}
+        except Exception as _e_m: rec["main_solver_beside"] = dict(status="ERROR", reason=f"{type(_e_m).__name__}: {_e_m}"[:160])
     else:
         d = D21.deconvolve(b, R, M, counts=counts)
     com = set(D21.DECONV_V21_COMMISSIONING["cells"]) if list(panel) == list(D21.BLOOD6) else set()   # commissioned on the six-cell panel only

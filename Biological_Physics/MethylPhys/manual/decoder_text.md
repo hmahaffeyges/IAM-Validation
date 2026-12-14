@@ -2173,6 +2173,8 @@ Restored to the signed-off math (2026-12-11): The Deconvolver's share stage. For
 
 Solver by reference (2026-12-12). A sequenced sample read on Atlas_IAMCell v3 goes to stage_seq_atlas.deconvolve_v3, the sequencing solver. It starts from main's weighted non-negative fit on every cell, calls the cells present (Benjamini-Hochberg 5 % and a share of at least 2 standard errors), and refits the called cells alone. Each interval comes from bootstrapping the whole procedure. The record names the solver, the cells called and the all-cell fit. An array sample read on IAM-Atlas v2.1 keeps main's solver unchanged. Before this date the v3 case called main's solver directly, so the called-cell refit never reached the one button.
 
+Arrays (2026-12-14, ARRAY_PLANCK_ORDER): an array sample is identified in Planck's order (stage_array_identify.identify) on IAM-Atlas v2.1, and main's commissioned array solver's shares are kept beside (main_solver_beside) for comparison, never in place of the call.
+
 ### stage_v4.py::count_sequencing
 Counts a `.pat` file (gzipped or plain) on the hg19 tiles, or an aligned BAM against its reference FASTA, with Stage Q2's one counter.
 
@@ -5275,6 +5277,8 @@ Each called share's 95 % interval (2026-12-13) is the wider of its two evaluatio
 
 The marker halves (2026-12-14, evidence family 2): the markers are split into two halves by alternating genome blocks of HALF_BLOCK = 10,000 CpG numbers (about 1 Mb), and each half is fitted alone with the signed-off fit and its inverse-variance error. As Planck reads half-missions, detection stays with the full call; the halves test consistency: a called cell is supported when it shows in each half (share at least 1 SE) and the halves agree within 2 combined SE. Recorded under confirmation.halves.
 
+site_num (2026-12-14): on arrays each probe's CpG number from the atlas's key, used for the marker halves' genome blocks and the block bootstrap's genome order; sequencing markers are already CpG numbers.
+
 ### stage_seq_atlas.py::_bh_called
 Benjamini-Hochberg at q = 0.05 on one-sided p-values: True for the cells called present.
 
@@ -6674,6 +6678,9 @@ Stage 6 of identification: each called cell's independent witnesses, read from w
 
 Evidence families (2026-12-14): three more witnesses join (the marker halves, family 2; the restore balance on the cell's own molecules and the Information Sphere's with-and-without angle, family 3), and the confirmation rule is the families' rule (stage_id_families.verdict) rather than a count of witnesses against. A cell not confirmed has its scores withheld with the reason.
 
+### stage_witnesses.py::witnesses_array
+Stage 6 on an array: each called cell's witnesses an array can give, by family (the second method, family 1; the marker halves and the birthmark stack, family 2; the Sphere's with-and-without angle, family 3) and the family rule. Molecule witnesses and the law fingerprint need reads and do not exist on arrays; the record says so. An unconfirmed cell's per-cell array readings are marked withheld with the reason.
+
 ### stage_compare.py::table
 Every identification tool's finding for each candidate cell, side by side, as Planck compared its separation methods: the Deconvolver's called share and interval, the all-cell fit, the second method (unconstrained inverse-variance), the banana (bounded posterior), the birthmarks stacked with brilliance weights, the matched filter (constrained ILC), the tools' own fit, molecules read by origin, the law channel, the cell's own evidence z, reliability by injection and the witnesses. A row for every cell any tool names. Each share-type reading is compared with the Deconvolver's share (agree when within 2 combined standard errors). Tools that read the same markers through the same model agree with one another by construction; the birthmark stack reads other CpGs and is the independent column. Nothing here changes a result.
 
@@ -6702,4 +6709,19 @@ The restore balance on the cell's own molecules (family 3): at the cell's unique
 
 ### stage_id_families.py::verdict
 The confirmation rule across evidence families: family 1 (same markers, different method) must hold, meaning the cell is called and the bounded posterior detects it; family 2 (different CpGs) or family 3 (different physics) must back it with at least one witness for; and the independent witnesses against (families 2 and 3) must not outnumber those for. Returns each family's witnesses for and against and the reason when a cell is not confirmed.
+
+### stage_array_identify.py::_key
+The atlas's probe-to-CpG key (atlas/v2.1/sites_sequencing_key.parquet): each array probe's CpG number in the hg19 numbering, one per probe.
+
+### stage_array_identify.py::unknown_levels
+The unknown cell's levels at the array markers: at each marker the majority state of the atlas's cells (methylated when more than half the cells are above one half), at the median level of the cells on that side, as the sequencing unknown column takes the law's majority state.
+
+### stage_array_identify.py::identify
+Identification in Planck's order on an array sample: probes on chrX, chrY or unplaced set aside before the call (stage 1); no calibration line, because the array transfer curve is not solved and arrays stay on IAM-Atlas v2.1 (stage 2, recorded); each probe weighted by the reference's spread and the laboratory term (stage 3; no reads on an array); the call (deconvolve_called) with the unknown-cell column, the called-cell refit, confirmation by each cell's own stacked contrast, the bounded posterior, lineages, the second method, reliability by injection, the confidence map and the two marker halves, probes numbered by their CpG through the atlas's key.
+
+### stage_array_identify.py::array_stack
+The birthmark stack on an array (evidence family 2): each cell's stable identifiers (atlas v3 identifiers_stable) at the probes that carry them, each probe taken as 100 effective calls (a counting SD of 0.05 at one half), read by stage_atlas_layers.identifier_stack in the sample's own shares.
+
+### stage_array_identify.py::array_sphere
+The Information Sphere's with-and-without test on an array (family 3): every probe outside the call's markers with a level and every cell's atlas level; the angle to the share-weighted expected level in chi-square form (100 effective calls per probe); each cell removed and the others renormalized; the error from a jackknife over 40 genome blocks in the atlas's genome order.
 

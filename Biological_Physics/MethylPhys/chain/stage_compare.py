@@ -31,7 +31,7 @@ def table(o):
     allfit = (cs.get("all_cell_fit") or {}) if isinstance(cs.get("all_cell_fit"), dict) else {}
     called = set(cs.get("cells_called") or [c for c, v in dec.items() if (v.get("share") or 0) > 0])
     gls = cf.get("second_method") or {}; ban = ((cf.get("banana") or {}).get("cells") or {}); zc = cf.get("z") or {}; rel = cf.get("reliability_by_injection") or {}
-    stk = (((o.get("atlas_layers") or {}).get("identifier_stack") or {}).get("cells") or {})
+    stk = (((o.get("atlas_layers") or {}).get("identifier_stack") or {}).get("cells") or {}) or ((o.get("array_identifier_stack") or {}).get("cells") or {})   # arrays: the stack at the probes
     dtc = {c["cell"]: c for c in ((o.get("deconv_tools") or {}).get("cells") or []) if isinstance(c, dict) and "cell" in c}
     org = (((o.get("deconv_tools") or {}).get("read_origin") or {}).get("cells") or {})
     lch = ((o.get("deconv_tools") or {}).get("law_channel") or {}); lsh = lch.get("shares") or {}; lse = lch.get("share_se_model") or {}

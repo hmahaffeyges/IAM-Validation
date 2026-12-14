@@ -1632,6 +1632,19 @@ def main():
                 for _k in ("array_globe", "array_distance", "array_entropy", "array_clustering", "array_law_projection", "array_derived"):
                     o[_k] = dict(status="NOT_RUN", reason="needs the array's values and the Deconvolver's cell shares")
             # ===== end ARRAY-LAW =====
+            if beta is not None and _shA and (o.get("cell_shares") or {}).get("cells_called") is not None:   # 2026-12-14: arrays' witnesses and the side-by-side tables
+                import stage_array_identify as _AID, stage_witnesses as _WITa, stage_compare as _CMPa
+                _bA2 = _pd.Series(beta, dtype="float64")
+                try: o["array_identifier_stack"] = _AID.array_stack(_bA2, _shA)
+                except Exception as e: o["array_identifier_stack"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+                try: o["array_sphere"] = _AID.array_sphere(_bA2, _shA, exclude=(o.get("cell_shares") or {}).get("marker_ids"))
+                except Exception as e: o["array_sphere"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+                try: _WITa.witnesses_array(o)
+                except Exception as e: o["candidate_witnesses"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+                try: o["identification_compare"] = _CMPa.table(o)
+                except Exception as e: o["identification_compare"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+                try: o["where_compare"] = _CMPa.where_table(o)
+                except Exception as e: o["where_compare"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if seq and (a.pat or a.bam):   # chain v4 Stage Q2 - IAM-A against the sample's own reference (commissioned 2026-10-17)
         import stage_v4 as V4, stage_q2_selfref as _Q2
         cells = set(_Q2.shape_reference()["cells"])

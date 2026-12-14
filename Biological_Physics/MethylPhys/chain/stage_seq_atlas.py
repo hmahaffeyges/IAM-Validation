@@ -488,7 +488,7 @@ def counts_on_line(counts, line):
 
 HALF_BLOCK = 10000   # CpGs per alternating genome block for the marker halves (about 1 Mb; 2026-12-14)
 
-def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02, ucol=None, bcol=None):
+def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02, ucol=None, bcol=None, site_num=None):
     """The Deconvolver's sequencing solver (register DECONV-SOLVER OPTION E RESULT, 2026-12-11; W5's bars met: pure 74/74, absent-cell intervals
     contain 0 in 100 %, planted shares inside 94.7 %, no share below 0, sum 1).
     1. Main's signed-off fit: weighted non-negative least squares on every cell (stage_deconv_v21._solve), normalized; its interval from resampled
@@ -595,7 +595,8 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
     except Exception as _e_s: second = dict(status="ERROR", reason=f"{type(_e_s).__name__}: {_e_s}"[:160])
     halves = {}
     try:   # family 2 (2026-12-14): the call on two disjoint halves of the markers, alternating genome blocks of HALF_BLOCK CpGs, as Planck reads half-missions
-        _hb = (np.asarray([int(float(x)) for x in sites]) // HALF_BLOCK) % 2; _out = {}
+        _nums = [(site_num.get(x) if site_num is not None else int(float(x))) for x in sites]   # arrays: each probe's CpG number from the atlas's key
+        _hb = np.asarray([(int(v) // HALF_BLOCK) % 2 if v is not None and v == v else (abs(hash(str(x))) % 2) for v, x in zip(_nums, sites)]); _out = {}
         for h in (0, 1):
             ix = np.flatnonzero(_hb == h)
             if len(ix) < 50: raise ValueError(f"half {h} has {len(ix)} markers")
@@ -630,7 +631,8 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
         return dict(shares={c: float(v) for c, v in zip(cells, point)}, raw_sum=tot, interval_95={c: [float(v), float(v)] for c, v in zip(cells, point)},
                     all_cell_fit={c: float(v) for c, v in zip(cells, sh)}, called=[cells[k] for k in np.flatnonzero(c0[:K])], sites_used=int(m.sum()), boot=0, unknown_cell=_unk(point),
                     share_sum=float(point.sum()), min_share=float(point.min()), solver="called-cell refit (point only)", confirmation=confirmation, confidence_map=conf)
-    _o = np.argsort(np.array([int(x) for x in sites])); _nb = max(1, len(yy) // 50)   # markers in genomic order, blocks of 50 (covariance along the genome)
+    _gn = [(site_num.get(x) if site_num is not None else int(float(x))) for x in sites]   # arrays: probes ordered by their CpG number
+    _o = np.argsort(np.array([int(v) if v is not None and v == v else 10 ** 12 for v in _gn]), kind="stable"); _nb = max(1, len(yy) // 50)   # markers in genomic order, blocks of 50 (covariance along the genome)
     def _blocks(rg):
         e_ = np.linspace(0, len(yy), _nb + 1).astype(int); pick = rg.integers(0, _nb, _nb)
         return np.concatenate([_o[e_[b_]:e_[b_ + 1]] for b_ in pick])

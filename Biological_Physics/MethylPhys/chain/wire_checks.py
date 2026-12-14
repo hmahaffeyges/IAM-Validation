@@ -1999,6 +1999,45 @@ def W_ID_FAMILIES(seed=21):
 CHECKS["W_ID_FAMILIES"] = W_ID_FAMILIES
 
 
+
+
+def W_ARRAY_ID(seed=9):
+    """Identification in Planck's order on an array (2026-12-14), on a planted array atlas: 8 cells, 2,400 marker probes (each cell unmethylated
+    at its own 300), 300 of them on chrX. The sample: cells 0, 1, 2 at 0.6, 0.3, 0.1, probe noise SD 0.03.
+    (a) the chrX probes are set aside before the call; (b) exactly cells 0, 1, 2 are called with every planted share inside its 95 % interval;
+    (c) each called cell shows in both marker halves and the halves agree; (d) the array witness rule confirms the three planted cells from the
+    halves and the second method, and records that molecule witnesses do not exist on arrays; (e) a false cell planted into the called list
+    with nothing behind it is not confirmed."""
+    import pandas as pd, stage_array_identify as AI, stage_array_law as AW, stage_witnesses as WT
+    rng = np.random.default_rng(seed); K, per = 8, 300; M = [f"cg{k:07d}" for k in range(K * per)]
+    mu = np.full((K * per, K), 0.9)
+    for k in range(K): mu[k * per:(k + 1) * per, k] = 0.05
+    mu = np.clip(mu + rng.normal(0, 0.02, mu.shape), 0.01, 0.99); cells = [f"c{k}" for k in range(K)]
+    R = dict(cells=cells, mu=pd.DataFrame(mu, index=M, columns=cells), sd=pd.DataFrame(np.full(mu.shape, 0.03), index=M, columns=cells), spread="mean_only", lab_sd=0.02)
+    chrom = np.array(["chr1"] * len(M)); chrom[rng.choice(len(M), 300, replace=False)] = "chrX"
+    _sc, _key = AW.site_chromosomes, AI._key
+    AW.site_chromosomes = lambda ids: np.array([chrom[M.index(x)] for x in ids])
+    AI._key = lambda: pd.Series(np.arange(len(M)) * 400 + 1, index=M)   # 400 CpG numbers apart: alternate halves every 25 probes
+    try:
+        f = np.zeros(K); f[:3] = [0.6, 0.3, 0.1]
+        beta = pd.Series(np.clip(mu @ f + rng.normal(0, 0.03, len(M)), 0, 1), index=M)
+        d = AI.identify(beta, R, M, boot=60, seed=seed)
+    finally: AW.site_chromosomes, AI._key = _sc, _key
+    ok_a = d["array"]["masks"]["set_aside_markers"] == 300 and not any(chrom[M.index(x)] == "chrX" for x in d["marker_ids"])
+    ins = [d["interval_95"][c][0] - 1e-3 <= f[k] <= d["interval_95"][c][1] + 1e-3 for k, c in enumerate(cells[:3])]
+    ok_b = set(d["called"]) == {"c0", "c1", "c2"} and all(ins)
+    hv = d["confirmation"]["halves"]["cells"]; ok_c = all(hv[c]["shows_in_both"] and hv[c]["agree"] for c in ("c0", "c1", "c2"))
+    o = dict(cell_shares=dict(cells_called=list(d["called"]) + ["c7"], confirmation=d["confirmation"], cells=[dict(cell=c, share=d["shares"][c]) for c in cells]))
+    o["cell_shares"]["confirmation"]["halves"]["cells"]["c7"] = dict(shows_in_both=False, agree=True)
+    WT.witnesses_array(o); W = o["candidate_witnesses"]
+    ok_d = all(W["cells"][c]["confirmed"] for c in ("c0", "c1", "c2")) and "molecule witnesses" in W["not_on_arrays"]
+    ok_e = not W["cells"]["c7"]["confirmed"]
+    return ok_a and ok_b and ok_c and ok_d and ok_e, dict(called=d["called"], shares={c: round(d["shares"][c], 4) for c in cells[:4]}, inside=ins, halves={c: hv[c] for c in ("c0", "c1", "c2")},
+        confirmed={c: W["cells"][c]["confirmed"] for c in W["cells"]}, reasons={c: W["cells"][c]["reason"] for c in W["cells"] if not W["cells"][c]["confirmed"]},
+        checks=dict(masks=ok_a, call=ok_b, halves=ok_c, confirm=ok_d, false_cell=ok_e))
+CHECKS["W_ARRAY_ID"] = W_ARRAY_ID
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

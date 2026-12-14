@@ -69,3 +69,38 @@ def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
         _sp = (_ec.get("separated") or {}).get("cells") or {}
         if isinstance(_sp.get(_c), dict): _sp[_c]["status"] = "NOT_CONFIRMED"; _sp[_c]["reason"] = "not confirmed across the evidence families (candidate_witnesses): " + (_W.get(_c) or {}).get("reason", "")
     return o
+
+
+def witnesses_array(o):
+    """Stage 6 on an array sample (2026-12-14): each called cell's witnesses that an array can give, grouped by evidence family: the second
+    method (family 1); the marker halves and the birthmark stack at the probes carrying the cell's identifiers (family 2); the Information
+    Sphere's with-and-without angle on the probes outside the call's markers (family 3). No molecule witnesses exist on arrays. The family rule
+    (stage_id_families.verdict) decides; an unconfirmed cell's share is marked and its per-cell readings withheld."""
+    import stage_id_families as _FAM
+    cs = o.get("cell_shares") or {}; cf = cs.get("confirmation") or {}
+    hv = ((cf.get("halves") or {}).get("cells") or {}); bn = ((cf.get("banana") or {}).get("cells") or {}); sm_ = cf.get("second_method") or {}
+    st = ((o.get("array_identifier_stack") or {}).get("cells") or {}); sp = o.get("array_sphere") or {}
+    W = {}; unconf = []
+    for c in (cs.get("cells_called") or []):
+        w = {}
+        if hv.get(c): w["marker_halves"] = bool(hv[c].get("shows_in_both") and hv[c].get("agree"))
+        if isinstance(sm_.get(c), dict) and sm_[c].get("agrees") is not None: w["second_method_gls"] = bool(sm_[c]["agrees"])
+        s_ = st.get(c) or {}
+        if s_.get("stacked_share_over_se") is not None: w["birthmarks_stacked"] = bool(s_["stacked_share_over_se"] >= 2)
+        sw = (sp.get("cells") or {}).get(c) or {}
+        if "supports" in sw: w["sphere_with_without"] = bool(sw["supports"])
+        f1 = bool((bn.get(c) or {}).get("reading") == "detected") if bn else True
+        vd = _FAM.verdict(w, f1); W[c] = dict(witnesses=w, against=sum(1 for v in w.values() if v is False), confirmed=vd["confirmed"], families=vd["families"], reason=vd["reason"])
+        if not vd["confirmed"]: unconf.append(c)
+    o["candidate_witnesses"] = dict(status="OK", route="array", cells=W, not_confirmed=unconf, sphere=sp,
+                                    family_rule=_FAM.__doc__.split("A cell is CONFIRMED")[1].strip().replace("\n", " "),
+                                    not_on_arrays="molecule witnesses (restore balance, molecules by origin, molecules assigned, fragments) and the law fingerprint need reads; an array carries one level per probe")
+    for r in (cs.get("cells") or []):
+        if isinstance(r, dict) and r.get("cell") in W: r["confirmed"] = W[r["cell"]]["confirmed"]
+    for k in ("met_a_each_cell", "cscore_each_cell"):
+        sec = o.get(k)
+        cells = (sec.get("cells") if isinstance(sec, dict) else None) or {}
+        if isinstance(cells, dict):
+            for c in unconf:
+                if isinstance(cells.get(c), dict): cells[c]["confirmed"] = False; cells[c]["withheld"] = "not confirmed across the evidence families (candidate_witnesses): " + W[c]["reason"]
+    return o
