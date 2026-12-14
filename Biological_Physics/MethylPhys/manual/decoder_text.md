@@ -1383,6 +1383,8 @@ Identification in Planck's order (2026-12-13): on a sequenced sample, after the 
 
 The candidates' independent witnesses (2026-12-13), after each cell's score is read and before the mixture's maintenance: for every called cell, its birthmarks stacked with brilliance weights (atlas_layers.identifier_stack, z >= 2), its own unique runs (its molecules' share at least 2 standard errors above 0, held and bare), and LAWPRINT naming its type (law_fingerprint.consistent_with_type). A cell two witnesses speak against is not confirmed: each_cell.cells[cell].confirmed = False and its separated score's status NOT_CONFIRMED. The record is candidate_witnesses. The laboratory-split maps calibrate the laboratory term; a per-candidate laboratory split is owed.
 
+More witnesses (2026-12-13): each called cell is also read by the ILC matched filter with brilliance weights (deconv_tools filter_share at least 2 SE), the tools' stack (stack_z >= 2), its molecules read by origin (read_share at least 2 SE) and, when the fragment channel ran, its read-level assignment; candidate_witnesses carries each and the cell's reliability by injection. The separated score takes the calibration line's unmethylated admixture as its background part.
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
@@ -5245,6 +5247,8 @@ Planck's order (2026-12-13): the call reads levels already masked, calibrated by
 
 Faint shares and inseparable cells (2026-12-13). After the confirmation, the shares' posterior on the simplex is drawn (stage_deconv_tools.sample_simplex: flat prior, the zero wall kept; CosmoMC's bounded intervals, the banana), with each marker weighted at the all-cell mixture. Every called cell, the unknown cell and any cell with an all-cell share above 0.001 is read on it: detected when its posterior mean is at least 2 posterior standard deviations above 0, otherwise reported as not detected with its 95 % upper limit. A called cell the posterior does not hold above zero is not called. Called cells whose posterior shares correlate at or below the lineage convention (LINEAGE_RHO) are grouped (lineages, the Fisher directions the data cannot separate); a group's summed share and interval are the reading. Both are in confirmation.banana and confirmation.lineages.
 
+Reliability by injection and the genome's covariance (2026-12-13): each called cell's reliability is the share of 20 redraws of the fitted mixture, at the sample's own calls, in which the confirmation still keeps it (Planck's Monte Carlo quality assessment). The whole-procedure bootstrap draws markers in blocks of 50 in genomic order, so the intervals carry the covariance along the genome.
+
 ### stage_seq_atlas.py::_bh_called
 Benjamini-Hochberg at q = 0.05 on one-sided p-values: True for the cells called present.
 
@@ -5269,6 +5273,8 @@ The plasma background's level at each v3 marker (AT17, the CMB foreground templa
 ### stage_seq_atlas.py::prepare_v3
 Stages 1-3 of identification, before the call, in Planck's order. 1. Masks: markers on a set-aside bit (sex chromosomes, chrM, allelic candidates) leave the call, as Planck masks the Galactic plane before calibrating. 2. The platform calibration line: level_read = a + b level_law, read on the atlas's all-held and all-bare CpGs (percell_ref_v3.npz), which every cell holds alike and so carry no identity; their expected levels are the law's (tier1 law_level, median over the cells, weighted by the sample's calls). Two points give b = (held read - bare read) / (held law - bare law) and a = bare read - b x bare law, each with its binomial standard error. b below 1 is a gain below 1 or an admixture of fully unmethylated DNA (the plasma background): on bisulfite levels they act the same, so the line removes the background before the call; a is the false-mark offset. 3. Noise: the sample's own overdispersion phi from its two read halves at the markers (measure_phi); each marker's calls enter the call's weights as calls / phi. Returns the kept markers, their levels and effective calls, the line and the record (bundle identification_prep).
 
+The certificate (2026-12-13): the line also records the held-axis loss ratio (1 - held read)/(1 - held law), the laboratory's held-call term with any admixture in it, and 1 - b with its standard error. The read halves' null test: phi within 1 + 2 sqrt(2/units) means the half-difference reads counting alone.
+
 ### stage_seq_atlas.py::apply_line
 The calibration line applied: the call reads (level - a) / b, clipped to [0, 1]. Levels pass unchanged when the line was not read, or when b is implausibly small (0.2 or less).
 
@@ -5280,6 +5286,9 @@ Stage 6, each candidate confirmed on its own evidence: for every called atlas ce
 
 ### stage_seq_atlas.py::deconvolve_called._f
 The union-find root of a called cell in the lineage grouping (path halving).
+
+### stage_seq_atlas.py::deconvolve_called._blocks
+One bootstrap draw of the markers in blocks of 50 consecutive markers in genomic order (a block bootstrap), so the call's intervals carry the person-to-person covariance along the genome.
 
 ### stage_metaa_atlas.py::expected_H_spread
 Edit 286 (development, run_sample.py's spread option; findings F313-F319): the expected disorder at each site of a sequenced sample when its level is drawn around the healthy level with the atlas's person-to-person spread (variance v) and then read as k of n reads, k ~ BetaBinomial; the exact binomial where v is 0. With SPREAD on it replaces the copy correction for whole-sample Met-A, the regions and Met-A in the mix: the copy correction read uneven floor sites as copies where there were none, and a conversion error moved it; the spread is measured by the atlas itself.
@@ -5671,6 +5680,9 @@ The bisulfite non-conversion rate measured where no cell writes, when the input 
 
 ### run_sample.py::_stop_bundle
 A run that stops writes a bundle (2026-12-12). When the one button exits with code 2 (the sample's own data failed a check: intake, coverage, platform, calibration) or 3 (the machine), and no bundle was written yet, it writes one at the bundle path with status STOPPED, the exit code, who stopped it (the sample or the machine), every reason as Stage 0 prints them (check, value measured, limit, where the limit comes from, what it means, what to do), the intake record, the command and the chain commit. --no-bundle writes none. Planted check W_STOP_BUNDLE: a damaged IDAT pair stops with code 2 and leaves that bundle.
+
+### run_sample.py::_bg_line
+Stage 7: the unmethylated admixture the calibration line measured (1 - b, when at least 2 standard errors above 0) and the bare axis's law level, given to the separated score as its known background part; nothing when the line was not applied.
 
 ### stage_atlas_layers.py::mask_bits
 Reads `tier0/dictionary.json` key `mask_bits` ({bit: name}). Returns the map and the bits set aside from autosomal readings: those named chrX, chrY, chrM and allelic candidate. No law pieces.
