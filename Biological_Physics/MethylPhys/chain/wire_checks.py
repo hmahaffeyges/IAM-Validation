@@ -1895,6 +1895,32 @@ def W_ID_ORDER(seed=5):
 CHECKS["W_ID_ORDER"] = W_ID_ORDER
 
 
+
+
+def W_ID_WITNESSES():
+    """Stage 6 witnesses (ID-TOOLBOX, 2026-12-13) on a planted bundle: cell X with every witness for it, cell Y (a false call) with its
+    stacked birthmarks, matched filter, own unique runs and sibling markers against it, cell Z of X's lineage with mixed witnesses (one against).
+    (a) X is confirmed with no witness against; (b) Y is not confirmed, its each_cell record says so and its separated score reads NOT_CONFIRMED;
+    (c) Z stays confirmed (one witness against is not enough); (d) the sibling and molecule-assignment witnesses are read."""
+    import stage_witnesses as WT
+    o = dict(each_cell=dict(status="OK", cells={"X": dict(bare=dict(status="OK", pi=0.3, se=0.02), held=dict(status="OK", pi=0.3, se=0.03), law_fingerprint=dict(consistent_with_type=True)),
+                                                 "Y": dict(bare=dict(status="OK", pi=0.001, se=0.01)), "Z": dict(bare=dict(status="OK", pi=0.1, se=0.02))},
+                                separated=dict(cells={"X": dict(status="OK"), "Y": dict(status="OK"), "Z": dict(status="OK")})),
+             atlas_layers=dict(identifier_stack=dict(cells={"X": dict(stacked_share_over_se=8.0), "Y": dict(stacked_share_over_se=0.4), "Z": dict(stacked_share_over_se=0.9)})),
+             deconv_tools=dict(cells=[dict(cell="X", filter_share=0.3, filter_se=0.03, stack_z=9.0), dict(cell="Y", filter_share=0.0, filter_se=0.02, stack_z=0.3),
+                                      dict(cell="Z", filter_share=0.1, filter_se=0.03, stack_z=3.1)]),
+             fragment_channel=dict(assignment=dict(molecules=5000, cells={"X": dict(assigned_share=0.3), "Y": dict(assigned_share=0.0002), "Z": dict(assigned_share=0.1)}),
+                                   siblings=dict(status="OK", pairs={"X | Z": dict(status="OK", first_fraction=0.75, first_fraction_se=0.03), "Y | Z": dict(status="OK", first_fraction=0.01, first_fraction_se=0.02)})))
+    WT.witnesses(o)
+    cw = o["candidate_witnesses"]; W = cw["cells"]
+    ok_a = W["X"]["confirmed"] and W["X"]["against"] == 0
+    ok_b = (not W["Y"]["confirmed"]) and o["each_cell"]["cells"]["Y"].get("confirmed") is False and o["each_cell"]["separated"]["cells"]["Y"]["status"] == "NOT_CONFIRMED"
+    ok_c = W["Z"]["confirmed"] and W["Z"]["against"] == 1
+    ok_d = "sibling_markers" in W["X"]["witnesses"] and "molecules_assigned" in W["Y"]["witnesses"]
+    return ok_a and ok_b and ok_c and ok_d, dict(witnesses=W, not_confirmed=cw["not_confirmed"], checks=dict(confirmed=ok_a, false_call=ok_b, one_against=ok_c, read=ok_d))
+CHECKS["W_ID_WITNESSES"] = W_ID_WITNESSES
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

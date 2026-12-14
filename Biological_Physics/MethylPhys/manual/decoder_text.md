@@ -1389,6 +1389,8 @@ The second method's agreement is one more witness for each called cell (second_m
 
 When the calibration line is applied, the markers' effective calls are put on the calibrated scale as well (counts_on_line: n b^2).
 
+Sibling markers and molecule assignment as witnesses (2026-12-13). For two called cells of one lineage, the fragment channel classes each molecule between them at the markers that separate them most (fragment_channel.siblings); the witness supports a cell when its own side's fraction of the classed molecules is at least 2 standard errors above 0. The read-level assignment (each molecule's posterior over the present cells) supports a cell when its assigned share is at least 2 binomial standard errors above 0 over the molecules assigned. (The assignment witness read a field the record does not carry until this date, so it never fired.)
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
@@ -6642,4 +6644,7 @@ background_share (2026-12-13): the Deconvolver's background share. The called ce
 
 ### stage_percell_sep.py::_infl
 The covariance along the genome in the separated reading: 1 + (F - 1) p, with F the share-weighted sum_factor at the mean run of consecutive CpGs used and p the person term's mean share of each site's variance; multiplies the fit's covariance.
+
+### stage_witnesses.py::witnesses
+Stage 6 of identification: each called cell's independent witnesses, read from what the chain has already measured on the sample: its birthmarks stacked with brilliance weights (z >= 2), the ILC matched filter and the tools' stack, its own unique runs (held and bare, share at least 2 SE above 0), its own valleys, its molecules read by origin, each molecule's assignment over the present cells, the sibling markers that separate it from a cell of its own lineage, the second method's agreement, and the law fingerprint naming its type. Each witness is recorded as for or against; a cell two witnesses speak against is not confirmed: each_cell.cells[cell].confirmed = False and its separated score's status NOT_CONFIRMED. Planted check W_ID_WITNESSES.
 
