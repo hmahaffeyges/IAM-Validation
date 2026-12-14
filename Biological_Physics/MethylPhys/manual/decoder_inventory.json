@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1979,
+   "lines": 1986,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -370,13 +370,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 581,
-     "end": 805,
+     "end": 812,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 225,
+     "lines": 232,
      "doc": "IAM's Law Sphere on Atlas_IAMCell v3. Each pixel read from the sample's molecules by the held-error counter, per CpG, and set against the law's expected point per CpG in the sample's own cell shares (stage_law_sphere.expect_v3, reading_v3). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -391,8 +391,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 807,
-     "end": 865,
+     "line": 814,
+     "end": 872,
      "args": [
       "a",
       "o",
@@ -412,8 +412,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 869,
-     "end": 911,
+     "line": 876,
+     "end": 918,
      "args": [
       "pat"
      ],
@@ -431,8 +431,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 913,
-     "end": 924,
+     "line": 920,
+     "end": 931,
      "args": [
       "a"
      ],
@@ -446,8 +446,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 927,
-     "end": 1972,
+     "line": 934,
+     "end": 1979,
      "args": [],
      "lines": 1046,
      "doc": "",
@@ -481,8 +481,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1221,
-     "end": 1225,
+     "line": 1228,
+     "end": 1232,
      "args": [
       "r"
      ],
@@ -498,8 +498,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1498,
-     "end": 1505,
+     "line": 1505,
+     "end": 1512,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -511,8 +511,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1572,
-     "end": 1574,
+     "line": 1579,
+     "end": 1581,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -524,8 +524,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1813,
-     "end": 1814,
+     "line": 1820,
+     "end": 1821,
      "args": [
       "b",
       "it",
@@ -541,8 +541,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 1933,
-     "end": 1933,
+     "line": 1940,
+     "end": 1940,
      "args": [
       "v"
      ],
@@ -556,8 +556,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 1934,
-     "end": 1942,
+     "line": 1941,
+     "end": 1949,
      "args": [
       "x",
       "depth"
@@ -15965,7 +15965,7 @@
   },
   {
    "file": "stage_atlas_layers.py",
-   "lines": 626,
+   "lines": 653,
    "functions": [
     {
      "file": "stage_atlas_layers.py",
@@ -16532,6 +16532,27 @@
       "CAL_V3"
      ],
      "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
+     "function": "valley_witness",
+     "name": "valley_witness",
+     "line": 627,
+     "end": 652,
+     "args": [
+      "Ccpg",
+      "called",
+      "held_read",
+      "stray",
+      "r"
+     ],
+     "lines": 26,
+     "doc": "A witness for each called cell (ID-TOOLBOX stage 6, 2026-12-13): the sample's level over the cell's own unique bare valleys (runs.parquet: kind bare, size valley (>= 5 kb), unique), where every other cell holds. Present at share f, the cell lowers that level from the held axis's read toward the stray level by about f (held - stray). drop = held_read - level; z = drop / its binomial SE; the witness",
+     "constants": [],
+     "data_files": [
+      "runs.parquet"
+     ],
      "traced_calls": {}
     }
    ],
@@ -21276,5 +21297,5 @@
   }
  ],
  "n_files": 69,
- "n_functions": 1116
+ "n_functions": 1117
 }

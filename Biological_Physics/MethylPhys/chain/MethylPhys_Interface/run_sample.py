@@ -744,6 +744,12 @@ def _law_sphere(a, cnt, o):
         _ec = o.get("each_cell") if isinstance(o.get("each_cell"), dict) else {}
         _st = (((o.get("atlas_layers") or {}).get("identifier_stack") or {}).get("cells") or {})
         _W = {}; _unconf = []
+        _ln = ((o.get("identification_prep") or {}).get("line") or {}); _vw = {}
+        try:
+            import stage_atlas_layers as _ALv
+            if _ln.get("applied") and _Ccpg is not None:
+                _vw = (_ALv.valley_witness(_Ccpg, list((_ec.get("cells") or {}).keys()), float((_ln.get("held_axis") or {}).get("read")), float((_ln.get("bare_axis") or {}).get("law") or 0.013)).get("cells") or {})
+        except Exception as _e_v: _vw = {}; o["valley_witness_error"] = f"{type(_e_v).__name__}: {_e_v}"[:200]
         for _c, _row in (_ec.get("cells") or {}).items():
             w = {}
             s_ = _st.get(_c) or {}
@@ -758,13 +764,14 @@ def _law_sphere(a, cnt, o):
             if _ro.get("read_share") is not None and _ro.get("read_share_se"): w["molecules_read_by_origin"] = bool(_ro["read_share"] >= 2 * _ro["read_share_se"])
             _fa = ((((o.get("fragment_channel") or {}).get("assignment") or {}).get("cells") or {}).get(_c) or {})
             if _fa.get("assigned_share") is not None and _fa.get("assigned_share_se"): w["fragments_assigned"] = bool(_fa["assigned_share"] >= 2 * _fa["assigned_share_se"])
+            if (_vw.get(_c) or {}).get("status") == "OK": w["own_valleys"] = bool(_vw[_c]["supports"])
             lf = _row.get("law_fingerprint") or {}
             if lf.get("consistent_with_type") is not None: w["lawprint_names_the_type"] = bool(lf["consistent_with_type"])
             nfail = sum(1 for v in w.values() if v is False)
             _W[_c] = dict(witnesses=w, against=nfail, confirmed=bool(nfail < 2))
             if nfail >= 2: _unconf.append(_c)
         o["candidate_witnesses"] = dict(status="OK", rule="each called cell's independent witnesses: its birthmarks stacked with brilliance weights (z >= 2), its own unique runs (its molecules' share at least 2 SE above 0), LAWPRINT naming its type; a cell two witnesses speak against is not confirmed and its scores are withheld",
-                                        cells=_W, not_confirmed=_unconf, reliability_by_injection=((o.get("cell_shares") or {}).get("confirmation") or {}).get("reliability_by_injection"),
+                                        cells=_W, not_confirmed=_unconf, valleys=_vw, siblings=((o.get("fragment_channel") or {}).get("siblings")), reliability_by_injection=((o.get("cell_shares") or {}).get("confirmation") or {}).get("reliability_by_injection"),
                                         laboratory_split="the laboratory-split maps calibrate the laboratory term (atlas_layers.lab_split); a per-candidate split needs the call run on each laboratory's reference: owed")
         for _c in _unconf:
             if isinstance(_ec.get("cells", {}).get(_c), dict): _ec["cells"][_c]["confirmed"] = False

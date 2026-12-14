@@ -5799,6 +5799,9 @@ The median of the per-unit values over units with at least one call; the robust 
 ### stage_atlas_layers.py::_levels_at
 Reads the law level of each named cell at given CpG numbers from the atlas's law_level layer. It opens only the chromosome files whose manifest CpG range meets the CpGs asked for, and returns one row per CpG and one column per cell. The identifier stack uses it to form each identifier's background from the cells present in the sample.
 
+### stage_atlas_layers.py::valley_witness
+A witness for each called cell (stage 6, 2026-12-13): the sample's level over the cell's own unique bare valleys (the atlas's runs table: bare runs of at least 5 kb that only this cell keeps unmethylated), where every other cell holds. Present at share f, the cell lowers that level from the held axis's read (the calibration line's held axis in this sample, which carries any background) toward the stray level by about f(held - stray). drop = held read - level, z = drop / its binomial standard error; the witness supports the cell when z >= 2, and the share the drop implies is reported beside it.
+
 ### stage_fragments.py::windows
 Reads one chromosome's sorted CpG positions (bp). For each CpG it returns the first and one-past-last index of the CpGs within ±83 bp (FRAGMENT_BP 167 // 2), i.e. the CpGs one 167 bp cell-free fragment centered on it can carry together. Geometry only (chromatosome, Lo et al. 2010; Snyder et al. 2016); no law piece. Output: two index arrays.
 

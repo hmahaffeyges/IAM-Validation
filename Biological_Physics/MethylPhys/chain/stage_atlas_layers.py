@@ -623,3 +623,30 @@ def column_calibration(path=None):
     rec = json.load(open(p, encoding="utf-8"))
     if p == CAL_V1: rec["version"] = f"{rec.get('version', 'v1')} (earlier atlas; the v3 file is built by stage_atlas_layers.column_calibration_build, decision K17)"
     return rec
+
+def valley_witness(Ccpg, called, held_read, stray=0.013, r=None):
+    """A witness for each called cell (ID-TOOLBOX stage 6, 2026-12-13): the sample's level over the cell's own unique bare valleys (runs.parquet:
+    kind bare, size valley (>= 5 kb), unique), where every other cell holds. Present at share f, the cell lowers that level from the held axis's
+    read toward the stray level by about f (held - stray). drop = held_read - level; z = drop / its binomial SE; the witness supports the
+    cell when z >= 2. held_read: the calibration line's held-axis read in this sample (it carries any background), so the drop is the cell's own."""
+    import pandas as pd
+    r = V3.root(r)
+    if r is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available")
+    R = pd.read_parquet(V3.tier0("runs.parquet", r=r), columns=["cell", "kind", "chr", "start", "end", "size", "unique"])
+    R = R[(R.kind == "bare") & (R["size"] == "valley") & R["unique"].astype(bool) & R.cell.isin(list(called))]
+    meth = np.asarray(Ccpg["meth_a"], float) + np.asarray(Ccpg["meth_b"], float); calls = np.asarray(Ccpg["calls_a"], float) + np.asarray(Ccpg["calls_b"], float)
+    acc = {c: [0.0, 0.0, 0] for c in called}
+    for ch, g in R.groupby("chr"):
+        try: S = V3.layer("sites", ch, ["mask"], r=r)
+        except Exception: continue
+        pos = S["pos"].to_numpy(np.int64); cpg = S["cpg"].to_numpy(np.int64)
+        for c, st, en in zip(g.cell, g.start, g.end):
+            a, b = np.searchsorted(pos, st, "left"), np.searchsorted(pos, en, "right"); ix = cpg[a:b]; ix = ix[(ix >= 1) & (ix < len(calls))]
+            acc[c][0] += meth[ix].sum(); acc[c][1] += calls[ix].sum(); acc[c][2] += 1
+    out = {}
+    for c, (m, n, k) in acc.items():
+        if n < 50: out[c] = dict(status="NOT_ASSESSABLE", valleys=k, calls=int(n), reason="fewer than 50 calls in the cell's own valleys"); continue
+        lev = m / n; se = np.sqrt(max(lev * (1 - lev), 1e-6) / n); drop = held_read - lev; z = drop / se
+        out[c] = dict(status="OK", valleys=k, calls=int(n), level=round(float(lev), 5), drop=round(float(drop), 5), share_implied=round(float(drop / max(held_read - stray, 1e-6)), 4),
+                      z=round(float(z), 2), supports=bool(z >= 2))
+    return dict(status="OK", rule="the cell's own unique bare valleys (>= 5 kb) read lower than the held axis by at least 2 SE", cells=out)
