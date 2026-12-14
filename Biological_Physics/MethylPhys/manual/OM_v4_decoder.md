@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **73 Python files** holding **1146 functions** (nested ones included); 1146 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **73 Python files** holding **1147 functions** (nested ones included); 1147 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -135,7 +135,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `tools/chain_trace.py` | 234 | 23 | 0 | 0 |
 | `stage_neighbor_protection.py` | 121 | 8 | 0 | 0 |
 | `stage_cross_calibration.py` | 72 | 3 | 0 | 0 |
-| `stage_array_law.py` | 660 | 48 | 0 | 0 |
+| `stage_array_law.py` | 669 | 49 | 0 | 0 |
 | `stage_lawprint.py` | 171 | 8 | 0 | 0 |
 | `stage_globe_v3.py` | 421 | 25 | 0 | 0 |
 | `stage_fragments.py` | 686 | 35 | 0 | 0 |
@@ -9616,9 +9616,15 @@ The log-odds of a level, clipped at 1e-4 from each end.
 
 ### `stage_array_law.py::fit_forward`
 
-The platform response fitted forward (ARR-FORWARD, 2026-12-14), as a cosmologist models an instrument: each array level predicted from the law's level at the same site and cell, so the array's noise sits on the measured side, where a least-squares fit carries no regression dilution. Form 'logit': logit(array) = a + b logit(law level), two numbers per probe design. Form 'iso': a monotone curve by isotonic regression over 50 bins of the law's level, joined linearly. Fitted on even chromosomes; the comparison is read on odd chromosomes in the array's own units. A curve fitted against the law's levels can absorb a departure from the law that varies smoothly with level; W_ARRAY_FORWARD reports how much (shift_everywhere_kept), so the route is used to calibrate unless that share shows it can also test the law.
+The platform response fitted forward (ARR-FORWARD, 2026-12-14), as a cosmologist models an instrument: each array level predicted from the law's level at the same site and cell, so the array's noise sits on the measured side, where a least-squares fit carries no regression dilution. Form 'iso' (the route): a monotone curve by pool-adjacent-violators over every distinct law level, no bins, joined linearly. Form 'logit': logit(array) = a + b logit(law level), reported beside. On the W_ARRAY_LAWTEST plants the monotone form meets bar (f) on line and curve plants (held +0.00004 and +0.00001, unmethylated -0.00003, each within 2 SEM) and reads an odd-chromosome held shift of -0.030 as -0.02998; binning the law's level in 50 bins left a bias of about 0.001, removed by fitting every level; the logit form misfits a straight platform response. The curve is fitted on the reference cells, so a departure shared by those cells is absorbed into the platform response (shift_everywhere_kept 0.0): the route calibrates the platform on the reference cells and reads every other sample through it.
 
-*Code:* `stage_array_law.py` line 647 (13 lines) · arguments: law, arr, form, w · calls: not called on the traced runs
+*Code:* `stage_array_law.py` line 657 (12 lines) · arguments: law, arr, form, w · calls: not called on the traced runs
+
+### `stage_array_law.py::_pava`
+
+Weighted isotonic (non-decreasing) fit by pool-adjacent-violators (Ayer et al. 1955) on values already ordered by x; numpy only, so the chain needs no further package.
+
+*Code:* `stage_array_law.py` line 647 (8 lines) · arguments: y, w · calls: not called on the traced runs
 
 ### `stage_blocks.py::_na`
 

@@ -644,6 +644,16 @@ def assessable(v21_cells, v3_cells):
 def _logit(v): v = np.clip(np.asarray(v, float), 1e-4, 1 - 1e-4); return np.log(v / (1 - v))
 
 
+def _pava(y, w):
+    """Weighted isotonic (non-decreasing) fit by pool-adjacent-violators (Ayer et al. 1955), on values already in order of x."""
+    v, ww, c = [], [], []
+    for yi, wi in zip(np.asarray(y, float), np.asarray(w, float)):
+        v.append(yi); ww.append(wi); c.append(1)
+        while len(v) > 1 and v[-2] > v[-1]:
+            t = ww[-2] + ww[-1]; v[-2] = (v[-2] * ww[-2] + v[-1] * ww[-1]) / t; ww[-2] = t; c[-2] += c[-1]; v.pop(); ww.pop(); c.pop()
+    return np.repeat(v, c)
+
+
 def fit_forward(law, arr, form="logit", w=None):
     """The platform's response g: array level = g(the law's level), fitted on (law, array) pairs. Returns a callable and its parameters."""
     law = np.asarray(law, float); arr = np.asarray(arr, float); ok = np.isfinite(law) & np.isfinite(arr); law, arr = law[ok], arr[ok]
@@ -652,8 +662,7 @@ def fit_forward(law, arr, form="logit", w=None):
         X = np.c_[np.ones(len(law)), _logit(law)]
         a, b = np.linalg.lstsq(X * np.sqrt(w)[:, None], _logit(arr) * np.sqrt(w), rcond=None)[0]
         g = lambda v: 1 / (1 + np.exp(-(a + b * _logit(v)))); return g, dict(form="logit", a=float(a), b=float(b))
-    edges = np.linspace(0, 1, 51); k = np.clip(np.digitize(law, edges) - 1, 0, 49)
-    n = np.bincount(k, w, 50); m = np.bincount(k, w * arr, 50) / np.maximum(n, 1e-12); x = np.bincount(k, w * law, 50) / np.maximum(n, 1e-12); keep = n > 0
-    from sklearn.isotonic import IsotonicRegression
-    y = IsotonicRegression().fit(x[keep], m[keep], sample_weight=n[keep]).predict(x[keep])
+    o = np.argsort(law, kind="stable"); lx = law[o]; ux, inv = np.unique(lx, return_inverse=True)   # every distinct law level, no bins
+    n = np.bincount(inv, w[o]); m = np.bincount(inv, (w * arr)[o]) / np.maximum(n, 1e-300)
+    y = _pava(m, n); x = ux; keep = np.ones(len(x), bool)
     xs = x[keep]; g = lambda v: np.interp(np.asarray(v, float), xs, y); return g, dict(form="iso", knots=len(xs))

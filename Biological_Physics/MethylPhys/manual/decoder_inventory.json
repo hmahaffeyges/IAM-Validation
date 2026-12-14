@@ -13920,7 +13920,7 @@
   },
   {
    "file": "stage_array_law.py",
-   "lines": 660,
+   "lines": 669,
    "functions": [
     {
      "file": "stage_array_law.py",
@@ -14810,17 +14810,33 @@
     },
     {
      "file": "stage_array_law.py",
+     "function": "_pava",
+     "name": "_pava",
+     "line": 647,
+     "end": 654,
+     "args": [
+      "y",
+      "w"
+     ],
+     "lines": 8,
+     "doc": "Weighted isotonic (non-decreasing) fit by pool-adjacent-violators (Ayer et al. 1955), on values already in order of x.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_array_law.py",
      "function": "fit_forward",
      "name": "fit_forward",
-     "line": 647,
-     "end": 659,
+     "line": 657,
+     "end": 668,
      "args": [
       "law",
       "arr",
       "form",
       "w"
      ],
-     "lines": 13,
+     "lines": 12,
      "doc": "The platform's response g: array level = g(the law's level), fitted on (law, array) pairs. Returns a callable and its parameters.",
      "constants": [],
      "data_files": [],
@@ -21854,5 +21870,5 @@
   }
  ],
  "n_files": 73,
- "n_functions": 1146
+ "n_functions": 1147
 }
