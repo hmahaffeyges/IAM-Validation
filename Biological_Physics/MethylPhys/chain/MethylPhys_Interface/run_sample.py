@@ -1580,7 +1580,8 @@ def main():
                 import stage_deconv_tools as _DTm
                 if _DTm.LAW_REFERENCE_MAIN: _dsr_id, _lawref = _DTm.law_reference_v3(_dsr)
             except Exception as _e2: _lawref = dict(reference="measured levels", reason=f"law reference not built: {type(_e2).__name__}: {str(_e2)[:160]}")
-        o["cell_shares"] = V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_dsr_id, counts=(_nv3 if (_dsr_id is not None and _bv3 is not None) else None))   # main's weighting: the calls enter the site weights only with --seq-noise-weight (restored 2026-12-11)
+        _d21_call = lambda _sr: V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_sr, counts=(_nv3 if (_dsr_id is not None and _bv3 is not None) else None))   # main's weighting: the calls enter the site weights only with --seq-noise-weight (restored 2026-12-11)
+        o["cell_shares"] = _d21_call(_dsr_id)
         if _lawref is not None and isinstance(o.get("cell_shares"), dict): o["cell_shares"]["reference_levels"] = _lawref
         if a._seqv and _dsr is not None:   # edit 280: the IAM Sequencing Atlas only
             o["cell_shares_v21"] = dict(status="NOT_RUN", reason="sequenced samples are read against the IAM Sequencing Atlas only; IAM-Atlas v2.1 is the array atlas (on sequenced blood it misreads monocytes and NK as tissue macrophages, presence test its levels are not a healthy ruler for sequencing, F301); development option --v21-presence")
@@ -1608,6 +1609,21 @@ def main():
         if not getattr(a, "_seqv", None) and not (getattr(a, "pat", None) or getattr(a, "bam", None)):   # decision D17 (2026-12-10): arrays after sequencing
             for _k, _what in (("globe", "the Globe"), ("methylation_entropy", "methylation entropy and its headroom (the E rows)")):
                 o[_k] = dict(status="WITHHELD", reason=f"{_what} on arrays waits for the array chunk (arrays after sequencing, decision D17)")
+            # ID-CONFIRM-STRICT on arrays (2026-12-14): each called cell's share read at the probes where only it is unmethylated, on the array's own
+            # fixed-probe line; a cell that is not needed leaves the panel and the call is refitted once, before every reading that uses the shares
+            if beta is not None and (o.get("cell_shares") or {}).get("cells_called"):
+                try:
+                    import stage_array_identify as _AIDn
+                    _csn = o["cell_shares"]; _shn = {r["cell"]: r["share"] for r in (_csn.get("cells") or []) if r.get("share")}
+                    _ivn = {r["cell"]: r.get("interval_95") for r in (_csn.get("cells") or []) if r.get("interval_95")}
+                    o["array_needed"] = _AIDn.array_needed(_pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"), _shn, list(_csn.get("panel") or _shn), intervals=_ivn)
+                    _vta = o["array_needed"].get("refit_without") or []
+                    if _vta:
+                        print(f"Identification: refitting without {', '.join(_vta)} (not needed at their own unmethylated probes)", flush=True)
+                        _first_a = dict(cells_called=_csn.get("cells_called"), unknown_cell=_csn.get("unknown_cell"))
+                        o["cell_shares"] = V4.stage_d21(_pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"), [c for c in (_csn.get("panel") or []) if c not in _vta])
+                        o["cell_shares"]["refit"] = dict(without=_vta, rule=o["array_needed"]["rule"], first_call=_first_a)
+                except Exception as _e_an: o["array_needed"] = dict(status="ERROR", reason=f"{type(_e_an).__name__}: {_e_an}"[:240])
             # ===== ARRAY-LAW (array wiring 2026-12-11): the array address map (R09, bundle key array_globe) and the Fisher-Rao angle from the
             # expected state (R10, bundle key array_distance), both against IAM-Atlas v2.1 in the sample's own cell shares (stage_array_law) =====
             _shA = {r["cell"]: r["share"] for r in ((o.get("cell_shares") or {}).get("cells") or []) if r.get("share")}
@@ -1792,6 +1808,20 @@ def main():
     if getattr(a, "law_sphere", False) and a.pat and "law_sphere" not in o:   # edit 210: samples IAM-A does not read (mixtures)
         try: o["law_sphere"] = _law_sphere(a, {}, o)
         except Exception as e: o["law_sphere"] = {"status": "FAILED", "reason": f"{type(e).__name__}: {e}"[:200]}
+    # ID-CONFIRM-STRICT (2026-12-14): a called cell whose own unmethylated runs do not carry its share is not needed; the call is refitted without it
+    # (the unknown-cell column takes its share) and every reading that uses the shares is read again, once
+    _veto = list(((o.get("candidate_witnesses") or {}).get("refit_without") or []))
+    if _veto and getattr(a, "law_sphere", False) and a.pat and "_d21_call" in locals() and locals().get("_dsr_id") is not None:
+        try:
+            import stage_seq_atlas as _SQd
+            print(f"Identification: refitting without {', '.join(_veto)} (not needed by their own unmethylated runs)", flush=True)
+            _first = dict(cells_called=(o.get("cell_shares") or {}).get("cells_called"), unknown_cell=(o.get("cell_shares") or {}).get("unknown_cell"),
+                          needed=(o.get("candidate_witnesses") or {}).get("needed"))
+            o["cell_shares"] = _d21_call(_SQd.drop_cells(_dsr_id, _veto))
+            o["cell_shares"]["refit"] = dict(without=_veto, rule=(o.get("candidate_witnesses") or {}).get("needed_rule"), first_call=_first)
+            o["law_sphere"] = _law_sphere(a, locals().get("_cnt") or {}, o)
+            if isinstance(o.get("candidate_witnesses"), dict): o["candidate_witnesses"]["first_pass_refit_without"] = _veto
+        except Exception as _e_rf: o["cell_shares_refit"] = dict(status="ERROR", without=_veto, reason=f"{type(_e_rf).__name__}: {_e_rf}"[:240])
     # what stage 12b needs from every draw (recorded on every run so a later draw can be compared): the identifier hash and the pipeline
     if a.betas: o["pipeline"] = "chain Stage 1 (beta table)"
     if getattr(a, "_coverage", None): o["pipeline"] = "per-CpG coverage file (counts per CpG; no molecules)"; o["coverage_input"] = a._coverage

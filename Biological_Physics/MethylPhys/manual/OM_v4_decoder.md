@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **73 Python files** holding **1147 functions** (nested ones included); 1147 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **73 Python files** holding **1152 functions** (nested ones included); 1152 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 1,972 | 30 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,002 | 30 | 11 | 10 |
 | `stage_0_intake.py` | 1,313 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -127,10 +127,10 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 120 | 11 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
-| `stage_witnesses.py` | 150 | 3 | 0 | 0 |
+| `stage_witnesses.py` | 189 | 5 | 0 | 0 |
 | `stage_compare.py` | 161 | 5 | 0 | 0 |
 | `stage_id_families.py` | 85 | 4 | 0 | 0 |
-| `stage_array_identify.py` | 84 | 5 | 0 | 0 |
+| `stage_array_identify.py` | 134 | 7 | 0 | 0 |
 | `tools/build_atlas_calibration.py` | 38 | 2 | 0 | 0 |
 | `tools/chain_trace.py` | 234 | 23 | 0 | 0 |
 | `stage_neighbor_protection.py` | 121 | 8 | 0 | 0 |
@@ -152,7 +152,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `MethylPhys_Interface/reference_globes.py` | 279 | 15 | 0 | 0 |
 | `MethylPhys_Interface/run_series.py` | 199 | 7 | 0 | 0 |
 | `MethylPhys_Interface/run_draw.py` | 91 | 5 | 0 | 0 |
-| `stage_seq_atlas.py` | 1,367 | 71 | 0 | 0 |
+| `stage_seq_atlas.py` | 1,379 | 72 | 0 | 0 |
 | `stage_deconv_tools.py` | 549 | 29 | 0 | 0 |
 | `stage_blocks.py` | 163 | 9 | 0 | 0 |
 | `stage_report_safeguards.py` | 94 | 9 | 0 | 0 |
@@ -1702,7 +1702,9 @@ When the calibration line is applied, the markers' effective calls are put on th
 
 Sibling markers and molecule assignment as witnesses (2026-12-13). For two called cells of one lineage, the fragment channel classes each molecule between them at the markers that separate them most (fragment_channel.siblings); the witness supports a cell when its own side's fraction of the classed molecules is at least 2 standard errors above 0. The read-level assignment (each molecule's posterior over the present cells) supports a cell when its assigned share is at least 2 binomial standard errors above 0 over the molecules assigned. (The assignment witness read a field the record does not carry until this date, so it never fired.)
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 903 (1063 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_STOP` · files named: `.gz`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `_array_globe.npz`, `_bundle.json`, `epic_v2_values.csv`
+ADDED 2026-12-14 (ID-CONFIRM-STRICT): the sequencing call is kept as a function of its reference (_d21_call). When a called cell is not needed (stage_witnesses.needed), the call is refitted once without it (the unknown-cell column takes its share) and every reading that uses the shares (the Deconvolver's tools, the Sphere, each cell's score, the witnesses) is read again; cell_shares.refit records the cells dropped, the rule and the first call.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 903 (1093 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_STOP` · files named: `.gz`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `_array_globe.npz`, `_bundle.json`, `epic_v2_values.csv`
 
 ### `run_sample.py::main._panel`
 
@@ -1723,7 +1725,7 @@ mismatch was reported as a detection failure).
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1802 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1832 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -7482,13 +7484,13 @@ Edit 246: the islands meter and clock counts, counted once and reused by the IAM
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1926 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1956 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1927 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1957 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -7795,6 +7797,12 @@ One bootstrap draw of the markers in blocks of 50 consecutive markers in genomic
 The effective calls on the calibrated scale: a level divided by the line's gain b has its counting variance multiplied by 1/b^2, so each marker's effective calls become n b^2. Unchanged when the line was not applied. Without it the call's weights were too large by 1/b^2 on any sample with b below 1 (every plasma sample), which showed as a chi-square per marker of 1.49 on the planted check (1.23 after) and as false flags in the confidence map.
 
 *Code:* `stage_seq_atlas.py` line 481 (7 lines) · arguments: counts, line · calls: not called on the traced runs
+
+### `stage_seq_atlas.py::drop_cells`
+
+The sequencing reference (R, M) without named cells: their columns leave every table of R, the cell list is filtered, the markers stay (a dropped cell's markers still inform the unknown-cell column).
+
+*Code:* `stage_seq_atlas.py` line 1369 (10 lines) · arguments: seqref, drop · calls: not called on the traced runs
 
 ### `stage_metaa_atlas.py::expected_H_spread`
 
@@ -10270,19 +10278,33 @@ Stage 6 of identification: each called cell's independent witnesses, read from w
 
 Evidence families (2026-12-14): three more witnesses join (the marker halves, family 2; the restore balance on the cell's own molecules and the Information Sphere's with-and-without angle, family 3), and the confirmation rule is the families' rule (stage_id_families.verdict) rather than a count of witnesses against. A cell not confirmed has its scores withheld with the reason.
 
-*Code:* `stage_witnesses.py` line 7 (65 lines) · arguments: o, _Ccpg, C, X, umap · calls: not called on the traced runs
+ADDED 2026-12-14 (ID-CONFIRM-STRICT): each cell's needed-share test is a witness (share_at_own_bare_runs) and is decisive: a cell that fails is not confirmed whatever the family vote, and is listed in refit_without; the record keeps needed, refit_without and needed_rule.
+
+*Code:* `stage_witnesses.py` line 34 (73 lines) · arguments: o, _Ccpg, C, X, umap · calls: not called on the traced runs · constants read: `NEEDED_RULE`
 
 ### `stage_witnesses.py::witnesses_array`
 
 Stage 6 on an array: each called cell's witnesses an array can give, by family (the second method, family 1; the marker halves and the birthmark stack, family 2; the Sphere's with-and-without angle, family 3) and the family rule. Molecule witnesses and the law fingerprint need reads and do not exist on arrays; the record says so. An unconfirmed cell's per-cell array readings are marked withheld with the reason.
 
-*Code:* `stage_witnesses.py` line 74 (33 lines) · arguments: o · calls: not called on the traced runs
+*Code:* `stage_witnesses.py` line 109 (37 lines) · arguments: o · calls: not called on the traced runs
 
 ### `stage_witnesses.py::add_footprint`
 
 The nucleosome footprint as an evidence-family-3 witness (2026-12-14), run after the fragment channel. Each called cell's coverage dip at its own unique unmethylated runs (fragment_channel.F2). The full dip of a pure cell is calibrated in the sample on its brightest confirmed cell (dip over share), as Planck sets its gain on its brightest calibrator. A cell supports when its dip is at least 2 SE and not more than 2 SE below share x full dip; it speaks against when the dip falls more than 2 SE below that prediction. The family verdict is recomputed, a newly unconfirmed cell's scores are withheld with the reason, and both side-by-side tables are rebuilt. Needs a BAM (fragment ends).
 
-*Code:* `stage_witnesses.py` line 112 (38 lines) · arguments: o · calls: not called on the traced runs · constants read: `FOOTPRINT_Z`
+*Code:* `stage_witnesses.py` line 151 (38 lines) · arguments: o · calls: not called on the traced runs · constants read: `FOOTPRINT_Z`
+
+### `stage_witnesses.py::needed`
+
+The needed-share test (ID-CONFIRM-STRICT, 2026-12-14). For one called cell: its molecule share pi at its own unmethylated runs (runs every other atlas cell holds methylated; the unmethylated-side reading of each_cell) against its called share. z = (pi - share) / sqrt(se_share^2 + se_pi^2), with se_share from the 95 % interval (width / 3.92) and se_pi = sqrt(phi pi (1 - pi) / molecules), phi = 2 (the copy overdispersion from read halves). Needed when z >= -2 (one-sided, k = 2). None when the unmethylated side was not read or fewer than 30 molecules. Only the cell, or a tissue the atlas does not hold, leaves unmethylated molecules at those runs, so a lookalike standing in for an unnamed tissue, or a relative, carries far less than its share there.
+
+*Code:* `stage_witnesses.py` line 23 (9 lines) · arguments: row, share_rec, phi · calls: not called on the traced runs · constants read: `NEEDED_K`, `NEEDED_MIN_MOLECULES`
+
+### `stage_witnesses.py::_pi_se`
+
+Counting SE of a molecule share over the molecules read, inflated by the copy overdispersion phi. Replaces the rate's SE that the unique-runs witnesses had used for the molecule share.
+
+*Code:* `stage_witnesses.py` line 15 (6 lines) · arguments: d, phi · calls: not called on the traced runs
 
 ### `stage_compare.py::table`
 
@@ -10373,6 +10395,18 @@ The birthmark stack on an array (evidence family 2): each cell's stable identifi
 The Information Sphere's with-and-without test on an array (family 3): every probe outside the call's markers with a level and every cell's atlas level; the angle to the share-weighted expected level in chi-square form (100 effective calls per probe); each cell removed and the others renormalized; the error from a jackknife over 40 genome blocks in the atlas's genome order.
 
 *Code:* `stage_array_identify.py` line 66 (18 lines) · arguments: beta, shares, exclude, blocks · calls: not called on the traced runs · constants read: `ARRAY_NEFF`
+
+### `stage_array_identify.py::own_probe_line`
+
+The array's level scale read on its own fixed probes: probes every atlas cell holds (all at least 0.85) and probes every atlas cell keeps unmethylated (all at most 0.10). The straight line a + g * level puts the array's medians there on the expected levels' medians, so the platform's offset and gain are not read as a cell. Falls back to a = 0, g = 1 when either set has fewer than 50 probes.
+
+*Code:* `stage_array_identify.py` line 89 (9 lines) · arguments: b, E, mu_all · calls: not called on the traced runs
+
+### `stage_array_identify.py::array_needed`
+
+The needed-share test on an array (ID-CONFIRM-STRICT). For each called cell c, the probes where c is unmethylated (atlas level at most 0.2) and every other atlas cell holds (at least 0.7). With the other called cells' share-weighted level h_p and the array's level y_p on its own fixed-probe line, each probe gives c's share s_p = (h_p - y_p)/(h_p - mu_cp). The cell is needed when the mean share is not more than 2 combined SE below its called share (probe-mean SE from a jackknife over 20 blocks, share SE from its 95 % interval). Cells that fail are listed in refit_without; the one button refits the call without them before every reading that uses the shares.
+
+*Code:* `stage_array_identify.py` line 100 (34 lines) · arguments: beta, shares, panel, intervals, min_probes · calls: not called on the traced runs
 
 ## How the references are split and loaded
 

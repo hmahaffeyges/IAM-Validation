@@ -2122,6 +2122,30 @@ def W_FRAG_PLACES(seed=13):
 CHECKS["W_FRAG_PLACES"] = W_FRAG_PLACES
 
 
+
+
+def W_ID_NEEDED(seed=7):
+    """The needed-share test and the refit (ID-CONFIRM-STRICT, 2026-12-14), on planted molecule counts.
+    A sample holds cells A (0.60) and B (0.30) and an unnamed tissue U (0.10); the call names A, B and a lookalike L at 0.03 standing in for U.
+    At each named cell's own unmethylated runs (every other atlas cell methylated) unmethylated molecules come only from that cell (and from U
+    where U shares the run; here it does not), so the molecule share there estimates the cell's true share.
+    (a) A and B pass (z >= -2); (b) L fails (its runs carry 0.000-0.005, far below 0.03); (c) fewer than 30 molecules: not assessable (None);
+    (d) drop_cells removes L's column from every table of the reference and keeps the markers."""
+    import pandas as pd, stage_witnesses as W, stage_seq_atlas as SQ
+    rng = np.random.default_rng(seed); phi = 2.0
+    def row(true_share, n):
+        k = rng.binomial(n, true_share); return dict(bare=dict(status="OK", pi=k / n, molecules=n))
+    sh = dict(A=dict(share=0.62, interval_95=[0.57, 0.67]), B=dict(share=0.29, interval_95=[0.25, 0.33]), L=dict(share=0.03, interval_95=[0.012, 0.048]))
+    rA = W.needed(row(0.60, 20000), sh["A"]); rB = W.needed(row(0.30, 8000), sh["B"]); rL = W.needed(row(0.002, 15000), sh["L"])
+    rS = W.needed(dict(bare=dict(status="OK", pi=0.0, molecules=12)), sh["L"])
+    ok_a = rA["needed"] and rB["needed"]; ok_b = not rL["needed"]; ok_c = rS is None
+    R = dict(cells=["A", "B", "L"], mu=pd.DataFrame(np.ones((5, 3)), columns=["A", "B", "L"]), sd=pd.DataFrame(np.ones((5, 3)), columns=["A", "B", "L"]), spread="mean_only")
+    R2, M2 = SQ.drop_cells((R, list("12345")), ["L"])
+    ok_d = list(R2["cells"]) == ["A", "B"] and list(R2["mu"].columns) == ["A", "B"] and list(R2["sd"].columns) == ["A", "B"] and M2 == list("12345") and R2["spread"] == "mean_only"
+    return ok_a and ok_b and ok_c and ok_d, dict(A=rA, B=rB, L=rL, too_few=rS, drop=dict(cells=list(R2["cells"]), mu=list(R2["mu"].columns)), checks=dict(true_cells=ok_a, lookalike=ok_b, not_assessable=ok_c, drop=ok_d))
+CHECKS["W_ID_NEEDED"] = W_ID_NEEDED
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

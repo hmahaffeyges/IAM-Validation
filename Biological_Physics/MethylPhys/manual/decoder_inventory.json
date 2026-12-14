@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1972,
+   "lines": 2002,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -447,9 +447,9 @@
      "function": "main",
      "name": "main",
      "line": 903,
-     "end": 1965,
+     "end": 1995,
      "args": [],
-     "lines": 1063,
+     "lines": 1093,
      "doc": "",
      "constants": [
       "BIO",
@@ -524,8 +524,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1802,
-     "end": 1803,
+     "line": 1832,
+     "end": 1833,
      "args": [
       "b",
       "it",
@@ -541,8 +541,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 1926,
-     "end": 1926,
+     "line": 1956,
+     "end": 1956,
      "args": [
       "v"
      ],
@@ -556,8 +556,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 1927,
-     "end": 1935,
+     "line": 1957,
+     "end": 1965,
      "args": [
       "x",
       "depth"
@@ -12943,14 +12943,50 @@
   },
   {
    "file": "stage_witnesses.py",
-   "lines": 150,
+   "lines": 189,
    "functions": [
+    {
+     "file": "stage_witnesses.py",
+     "function": "_pi_se",
+     "name": "_pi_se",
+     "line": 15,
+     "end": 20,
+     "args": [
+      "d",
+      "phi"
+     ],
+     "lines": 6,
+     "doc": "Counting SE of a molecule share pi over the molecules read, inflated by the copy overdispersion phi (read halves, K24).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_witnesses.py",
+     "function": "needed",
+     "name": "needed",
+     "line": 23,
+     "end": 31,
+     "args": [
+      "row",
+      "share_rec",
+      "phi"
+     ],
+     "lines": 9,
+     "doc": "The needed-share test for one cell: None when not assessable (no unmethylated-side reading or fewer than NEEDED_MIN_MOLECULES).",
+     "constants": [
+      "NEEDED_K",
+      "NEEDED_MIN_MOLECULES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
     {
      "file": "stage_witnesses.py",
      "function": "witnesses",
      "name": "witnesses",
-     "line": 7,
-     "end": 71,
+     "line": 34,
+     "end": 106,
      "args": [
       "o",
       "_Ccpg",
@@ -12958,9 +12994,11 @@
       "X",
       "umap"
      ],
-     "lines": 65,
+     "lines": 73,
      "doc": "",
-     "constants": [],
+     "constants": [
+      "NEEDED_RULE"
+     ],
      "data_files": [],
      "traced_calls": {}
     },
@@ -12968,12 +13006,12 @@
      "file": "stage_witnesses.py",
      "function": "witnesses_array",
      "name": "witnesses_array",
-     "line": 74,
-     "end": 106,
+     "line": 109,
+     "end": 145,
      "args": [
       "o"
      ],
-     "lines": 33,
+     "lines": 37,
      "doc": "Stage 6 on an array sample (2026-12-14): each called cell's witnesses that an array can give, grouped by evidence family: the second method (family 1); the marker halves and the birthmark stack at the probes carrying the cell's identifiers (family 2); the Information Sphere's with-and-without angle on the probes outside the call's markers (family 3). No molecule witnesses exist on arrays. The fami",
      "constants": [],
      "data_files": [],
@@ -12983,8 +13021,8 @@
      "file": "stage_witnesses.py",
      "function": "add_footprint",
      "name": "add_footprint",
-     "line": 112,
-     "end": 149,
+     "line": 151,
+     "end": 188,
      "args": [
       "o"
      ],
@@ -13175,7 +13213,7 @@
   },
   {
    "file": "stage_array_identify.py",
-   "lines": 84,
+   "lines": 134,
    "functions": [
     {
      "file": "stage_array_identify.py",
@@ -13267,6 +13305,42 @@
      "constants": [
       "ARRAY_NEFF"
      ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_array_identify.py",
+     "function": "own_probe_line",
+     "name": "own_probe_line",
+     "line": 89,
+     "end": 97,
+     "args": [
+      "b",
+      "E",
+      "mu_all"
+     ],
+     "lines": 9,
+     "doc": "The array's level scale read on its own fixed probes (2026-12-14): probes every atlas cell holds (all >= 0.85) and probes every atlas cell keeps unmethylated (all <= 0.10); the straight line that puts the array's medians there on the expected levels' medians. Returns (a, g, n_low, n_high) with calibrated = a + g * level; (0, 1, ...) when either set has fewer than 50 probes.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_array_identify.py",
+     "function": "array_needed",
+     "name": "array_needed",
+     "line": 100,
+     "end": 133,
+     "args": [
+      "beta",
+      "shares",
+      "panel",
+      "intervals",
+      "min_probes"
+     ],
+     "lines": 34,
+     "doc": "The needed-share test on an array (ID-CONFIRM-STRICT, 2026-12-14). For each called cell c, the probes where c is unmethylated (atlas level <= 0.2) and every other atlas cell holds (>= 0.7): only c, or a tissue the atlas does not hold, lowers the level there. With the other called cells' share-weighted level h_p, each probe gives c's share s_p = (h_p - y_p) / (h_p - mu_cp), y_p on the array's own f",
+     "constants": [],
      "data_files": [],
      "traced_calls": {}
     }
@@ -18987,7 +19061,7 @@
   },
   {
    "file": "stage_seq_atlas.py",
-   "lines": 1367,
+   "lines": 1379,
    "functions": [
     {
      "file": "stage_seq_atlas.py",
@@ -20351,6 +20425,22 @@
      "constants": [
       "SWAPPABLE"
      ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_seq_atlas.py",
+     "function": "drop_cells",
+     "name": "drop_cells",
+     "line": 1369,
+     "end": 1378,
+     "args": [
+      "seqref",
+      "drop"
+     ],
+     "lines": 10,
+     "doc": "The Deconvolver's sequencing reference (R, M) without the named cells (ID-CONFIRM-STRICT, 2026-12-14): their columns leave every table of R; the markers stay (a dropped cell's markers still inform the unknown-cell column).",
+     "constants": [],
      "data_files": [],
      "traced_calls": {}
     }
@@ -21870,5 +21960,5 @@
   }
  ],
  "n_files": 73,
- "n_functions": 1147
+ "n_functions": 1152
 }

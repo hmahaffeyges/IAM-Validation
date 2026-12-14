@@ -81,3 +81,53 @@ def array_sphere(beta, shares, exclude=None, blocks=40):
     rec = F.sphere_witness(C, X, blocks=blocks, min_calls=1)
     if isinstance(rec, dict): rec.update(route="array: probes outside the call's markers, the atlas's levels (IAM-Atlas v2.1)", effective_calls_per_probe=ARRAY_NEFF)
     return rec
+
+
+NEEDED_LOW, NEEDED_HIGH, NEEDED_MIN_PROBES = 0.2, 0.7, 20
+
+
+def own_probe_line(b, E, mu_all):
+    """The array's level scale read on its own fixed probes (2026-12-14): probes every atlas cell holds (all >= 0.85) and probes every atlas cell keeps
+    unmethylated (all <= 0.10); the straight line that puts the array's medians there on the expected levels' medians. Returns (a, g, n_low, n_high)
+    with calibrated = a + g * level; (0, 1, ...) when either set has fewer than 50 probes."""
+    hi = (mu_all >= 0.85).all(1); lo = (mu_all <= 0.10).all(1)
+    if hi.sum() < 50 or lo.sum() < 50: return 0.0, 1.0, int(lo.sum()), int(hi.sum())
+    yl, yh = float(np.median(b[lo])), float(np.median(b[hi])); el, eh = float(np.median(E[lo])), float(np.median(E[hi]))
+    g = (eh - el) / (yh - yl) if yh > yl else 1.0
+    return el - g * yl, g, int(lo.sum()), int(hi.sum())
+
+
+def array_needed(beta, shares, panel, intervals=None, min_probes=NEEDED_MIN_PROBES):
+    """The needed-share test on an array (ID-CONFIRM-STRICT, 2026-12-14). For each called cell c, the probes where c is unmethylated (atlas level
+    <= 0.2) and every other atlas cell holds (>= 0.7): only c, or a tissue the atlas does not hold, lowers the level there. With the other called
+    cells' share-weighted level h_p, each probe gives c's share s_p = (h_p - y_p) / (h_p - mu_cp), y_p on the array's own fixed-probe line
+    (own_probe_line, so the platform's offset is not read as a cell). The cell is needed when the mean share is not more than 2 combined SE below
+    its called share (the probe mean's SE from a jackknife over 20 blocks of probes; the share's from its 95 % interval)."""
+    import stage_metaa_atlas as SA
+    b = pd.Series(beta, dtype="float64").dropna(); b.index = b.index.astype(str)
+    MU = pd.concat([SA._col("mu", c).reindex(b.index).rename(c) for c in panel], axis=1)
+    ok = MU.notna().all(1); b, MU = b[ok], MU[ok]
+    called = {c: float(s) for c, s in shares.items() if s and c in MU.columns}
+    tot = sum(called.values()) or 1.0
+    E = sum(MU[c] * (s / tot) for c, s in called.items())
+    a_, g_, nlo, nhi = own_probe_line(b.to_numpy(), E.to_numpy(), MU.to_numpy())
+    y = a_ + g_ * b
+    out = {}
+    for c, s in called.items():
+        others = [k for k in MU.columns if k != c]
+        U = (MU[c] <= NEEDED_LOW) & (MU[others] >= NEEDED_HIGH).all(1)
+        n = int(U.sum())
+        if n < min_probes: out[c] = dict(status="NOT_ASSESSABLE", probes=n, reason=f"fewer than {min_probes} probes where only this cell is unmethylated"); continue
+        oc = {k: v for k, v in called.items() if k != c}; to = sum(oc.values())
+        h = (sum(MU.loc[U, k] * (v / to) for k, v in oc.items()) if to > 0 else MU.loc[U, others].median(1))
+        sp = ((h - y[U]) / (h - MU.loc[U, c])).clip(-1, 2).to_numpy()
+        m = float(np.mean(sp)); B = 20 if n >= 40 else max(2, n // 2)
+        blk = np.array_split(np.arange(n), B); jk = np.array([np.mean(np.delete(sp, ix)) for ix in blk])
+        se = float(np.sqrt((B - 1) / B * np.sum((jk - jk.mean()) ** 2)))
+        iv = (intervals or {}).get(c) or [s, s]; ses = (float(iv[1]) - float(iv[0])) / 3.92
+        z = (m - s) / max((se ** 2 + ses ** 2) ** 0.5, 1e-9)
+        out[c] = dict(status="OK", probes=n, share=round(s, 5), share_se=round(ses, 5), share_at_own_probes=round(m, 5), se=round(se, 5), z=round(z, 3), needed=bool(z >= -2.0))
+    return dict(status="OK", line=dict(a=round(a_, 5), g=round(g_, 5), probes_all_unmethylated=nlo, probes_all_held=nhi,
+                                       what="the array's level scale on its own fixed probes, so the platform's offset is not read as a cell"),
+                cells=out, refit_without=sorted(c for c, r in out.items() if r.get("status") == "OK" and not r["needed"]),
+                rule="needed when the share read at the probes where only this cell is unmethylated is not more than 2 combined SE below its called share")

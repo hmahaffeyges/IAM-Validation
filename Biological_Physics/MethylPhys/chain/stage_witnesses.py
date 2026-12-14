@@ -4,10 +4,38 @@ witnesses(o, Ccpg=None) changes the bundle o in place (o["candidate_witnesses"];
 
 
 
+NEEDED_K = 2.0          # one-sided, k = 2 (the agreed coverage)
+NEEDED_MIN_MOLECULES = 30
+NEEDED_RULE = ("a called cell is needed when its molecule share at its own unmethylated runs (runs every other atlas cell holds methylated) is not more than "
+               "2 combined SE below its called share; the share's SE from its 95 % interval, the molecule share's from counting with the run's copy overdispersion. "
+               "Only that cell, or a tissue the atlas does not hold, can leave unmethylated molecules there, so a lookalike standing in for an unnamed tissue "
+               "or a relative fails it. A cell that fails is not confirmed and the call is refitted without it (the unknown-cell column takes its share).")
+
+
+def _pi_se(d, phi=2.0):
+    """Counting SE of a molecule share pi over the molecules read, inflated by the copy overdispersion phi (read halves, K24)."""
+    try:
+        pi, n = float(d.get("pi")), float(d.get("molecules") or 0)
+        return (phi * max(pi * (1 - pi), 1e-12) / n) ** 0.5 if n > 0 else None
+    except (TypeError, ValueError): return None
+
+
+def needed(row, share_rec, phi=2.0):
+    """The needed-share test for one cell: None when not assessable (no unmethylated-side reading or fewer than NEEDED_MIN_MOLECULES)."""
+    bd = (row or {}).get("bare") or {}; s = share_rec or {}
+    if bd.get("status") != "OK" or bd.get("pi") is None or (bd.get("molecules") or 0) < NEEDED_MIN_MOLECULES: return None
+    if s.get("share") is None or not s.get("interval_95"): return None
+    ses = (float(s["interval_95"][1]) - float(s["interval_95"][0])) / 3.92; pse = _pi_se(bd, phi) or 0.0
+    z = (float(bd["pi"]) - float(s["share"])) / max((ses ** 2 + pse ** 2) ** 0.5, 1e-9)
+    return dict(share=round(float(s["share"]), 5), share_se=round(ses, 5), pi_bare=round(float(bd["pi"]), 5), pi_se=round(pse, 6),
+                molecules=int(bd["molecules"]), z=round(z, 3), needed=bool(z >= -NEEDED_K))
+
+
 def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
     _ec = o.get("each_cell") if isinstance(o.get("each_cell"), dict) else {}
     _st = (((o.get("atlas_layers") or {}).get("identifier_stack") or {}).get("cells") or {})
-    _W = {}; _unconf = []
+    _W = {}; _unconf = []; _need = {}; _refit = []
+    _shares = {x.get("cell"): x for x in ((o.get("cell_shares") or {}).get("cells") or []) if isinstance(x, dict)}
     _ln = ((o.get("identification_prep") or {}).get("line") or {}); _vw = {}
     try:
         import stage_atlas_layers as _ALv
@@ -35,8 +63,12 @@ def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
         s_ = _st.get(_c) or {}
         if s_.get("stacked_share_over_se") is not None: w["birthmarks_stacked"] = bool(s_["stacked_share_over_se"] >= 2)
         bd = (_row.get("bare") or {}); hd = (_row.get("held") or {})
-        for nm, d in (("own_unique_runs_bare", bd), ("own_unique_runs_held", hd)):
-            if d.get("status") == "OK" and d.get("pi") is not None and d.get("se"): w[nm] = bool(d["pi"] >= 2 * d["se"])
+        for nm, d in (("own_unique_runs_bare", bd), ("own_unique_runs_held", hd)):   # 2026-12-14: the SE of the molecule share pi itself (it was the rate's SE)
+            _pse = _pi_se(d)
+            if d.get("status") == "OK" and d.get("pi") is not None and _pse: w[nm] = bool(d["pi"] >= 2 * _pse)
+        _nd = needed(_row, _shares.get(_c))
+        if _nd is not None:
+            _need[_c] = _nd; w["share_at_own_bare_runs"] = _nd["needed"]
         _tc = {d_.get("cell"): d_ for d_ in ((o.get("deconv_tools") or {}).get("cells") or []) if isinstance(d_, dict)}.get(_c) or {}
         if _tc.get("filter_share") is not None and _tc.get("filter_se"): w["ilc_matched_filter"] = bool(_tc["filter_share"] >= 2 * _tc["filter_se"])
         if _tc.get("stack_z") is not None: w["tools_stack"] = bool(_tc["stack_z"] >= 2)
@@ -59,10 +91,13 @@ def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
         nfail = sum(1 for v in w.values() if v is False)
         _f1 = bool((_bn.get(_c) or {}).get("reading") == "detected") if _bn else True   # family 1: called (every row here is) and the bounded posterior detects it
         _vd = _FAM.verdict(w, _f1)
+        if _c in _need and not _need[_c]["needed"]:   # the decisive test (ID-CONFIRM-STRICT): a cell whose own unmethylated runs do not carry its share is not needed
+            _vd = dict(_vd, confirmed=False, reason=f"not needed: its molecule share at its own unmethylated runs ({_need[_c]['pi_bare']:.4f}) is {-_need[_c]['z']:.1f} SE below its called share ({_need[_c]['share']:.4f}); the call is refitted without it")
+            _refit.append(_c)
         _W[_c] = dict(witnesses=w, against=nfail, confirmed=_vd["confirmed"], families=_vd["families"], reason=_vd["reason"])
         if not _vd["confirmed"]: _unconf.append(_c)
     o["candidate_witnesses"] = dict(status="OK", rule="each called cell's witnesses grouped by evidence family (family_rule): confirmed when the call holds (family 1) and other CpGs (family 2) or other physics (family 3) back it with no more independent witnesses against than for; an unconfirmed cell's scores are withheld with the reason",
-                                    cells=_W, not_confirmed=_unconf, valleys=_vw, sphere=_sph, restore_balance=_bal, family_rule=_FAM.__doc__.split("A cell is CONFIRMED")[1].strip().replace("\n", " "), siblings=((o.get("fragment_channel") or {}).get("siblings")), reliability_by_injection=((o.get("cell_shares") or {}).get("confirmation") or {}).get("reliability_by_injection"),
+                                    cells=_W, not_confirmed=_unconf, needed=_need, refit_without=_refit, needed_rule=NEEDED_RULE, valleys=_vw, sphere=_sph, restore_balance=_bal, family_rule=_FAM.__doc__.split("A cell is CONFIRMED")[1].strip().replace("\n", " "), siblings=((o.get("fragment_channel") or {}).get("siblings")), reliability_by_injection=((o.get("cell_shares") or {}).get("confirmation") or {}).get("reliability_by_injection"),
                                     laboratory_split="the laboratory-split maps calibrate the laboratory term (atlas_layers.lab_split); a per-candidate split needs the call run on each laboratory's reference: owed")
     for _c in _unconf:
         if isinstance(_ec.get("cells", {}).get(_c), dict): _ec["cells"][_c]["confirmed"] = False
@@ -89,8 +124,12 @@ def witnesses_array(o):
         if s_.get("stacked_share_over_se") is not None: w["birthmarks_stacked"] = bool(s_["stacked_share_over_se"] >= 2)
         sw = (sp.get("cells") or {}).get(c) or {}
         if "supports" in sw: w["sphere_with_without"] = bool(sw["supports"])
+        nd = (((o.get("array_needed") or {}).get("cells") or {}).get(c) or {})
+        if nd.get("status") == "OK": w["share_at_own_unmethylated_probes"] = bool(nd["needed"])
         f1 = bool((bn.get(c) or {}).get("reading") == "detected") if bn else True
-        vd = _FAM.verdict(w, f1); W[c] = dict(witnesses=w, against=sum(1 for v in w.values() if v is False), confirmed=vd["confirmed"], families=vd["families"], reason=vd["reason"])
+        vd = _FAM.verdict(w, f1)
+        if nd.get("status") == "OK" and not nd["needed"]: vd = dict(vd, confirmed=False, reason=f"not needed: its share at the probes where only it is unmethylated ({nd['share_at_own_probes']:.4f}) is {-nd['z']:.1f} SE below its called share ({nd['share']:.4f})")
+        W[c] = dict(witnesses=w, against=sum(1 for v in w.values() if v is False), confirmed=vd["confirmed"], families=vd["families"], reason=vd["reason"])
         if not vd["confirmed"]: unconf.append(c)
     o["candidate_witnesses"] = dict(status="OK", route="array", cells=W, not_confirmed=unconf, sphere=sp,
                                     family_rule=_FAM.__doc__.split("A cell is CONFIRMED")[1].strip().replace("\n", " "),

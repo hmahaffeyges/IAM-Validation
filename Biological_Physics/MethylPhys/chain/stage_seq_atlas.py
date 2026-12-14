@@ -1364,3 +1364,15 @@ def swap_dir(d):
     if os.path.isdir(os.path.join(d, "law_sphere")):
         import stage_law_sphere as _LS; _LS.REF_DIR = os.path.join(d, "law_sphere"); done.append("law_sphere/")
     return done
+
+
+def drop_cells(seqref, drop):
+    """The Deconvolver's sequencing reference (R, M) without the named cells (ID-CONFIRM-STRICT, 2026-12-14): their columns leave every table of R;
+    the markers stay (a dropped cell's markers still inform the unknown-cell column)."""
+    R, M = seqref; drop = set(drop or ())
+    R2 = {}
+    for k, v in R.items():
+        if hasattr(v, "columns"): R2[k] = v.drop(columns=[c for c in v.columns if c in drop])
+        elif k == "cells": R2[k] = [c for c in list(v) if c not in drop]
+        else: R2[k] = v
+    return (R2, M)
