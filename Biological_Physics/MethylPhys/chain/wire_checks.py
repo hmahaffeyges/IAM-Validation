@@ -2038,6 +2038,42 @@ def W_ARRAY_ID(seed=9):
 CHECKS["W_ARRAY_ID"] = W_ARRAY_ID
 
 
+
+
+def W_ARRAY_FORWARD(seeds=10):
+    """ARR-FORWARD on the W_ARRAY_LAWTEST plants (2026-12-14). The response fitted forward on even chromosomes (array level from the law's level,
+    classed sites, every cell pooled), the odd chromosomes' mean of (array level - g(law level)) read per side. Reports, for both forms:
+    (f) line and curve plants: mean over seeds within 2 SEM of 0 (the bar (f) of W_ARRAY_LAWTEST as written, on this route);
+    (c) held shift -0.03 on odd chromosomes only: the held reading's mean;
+    (s) held shift -0.03 on EVERY chromosome (fit included): the share of the shift the reading keeps (1 = all seen, 0 = absorbed by the fit).
+    PASS requires (f) and (c) for at least one form; (s) is reported, not judged (it says whether the route can test the law or only calibrate)."""
+    import stage_array_law as AW
+    def run(S, form):
+        ev = S["even"]; L0, A0, L1, A1, C1 = [], [], [], [], []
+        for v in S["cells"].values():
+            m = v["cls"] > 0; L0.append(v["level"][ev & m]); A0.append(v["mu"][ev & m]); L1.append(v["level"][~ev & m]); A1.append(v["mu"][~ev & m]); C1.append(v["cls"][~ev & m])
+        g, _ = AW.fit_forward(np.concatenate(L0), np.concatenate(A0), form)
+        l1, a1, c1 = np.concatenate(L1), np.concatenate(A1), np.concatenate(C1); r = a1 - g(l1)
+        return float(r[c1 == 1].mean()), float(r[c1 == 2].mean())
+    out = {}
+    for form in ("logit", "iso"):
+        rec = {}
+        for nm, base, kw in (("line", 1000, dict()), ("curve", 4000, dict(form="curve")), ("shift_odd", 2000, dict(held_shift=-0.03))):
+            H, U = zip(*[run(_WLT_synth(base + s, **kw), form) for s in range(seeds)])
+            rec[nm] = dict(held=round(float(np.mean(H)), 5), held_sem=round(float(np.std(H, ddof=1) / np.sqrt(seeds)), 5), unmeth=round(float(np.mean(U)), 5), unmeth_sem=round(float(np.std(U, ddof=1) / np.sqrt(seeds)), 5))
+        ks = []
+        for s_ in range(seeds):
+            S = _WLT_synth(5000 + s_)
+            for v in S["cells"].values(): v["mu"] = v["mu"] + np.where(v["cls"] == 1, -0.03, 0.0)
+            ks.append(run(S, form)[0] / -0.03)
+        rec["shift_everywhere_kept"] = round(float(np.mean(ks)), 3)
+        f_ok = all(abs(rec[k]["held"]) <= 2 * rec[k]["held_sem"] + 1e-4 and abs(rec[k]["unmeth"]) <= 2 * rec[k]["unmeth_sem"] + 1e-4 for k in ("line", "curve"))
+        c_ok = abs(rec["shift_odd"]["held"] - (-0.03)) <= 2 * rec["shift_odd"]["held_sem"] + 2e-3
+        rec["checks"] = dict(f=f_ok, c=c_ok); out[form] = rec
+    return any(r["checks"]["f"] and r["checks"]["c"] for r in out.values()), out
+CHECKS["W_ARRAY_FORWARD"] = W_ARRAY_FORWARD
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

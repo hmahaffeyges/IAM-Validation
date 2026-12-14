@@ -635,3 +635,25 @@ def assessable(v21_cells, v3_cells):
     NOT ASSESSABLE (no v3 counterpart; no near-name is substituted)."""
     v3 = set(v3_cells)
     return [c for c in v21_cells if c in v3], {c: "NOT ASSESSABLE: no Atlas_IAMCell_v3 counterpart" for c in v21_cells if c not in v3}
+
+
+# ================================================================== ARR-FORWARD (2026-12-14): the platform response fitted forward, the way a
+# cosmologist models an instrument: the array level predicted FROM the law's level (the derived ruler, no noise on that side), with the array's
+# noise on the measured side where a least-squares fit is unbiased (no regression dilution). Two forms: 'logit' (logit(array) = a + b logit(law),
+# two numbers per probe design) and 'iso' (a monotone curve, isotonic regression in 0.02 bins of the law's level, joined linearly).
+def _logit(v): v = np.clip(np.asarray(v, float), 1e-4, 1 - 1e-4); return np.log(v / (1 - v))
+
+
+def fit_forward(law, arr, form="logit", w=None):
+    """The platform's response g: array level = g(the law's level), fitted on (law, array) pairs. Returns a callable and its parameters."""
+    law = np.asarray(law, float); arr = np.asarray(arr, float); ok = np.isfinite(law) & np.isfinite(arr); law, arr = law[ok], arr[ok]
+    w = np.ones(len(law)) if w is None else np.asarray(w, float)[ok]
+    if form == "logit":
+        X = np.c_[np.ones(len(law)), _logit(law)]
+        a, b = np.linalg.lstsq(X * np.sqrt(w)[:, None], _logit(arr) * np.sqrt(w), rcond=None)[0]
+        g = lambda v: 1 / (1 + np.exp(-(a + b * _logit(v)))); return g, dict(form="logit", a=float(a), b=float(b))
+    edges = np.linspace(0, 1, 51); k = np.clip(np.digitize(law, edges) - 1, 0, 49)
+    n = np.bincount(k, w, 50); m = np.bincount(k, w * arr, 50) / np.maximum(n, 1e-12); x = np.bincount(k, w * law, 50) / np.maximum(n, 1e-12); keep = n > 0
+    from sklearn.isotonic import IsotonicRegression
+    y = IsotonicRegression().fit(x[keep], m[keep], sample_weight=n[keep]).predict(x[keep])
+    xs = x[keep]; g = lambda v: np.interp(np.asarray(v, float), xs, y); return g, dict(form="iso", knots=len(xs))

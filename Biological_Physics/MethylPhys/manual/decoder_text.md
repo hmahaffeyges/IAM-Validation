@@ -6317,6 +6317,12 @@ The reference angle squared at each array site, exact: the mean of the Fisher-Ra
 ### stage_array_law.py::ensure_keys
 `ensure_keys(o, why)`. For each key in ROW_KEYS: a record the array route wrote is kept exactly as written (same object, no field changed); a key absent from the bundle is written as `dict(stage=<name>, status="NOT_RUN", reason=why)`. A key is absent on a sequenced sample, and on an array the chain refused before its cell shares. Returns `{key: reason}` for the keys it wrote, which the one button lists under `full_chain.not_run`. It computes nothing and changes no reading. The angle to the law's predicted state still comes from `array_law_projection`, and that function stays NOT_RUN on arrays until the ARRAY-LAW test's record (`doors/data/ARRAY_LAW_01/array_law_result_v1.json`) exists and switches a probe design and side onto the law.
 
+### stage_array_law.py::_logit
+The log-odds of a level, clipped at 1e-4 from each end.
+
+### stage_array_law.py::fit_forward
+The platform response fitted forward (ARR-FORWARD, 2026-12-14), as a cosmologist models an instrument: each array level predicted from the law's level at the same site and cell, so the array's noise sits on the measured side, where a least-squares fit carries no regression dilution. Form 'logit': logit(array) = a + b logit(law level), two numbers per probe design. Form 'iso': a monotone curve by isotonic regression over 50 bins of the law's level, joined linearly. Fitted on even chromosomes; the comparison is read on odd chromosomes in the array's own units. A curve fitted against the law's levels can absorb a departure from the law that varies smoothly with level; W_ARRAY_FORWARD reports how much (shift_everywhere_kept), so the route is used to calibrate unless that share shows it can also test the law.
+
 ### stage_blocks.py::_na
 Returns a NOT_AVAILABLE record for the blocks or the anomalous-molecule reading, with the reason in words (no atlas tables, no shares, or a BAM-only run whose counter keeps tallies, not molecule patterns).
 
