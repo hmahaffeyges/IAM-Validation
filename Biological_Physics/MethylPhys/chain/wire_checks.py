@@ -2199,6 +2199,46 @@ def W_ARRAY_NEEDED_RELATIVE(seed=3):
                                present_c1=(C2["c1"].get("share_at_own_probes"), C2["c1"].get("needed"), C2["c1"].get("basis")), checks=dict(absent=ok_a, present=ok_b))
 CHECKS["W_ARRAY_NEEDED_RELATIVE"] = W_ARRAY_NEEDED_RELATIVE
 
+
+
+def W_ARRAY_LINE(seed=4):
+    """The array's calibration line before the call (2026-12-14). Planted array atlas: 8 cells on 2,400 marker probes (each cell unmethylated at
+    its own 300), cell 7 a progenitor-like column held at 0.55 on every marker, plus 400 probes every cell holds (0.92) and 400 every cell keeps
+    unmethylated (0.04). The array reads 0.06 + 0.85 x the true level (a platform offset and gain), noise SD 0.03; cells 0, 1, 2 at 0.6, 0.3, 0.1.
+    (a) the line recovers g within 5 % and puts the fixed probes on the atlas levels; (b) with it, exactly cells 0, 1, 2 are called, each planted
+    share inside its 95 % interval; (c) the progenitor-like column is not called; without the line it takes a share (reported beside)."""
+    import pandas as pd, stage_array_identify as AI, stage_array_law as AW, stage_metaa_atlas as SA
+    rng = np.random.default_rng(seed); K, per = 8, 300; nf = 400
+    M = [f"cg{k:07d}" for k in range(K * per + 2 * nf)]
+    mu = np.full((K * per, K), 0.9)
+    for k in range(K - 1): mu[k * per:(k + 1) * per, k] = 0.05
+    mu[:, K - 1] = 0.55; mu[(K - 1) * per:, :K - 1] = 0.9
+    mu = np.clip(mu + rng.normal(0, 0.02, mu.shape), 0.01, 0.99)
+    fix = np.vstack([np.full((nf, K), 0.92), np.full((nf, K), 0.04)]) + rng.normal(0, 0.01, (2 * nf, K)); mu_all = np.vstack([mu, fix])
+    cells = [f"c{k}" for k in range(K)]
+    MUdf = pd.DataFrame(mu_all, index=M, columns=cells)
+    markers = M[:K * per]
+    R = dict(cells=cells, mu=MUdf.loc[markers], sd=pd.DataFrame(np.full((len(markers), K), 0.03), index=markers, columns=cells), spread="mean_only", lab_sd=0.02)
+    f = np.zeros(K); f[:3] = [0.6, 0.3, 0.1]
+    beta = pd.Series(np.clip(0.06 + 0.85 * (mu_all @ f) + rng.normal(0, 0.03, len(M)), 0, 1), index=M)
+    _sc, _key, _col = AW.site_chromosomes, AI._key, SA._col
+    AW.site_chromosomes = lambda ids: np.array(["chr1"] * len(ids)); AI._key = lambda: pd.Series(np.arange(len(M)) * 400 + 1, index=M)
+    SA._col = lambda kind, c: MUdf[c]
+    try:
+        d = AI.identify(beta, R, markers, boot=60, seed=seed)
+        SA._col = lambda kind, c: (_ for _ in ()).throw(KeyError("no atlas"))   # the same call without the line
+        d0 = AI.identify(beta, R, markers, boot=60, seed=seed)
+    finally: AW.site_chromosomes, AI._key, SA._col = _sc, _key, _col
+    L = d["array"]["calibration_line"]
+    ok_a = L.get("status") == "OK" and abs(L["g"] - 1 / 0.85) / (1 / 0.85) < 0.05
+    ins = [d["interval_95"][c][0] - 1e-3 <= f[k] <= d["interval_95"][c][1] + 1e-3 for k, c in enumerate(cells[:3])]
+    ok_b = set(d["called"]) == {"c0", "c1", "c2"} and all(ins)
+    ok_c = "c7" not in d["called"]
+    return ok_a and ok_b and ok_c, dict(line=L, called=d["called"], shares={c: round(d["shares"][c], 4) for c in cells}, inside=ins,
+                                        without_line=dict(called=d0["called"], c7=round(d0["shares"]["c7"], 4), line=d0["array"]["calibration_line"].get("status")),
+                                        checks=dict(line=ok_a, call=ok_b, progenitor=ok_c))
+CHECKS["W_ARRAY_LINE"] = W_ARRAY_LINE
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

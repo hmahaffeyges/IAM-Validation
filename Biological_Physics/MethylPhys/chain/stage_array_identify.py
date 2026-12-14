@@ -39,9 +39,24 @@ def identify(beta, R, M, boot=200, seed=2026):
     try: K = _key(); num = {m: (int(K[m]) if m in K.index else None) for m in keep}
     except Exception: num = {m: None for m in keep}
     U = unknown_levels(R, keep)
+    line = dict(status="NOT_APPLIED", reason="fewer than 50 fixed probes of either kind on this array")
+    try:   # stage 2 before the call (2026-12-14), as on sequencing: the array's level scale read on its own fixed probes, the probes every atlas
+        # cell holds (all >= 0.85) or keeps unmethylated (all <= 0.10); their levels are not a cell's, so a platform offset or gain there is
+        # the instrument's. The call reads a + g x beta. Without it, a platform offset is absorbed by cells whose levels sit mid-range.
+        import stage_metaa_atlas as SA
+        bb = b.dropna(); MU = pd.concat([SA._col("mu", c).reindex(bb.index).rename(c) for c in R["cells"]], axis=1)
+        ok = MU.notna().all(1); bb, MU = bb[ok], MU[ok]
+        if len(bb) > 200:
+            a_, g_, nlo, nhi = own_probe_line(bb.to_numpy(), MU.mean(1).to_numpy(), MU.to_numpy())
+            if nlo >= 50 and nhi >= 50:
+                b = (a_ + g_ * b).clip(0.0, 1.0)
+                line = dict(status="OK", applied=True, a=round(float(a_), 6), g=round(float(g_), 6), probes_unmethylated=nlo, probes_held=nhi,
+                            what="beta_called = a + g x beta, so the fixed probes read the atlas's levels: every atlas cell holds the first set and keeps the second unmethylated")
+            else: line = dict(status="NOT_APPLIED", probes_unmethylated=nlo, probes_held=nhi, reason="fewer than 50 fixed probes of either kind")
+    except Exception as _e: line = dict(status="ERROR", reason=f"{type(_e).__name__}: {_e}"[:200])
     d = SQ.deconvolve_called(b, R, keep, counts=None, boot=boot, seed=seed, lab_sd=float(R.get("lab_sd") or 0.02), ucol=U, site_num=num)
     d["array"] = dict(masks=dict(set_aside_markers=len(M) - len(keep), chromosomes=list(MASKED_CHROMS)), markers_used=len(keep),
-                      calibration_line=dict(status="NOT_APPLIED", reason="the array transfer curve is not solved; arrays stay on IAM-Atlas v2.1 (measured on purified cells)"),
+                      calibration_line=line,
                       noise="each probe weighted by the reference's spread and the laboratory term (no reads on an array)",
                       marker_halves="probes numbered by their CpG through atlas/v2.1/sites_sequencing_key.parquet")
     d["marker_ids"] = keep

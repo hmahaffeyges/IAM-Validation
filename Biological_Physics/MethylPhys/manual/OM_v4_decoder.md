@@ -130,7 +130,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_witnesses.py` | 189 | 5 | 0 | 0 |
 | `stage_compare.py` | 161 | 5 | 0 | 0 |
 | `stage_id_families.py` | 85 | 4 | 0 | 0 |
-| `stage_array_identify.py` | 144 | 7 | 0 | 0 |
+| `stage_array_identify.py` | 159 | 7 | 0 | 0 |
 | `tools/build_atlas_calibration.py` | 38 | 2 | 0 | 0 |
 | `tools/chain_trace.py` | 234 | 23 | 0 | 0 |
 | `stage_neighbor_protection.py` | 121 | 8 | 0 | 0 |
@@ -10382,25 +10382,27 @@ The unknown cell's levels at the array markers: at each marker the majority stat
 
 Identification in Planck's order on an array sample: probes on chrX, chrY or unplaced set aside before the call (stage 1); no calibration line, because the array transfer curve is not solved and arrays stay on IAM-Atlas v2.1 (stage 2, recorded); each probe weighted by the reference's spread and the laboratory term (stage 3; no reads on an array); the call (deconvolve_called) with the unknown-cell column, the called-cell refit, confirmation by each cell's own stacked contrast, the bounded posterior, lineages, the second method, reliability by injection, the confidence map and the two marker halves, probes numbered by their CpG through the atlas's key.
 
-*Code:* `stage_array_identify.py` line 34 (15 lines) · arguments: beta, R, M, boot, seed · calls: not called on the traced runs · constants read: `MASKED_CHROMS` · files named: `probes numbered by their CpG through atlas/v2.1/sites_sequencing_key.parquet`
+Calibration line before the call (2026-12-14), as on sequencing: the array's level scale is read on its own fixed probes (every atlas cell holds them, all >= 0.85, or keeps them unmethylated, all <= 0.10; own_probe_line), and the call reads a + g x beta, clipped to 0-1. Their levels belong to no cell, so an offset or gain there is the platform's; left in, it is absorbed by cells whose levels sit mid-range (on the first real arrays, the bone-marrow progenitor columns took 3-17 % of almost every sample). Recorded as array.calibration_line (a, g, probe counts); NOT_APPLIED with the reason when either set has fewer than 50 probes. Planted check W_ARRAY_LINE (offset 0.06, gain 0.85: g read 1.168 against 1.176; exactly the planted cells called).
+
+*Code:* `stage_array_identify.py` line 34 (30 lines) · arguments: beta, R, M, boot, seed · calls: not called on the traced runs · constants read: `MASKED_CHROMS` · files named: `probes numbered by their CpG through atlas/v2.1/sites_sequencing_key.parquet`
 
 ### `stage_array_identify.py::array_stack`
 
 The birthmark stack on an array (evidence family 2): each cell's stable identifiers (atlas v3 identifiers_stable) at the probes that carry them, each probe taken as 100 effective calls (a counting SD of 0.05 at one half), read by stage_atlas_layers.identifier_stack in the sample's own shares.
 
-*Code:* `stage_array_identify.py` line 51 (13 lines) · arguments: beta, shares, r · calls: not called on the traced runs · constants read: `ARRAY_NEFF`
+*Code:* `stage_array_identify.py` line 66 (13 lines) · arguments: beta, shares, r · calls: not called on the traced runs · constants read: `ARRAY_NEFF`
 
 ### `stage_array_identify.py::array_sphere`
 
 The Information Sphere's with-and-without test on an array (family 3): every probe outside the call's markers with a level and every cell's atlas level; the angle to the share-weighted expected level in chi-square form (100 effective calls per probe); each cell removed and the others renormalized; the error from a jackknife over 40 genome blocks in the atlas's genome order.
 
-*Code:* `stage_array_identify.py` line 66 (18 lines) · arguments: beta, shares, exclude, blocks · calls: not called on the traced runs · constants read: `ARRAY_NEFF`
+*Code:* `stage_array_identify.py` line 81 (18 lines) · arguments: beta, shares, exclude, blocks · calls: not called on the traced runs · constants read: `ARRAY_NEFF`
 
 ### `stage_array_identify.py::own_probe_line`
 
 The array's level scale read on its own fixed probes: probes every atlas cell holds (all at least 0.85) and probes every atlas cell keeps unmethylated (all at most 0.10). The straight line a + g * level puts the array's medians there on the expected levels' medians, so the platform's offset and gain are not read as a cell. Falls back to a = 0, g = 1 when either set has fewer than 50 probes.
 
-*Code:* `stage_array_identify.py` line 89 (9 lines) · arguments: b, E, mu_all · calls: not called on the traced runs
+*Code:* `stage_array_identify.py` line 104 (9 lines) · arguments: b, E, mu_all · calls: not called on the traced runs
 
 ### `stage_array_identify.py::array_needed`
 
@@ -10408,7 +10410,7 @@ The needed-share test on an array (ID-CONFIRM-STRICT). For each called cell c, t
 
 Close relatives (2026-12-14). With 74 cell types, several close relatives share most of their unmethylated probes, so a cell often has fewer than 20 probes of its own and the test could not read it (on the first array runs no called cell had any). Where that happens the test reads the cell at the probes where its atlas level differs from the other called cells' share-weighted level by at least NEEDED_CONTRAST (0.3), either way: there the level moves with that cell's share alone among the called cells. A relative standing in for the real cell reads near 0 there and is not needed; a relative truly present reads its share. Planted check W_ARRAY_NEEDED_RELATIVE: an absent relative read -0.018 and was dropped, a present one read 0.190 against 0.2 and was kept.
 
-*Code:* `stage_array_identify.py` line 102 (42 lines) · arguments: beta, shares, panel, intervals, min_probes · calls: not called on the traced runs · constants read: `NEEDED_CONTRAST`
+*Code:* `stage_array_identify.py` line 117 (42 lines) · arguments: beta, shares, panel, intervals, min_probes · calls: not called on the traced runs · constants read: `NEEDED_CONTRAST`
 
 ## How the references are split and loaded
 
