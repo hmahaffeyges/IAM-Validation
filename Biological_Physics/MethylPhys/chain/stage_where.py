@@ -196,6 +196,45 @@ def name(out):
     return out
 
 
+def name_cpgs(cpgs, r=None, near_bp=10000):
+    """Names CpGs by their number (wgbstools numbering) from the gene library (2026-12-14): chromosome from the atlas manifest's CpG ranges,
+    hg19 position from the positions file (IAM_Q2_POSITIONS), then the gene-library place that contains it, or the nearest one on the same
+    chromosome within near_bp. Returns {cpg: dict(chr, pos, unit, distance_bp, nearest_gene_refseq, relation_refseq, ...)}; a CpG that cannot be
+    placed carries its reason."""
+    import stage_iamcell_atlas as V3, pandas as pd
+    cp = sorted({int(x) for x in cpgs}); out = {c: {} for c in cp}
+    rt = V3.root(r); rng = []
+    if rt:
+        for rel, v in V3.manifest(rt).items():
+            if rel.startswith("tier1/law_level/") and v.get("cpg_first") and v.get("cpg_last"):
+                rng.append((int(v["cpg_first"]), int(v["cpg_last"]), rel.rsplit("/", 1)[-1][len("law_level_"):-len(".parquet")]))
+    for c in cp:
+        ch = [x[2] for x in rng if x[0] <= c <= x[1]]
+        out[c]["chr"] = ch[0] if ch else None
+    pf = os.environ.get("IAM_Q2_POSITIONS")
+    if not (pf and os.path.exists(pf)):
+        for c in cp: out[c]["reason"] = "no positions file (IAM_Q2_POSITIONS): chromosome only"
+        return out
+    P = np.load(pf)["pos"]
+    for c in cp: out[c]["pos"] = int(P[c - 1]) if 0 < c <= len(P) else None
+    path = os.path.join(REF_DIR, POSITIONS)
+    if not os.path.exists(path):
+        for c in cp: out[c]["reason"] = f"no gene library ({POSITIONS})"
+        return out
+    import pyarrow.parquet as pq
+    chs = sorted({v["chr"] for v in out.values() if v.get("chr")})
+    T = pq.read_table(path, columns=NAME_COLS, filters=[("chr", "in", chs)]).to_pandas() if chs else pd.DataFrame(columns=NAME_COLS)
+    for c, v in out.items():
+        if v.get("pos") is None or not v.get("chr"): v.setdefault("reason", "not placed"); continue
+        U = T[T["chr"] == v["chr"]]
+        if not len(U): v["reason"] = "no gene-library place on this chromosome"; continue
+        d = np.where((U["start"] <= v["pos"]) & (U["end"] >= v["pos"]), 0, np.minimum(abs(U["start"] - v["pos"]), abs(U["end"] - v["pos"])))
+        k = int(np.argmin(d))
+        if d[k] > near_bp: v["reason"] = f"no gene-library place within {near_bp} bp"; continue
+        row = U.iloc[k]; v.update({kk: (vv.item() if hasattr(vv, "item") else vv) for kk, vv in row.items() if kk != "chr"}); v["distance_bp"] = int(d[k])
+    return out
+
+
 def run(C, X, phi=None, places_csv=None):
     """The Locator in the one button: read, name, write the full place list beside the report (places_csv), keep the top places in the bundle."""
     out = read(C, X, phi)

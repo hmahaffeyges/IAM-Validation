@@ -5227,6 +5227,9 @@ Returns, for each pixel, the calls, the methylated calls, the law's expected lev
 ### stage_where.py::_bb_upper
 P(X >= x) for a beta-binomial on n calls, summed in log space over the tail that does not contain the mean, in blocks of 4,096 terms, until a term falls below 1e-17 of the running sum; the complement is taken for a lower tail. Checked against a 50-digit computation: it agrees to about ten significant figures, including tails near 1e-24 that scipy's generic sf returns as 0.
 
+### stage_where.py::name_cpgs
+Names CpGs by their number from the gene library: the chromosome from the atlas manifest's CpG ranges, the hg19 position from the positions file, then the gene-library place that contains it (or the nearest on the same chromosome within 10 kb), with its nearest genes (NCBI RefSeq and UCSC), promoter or body relation, island and CpG context. A CpG that cannot be placed carries its reason.
+
 ### Atlas route on sequenced samples (edit 280)
 Sequenced samples are read against the IAM Sequencing Atlas only: which cells are present, their shares, every level reading and every healthy range. IAM-Atlas v2.1 is the array atlas, built on array sites and the array scale. Two tests decided this. The presence test (six in-silico mixtures of real healthy molecules through the one button, finding F307): the Sequencing Atlas read granulocytes 0.59-0.64 of a planted 0.60, T cells 0.22-0.25 of 0.25, monocytes 0.05-0.11 of 0.08, NK 0.05-0.07 of 0.07, with no false presence, also at plasma depth; v2.1 on the same samples read monocytes and NK at 0 and lung macrophages at 0.26-0.36 in every blood mixture. The agreement test (51 reads of 17 never-used healthy libraries, F301): a sequenced sample's level on v2.1's scale differs from the Sequencing Atlas by an amount that depends on the cell type (about 2-3 % for cardiomyocytes, up to 23 % for cortical neurons), so no single conversion makes v2.1 a healthy ruler for sequencing. The v2.1 side reading and the v2.1 level fallback remain as the development option --v21-presence for later tests. Cells only v2.1 holds (marrow progenitors, eosinophils, basophils, some T and NK subsets) have no open sequenced data of their own; the report says so under 'What we could not test, and why'.
 
@@ -6659,4 +6662,10 @@ The standard error implied by a 95 % interval (its width over 3.92).
 
 ### stage_compare.py::table.add
 Adds one tool's share and standard error to the row, and records whether it agrees with the Deconvolver's share within 2 combined standard errors.
+
+### stage_compare.py::where_table
+Every place a reading flags, side by side: one row per gene-library place with each reading that flagged it (the Locator's loss and gain places, the identification confidence map's flagged markers named through name_cpgs), places flagged by several readings first. Readings over sets (never-marked islands, region families, the Globe's block counts) are listed beside the table with their totals.
+
+### stage_compare.py::where_table.put
+Adds one reading's flag to a place's row, creating the row from the place's gene-library fields.
 

@@ -1939,6 +1939,21 @@ def W_ID_COMPARE():
 CHECKS["W_ID_COMPARE"] = W_ID_COMPARE
 
 
+
+
+def W_WHERE_COMPARE():
+    """The where table (2026-12-14) on a planted record: place P flagged by the Locator (gain) and by a confidence-map marker inside it (two
+    readings, first in the table); place Q by the Locator only; one marker that cannot be placed is listed with its reason."""
+    import stage_compare as SC
+    pl = lambda u, st, en, z: dict(unit=u, chr="chr1", start=st, end=en, kind="island", nearest_gene_refseq="G" + str(u), z=z, times_expected=3.0, q=1e-6)
+    o = dict(where=dict(gain=dict(places=[pl(1, 100, 200, 5.0), pl(2, 1000, 1100, 9.0)])), cell_shares=dict(confidence_map=dict(flagged_markers=["7", "8"])))
+    nm = lambda fl: {7: dict(chr="chr1", pos=150, unit=1, start=100, end=200, distance_bp=0), 8: dict(chr="chr1", reason="no positions file")}
+    R = SC.where_table(o, name=nm); P = R["places"]
+    ok = P[0]["unit"] == 1 and P[0]["readings"] == 2 and P[1]["unit"] == 2 and R["places_flagged_by_two_or_more"] == 1 and R["unplaced"][0]["cpg"] == 8
+    return ok, dict(order=[(x["unit"], x["readings"]) for x in P], unplaced=R["unplaced"])
+CHECKS["W_WHERE_COMPARE"] = W_WHERE_COMPARE
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

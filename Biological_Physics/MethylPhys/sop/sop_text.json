@@ -352,6 +352,11 @@
    "text": "After the witnesses, the one button writes identification_compare: one row per candidate cell with every identification tool's reading beside the others and how many agree with the Deconvolver. Read it before the scores. When the tools that share the Deconvolver's markers agree but the birthmark stack disagrees, the cell's presence rests on one set of markers only."
   },
   {
+   "key": "where_compare",
+   "title": "Every flagged place side by side, named with its genes",
+   "text": "The one button also writes where_compare: every place any reading flags, named with its genes, with the readings that flagged it. Read the places flagged by two or more independent readings first; in plasma these are where an unnamed cell's writing shows, and the genes there are a lead to its tissue."
+  },
+  {
    "key": "percell_order",
    "title": "Each cell after every tool: two readings",
    "text": "Each cell is scored after every identification tool: the Deconvolver's shares, the Deconvolver's tools and the atlas-layer tools come first. Two readings are reported side by side: the unique-runs reading (each cell where no other called cell holds the CpG, molecules read by origin) and the component-separation reading (every CpG all called cells hold, the cells separated by their own held-error patterns, the share's error carried into each score). The laboratory's term enters on held calls only. The reading kept for the report is the one that reads 1 when 1 is planted on the known-answer samples."

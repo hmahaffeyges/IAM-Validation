@@ -62,3 +62,44 @@ def table(o):
     return dict(status="OK", rule="each share-type reading against the Deconvolver's share: agree when |x - d| <= 2 sqrt(se_x^2 + se_d^2); the banana agrees when the "
                 "Deconvolver's share lies in its 95 % interval widened by 2 SE", cells=rows,
                 what="every identification tool's finding for each candidate cell, side by side (as Planck compared its separation methods)")
+
+
+def where_table(o, name=None):
+    """Every place a reading flags, side by side (2026-12-14; report_spec RS80): one row per gene-library place, with each reading that flagged
+    it. Readings at single places: the Locator's loss and gain places (already named), the identification confidence map's flagged markers
+    (named here through stage_where.name_cpgs). Readings over sets (never-marked islands, region families, the Globe's block counts) are listed
+    beside the table with their totals; their place-by-place maps join the table when the bundle carries them. name: the naming function
+    (stage_where.name_cpgs by default)."""
+    rows = {}
+    def put(key, base, src, detail):
+        r = rows.setdefault(key, dict(base)); r.setdefault("flagged_by", {})[src] = detail
+    W = o.get("where") or {}
+    for side in ("loss", "gain"):
+        for pl in ((W.get(side) or {}).get("places") or []):
+            key = (pl.get("chr"), pl.get("unit"))
+            base = {k: pl.get(k) for k in ("chr", "start", "end", "unit", "kind", "island", "nearest_gene_refseq", "relation_refseq", "nearest_gene_known", "cpg_context")}
+            put(key, base, f"Locator ({side})", dict(times_expected=pl.get("times_expected"), z=pl.get("z"), q=pl.get("q")))
+    cm = (((o.get("cell_shares") or {}).get("confidence_map")) or {}); fl = cm.get("flagged_markers") or []
+    named = {}
+    if fl:
+        try:
+            if name is None: import stage_where as _SW; name = _SW.name_cpgs
+            named = name(fl)
+        except Exception as e: named = {int(m): dict(reason=f"{type(e).__name__}: {e}"[:160]) for m in fl}
+    unplaced = []
+    for m in fl:
+        v = named.get(int(m)) or {}
+        if v.get("unit") is None: unplaced.append(dict(cpg=int(m), chr=v.get("chr"), pos=v.get("pos"), reason=v.get("reason"))); continue
+        base = {k: v.get(k) for k in ("chr", "start", "end", "unit", "kind", "island", "nearest_gene_refseq", "relation_refseq", "nearest_gene_known", "cpg_context")}
+        r = rows.setdefault((v.get("chr"), v.get("unit")), dict(base)); r.setdefault("flagged_by", {}).setdefault("confidence map", dict(markers=[]))["markers"].append(dict(cpg=int(m), pos=v.get("pos"), distance_bp=v.get("distance_bp")))
+    out = sorted(rows.values(), key=lambda r: (-len(r["flagged_by"]), -max([abs(d.get("z") or 0) for d in r["flagged_by"].values()] + [0])))
+    for r in out: r["readings"] = len(r["flagged_by"])
+    sets = {}
+    nm = o.get("never_marked_islands") or {}
+    if nm.get("status") == "OK": sets["never-marked islands"] = {k: nm.get(k) for k in ("all", "off_array", "meter_beside")}
+    g = o.get("globe") or {}
+    if g.get("blocks_changed") is not None: sets["Globe departures"] = dict(blocks=g.get("blocks"), changed=g.get("blocks_changed"), map_file=g.get("map_file"))
+    wr = o.get("where_regions") or {}
+    if wr.get("status") == "OK": sets["region families"] = "see where_regions (copy timing, clock sites, islands meter runs)"
+    return dict(status="OK", places=out, places_flagged_by_two_or_more=sum(1 for r in out if r["readings"] >= 2), unplaced=unplaced, set_readings=sets,
+                what="every place a reading flags, named from the gene library, with the readings that flagged it; places flagged by several readings first")

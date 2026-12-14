@@ -744,6 +744,8 @@ def _law_sphere(a, cnt, o):
         import stage_witnesses as _WIT; _WIT.witnesses(o, _Ccpg)
         try: import stage_compare as _CMP; o["identification_compare"] = _CMP.table(o)   # every tool's finding per candidate, side by side (2026-12-14)
         except Exception as _e_cmp: o["identification_compare"] = dict(status="ERROR", reason=f"{type(_e_cmp).__name__}: {_e_cmp}"[:200])
+        try: o["where_compare"] = _CMP.where_table(o)   # every flagged place, named with its genes, with the readings that flagged it (2026-12-14)
+        except Exception as _e_wc: o["where_compare"] = dict(status="ERROR", reason=f"{type(_e_wc).__name__}: {_e_wc}"[:200])
     except Exception as e: o["candidate_witnesses"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if _SE is not None:   # the whole-sample maintenance error rate in a mixture, from the Law Sphere and each cell's score (moved here 2026-12-13)
         try: o["maintenance_in_mixture"] = _SE.mixture_maintenance(rec.get("whole") if rec.get("status") == "OK" else None, o.get("each_cell"))
