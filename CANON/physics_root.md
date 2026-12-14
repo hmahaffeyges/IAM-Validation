@@ -14,7 +14,7 @@ how accurately a level is read; it does not say where healthy has to sit.
 **What this work offers that does not yet exist: a scale fixed by physics.** IAM's Law sets the scale before any control is read. One
 ATP's free energy at body temperature, M = {{canon:M_cell:.2f}} k_B T, sets the floor, 1/(1+e^M): the least writing on which a cell
 keeps its identity. The slow-write rule at x = 2M sets the healthy hold: {{canon:odds_restore:.2f}} restores per loss,
-{{canon:E_hold_candidate:.3f}} k_B T per held mark, a share ln M/M = {{canon:phi_candidate:.4f}} of each ATP (measured
+{{canon:E_hold_candidate:.3f}} k_B T per held mark, a share φ = E_hold/M = {{canon:phi_candidate:.4f}} of each ATP (its compact form ln M/M = 0.1453 is about 0.8 % lower) (measured
 {{canon:phi:.4f}}), and a held error of {{canon:eps0_candidate:.5f}} per site before the eraser (healthy pool measured
 {{canon:eps_healthy_pool:.4f}}). That held error is derived from M alone, before the cell's eraser acts. A blind test in a second laboratory, read with a measured eraser
 share added, met the standard agreed before the test, with one cell type on watch (by the test's own stricter wording it was not met).
