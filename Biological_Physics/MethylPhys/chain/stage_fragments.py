@@ -170,7 +170,7 @@ def size_profile(fr, x_at=None):
                 dom[key][0] += int((sh & m).sum()); dom[key][1] += int((lo & m).sum())
     if S + Lg == 0: return _na("F1", "no fragments in the short or long classes")
     r, se = _ratio(S, Lg)
-    out = dict(name=NAMES["F1"], status="OK", short=S, long=Lg, ratio=_r(r), ratio_se=_r(se), bins_5mb=bins, bins_columns=["chrom", "start", "short", "long", "ratio"],
+    out = dict(name=NAMES["F1"], status="OK", short=S, long=Lg, ratio=_r(r), ratio_se=_r(se), bins_5mb=bins, bins_columns=["chrom", "start", "short", "long", "ratio"], places=size_places(bins, S, Lg),
                length_histogram=hist.tolist(), classes_bp=dict(short=list(SHORT_BP), long=list(LONG_BP)), credit="Cristiano et al. 2019 (DELFI)")
     if x_at is None:
         out["domains"] = dict(status="NOT_AVAILABLE", reason="no domain looseness on this input (atlas v3 not available, or the BAM is not on hg19, the atlas's numbering)")
@@ -191,7 +191,7 @@ def footprint(fr, sites):
     footprint = 1 - centre density / flank density (the coverage dip where the cell's chromatin is open), counting standard error from the
     two Poisson counts. Shares by least squares on the unique runs: each cell's runs are open in that cell alone, so the design is the identity
     and the shares are the non-negative footprints over their sum."""
-    mid = {c: np.sort(s + l // 2) for c, (s, l) in fr.items()}
+    mid = {c: np.sort(s + l // 2) for c, (s, l) in fr.items()}; per_run = []
     cw = 2 * CENTRE_BP + 1; fw = 2 * (FLANK_BP[1] - FLANK_BP[0] + 1); cells = {}
     for g, by in sites.items():
         nc = nf = runs = 0
@@ -199,17 +199,18 @@ def footprint(fr, sites):
             m = mid.get(c)
             if m is None or not len(cen): continue
             cen = np.asarray(cen, np.int64); runs += len(cen)
-            nc += int((np.searchsorted(m, cen + CENTRE_BP, "right") - np.searchsorted(m, cen - CENTRE_BP, "left")).sum())
+            kc = np.searchsorted(m, cen + CENTRE_BP, "right") - np.searchsorted(m, cen - CENTRE_BP, "left"); nc += int(kc.sum()); kf = np.zeros(len(cen), np.int64)
             for sg in (-1, 1):
                 a_, b_ = np.minimum(cen + sg * FLANK_BP[0], cen + sg * FLANK_BP[1]), np.maximum(cen + sg * FLANK_BP[0], cen + sg * FLANK_BP[1])
-                nf += int((np.searchsorted(m, b_, "right") - np.searchsorted(m, a_, "left")).sum())
+                kf += np.searchsorted(m, b_, "right") - np.searchsorted(m, a_, "left")
+            nf += int(kf.sum()); per_run.append((g, c, cen, kc, kf))
         if runs == 0 or nf == 0: cells[g] = dict(status="NOT_ASSESSABLE", runs=runs, reason="no fragments in the flanks of the cell's runs"); continue
         rho = (nc / cw) / (nf / fw); se = rho * math.sqrt((1 / nc if nc else 1.0) + 1 / nf)
         cells[g] = dict(status="OK", runs=runs, centre_fragments=nc, flank_fragments=nf, footprint=_r(1 - rho), footprint_se=_r(se))
     ok = {g: max(v["footprint"], 0.0) for g, v in cells.items() if v["status"] == "OK"}; tot = sum(ok.values())
     for g, v in cells.items():
         if g in ok and tot > 0: v["share"] = _r(ok[g] / tot); v["share_se"] = _r(v["footprint_se"] / tot)
-    return dict(name=NAMES["F2"], status="OK" if ok else "NOT_ASSESSABLE", cells=cells, centre_bp=CENTRE_BP, flank_bp=list(FLANK_BP),
+    return dict(name=NAMES["F2"], status="OK" if ok else "NOT_ASSESSABLE", cells=cells, centre_bp=CENTRE_BP, flank_bp=list(FLANK_BP), places=footprint_places(per_run, cw, fw),
                 shares_rule="least squares on each cell's unique unmethylated runs (identity design): non-negative footprint over the sum",
                 credit="Snyder et al. 2016 (window protection); Doebley et al. 2022 (Griffin)")
 
@@ -631,3 +632,54 @@ def channel(a, o, cnt=None):
         out["removed_from_count"] = [k for k in ("mol_low_share", "mol_mid_share") if k in cnt_o]
         for k in out["removed_from_count"]: cnt_o.pop(k)
     return out
+
+
+PLACES_FDR = 0.05     # Benjamini-Hochberg rate for the fragment places (2026-12-14)
+PLACES_MAX = 500      # places kept per reading, most significant first
+FOOTPRINT_BLOCK_BP = 1_000_000   # runs pooled per cell in 1 Mb blocks for the footprint places
+
+
+def _bh(p):
+    p = np.asarray(p, float); n = len(p)
+    if not n: return p
+    o = np.argsort(p); q = np.empty(n); q[o] = np.minimum.accumulate((p[o] * n / np.arange(1, n + 1))[::-1])[::-1]; return np.minimum(q, 1.0)
+
+
+def footprint_places(per_run, cw, fw, block_bp=None):
+    """Blocks of a cell's unique unmethylated runs where the fragment coverage dips (2026-12-14): each cell's runs pooled in genome blocks of
+    FOOTPRINT_BLOCK_BP (a single run's centre holds a few fragments at plasma depth); under no dip a midpoint near a run falls in the centre
+    window with probability cw / (cw + fw); one-sided binomial p of the pooled centre count being as low as read, Benjamini-Hochberg at
+    PLACES_FDR. Each place carries the cell whose runs it holds (a dip at an uncalled cell's runs is a lead to an unnamed tissue)."""
+    from scipy.stats import binom
+    bb = block_bp or FOOTPRINT_BLOCK_BP; acc = {}
+    for cell, chrom, cen, kc, kf in per_run:
+        for k in np.unique(cen // bb):
+            m = (cen // bb) == k; r = acc.setdefault((cell, chrom, int(k)), [0, 0, 0]); r[0] += int(kc[m].sum()); r[1] += int(kf[m].sum()); r[2] += int(m.sum())
+    rows = [(c, ch, k, nc, nf, nr) for (c, ch, k), (nc, nf, nr) in acc.items() if nc + nf >= 20]
+    if not rows: return dict(status="NOT_ASSESSABLE", reason="no block of runs with at least 20 fragments near them", tested=0)
+    p0 = cw / (cw + fw); pv = [float(binom.cdf(nc, nc + nf, p0)) for _, _, _, nc, nf, _ in rows]
+    q = _bh(pv); keep = np.flatnonzero(q <= PLACES_FDR); keep = keep[np.argsort(q[keep])][:PLACES_MAX]
+    pl = [dict(cell=rows[i][0], chr=rows[i][1], start=rows[i][2] * bb, end=(rows[i][2] + 1) * bb, runs=rows[i][5], centre_fragments=rows[i][3], flank_fragments=rows[i][4],
+               dip=_r(1 - (rows[i][3] / cw) / max(rows[i][4] / fw, 1e-12), 4), p=pv[i], q=float(q[i])) for i in keep]
+    by = {}
+    for x in pl: by[x["cell"]] = by.get(x["cell"], 0) + 1
+    tested_by = {}
+    for r in rows: tested_by[r[0]] = tested_by.get(r[0], 0) + 1
+    return dict(status="OK", tested=len(rows), called=int((q <= PLACES_FDR).sum()), kept=len(pl), by_cell=by, tested_by_cell=tested_by, block_bp=bb, places=pl,
+                rule=f"each cell's runs pooled in {bb // 1_000_000} Mb blocks; centre count against flanks, one-sided binomial at cw / (cw + fw), Benjamini-Hochberg 5 %")
+
+
+def size_places(bins, S, Lg):
+    """5 Mb bins whose short share departs from the genome's other bins (2026-12-14): z = (bin share - median share) / sd, sd the larger of the
+    bin's binomial error and the bins' robust spread (1.4826 x MAD), so the person's own spread across the genome is in the null (an empirical
+    null, as Planck reads noise from the data); two-sided, Benjamini-Hochberg at PLACES_FDR; direction 'shorter' (more open) or 'longer'."""
+    from scipy.stats import norm
+    B = [(c, st, a_, b_) for c, st, a_, b_, _ in bins if a_ + b_ >= 50]
+    if len(B) < 10: return dict(status="NOT_ASSESSABLE", reason=f"{len(B)} 5 Mb bins with at least 50 fragments (10 needed)", tested=len(B))
+    sh = np.array([a_ / (a_ + b_) for _, _, a_, b_ in B]); med = float(np.median(sh)); mad = 1.4826 * float(np.median(np.abs(sh - med)))
+    n = np.array([a_ + b_ for _, _, a_, b_ in B], float); sd = np.maximum(np.sqrt(med * (1 - med) / n), mad)
+    z = (sh - med) / sd; pv = 2 * norm.sf(np.abs(z)); q = _bh(pv); keep = np.flatnonzero(q <= PLACES_FDR); keep = keep[np.argsort(q[keep])][:PLACES_MAX]
+    pl = [dict(chr=B[i][0], start=B[i][1], end=B[i][1] + DELFI_BIN_BP, short=B[i][2], long=B[i][3], z=_r(float(z[i]), 3), q=float(q[i]),
+               direction="shorter (more open)" if z[i] > 0 else "longer (more protected)") for i in keep]
+    return dict(status="OK", tested=len(B), called=int((q <= PLACES_FDR).sum()), kept=len(pl), median_short_share=_r(med, 5), robust_sd=_r(mad, 6), places=pl,
+                rule="each bin's short share against the median of all bins, sd the larger of binomial and the bins' robust spread (MAD), Benjamini-Hochberg 5 %")

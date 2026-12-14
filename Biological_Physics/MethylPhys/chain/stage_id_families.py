@@ -7,14 +7,14 @@ detector sets, frequencies). A cell's presence is judged the same way, in three 
   family 2  different CpGs: the call on two disjoint halves of the markers, the birthmarks stacked genome-wide, the cell's own unique runs
             (held and unmethylated), its own valleys, sibling markers.
   family 3  different physics: the law fingerprint (the cell's rates on IAM's Law name its type), the restore balance on the cell's own
-            molecules, the Information Sphere's angle with and without the cell, molecules read by origin, fragments assigned.
+            molecules, the Information Sphere's angle with and without the cell, molecules read by origin, fragments assigned, the nucleosome footprint at the cell's own unmethylated runs.
 A cell is CONFIRMED when family 1 holds (called, and the bounded posterior detects it) and family 2 or family 3 backs it, with no more
 independent witnesses (families 2 and 3) against it than for it. Otherwise its scores are withheld, with the reason."""
 import numpy as np
 
 FAMILY = {"second_method_gls": 1, "ilc_matched_filter": 1, "tools_stack": 1,
           "marker_halves": 2, "birthmarks_stacked": 2, "own_unique_runs_held": 2, "own_unique_runs_bare": 2, "own_valleys": 2, "sibling_markers": 2,
-          "lawprint_names_the_type": 3, "restore_balance": 3, "sphere_with_without": 3, "molecules_read_by_origin": 3, "molecules_assigned": 3}
+          "lawprint_names_the_type": 3, "restore_balance": 3, "nucleosome_footprint": 3, "sphere_with_without": 3, "molecules_read_by_origin": 3, "molecules_assigned": 3}
 FAMILY_NAME = {1: "same markers, different method", 2: "different CpGs", 3: "different physics"}
 SPHERE_BLOCKS = 40      # genome blocks for the Sphere witness's jackknife
 SPHERE_MIN_CALLS = 10   # calls a pixel needs to enter the Sphere witness

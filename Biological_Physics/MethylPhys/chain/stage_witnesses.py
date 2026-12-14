@@ -61,7 +61,7 @@ def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
         _vd = _FAM.verdict(w, _f1)
         _W[_c] = dict(witnesses=w, against=nfail, confirmed=_vd["confirmed"], families=_vd["families"], reason=_vd["reason"])
         if not _vd["confirmed"]: _unconf.append(_c)
-    o["candidate_witnesses"] = dict(status="OK", rule="each called cell's independent witnesses: its birthmarks stacked with brilliance weights (z >= 2), its own unique runs (its molecules' share at least 2 SE above 0), LAWPRINT naming its type; a cell two witnesses speak against is not confirmed and its scores are withheld",
+    o["candidate_witnesses"] = dict(status="OK", rule="each called cell's witnesses grouped by evidence family (family_rule): confirmed when the call holds (family 1) and other CpGs (family 2) or other physics (family 3) back it with no more independent witnesses against than for; an unconfirmed cell's scores are withheld with the reason",
                                     cells=_W, not_confirmed=_unconf, valleys=_vw, sphere=_sph, restore_balance=_bal, family_rule=_FAM.__doc__.split("A cell is CONFIRMED")[1].strip().replace("\n", " "), siblings=((o.get("fragment_channel") or {}).get("siblings")), reliability_by_injection=((o.get("cell_shares") or {}).get("confirmation") or {}).get("reliability_by_injection"),
                                     laboratory_split="the laboratory-split maps calibrate the laboratory term (atlas_layers.lab_split); a per-candidate split needs the call run on each laboratory's reference: owed")
     for _c in _unconf:
@@ -103,4 +103,47 @@ def witnesses_array(o):
         if isinstance(cells, dict):
             for c in unconf:
                 if isinstance(cells.get(c), dict): cells[c]["confirmed"] = False; cells[c]["withheld"] = "not confirmed across the evidence families (candidate_witnesses): " + W[c]["reason"]
+    return o
+
+
+FOOTPRINT_Z = 2.0   # the footprint witness's threshold in SE (2026-12-14)
+
+
+def add_footprint(o):
+    """The nucleosome footprint as a family-3 witness (2026-12-14), added after the fragment channel. Each called cell's coverage dip at its
+    own unique unmethylated runs (fragment_channel.F2). The full dip of a pure cell is calibrated in the sample on its brightest confirmed cell
+    (dip / share), as Planck sets its gain on the brightest calibrator; a cell supports when its dip is at least FOOTPRINT_Z SE and not more
+    than FOOTPRINT_Z SE below share x full dip; it speaks against when its dip falls more than FOOTPRINT_Z SE below that prediction. The
+    family verdict is then recomputed and a newly unconfirmed cell's scores are withheld."""
+    import stage_id_families as _FAM
+    cw = o.get("candidate_witnesses") or {}; W = cw.get("cells") or {}
+    F2 = ((o.get("fragment_channel") or {}).get("F2") or {})
+    if not W: return o
+    if F2.get("status") != "OK":
+        cw["footprint"] = dict(status="NOT_AVAILABLE", reason=F2.get("reason") or "no nucleosome footprint on this input (it needs aligned reads with fragment ends: a BAM)"); return o
+    fc = F2.get("cells") or {}; sh = {r["cell"]: r["share"] for r in ((o.get("cell_shares") or {}).get("cells") or []) if isinstance(r, dict) and r.get("share")}
+    conf = [c for c, w in W.items() if w.get("confirmed") and (fc.get(c) or {}).get("status") == "OK" and sh.get(c)]
+    if not conf:
+        cw["footprint"] = dict(status="NOT_ASSESSABLE", reason="no confirmed cell with a footprint to calibrate the full dip on"); return o
+    ref = max(conf, key=lambda c: sh[c]); full = fc[ref]["footprint"] / sh[ref]
+    bn = ((((o.get("cell_shares") or {}).get("confirmation") or {}).get("banana") or {}).get("cells") or {})
+    rec = dict(status="OK", calibrated_on=ref, full_dip=round(float(full), 5), cells={})
+    for c, w in W.items():
+        v = fc.get(c) or {}
+        if v.get("status") != "OK" or not v.get("footprint_se") or c not in sh: continue
+        d, se = float(v["footprint"]), float(v["footprint_se"]); exp = sh[c] * full
+        below = (exp - d) / se; sup = bool(d / se >= FOOTPRINT_Z and below <= FOOTPRINT_Z); ag = bool(below > FOOTPRINT_Z)
+        if sup or ag: w["witnesses"]["nucleosome_footprint"] = sup
+        rec["cells"][c] = dict(dip=round(d, 5), se=round(se, 5), expected=round(exp, 5), z_dip=round(d / se, 2), z_below_expected=round(below, 2), supports=sup, against=ag)
+        f1 = bool((bn.get(c) or {}).get("reading") == "detected") if bn else True
+        vd = _FAM.verdict(w["witnesses"], f1); was = w.get("confirmed")
+        w.update(confirmed=vd["confirmed"], families=vd["families"], reason=vd["reason"], against=sum(1 for x in w["witnesses"].values() if x is False))
+        nc_ = cw.setdefault("not_confirmed", [])
+        if was and not vd["confirmed"]:
+            nc_.append(c); ec = o.get("each_cell") or {}
+            if isinstance((ec.get("cells") or {}).get(c), dict): ec["cells"][c]["confirmed"] = False
+            sp = (ec.get("separated") or {}).get("cells") or {}
+            if isinstance(sp.get(c), dict): sp[c]["status"] = "NOT_CONFIRMED"; sp[c]["reason"] = "not confirmed across the evidence families (candidate_witnesses, after the footprint): " + vd["reason"]
+        elif vd["confirmed"] and c in nc_: nc_.remove(c)
+    cw["footprint"] = rec
     return o

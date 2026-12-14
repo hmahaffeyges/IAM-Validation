@@ -1841,6 +1841,10 @@ def main():
             print("The fragment family: fragment ends and lengths (an aligned paired-end BAM) and each molecule's readings on IAM's Law (.pat)", flush=True)
             o["fragment_channel"] = _SF.channel(a, o, locals().get("_cnt"))
         except Exception as _e_sf: o["fragment_channel"] = dict(stage="fragments", status="ERROR", reason=f"{type(_e_sf).__name__}: {_e_sf}"[:300])
+        try:   # 2026-12-14: the nucleosome footprint as a family-3 witness, then both side-by-side tables with the fragment places
+            import stage_witnesses as _WITf, stage_compare as _CMPf; _WITf.add_footprint(o)
+            o["identification_compare"] = _CMPf.table(o); o["where_compare"] = _CMPf.where_table(o)
+        except Exception as _e_fw: o.setdefault("candidate_witnesses", {})["footprint"] = dict(status="ERROR", reason=f"{type(_e_fw).__name__}: {_e_fw}"[:200])
     try:   # the plasma background (AT17) read two ways (2026-12-13): the separated per-cell reading's unexplained loss at all-held CpGs, and the fragment channel's background at all-bare CpGs
         _sp = ((o.get("each_cell") or {}).get("separated") or {}); _bg = ((o.get("fragment_channel") or {}).get("background") or {})
         if _sp.get("status") == "OK": _sp["background_cross_check"] = dict(held_side_unexplained_loss=_sp.get("unexplained_loss"), held_side_se=_sp.get("unexplained_loss_se"),

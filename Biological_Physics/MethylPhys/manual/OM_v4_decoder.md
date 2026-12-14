@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **73 Python files** holding **1140 functions** (nested ones included); 1140 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **73 Python files** holding **1146 functions** (nested ones included); 1146 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 1,968 | 30 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 1,972 | 30 | 11 | 10 |
 | `stage_0_intake.py` | 1,313 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -127,18 +127,18 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 120 | 11 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
-| `stage_witnesses.py` | 107 | 2 | 0 | 0 |
-| `stage_compare.py` | 149 | 5 | 0 | 0 |
+| `stage_witnesses.py` | 150 | 3 | 0 | 0 |
+| `stage_compare.py` | 161 | 5 | 0 | 0 |
 | `stage_id_families.py` | 85 | 4 | 0 | 0 |
 | `stage_array_identify.py` | 84 | 5 | 0 | 0 |
 | `tools/build_atlas_calibration.py` | 38 | 2 | 0 | 0 |
 | `tools/chain_trace.py` | 234 | 23 | 0 | 0 |
 | `stage_neighbor_protection.py` | 121 | 8 | 0 | 0 |
 | `stage_cross_calibration.py` | 72 | 3 | 0 | 0 |
-| `stage_array_law.py` | 638 | 46 | 0 | 0 |
+| `stage_array_law.py` | 660 | 48 | 0 | 0 |
 | `stage_lawprint.py` | 171 | 8 | 0 | 0 |
 | `stage_globe_v3.py` | 421 | 25 | 0 | 0 |
-| `stage_fragments.py` | 634 | 32 | 0 | 0 |
+| `stage_fragments.py` | 686 | 35 | 0 | 0 |
 | `stage_entropy_law.py` | 330 | 16 | 0 | 0 |
 | `stage_atlas_layers.py` | 671 | 33 | 0 | 0 |
 | `stage_percell_law.py` | 263 | 11 | 0 | 0 |
@@ -1702,7 +1702,7 @@ When the calibration line is applied, the markers' effective calls are put on th
 
 Sibling markers and molecule assignment as witnesses (2026-12-13). For two called cells of one lineage, the fragment channel classes each molecule between them at the markers that separate them most (fragment_channel.siblings); the witness supports a cell when its own side's fraction of the classed molecules is at least 2 standard errors above 0. The read-level assignment (each molecule's posterior over the present cells) supports a cell when its assigned share is at least 2 binomial standard errors above 0 over the molecules assigned. (The assignment witness read a field the record does not carry until this date, so it never fired.)
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 903 (1059 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_STOP` · files named: `.gz`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `_array_globe.npz`, `_bundle.json`, `epic_v2_values.csv`
+*Code:* `MethylPhys_Interface/run_sample.py` line 903 (1063 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_STOP` · files named: `.gz`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `_array_globe.npz`, `_bundle.json`, `epic_v2_values.csv`
 
 ### `run_sample.py::main._panel`
 
@@ -7482,13 +7482,13 @@ Edit 246: the islands meter and clock counts, counted once and reused by the IAM
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1922 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1926 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1923 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1927 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -8741,25 +8741,29 @@ Reads an aligned BAM in one pass (no index needed). Keeps each properly paired f
 
 Reads the fragments and, when the atlas is there, a looseness lookup at each fragment midpoint. Law piece: `L_STAR` (l* = 1/e) as the split between firm (x ≤ l*) and loose (x > l*) domains. Output keys (`fragment_channel.F1`): `short`, `long`, `ratio`, `ratio_se`, `bins_5mb` (every 5 Mb bin: chrom, start, short, long, ratio), `length_histogram` (counts per bp, 0-1000), `domains` {firm, loose: short, long, ratio, ratio_se; loose_minus_firm, loose_minus_firm_se; unplaced_fragments}. Credit: Cristiano et al. 2019 (DELFI).
 
+Places (2026-12-14): bins departing from the genome's other bins (size_places, under F1.places).
+
 *Code:* `stage_fragments.py` line 155 (30 lines) · arguments: fr, x_at · calls: not called on the traced runs · constants read: `DELFI_BIN_BP`, `LONG_BP`, `NAMES`, `SHORT_BP`, `TLEN_MAX`
 
 ### `stage_fragments.py::footprint`
 
 Reads fragment midpoints and each atlas cell's unique unmethylated run centers (percell_ref_v3, run_kind 2). Per cell: midpoints within ±73 bp (half a core) against the flanks 1000-3000 bp on both sides, per bp; footprint = 1 − center density / flank density, with the Poisson counting error of both counts. Shares by least squares on unique runs (identity design): non-negative footprint over the sum. Law pieces: none (address). Output keys (`fragment_channel.F2`): `cells` {cell: runs, centre_fragments, flank_fragments, footprint, footprint_se, share, share_se}, `centre_bp`, `flank_bp`, `shares_rule`. Credit: Snyder et al. 2016; Doebley et al. 2022 (Griffin).
 
-*Code:* `stage_fragments.py` line 188 (27 lines) · arguments: fr, sites · calls: not called on the traced runs · constants read: `CENTRE_BP`, `FLANK_BP`, `NAMES`
+Places (2026-12-14): the per-run center and flank counts are kept and pooled per cell in 1 Mb blocks (footprint_places, under F2.places).
+
+*Code:* `stage_fragments.py` line 188 (28 lines) · arguments: fr, sites · calls: not called on the traced runs · constants read: `CENTRE_BP`, `FLANK_BP`, `NAMES`
 
 ### `stage_fragments.py::sharpness`
 
 Reads sub-nucleosomal fragments (100-146 bp). Each fragment's end is placed relative to the other end, modulo 10.4 bp; the spread of that phase is the positioning sharpness (smaller = sharper). It is reported overall and in firm and loose domains, split at `L_STAR`. The candidate tie to the law (fuzziness rising with looseness) appears only as `loose_minus_firm_bp`; no law function is called. Output keys (`fragment_channel.F3`): `overall` {fragments, phase_sd_bp, phase_sd_se_bp, phase_concentration}, `domains` {firm, loose, loose_minus_firm_bp, loose_minus_firm_se_bp}. Credit: Schep et al. 2015 (NucleoATAC); Snyder et al. 2016.
 
-*Code:* `stage_fragments.py` line 233 (22 lines) · arguments: fr, x_at · calls: not called on the traced runs · constants read: `HELICAL_REPEAT_BP`, `NAMES`, `NUCLEOSOME_CORE_BP`, `SHORT_BP`
+*Code:* `stage_fragments.py` line 234 (22 lines) · arguments: fr, x_at · calls: not called on the traced runs · constants read: `HELICAL_REPEAT_BP`, `NAMES`, `NUCLEOSOME_CORE_BP`, `SHORT_BP`
 
 ### `stage_fragments.py::discordance`
 
 Reads the footprint shares and the Deconvolver's `cell_shares` rows. For the cells both instruments read, both sets of shares are renormalised over those cells. Δ = footprint share − Deconvolver share. Its standard error combines the footprint's counting error with the Deconvolver's interval (half-width / k, k = 2). Law pieces: none (a cross-check between two meters). Output keys (`fragment_channel.F4`): `cells` {footprint_share, deconvolver_share, delta, delta_se}, `renormalised_over`.
 
-*Code:* `stage_fragments.py` line 258 (17 lines) · arguments: fp, deconv_rows, k · calls: not called on the traced runs · constants read: `K_COUNT`, `NAMES`
+*Code:* `stage_fragments.py` line 259 (17 lines) · arguments: fp, deconv_rows, k · calls: not called on the traced runs · constants read: `K_COUNT`, `NAMES`
 
 ### `stage_fragments.py::tables_from_arrays`
 
@@ -8769,25 +8773,25 @@ Works on one chromosome: its atlas classes for every cell, and the domain loosen
 
 L and κ are each cell's own values from the atlas dictionary, measured by role; a cell without its own κ takes `KAPPA_POOLED`, flagged by `stage_percell_law.cell_params`. Output: held and bare CpG numbers with their PH and PB arrays (float32).
 
-*Code:* `stage_fragments.py` line 278 (16 lines) · arguments: cpg, cls, x250, present_rows, params, cells, allbare · calls: not called on the traced runs
+*Code:* `stage_fragments.py` line 279 (16 lines) · arguments: cpg, cls, x250, present_rows, params, cells, allbare · calls: not called on the traced runs
 
 ### `stage_fragments.py::merge_tables`
 
 Combines the chromosome parts into one lookup by genome-wide CpG number. TYPE marks 1 for all-held and 2 for all-bare; ROW gives each CpG's row in PH or PB (int32).
 
-*Code:* `stage_fragments.py` line 296 (7 lines) · arguments: parts, n_cpg · calls: not called on the traced runs
+*Code:* `stage_fragments.py` line 297 (7 lines) · arguments: parts, n_cpg · calls: not called on the traced runs
 
 ### `stage_fragments.py::atlas_tables`
 
 As before (all-held and all-bare tables for the present cells, autosomes, positions), plus decision D20: per chromosome, the published fragment-window column of the sites layer is read when present and returned as published_windows with published_window_column.
 
-*Code:* `stage_fragments.py` line 305 (25 lines) · arguments: present, params, r, chroms, allbare · calls: not called on the traced runs · constants read: `AUTOSOMES` · files named: `import pyarrow.parquet`
+*Code:* `stage_fragments.py` line 306 (25 lines) · arguments: present, params, r, chroms, allbare · calls: not called on the traced runs · constants read: `AUTOSOMES` · files named: `import pyarrow.parquet`
 
 ### `stage_fragments.py::_no_run_prob`
 
 A three-state recursion (0, 1 or 2 trailing unwritten calls), vectorized over molecules and cells. It gives the probability of no run of three or more unwritten calls. A zero entry is a break or padding.
 
-*Code:* `stage_fragments.py` line 333 (6 lines) · arguments: Q · calls: not called on the traced runs
+*Code:* `stage_fragments.py` line 334 (6 lines) · arguments: Q · calls: not called on the traced runs
 
 ### `stage_fragments.py::_law_states`
 
@@ -8796,7 +8800,7 @@ The three law states' per-call written probability at the reference point x = l*
 - bare: `STRAY_DOMAIN`(`L_STAR`, L, `KAPPA_POOLED`);
 - coin flip: `CEILING_EPS`, the full surface.
 
-*Code:* `stage_fragments.py` line 341 (7 lines) · arguments: L · calls: not called on the traced runs
+*Code:* `stage_fragments.py` line 342 (7 lines) · arguments: L · calls: not called on the traced runs
 
 ### `stage_fragments.py::uxm_on_law`
 
@@ -8806,7 +8810,7 @@ Reads the tally of molecules by (calls, written calls). Each molecule with at le
 - `X`, the coin flip;
 - with `U_se`, `M_se`, `X_se`, `molecules`, `law_levels` and `loose_share`.
 
-*Code:* `stage_fragments.py` line 379 (15 lines) · arguments: nk, L, min_calls · calls: not called on the traced runs · constants read: `NAMES`
+*Code:* `stage_fragments.py` line 380 (15 lines) · arguments: nk, L, min_calls · calls: not called on the traced runs · constants read: `NAMES`
 
 ### `stage_fragments.py::pat_pass`
 
@@ -8829,13 +8833,13 @@ f_g are the Deconvolver's shares of the present cells. Output keys:
 - `whole_fragment_written_share`;
 - `term`: the sample's own background, carried as its own term.
 
-*Code:* `stage_fragments.py` line 396 (93 lines) · arguments: lines, shares, T, dref, L, min_calls, sib_markers · calls: not called on the traced runs · constants read: `AUTOSOMES`, `BATCH`, `K_COUNT`, `NAMES`, `NO_ATLAS`, `NO_SHARES` · files named: `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`
+*Code:* `stage_fragments.py` line 397 (93 lines) · arguments: lines, shares, T, dref, L, min_calls, sib_markers · calls: not called on the traced runs · constants read: `AUTOSOMES`, `BATCH`, `K_COUNT`, `NAMES`, `NO_ATLAS`, `NO_SHARES` · files named: `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`
 
 ### `stage_fragments.py::_lineage_groups`
 
 Reads the `LINEAGE` and `FAMILY` tables of `stage_0_intake.py` as literals. Importing that module would also load the intake gate's thresholds. It returns the same grouping as `stage_0_intake.lineage_group`.
 
-*Code:* `stage_fragments.py` line 491 (9 lines) · arguments: none · calls: not called on the traced runs · constants read: `HERE`
+*Code:* `stage_fragments.py` line 492 (9 lines) · arguments: none · calls: not called on the traced runs · constants read: `HERE`
 
 ### `stage_fragments.py::_identify`
 
@@ -8849,7 +8853,7 @@ B14: for every pair of present cells in one lineage group:
 
 Output keys (`fragment_channel.siblings.pairs`): {markers, molecules_weighted, classed_first, classed_second, first_fraction, first_fraction_se, deconvolver_first_fraction}.
 
-*Code:* `stage_fragments.py` line 502 (32 lines) · arguments: mols, MU, cells, f, sib_markers · calls: not called on the traced runs · constants read: `NAMES`
+*Code:* `stage_fragments.py` line 503 (32 lines) · arguments: mols, MU, cells, f, sib_markers · calls: not called on the traced runs · constants read: `NAMES`
 
 ### `stage_fragments.py::channel`
 
@@ -8857,7 +8861,7 @@ As before, without the CpG-density standardization (decision D15: control-built 
 
 What it is not: the channel is the fragment family's dispatcher; it calls no place and computes no detection limit. The per-CpG detection limit at sequencing depth is the Locator's (`stage_where.detection_limit`, per side), the region families' (`stage_where_groups.read`, per set) and the window reader's (`stage_where_shape.read_window`, per window size); each fragment-family reading carries its own counting range at k = 2 instead.
 
-*Code:* `stage_fragments.py` line 574 (60 lines) · arguments: a, o, cnt · calls: not called on the traced runs · constants read: `BAM_NO_PATTERNS`, `NO_ATLAS`, `NO_SHARES`, `PAT_NO_ENDS`
+*Code:* `stage_fragments.py` line 575 (60 lines) · arguments: a, o, cnt · calls: not called on the traced runs · constants read: `BAM_NO_PATTERNS`, `NO_ATLAS`, `NO_SHARES`, `PAT_NO_ENDS`
 
 ### `stage_fragments.py::_classes`
 
@@ -8875,13 +8879,13 @@ The DELFI short (100-150 bp) and long (151-220 bp) classes; short/long ratio wit
 
 The circular standard deviation, in bp, of fragment length modulo the 10.4 bp helical repeat: (10.4/2π)·√(−2 ln R), R the mean resultant length; a 20-block jackknife gives its standard error. Needs at least 40 fragments.
 
-*Code:* `stage_fragments.py` line 218 (3 lines) · arguments: l · calls: not called on the traced runs · constants read: `HELICAL_REPEAT_BP`
+*Code:* `stage_fragments.py` line 219 (3 lines) · arguments: l · calls: not called on the traced runs · constants read: `HELICAL_REPEAT_BP`
 
 ### `stage_fragments.py::_sharp`
 
 The circular standard deviation, in bp, of fragment length modulo the 10.4 bp helical repeat: (10.4/2π)·√(−2 ln R), R the mean resultant length; a 20-block jackknife gives its standard error. Needs at least 40 fragments.
 
-*Code:* `stage_fragments.py` line 223 (8 lines) · arguments: l · calls: not called on the traced runs · constants read: `JACK_BLOCKS`
+*Code:* `stage_fragments.py` line 224 (8 lines) · arguments: l · calls: not called on the traced runs · constants read: `JACK_BLOCKS`
 
 ### `stage_fragments.py::_shares`
 
@@ -8889,7 +8893,7 @@ The circular standard deviation, in bp, of fragment length modulo the 10.4 bp he
 - `atlas_fragment_maps`: per chromosome, the atlas CpG positions (hg19), the domain looseness x250/250 weighted by the Deconvolver's shares, and every atlas cell's unique unmethylated run centers in bp. When there are no shares, every atlas cell is weighted equally, so no cell is assumed absent.
 - `_x_lookup`: the weighted looseness at the atlas CpG nearest each fragment midpoint.
 
-*Code:* `stage_fragments.py` line 537 (3 lines) · arguments: o · calls: not called on the traced runs
+*Code:* `stage_fragments.py` line 538 (3 lines) · arguments: o · calls: not called on the traced runs
 
 ### `stage_fragments.py::_x_lookup`
 
@@ -8897,7 +8901,7 @@ The circular standard deviation, in bp, of fragment length modulo the 10.4 bp he
 - `atlas_fragment_maps`: per chromosome, the atlas CpG positions (hg19), the domain looseness x250/250 weighted by the Deconvolver's shares, and every atlas cell's unique unmethylated run centers in bp. When there are no shares, every atlas cell is weighted equally, so no cell is assumed absent.
 - `_x_lookup`: the weighted looseness at the atlas CpG nearest each fragment midpoint.
 
-*Code:* `stage_fragments.py` line 542 (7 lines) · arguments: pos, xw · calls: not called on the traced runs
+*Code:* `stage_fragments.py` line 543 (7 lines) · arguments: pos, xw · calls: not called on the traced runs
 
 ### `stage_fragments.py::atlas_fragment_maps`
 
@@ -8905,7 +8909,7 @@ The circular standard deviation, in bp, of fragment length modulo the 10.4 bp he
 - `atlas_fragment_maps`: per chromosome, the atlas CpG positions (hg19), the domain looseness x250/250 weighted by the Deconvolver's shares, and every atlas cell's unique unmethylated run centers in bp. When there are no shares, every atlas cell is weighted equally, so no cell is assumed absent.
 - `_x_lookup`: the weighted looseness at the atlas CpG nearest each fragment midpoint.
 
-*Code:* `stage_fragments.py` line 551 (21 lines) · arguments: weights, r, chroms, ref · calls: not called on the traced runs · constants read: `AUTOSOMES`
+*Code:* `stage_fragments.py` line 552 (21 lines) · arguments: weights, r, chroms, ref · calls: not called on the traced runs · constants read: `AUTOSOMES`
 
 ### `stage_fragments.py::_na`
 
@@ -8923,13 +8927,13 @@ Rounds a number for the bundle (non-finite values become None).
 
 Processes the buffered molecules of the molecule-file pass together: the probability each molecule carries no unmethylated run under each cell's law levels, weighted by count, added to the running sums.
 
-*Code:* `stage_fragments.py` line 416 (5 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `stage_fragments.py` line 417 (5 lines) · arguments: none · calls: not called on the traced runs
 
 ### `stage_fragments.py::_x_lookup.f`
 
 The domain looseness at given CpG positions on one chromosome, taken from the nearest atlas position within the window; NaN where none is close enough.
 
-*Code:* `stage_fragments.py` line 544 (4 lines) · arguments: c, m · calls: not called on the traced runs
+*Code:* `stage_fragments.py` line 545 (4 lines) · arguments: c, m · calls: not called on the traced runs
 
 ### `stage_fragments.py::published_window_column`
 
@@ -8941,13 +8945,13 @@ published_window_column(names). New, decision D20. The sites layer's fragment-wi
 
 For a molecule of n calls, the exact probability that the most-likely-state rule assigns it to each class (unmethylated, held, coin flip) given its true law state, summed over every count of written calls k = 0..n with the binomial at the law's three levels. It is the law's own confusion matrix for the classifier: a 10-call molecule at the coin flip reads 8 or more marks, or 2 or fewer, about 11 % of the time.
 
-*Code:* `stage_fragments.py` line 352 (8 lines) · arguments: n, p · calls: not called on the traced runs · constants read: `STATES`
+*Code:* `stage_fragments.py` line 353 (8 lines) · arguments: n, p · calls: not called on the traced runs · constants read: `STATES`
 
 ### `stage_fragments.py::state_shares`
 
 The shares of molecules in each law state, recovered from the classified U/X/M shares by unmixing them through the confusion matrix of class_given_state, weighted by the sample's own molecule lengths; solved on the simplex (non-negative least squares, normalized to 1); standard errors by the delta method from the multinomial counting of the classified shares. The classified shares say how molecules were labeled; the state shares say how many molecules sit in each state of the law. Output key uxm.state_shares (U, M, X with their SE and the confusion matrix).
 
-*Code:* `stage_fragments.py` line 361 (17 lines) · arguments: nk, p, min_calls, sh, N · calls: not called on the traced runs · constants read: `STATES`
+*Code:* `stage_fragments.py` line 362 (17 lines) · arguments: nk, p, min_calls, sh, N · calls: not called on the traced runs · constants read: `STATES`
 
 ### `stage_fragments.py::deconv_ref_constants`
 
@@ -8957,6 +8961,24 @@ Added 2026-12-11. The two values the per-molecule readings take from the Deconvo
 absent too and the readings that use them return NOT_AVAILABLE. Planted check W_FRAG_REF.
 
 *Code:* `stage_fragments.py` line 41 (8 lines) · arguments: path · calls: not called on the traced runs · constants read: `DECONV_REF_JSON`
+
+### `stage_fragments.py::_bh`
+
+Benjamini-Hochberg adjusted values (q) for a list of p values.
+
+*Code:* `stage_fragments.py` line 642 (4 lines) · arguments: p · calls: not called on the traced runs
+
+### `stage_fragments.py::footprint_places`
+
+Blocks of a cell's unique unmethylated runs where the fragment coverage dips (2026-12-14): each cell's runs pooled in 1 Mb blocks (FOOTPRINT_BLOCK_BP), because one run's 121 bp center holds a few fragments at plasma depth; under no dip a fragment midpoint near a run falls in the center window with probability cw / (cw + fw); one-sided binomial p of the pooled center count, Benjamini-Hochberg at 5 %. Each place carries the cell whose runs it holds; a dip at an uncalled cell's runs is a lead to an unnamed tissue. Power rises with depth: at about 3x a 0.56 dip is called in about one block in ten, at about 30x in every block (W_FRAG_PLACES).
+
+*Code:* `stage_fragments.py` line 648 (22 lines) · arguments: per_run, cw, fw, block_bp · calls: not called on the traced runs · constants read: `FOOTPRINT_BLOCK_BP`, `PLACES_FDR`, `PLACES_MAX`
+
+### `stage_fragments.py::size_places`
+
+5 Mb bins whose short-fragment share departs from the genome's other bins (2026-12-14): z = (bin share - median share) / sd, sd the larger of the bin's binomial error and the bins' robust spread (1.4826 x MAD), so the person's own spread across the genome is in the null (an empirical null, read from the data as Planck reads noise); two-sided, Benjamini-Hochberg at 5 %; direction shorter (more open) or longer (more protected). Comparing each bin with the genome-wide share by its binomial error alone flags every bin at 10^5 fragments per bin.
+
+*Code:* `stage_fragments.py` line 672 (14 lines) · arguments: bins, S, Lg · calls: not called on the traced runs · constants read: `DELFI_BIN_BP`, `PLACES_FDR`, `PLACES_MAX`
 
 ### `stage_lawprint.py::_held_numbers`
 
@@ -9585,6 +9607,18 @@ The reference angle squared at each array site, exact: the mean of the Fisher-Ra
 `ensure_keys(o, why)`. For each key in ROW_KEYS: a record the array route wrote is kept exactly as written (same object, no field changed); a key absent from the bundle is written as `dict(stage=<name>, status="NOT_RUN", reason=why)`. A key is absent on a sequenced sample, and on an array the chain refused before its cell shares. Returns `{key: reason}` for the keys it wrote, which the one button lists under `full_chain.not_run`. It computes nothing and changes no reading. The angle to the law's predicted state still comes from `array_law_projection`, and that function stays NOT_RUN on arrays until the ARRAY-LAW test's record (`doors/data/ARRAY_LAW_01/array_law_result_v1.json`) exists and switches a probe design and side onto the law.
 
 *Code:* `stage_array_law.py` line 620 (11 lines) · arguments: o, why · calls: not called on the traced runs · constants read: `ROW_KEYS`
+
+### `stage_array_law.py::_logit`
+
+The log-odds of a level, clipped at 1e-4 from each end.
+
+*Code:* `stage_array_law.py` line 644 (1 lines) · arguments: v · calls: not called on the traced runs
+
+### `stage_array_law.py::fit_forward`
+
+The platform response fitted forward (ARR-FORWARD, 2026-12-14), as a cosmologist models an instrument: each array level predicted from the law's level at the same site and cell, so the array's noise sits on the measured side, where a least-squares fit carries no regression dilution. Form 'logit': logit(array) = a + b logit(law level), two numbers per probe design. Form 'iso': a monotone curve by isotonic regression over 50 bins of the law's level, joined linearly. Fitted on even chromosomes; the comparison is read on odd chromosomes in the array's own units. A curve fitted against the law's levels can absorb a departure from the law that varies smoothly with level; W_ARRAY_FORWARD reports how much (shift_everywhere_kept), so the route is used to calibrate unless that share shows it can also test the law.
+
+*Code:* `stage_array_law.py` line 647 (13 lines) · arguments: law, arr, form, w · calls: not called on the traced runs
 
 ### `stage_blocks.py::_na`
 
@@ -10238,6 +10272,12 @@ Stage 6 on an array: each called cell's witnesses an array can give, by family (
 
 *Code:* `stage_witnesses.py` line 74 (33 lines) · arguments: o · calls: not called on the traced runs
 
+### `stage_witnesses.py::add_footprint`
+
+The nucleosome footprint as an evidence-family-3 witness (2026-12-14), run after the fragment channel. Each called cell's coverage dip at its own unique unmethylated runs (fragment_channel.F2). The full dip of a pure cell is calibrated in the sample on its brightest confirmed cell (dip over share), as Planck sets its gain on its brightest calibrator. A cell supports when its dip is at least 2 SE and not more than 2 SE below share x full dip; it speaks against when the dip falls more than 2 SE below that prediction. The family verdict is recomputed, a newly unconfirmed cell's scores are withheld with the reason, and both side-by-side tables are rebuilt. Needs a BAM (fragment ends).
+
+*Code:* `stage_witnesses.py` line 112 (38 lines) · arguments: o · calls: not called on the traced runs · constants read: `FOOTPRINT_Z`
+
 ### `stage_compare.py::table`
 
 Every identification tool's finding for each candidate cell, side by side, as Planck compared its separation methods: the Deconvolver's called share and interval, the all-cell fit, the second method (unconstrained inverse-variance), the banana (bounded posterior), the birthmarks stacked with brilliance weights, the matched filter (constrained ILC), the tools' own fit, molecules read by origin, the law channel, the cell's own evidence z, reliability by injection and the witnesses. A row for every cell any tool names. Each share-type reading is compared with the Deconvolver's share (agree when within 2 combined standard errors). Tools that read the same markers through the same model agree with one another by construction; the birthmark stack reads other CpGs and is the independent column. Nothing here changes a result.
@@ -10262,13 +10302,15 @@ Adds one tool's share and standard error to the row, and records whether it agre
 
 Every place a reading flags, side by side: one row per gene-library place with each reading that flagged it: the Locator's loss and gain places, the Globe's strongest called pixels, the region families' called groups (copy timing, clock sites, island territories, islands-meter runs, domain runs), unmethylated runs above the law's stray level, and the identification confidence map's markers. Places flagged by more readings come first. Readings over whole sets (never-marked islands, the Globe's totals, loose and firm domains per cell, the fragment channel's runs and blocks) are listed beside it with their totals.
 
-*Code:* `stage_compare.py` line 80 (69 lines) · arguments: o, name, name_units, name_pos · calls: not called on the traced runs · constants read: `PLACE_FIELDS`
+Fragment places (2026-12-14): footprint blocks (labeled with the cell whose runs they hold) and size bins join the table through the gene library.
+
+*Code:* `stage_compare.py` line 80 (81 lines) · arguments: o, name, name_units, name_pos · calls: not called on the traced runs · constants read: `PLACE_FIELDS`
 
 ### `stage_compare.py::where_table.put`
 
 Adds one reading's flag to a place's row (a second flag from the same reading is added to its list).
 
-*Code:* `stage_compare.py` line 93 (6 lines) · arguments: base, src, detail · calls: not called on the traced runs · constants read: `PLACE_FIELDS`
+*Code:* `stage_compare.py` line 95 (6 lines) · arguments: base, src, detail · calls: not called on the traced runs · constants read: `PLACE_FIELDS`
 
 ### `stage_id_families.py::_theta`
 
@@ -10291,6 +10333,8 @@ The restore balance on the cell's own molecules (family 3): at the cell's unique
 ### `stage_id_families.py::verdict`
 
 The confirmation rule across evidence families: family 1 (same markers, different method) must hold, meaning the cell is called and the bounded posterior detects it; family 2 (different CpGs) or family 3 (different physics) must back it with at least one witness for; and the independent witnesses against (families 2 and 3) must not outnumber those for. Returns each family's witnesses for and against and the reason when a cell is not confirmed.
+
+Family 3 gains the nucleosome footprint (2026-12-14).
 
 *Code:* `stage_id_families.py` line 76 (9 lines) · arguments: w, family1_holds · calls: not called on the traced runs · constants read: `FAMILY`, `FAMILY_NAME`
 

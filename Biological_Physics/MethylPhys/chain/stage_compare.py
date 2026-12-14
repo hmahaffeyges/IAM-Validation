@@ -84,7 +84,9 @@ def where_table(o, name=None, name_units=None, name_pos=None):
       region families            copy-timing, clock-site, island-territory, islands-meter-run and domain-run groups called (their pixel ids)
       unmethylated runs          runs carrying more stray marks than the law's stray level (chromosome and hg19 span)
       confidence map             the identification markers the named cells cannot explain (CpG numbers)
-    Places flagged by more readings come first. Readings over whole sets (never-marked islands, the Globe's totals, fragment runs and blocks,
+      nucleosome footprint       unique unmethylated runs whose fragment coverage dips (the run's cell named; BAM inputs)
+      fragment size              5 Mb bins whose short-to-long share departs from the genome-wide share (BAM inputs)
+    Places flagged by more readings come first. Readings over whole sets (never-marked islands, the Globe's totals, the fragment channel's loss runs and blocks,
     loose and firm domains per cell, territories) are listed beside the table with their totals. name / name_units / name_pos: the naming
     functions (stage_where.name_cpgs / name_units / name_positions by default; replaceable in checks)."""
     import stage_where as _SW
@@ -122,6 +124,16 @@ def where_table(o, name=None, name_units=None, name_pos=None):
             d = dict(span=f"{r_['chr']}:{r_['start']}-{r_['end']}", times_expected=r_.get("times_expected"), z=r_.get("z"))
             if v.get("unit") is not None: put(v, "unmethylated run", d)
             else: unplaced.append(dict(source="unmethylated run", **d, reason=v.get("reason")))
+    fcp = o.get("fragment_channel") or {}   # 2026-12-14: the fragment channel's places (nucleosome footprint runs, 5 Mb size bins)
+    for key, src in (("F2", "nucleosome footprint"), ("F1", "fragment size")):
+        P = (((fcp.get(key) or {}).get("places") or {}).get("places") or [])
+        if not P: continue
+        try: Nf = name_pos({k: (x["chr"], x["start"], x["end"]) for k, x in enumerate(P)})
+        except Exception as e: Nf = {}; unplaced.append(dict(source=src, reason=f"{type(e).__name__}: {e}"[:160]))
+        for k, x in enumerate(P):
+            v = Nf.get(k) or {}; d = {kk: x.get(kk) for kk in ("cell", "dip", "direction", "z", "q") if x.get(kk) is not None}; d["span"] = f"{x['chr']}:{x['start']}-{x['end']}"
+            if v.get("unit") is not None: put(v, src if key == "F1" else f"{src} ({x.get('cell')})", d)
+            else: unplaced.append(dict(source=src, **d, reason=v.get("reason")))
     fl = (((o.get("cell_shares") or {}).get("confidence_map")) or {}).get("flagged_markers") or []
     if fl:
         try: Nm = name(fl)

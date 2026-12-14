@@ -5855,8 +5855,12 @@ Reads an aligned BAM in one pass (no index needed). Keeps each properly paired f
 ### stage_fragments.py::size_profile
 Reads the fragments and, when the atlas is there, a looseness lookup at each fragment midpoint. Law piece: `L_STAR` (l* = 1/e) as the split between firm (x ≤ l*) and loose (x > l*) domains. Output keys (`fragment_channel.F1`): `short`, `long`, `ratio`, `ratio_se`, `bins_5mb` (every 5 Mb bin: chrom, start, short, long, ratio), `length_histogram` (counts per bp, 0-1000), `domains` {firm, loose: short, long, ratio, ratio_se; loose_minus_firm, loose_minus_firm_se; unplaced_fragments}. Credit: Cristiano et al. 2019 (DELFI).
 
+Places (2026-12-14): bins departing from the genome's other bins (size_places, under F1.places).
+
 ### stage_fragments.py::footprint
 Reads fragment midpoints and each atlas cell's unique unmethylated run centers (percell_ref_v3, run_kind 2). Per cell: midpoints within ±73 bp (half a core) against the flanks 1000-3000 bp on both sides, per bp; footprint = 1 − center density / flank density, with the Poisson counting error of both counts. Shares by least squares on unique runs (identity design): non-negative footprint over the sum. Law pieces: none (address). Output keys (`fragment_channel.F2`): `cells` {cell: runs, centre_fragments, flank_fragments, footprint, footprint_se, share, share_se}, `centre_bp`, `flank_bp`, `shares_rule`. Credit: Snyder et al. 2016; Doebley et al. 2022 (Griffin).
+
+Places (2026-12-14): the per-run center and flank counts are kept and pooled per cell in 1 Mb blocks (footprint_places, under F2.places).
 
 ### stage_fragments.py::sharpness
 Reads sub-nucleosomal fragments (100-146 bp). Each fragment's end is placed relative to the other end, modulo 10.4 bp; the spread of that phase is the positioning sharpness (smaller = sharper). It is reported overall and in firm and loose domains, split at `L_STAR`. The candidate tie to the law (fuzziness rising with looseness) appears only as `loose_minus_firm_bp`; no law function is called. Output keys (`fragment_channel.F3`): `overall` {fragments, phase_sd_bp, phase_sd_se_bp, phase_concentration}, `domains` {firm, loose, loose_minus_firm_bp, loose_minus_firm_se_bp}. Credit: Schep et al. 2015 (NucleoATAC); Snyder et al. 2016.
@@ -5985,6 +5989,15 @@ Added 2026-12-11. The two values the per-molecule readings take from the Deconvo
 `Runtime Matrices/IAMCell_v3/deconv_reference_v3.json` (never typed): `per_class`, the markers per sibling pair (`SIBLING_MARKERS`), and
 `sd_floor`, the floor that keeps a marker level off exactly 0 or 1 (`MU_FLOOR`). Without the record both are None; the reference is then
 absent too and the readings that use them return NOT_AVAILABLE. Planted check W_FRAG_REF.
+
+### stage_fragments.py::_bh
+Benjamini-Hochberg adjusted values (q) for a list of p values.
+
+### stage_fragments.py::footprint_places
+Blocks of a cell's unique unmethylated runs where the fragment coverage dips (2026-12-14): each cell's runs pooled in 1 Mb blocks (FOOTPRINT_BLOCK_BP), because one run's 121 bp center holds a few fragments at plasma depth; under no dip a fragment midpoint near a run falls in the center window with probability cw / (cw + fw); one-sided binomial p of the pooled center count, Benjamini-Hochberg at 5 %. Each place carries the cell whose runs it holds; a dip at an uncalled cell's runs is a lead to an unnamed tissue. Power rises with depth: at about 3x a 0.56 dip is called in about one block in ten, at about 30x in every block (W_FRAG_PLACES).
+
+### stage_fragments.py::size_places
+5 Mb bins whose short-fragment share departs from the genome's other bins (2026-12-14): z = (bin share - median share) / sd, sd the larger of the bin's binomial error and the bins' robust spread (1.4826 x MAD), so the person's own spread across the genome is in the null (an empirical null, read from the data as Planck reads noise); two-sided, Benjamini-Hochberg at 5 %; direction shorter (more open) or longer (more protected). Comparing each bin with the genome-wide share by its binomial error alone flags every bin at 10^5 fragments per bin.
 
 ### stage_lawprint.py::_held_numbers
 Reads a held score A (the reading divided by the law's steady-state maintenance error at the cell's layout) and the loose share L. Carries the score to l* = 1/e: the law's steady-state maintenance error there is EPS_DOMAIN(L_STAR, L), and the cell's is A times it. From that one steady-state maintenance error it gives three views of the same held number: E_hold read = E_OF_EPS (Boltzmann's two-state odds, in kT), phi read = PHI_OF_ODDS (share of each coin held), and l* read = LSTAR_OF_E0 with the held line's value at x = 1 taken as E_hold read minus N_HELD(L). At A = 1 the three return the law module's E_HOLD, PHI and L_STAR exactly (checked in W_LAWPRINT). Output keys: eps_at_lstar, E_hold_read_kT, phi_read, l_star_read.
@@ -6687,6 +6700,9 @@ Evidence families (2026-12-14): three more witnesses join (the marker halves, fa
 ### stage_witnesses.py::witnesses_array
 Stage 6 on an array: each called cell's witnesses an array can give, by family (the second method, family 1; the marker halves and the birthmark stack, family 2; the Sphere's with-and-without angle, family 3) and the family rule. Molecule witnesses and the law fingerprint need reads and do not exist on arrays; the record says so. An unconfirmed cell's per-cell array readings are marked withheld with the reason.
 
+### stage_witnesses.py::add_footprint
+The nucleosome footprint as an evidence-family-3 witness (2026-12-14), run after the fragment channel. Each called cell's coverage dip at its own unique unmethylated runs (fragment_channel.F2). The full dip of a pure cell is calibrated in the sample on its brightest confirmed cell (dip over share), as Planck sets its gain on its brightest calibrator. A cell supports when its dip is at least 2 SE and not more than 2 SE below share x full dip; it speaks against when the dip falls more than 2 SE below that prediction. The family verdict is recomputed, a newly unconfirmed cell's scores are withheld with the reason, and both side-by-side tables are rebuilt. Needs a BAM (fragment ends).
+
 ### stage_compare.py::table
 Every identification tool's finding for each candidate cell, side by side, as Planck compared its separation methods: the Deconvolver's called share and interval, the all-cell fit, the second method (unconstrained inverse-variance), the banana (bounded posterior), the birthmarks stacked with brilliance weights, the matched filter (constrained ILC), the tools' own fit, molecules read by origin, the law channel, the cell's own evidence z, reliability by injection and the witnesses. A row for every cell any tool names. Each share-type reading is compared with the Deconvolver's share (agree when within 2 combined standard errors). Tools that read the same markers through the same model agree with one another by construction; the birthmark stack reads other CpGs and is the independent column. Nothing here changes a result.
 
@@ -6700,6 +6716,8 @@ Adds one tool's share and standard error to the row, and records whether it agre
 
 ### stage_compare.py::where_table
 Every place a reading flags, side by side: one row per gene-library place with each reading that flagged it: the Locator's loss and gain places, the Globe's strongest called pixels, the region families' called groups (copy timing, clock sites, island territories, islands-meter runs, domain runs), unmethylated runs above the law's stray level, and the identification confidence map's markers. Places flagged by more readings come first. Readings over whole sets (never-marked islands, the Globe's totals, loose and firm domains per cell, the fragment channel's runs and blocks) are listed beside it with their totals.
+
+Fragment places (2026-12-14): footprint blocks (labeled with the cell whose runs they hold) and size bins join the table through the gene library.
 
 ### stage_compare.py::where_table.put
 Adds one reading's flag to a place's row (a second flag from the same reading is added to its list).
@@ -6715,6 +6733,8 @@ The restore balance on the cell's own molecules (family 3): at the cell's unique
 
 ### stage_id_families.py::verdict
 The confirmation rule across evidence families: family 1 (same markers, different method) must hold, meaning the cell is called and the bounded posterior detects it; family 2 (different CpGs) or family 3 (different physics) must back it with at least one witness for; and the independent witnesses against (families 2 and 3) must not outnumber those for. Returns each family's witnesses for and against and the reason when a cell is not confirmed.
+
+Family 3 gains the nucleosome footprint (2026-12-14).
 
 ### stage_array_identify.py::_key
 The atlas's probe-to-CpG key (atlas/v2.1/sites_sequencing_key.parquet): each array probe's CpG number in the hg19 numbering, one per probe.

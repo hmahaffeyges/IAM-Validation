@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1968,
+   "lines": 1972,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -447,9 +447,9 @@
      "function": "main",
      "name": "main",
      "line": 903,
-     "end": 1961,
+     "end": 1965,
      "args": [],
-     "lines": 1059,
+     "lines": 1063,
      "doc": "",
      "constants": [
       "BIO",
@@ -541,8 +541,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 1922,
-     "end": 1922,
+     "line": 1926,
+     "end": 1926,
      "args": [
       "v"
      ],
@@ -556,8 +556,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 1923,
-     "end": 1931,
+     "line": 1927,
+     "end": 1935,
      "args": [
       "x",
       "depth"
@@ -12943,7 +12943,7 @@
   },
   {
    "file": "stage_witnesses.py",
-   "lines": 107,
+   "lines": 150,
    "functions": [
     {
      "file": "stage_witnesses.py",
@@ -12978,13 +12978,30 @@
      "constants": [],
      "data_files": [],
      "traced_calls": {}
+    },
+    {
+     "file": "stage_witnesses.py",
+     "function": "add_footprint",
+     "name": "add_footprint",
+     "line": 112,
+     "end": 149,
+     "args": [
+      "o"
+     ],
+     "lines": 38,
+     "doc": "The nucleosome footprint as a family-3 witness (2026-12-14), added after the fragment channel. Each called cell's coverage dip at its own unique unmethylated runs (fragment_channel.F2). The full dip of a pure cell is calibrated in the sample on its brightest confirmed cell (dip / share), as Planck sets its gain on the brightest calibrator; a cell supports when its dip is at least FOOTPRINT_Z SE an",
+     "constants": [
+      "FOOTPRINT_Z"
+     ],
+     "data_files": [],
+     "traced_calls": {}
     }
    ],
    "first_entered": null
   },
   {
    "file": "stage_compare.py",
-   "lines": 149,
+   "lines": 161,
    "functions": [
     {
      "file": "stage_compare.py",
@@ -13040,14 +13057,14 @@
      "function": "where_table",
      "name": "where_table",
      "line": 80,
-     "end": 148,
+     "end": 160,
      "args": [
       "o",
       "name",
       "name_units",
       "name_pos"
      ],
-     "lines": 69,
+     "lines": 81,
      "doc": "Every place a reading flags, side by side (2026-12-14; report_spec RS80): one row per gene-library place with each reading that flagged it:   Locator (loss, gain)       the Locator's called places (already named)   Globe (right, left)        the Globe's strongest called pixels (unit ids)   region families            copy-timing, clock-site, island-territory, islands-meter-run and domain-run groups",
      "constants": [
       "PLACE_FIELDS"
@@ -13059,8 +13076,8 @@
      "file": "stage_compare.py",
      "function": "where_table.put",
      "name": "put",
-     "line": 93,
-     "end": 98,
+     "line": 95,
+     "end": 100,
      "args": [
       "base",
       "src",
@@ -13903,7 +13920,7 @@
   },
   {
    "file": "stage_array_law.py",
-   "lines": 638,
+   "lines": 660,
    "functions": [
     {
      "file": "stage_array_law.py",
@@ -14775,6 +14792,39 @@
      "constants": [],
      "data_files": [],
      "traced_calls": {}
+    },
+    {
+     "file": "stage_array_law.py",
+     "function": "_logit",
+     "name": "_logit",
+     "line": 644,
+     "end": 644,
+     "args": [
+      "v"
+     ],
+     "lines": 1,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_array_law.py",
+     "function": "fit_forward",
+     "name": "fit_forward",
+     "line": 647,
+     "end": 659,
+     "args": [
+      "law",
+      "arr",
+      "form",
+      "w"
+     ],
+     "lines": 13,
+     "doc": "The platform's response g: array level = g(the law's level), fitted on (law, array) pairs. Returns a callable and its parameters.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
     }
    ],
    "first_entered": null
@@ -15400,7 +15450,7 @@
   },
   {
    "file": "stage_fragments.py",
-   "lines": 634,
+   "lines": 686,
    "functions": [
     {
      "file": "stage_fragments.py",
@@ -15589,12 +15639,12 @@
      "function": "footprint",
      "name": "footprint",
      "line": 188,
-     "end": 214,
+     "end": 215,
      "args": [
       "fr",
       "sites"
      ],
-     "lines": 27,
+     "lines": 28,
      "doc": "sites: {cell: {chrom: run centres (bp)}} at each cell's unique unmethylated runs (atlas v3 percell_ref_v3, run_kind 2). Per cell, fragment midpoints within +-CENTRE_BP of a centre against those in the flanks (FLANK_BP on both sides), per bp: footprint = 1 - centre density / flank density (the coverage dip where the cell's chromatin is open), counting standard error from the two Poisson counts. Sha",
      "constants": [
       "CENTRE_BP",
@@ -15608,8 +15658,8 @@
      "file": "stage_fragments.py",
      "function": "_circ_sd",
      "name": "_circ_sd",
-     "line": 218,
-     "end": 220,
+     "line": 219,
+     "end": 221,
      "args": [
       "l"
      ],
@@ -15625,8 +15675,8 @@
      "file": "stage_fragments.py",
      "function": "_sharp",
      "name": "_sharp",
-     "line": 223,
-     "end": 230,
+     "line": 224,
+     "end": 231,
      "args": [
       "l"
      ],
@@ -15642,8 +15692,8 @@
      "file": "stage_fragments.py",
      "function": "sharpness",
      "name": "sharpness",
-     "line": 233,
-     "end": 254,
+     "line": 234,
+     "end": 255,
      "args": [
       "fr",
       "x_at"
@@ -15663,8 +15713,8 @@
      "file": "stage_fragments.py",
      "function": "discordance",
      "name": "discordance",
-     "line": 258,
-     "end": 274,
+     "line": 259,
+     "end": 275,
      "args": [
       "fp",
       "deconv_rows",
@@ -15683,8 +15733,8 @@
      "file": "stage_fragments.py",
      "function": "tables_from_arrays",
      "name": "tables_from_arrays",
-     "line": 278,
-     "end": 293,
+     "line": 279,
+     "end": 294,
      "args": [
       "cpg",
       "cls",
@@ -15704,8 +15754,8 @@
      "file": "stage_fragments.py",
      "function": "merge_tables",
      "name": "merge_tables",
-     "line": 296,
-     "end": 302,
+     "line": 297,
+     "end": 303,
      "args": [
       "parts",
       "n_cpg"
@@ -15720,8 +15770,8 @@
      "file": "stage_fragments.py",
      "function": "atlas_tables",
      "name": "atlas_tables",
-     "line": 305,
-     "end": 329,
+     "line": 306,
+     "end": 330,
      "args": [
       "present",
       "params",
@@ -15743,8 +15793,8 @@
      "file": "stage_fragments.py",
      "function": "_no_run_prob",
      "name": "_no_run_prob",
-     "line": 333,
-     "end": 338,
+     "line": 334,
+     "end": 339,
      "args": [
       "Q"
      ],
@@ -15758,8 +15808,8 @@
      "file": "stage_fragments.py",
      "function": "_law_states",
      "name": "_law_states",
-     "line": 341,
-     "end": 347,
+     "line": 342,
+     "end": 348,
      "args": [
       "L"
      ],
@@ -15773,8 +15823,8 @@
      "file": "stage_fragments.py",
      "function": "class_given_state",
      "name": "class_given_state",
-     "line": 352,
-     "end": 359,
+     "line": 353,
+     "end": 360,
      "args": [
       "n",
       "p"
@@ -15791,8 +15841,8 @@
      "file": "stage_fragments.py",
      "function": "state_shares",
      "name": "state_shares",
-     "line": 361,
-     "end": 377,
+     "line": 362,
+     "end": 378,
      "args": [
       "nk",
       "p",
@@ -15812,8 +15862,8 @@
      "file": "stage_fragments.py",
      "function": "uxm_on_law",
      "name": "uxm_on_law",
-     "line": 379,
-     "end": 393,
+     "line": 380,
+     "end": 394,
      "args": [
       "nk",
       "L",
@@ -15831,8 +15881,8 @@
      "file": "stage_fragments.py",
      "function": "pat_pass",
      "name": "pat_pass",
-     "line": 396,
-     "end": 488,
+     "line": 397,
+     "end": 489,
      "args": [
       "lines",
       "shares",
@@ -15861,8 +15911,8 @@
      "file": "stage_fragments.py",
      "function": "pat_pass.flush",
      "name": "flush",
-     "line": 416,
-     "end": 420,
+     "line": 417,
+     "end": 421,
      "args": [],
      "lines": 5,
      "doc": "",
@@ -15874,8 +15924,8 @@
      "file": "stage_fragments.py",
      "function": "_lineage_groups",
      "name": "_lineage_groups",
-     "line": 491,
-     "end": 499,
+     "line": 492,
+     "end": 500,
      "args": [],
      "lines": 9,
      "doc": "The chain's sibling groups, read from stage_0_intake.py's LINEAGE and FAMILY tables as literals (one source; importing that module would also load the intake gate's thresholds): blood cells by lineage, other atlas cells by tissue family, as stage_0_intake.lineage_group.",
@@ -15889,8 +15939,8 @@
      "file": "stage_fragments.py",
      "function": "_identify",
      "name": "_identify",
-     "line": 502,
-     "end": 533,
+     "line": 503,
+     "end": 534,
      "args": [
       "mols",
       "MU",
@@ -15910,8 +15960,8 @@
      "file": "stage_fragments.py",
      "function": "_shares",
      "name": "_shares",
-     "line": 537,
-     "end": 539,
+     "line": 538,
+     "end": 540,
      "args": [
       "o"
      ],
@@ -15925,8 +15975,8 @@
      "file": "stage_fragments.py",
      "function": "_x_lookup",
      "name": "_x_lookup",
-     "line": 542,
-     "end": 548,
+     "line": 543,
+     "end": 549,
      "args": [
       "pos",
       "xw"
@@ -15941,8 +15991,8 @@
      "file": "stage_fragments.py",
      "function": "_x_lookup.f",
      "name": "f",
-     "line": 544,
-     "end": 547,
+     "line": 545,
+     "end": 548,
      "args": [
       "c",
       "m"
@@ -15957,8 +16007,8 @@
      "file": "stage_fragments.py",
      "function": "atlas_fragment_maps",
      "name": "atlas_fragment_maps",
-     "line": 551,
-     "end": 571,
+     "line": 552,
+     "end": 572,
      "args": [
       "weights",
       "r",
@@ -15977,8 +16027,8 @@
      "file": "stage_fragments.py",
      "function": "channel",
      "name": "channel",
-     "line": 574,
-     "end": 633,
+     "line": 575,
+     "end": 634,
      "args": [
       "a",
       "o",
@@ -15991,6 +16041,64 @@
       "NO_ATLAS",
       "NO_SHARES",
       "PAT_NO_ENDS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "_bh",
+     "name": "_bh",
+     "line": 642,
+     "end": 645,
+     "args": [
+      "p"
+     ],
+     "lines": 4,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "footprint_places",
+     "name": "footprint_places",
+     "line": 648,
+     "end": 669,
+     "args": [
+      "per_run",
+      "cw",
+      "fw",
+      "block_bp"
+     ],
+     "lines": 22,
+     "doc": "Blocks of a cell's unique unmethylated runs where the fragment coverage dips (2026-12-14): each cell's runs pooled in genome blocks of FOOTPRINT_BLOCK_BP (a single run's centre holds a few fragments at plasma depth); under no dip a midpoint near a run falls in the centre window with probability cw / (cw + fw); one-sided binomial p of the pooled centre count being as low as read, Benjamini-Hochberg",
+     "constants": [
+      "FOOTPRINT_BLOCK_BP",
+      "PLACES_FDR",
+      "PLACES_MAX"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_fragments.py",
+     "function": "size_places",
+     "name": "size_places",
+     "line": 672,
+     "end": 685,
+     "args": [
+      "bins",
+      "S",
+      "Lg"
+     ],
+     "lines": 14,
+     "doc": "5 Mb bins whose short share departs from the genome's other bins (2026-12-14): z = (bin share - median share) / sd, sd the larger of the bin's binomial error and the bins' robust spread (1.4826 x MAD), so the person's own spread across the genome is in the null (an empirical null, as Planck reads noise from the data); two-sided, Benjamini-Hochberg at PLACES_FDR; direction 'shorter' (more open) or ",
+     "constants": [
+      "DELFI_BIN_BP",
+      "PLACES_FDR",
+      "PLACES_MAX"
      ],
      "data_files": [],
      "traced_calls": {}
@@ -21746,5 +21854,5 @@
   }
  ],
  "n_files": 73,
- "n_functions": 1140
+ "n_functions": 1146
 }

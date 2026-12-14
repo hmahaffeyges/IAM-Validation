@@ -2074,6 +2074,54 @@ def W_ARRAY_FORWARD(seeds=10):
 CHECKS["W_ARRAY_FORWARD"] = W_ARRAY_FORWARD
 
 
+
+
+def W_FRAG_PLACES(seed=13):
+    """Fragment places and the footprint witness (2026-12-14), on planted fragments over 3 chromosomes of 20 Mb at about 30x (plasma-like depth). Three cells' unique
+    unmethylated runs (400 each): A at share 0.7 and B at 0.3 leave coverage dips of share x 0.8 at their runs; C is absent (no dip) but sits
+    in the called list at 0.2. Three of the twelve 5 Mb bins carry 30 % more short fragments.
+    (a) footprint places (1 Mb blocks of a cell's runs): C's blocks within the 5 % false-call rate of its tested blocks, and A's call rate above
+        three times that rate (single blocks hold a few runs at plasma depth: a locator of limited power, reported as A's called share; the
+        per-cell witness pools every run); (b) size places: the three planted bins called,
+    direction 'shorter', at most one other bin; (c) the witness: calibrated on A; A and B support; C is against, and C (one independent witness
+    for, one against before) is no longer confirmed after it; (d) the where table lists footprint and size places through the naming function."""
+    import stage_fragments as SF, stage_witnesses as WT, stage_compare as CM
+    rng = np.random.default_rng(seed); chroms = ["chr1", "chr2", "chr3"]; Lc = 20_000_000; dens = 0.18   # about 30x (plasma-like depth)
+    sites = {c: {} for c in "ABC"}; dip = {"A": 0.7 * 0.8, "B": 0.3 * 0.8, "C": 0.0}
+    fr = {}; short_bins = {("chr1", 1), ("chr2", 3), ("chr3", 0)}
+    for ch in chroms:
+        mids = rng.uniform(0, Lc, int(Lc * dens)).astype(np.int64); keep = np.ones(len(mids), bool)
+        for cell in "ABC":
+            cen = np.sort(rng.integers(1_000_000, Lc - 1_000_000, 400 // len(chroms) + 1)); sites[cell][ch] = cen
+            if dip[cell] > 0:
+                j = np.searchsorted(cen, mids); near = np.zeros(len(mids), bool)
+                for jj in (j - 1, np.minimum(j, len(cen) - 1)):
+                    near |= np.abs(mids - cen[np.clip(jj, 0, len(cen) - 1)]) <= SF.CENTRE_BP
+                keep &= ~(near & (rng.random(len(mids)) < dip[cell]))
+        mids = mids[keep]; b = mids // SF.DELFI_BIN_BP
+        p_short = np.where(np.isin(b, [k for c_, k in short_bins if c_ == ch]), 0.45 * 1.3, 0.45)
+        is_short = rng.random(len(mids)) < p_short
+        l = np.where(is_short, rng.integers(SF.SHORT_BP[0], SF.SHORT_BP[1] + 1, len(mids)), rng.integers(SF.LONG_BP[0], SF.LONG_BP[1] + 1, len(mids)))
+        fr[ch] = (mids - l // 2, l)
+    F2 = SF.footprint(fr, sites); F1 = SF.size_profile(fr); P2 = F2["places"]; P1 = F1["places"]
+    byc = P2.get("by_cell") or {}; tb = P2.get("tested_by_cell") or {}; ok_a = P2["status"] == "OK" and byc.get("C", 0) <= max(1, 0.05 * tb.get("C", 0)) and byc.get("A", 0) > 0.15 * tb.get("A", 1)
+    got = {(x["chr"], x["start"] // SF.DELFI_BIN_BP) for x in P1.get("places") or []}
+    ok_b = short_bins <= got and len(got - short_bins) <= 1 and all(x["direction"].startswith("shorter") for x in P1["places"] if (x["chr"], x["start"] // SF.DELFI_BIN_BP) in short_bins)
+    W = {"A": dict(witnesses=dict(marker_halves=True), confirmed=True), "B": dict(witnesses=dict(marker_halves=True), confirmed=True),
+         "C": dict(witnesses=dict(marker_halves=True, sphere_with_without=False), confirmed=True)}
+    o = dict(candidate_witnesses=dict(cells=W, not_confirmed=[]), fragment_channel=dict(F1=F1, F2=F2),
+             cell_shares=dict(cells=[dict(cell="A", share=0.7), dict(cell="B", share=0.3), dict(cell="C", share=0.2)]))
+    WT.add_footprint(o); fp = o["candidate_witnesses"]["footprint"]
+    ok_c = fp.get("calibrated_on") == "A" and fp["cells"]["A"]["supports"] and fp["cells"]["B"]["supports"] and fp["cells"]["C"]["against"] and not W["C"]["confirmed"] and W["A"]["confirmed"]
+    fake = lambda spans: {k: dict(chr=v[0], unit=f"{v[0]}:{v[1] // 1000}", start=v[1], end=v[2], genes="G") for k, v in spans.items()}
+    T = CM.where_table(o, name=lambda m: {}, name_units=lambda u: {}, name_pos=fake)
+    srcs = {s for r in (T.get("places") or T.get("rows") or []) for s in r.get("flagged_by", {})}
+    ok_d = any(s.startswith("nucleosome footprint") for s in srcs) and "fragment size" in srcs
+    return ok_a and ok_b and ok_c and ok_d, dict(footprint_called=P2.get("called"), by_cell=byc, tested_by_cell=tb, size_called=sorted(got), witness=fp["cells"], full_dip=fp.get("full_dip"),
+                                                 C_confirmed=W["C"]["confirmed"], where_sources=sorted(srcs)[:6], checks=dict(footprint_places=ok_a, size_places=ok_b, witness=ok_c, where=ok_d))
+CHECKS["W_FRAG_PLACES"] = W_FRAG_PLACES
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:
