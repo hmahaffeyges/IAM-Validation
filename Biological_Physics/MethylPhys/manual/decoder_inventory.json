@@ -13213,7 +13213,7 @@
   },
   {
    "file": "stage_array_identify.py",
-   "lines": 134,
+   "lines": 144,
    "functions": [
     {
      "file": "stage_array_identify.py",
@@ -13329,8 +13329,8 @@
      "file": "stage_array_identify.py",
      "function": "array_needed",
      "name": "array_needed",
-     "line": 100,
-     "end": 133,
+     "line": 102,
+     "end": 143,
      "args": [
       "beta",
       "shares",
@@ -13338,9 +13338,11 @@
       "intervals",
       "min_probes"
      ],
-     "lines": 34,
-     "doc": "The needed-share test on an array (ID-CONFIRM-STRICT, 2026-12-14). For each called cell c, the probes where c is unmethylated (atlas level <= 0.2) and every other atlas cell holds (>= 0.7): only c, or a tissue the atlas does not hold, lowers the level there. With the other called cells' share-weighted level h_p, each probe gives c's share s_p = (h_p - y_p) / (h_p - mu_cp), y_p on the array's own f",
-     "constants": [],
+     "lines": 42,
+     "doc": "The needed-share test on an array (ID-CONFIRM-STRICT, 2026-12-14). For each called cell c, the probes where c is unmethylated (atlas level <= 0.2) and every other atlas cell holds (>= 0.7): only c, or a tissue the atlas does not hold, lowers the level there. Where fewer than min_probes such probes exist (close relatives in the atlas), the probes where c's atlas level differs from the other called ",
+     "constants": [
+      "NEEDED_CONTRAST"
+     ],
      "data_files": [],
      "traced_calls": {}
     }

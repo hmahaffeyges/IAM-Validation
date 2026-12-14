@@ -2173,6 +2173,32 @@ def W_REPORT_PLACES(seed=11):
                                                         checks=dict(places=ok_a, inside=ok_b, exceedance=ok_c, sixth=ok_d, per_cell=ok_e))
 CHECKS["W_REPORT_PLACES"] = W_REPORT_PLACES
 
+
+
+def W_ARRAY_NEEDED_RELATIVE(seed=3):
+    """The array needed-share test with close relatives (2026-12-14). Four atlas cells on 6,000 probes; c1 is c0's relative with no probe of its
+    own (its unmethylated probes are half of c0's). (a) Sample c0 0.6 + c2 0.4, called with a false c1 at 0.10 and a false c3 at 0.05: c1 and c3
+    read near 0 at their probes and are not needed; c0 and c2 are needed. (b) Sample c0 0.4 + c1 0.2 + c2 0.4: c1 reads its share (within
+    0.03) and is needed. The probes for a cell with no probe of its own are those where its level differs from the other called cells' level by
+    at least NEEDED_CONTRAST, either way."""
+    import pandas as pd, stage_array_identify as SAI, stage_metaa_atlas as SA
+    rng = np.random.default_rng(seed); P = 6000; idx = [f"cg{i}" for i in range(P)]
+    mu = np.full((P, 4), 0.85); mu[:600, 0] = 0.05; mu[1000:1600, 2] = 0.05; mu[2000:2600, 3] = 0.05
+    mu[:, 1] = mu[:, 0]; mu[:300, 1] = 0.85
+    M = pd.DataFrame(mu, index=idx, columns=["c0", "c1", "c2", "c3"]); orig = SA._col; SA._col = lambda kind, c: M[c]
+    try:
+        y = 0.6 * mu[:, 0] + 0.4 * mu[:, 2]; b = pd.Series(np.clip(0.01 + 0.97 * y + rng.normal(0, 0.02, P), 0, 1), index=idx)
+        R = SAI.array_needed(b, {"c0": 0.50, "c1": 0.10, "c2": 0.35, "c3": 0.05}, list(M.columns), {"c0": [0.45, 0.55], "c1": [0.07, 0.13], "c2": [0.31, 0.39], "c3": [0.03, 0.07]})
+        y2 = 0.4 * mu[:, 0] + 0.2 * mu[:, 1] + 0.4 * mu[:, 2]; b2 = pd.Series(np.clip(0.01 + 0.97 * y2 + rng.normal(0, 0.02, P), 0, 1), index=idx)
+        R2 = SAI.array_needed(b2, {"c0": 0.40, "c1": 0.20, "c2": 0.40}, list(M.columns), {"c0": [0.35, 0.45], "c1": [0.16, 0.24], "c2": [0.36, 0.44]})
+    finally: SA._col = orig
+    C, C2 = R["cells"], R2["cells"]
+    ok_a = set(R["refit_without"]) == {"c1", "c3"} and C["c0"]["needed"] and C["c2"]["needed"]
+    ok_b = C2["c1"].get("needed") is True and abs(C2["c1"]["share_at_own_probes"] - 0.2) <= 0.03
+    return ok_a and ok_b, dict(absent={k: (v.get("share_at_own_probes"), v.get("needed"), v.get("basis")) for k, v in C.items()},
+                               present_c1=(C2["c1"].get("share_at_own_probes"), C2["c1"].get("needed"), C2["c1"].get("basis")), checks=dict(absent=ok_a, present=ok_b))
+CHECKS["W_ARRAY_NEEDED_RELATIVE"] = W_ARRAY_NEEDED_RELATIVE
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

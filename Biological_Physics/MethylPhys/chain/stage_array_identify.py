@@ -97,9 +97,14 @@ def own_probe_line(b, E, mu_all):
     return el - g * yl, g, int(lo.sum()), int(hi.sum())
 
 
+NEEDED_CONTRAST = 0.3   # least difference between a cell's atlas level and the other called cells' level at a contrast probe (2026-12-14)
+
 def array_needed(beta, shares, panel, intervals=None, min_probes=NEEDED_MIN_PROBES):
     """The needed-share test on an array (ID-CONFIRM-STRICT, 2026-12-14). For each called cell c, the probes where c is unmethylated (atlas level
-    <= 0.2) and every other atlas cell holds (>= 0.7): only c, or a tissue the atlas does not hold, lowers the level there. With the other called
+    <= 0.2) and every other atlas cell holds (>= 0.7): only c, or a tissue the atlas does not hold, lowers the level there. Where fewer than
+    min_probes such probes exist (close relatives in the atlas), the probes where c's atlas level differs from the other called cells'
+    share-weighted level by at least NEEDED_CONTRAST (0.3), either way: there the level moves with c's share alone among the called cells,
+    so a cell standing in for a relative or for the platform's offset reads near 0. With the other called
     cells' share-weighted level h_p, each probe gives c's share s_p = (h_p - y_p) / (h_p - mu_cp), y_p on the array's own fixed-probe line
     (own_probe_line, so the platform's offset is not read as a cell). The cell is needed when the mean share is not more than 2 combined SE below
     its called share (the probe mean's SE from a jackknife over 20 blocks of probes; the share's from its 95 % interval)."""
@@ -115,19 +120,24 @@ def array_needed(beta, shares, panel, intervals=None, min_probes=NEEDED_MIN_PROB
     out = {}
     for c, s in called.items():
         others = [k for k in MU.columns if k != c]
-        U = (MU[c] <= NEEDED_LOW) & (MU[others] >= NEEDED_HIGH).all(1)
+        U = (MU[c] <= NEEDED_LOW) & (MU[others] >= NEEDED_HIGH).all(1); basis = "every other atlas cell holds"
+        if int(U.sum()) < min_probes:   # 2026-12-14: with close relatives in the atlas few probes are this cell's alone; the question is whether
+            oc_ = [k for k in called if k != c]   # it is needed beyond the OTHER CELLS CALLED in this sample, so contrast with them
+            if oc_:   # probes where c differs from the other called cells' share-weighted level by at least NEEDED_HIGH - NEEDED_LOW, either way
+                _w = {k: called[k] for k in oc_}; _t = sum(_w.values()) or 1.0; _h = sum(MU[k] * (v / _t) for k, v in _w.items())
+                U = (MU[c] - _h).abs() >= NEEDED_CONTRAST; basis = "this cell differs from the other called cells (either way)"
         n = int(U.sum())
-        if n < min_probes: out[c] = dict(status="NOT_ASSESSABLE", probes=n, reason=f"fewer than {min_probes} probes where only this cell is unmethylated"); continue
+        if n < min_probes: out[c] = dict(status="NOT_ASSESSABLE", probes=n, basis=basis, reason=f"fewer than {min_probes} probes where this cell is unmethylated and {basis}"); continue
         oc = {k: v for k, v in called.items() if k != c}; to = sum(oc.values())
         h = (sum(MU.loc[U, k] * (v / to) for k, v in oc.items()) if to > 0 else MU.loc[U, others].median(1))
-        sp = ((h - y[U]) / (h - MU.loc[U, c])).clip(-1, 2).to_numpy()
+        sp = ((h - y[U]) / (h - MU.loc[U, c])).clip(-1, 2).to_numpy()   # the share of c at each probe (either sign of the contrast)
         m = float(np.mean(sp)); B = 20 if n >= 40 else max(2, n // 2)
         blk = np.array_split(np.arange(n), B); jk = np.array([np.mean(np.delete(sp, ix)) for ix in blk])
         se = float(np.sqrt((B - 1) / B * np.sum((jk - jk.mean()) ** 2)))
         iv = (intervals or {}).get(c) or [s, s]; ses = (float(iv[1]) - float(iv[0])) / 3.92
         z = (m - s) / max((se ** 2 + ses ** 2) ** 0.5, 1e-9)
-        out[c] = dict(status="OK", probes=n, share=round(s, 5), share_se=round(ses, 5), share_at_own_probes=round(m, 5), se=round(se, 5), z=round(z, 3), needed=bool(z >= -2.0))
+        out[c] = dict(status="OK", probes=n, basis=basis, share=round(s, 5), share_se=round(ses, 5), share_at_own_probes=round(m, 5), se=round(se, 5), z=round(z, 3), needed=bool(z >= -2.0))
     return dict(status="OK", line=dict(a=round(a_, 5), g=round(g_, 5), probes_all_unmethylated=nlo, probes_all_held=nhi,
                                        what="the array's level scale on its own fixed probes, so the platform's offset is not read as a cell"),
                 cells=out, refit_without=sorted(c for c, r in out.items() if r.get("status") == "OK" and not r["needed"]),
-                rule="needed when the share read at the probes where only this cell is unmethylated is not more than 2 combined SE below its called share")
+                rule="needed when the share read at the probes where this cell is unmethylated and every other atlas cell holds (or, where those are too few, every other called cell holds) is not more than 2 combined SE below its called share")

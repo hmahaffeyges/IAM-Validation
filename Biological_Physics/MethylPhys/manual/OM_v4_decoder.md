@@ -130,7 +130,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_witnesses.py` | 189 | 5 | 0 | 0 |
 | `stage_compare.py` | 161 | 5 | 0 | 0 |
 | `stage_id_families.py` | 85 | 4 | 0 | 0 |
-| `stage_array_identify.py` | 134 | 7 | 0 | 0 |
+| `stage_array_identify.py` | 144 | 7 | 0 | 0 |
 | `tools/build_atlas_calibration.py` | 38 | 2 | 0 | 0 |
 | `tools/chain_trace.py` | 234 | 23 | 0 | 0 |
 | `stage_neighbor_protection.py` | 121 | 8 | 0 | 0 |
@@ -10406,7 +10406,9 @@ The array's level scale read on its own fixed probes: probes every atlas cell ho
 
 The needed-share test on an array (ID-CONFIRM-STRICT). For each called cell c, the probes where c is unmethylated (atlas level at most 0.2) and every other atlas cell holds (at least 0.7). With the other called cells' share-weighted level h_p and the array's level y_p on its own fixed-probe line, each probe gives c's share s_p = (h_p - y_p)/(h_p - mu_cp). The cell is needed when the mean share is not more than 2 combined SE below its called share (probe-mean SE from a jackknife over 20 blocks, share SE from its 95 % interval). Cells that fail are listed in refit_without; the one button refits the call without them before every reading that uses the shares.
 
-*Code:* `stage_array_identify.py` line 100 (34 lines) · arguments: beta, shares, panel, intervals, min_probes · calls: not called on the traced runs
+Close relatives (2026-12-14). With 74 cell types, several close relatives share most of their unmethylated probes, so a cell often has fewer than 20 probes of its own and the test could not read it (on the first array runs no called cell had any). Where that happens the test reads the cell at the probes where its atlas level differs from the other called cells' share-weighted level by at least NEEDED_CONTRAST (0.3), either way: there the level moves with that cell's share alone among the called cells. A relative standing in for the real cell reads near 0 there and is not needed; a relative truly present reads its share. Planted check W_ARRAY_NEEDED_RELATIVE: an absent relative read -0.018 and was dropped, a present one read 0.190 against 0.2 and was kept.
+
+*Code:* `stage_array_identify.py` line 102 (42 lines) · arguments: beta, shares, panel, intervals, min_probes · calls: not called on the traced runs · constants read: `NEEDED_CONTRAST`
 
 ## How the references are split and loaded
 
