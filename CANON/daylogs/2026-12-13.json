@@ -1,0 +1,61 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-13",
+ "title": "The laboratory term placed on held calls; identification rebuilt in Planck's order; every identification tool before any cell's score",
+ "set_out": "Rebuild identification in Planck's order; put the tools that let a cell be seen before its score; find the cause of the 7 % offset; trace the chain route by route",
+ "open_at_turnover": "The full-atlas known answers with every identification tool; arrays through the same order; the per-sample report; the flowchart; the move to the new repository",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "entries": [
+    {
+     "title": "Laboratory term on held calls",
+     "what": "1.069-1.073 divided, 1.012-1.016 in the exact expectation on held calls; moved there",
+     "status": "synthetic only",
+     "outcome": "1.069-1.073 divided, 1.012-1.016 in the exact expectation on held calls; moved there",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Laboratory term re-measured (held-call form)",
+     "what": "16 spot jobs; the atlas laboratory's term settled at one",
+     "status": "development",
+     "outcome": "16 spot jobs; the atlas laboratory's term settled at one",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Identification in Planck's order",
+     "what": "W_ID_ORDER passes on GitHub",
+     "status": "synthetic only",
+     "outcome": "W_ID_ORDER passes on GitHub",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Tool order on the one button",
+     "what": "identification tools before each cell's score",
+     "status": "synthetic only",
+     "outcome": "identification tools before each cell's score",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Chain tracer",
+     "what": "re-entry guard; machines restarted",
+     "status": "synthetic only",
+     "outcome": "re-entry guard; machines restarted",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    }
+   ],
+   "heading": "What ran, and how each came out"
+  }
+ ]
+}

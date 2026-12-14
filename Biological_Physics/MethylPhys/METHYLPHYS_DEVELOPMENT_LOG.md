@@ -8651,3 +8651,59 @@ The 12-11 day log was written and published first, as the gate requires.
 - The chain map, traced for every route.
 - The report generated from the instrument database.
 - The move to the new repository.
+
+### 2026-12-13 · Day summary
+**Set out:** Rebuild identification in the order Planck used (mask, calibrate, weigh, call, confirm, map), put every tool that helps see a cell before any cell is scored, find the cause of the 7 % offset on the known answers, and trace the chain route by route for the flowchart. The 12-12 day log was written and published first, as the gate requires.
+
+**Ran, and how each came out:**
+
+- Known-answer isolation runs: four synthetic samples planted with the laboratory term on held calls read 1.069 to 1.073 when the term divided the whole sample and 1.012 to 1.016 with the term placed in the counter's exact expectation on held calls only. The term now sits there (commit c200d01).
+- The laboratory term re-measured in the held-call form on the atlas libraries (16 spot jobs): it settled at one for the atlas laboratory.
+- The order of the one button: the Deconvolver's shares, the Deconvolver's tools and the atlas-layer tools now run before each cell is scored, and the mixture's maintenance reading after it.
+- Identification in Planck's order: masks, the calibration line on the atlas's all-held and all-unmethylated CpGs, noise weighting, the call, confirmation by each cell's own evidence and the confidence map. The planted check W_ID_ORDER passed on GitHub (line b 0.8950 against 0.8955, a 0.00646 against 0.00629, exactly the planted cells called).
+- The banana interval, the lineages, the second method, the block bootstrap, the injection reliability and the null test were added inside the call; two faults were fixed (counts not rescaled after the line, and the share interval missing its trade-off with the unknown column).
+- A free background column failed W5 and was removed; the unknown-cell column stays.
+- The chain tracer froze in its first second on the machines (it recorded its own steps and waited on its own lock); a re-entry guard fixed it (commit 072478d) and the trace machines were restarted.
+- W_NILC failed on GitHub because the array frame lacked two columns; fixed, and it passes.
+
+**Successes:**
+
+- The 7 % offset found and removed at its cause.
+- Identification rebuilt in Planck's order, with a passing planted check.
+- Every identification tool now runs before any cell is scored.
+- The tracer runs.
+
+**Learned:**
+
+- A laboratory's term acts on held calls only; in a mixture only about a third of the expected isolated losses come from held calls, so dividing the whole sample over-corrected.
+- The tools that let a cell be seen must come before it is scored.
+
+**Errors (the agent's own), and what caught each:**
+
+- The tracer recorded and deadlocked on itself; the frozen trace machines caught it.
+- The per-cell score had been placed before the identification tools; the author caught it.
+- The first coverage count of the report used tool families instead of the database's rows; the author caught it.
+
+**The author's instructions and corrections:**
+
+- The tools that help see something come before looking at it.
+- The report is the instrument database's generator run on one sample, every row with its result, gauge and chart.
+- Build and wire quickly on synthetic data; long runs only after.
+
+**Path changes:** The laboratory term moved from a whole-sample divisor into the exact expectation on held calls. The per-sample report became the instrument database in sample mode.
+
+**Data:** Synthetic samples drawn on Atlas_IAMCell v3; the atlas libraries for the term; the deep plasma pd01.
+
+**Machines:**
+
+- Google spot, Toronto (4-CPU): the term re-measurement, the known-answer runs, the sequencing trace.
+- AWS spot, us-west-2: the array traces.
+- GitHub runners: the planted checks.
+
+**Open at turnover:**
+
+- The full-atlas known answers with every identification tool.
+- The array route through the same identification order.
+- The per-sample report.
+- The flowchart from the traces.
+- The move to the new repository.

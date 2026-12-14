@@ -4,6 +4,7 @@ _One per day, generated from `CANON/daylogs/` by `CANON/daylog.py`. Each is what
 
 | date | the day |
 |---|---|
+| [2026-12-13](2026-12-13.md) | The laboratory term placed on held calls; identification rebuilt in Planck's order; every identification tool before any cell's score |
 | [2026-12-12](2026-12-12.md) | The called-cell refit put on the button's path; molecules read by origin; the laboratory term on every atlas library; development options removed; the whole-genome canaries run end to end |
 | [2026-12-11](2026-12-11.md) | The signed-off math made the reference; the per-site maintenance error found; the Deconvolver's failures diagnosed and the called-cell refit put on the button's path; four releases named; the finish-the-chain plan |
 | [2026-12-10](2026-12-10.md) | The six tool families merged and checked on the branch; the planted copy's cause found and the counter's exact expectation wired; the person share wired; four releases named; the laboratory term re-measured on Google |
