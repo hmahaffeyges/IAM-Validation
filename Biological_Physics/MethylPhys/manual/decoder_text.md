@@ -6868,3 +6868,63 @@ One webpage viewer inside the report as a self-contained frame (the report stays
 ### report_globes.py::sphere_spec
 The Law Sphere in the same viewer, from the run's layers file, through the one button's own spec builder (stage_law_sphere.spec).
 
+### report_front.py::layout
+Reads report_layout.json, the report's page order and groups, shipped with the chain beside this module.
+
+### report_front.py::_f
+Formats a number for the report: integers with thousands separators, small or large values in scientific notation, others to four significant figures; a dash when absent.
+
+### report_front.py::reading
+The first reading among a plan row's results: dict(v, se, ci, unit, status, reason).
+
+### report_front.py::units_of
+A plan row's results, then its bundle keys (the register's current keys, ';'-separated).
+
+### report_front.py::range_of
+(text, verdict) for a reading on the law's scale: its operating range against the law (k = 2) and where the reading sits.
+
+### report_front.py::_tbl
+Writes an HTML table from a header and rows.
+
+### report_front.py::_link
+Links a reading's name to its full entry in the appendix.
+
+### report_front.py::_lawval
+The law's fixed values printed beside the readings that have one (E_hold, phi, eps, Q_cell, M, g/f, l*): numeric constants of the law module only.
+
+### report_front.py::law_table
+One row per reading: the field's name, IAM's name, value, SE, the operating range against the law, where it sits, the field's term.
+
+### report_front.py::_cells
+The called cells, each one's share row and its evidence-family verdict, from the bundle.
+
+### report_front.py::composition
+Section 1.1: each called cell's share, 95 % interval, resampled median and confirmation; the unknown-cell column; the share bars; the plasma background read three ways (the call's column, the calibration line's unmethylated admixture, the fragment channel's excess at all-unmethylated CpGs).
+
+### report_front.py::evidence
+Section 1.2: the evidence table, one row per called cell and one column per tool, grouped by evidence family (same markers with a different method; different CpGs; different physics), then reliability by injection and the verdict with its reason; each cell colored for, against or not assessable.
+
+### report_front.py::per_cell
+Section 2.1: each cell type's maintenance (A) and de novo (B) scores with SE and their operating range against the law (k = 2, the person width by side), its entropy, and where it sits; a reading whose SE is as large as itself is stated as not resolved.
+
+### report_front.py::scale
+Section 2.0: the law's fixed marks and the two operating ranges, printed once above the scores, from the law module.
+
+### report_front.py::track
+A chromosome track: every flagged place at its genome position (units of the run's own map, in genome order), z up for gains, down for losses.
+
+### report_front.py::calibration
+Section 5.3: the calibration line before the call (applied) beside the platform meter after the call (never applied) and the laboratory term; they should agree.
+
+### report_front.py::noise
+Section 5.4: copy overdispersion phi side by side: at the call's markers with its null test, on all the sample's units, and the call's residual dispersion.
+
+### report_front.py::group_rows
+The main-page rows of one group of the layout.
+
+### report_front.py::front
+The summary page and the main report, as HTML, with its own contents entries.
+
+### report_front.py::regions
+Section 3.2: the regions table from the Locator's gain and loss places, ranked by z (q saturates near the floating-point floor at plasma depth): locus (hg19), nearest gene and its relation, feature (CpG island or domain block), site class (unmethylated sites gaining marks, or held sites losing them), direction, CpGs, array probes (0 = array-blind), observed over expected, z, q, beyond the operating limit, and every tool that also flags the place (where_compare). Returns the HTML and the places for the summary page.
+

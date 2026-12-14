@@ -1,6 +1,6 @@
 """report_hb.py: the per-sample report, the Instrument Handbook's results in sample mode (REPORT-SAMPLE-MODE, 2026-12-14).
 
-One entry for every result in report_catalog.json (the same list as the Handbook's 'Everything IAMCell reports', generated from IAM-Web):
+One entry for every result in report_catalog.json (the same list as the Handbook's 'Everything IAMCell reports'; the file ships with the chain):
 its name, what it is, the instruments that compute it with their equations, and a 'This sample' block read from the run's bundle: the
 value with its uncertainty, the operating range, and for readings on IAM's Law the gauge (the lower fixed point, the reference point 1 with its
 operating range, the upper fixed point). Composition is drawn as bars with 95 % intervals; places as tables named with their genes. A result
@@ -236,8 +236,8 @@ def sibling_se(B, unit):
     parts = unit.split("."); par = resolve(B, ".".join(parts[:-1])) if len(parts) > 1 else None
     if isinstance(par, dict):
         k = parts[-1]
-        for c in (k + "_se", k.replace("_cell", "_se"), "se"):
-            if _num(par.get(c)) is not None: return _num(par[c])
+        for c in [k + "_se"] + ([k.replace("_cell", "_se")] if "_cell" in k else []) + (["se"] if k in ("reading", "value", "share", "A", "B") else []):
+            if c != k and _num(par.get(c)) is not None: return _num(par[c])   # 2026-12-14: never the value itself; a parent's 'se' only for its main value
     return None
 
 
@@ -354,9 +354,17 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
          f"it is the sample's own metering error with the person-to-person width (k = 2); a reading outside it is an exceedance, re-checked and monitored, never a diagnosis.</p>",
          f"<p><b>{shown}</b> results read on this sample; <b>{notas}</b> not assessed on this run (each with its reason); "
          f"<b>{sum(len(v) for v in other.values())}</b> belong to the other route.</p>"]
+    try:   # the main pages in the reviewer's layout (report_front, from report_layout.json); everything below them is the appendix
+        import report_front as _RF
+        _stem = os.path.splitext(bundle)[0].replace("_bundle", "") if isinstance(bundle, str) else ""
+        _fh, _ftoc = _RF.front(B, _stem + ".blocks.npz" if _stem else None)
+        H[0] = H[0].replace("</style>", _RF.CSS + "</style>")
+        H.append("<h2>Contents</h2><ul>" + "".join(("<li>" if lv == 1 else "<li style='margin-left:18px'>") + f"<a href='#{i_}'>{E(t_)}</a></li>" for lv, i_, t_ in _ftoc)
+                 + "<li><a href='#appendix'>Appendix: every result, in full</a></li></ul>")
+        H.append(_fh)
+    except Exception as _e_f: H.append(f"<p class='flag'>The main pages could not be drawn: {E(type(_e_f).__name__)}: {E(str(_e_f))[:300]}</p>")
+    H.append("<h2 id='appendix'>Appendix: every result, in full</h2>")
     H.append(_toc()); H.append(_glance())
-    if views: H.append("<h2 id='views'>The sample on the Globe and the Information Sphere</h2><p>Drag to turn; choose a layer; the slider hides small departures. "
-                       "The same viewers as the IAM webpage, filled from this run's own files.</p>" + views)
     for i, k in enumerate(C["kinds"]):
         if secs[k]:
             H.append(f"<h2 id='k{i}'>{E(KIND_TITLE.get(k, k))}</h2>")
@@ -364,6 +372,8 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
             for f in fams:
                 part = [x[1] for x in secs[k] if x[0] == f]
                 if part: H.append((f"<h3>{E(f)}</h3>" if f else "") + "".join(part))
+    if views: H.append("<h2 id='views'>Appendix: the sample on the Globe and the Information Sphere</h2><p>Drag to turn; choose a layer; the slider hides small departures. "
+                       "The same viewers as the IAM webpage, filled from this run's own files.</p>" + views)
     H.append("<h2 id='other'>Results of the other route</h2><p class='flag'>" + E("; ".join(r["name"] or r["unit"] for k in C["kinds"] for r in other[k])) + "</p></body></html>")
     open(out_html, "w", encoding="utf-8").write("\n".join(H))
     n = sum(len(v) for v in secs.values()) + sum(len(v) for v in other.values())

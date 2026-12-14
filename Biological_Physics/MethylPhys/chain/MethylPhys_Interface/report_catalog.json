@@ -1,5 +1,5 @@
 {
-"version": "results catalog v1 (2026-12-14), generated from IAM-Web table results; the Handbook's Part 6 and this report read the same list",
+"version": "results catalog (the Handbook's Part 6 and this report read the same list)",
 "kinds": [
 "identification",
 "reading on IAM's Law",
@@ -234,7 +234,8 @@
 "equation": "all derived law values in the array readings via pooled sites and the islands meter"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "array_distance",
@@ -252,7 +253,8 @@
 "equation": "Fisher-Rao distance (as F01) on arrays"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "array_distance.angle",
@@ -270,7 +272,8 @@
 "equation": "Fisher-Rao distance (as F01) on arrays"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "array_distance.held_side",
@@ -288,7 +291,8 @@
 "equation": "Fisher-Rao distance (as F01) on arrays"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "array_distance.reference_angle",
@@ -306,7 +310,8 @@
 "equation": "Fisher-Rao distance (as F01) on arrays"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "array_distance.site_groups",
@@ -324,7 +329,8 @@
 "equation": "Fisher-Rao distance (as F01) on arrays"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "array_distance.unmethylated_side",
@@ -342,7 +348,8 @@
 "equation": "Fisher-Rao distance (as F01) on arrays"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "array_distance.whole",
@@ -360,7 +367,8 @@
 "equation": "Fisher-Rao distance (as F01) on arrays"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "array_entropy",
@@ -473,7 +481,8 @@
 "equation": "sky_order_v21.npz: order[site] = its HEALPix pixel position, set by its genome address"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_globe.blocks",
@@ -491,7 +500,8 @@
 "equation": "sky_order_v21.npz: order[site] = its HEALPix pixel position, set by its genome address"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_globe.blocks_changed",
@@ -509,7 +519,8 @@
 "equation": "sky_order_v21.npz: order[site] = its HEALPix pixel position, set by its genome address"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_globe.blocks_changed_by",
@@ -527,7 +538,8 @@
 "equation": "sky_order_v21.npz: order[site] = its HEALPix pixel position, set by its genome address"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_globe.clustering",
@@ -545,7 +557,8 @@
 "equation": "sky_order_v21.npz: order[site] = its HEALPix pixel position, set by its genome address"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_globe.held_sites",
@@ -563,7 +576,8 @@
 "equation": "sky_order_v21.npz: order[site] = its HEALPix pixel position, set by its genome address"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_globe.morphology",
@@ -581,7 +595,8 @@
 "equation": "sky_order_v21.npz: order[site] = its HEALPix pixel position, set by its genome address"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_globe.site_z",
@@ -599,7 +614,8 @@
 "equation": "sky_order_v21.npz: order[site] = its HEALPix pixel position, set by its genome address"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_globe.spectrum",
@@ -617,7 +633,8 @@
 "equation": "pseudo-C_l of the departure map against a block-shuffle null"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_globe.tilt",
@@ -635,7 +652,8 @@
 "equation": "sky_order_v21.npz: order[site] = its HEALPix pixel position, set by its genome address"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_globe.unmethylated_sites",
@@ -653,7 +671,8 @@
 "equation": "sky_order_v21.npz: order[site] = its HEALPix pixel position, set by its genome address"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_identifier_stack",
@@ -671,7 +690,8 @@
 "equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_law_projection",
@@ -685,11 +705,12 @@
 "rows": [
 {
 "id": "R11",
-"name": "Array-transfer projection of the law (held-site level 1 \u2212 eps, bare-site level 1/(1+D), angle to the law)",
+"name": "Array-transfer projection of the law (held-site level 1 − eps, bare-site level 1/(1+D), angle to the law)",
 "equation": "held-site level 1 - eps through each array's line and noise; bare-site level 1/(1 + D(L)) likewise"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "array_needed",
@@ -707,7 +728,8 @@
 "equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_needed.line",
@@ -730,7 +752,8 @@
 "equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_sphere",
@@ -748,7 +771,8 @@
 "equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_sphere.cells",
@@ -766,7 +790,8 @@
 "equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_visibility.n_cpgs",
@@ -789,7 +814,8 @@
 "equation": "places with no 450K/EPIC probe"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_visibility.probes_keyed",
@@ -807,7 +833,8 @@
 "equation": "coverage_mask(site) = 1 if site in array manifest (HM450K or EPIC) else 0; readable_sites = sites_sequencing_key AND coverage_mask"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "array_visibility.probes_with_value",
@@ -830,7 +857,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "atlas_cell",
@@ -848,7 +876,8 @@
 "equation": "the declared cell word against the Deconvolver's top type and family"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "atlas_e",
@@ -910,7 +939,8 @@
 "equation": "CpGs where every classed cell (>= 50 of 74) holds and none is unmethylated or loose"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "atlas_layers.bare_runs",
@@ -938,7 +968,8 @@
 "equation": "b_c,i = |level_c,i - level_others,i| / sqrt(sigma2_c + sigma2_others + level(1 - level)/depth)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "atlas_layers.loose_firm_domains",
@@ -966,7 +997,8 @@
 "equation": "b_c,i = |level_c,i - level_others,i| / sqrt(sigma2_c + sigma2_others + level(1 - level)/depth)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "atlas_layers.purity_rule",
@@ -994,7 +1026,8 @@
 "equation": "b_c,i = |level_c,i - level_others,i| / sqrt(sigma2_c + sigma2_others + level(1 - level)/depth)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "bare_side",
@@ -1037,7 +1070,8 @@
 "equation": "e = (1 + t) - kappa"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.D",
@@ -1060,7 +1094,8 @@
 "equation": "ln D(L) = E_law + 1 + n_b + ln((1 - L_ref)/(1 - L)); read per sample through l* = 1/e: ln D = a_b + n_b"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.L",
@@ -1078,7 +1113,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.bare_bins",
@@ -1096,7 +1132,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.bare_line",
@@ -1114,7 +1151,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.dilution",
@@ -1132,7 +1170,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.drive_law",
@@ -1155,7 +1194,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.drive_slope",
@@ -1178,7 +1218,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.eraser_share",
@@ -1201,7 +1242,8 @@
 "equation": "e = (1 + t) - kappa"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.held_amount_on_law",
@@ -1219,7 +1261,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.held_bins",
@@ -1237,7 +1280,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.kappa",
@@ -1260,7 +1304,8 @@
 "equation": "kappa = (1 - e) + t"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.lnD",
@@ -1278,7 +1323,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.lnD_counting_se",
@@ -1296,7 +1342,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.lnD_less_nb",
@@ -1314,7 +1361,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.lnD_less_nb_law",
@@ -1332,7 +1380,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.n_b",
@@ -1350,7 +1399,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.n_h",
@@ -1368,7 +1418,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.score",
@@ -1391,7 +1442,8 @@
 "equation": "score = D_law / D_sample = exp(LND_LAW(n_b, L, L_ref) - ln D_sample) (1 = the law; above 1 = more stray writing); exceedance when |ln score| > OPERATING_HALFWIDTH(counting se, SD_PERSON_LND_BARE) = 2 sqrt(se^2 + SD^2) (k = 2)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "bare_side.t",
@@ -1414,7 +1466,8 @@
 "equation": "t = slope of ln(stray rate) on ln(nearby held losses), at fixed domain looseness x"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "brightness",
@@ -1426,7 +1479,8 @@
 "role": "result",
 "description": "The interval of the level scale the sample uses (extras runner option --dev-brightness).",
 "rows": [],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "candidate_witnesses",
@@ -1469,7 +1523,8 @@
 "equation": "dip_k = 1 - center density / flank density at cell k's unique unmethylated runs; full = dip_ref / share_ref (the brightest confirmed cell); supports when dip_k >= 2 SE and dip_k >= share_k x full - 2 SE; against when dip_k < share_k x full - 2 SE"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "candidate_witnesses.cells",
@@ -1487,7 +1542,27 @@
 "equation": "w = C^-1 a / (a^T C^-1 a): a matched filter for one type, blind to its siblings and the instrument offset (constrained ILC)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
+},
+{
+"unit": "candidate_witnesses.footprint",
+"section": "candidate_witnesses",
+"kind": "identification",
+"routes": "sequencing (BAM)",
+"mode": "every BAM run",
+"name": "Nucleosome footprint witness (each called cell)",
+"role": "result",
+"description": "Each called cell's coverage dip at its own unmethylated runs against the dip its share predicts (the full dip calibrated on the brightest confirmed cell); a family-3 witness.",
+"rows": [
+{
+"id": "B42",
+"name": "The nucleosome footprint as a witness of a called cell's presence",
+"equation": "dip_k = 1 - center density / flank density at cell k's unique unmethylated runs; full = dip_ref / share_ref (the brightest confirmed cell); supports when dip_k >= 2 SE and dip_k >= share_k x full - 2 SE; against when dip_k < share_k x full - 2 SE"
+}
+],
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "candidate_witnesses.laboratory_split",
@@ -1515,7 +1590,8 @@
 "equation": "balance = BALANCE_OF_EPS(loss_cell) = (1 + loss/(1 - loss))/3 against BALANCE_OF_EPS(loss_law); supports when |ln(loss_cell/loss_law)| <= OPERATING_HALFWIDTH(se/loss_cell, SD_PERSON_LN_HELD) and the molecules' share pi >= 2 SE"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "candidate_witnesses.needed",
@@ -1533,7 +1609,8 @@
 "equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "candidate_witnesses.not_confirmed",
@@ -1561,7 +1638,8 @@
 "equation": "balance = BALANCE_OF_EPS(loss_cell) = (1 + loss/(1 - loss))/3 against BALANCE_OF_EPS(loss_law); supports when |ln(loss_cell/loss_law)| <= OPERATING_HALFWIDTH(se/loss_cell, SD_PERSON_LN_HELD) and the molecules' share pi >= 2 SE"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "candidate_witnesses.reliability_by_injection",
@@ -1589,7 +1667,8 @@
 "equation": "balance = BALANCE_OF_EPS(loss_cell) = (1 + loss/(1 - loss))/3 against BALANCE_OF_EPS(loss_law); supports when |ln(loss_cell/loss_law)| <= OPERATING_HALFWIDTH(se/loss_cell, SD_PERSON_LN_HELD) and the molecules' share pi >= 2 SE"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "candidate_witnesses.restore_balance",
@@ -1617,7 +1696,8 @@
 "equation": "balance = BALANCE_OF_EPS(loss_cell) = (1 + loss/(1 - loss))/3 against BALANCE_OF_EPS(loss_law); supports when |ln(loss_cell/loss_law)| <= OPERATING_HALFWIDTH(se/loss_cell, SD_PERSON_LN_HELD) and the molecules' share pi >= 2 SE"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "candidate_witnesses.siblings",
@@ -1635,7 +1715,8 @@
 "equation": "per sibling pair (g, h): markers where mu_g and mu_h differ most; each molecule's class read at those markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "candidate_witnesses.sphere",
@@ -1663,7 +1744,8 @@
 "equation": "balance = BALANCE_OF_EPS(loss_cell) = (1 + loss/(1 - loss))/3 against BALANCE_OF_EPS(loss_law); supports when |ln(loss_cell/loss_law)| <= OPERATING_HALFWIDTH(se/loss_cell, SD_PERSON_LN_HELD) and the molecules' share pi >= 2 SE"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "candidate_witnesses.valleys",
@@ -1691,7 +1773,8 @@
 "equation": "balance = BALANCE_OF_EPS(loss_cell) = (1 + loss/(1 - loss))/3 against BALANCE_OF_EPS(loss_law); supports when |ln(loss_cell/loss_law)| <= OPERATING_HALFWIDTH(se/loss_cell, SD_PERSON_LN_HELD) and the molecules' share pi >= 2 SE"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares",
@@ -1734,7 +1817,8 @@
 "equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.all_cell_fit",
@@ -1752,7 +1836,8 @@
 "equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.array_identification",
@@ -1770,7 +1855,8 @@
 "equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.background",
@@ -1788,7 +1874,8 @@
 "equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.cells",
@@ -1798,7 +1885,7 @@
 "mode": "every run of its route",
 "name": "Each cell's share",
 "role": "result",
-"description": "Every cell type with its share and standard error.",
+"description": "Every cell type with its share and standard error. The interval is the wider of the whole-procedure block bootstrap and the bounded posterior.",
 "rows": [
 {
 "id": "B01",
@@ -1811,7 +1898,8 @@
 "equation": "top cell = argmax_g f_g, with its 5-95 % interval"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.cells_called",
@@ -1829,7 +1917,8 @@
 "equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.confidence_map",
@@ -1847,7 +1936,8 @@
 "equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.confirmation",
@@ -1870,7 +1960,8 @@
 "equation": "z_X = sum_i w_i (y_i - p_others,i) / sqrt(sum_i w_i^2 var_i), w_i = brilliance"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.confirmation.banana",
@@ -1898,7 +1989,8 @@
 "equation": "z_k = stacked contrast of the sample against the fit without k; kept when z_k >= 2; reliability = share of 20 injections recovered"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.confirmation.halves",
@@ -1921,7 +2013,8 @@
 "equation": "halves by alternating genome blocks of 10,000 CpG numbers; f_a, f_b = the signed-off fit on each half alone, se_a, se_b their inverse-variance errors; supports when f_a >= se_a and f_b >= se_b and |f_a - f_b| <= 2 sqrt(se_a^2 + se_b^2)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.confirmation.lineages",
@@ -1944,7 +2037,8 @@
 "equation": "f_lineage = sum of f_g over types the reference cannot separate (correlated columns)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.confirmation.rejected",
@@ -1967,7 +2061,8 @@
 "equation": "z_k = stacked contrast of the sample against the fit without k; kept when z_k >= 2; reliability = share of 20 injections recovered"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.confirmation.reliability_by_injection",
@@ -1990,7 +2085,8 @@
 "equation": "z_k = stacked contrast of the sample against the fit without k; kept when z_k >= 2; reliability = share of 20 injections recovered"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.confirmation.second_method",
@@ -2013,7 +2109,8 @@
 "equation": "z_k = stacked contrast of the sample against the fit without k; kept when z_k >= 2; reliability = share of 20 injections recovered"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.confirmation.z",
@@ -2041,7 +2138,8 @@
 "equation": "z_k = stacked contrast of the sample against the fit without k; kept when z_k >= 2; reliability = share of 20 injections recovered"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.main_solver_beside",
@@ -2059,7 +2157,8 @@
 "equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.reading",
@@ -2077,7 +2176,8 @@
 "equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.refit",
@@ -2095,7 +2195,8 @@
 "equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares.unknown_cell",
@@ -2118,7 +2219,8 @@
 "equation": "level_i = held law level, bare law level or 1/2 per the layout solved in the sample"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares_blood6",
@@ -2146,7 +2248,8 @@
 "equation": ""
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares_blood6.all_cell_fit",
@@ -2164,7 +2267,8 @@
 "equation": "beta_i = sum f_g mu_g,i + e_i on IAM-Atlas v2.1 markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares_blood6.array_identification",
@@ -2182,7 +2286,8 @@
 "equation": "beta_i = sum f_g mu_g,i + e_i on IAM-Atlas v2.1 markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares_blood6.cells",
@@ -2200,7 +2305,8 @@
 "equation": "beta_i = sum f_g mu_g,i + e_i on IAM-Atlas v2.1 markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares_blood6.cells_called",
@@ -2218,7 +2324,8 @@
 "equation": "beta_i = sum f_g mu_g,i + e_i on IAM-Atlas v2.1 markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares_blood6.confidence_map",
@@ -2236,7 +2343,8 @@
 "equation": "beta_i = sum f_g mu_g,i + e_i on IAM-Atlas v2.1 markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares_blood6.confirmation",
@@ -2254,7 +2362,8 @@
 "equation": "beta_i = sum f_g mu_g,i + e_i on IAM-Atlas v2.1 markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares_blood6.main_solver_beside",
@@ -2272,7 +2381,8 @@
 "equation": "beta_i = sum f_g mu_g,i + e_i on IAM-Atlas v2.1 markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares_blood6.unknown_cell",
@@ -2290,7 +2400,8 @@
 "equation": "beta_i = sum f_g mu_g,i + e_i on IAM-Atlas v2.1 markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cell_shares_blood6.withheld",
@@ -2308,7 +2419,8 @@
 "equation": "beta_i = sum f_g mu_g,i + e_i on IAM-Atlas v2.1 markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cells_found",
@@ -2331,7 +2443,8 @@
 "equation": "top cell = argmax_g f_g, with its 5-95 % interval"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "cells_found.cells",
@@ -2354,7 +2467,8 @@
 "equation": "top cell = argmax_g f_g, with its 5-95 % interval"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools",
@@ -2397,7 +2511,8 @@
 "equation": "chi2/dof of the fitted mixture over marker units; r = P_span r + (I - P_span) r"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools.cells",
@@ -2430,7 +2545,8 @@
 "equation": "z_X = sum_i w_i (y_i - p_others,i) / sqrt(sum_i w_i^2 var_i), w_i = brilliance"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools.goodness_of_fit",
@@ -2448,7 +2564,8 @@
 "equation": "chi2/dof of the fitted mixture over marker units; r = P_span r + (I - P_span) r"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools.instrument",
@@ -2466,7 +2583,8 @@
 "equation": "level_read = a + b level_true, a and b fitted on identity-blind units (identity-blind channel; none exists in the v3 marker set, so the line is read across all markers as a meter, never applied)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools.laboratory_correction",
@@ -2494,7 +2612,8 @@
 "equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 5-95 % interval bounded at 0"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools.law_channel",
@@ -2512,7 +2631,8 @@
 "equation": "share fit on levels plus two channels: held channel E[unmethylated calls] = EPS_DOMAIN(x, L) at each cell's methylated CpGs; unmethylated channel E[methylated calls] = STRAY_DOMAIN(x, L, kappa) at its unmethylated CpGs"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools.lineages",
@@ -2530,7 +2650,8 @@
 "equation": "f_lineage = sum of f_g over types the reference cannot separate (correlated columns)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools.overdispersion",
@@ -2558,7 +2679,8 @@
 "equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 5-95 % interval bounded at 0"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools.present",
@@ -2576,7 +2698,8 @@
 "equation": "present if f_g / se_g >= 2 after Benjamini-Hochberg over all types (q <= 0.05): the look-elsewhere correction"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools.read_origin",
@@ -2604,7 +2727,8 @@
 "equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 5-95 % interval bounded at 0"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "deconv_tools.unknown_cell",
@@ -2622,7 +2746,8 @@
 "equation": "level_i = held law level, bare law level or 1/2 per the layout solved in the sample"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "direction",
@@ -2634,7 +2759,8 @@
 "role": "result",
 "description": "Whether the sample's departure points toward another cell type's pattern (extras runner option --dev-direction).",
 "rows": [],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "each_cell",
@@ -2677,7 +2803,8 @@
 "equation": "against = number of witnesses below their 2-SE line; confirmed when against < 2"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "each_cell.cells",
@@ -2724,7 +2851,8 @@
 "equation": "same mixture likelihood at X's unique unmethylated runs with X's rate q_X; B_X = q_X / mean_i 1/(1 + D_i), ln D_i = LND_LEVEL + n_b - n_b ln(x_i / l*)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "each_cell.cells.confirmed",
@@ -2742,7 +2870,8 @@
 "equation": "confirmed when family 1 holds (called, and the bounded posterior detects it) and at least one witness of family 2 or 3 supports it, with witnesses against in families 2 and 3 not outnumbering those for"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "each_cell.cells.held",
@@ -2779,7 +2908,8 @@
 "equation": "d_X = distance of (A_X, B_X) from the type's point in units of its spread"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "each_cell.island_excess",
@@ -2807,7 +2937,8 @@
 "equation": "d_X = distance of (A_X, B_X) from the type's point in units of its spread"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "each_cell.not_detected",
@@ -2835,7 +2966,8 @@
 "equation": "d_X = distance of (A_X, B_X) from the type's point in units of its spread"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "each_cell.separated",
@@ -2863,7 +2995,8 @@
 "equation": "d_X = distance of (A_X, B_X) from the type's point in units of its spread"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "each_cell.within_person",
@@ -2881,7 +3014,8 @@
 "equation": "d = ln(later) - ln(earlier); |d| > WITHIN_PERSON_HALFWIDTH(sqrt(se1^2 + se2^2), W, 1)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "epic_v2",
@@ -2904,7 +3038,8 @@
 "equation": "M_noob = max(M_raw - bg_M(channel), floor_offset); U_noob = max(U_raw - bg_U(channel), floor_offset); dye-bias scaling maps Red/Green channels onto a common reference using the array's own control probes; Type I / Type II probe-design normalization then aligns the two chemistries' intensity distributions; beta_stage1 = M_noob / (M_noob + U_noob + offset)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "foreign",
@@ -2922,7 +3057,8 @@
 "equation": "share of a non-atlas template, z against counting noise (line 3.0)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "foreign.called",
@@ -2940,7 +3076,8 @@
 "equation": "share of a non-atlas template, z against counting noise (line 3.0)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "foreign.f",
@@ -2958,7 +3095,8 @@
 "equation": "share of a non-atlas template, z against counting noise (line 3.0)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "foreign.se",
@@ -2976,7 +3114,8 @@
 "equation": "share of a non-atlas template, z against counting noise (line 3.0)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel",
@@ -3019,7 +3158,8 @@
 "equation": "stage 1: molecules whose steady-state maintenance error or strays depart from the law beyond the counting band; stage 2: their tissue of origin by layout"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.F1",
@@ -3042,7 +3182,32 @@
 "equation": "footprint blocks: each cell's runs pooled per 1 Mb, center count ~ Binomial(n, cw/(cw+fw)) under no dip, one-sided, BH 5 %; size bins: z = (short share - median of bins) / max(binomial sd, 1.4826 MAD), two-sided, BH 5 %"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
+},
+{
+"unit": "fragment_channel.F1.places",
+"section": "fragment_channel",
+"kind": "location",
+"routes": "sequencing (BAM)",
+"mode": "every BAM run",
+"name": "Fragment-size places",
+"role": "result",
+"description": "5 Mb bins whose short-to-long fragment ratio departs from the genome's other bins, named with their genes, in the table of flagged places.",
+"rows": [
+{
+"id": "B43",
+"name": "Fragment places: footprint blocks and size bins, named with their genes",
+"equation": "footprint blocks: each cell's runs pooled per 1 Mb, center count ~ Binomial(n, cw/(cw+fw)) under no dip, one-sided, BH 5 %; size bins: z = (short share - median of bins) / max(binomial sd, 1.4826 MAD), two-sided, BH 5 %"
+},
+{
+"id": "B22",
+"name": "cfDNA fragment size profile (fragmentomics, DELFI short/long ratio)",
+"equation": "R = short / long per bin; split by the law's domains (x > 1/e vs < 1/e)"
+}
+],
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.F2",
@@ -3070,7 +3235,32 @@
 "equation": "footprint blocks: each cell's runs pooled per 1 Mb, center count ~ Binomial(n, cw/(cw+fw)) under no dip, one-sided, BH 5 %; size bins: z = (short share - median of bins) / max(binomial sd, 1.4826 MAD), two-sided, BH 5 %"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
+},
+{
+"unit": "fragment_channel.F2.places",
+"section": "fragment_channel",
+"kind": "location",
+"routes": "sequencing (BAM)",
+"mode": "every BAM run",
+"name": "Footprint places",
+"role": "result",
+"description": "1 Mb blocks of any cell's own unmethylated runs with a coverage dip, named with their genes; a dip at the runs of a cell the call did not name points to an unnamed tissue.",
+"rows": [
+{
+"id": "B43",
+"name": "Fragment places: footprint blocks and size bins, named with their genes",
+"equation": "footprint blocks: each cell's runs pooled per 1 Mb, center count ~ Binomial(n, cw/(cw+fw)) under no dip, one-sided, BH 5 %; size bins: z = (short share - median of bins) / max(binomial sd, 1.4826 MAD), two-sided, BH 5 %"
+},
+{
+"id": "B23",
+"name": "Nucleosome footprint at open chromatin (cfDNA coverage, Griffin-style)",
+"equation": "footprint_X = mean coverage dip over X's unmethylated runs; shares by least squares"
+}
+],
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.F3",
@@ -3088,7 +3278,8 @@
 "equation": "fuzz(x) = sd of end positions about the 10.4 bp phase, binned by domain looseness x"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.F4",
@@ -3106,7 +3297,8 @@
 "equation": "Delta_X = footprint share - Deconvolver share"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.anomalous",
@@ -3124,7 +3316,8 @@
 "equation": "stage 1: molecules whose steady-state maintenance error or strays depart from the law beyond the counting band; stage 2: their tissue of origin by layout"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.assignment",
@@ -3142,7 +3335,8 @@
 "equation": "each molecule's posterior over present types, P(g | pattern) ~ f_g prod_units p_g(calls); each cell's errors summed with these weights"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.background",
@@ -3170,7 +3364,8 @@
 "equation": "F1 = short (100-150 bp) / long (151-220 bp) fragments, genome-wide and per loose and highly methylated domain; nucleosome footprint; positioning fuzziness"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.blocks",
@@ -3188,7 +3383,8 @@
 "equation": "P(j marks of k) = Binom(j; k, 1/(1 + D)); block = molecule with j beyond the 1e-3 tail"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.loss_runs",
@@ -3206,7 +3402,8 @@
 "equation": "per fragment at CpGs every atlas cell holds: runs of >= 3 consecutive unwritten calls; per million fragments, beside the law's expectation from eps_law (each call unwritten with probability T eps)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.siblings",
@@ -3224,7 +3421,8 @@
 "equation": "per sibling pair (g, h): markers where mu_g and mu_h differ most; each molecule's class read at those markers"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.uxm",
@@ -3242,7 +3440,8 @@
 "equation": "shares of mostly unmethylated / mixed / mostly methylated molecules"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "fragment_channel.windows",
@@ -3270,7 +3469,8 @@
 "equation": "F1 = short (100-150 bp) / long (151-220 bp) fragments, genome-wide and per loose and highly methylated domain; nucleosome footprint; positioning fuzziness"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe",
@@ -3311,6 +3511,11 @@
 "id": "G03",
 "name": "Overdispersion of maintenance error between regions",
 "equation": "C = sum_b (k_b - eps_b o_b)^2 / sum_b eps_b (1 - eps_b) o_b, eps_b = eps(x_b, L)"
+},
+{
+"id": "R09",
+"name": "Array globe of per-CpG departure from atlas",
+"equation": "array globe of differences"
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
@@ -3332,7 +3537,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.blocks_changed",
@@ -3350,7 +3556,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.blocks_changed_by",
@@ -3368,7 +3575,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.blocks_changed_on_XY",
@@ -3386,7 +3594,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.cell_blocks_changed",
@@ -3404,7 +3613,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.clustering",
@@ -3446,7 +3656,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.epimutation_load",
@@ -3493,7 +3704,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.overdispersion_between_pixels",
@@ -3535,7 +3747,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.spectrum",
@@ -3558,7 +3771,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.territories",
@@ -3581,7 +3795,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.territories.territories",
@@ -3609,7 +3824,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.territories.territories_changed",
@@ -3632,7 +3848,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "globe.tilt",
@@ -3655,7 +3872,8 @@
 "equation": "array globe of differences"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "hard_failures",
@@ -3678,7 +3896,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "iamrcell",
@@ -3696,7 +3915,8 @@
 "equation": "every law value evaluated at DG_ATP = 53.5 and 61.7 kJ/mol (DG_ATP_BAND); e.g. the reference steady-state maintenance error 0.045 to 0.039"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "iamrcell.families",
@@ -3714,7 +3934,8 @@
 "equation": "every law value evaluated at DG_ATP = 53.5 and 61.7 kJ/mol (DG_ATP_BAND); e.g. the reference steady-state maintenance error 0.045 to 0.039"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "iamrcell.gathered",
@@ -3732,7 +3953,8 @@
 "equation": "every law value evaluated at DG_ATP = 53.5 and 61.7 kJ/mol (DG_ATP_BAND); e.g. the reference steady-state maintenance error 0.045 to 0.039"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "iamrcell.gauge",
@@ -3750,7 +3972,8 @@
 "equation": "every law value evaluated at DG_ATP = 53.5 and 61.7 kJ/mol (DG_ATP_BAND); e.g. the reference steady-state maintenance error 0.045 to 0.039"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "iamrcell.not_gathered",
@@ -3768,7 +3991,8 @@
 "equation": "every law value evaluated at DG_ATP = 53.5 and 61.7 kJ/mol (DG_ATP_BAND); e.g. the reference steady-state maintenance error 0.045 to 0.039"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "identification_compare",
@@ -3791,7 +4015,8 @@
 "equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "identification_compare.cells",
@@ -3814,7 +4039,8 @@
 "equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "identification_prep",
@@ -3832,7 +4058,65 @@
 "equation": "y_call = (y - a)/b; n_eff = n b^2; markers on set-aside bits removed; phi from the read halves"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
+},
+{
+"unit": "identification_prep.line",
+"section": "identification_prep",
+"kind": "the run's own meters and calibration",
+"routes": "sequencing",
+"mode": "every run of its route",
+"name": "Calibration line and certificate",
+"role": "result",
+"description": "The calibration line level_read = a + b level_law on CpGs every cell holds alike or keeps unmethylated alike: a (false marks), b (gain, or 1 minus the unmethylated admixture), the held-axis loss ratio; the laboratory's certificate for this sample.",
+"rows": [
+{
+"id": "B07",
+"name": "Platform calibration line (offset and gain of methylation levels)",
+"equation": "level_read = a + b level_true, a and b fitted on identity-blind units (identity-blind channel; none exists in the v3 marker set, so the line is read across all markers as a meter, never applied)"
+}
+],
+"family": "",
+"earlier_name": ""
+},
+{
+"unit": "identification_prep.mask",
+"section": "identification_prep",
+"kind": "the run's own meters and calibration",
+"routes": "sequencing",
+"mode": "every run of its route",
+"name": "Masks before the call",
+"role": "result",
+"description": "Markers set aside before the call (chrX, chrY, chrM, allelic).",
+"rows": [
+{
+"id": "B07",
+"name": "Platform calibration line (offset and gain of methylation levels)",
+"equation": "level_read = a + b level_true, a and b fitted on identity-blind units (identity-blind channel; none exists in the v3 marker set, so the line is read across all markers as a meter, never applied)"
+}
+],
+"family": "",
+"earlier_name": ""
+},
+{
+"unit": "identification_prep.noise",
+"section": "identification_prep",
+"kind": "the run's own meters and calibration",
+"routes": "sequencing",
+"mode": "every run of its route",
+"name": "Read-half noise and its null test",
+"role": "result",
+"description": "The copy overdispersion phi from the sample's two read halves at the markers, with its null test: the half-difference reads counting alone when phi is within 1 + 2 sqrt(2/units).",
+"rows": [
+{
+"id": "B07",
+"name": "Platform calibration line (offset and gain of methylation levels)",
+"equation": "level_read = a + b level_true, a and b fitted on identity-blind units (identity-blind channel; none exists in the v3 marker set, so the line is read across all markers as a meter, never applied)"
+}
+],
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake",
@@ -3855,7 +4139,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.array_type",
@@ -3878,7 +4163,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.bead_qc",
@@ -3901,7 +4187,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.call_rate",
@@ -3924,7 +4211,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.call_rate_status",
@@ -3947,7 +4235,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.ctrl_qc",
@@ -3970,7 +4259,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.ctrl_qc_metrics",
@@ -3993,7 +4283,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.detection_qc",
@@ -4016,7 +4307,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.epic_identity_site_coverage",
@@ -4039,7 +4331,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.hm450_coverage_gate",
@@ -4062,7 +4355,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.hm450_reference_coverage",
@@ -4085,7 +4379,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.integrity_status",
@@ -4108,7 +4403,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.pct_probes_bead_count_ge_3",
@@ -4131,7 +4427,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.pct_probes_detected_p_le_01",
@@ -4154,7 +4451,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.predicted_sex",
@@ -4177,7 +4475,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.sex_check",
@@ -4200,7 +4499,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.stage0_borderline",
@@ -4223,7 +4523,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.stage0_hard_fail",
@@ -4246,7 +4547,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.stage0_verdict",
@@ -4269,7 +4571,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "intake.stage1_qc",
@@ -4292,7 +4595,8 @@
 "equation": "Accepted inputs, arrays: an IDAT pair (green and red channel) from Illumina HM450K, EPIC v1 (850K) or EPIC v2 (935K; via SeSAMe, no planted check yet covers this); platform read from the IDAT header (nSNPsRead) and checked against the declared type; or a beta table already calibrated by Stage 1; checks: SHA-256 integrity, file size, control probes (bisulfite conversion, hybridization, extension), detection p, bead counts, HM450 reference-CpG coverage >= 80%, specimen word. Constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "lab_correction",
@@ -4310,7 +4614,8 @@
 "equation": "T_lab = a laboratory's median maintenance reading on its own reference libraries, read on the law's scale through the counter's exact expectation with the per-site held error (per-call loss = eps; the counter's (1 - eps)^2 for two held neighbors is in the expectation). Atlas laboratory: ATLAS_TERM_LAW = 1 on held calls (measured 0.992, 95 % 0.975 to 1.013: one library per atlas cell type, 73 types, each read as its own type on Atlas_IAMCell v3 through the counter's exact expectation on held-only molecules, every call at a CpG the cell holds; the earlier 0.919 was the ratio on all molecules, pulled down by the expectation's model of non-held calls). Superseded readings of the same laboratory (earlier expectations or fewer libraries): 1 (residual 0.998 on 132 libraries), 1.109 (per-CpG form), 0.9114 (per-call conversion), 1.128 held and 1.046 levels (per-CpG form). Every other laboratory: one measured term on the law's scale, read the same way; it is never tested against the atlas's own median, from which the atlas term is taken."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "lab_correction.q_atlas",
@@ -4328,7 +4633,8 @@
 "equation": "T_lab = a laboratory's median maintenance reading on its own reference libraries, read on the law's scale through the counter's exact expectation with the per-site held error (per-call loss = eps; the counter's (1 - eps)^2 for two held neighbors is in the expectation). Atlas laboratory: ATLAS_TERM_LAW = 1 on held calls (measured 0.992, 95 % 0.975 to 1.013: one library per atlas cell type, 73 types, each read as its own type on Atlas_IAMCell v3 through the counter's exact expectation on held-only molecules, every call at a CpG the cell holds; the earlier 0.919 was the ratio on all molecules, pulled down by the expectation's model of non-held calls). Superseded readings of the same laboratory (earlier expectations or fewer libraries): 1 (residual 0.998 on 132 libraries), 1.109 (per-CpG form), 0.9114 (per-call conversion), 1.128 held and 1.046 levels (per-CpG form). Every other laboratory: one measured term on the law's scale, read the same way; it is never tested against the atlas's own median, from which the atlas term is taken."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "lab_correction.q_sample",
@@ -4346,7 +4652,8 @@
 "equation": "T_lab = a laboratory's median maintenance reading on its own reference libraries, read on the law's scale through the counter's exact expectation with the per-site held error (per-call loss = eps; the counter's (1 - eps)^2 for two held neighbors is in the expectation). Atlas laboratory: ATLAS_TERM_LAW = 1 on held calls (measured 0.992, 95 % 0.975 to 1.013: one library per atlas cell type, 73 types, each read as its own type on Atlas_IAMCell v3 through the counter's exact expectation on held-only molecules, every call at a CpG the cell holds; the earlier 0.919 was the ratio on all molecules, pulled down by the expectation's model of non-held calls). Superseded readings of the same laboratory (earlier expectations or fewer libraries): 1 (residual 0.998 on 132 libraries), 1.109 (per-CpG form), 0.9114 (per-call conversion), 1.128 held and 1.046 levels (per-CpG form). Every other laboratory: one measured term on the law's scale, read the same way; it is never tested against the atlas's own median, from which the atlas term is taken."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "lab_correction.q_sample_se",
@@ -4364,7 +4671,8 @@
 "equation": "T_lab = a laboratory's median maintenance reading on its own reference libraries, read on the law's scale through the counter's exact expectation with the per-site held error (per-call loss = eps; the counter's (1 - eps)^2 for two held neighbors is in the expectation). Atlas laboratory: ATLAS_TERM_LAW = 1 on held calls (measured 0.992, 95 % 0.975 to 1.013: one library per atlas cell type, 73 types, each read as its own type on Atlas_IAMCell v3 through the counter's exact expectation on held-only molecules, every call at a CpG the cell holds; the earlier 0.919 was the ratio on all molecules, pulled down by the expectation's model of non-held calls). Superseded readings of the same laboratory (earlier expectations or fewer libraries): 1 (residual 0.998 on 132 libraries), 1.109 (per-CpG form), 0.9114 (per-call conversion), 1.128 held and 1.046 levels (per-CpG form). Every other laboratory: one measured term on the law's scale, read the same way; it is never tested against the atlas's own median, from which the atlas term is taken."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "lab_correction.shift",
@@ -4382,7 +4690,8 @@
 "equation": "T_lab = a laboratory's median maintenance reading on its own reference libraries, read on the law's scale through the counter's exact expectation with the per-site held error (per-call loss = eps; the counter's (1 - eps)^2 for two held neighbors is in the expectation). Atlas laboratory: ATLAS_TERM_LAW = 1 on held calls (measured 0.992, 95 % 0.975 to 1.013: one library per atlas cell type, 73 types, each read as its own type on Atlas_IAMCell v3 through the counter's exact expectation on held-only molecules, every call at a CpG the cell holds; the earlier 0.919 was the ratio on all molecules, pulled down by the expectation's model of non-held calls). Superseded readings of the same laboratory (earlier expectations or fewer libraries): 1 (residual 0.998 on 132 libraries), 1.109 (per-CpG form), 0.9114 (per-call conversion), 1.128 held and 1.046 levels (per-CpG form). Every other laboratory: one measured term on the law's scale, read the same way; it is never tested against the atlas's own median, from which the atlas term is taken."
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "label_check",
@@ -4400,7 +4709,8 @@
 "equation": "the declared cell word against the Deconvolver's top type and family"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "label_check.agrees",
@@ -4418,7 +4728,8 @@
 "equation": "the declared cell word against the Deconvolver's top type and family"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "label_check.claimed_cell",
@@ -4436,7 +4747,8 @@
 "equation": "the declared cell word against the Deconvolver's top type and family"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "label_check.found",
@@ -4454,7 +4766,8 @@
 "equation": "the declared cell word against the Deconvolver's top type and family"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere",
@@ -4495,6 +4808,16 @@
 "id": "B19",
 "name": "Stacked per-cell signal across marker CpGs (brilliance-weighted z)",
 "equation": "z_X = sum_i w_i (y_i - p_others,i) / sqrt(sum_i w_i^2 var_i), w_i = brilliance"
+},
+{
+"id": "C14",
+"name": "PMD fraction (loose share L)",
+"equation": "L = share of 2,000-CpG tiles with mean methylation below 0.70"
+},
+{
+"id": "D01",
+"name": "Stray writing rate at unmethylated CpGs (1/(1+D))",
+"equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -4516,7 +4839,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.chromosomes",
@@ -4557,7 +4881,8 @@
 "role": "result",
 "description": "Counted held losses over the law's expected losses in the sample's shares, the laboratory's term on held calls inside the expectation; 1 on the law (C01).",
 "rows": [],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.jobs",
@@ -4580,7 +4905,8 @@
 "equation": "every Law Sphere reading repeated for 14 tissue families"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.law",
@@ -4592,7 +4918,8 @@
 "role": "result",
 "description": "M, the law's held error, E_hold and the floor this run read against.",
 "rows": [],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.law.E_hold",
@@ -4633,7 +4960,8 @@
 "role": "result",
 "description": "",
 "rows": [],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.law.eps_law",
@@ -4645,7 +4973,8 @@
 "role": "result",
 "description": "",
 "rows": [],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.law.floor",
@@ -4657,7 +4986,8 @@
 "role": "result",
 "description": "",
 "rows": [],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers",
@@ -4680,7 +5010,8 @@
 "equation": "Q = (1 + lost/held)/3 per unit, per job, whole"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.alarm_law",
@@ -4703,7 +5034,8 @@
 "equation": "theta_law (Fisher-Rao angle to the law's expected state); alarm = theta_law / theta_counting floor"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.angle_atlas",
@@ -4717,7 +5049,7 @@
 "rows": [
 {
 "id": "F06",
-"name": "Angle to the reference atlas; angle between law and atlas (Fisher\u2013Rao angle, Rao 1945/Fisher 1922)",
+"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle, Rao 1945/Fisher 1922)",
 "equation": "theta to the reference atlas; theta between the law's state and the atlas's"
 },
 {
@@ -4726,7 +5058,8 @@
 "equation": "theta = arccos sum_i sqrt(p_i q_i) (Fisher-Rao), rms over units, over its expected value at this depth"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.angle_law",
@@ -4744,7 +5077,8 @@
 "equation": "theta_law (Fisher-Rao angle to the law's expected state); alarm = theta_law / theta_counting floor"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.angle_law_atlas",
@@ -4758,11 +5092,12 @@
 "rows": [
 {
 "id": "F06",
-"name": "Angle to the reference atlas; angle between law and atlas (Fisher\u2013Rao angle, Rao 1945/Fisher 1922)",
+"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle, Rao 1945/Fisher 1922)",
 "equation": "theta to the reference atlas; theta between the law's state and the atlas's"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.coins_per_restore",
@@ -4804,7 +5139,8 @@
 "equation": "depth = calls / CpG (and calls / Law Sphere unit)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.fidelity_law",
@@ -4822,7 +5158,8 @@
 "equation": "F = cos^2 theta_law"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.halves",
@@ -4845,7 +5182,8 @@
 "equation": "phi = sum_over_units [ (p_a - p_b)^2 ] / sum_over_units [ p(1-p) * (1/n_a + 1/n_b) ], summed over CpG units with >= 10 calls in each half, pooled-level bias subtracted exactly"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.held_lost_balance",
@@ -4863,7 +5201,8 @@
 "equation": "Q = (1 + lost/held)/3 per unit, per job, whole"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.held_lost_balance_law",
@@ -4881,7 +5220,8 @@
 "equation": "Q = (1 + lost/held)/3 per unit, per job, whole"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.hold_vs_law",
@@ -4942,7 +5282,8 @@
 "equation": "F = cos^2 theta_law"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.layers.phi",
@@ -4984,7 +5325,8 @@
 "equation": "PF = cos theta_law (Bhattacharyya coefficient)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.retention_energy",
@@ -5002,7 +5344,8 @@
 "equation": "E_u = kT ln((1 - eps_u)/eps_u) at every unit u, with its counting band"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole",
@@ -5043,9 +5386,35 @@
 "id": "D01",
 "name": "Stray writing rate at unmethylated CpGs (1/(1+D))",
 "equation": "u = 1 / (1 + D(L)) + meter"
+},
+{
+"id": "F01",
+"name": "Methylation-pattern distance from the depth-matched reference (Fisher-Rao distance, Rao 1945)",
+"equation": "theta = arccos sum_i sqrt(p_i q_i) (Fisher-Rao), rms over units, over its expected value at this depth"
+},
+{
+"id": "F04",
+"name": "State fidelity to the law (cos^2)",
+"equation": "F = cos^2 theta_law"
+},
+{
+"id": "F05",
+"name": "Overlap with the law's predicted state (power factor; Bhattacharyya coefficient)",
+"equation": "PF = cos theta_law (Bhattacharyya coefficient)"
+},
+{
+"id": "F06",
+"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle, Rao 1945/Fisher 1922)",
+"equation": "theta to the reference atlas; theta between the law's state and the atlas's"
+},
+{
+"id": "F07",
+"name": "Held-versus-lost methylation balance (per CpG unit, per tissue job, whole methylome)",
+"equation": "Q = (1 + lost/held)/3 per unit, per job, whole"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.alarm_law",
@@ -5068,7 +5437,8 @@
 "equation": "theta_law (Fisher-Rao angle to the law's expected state); alarm = theta_law / theta_counting floor"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.angle_atlas_rms",
@@ -5087,11 +5457,12 @@
 },
 {
 "id": "F06",
-"name": "Angle to the reference atlas; angle between law and atlas (Fisher\u2013Rao angle, Rao 1945/Fisher 1922)",
+"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle, Rao 1945/Fisher 1922)",
 "equation": "theta to the reference atlas; theta between the law's state and the atlas's"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.angle_law_atlas_rms",
@@ -5105,11 +5476,12 @@
 "rows": [
 {
 "id": "F06",
-"name": "Angle to the reference atlas; angle between law and atlas (Fisher\u2013Rao angle, Rao 1945/Fisher 1922)",
+"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle, Rao 1945/Fisher 1922)",
 "equation": "theta to the reference atlas; theta between the law's state and the atlas's"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.angle_law_rms",
@@ -5127,7 +5499,8 @@
 "equation": "theta_law (Fisher-Rao angle to the law's expected state); alarm = theta_law / theta_counting floor"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.coins_per_restore",
@@ -5145,7 +5518,8 @@
 "equation": "c such that eps(c M) = eps_read (inverse of the slow-write rule)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.fidelity_law",
@@ -5163,7 +5537,8 @@
 "equation": "F = cos^2 theta_law"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.floor_rms",
@@ -5186,7 +5561,8 @@
 "equation": "theta_law (Fisher-Rao angle to the law's expected state); alarm = theta_law / theta_counting floor"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.halves",
@@ -5209,7 +5585,8 @@
 "equation": "phi = sum_over_units [ (p_a - p_b)^2 ] / sum_over_units [ p(1-p) * (1/n_a + 1/n_b) ], summed over CpG units with >= 10 calls in each half, pooled-level bias subtracted exactly"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.held_err",
@@ -5227,7 +5604,8 @@
 "equation": "eps = sum isolated losses / sum opportunities on held molecules (>= 80 % methylated, both neighbors marked)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.held_losses_counted",
@@ -5283,7 +5661,8 @@
 "equation": "Q = (1 + lost/held)/3 per unit, per job, whole"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.held_lost_balance_law",
@@ -5301,7 +5680,8 @@
 "equation": "Q = (1 + lost/held)/3 per unit, per job, whole"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.held_lost_balance_se",
@@ -5319,7 +5699,8 @@
 "equation": "Q = (1 + lost/held)/3 per unit, per job, whole"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.hold_vs_law",
@@ -5423,7 +5804,8 @@
 "equation": "E_hold,read = kT ln((1 - eps)/eps)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.phi",
@@ -5441,7 +5823,8 @@
 "equation": "phi = E_hold / M"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "law_sphere.whole.power_factor",
@@ -5459,7 +5842,8 @@
 "equation": "PF = cos theta_law (Bhattacharyya coefficient)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance",
@@ -5502,7 +5886,8 @@
 "equation": "E_hold,read = kT ln((1 - eps)/eps)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count",
@@ -5540,7 +5925,8 @@
 "equation": "coupling = P(both neighbors lost) / P(lost)^2 on held molecules"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.conv_fail",
@@ -5558,7 +5944,8 @@
 "equation": "conv_fail = methylated calls at CpH / CpH calls (or at the lambda spike-in)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.conv_fail_lambda",
@@ -5576,7 +5963,8 @@
 "equation": "conv_fail = methylated calls at CpH / CpH calls (or at the lambda spike-in)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.coupling",
@@ -5594,7 +5982,8 @@
 "equation": "coupling = P(both neighbors lost) / P(lost)^2 on held molecules"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.coupling_err_share",
@@ -5612,7 +6001,8 @@
 "equation": "coupling = P(both neighbors lost) / P(lost)^2 on held molecules"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.coupling_pair_share",
@@ -5630,7 +6020,8 @@
 "equation": "coupling = P(both neighbors lost) / P(lost)^2 on held molecules"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.end_damage",
@@ -5648,7 +6039,8 @@
 "equation": "end_damage = lone-loss rate 1-2 calls from a molecule end minus that 4-6 calls in"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.gain_err",
@@ -5666,7 +6058,8 @@
 "equation": "u = 1 / (1 + D(L)) + meter"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.held_by_distance",
@@ -5684,7 +6077,8 @@
 "equation": "eps by molecule length and by CpG distance (M-bias and distance resolved)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.held_by_length",
@@ -5702,7 +6096,8 @@
 "equation": "eps by molecule length and by CpG distance (M-bias and distance resolved)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.held_e_call",
@@ -5720,7 +6115,8 @@
 "equation": "eps = sum isolated losses / sum opportunities on held molecules (>= 80 % methylated, both neighbors marked)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.held_err",
@@ -5738,7 +6134,8 @@
 "equation": "eps = sum isolated losses / sum opportunities on held molecules (>= 80 % methylated, both neighbors marked)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.held_err_by_tile_call",
@@ -5756,7 +6153,8 @@
 "equation": "eps in firm tiles and in loose tiles, with opportunities"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.held_err_firm_tiles",
@@ -5774,7 +6172,8 @@
 "equation": "eps in firm tiles and in loose tiles, with opportunities"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.held_err_length",
@@ -5792,7 +6191,8 @@
 "equation": "eps by molecule length and by CpG distance (M-bias and distance resolved)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.held_err_loose_tiles",
@@ -5810,7 +6210,8 @@
 "equation": "eps in firm tiles and in loose tiles, with opportunities"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.loose_share",
@@ -5828,7 +6229,8 @@
 "equation": "L = share of 2,000-CpG tiles with mean methylation below 0.70"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.loss_dispersion",
@@ -5846,7 +6248,8 @@
 "equation": "D = var(losses per molecule) / binomial var"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.loss_run_excess_2",
@@ -5864,7 +6267,8 @@
 "equation": "observed / expected runs of 1, 2, 3, 4, 5+ consecutive losses"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.loss_run_excess_3",
@@ -5882,7 +6286,8 @@
 "equation": "observed / expected runs of 1, 2, 3, 4, 5+ consecutive losses"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.loss_run_ratio",
@@ -5900,7 +6305,8 @@
 "equation": "observed / expected runs of 1, 2, 3, 4, 5+ consecutive losses"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.loss_runs",
@@ -5918,7 +6324,8 @@
 "equation": "observed / expected runs of 1, 2, 3, 4, 5+ consecutive losses"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.meter",
@@ -5936,7 +6343,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.tc_err",
@@ -5954,7 +6362,8 @@
 "equation": "tc_err = T>C base-call error per read position"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.tile_line_n",
@@ -5977,7 +6386,8 @@
 "equation": "d(coins per restore)/d ln l_dom = -Q_cell / (M dE/dw at w = 2M) = -0.715"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.count.tile_p10",
@@ -5995,7 +6405,8 @@
 "equation": "eps in firm tiles and in loose tiles, with opportunities"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.held_err",
@@ -6023,7 +6434,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.held_errors_counted",
@@ -6051,7 +6463,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.law_expected_held_error",
@@ -6079,7 +6492,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.maintenance_error_rate",
@@ -6145,7 +6559,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.mixture",
@@ -6173,7 +6588,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.operating_halfwidth_ln",
@@ -6201,7 +6617,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.operating_range",
@@ -6253,7 +6670,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.se_ln",
@@ -6281,7 +6699,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.single_layout_reading",
@@ -6309,7 +6728,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.sites",
@@ -6332,7 +6752,8 @@
 "equation": "held and gain errors at the 163 epiTOC2 CpGs +/- 25"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.sites.epitoc2",
@@ -6350,7 +6771,8 @@
 "equation": "held and gain errors at the 163 epiTOC2 CpGs +/- 25"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.sites.islands",
@@ -6368,7 +6790,8 @@
 "equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.sites.timing",
@@ -6386,7 +6809,8 @@
 "equation": "eps_late / eps_early by Repli-seq timing (and by family)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance.sites.timing_by_family",
@@ -6404,7 +6828,8 @@
 "equation": "eps_late / eps_early by Repli-seq timing (and by family)"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "maintenance_in_mixture",
@@ -6689,7 +7114,8 @@
 "equation": "beta' = L_r + (beta - L)(U_r - L_r)/(U - L), per probe design (Infinium I, II)"
 }
 ],
-"family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)"
+"family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
+"earlier_name": ""
 },
 {
 "unit": "metaa_atlas.shift_per_1pct_loss",
@@ -6828,7 +7254,8 @@
 "equation": "entropy and level change at islands and at partially methylated domains"
 }
 ],
-"family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)"
+"family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
+"earlier_name": ""
 },
 {
 "unit": "methylation_entropy.each_cell",
@@ -7037,7 +7464,8 @@
 "equation": "mixed if a second lineage group (blood by lineage, others by tissue family) holds more than 0.12 (the sorted maximum 0.112)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "mixture_check.groups",
@@ -7055,7 +7483,8 @@
 "equation": "mixed if a second lineage group (blood by lineage, others by tissue family) holds more than 0.12 (the sorted maximum 0.112)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "mixture_check.mixed",
@@ -7073,7 +7502,8 @@
 "equation": "mixed if a second lineage group (blood by lineage, others by tissue family) holds more than 0.12 (the sorted maximum 0.112)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "mixture_check.refusal",
@@ -7091,7 +7521,8 @@
 "equation": "mixed if a second lineage group (blood by lineage, others by tissue family) holds more than 0.12 (the sorted maximum 0.112)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "never_marked_islands",
@@ -7119,7 +7550,8 @@
 "equation": "u at islands unmethylated in every reference type (all, off-array) against the law's bare level"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "never_marked_islands.all",
@@ -7137,7 +7569,8 @@
 "equation": "u at islands unmethylated in every reference type (all, off-array) against the law's bare level"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "never_marked_islands.meter_beside",
@@ -7165,7 +7598,8 @@
 "equation": "u at islands unmethylated in every reference type (all, off-array) against the law's bare level"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "never_marked_islands.off_array",
@@ -7183,7 +7617,8 @@
 "equation": "u at islands unmethylated in every reference type (all, off-array) against the law's bare level"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "nilc",
@@ -7201,7 +7636,8 @@
 "equation": ""
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "percell_b",
@@ -7266,9 +7702,15 @@
 "id": "A13",
 "name": "Reference integrity and provenance",
 "equation": "every reference file checked by SHA-256 against the manifest; missing or changed refuses"
+},
+{
+"id": "R05",
+"name": "Reference methylome for arrays (IAM-Atlas v2.1, 79 types): how the array route uses it",
+"equation": "per-CpG reference levels, 79 types, 21 sources"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "reference.atlas_v3",
@@ -7291,7 +7733,8 @@
 "equation": "per-CpG reference levels, 79 types, 21 sources"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "reference.calibrated_terms",
@@ -7314,7 +7757,8 @@
 "equation": "per-CpG reference levels, 79 types, 21 sources"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "reference.files_checked",
@@ -7337,7 +7781,8 @@
 "equation": "per-CpG reference levels, 79 types, 21 sources"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "reference.law_calibration",
@@ -7365,7 +7810,8 @@
 "equation": "per-CpG reference levels, 79 types, 21 sources"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "reference.refused",
@@ -7388,7 +7834,8 @@
 "equation": "per-CpG reference levels, 79 types, 21 sources"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "report_safeguards",
@@ -7406,7 +7853,8 @@
 "equation": "every rendered claim is scanned against the allowed wording; readings without a passing planted check are labeled as such; scope is stated; red flags are listed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "report_safeguards.claim_scan",
@@ -7424,7 +7872,8 @@
 "equation": "every rendered claim is scanned against the allowed wording; readings without a passing planted check are labeled as such; scope is stated; red flags are listed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "report_safeguards.red_flags",
@@ -7442,7 +7891,8 @@
 "equation": "every rendered claim is scanned against the allowed wording; readings without a passing planted check are labeled as such; scope is stated; red flags are listed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sample_sex",
@@ -7465,7 +7915,8 @@
 "equation": "IF build != hg19: reject(sample, reason) ELSE: sex = f(ratio_X, ratio_Y); score(X_CpGs | sex) and score(Y_CpGs | sex) computed on separate tracks, never pooled with autosomes or each other"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sample_sex.agreement",
@@ -7483,7 +7934,8 @@
 "equation": "ratio_X = calls on X / autosomal calls (per CpG), ratio_Y likewise; sex = the band the ratios fall in"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sample_sex.read",
@@ -7501,7 +7953,8 @@
 "equation": "ratio_X = calls on X / autosomal calls (per CpG), ratio_Y likewise; sex = the band the ratios fall in"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "selftare_ii",
@@ -7519,7 +7972,8 @@
 "equation": "beta' = L_r + (beta - L)(U_r - L_r)/(U - L), per probe design (Infinium I, II)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sequencing_intake",
@@ -7537,7 +7991,8 @@
 "equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sequencing_intake.file_checks_failed",
@@ -7555,7 +8010,8 @@
 "equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sequencing_values",
@@ -7578,7 +8034,8 @@
 "equation": "depth = calls / CpG (and calls / Law Sphere unit)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sequencing_values.atlas_sites",
@@ -7596,7 +8053,8 @@
 "equation": "depth = calls / CpG (and calls / Law Sphere unit)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sequencing_values.calls_per_site_median",
@@ -7614,7 +8072,8 @@
 "equation": "depth = calls / CpG (and calls / Law Sphere unit)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sequencing_values.calls_per_site_p10",
@@ -7632,7 +8091,8 @@
 "equation": "depth = calls / CpG (and calls / Law Sphere unit)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sequencing_values.genome_coverage",
@@ -7655,7 +8115,8 @@
 "equation": "depth = calls / CpG (and calls / Law Sphere unit)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sequencing_values.sites_with_any_call",
@@ -7673,7 +8134,8 @@
 "equation": "depth = calls / CpG (and calls / Law Sphere unit)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sequencing_values.sites_with_value",
@@ -7691,7 +8153,8 @@
 "equation": "depth = calls / CpG (and calls / Law Sphere unit)"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "set_aside",
@@ -7714,7 +8177,8 @@
 "equation": "mask bits per CpG: 1 chrX, 2 chrY, 4 chrM, 8 allelic candidate (level 0.30-0.70 in >= 90 % of cells), plus pile-up and variant masks"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "set_aside._aside",
@@ -7737,7 +8201,8 @@
 "equation": "mask bits per CpG: 1 chrX, 2 chrY, 4 chrM, 8 allelic candidate (level 0.30-0.70 in >= 90 % of cells), plus pile-up and variant masks"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "set_aside.by_bit",
@@ -7760,7 +8225,8 @@
 "equation": "mask bits per CpG: 1 chrX, 2 chrY, 4 chrM, 8 allelic candidate (level 0.30-0.70 in >= 90 % of cells), plus pile-up and variant masks"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "set_aside.calls_total",
@@ -7783,7 +8249,8 @@
 "equation": "mask bits per CpG: 1 chrX, 2 chrY, 4 chrM, 8 allelic candidate (level 0.30-0.70 in >= 90 % of cells), plus pile-up and variant masks"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "set_aside.cpgs_left_out",
@@ -7806,7 +8273,8 @@
 "equation": "mask bits per CpG: 1 chrX, 2 chrY, 4 chrM, 8 allelic candidate (level 0.30-0.70 in >= 90 % of cells), plus pile-up and variant masks"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "set_aside.set_aside_from_readings",
@@ -7829,7 +8297,8 @@
 "equation": "mask bits per CpG: 1 chrX, 2 chrY, 4 chrM, 8 allelic candidate (level 0.30-0.70 in >= 90 % of cells), plus pile-up and variant masks"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sky",
@@ -7847,7 +8316,8 @@
 "equation": "pseudo-C_l of the departure map against a block-shuffle null"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "sphere_inputs",
@@ -7875,7 +8345,8 @@
 "equation": "L = share of 2,000-CpG tiles with mean methylation below 0.70"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "sphere_inputs.coin_by_type",
@@ -7893,7 +8364,8 @@
 "equation": "M_type = DG_ATP(type) / (R T); every law value at the type's own coin"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "sphere_inputs.copy_lag",
@@ -7911,7 +8383,8 @@
 "equation": "extra held loss by copy timing (copier lag 0.10 cycles; about 0.4 % in resting blood)"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "sphere_inputs.donor_pressure",
@@ -7929,7 +8402,8 @@
 "equation": "SAM/SAH ratio; its free energy beside the two coins per restore"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "sphere_inputs.dyad_triple",
@@ -7947,7 +8421,8 @@
 "equation": "U, H, M per CpG pair from double-stranded reads; the law's expectation from the restore balance"
 }
 ],
-"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)"
+"family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
+"earlier_name": ""
 },
 {
 "unit": "sphere_inputs.loose_share",
@@ -7965,7 +8440,8 @@
 "equation": "L = share of 2,000-CpG tiles with mean methylation below 0.70"
 }
 ],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)"
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
 },
 {
 "unit": "stage1.detection",
@@ -7983,7 +8459,8 @@
 "equation": "noob background and dye-bias; beta = M / (M + U + 100); self-tare II"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "stage1.n_cpgs",
@@ -8001,7 +8478,8 @@
 "equation": "noob background and dye-bias; beta = M / (M + U + 100); self-tare II"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "trace",
@@ -8013,7 +8491,8 @@
 "role": "result",
 "description": "Blood cells present at trace shares (extras runner option --dev-trace).",
 "rows": [],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where",
@@ -8056,7 +8535,8 @@
 "equation": "phi = E_hold / M"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where.gain",
@@ -8079,7 +8559,8 @@
 "equation": "count needed for a call at this depth, and times expected"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where.loss",
@@ -8102,7 +8583,8 @@
 "equation": "count needed for a call at this depth, and times expected"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where.pixels",
@@ -8130,7 +8612,8 @@
 "equation": "level_cal = 1 - (1 - level) / T_lab ; T_lab = ATLAS_TERM_LAW ; applied at held CpGs"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where.variant_check",
@@ -8158,7 +8641,8 @@
 "equation": "level_cal = 1 - (1 - level) / T_lab ; T_lab = ATLAS_TERM_LAW ; applied at held CpGs"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_compare",
@@ -8181,7 +8665,8 @@
 "equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_compare.places",
@@ -8199,7 +8684,8 @@
 "equation": "nearest gene, promoter (TSS +/- 2 kb) / body / intergenic; island / shore / shelf / open sea"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_compare.places_flagged_by_two_or_more",
@@ -8222,7 +8708,8 @@
 "equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_compare.unplaced",
@@ -8245,7 +8732,8 @@
 "equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_judged",
@@ -8263,7 +8751,8 @@
 "equation": "'changed places found' only above the type's reference chance-call allowance"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_judged.cell",
@@ -8281,7 +8770,8 @@
 "equation": "'changed places found' only above the type's reference chance-call allowance"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_judged.changed",
@@ -8299,7 +8789,8 @@
 "equation": "'changed places found' only above the type's reference chance-call allowance"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_regions",
@@ -8317,7 +8808,8 @@
 "equation": "places per region family (copy timing, clock, islands, domain runs), per cell family"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_regions.families",
@@ -8335,7 +8827,8 @@
 "equation": "places per region family (copy timing, clock, islands, domain runs), per cell family"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_shape",
@@ -8363,7 +8856,8 @@
 "equation": "2 kb and 10 kb windows with outlying coupling or run lengths"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_shape.expected",
@@ -8381,7 +8875,8 @@
 "equation": "P(j marks of k) = Binom(j; k, 1/(1 + D)); block = molecule with j beyond the 1e-3 tail"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_shape.molecules",
@@ -8399,7 +8894,8 @@
 "equation": "P(j marks of k) = Binom(j; k, 1/(1 + D)); block = molecule with j beyond the 1e-3 tail"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_shape.sites",
@@ -8417,7 +8913,8 @@
 "equation": "P(j marks of k) = Binom(j; k, 1/(1 + D)); block = molecule with j beyond the 1e-3 tail"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_shape.whole",
@@ -8435,7 +8932,8 @@
 "equation": "P(j marks of k) = Binom(j; k, 1/(1 + D)); block = molecule with j beyond the 1e-3 tail"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 },
 {
 "unit": "where_shape.windows",
@@ -8463,7 +8961,8 @@
 "equation": "2 kb and 10 kb windows with outlying coupling or run lengths"
 }
 ],
-"family": ""
+"family": "",
+"earlier_name": ""
 }
 ],
 "families": [

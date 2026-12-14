@@ -1,0 +1,4263 @@
+{
+"sections": [
+{
+"section": "0",
+"title": "Summary page",
+"groups": [
+{
+"group": "0.1",
+"title": "The sample and the run"
+},
+{
+"group": "0.2",
+"title": "Headline findings"
+}
+]
+},
+{
+"section": "1",
+"title": "Identification: which cells are present",
+"groups": [
+{
+"group": "1.1",
+"title": "Composition: each cell's share and 95 % interval"
+},
+{
+"group": "1.2",
+"title": "The evidence table: one row per called cell, one column per tool (1.3 to 1.6)"
+},
+{
+"group": "1.3",
+"title": "Evidence, family 1: the same markers, a different method"
+},
+{
+"group": "1.4",
+"title": "Evidence, family 2: different CpGs (data splits)"
+},
+{
+"group": "1.5",
+"title": "Evidence, family 3: different physics"
+},
+{
+"group": "1.6",
+"title": "Reliability and the verdict"
+},
+{
+"group": "1.7",
+"title": "The model's checks"
+}
+]
+},
+{
+"section": "2",
+"title": "Scores on IAM's Law",
+"groups": [
+{
+"group": "2.0",
+"title": "The scale, printed once"
+},
+{
+"group": "2.1",
+"title": "Each cell type, side by side (the plasma answer)"
+},
+{
+"group": "2.2",
+"title": "Maintenance (DNMT1): the held side"
+},
+{
+"group": "2.3",
+"title": "De novo writing (DNMT3A/3B): the unmethylated side"
+},
+{
+"group": "2.4",
+"title": "Active erasure (TET)"
+},
+{
+"group": "2.5",
+"title": "The balance of writing and loss (the restore balance, hemi-methylation)"
+},
+{
+"group": "2.6",
+"title": "Disorder: entropy at identity CpGs"
+}
+]
+},
+{
+"section": "3",
+"title": "Where along the genome",
+"groups": [
+{
+"group": "3.1",
+"title": "Genome-wide structure: domains, compartments, territories, clustering"
+},
+{
+"group": "3.2",
+"title": "Regions and genes: the regions table"
+},
+{
+"group": "3.3",
+"title": "Region families: the mitotic clock, copy timing, tiles"
+}
+]
+},
+{
+"section": "4",
+"title": "The Information Sphere: the whole methylome as one geometry",
+"groups": [
+{
+"group": "4.1",
+"title": "The Sphere's readings"
+},
+{
+"group": "4.2",
+"title": "Its layers and inputs"
+}
+]
+},
+{
+"section": "5",
+"title": "Quality and calibration",
+"groups": [
+{
+"group": "5.1",
+"title": "Input, depth and coverage"
+},
+{
+"group": "5.2",
+"title": "Conversion and false marks"
+},
+{
+"group": "5.3",
+"title": "Calibration, side by side"
+},
+{
+"group": "5.4",
+"title": "Noise, side by side"
+},
+{
+"group": "5.5",
+"title": "What was set aside"
+}
+]
+},
+{
+"section": "6",
+"title": "Fragments (aligned reads with fragment ends)",
+"groups": [
+{
+"group": "6.1",
+"title": "Fragment readings"
+}
+]
+},
+{
+"section": "7",
+"title": "Maintenance at the molecule level",
+"groups": [
+{
+"group": "7.1",
+"title": "Held error by length, distance, coupling, runs and tiles"
+}
+]
+},
+{
+"section": "8",
+"title": "Over time and between groups",
+"groups": [
+{
+"group": "8.1",
+"title": "Serial and group readings"
+}
+]
+},
+{
+"section": "9",
+"title": "Appendix",
+"groups": [
+{
+"group": "9.1",
+"title": "Pictures, report rules and the field's words"
+},
+{
+"group": "9.2",
+"title": "Options of the one button"
+},
+{
+"group": "9.3",
+"title": "Retired, merged, or a tool"
+}
+]
+}
+],
+"rows": [
+{
+"ord": "0.1.01",
+"group": "0.1",
+"tier": "Primary (main report)",
+"page": "summary page",
+"kind": "view",
+"id": "",
+"name": "Sample, specimen, route and platform, genome build, chain commit, reference checksums",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "",
+"results": []
+},
+{
+"ord": "0.1.02",
+"group": "0.1",
+"tier": "Primary (main report)",
+"page": "summary page",
+"kind": "view",
+"id": "",
+"name": "Quality verdict: passed, or each flag with its reason",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "",
+"results": []
+},
+{
+"ord": "0.1.03",
+"group": "0.1",
+"tier": "Primary (main report)",
+"page": "summary page",
+"kind": "view",
+"id": "",
+"name": "Sex read from the DNA; depth; non-conversion; calibration line; phi",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "",
+"results": []
+},
+{
+"ord": "0.2.01",
+"group": "0.2",
+"tier": "Primary (main report)",
+"page": "summary page",
+"kind": "view",
+"id": "",
+"name": "The cells found: share and 95 % interval, confirmed or not",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "",
+"results": []
+},
+{
+"ord": "0.2.02",
+"group": "0.2",
+"tier": "Primary (main report)",
+"page": "summary page",
+"kind": "view",
+"id": "",
+"name": "Each cell type's maintenance and de novo score, inside or outside its operating range",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "",
+"results": []
+},
+{
+"ord": "0.2.03",
+"group": "0.2",
+"tier": "Primary (main report)",
+"page": "summary page",
+"kind": "view",
+"id": "",
+"name": "Whole-sample readings outside their operating range",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "",
+"results": []
+},
+{
+"ord": "0.2.04",
+"group": "0.2",
+"tier": "Primary (main report)",
+"page": "summary page",
+"kind": "view",
+"id": "",
+"name": "The top regions: locus, gene, feature, site class, direction, times expected",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "",
+"results": []
+},
+{
+"ord": "1.1.01",
+"group": "1.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "The cells found (the call's final list)",
+"iam_name": "",
+"field_term": "",
+"beside": "each cell's maintenance and de novo scores (2.1), so the identity and its score are read on one line",
+"key": "cells_found",
+"results": [
+"cells_found",
+"cells_found.cells"
+]
+},
+{
+"ord": "1.1.02",
+"group": "1.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B01",
+"name": "Cell-type composition (deconvolution, cell-type proportions)",
+"iam_name": "Deconvolver shares",
+"field_term": "cell-type deconvolution",
+"beside": "the second method (1.3.02) and the matched filter (1.3.03), in the evidence table",
+"key": "cell_shares; deconv_tools.cells",
+"results": [
+"cell_shares",
+"cell_shares.all_cell_fit",
+"cell_shares.array_identification",
+"cell_shares.cells",
+"cell_shares.cells_called",
+"cell_shares.confidence_map",
+"cell_shares.main_solver_beside",
+"cell_shares.reading",
+"cell_shares.unknown_cell",
+"deconv_tools",
+"deconv_tools.cells",
+"cell_shares.confirmation.z",
+"cell_shares.confirmation.halves",
+"cell_shares.confirmation.second_method",
+"cell_shares.confirmation.banana",
+"cell_shares.confirmation.lineages",
+"cell_shares.confirmation.reliability_by_injection",
+"cell_shares.confirmation.rejected"
+]
+},
+{
+"ord": "1.1.03",
+"group": "1.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B03",
+"name": "Credible interval for small cell fractions (Bayesian posterior near zero)",
+"iam_name": "Banana posterior",
+"field_term": "",
+"beside": "",
+"key": "deconv_tools.cells.*",
+"results": []
+},
+{
+"ord": "1.1.04",
+"group": "1.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B02",
+"name": "Cell-type detection call with false-discovery control (Benjamini-Hochberg q)",
+"iam_name": "Presence call + look-elsewhere",
+"field_term": "",
+"beside": "",
+"key": "deconv_tools.present; cells.q",
+"results": [
+"deconv_tools.present"
+]
+},
+{
+"ord": "1.1.05",
+"group": "1.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B04",
+"name": "Lineage-level fraction (cell types the reference cannot separate)",
+"iam_name": "Lineages",
+"field_term": "",
+"beside": "",
+"key": "deconv_tools.lineages",
+"results": [
+"deconv_tools.lineages"
+]
+},
+{
+"ord": "1.1.06",
+"group": "1.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B21",
+"name": "Unknown cell type (reference-free column built from the law's states)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "cell_shares.unknown_cell; deconv_tools.unknown_cell",
+"results": [
+"deconv_tools.unknown_cell"
+]
+},
+{
+"ord": "1.1.07",
+"group": "1.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Plasma background share",
+"iam_name": "",
+"field_term": "",
+"beside": "the fragment channel's all-unmethylated background (6.1) and the calibration line's unmethylated admixture 1 - b (5.3.01): three readings of the plasma background",
+"key": "cell_shares.background",
+"results": [
+"cell_shares.background"
+]
+},
+{
+"ord": "1.1.08",
+"group": "1.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B08",
+"name": "Cell fraction above the plasma background",
+"iam_name": "Plasma excess",
+"field_term": "",
+"beside": "each cell's share and the plasma background",
+"key": "deconv_tools.cells.*",
+"results": []
+},
+{
+"ord": "1.1.09",
+"group": "1.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "R04",
+"name": "Cell-type composition from arrays",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "cell_shares_blood6",
+"results": [
+"cell_shares_blood6",
+"cell_shares_blood6.all_cell_fit",
+"cell_shares_blood6.array_identification",
+"cell_shares_blood6.cells",
+"cell_shares_blood6.cells_called",
+"cell_shares_blood6.confidence_map",
+"cell_shares_blood6.confirmation",
+"cell_shares_blood6.main_solver_beside",
+"cell_shares_blood6.unknown_cell",
+"cell_shares_blood6.withheld"
+]
+},
+{
+"ord": "1.1.10",
+"group": "1.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "B27",
+"name": "Dominant cell type and its share",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "cell_shares.cells (first row)",
+"results": []
+},
+{
+"ord": "1.1.11",
+"group": "1.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Cells called but not scored (not detected)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "each_cell.not_detected",
+"results": [
+"each_cell.not_detected"
+]
+},
+{
+"ord": "1.1.12",
+"group": "1.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Each scored cell's confirmation",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "each_cell.cells.confirmed",
+"results": [
+"each_cell.cells.confirmed"
+]
+},
+{
+"ord": "1.2.01",
+"group": "1.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Every tool side by side (the comparison table)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "identification_compare",
+"results": [
+"identification_compare",
+"identification_compare.cells"
+]
+},
+{
+"ord": "1.3.01",
+"group": "1.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B13",
+"name": "Methylation-level deconvolution with physics-based reference channels",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "deconv_tools.law_channel",
+"results": [
+"deconv_tools.law_channel"
+]
+},
+{
+"ord": "1.3.02",
+"group": "1.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Second method: the inverse-variance (NILC-type) fit",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "nilc",
+"results": [
+"nilc"
+]
+},
+{
+"ord": "1.3.03",
+"group": "1.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B05",
+"name": "Cell-type-specific matched filter (signal of one cell, nulling its close relatives)",
+"iam_name": "ILC",
+"field_term": "",
+"beside": "",
+"key": "deconv_tools.cells[].filter_share; candidate_witnesses.cells.*.witnesses.ilc_matched_filter",
+"results": [
+"candidate_witnesses.cells"
+]
+},
+{
+"ord": "1.4.01",
+"group": "1.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Marker halves (two disjoint halves of the markers)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "cell_shares.confirmation",
+"results": [
+"cell_shares.confirmation"
+]
+},
+{
+"ord": "1.4.02",
+"group": "1.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B19",
+"name": "Aggregated per-cell signal across many marker sites",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "deconv_tools.cells[].stack_z; cell_shares.confirmation.z",
+"results": [
+"law_sphere"
+]
+},
+{
+"ord": "1.4.03",
+"group": "1.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Birthmark stack (arrays)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "array_identifier_stack",
+"results": [
+"array_identifier_stack"
+]
+},
+{
+"ord": "1.4.04",
+"group": "1.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Valley witness",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "candidate_witnesses.valleys",
+"results": [
+"candidate_witnesses.valleys"
+]
+},
+{
+"ord": "1.4.05",
+"group": "1.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Is each called cell needed? (its share at its own unmethylated runs)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "candidate_witnesses.needed",
+"results": [
+"candidate_witnesses.needed"
+]
+},
+{
+"ord": "1.4.06",
+"group": "1.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Is each called cell needed? (arrays)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "array_needed",
+"results": [
+"array_needed",
+"array_needed.line"
+]
+},
+{
+"ord": "1.4.07",
+"group": "1.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B14",
+"name": "Differentially methylated markers between closely related cell types, read per fragment",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.siblings; candidate_witnesses.siblings",
+"results": [
+"candidate_witnesses.siblings",
+"fragment_channel.siblings"
+]
+},
+{
+"ord": "1.4.08",
+"group": "1.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Laboratory split witness",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "candidate_witnesses.laboratory_split",
+"results": [
+"candidate_witnesses.laboratory_split"
+]
+},
+{
+"ord": "1.5.01",
+"group": "1.5",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B12",
+"name": "Read-level cell-of-origin assignment (each cfDNA fragment's cell)",
+"iam_name": "Fragment naming",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.assignment",
+"results": [
+"fragment_channel.assignment"
+]
+},
+{
+"ord": "1.5.02",
+"group": "1.5",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Molecules read by origin",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "deconv_tools.read_origin",
+"results": [
+"deconv_tools.read_origin"
+]
+},
+{
+"ord": "1.5.03",
+"group": "1.5",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B20",
+"name": "Cell-type consistency check (measured cell vs its type's expected profile)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "each_cell.cells.*.law_fingerprint",
+"results": [
+"each_cell.cells",
+"each_cell.cells.law_fingerprint"
+]
+},
+{
+"ord": "1.5.04",
+"group": "1.5",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Restore-balance witness (the dyad on the cell's own molecules)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "candidate_witnesses.restore_balance",
+"results": [
+"candidate_witnesses.restore_balance"
+]
+},
+{
+"ord": "1.5.05",
+"group": "1.5",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Sphere with-and-without witness",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "candidate_witnesses.sphere",
+"results": [
+"candidate_witnesses.sphere"
+]
+},
+{
+"ord": "1.5.06",
+"group": "1.5",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Nucleosome footprint witness",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "candidate_witnesses.footprint",
+"results": [
+"candidate_witnesses.footprint"
+]
+},
+{
+"ord": "1.6.01",
+"group": "1.6",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Reliability by injection",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "candidate_witnesses.reliability_by_injection",
+"results": [
+"candidate_witnesses.reliability_by_injection"
+]
+},
+{
+"ord": "1.6.02",
+"group": "1.6",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "The verdict across evidence families",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "candidate_witnesses",
+"results": [
+"candidate_witnesses",
+"candidate_witnesses.not_confirmed"
+]
+},
+{
+"ord": "1.7.01",
+"group": "1.7",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B06",
+"name": "Deconvolution goodness of fit (residual, unexplained signal)",
+"iam_name": "GOF",
+"field_term": "",
+"beside": "",
+"key": "deconv_tools.goodness_of_fit",
+"results": [
+"deconv_tools.goodness_of_fit"
+]
+},
+{
+"ord": "1.7.02",
+"group": "1.7",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Refit without cells not needed",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "cell_shares.refit",
+"results": [
+"cell_shares.refit"
+]
+},
+{
+"ord": "1.7.03",
+"group": "1.7",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B26",
+"name": "Mixture check (sorted sample or mixture: second lineage above its limit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "mixture_check",
+"results": [
+"mixture_check",
+"mixture_check.groups",
+"mixture_check.mixed",
+"mixture_check.refusal"
+]
+},
+{
+"ord": "1.7.04",
+"group": "1.7",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B09",
+"name": "Sample identity / purity check (declared cell type vs measured)",
+"iam_name": "Label check",
+"field_term": "",
+"beside": "",
+"key": "label_check; operator_cell",
+"results": [
+"label_check",
+"label_check.agrees",
+"label_check.claimed_cell",
+"label_check.found"
+]
+},
+{
+"ord": "1.7.05",
+"group": "1.7",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Overdispersion of the call's residuals",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "deconv_tools.overdispersion",
+"results": [
+"deconv_tools.overdispersion"
+]
+},
+{
+"ord": "1.7.06",
+"group": "1.7",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "B15",
+"name": "Anomalous read detection, then tissue of origin (score first, identify after)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.anomalous",
+"results": [
+"fragment_channel.anomalous"
+]
+},
+{
+"ord": "1.7.07",
+"group": "1.7",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "The atlas layers read in this sample",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "atlas_layers",
+"results": [
+"atlas_layers",
+"atlas_layers.bare_runs",
+"atlas_layers.loose_firm_domains",
+"atlas_layers.purity_rule"
+]
+},
+{
+"ord": "1.7.08",
+"group": "1.7",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Masks, the calibration line and the noise weights before the call",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "identification_prep",
+"results": [
+"identification_prep"
+]
+},
+{
+"ord": "2.0.01",
+"group": "2.0",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "H01",
+"name": "Energy budget per write (ATP free energy in kT)",
+"iam_name": "M",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.law.M",
+"results": [
+"law_sphere.law",
+"law_sphere.law.M"
+]
+},
+{
+"ord": "2.0.02",
+"group": "2.0",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "H02",
+"name": "Error floor (least error one ATP buys)",
+"iam_name": "Floor",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.law.floor",
+"results": [
+"law_sphere.law.floor"
+]
+},
+{
+"ord": "2.0.03",
+"group": "2.0",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "H03",
+"name": "Work per restore",
+"iam_name": "W = 2M",
+"field_term": "",
+"beside": "",
+"key": "iamrcell.gauge (W = 2M from M)",
+"results": [
+"iamrcell.gauge"
+]
+},
+{
+"ord": "2.0.04",
+"group": "2.0",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "H04",
+"name": "reference maintenance error from M (before eraser)",
+"iam_name": "eps_law",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.law.eps_law; iamrcell.gauge.eps_law",
+"results": [
+"law_sphere.law.eps_law"
+]
+},
+{
+"ord": "2.0.05",
+"group": "2.0",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "H05",
+"name": "reference retention energy",
+"iam_name": "E_hold",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.law.kicks_held; law_sphere.whole.kicks_held",
+"results": [
+"law_sphere.whole",
+"law_sphere.whole.kicks_held"
+]
+},
+{
+"ord": "2.0.06",
+"group": "2.0",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "H06",
+"name": "Restore-to-loss odds",
+"iam_name": "g/f",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.held_lost_balance_law; iamrcell.gauge",
+"results": [
+"law_sphere.whole.held_lost_balance_law"
+]
+},
+{
+"ord": "2.0.07",
+"group": "2.0",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "H07",
+"name": "The cell's restore balance",
+"iam_name": "Q_cell",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.held_lost_balance_law; iamrcell.gauge.Q_cell",
+"results": []
+},
+{
+"ord": "2.0.08",
+"group": "2.0",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "H08",
+"name": "Domain intercept",
+"iam_name": "l* = 1/e",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.control_free.derived_level",
+"results": [
+"law_sphere.control_free"
+]
+},
+{
+"ord": "2.0.09",
+"group": "2.0",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "H09",
+"name": "Ceiling (coin flip at every identity site)",
+"iam_name": "Ceiling",
+"field_term": "",
+"beside": "",
+"key": "methylation_entropy.identity.ratio_at_full_surface",
+"results": [
+"methylation_entropy",
+"methylation_entropy.identity",
+"methylation_entropy.identity.ratio_at_full_surface"
+]
+},
+{
+"ord": "2.0.10",
+"group": "2.0",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "H10",
+"name": "Gauge uncertainty from the ATP band",
+"iam_name": "ATP BAND",
+"field_term": "",
+"beside": "",
+"key": "iamrcell.gauge.atp_band",
+"results": []
+},
+{
+"ord": "2.0.11",
+"group": "2.0",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "H11",
+"name": "reference methylation level of every site from physics (held and unmethylated), given the cell type's layout",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "(to build)",
+"results": []
+},
+{
+"ord": "2.0.12",
+"group": "2.0",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "E_hold",
+"iam_name": "IAM-A each cell",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.law.E_hold",
+"results": [
+"law_sphere.law.E_hold"
+]
+},
+{
+"ord": "2.1.01",
+"group": "2.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B16",
+"name": "Per-cell maintenance methylation fidelity in a mixture (maintenance error rate)",
+"iam_name": "",
+"field_term": "",
+"beside": "the cell's share and interval (1.1) and its de novo score (2.1.02); the whole-sample hold (2.2.01) and the mixture of the cells' holds (2.2.07)",
+"key": "each_cell.cells.*.held",
+"results": [
+"each_cell.cells.held"
+]
+},
+{
+"ord": "2.1.02",
+"group": "2.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B17",
+"name": "Per-cell de novo methylation rate in a mixture",
+"iam_name": "",
+"field_term": "",
+"beside": "the cell's maintenance score (2.1.01)",
+"key": "each_cell.cells.*.bare",
+"results": [
+"each_cell.cells.bare"
+]
+},
+{
+"ord": "2.1.03",
+"group": "2.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Each cell's separated score (every CpG weighed by its person spread)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "each_cell.separated",
+"results": [
+"each_cell.separated"
+]
+},
+{
+"ord": "2.1.04",
+"group": "2.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Each cell's stray writing at never-marked islands",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "each_cell.island_excess",
+"results": [
+"each_cell.island_excess"
+]
+},
+{
+"ord": "2.2.01",
+"group": "2.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "C01",
+"name": "Maintenance error rate at methylated CpGs (observed / law)",
+"iam_name": "IAM-A control-free (A_control_free)",
+"field_term": "maintenance failure; discordant reads (PDR)",
+"beside": "the mixture of the cells' holds (2.2.07): whole sample against the sum of its cells",
+"key": "maintenance.maintenance_error_rate (from law_sphere.whole.hold_vs_law)",
+"results": [
+"maintenance.maintenance_error_rate"
+]
+},
+{
+"ord": "2.2.02",
+"group": "2.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "C14",
+"name": "PMD fraction (share of genome partially methylated)",
+"iam_name": "Loose share L",
+"field_term": "PMD fraction",
+"beside": "",
+"key": "maintenance.count.loose_share; bare_side.L",
+"results": []
+},
+{
+"ord": "2.2.03",
+"group": "2.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Held slope n_h",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "bare_side.n_h",
+"results": [
+"bare_side.n_h"
+]
+},
+{
+"ord": "2.2.04",
+"group": "2.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "C04",
+"name": "Retention energy per methylated CpG",
+"iam_name": "Kicks held / E_hold",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.kicks_held",
+"results": []
+},
+{
+"ord": "2.2.05",
+"group": "2.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "C05",
+"name": "Thermodynamic efficiency (share of ATP kept as hold)",
+"iam_name": "phi",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.phi",
+"results": [
+"law_sphere.whole.phi"
+]
+},
+{
+"ord": "2.2.06",
+"group": "2.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "C06",
+"name": "ATP cost per restore (energy per error correction)",
+"iam_name": "Coins per restore",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.coins_per_restore",
+"results": [
+"law_sphere.whole.coins_per_restore"
+]
+},
+{
+"ord": "2.2.07",
+"group": "2.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "C18",
+"name": "Whole-sample maintenance error in a mixture",
+"iam_name": "IAM-A in mix",
+"field_term": "",
+"beside": "the whole-sample hold (2.2.01)",
+"key": "maintenance_in_mixture",
+"results": [
+"maintenance_in_mixture",
+"maintenance_in_mixture.beside",
+"maintenance_in_mixture.each_cell",
+"maintenance_in_mixture.held_error",
+"maintenance_in_mixture.law_held_error",
+"maintenance_in_mixture.maintenance_error_rate",
+"maintenance_in_mixture.maintenance_error_rate_se",
+"maintenance_in_mixture.operating_halfwidth_ln",
+"maintenance_in_mixture.operating_range"
+]
+},
+{
+"ord": "2.2.08",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C02",
+"name": "Maintenance error rate (raw), interior lone losses on held reads",
+"iam_name": "Held error epsilon",
+"field_term": "maintenance failure; discordant reads (PDR)",
+"beside": "",
+"key": "maintenance.count.held_err",
+"results": [
+"maintenance",
+"maintenance.count",
+"maintenance.held_err",
+"maintenance.count.held_err"
+]
+},
+{
+"ord": "2.2.09",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C07",
+"name": "Drive slope against domain looseness",
+"iam_name": "Link 2 drive",
+"field_term": "",
+"beside": "",
+"key": "bare_side.drive_slope; bare_side.drive_law",
+"results": []
+},
+{
+"ord": "2.2.10",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C08",
+"name": "Hold alarm (held error vs reference, in sigma)",
+"iam_name": "Hold alarm",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.alarm_law; law_sphere.layers.alarm_law",
+"results": [
+"law_sphere.layers.alarm_law",
+"law_sphere.whole.alarm_law"
+]
+},
+{
+"ord": "2.2.11",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C20",
+"name": "Retention energy per CpG (map, kT)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.retention_energy",
+"results": [
+"law_sphere.retention_energy"
+]
+},
+{
+"ord": "2.2.12",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Error on the log scale",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.se_ln",
+"results": [
+"maintenance.se_ln"
+]
+},
+{
+"ord": "2.2.13",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held error (Sphere)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.held_err",
+"results": [
+"law_sphere.whole.held_err"
+]
+},
+{
+"ord": "2.2.14",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held errors counted",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.held_errors_counted",
+"results": [
+"maintenance.held_errors_counted"
+]
+},
+{
+"ord": "2.2.15",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held losses counted",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.held_losses_counted",
+"results": [
+"law_sphere.whole.held_losses_counted"
+]
+},
+{
+"ord": "2.2.16",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held losses expected by the law",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.held_losses_expected",
+"results": [
+"law_sphere.whole.held_losses_expected"
+]
+},
+{
+"ord": "2.2.17",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Hold against the law before the term",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.hold_vs_law_raw",
+"results": [
+"law_sphere.whole.hold_vs_law_raw"
+]
+},
+{
+"ord": "2.2.18",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Hold against the law, all molecules",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.hold_vs_law_all_molecules",
+"results": [
+"law_sphere.whole.hold_vs_law_all_molecules"
+]
+},
+{
+"ord": "2.2.19",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Hold against the law, whole sample",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.hold_vs_law",
+"results": [
+"law_sphere.whole.hold_vs_law"
+]
+},
+{
+"ord": "2.2.20",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Its standard error",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "maintenance.maintenance_error_rate_se",
+"results": [
+"maintenance.maintenance_error_rate_se"
+]
+},
+{
+"ord": "2.2.21",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Its standard error",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.hold_vs_law_se",
+"results": [
+"law_sphere.whole.hold_vs_law_se"
+]
+},
+{
+"ord": "2.2.22",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Loose share L (counted)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.loose_share",
+"results": [
+"maintenance.count.loose_share"
+]
+},
+{
+"ord": "2.2.23",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Measured held error",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.measured_held_error",
+"results": [
+"maintenance.measured_held_error"
+]
+},
+{
+"ord": "2.2.24",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Mixture check for maintenance",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.mixture",
+"results": [
+"maintenance.mixture"
+]
+},
+{
+"ord": "2.2.25",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Operating range",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "maintenance.operating_range",
+"results": [
+"maintenance.operating_range"
+]
+},
+{
+"ord": "2.2.26",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Operating range half-width",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.operating_halfwidth_ln",
+"results": [
+"maintenance.operating_halfwidth_ln"
+]
+},
+{
+"ord": "2.2.27",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Per cell",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.per_cell",
+"results": [
+"maintenance.per_cell"
+]
+},
+{
+"ord": "2.2.28",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Single-layout reading",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.single_layout_reading",
+"results": [
+"maintenance.single_layout_reading"
+]
+},
+{
+"ord": "2.2.29",
+"group": "2.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "The law's expected held error",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.law_expected_held_error",
+"results": [
+"maintenance.law_expected_held_error"
+]
+},
+{
+"ord": "2.3.01",
+"group": "2.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "D03",
+"name": "De novo score vs the cell type's reference D (sigma)",
+"iam_name": "Bare-side score",
+"field_term": "",
+"beside": "",
+"key": "bare_side.score",
+"results": [
+"bare_side",
+"bare_side.score"
+]
+},
+{
+"ord": "2.3.02",
+"group": "2.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "D02",
+"name": "Writer selectivity (odds against writing a bare site)",
+"iam_name": "D",
+"field_term": "selectivity of DNMT3A/3B (about 80 to 1)",
+"beside": "",
+"key": "bare_side.D",
+"results": [
+"bare_side.D"
+]
+},
+{
+"ord": "2.3.03",
+"group": "2.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "D01",
+"name": "De novo methylation rate at unmethylated CpGs (stray writing)",
+"iam_name": "Stray rate 1/(1+D)",
+"field_term": "aberrant de novo methylation; epimutations",
+"beside": "",
+"key": "law_sphere.bare_side; bare_side; law_sphere.law_stray_as_read; law_sphere.whole.write_vs_law",
+"results": [
+"bare_side.L",
+"bare_side.bare_bins",
+"bare_side.bare_line",
+"bare_side.dilution",
+"bare_side.drive_law",
+"bare_side.drive_slope",
+"bare_side.eraser_share",
+"bare_side.held_amount_on_law",
+"bare_side.held_bins",
+"bare_side.kappa",
+"bare_side.lnD",
+"bare_side.lnD_counting_se",
+"bare_side.lnD_less_nb",
+"bare_side.lnD_less_nb_law",
+"law_sphere.bare_side",
+"bare_side.t"
+]
+},
+{
+"ord": "2.3.04",
+"group": "2.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Bare slope n_b",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "bare_side.n_b",
+"results": [
+"bare_side.n_b"
+]
+},
+{
+"ord": "2.3.05",
+"group": "2.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "D04",
+"name": "Bare-site response to domain looseness",
+"iam_name": "kappa",
+"field_term": "",
+"beside": "",
+"key": "bare_side.kappa",
+"results": []
+},
+{
+"ord": "2.3.06",
+"group": "2.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "D07",
+"name": "CpG island hypermethylation at islands unmethylated in all reference cells (incl. array-blind)",
+"iam_name": "Unused islands strays",
+"field_term": "CpG island hypermethylation",
+"beside": "",
+"key": "never_marked_islands.all; never_marked_islands.off_array",
+"results": [
+"never_marked_islands.all",
+"never_marked_islands.off_array"
+]
+},
+{
+"ord": "2.3.07",
+"group": "2.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Never-marked islands: the meter beside",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "never_marked_islands",
+"results": [
+"never_marked_islands",
+"never_marked_islands.meter_beside"
+]
+},
+{
+"ord": "2.4.01",
+"group": "2.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "D05",
+"name": "Active demethylation (TET) share",
+"iam_name": "Eraser share e",
+"field_term": "TET active demethylation",
+"beside": "",
+"key": "bare_side.eraser_share",
+"results": []
+},
+{
+"ord": "2.4.02",
+"group": "2.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "D06",
+"name": "Stray-traffic power",
+"iam_name": "t",
+"field_term": "",
+"beside": "",
+"key": "bare_side.t",
+"results": []
+},
+{
+"ord": "2.5.01",
+"group": "2.5",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "F07",
+"name": "Restore balance of held versus lost (per unit, per tissue job, whole)",
+"iam_name": "Koide Q",
+"field_term": "",
+"beside": "the law's Q_cell = 0.3489, Q_bare (2.5.02) and hemi-methylation (2.5.03)",
+"key": "law_sphere.whole.held_lost_balance; law_sphere.layers.held_lost_balance; law_sphere.jobs.*",
+"results": [
+"law_sphere.jobs",
+"law_sphere.layers",
+"law_sphere.layers.held_lost_balance",
+"law_sphere.whole.held_lost_balance"
+]
+},
+{
+"ord": "2.5.02",
+"group": "2.5",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "D08",
+"name": "Restore balance of the unmethylated side",
+"iam_name": "Q_bare",
+"field_term": "",
+"beside": "",
+"key": "(computed from D)",
+"results": []
+},
+{
+"ord": "2.5.03",
+"group": "2.5",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Hemi-methylation and the dyad triple (both strands, one, none)",
+"iam_name": "",
+"field_term": "",
+"beside": "the law's 2 eps (1 - eps) = 0.085 and the restore balance (2.5.01)",
+"key": "sphere_inputs.dyad_triple",
+"results": [
+"sphere_inputs.dyad_triple"
+]
+},
+{
+"ord": "2.5.04",
+"group": "2.5",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Restore balance: its standard error",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.held_lost_balance_se",
+"results": [
+"law_sphere.whole.held_lost_balance_se"
+]
+},
+{
+"ord": "2.6.01",
+"group": "2.6",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "E01",
+"name": "Normalized methylation entropy at cell-identity CpGs",
+"iam_name": "Met-A (whole sample, each cell, sorted)",
+"field_term": "methylation entropy",
+"beside": "the array form (2.6.02) and the distance to the ceiling (2.6.03)",
+"key": "methylation_entropy.identity; methylation_entropy.each_cell",
+"results": [
+"each_cell",
+"methylation_entropy.each_cell",
+"methylation_entropy.identity.ratio",
+"methylation_entropy.identity.ratio_se",
+"methylation_entropy.identity.headroom",
+"methylation_entropy.identity.sensitivity_per_1pct_loss",
+"methylation_entropy.identity.level_change",
+"methylation_entropy.identity.ratio_at_floor"
+]
+},
+{
+"ord": "2.6.02",
+"group": "2.6",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "R06",
+"name": "Normalized methylation entropy at identity CpGs (arrays)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "array_entropy",
+"results": [
+"array_entropy",
+"array_entropy.mean_H_expected_bits",
+"array_entropy.mean_H_sample_bits",
+"array_entropy.ratio",
+"array_entropy.ratio_se"
+]
+},
+{
+"ord": "2.6.03",
+"group": "2.6",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "E03",
+"name": "Distance to maximum entropy (headroom)",
+"iam_name": "Distance to ceiling",
+"field_term": "",
+"beside": "",
+"key": "methylation_entropy.identity.headroom",
+"results": []
+},
+{
+"ord": "2.6.04",
+"group": "2.6",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "E04",
+"name": "Sensitivity: entropy shift per 1 % methylation loss",
+"iam_name": "Shift per 1 % loss",
+"field_term": "",
+"beside": "",
+"key": "methylation_entropy.identity.sensitivity_per_1pct_loss",
+"results": []
+},
+{
+"ord": "2.6.05",
+"group": "2.6",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Entropy readings beside (the atlas form)",
+"iam_name": "Met-A; Met-A distance to ceiling",
+"field_term": "",
+"beside": "",
+"key": "methylation_entropy.beside",
+"results": [
+"methylation_entropy.beside"
+]
+},
+{
+"ord": "2.6.06",
+"group": "2.6",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Entropy against the atlas (the earlier Met-A form)",
+"iam_name": "Met-A; Met-A shift per 1 % loss",
+"field_term": "",
+"beside": "",
+"key": "metaa_atlas",
+"results": [
+"metaa_atlas",
+"metaa_atlas.A",
+"metaa_atlas.H_ref_atlas",
+"metaa_atlas.levels_at_identity",
+"metaa_atlas.selftare",
+"metaa_atlas.shift_per_1pct_loss",
+"metaa_atlas.values"
+]
+},
+{
+"ord": "3.1.01",
+"group": "3.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "E05",
+"name": "Island and PMD territories (entropy, level change)",
+"iam_name": "Territories",
+"field_term": "",
+"beside": "",
+"key": "globe.territories",
+"results": [
+"methylation_entropy.by_compartment"
+]
+},
+{
+"ord": "3.1.02",
+"group": "3.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "E02",
+"name": "Entropy by genomic compartment (identity, islands, domains, rest)",
+"iam_name": "Met-A by place",
+"field_term": "",
+"beside": "",
+"key": "methylation_entropy.by_compartment",
+"results": []
+},
+{
+"ord": "3.1.03",
+"group": "3.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "G01",
+"name": "Spatial clustering of departures (entropy side, whole genome and own cell)",
+"iam_name": "C-Score",
+"field_term": "",
+"beside": "",
+"key": "globe.clustering",
+"results": [
+"globe",
+"globe.clustering"
+]
+},
+{
+"ord": "3.1.04",
+"group": "3.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "G02",
+"name": "Epimutation load (share of units beyond extreme)",
+"iam_name": "C-Score sky",
+"field_term": "",
+"beside": "",
+"key": "globe.epimutation_load",
+"results": [
+"globe.epimutation_load"
+]
+},
+{
+"ord": "3.1.05",
+"group": "3.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "G03",
+"name": "Overdispersion of maintenance error between regions",
+"iam_name": "IAM-A C-Score (C, rho)",
+"field_term": "",
+"beside": "",
+"key": "globe.overdispersion_between_pixels",
+"results": [
+"globe.overdispersion_between_pixels"
+]
+},
+{
+"ord": "3.1.06",
+"group": "3.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "R07",
+"name": "Spatial clustering of departures (arrays)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "array_clustering",
+"results": [
+"array_clustering",
+"array_clustering.C",
+"array_clustering.C_wide",
+"array_clustering.limit",
+"array_clustering.limit_wide",
+"array_clustering.neighbor_corr",
+"array_clustering.pixels",
+"array_clustering.run",
+"array_clustering.run_wide",
+"array_clustering.within",
+"array_clustering.within_wide"
+]
+},
+{
+"ord": "3.1.07",
+"group": "3.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "G04",
+"name": "Angular power spectrum of the departure map (scale of change)",
+"iam_name": "Sky bandpowers",
+"field_term": "",
+"beside": "",
+"key": "globe.spectrum; array_globe.spectrum",
+"results": [
+"array_globe.spectrum",
+"globe.spectrum"
+]
+},
+{
+"ord": "3.1.08",
+"group": "3.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "G15",
+"name": "Morphology of departure regions (Minkowski functionals)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "globe.morphology",
+"results": []
+},
+{
+"ord": "3.1.09",
+"group": "3.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "G16",
+"name": "Large-scale tilt of the departure map (monopole, dipole)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "globe.tilt",
+"results": []
+},
+{
+"ord": "3.1.10",
+"group": "3.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "G06",
+"name": "Regions where maintenance error departs (whole-genome globe)",
+"iam_name": "Genome globe regions",
+"field_term": "",
+"beside": "",
+"key": "globe.blocks_changed",
+"results": []
+},
+{
+"ord": "3.1.11",
+"group": "3.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "R09",
+"name": "Where the array departs (genome globe of differences)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "globe",
+"results": [
+"globe.blocks_changed_by",
+"globe.entropy",
+"globe.morphology",
+"globe.places",
+"globe.territories",
+"globe.tilt",
+"globe.territories.territories_changed",
+"globe.territories.territories"
+]
+},
+{
+"ord": "3.1.12",
+"group": "3.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "The array's Globe (blocks, clustering, morphology, tilt)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "array_globe",
+"results": [
+"array_globe",
+"array_globe.blocks",
+"array_globe.blocks_changed",
+"array_globe.blocks_changed_by",
+"array_globe.clustering",
+"array_globe.held_sites",
+"array_globe.morphology",
+"array_globe.site_z",
+"array_globe.tilt",
+"array_globe.unmethylated_sites"
+]
+},
+{
+"ord": "3.2.01",
+"group": "3.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "view",
+"id": "",
+"name": "Chromosome track: every flagged region along the 22 autosomes (a Manhattan-style track: position against z, gain above, loss below)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "",
+"results": []
+},
+{
+"ord": "3.2.02",
+"group": "3.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Places flagged by two or more tools",
+"iam_name": "",
+"field_term": "",
+"beside": "the Locator's gain and loss places (3.2.02), the region families (3.3), the footprint and size places (3.2.08-09): one row per place, the tools that flag it in one column",
+"key": "where_compare",
+"results": [
+"where_compare",
+"where_compare.places_flagged_by_two_or_more",
+"where_compare.unplaced"
+]
+},
+{
+"ord": "3.2.03",
+"group": "3.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "G07",
+"name": "Differentially methylated places, FDR-controlled, with direction (loss/gain)",
+"iam_name": "Locator places",
+"field_term": "",
+"beside": "",
+"key": "where.loss, where.gain",
+"results": [
+"where.gain",
+"where.loss"
+]
+},
+{
+"ord": "3.2.04",
+"group": "3.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "G08",
+"name": "Nearest gene, promoter/body, CpG context (island/shore/shelf/open sea)",
+"iam_name": "Locator annotation",
+"field_term": "",
+"beside": "",
+"key": "where_compare.places; where.places_file",
+"results": [
+"where_compare.places"
+]
+},
+{
+"ord": "3.2.05",
+"group": "3.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "G09",
+"name": "Places invisible to 450K/EPIC arrays",
+"iam_name": "Array-blind",
+"field_term": "",
+"beside": "",
+"key": "where.loss.array_blind_called; where.gain.array_blind_called",
+"results": []
+},
+{
+"ord": "3.2.06",
+"group": "3.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "G10",
+"name": "Per-place detection limit at this depth",
+"iam_name": "Detection limit",
+"field_term": "",
+"beside": "",
+"key": "where.loss.detection_limit; where.gain.detection_limit; where_shape.windows",
+"results": [
+"where_shape",
+"where_shape.windows"
+]
+},
+{
+"ord": "3.2.07",
+"group": "3.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "G14",
+"name": "Changed places vs reference chance-call allowance",
+"iam_name": "Where judged",
+"field_term": "",
+"beside": "",
+"key": "where_judged",
+"results": [
+"where_judged",
+"where_judged.cell",
+"where_judged.changed"
+]
+},
+{
+"ord": "3.2.08",
+"group": "3.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "G05",
+"name": "Differentially methylated blocks (genome globe; on X/Y separately)",
+"iam_name": "Globe blocks changed",
+"field_term": "",
+"beside": "",
+"key": "globe.blocks_changed, blocks_changed_on_XY, cell_blocks_changed",
+"results": [
+"globe.blocks",
+"globe.blocks_changed",
+"globe.blocks_changed_on_XY",
+"globe.cell_blocks_changed"
+]
+},
+{
+"ord": "3.2.09",
+"group": "3.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Fragment-size places (named with their genes)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.F1.places",
+"results": [
+"fragment_channel.F1.places"
+]
+},
+{
+"ord": "3.2.10",
+"group": "3.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Footprint places (named with their genes)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.F2.places",
+"results": [
+"fragment_channel.F2.places"
+]
+},
+{
+"ord": "3.2.11",
+"group": "3.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "B18",
+"name": "Sporadic de novo errors versus coordinated methylation blocks on one read",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.blocks; where_shape",
+"results": [
+"fragment_channel.blocks",
+"where_shape.expected",
+"where_shape.molecules",
+"where_shape.sites",
+"where_shape.whole"
+]
+},
+{
+"ord": "3.2.12",
+"group": "3.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "B28",
+"name": "Unmethylated runs where every cell type is methylated (loss side of score first)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.loss_runs",
+"results": [
+"fragment_channel.loss_runs"
+]
+},
+{
+"ord": "3.2.13",
+"group": "3.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "G13",
+"name": "Windows of changed co-methylation and run lengths (2 kb and 10 kb)",
+"iam_name": "Where shape",
+"field_term": "",
+"beside": "",
+"key": "where_shape.windows",
+"results": []
+},
+{
+"ord": "3.2.14",
+"group": "3.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Locator pixels and the variant check",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "where",
+"results": [
+"where",
+"where.pixels",
+"where.variant_check"
+]
+},
+{
+"ord": "3.3.01",
+"group": "3.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "G12",
+"name": "Region families (copy timing, clock, islands, domains runs)",
+"iam_name": "Where regions",
+"field_term": "",
+"beside": "",
+"key": "where_regions.families",
+"results": [
+"where_regions",
+"where_regions.families"
+]
+},
+{
+"ord": "3.3.02",
+"group": "3.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "C16",
+"name": "Mitotic clock (epiTOC2) gain and loss",
+"iam_name": "Clock sites",
+"field_term": "",
+"beside": "",
+"key": "maintenance.sites.epitoc2",
+"results": [
+"maintenance.sites",
+"maintenance.sites.epitoc2"
+]
+},
+{
+"ord": "3.3.03",
+"group": "3.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "C17",
+"name": "Late- vs early-replication hypomethylation",
+"iam_name": "Copy timing",
+"field_term": "",
+"beside": "",
+"key": "maintenance.sites.timing, timing_by_family",
+"results": []
+},
+{
+"ord": "3.3.04",
+"group": "3.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C13",
+"name": "Error in firm vs loose (intermediate) tiles",
+"iam_name": "Tile line",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.held_err_firm_tiles, held_err_loose_tiles, tile_line_n",
+"results": []
+},
+{
+"ord": "3.3.05",
+"group": "3.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "D09",
+"name": "Protection of bare CpGs by neighboring methylated territory (contact length)",
+"iam_name": "Mirror / contact length",
+"field_term": "",
+"beside": "",
+"key": "(research; not in chain)",
+"results": []
+},
+{
+"ord": "3.3.06",
+"group": "3.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Copy timing by tissue family",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.sites.timing_by_family",
+"results": [
+"maintenance.sites.timing_by_family"
+]
+},
+{
+"ord": "3.3.07",
+"group": "3.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Copy timing: early against late replicating",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.sites.timing",
+"results": [
+"maintenance.sites.timing"
+]
+},
+{
+"ord": "4.1.01",
+"group": "4.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "F03",
+"name": "Angle to the law's predicted state, and its alarm over the counting floor",
+"iam_name": "Angle to law; alarm",
+"field_term": "",
+"beside": "the Sphere with-and-without witness for each cell (1.5.05)",
+"key": "law_sphere.whole.angle_law_rms, alarm_law",
+"results": []
+},
+{
+"ord": "4.1.02",
+"group": "4.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "F04",
+"name": "State fidelity to the law (cos^2)",
+"iam_name": "Fidelity",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.fidelity_law",
+"results": [
+"law_sphere.whole.fidelity_law"
+]
+},
+{
+"ord": "4.1.03",
+"group": "4.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "F05",
+"name": "Bhattacharyya coefficient (power-factor reading)",
+"iam_name": "Power factor",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.power_factor",
+"results": [
+"law_sphere.whole.power_factor"
+]
+},
+{
+"ord": "4.1.04",
+"group": "4.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "F01",
+"name": "Fisher-Rao distance from the expected reference state (vs depth-matched expectation)",
+"iam_name": "Information sphere",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.angle_atlas_rms; law_sphere.whole.floor_rms",
+"results": [
+"law_sphere.whole.floor_rms",
+"law_sphere.whole.angle_atlas_rms"
+]
+},
+{
+"ord": "4.1.05",
+"group": "4.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "F06",
+"name": "Angle to the reference atlas; angle between law and atlas",
+"iam_name": "Angle to atlas; law-atlas",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.angle_atlas_rms; law_sphere.whole.angle_law_atlas_rms",
+"results": [
+"law_sphere.whole.angle_law_atlas_rms"
+]
+},
+{
+"ord": "4.1.06",
+"group": "4.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "R10",
+"name": "Fisher-Rao distance from the expected reference state (arrays)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "array_distance",
+"results": [
+"array_distance",
+"array_distance.angle",
+"array_distance.held_side",
+"array_distance.reference_angle",
+"array_distance.site_groups",
+"array_distance.unmethylated_side",
+"array_distance.whole"
+]
+},
+{
+"ord": "4.1.07",
+"group": "4.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "R11",
+"name": "Array readings against IAM's Law (held-site level 1 - eps0, islands, angle to the law)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "array_law_projection",
+"results": [
+"array_law_projection"
+]
+},
+{
+"ord": "4.1.08",
+"group": "4.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "F02",
+"name": "Territories changed on the information sphere",
+"iam_name": "Territories changed",
+"field_term": "",
+"beside": "",
+"key": "globe.territories.territories_changed",
+"results": []
+},
+{
+"ord": "4.1.09",
+"group": "4.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "F08",
+"name": "All Law Sphere readings per tissue family (jobs)",
+"iam_name": "Jobs",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.jobs",
+"results": []
+},
+{
+"ord": "4.1.10",
+"group": "4.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "R12",
+"name": "Derived physics in the array readings (law levels through the array transfer, pooled sites)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "array_derived",
+"results": [
+"array_derived"
+]
+},
+{
+"ord": "4.1.11",
+"group": "4.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "The array's Information Sphere",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "array_sphere",
+"results": [
+"array_sphere",
+"array_sphere.cells"
+]
+},
+{
+"ord": "4.1.12",
+"group": "4.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Angle to the law (rms)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.whole.angle_law_rms",
+"results": [
+"law_sphere.whole.angle_law_rms"
+]
+},
+{
+"ord": "4.2.01",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "The Sphere's readings per chromosome",
+"iam_name": "IAM-A each cell",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.chromosomes",
+"results": [
+"law_sphere.chromosomes"
+]
+},
+{
+"ord": "4.2.02",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "The Sphere's inputs (coin by type, copy lag, donor pressure, dyad triple, loose share)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "sphere_inputs",
+"results": [
+"sphere_inputs",
+"sphere_inputs.coin_by_type",
+"sphere_inputs.copy_lag",
+"sphere_inputs.donor_pressure",
+"sphere_inputs.loose_share"
+]
+},
+{
+"ord": "4.2.03",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Angle between law and atlas (per unit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.angle_law_atlas",
+"results": [
+"law_sphere.layers.angle_law_atlas"
+]
+},
+{
+"ord": "4.2.04",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Angle to the atlas (per unit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.angle_atlas",
+"results": [
+"law_sphere.layers.angle_atlas"
+]
+},
+{
+"ord": "4.2.05",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Angle to the law (per unit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.angle_law",
+"results": [
+"law_sphere.layers.angle_law"
+]
+},
+{
+"ord": "4.2.06",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Coins per restore (per unit)",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.coins_per_restore",
+"results": [
+"law_sphere.layers.coins_per_restore"
+]
+},
+{
+"ord": "4.2.07",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Depth (per unit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.depth",
+"results": [
+"law_sphere.layers.depth"
+]
+},
+{
+"ord": "4.2.08",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Efficiency phi (per unit)",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.phi",
+"results": [
+"law_sphere.layers.phi"
+]
+},
+{
+"ord": "4.2.09",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Hold against the law (per unit)",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.hold_vs_law",
+"results": [
+"law_sphere.layers.hold_vs_law"
+]
+},
+{
+"ord": "4.2.10",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Hold against the law before the term (per unit)",
+"iam_name": "IAM-A",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.hold_vs_law_raw",
+"results": [
+"law_sphere.layers.hold_vs_law_raw"
+]
+},
+{
+"ord": "4.2.11",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Kicks held (per unit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.kicks_held",
+"results": [
+"law_sphere.layers.kicks_held"
+]
+},
+{
+"ord": "4.2.12",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Power factor (per unit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.power_factor",
+"results": [
+"law_sphere.layers.power_factor"
+]
+},
+{
+"ord": "4.2.13",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Read halves (per unit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.halves",
+"results": [
+"law_sphere.layers.halves"
+]
+},
+{
+"ord": "4.2.14",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "State fidelity to the law (per unit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.fidelity_law",
+"results": [
+"law_sphere.layers.fidelity_law"
+]
+},
+{
+"ord": "4.2.15",
+"group": "4.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "The law's balance (per unit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "law_sphere.layers.held_lost_balance_law",
+"results": [
+"law_sphere.layers.held_lost_balance_law"
+]
+},
+{
+"ord": "5.1.01",
+"group": "5.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Hard stops",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "hard_failures",
+"results": [
+"hard_failures"
+]
+},
+{
+"ord": "5.1.02",
+"group": "5.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "A01",
+"name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
+"iam_name": "Intake (Stage Q0)",
+"field_term": "",
+"beside": "",
+"key": "sequencing_intake; intake",
+"results": [
+"intake",
+"intake.array_type",
+"intake.bead_qc",
+"intake.call_rate",
+"intake.call_rate_status",
+"intake.ctrl_qc",
+"intake.ctrl_qc_metrics",
+"intake.detection_qc",
+"intake.epic_identity_site_coverage",
+"intake.hm450_coverage_gate",
+"intake.hm450_reference_coverage",
+"intake.integrity_status",
+"intake.pct_probes_bead_count_ge_3",
+"intake.pct_probes_detected_p_le_01",
+"intake.predicted_sex",
+"intake.sex_check",
+"intake.stage0_borderline",
+"intake.stage0_hard_fail",
+"intake.stage0_verdict",
+"intake.stage1_qc",
+"sequencing_intake",
+"sequencing_intake.file_checks_failed"
+]
+},
+{
+"ord": "5.1.03",
+"group": "5.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "A02",
+"name": "Genetic sex from the molecules",
+"iam_name": "Sex reading",
+"field_term": "",
+"beside": "the sex given in the record, when given",
+"key": "sample_sex",
+"results": [
+"sample_sex",
+"sample_sex.agreement",
+"sample_sex.read"
+]
+},
+{
+"ord": "5.1.04",
+"group": "5.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "A04",
+"name": "Read depth (calls per CpG, per unit)",
+"iam_name": "Depth",
+"field_term": "",
+"beside": "",
+"key": "sequencing_values; law_sphere.whole.units",
+"results": [
+"sequencing_values.atlas_sites",
+"sequencing_values.calls_per_site_median",
+"sequencing_values.calls_per_site_p10",
+"sequencing_values.sites_with_any_call",
+"sequencing_values.sites_with_value"
+]
+},
+{
+"ord": "5.1.05",
+"group": "5.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "A09",
+"name": "PCR duplicate / copy structure",
+"iam_name": "Copies",
+"field_term": "",
+"beside": "",
+"key": "globe.overdispersion_between_pixels.copy_overdispersion",
+"results": []
+},
+{
+"ord": "5.1.06",
+"group": "5.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "R01",
+"name": "Array intake QC (control probes, detection p, bead counts, call rate, sex)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "intake",
+"results": []
+},
+{
+"ord": "5.1.07",
+"group": "5.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "A03",
+"name": "Per-chromosome CpG coverage",
+"iam_name": "Genome coverage",
+"field_term": "",
+"beside": "",
+"key": "sequencing_values.genome_coverage",
+"results": [
+"sequencing_values",
+"sequencing_values.genome_coverage"
+]
+},
+{
+"ord": "5.1.08",
+"group": "5.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Array visibility (probes with a value)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "array_visibility",
+"results": [
+"array_visibility.n_cpgs",
+"array_visibility.probes_keyed",
+"array_visibility.probes_with_value"
+]
+},
+{
+"ord": "5.1.09",
+"group": "5.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "R03",
+"name": "Array noise index and gate",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "noise_index",
+"results": []
+},
+{
+"ord": "5.1.10",
+"group": "5.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Non-conversion on the lambda spike-in",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.conv_fail_lambda",
+"results": [
+"maintenance.count.conv_fail_lambda"
+]
+},
+{
+"ord": "5.1.11",
+"group": "5.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Non-conversion rate (CpH)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.conv_fail",
+"results": [
+"maintenance.count.conv_fail"
+]
+},
+{
+"ord": "5.1.12",
+"group": "5.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "The run's false-call meter",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.meter",
+"results": [
+"maintenance.count.meter"
+]
+},
+{
+"ord": "5.2.01",
+"group": "5.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "A05",
+"name": "Bisulfite non-conversion rate (CpH, lambda spike-in)",
+"iam_name": "Conversion meters",
+"field_term": "",
+"beside": "the islands meter (5.2.02): two independent measures of false marks",
+"key": "maintenance.count.conv_fail, conv_fail_lambda",
+"results": []
+},
+{
+"ord": "5.2.02",
+"group": "5.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "A07",
+"name": "Library false-call floor at CpG islands no reference cell methylates (in-sample conversion control)",
+"iam_name": "Islands meter",
+"field_term": "",
+"beside": "non-conversion (5.2.01)",
+"key": "maintenance.sites.islands; library_floor",
+"results": [
+"maintenance.sites.islands"
+]
+},
+{
+"ord": "5.2.03",
+"group": "5.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "A06",
+"name": "Sequencing T>C error rate",
+"iam_name": "tc_err (meter)",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.tc_err",
+"results": [
+"maintenance.count.tc_err"
+]
+},
+{
+"ord": "5.2.04",
+"group": "5.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "R02",
+"name": "Normal-exponential background and dye-bias calibration (noob); array noise from SNP probes",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "stage1",
+"results": [
+"stage1.detection",
+"stage1.n_cpgs"
+]
+},
+{
+"ord": "5.2.05",
+"group": "5.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "A08",
+"name": "M-bias / read-end damage",
+"iam_name": "End damage",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.end_damage",
+"results": [
+"maintenance.count.end_damage"
+]
+},
+{
+"ord": "5.3.01",
+"group": "5.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Calibration line and certificate",
+"iam_name": "",
+"field_term": "",
+"beside": "the after-call platform meter (B07) and the laboratory term (A11): before the call the line is read and applied; after the call it is read again against the fitted mixture and never applied; on the atlas's scale the two agree, and a difference is itself a finding",
+"key": "identification_prep.line",
+"results": [
+"identification_prep.line"
+]
+},
+{
+"ord": "5.3.02",
+"group": "5.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "B07",
+"name": "Platform calibration line (offset and gain of methylation levels)",
+"iam_name": "Koide null channel / affine instrument",
+"field_term": "",
+"beside": "the before-call calibration line (5.3.01), its check",
+"key": "deconv_tools.instrument",
+"results": [
+"deconv_tools.instrument"
+]
+},
+{
+"ord": "5.3.03",
+"group": "5.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "A11",
+"name": "Laboratory term (instrument calibration to the law)",
+"iam_name": "Lab term / lab correction",
+"field_term": "",
+"beside": "the calibration line's held-axis loss ratio (the laboratory's term read in this sample)",
+"key": "lab_correction; reference.law_calibration.laboratory_terms",
+"results": [
+"lab_correction",
+"lab_correction.q_atlas",
+"lab_correction.q_sample",
+"lab_correction.q_sample_se",
+"lab_correction.shift",
+"reference",
+"reference.law_calibration"
+]
+},
+{
+"ord": "5.3.04",
+"group": "5.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "The laboratory correction read by the tools",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "deconv_tools.laboratory_correction",
+"results": [
+"deconv_tools.laboratory_correction"
+]
+},
+{
+"ord": "5.3.05",
+"group": "5.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "R05",
+"name": "reference methylome for arrays (79 types)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "reference",
+"results": []
+},
+{
+"ord": "5.3.06",
+"group": "5.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "A13",
+"name": "Reference integrity and provenance",
+"iam_name": "Reference door",
+"field_term": "",
+"beside": "",
+"key": "reference; versions.inputs",
+"results": [
+"reference.atlas_v3",
+"reference.calibrated_terms",
+"reference.files_checked",
+"reference.refused"
+]
+},
+{
+"ord": "5.4.01",
+"group": "5.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Read-half noise and its null test",
+"iam_name": "",
+"field_term": "",
+"beside": "phi on all the sample's units (5.4.02), the per-cell fit's dispersion (2.1) and the call's residual dispersion (1.7.02), each with its counting limit 1 + 2 sqrt(2/units)",
+"key": "identification_prep.noise",
+"results": [
+"identification_prep.noise"
+]
+},
+{
+"ord": "5.4.02",
+"group": "5.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Copy overdispersion from the two read halves",
+"iam_name": "",
+"field_term": "",
+"beside": "phi at the call's markers (5.4.01)",
+"key": "law_sphere.whole.halves",
+"results": [
+"law_sphere.whole.halves"
+]
+},
+{
+"ord": "5.4.03",
+"group": "5.4",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "A10",
+"name": "Split-half reproducibility (noise-corrected)",
+"iam_name": "Halves",
+"field_term": "",
+"beside": "phi (5.4.01, 5.4.02)",
+"key": "law_sphere.whole.halves, halves_excess",
+"results": []
+},
+{
+"ord": "5.5.01",
+"group": "5.5",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Masks before the call",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "identification_prep.mask",
+"results": [
+"identification_prep.mask"
+]
+},
+{
+"ord": "5.5.02",
+"group": "5.5",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "CpGs set aside before every reading (chrX, chrY, chrM, unplaced, allelic)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "set_aside",
+"results": [
+"set_aside",
+"set_aside._aside",
+"set_aside.by_bit",
+"set_aside.calls_total",
+"set_aside.cpgs_left_out",
+"set_aside.set_aside_from_readings"
+]
+},
+{
+"ord": "6.1.01",
+"group": "6.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "B22",
+"name": "cfDNA fragment size profile (fragmentomics, DELFI short/long ratio)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.F1",
+"results": [
+"fragment_channel.F1"
+]
+},
+{
+"ord": "6.1.02",
+"group": "6.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "B23",
+"name": "Nucleosome footprint at open chromatin (cfDNA coverage, Griffin-style)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.F2",
+"results": [
+"fragment_channel.F2"
+]
+},
+{
+"ord": "6.1.03",
+"group": "6.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "B24",
+"name": "Nucleosome positioning sharpness by domain (fuzziness)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.F3",
+"results": [
+"fragment_channel.F3"
+]
+},
+{
+"ord": "6.1.04",
+"group": "6.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "B25",
+"name": "Fragmentomics versus methylation discordance per cell",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.F4",
+"results": [
+"fragment_channel.F4"
+]
+},
+{
+"ord": "6.1.05",
+"group": "6.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Fragment background and windows",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel",
+"results": [
+"fragment_channel",
+"fragment_channel.background",
+"fragment_channel.windows"
+]
+},
+{
+"ord": "7.1.01",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C09",
+"name": "Error by molecule length and by CpG distance",
+"iam_name": "Held by length / distance",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.held_by_length, held_by_distance",
+"results": []
+},
+{
+"ord": "7.1.02",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C10",
+"name": "Loss over-dispersion across molecules",
+"iam_name": "Loss dispersion",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.loss_dispersion",
+"results": [
+"maintenance.count.loss_dispersion"
+]
+},
+{
+"ord": "7.1.03",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C11",
+"name": "Co-methylation loss between neighboring CpGs",
+"iam_name": "Coupling / Coupling-A",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.coupling",
+"results": [
+"maintenance.count.coupling"
+]
+},
+{
+"ord": "7.1.04",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C12",
+"name": "Run lengths of consecutive losses (processive vs distributive)",
+"iam_name": "Loss runs",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.loss_runs, loss_run_ratio",
+"results": []
+},
+{
+"ord": "7.1.05",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C15",
+"name": "U/X/M read fractions",
+"iam_name": "Molecule loose shares",
+"field_term": "",
+"beside": "",
+"key": "fragment_channel.uxm",
+"results": [
+"fragment_channel.uxm"
+]
+},
+{
+"ord": "7.1.06",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Coupled pair share",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.coupling_pair_share",
+"results": [
+"maintenance.count.coupling_pair_share"
+]
+},
+{
+"ord": "7.1.07",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Coupled share of losses",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.coupling_err_share",
+"results": [
+"maintenance.count.coupling_err_share"
+]
+},
+{
+"ord": "7.1.08",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Excess of runs of 2",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.loss_run_excess_2",
+"results": [
+"maintenance.count.loss_run_excess_2"
+]
+},
+{
+"ord": "7.1.09",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Excess of runs of 3 or more",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.loss_run_excess_3",
+"results": [
+"maintenance.count.loss_run_excess_3"
+]
+},
+{
+"ord": "7.1.10",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Gains at unmethylated sites (measured)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.gain_err",
+"results": [
+"maintenance.count.gain_err"
+]
+},
+{
+"ord": "7.1.11",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held error by CpG distance",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.held_by_distance",
+"results": [
+"maintenance.count.held_by_distance"
+]
+},
+{
+"ord": "7.1.12",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held error by molecule length",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.held_by_length",
+"results": [
+"maintenance.count.held_by_length"
+]
+},
+{
+"ord": "7.1.13",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held error by tile call",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.held_err_by_tile_call",
+"results": [
+"maintenance.count.held_err_by_tile_call"
+]
+},
+{
+"ord": "7.1.14",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held error per call",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.held_e_call",
+"results": [
+"maintenance.count.held_e_call"
+]
+},
+{
+"ord": "7.1.15",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held error, firm tiles",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.held_err_firm_tiles",
+"results": [
+"maintenance.count.held_err_firm_tiles"
+]
+},
+{
+"ord": "7.1.16",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held error, length bias removed",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.held_err_length",
+"results": [
+"maintenance.count.held_err_length"
+]
+},
+{
+"ord": "7.1.17",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held error, loose tiles",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.held_err_loose_tiles",
+"results": [
+"maintenance.count.held_err_loose_tiles"
+]
+},
+{
+"ord": "7.1.18",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Held slope n_h (tiles)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.tile_line_n",
+"results": [
+"maintenance.count.tile_line_n"
+]
+},
+{
+"ord": "7.1.19",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Loss runs counted",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.loss_runs",
+"results": [
+"maintenance.count.loss_runs"
+]
+},
+{
+"ord": "7.1.20",
+"group": "7.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "result",
+"id": "",
+"name": "Loss-run ratio",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.loss_run_ratio",
+"results": [
+"maintenance.count.loss_run_ratio"
+]
+},
+{
+"ord": "8.1.01",
+"group": "8.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "B10",
+"name": "Unknown component shared across samples (reference-free extra column)",
+"iam_name": "Joint unknown",
+"field_term": "",
+"beside": "",
+"key": "(tool T48; not in bundle)",
+"results": []
+},
+{
+"ord": "8.1.02",
+"group": "8.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "G11",
+"name": "Overlap with published gene lists; recurrence across samples",
+"iam_name": "Published lists; recurrence",
+"field_term": "",
+"beside": "",
+"key": "(study level)",
+"results": []
+},
+{
+"ord": "8.1.03",
+"group": "8.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "I01",
+"name": "Within-person change between two samples",
+"iam_name": "Serial (Stage 12b)",
+"field_term": "",
+"beside": "",
+"key": "each_cell.within_person",
+"results": [
+"each_cell.within_person"
+]
+},
+{
+"ord": "8.1.04",
+"group": "8.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "I02",
+"name": "Group shift (two groups of one series)",
+"iam_name": "Group-A",
+"field_term": "",
+"beside": "",
+"key": "(stage_groupa)",
+"results": []
+},
+{
+"ord": "8.1.05",
+"group": "8.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "R08",
+"name": "Group shift on arrays",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "groupa",
+"results": []
+},
+{
+"ord": "9.1.01",
+"group": "9.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "view",
+"id": "",
+"name": "The Globe and the Information Sphere pictures, and the webpage's viewers",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "",
+"results": []
+},
+{
+"ord": "9.1.02",
+"group": "9.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "S02",
+"name": "Report rules: claim scan, scope, red flags",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "safeguards; red_flags; scope",
+"results": []
+},
+{
+"ord": "9.1.03",
+"group": "9.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "The report's rules (S02)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "report_safeguards",
+"results": [
+"report_safeguards",
+"report_safeguards.claim_scan",
+"report_safeguards.red_flags"
+]
+},
+{
+"ord": "9.1.04",
+"group": "9.1",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Readings gathered in the field's words",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "iamrcell",
+"results": [
+"iamrcell",
+"iamrcell.families",
+"iamrcell.gathered",
+"iamrcell.not_gathered"
+]
+},
+{
+"ord": "9.2.01",
+"group": "9.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "J01",
+"name": "Direction of departure toward another cell type",
+"iam_name": "Direction",
+"field_term": "",
+"beside": "",
+"key": "direction",
+"results": [
+"direction"
+]
+},
+{
+"ord": "9.2.02",
+"group": "9.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Atlas-cell reading (option)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "atlas_cell",
+"results": [
+"atlas_cell"
+]
+},
+{
+"ord": "9.2.03",
+"group": "9.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Atlas entropy (option)",
+"iam_name": "Met-A",
+"field_term": "",
+"beside": "",
+"key": "atlas_e",
+"results": [
+"atlas_e"
+]
+},
+{
+"ord": "9.2.04",
+"group": "9.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Second per-cell form (option)",
+"iam_name": "IAM-A each cell",
+"field_term": "",
+"beside": "",
+"key": "percell_b",
+"results": [
+"percell_b"
+]
+},
+{
+"ord": "9.2.05",
+"group": "9.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Same-run tare II (option)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "selftare_ii",
+"results": [
+"selftare_ii"
+]
+},
+{
+"ord": "9.2.06",
+"group": "9.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "EPIC v2 route (option)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "epic_v2",
+"results": [
+"epic_v2"
+]
+},
+{
+"ord": "9.2.07",
+"group": "9.2",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "",
+"name": "Sky bandpowers (option)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "sky",
+"results": [
+"sky"
+]
+},
+{
+"ord": "9.3.01",
+"group": "9.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "A12",
+"name": "Sample-shape check (tile 10th percentile vs reference)",
+"iam_name": "Shape check",
+"field_term": "",
+"beside": "",
+"key": "maintenance.count.tile_p10",
+"results": [
+"maintenance.count.tile_p10"
+]
+},
+{
+"ord": "9.3.02",
+"group": "9.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "J02",
+"name": "Trace blood-cell candidates",
+"iam_name": "Trace",
+"field_term": "",
+"beside": "",
+"key": "trace",
+"results": [
+"trace"
+]
+},
+{
+"ord": "9.3.03",
+"group": "9.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "J03",
+"name": "Foreign DNA template fit",
+"iam_name": "Foreign",
+"field_term": "",
+"beside": "",
+"key": "foreign",
+"results": [
+"foreign",
+"foreign.called",
+"foreign.f",
+"foreign.se"
+]
+},
+{
+"ord": "9.3.04",
+"group": "9.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "J04",
+"name": "Brightness (level scale interval)",
+"iam_name": "Brightness",
+"field_term": "",
+"beside": "",
+"key": "brightness",
+"results": [
+"brightness"
+]
+},
+{
+"ord": "9.3.05",
+"group": "9.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C03",
+"name": "Maintenance error vs the sample's own expected line (legacy)",
+"iam_name": "IAM-A on the fitted line",
+"field_term": "",
+"beside": "",
+"key": "iam_a.A, band",
+"results": []
+},
+{
+"ord": "9.3.06",
+"group": "9.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "C19",
+"name": "CpG-density standardization of maintenance error",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "(tool T51; not in the scorers)",
+"results": []
+},
+{
+"ord": "9.3.07",
+"group": "9.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "S01",
+"name": "Forward model: the cell simulator (inject and recover)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "minicell (simulator card)",
+"results": []
+},
+{
+"ord": "9.3.08",
+"group": "9.3",
+"tier": "Additional (appendix)",
+"page": "appendix",
+"kind": "reading",
+"id": "B11",
+"name": "Megakaryocyte identification column",
+"iam_name": "ID-only column",
+"field_term": "",
+"beside": "",
+"key": "cell_shares.cells (megakaryocytes)",
+"results": []
+}
+]
+}
