@@ -8653,7 +8653,7 @@ The 12-11 day log was written and published first, as the gate requires.
 - The move to the new repository.
 
 ### 2026-12-13 · Day summary
-**Set out:** Rebuild identification in the order Planck used (mask, calibrate, weigh, call, confirm, map), put every tool that helps see a cell before any cell is scored, find the cause of the 7 % offset on the known answers, and trace the chain route by route for the flowchart. The 12-12 day log was written and published first, as the gate requires.
+**Set out:** The day began from the 12-12 turnover: the known-answer offsets per cell and on the whole sample, five failing planted checks, the chain map, and the report. The plan was to rebuild identification in the order Planck used (mask, calibrate, weigh, call, confirm, map), put every tool that helps see a cell before any cell is scored, find the cause of the 7 % offset on the known answers, and trace the chain route by route for the flowchart. The 12-12 day log was written and published first, as the gate requires.
 
 **Ran, and how each came out:**
 
@@ -8671,13 +8671,19 @@ The 12-11 day log was written and published first, as the gate requires.
 - The 7 % offset found and removed at its cause.
 - Identification rebuilt in Planck's order, with a passing planted check.
 - Every identification tool now runs before any cell is scored.
-- The tracer runs.
+- The tracer runs, and the array traces (450K, EPIC v1, EPIC v2 and betas, every specimen word) were restarted on AWS spot.
+- W_NILC passes; the five checks failing at the 12-12 turnover were fixed by their causes and pass.
 
+- Report coverage measured against the run's own output: the old report printed 29 of the 66 sections a whole-genome run writes (the Law Sphere's 12 parts none, the Deconvolver's tools 2 of 10, the Globe 4 of 14, the atlas-layer tools 2 of 10, the fragment channel 1 of 13). The design was settled the same day: the report is the instrument database's generator run on one sample, every row with its value, uncertainty, operating range and gauge, and a build that refuses to finish while any row has no place.
+- The atlas maps (noise maps from donor and read halves, the covariance, the masks and the plasma background) were wired into both per-cell scores, each with its check, and the atlas's file list went into the SOP line by line.
+- Book diligence: the writer's selection step range was traced to Adam et al. 2023 (29 to over 300 by flank); three cosmology factors in the long form (the Schwinger and Unruh relation, Padmanabhan's counting, the Bekenstein bound) were checked symbolically and corrected; phi is now written as E_hold/M, with ln M/M named as its compact form.
 **Learned:**
 
 - A laboratory's term acts on held calls only; in a mixture only about a third of the expected isolated losses come from held calls, so dividing the whole sample over-corrected.
 - The tools that let a cell be seen must come before it is scored.
 
+- A free background column in the call absorbs real cell signal (W5 failed with it); the background is measured by the calibration line before the call instead, and the unknown-cell column stays for cells the atlas does not hold.
+- A chain tracer must exclude its own file by real path; a profile hook that records its own helpers re-enters itself.
 **Errors (the agent's own), and what caught each:**
 
 - The tracer recorded and deadlocked on itself; the frozen trace machines caught it.
