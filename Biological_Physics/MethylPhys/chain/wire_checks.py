@@ -1862,10 +1862,9 @@ def W_ID_ORDER(seed=5):
             u = np.full(K * per, 0.9); u[rng.choice(K * per, 300, replace=False)] = 0.05; lm = lm + unk * u
         lev[Mk] = lm; lev[H] = 0.955; lev[B] = stray
         lev = (1 - beta) * lev + beta * stray; lev = a0 + (1 - a0) * lev
-        calls = np.zeros(n + 2); calls[1:n + 1] = rng.poisson(depth, n); m = rng.binomial(calls.astype(int), np.clip(lev, 0, 1))
-        ca = rng.binomial(calls.astype(int), 0.5)
-        ma = rng.binomial(m, np.where(calls > 0, ca / np.maximum(calls, 1), 0))
-        return dict(meth_a=ma.astype(float), calls_a=ca.astype(float), meth_b=(m - ma).astype(float), calls_b=(calls - ca).astype(float), opp=np.zeros(n + 2))
+        calls = np.zeros(n + 2); calls[1:n + 1] = rng.poisson(depth, n); ca = rng.binomial(calls.astype(int), 0.5); cb = calls.astype(int) - ca
+        pl = np.clip(lev, 0, 1); ma = rng.binomial(ca, pl); mb = rng.binomial(cb, pl)   # each read half drawn on its own (two independent halves)
+        return dict(meth_a=ma.astype(float), calls_a=ca.astype(float), meth_b=mb.astype(float), calls_b=cb.astype(float), opp=np.zeros(n + 2))
     law_axis = dict(held=H, bare=B, law_held=np.full(nH, 0.955), law_bare=np.full(nB, stray))
     ucol = pd.Series(np.where((mu > 0.5).mean(1) > 0.5, 0.9, 0.05), index=Ms)
     def run(Cc, line=True):
