@@ -486,6 +486,8 @@ def counts_on_line(counts, line):
     if not (b > 0.2): return counts
     return {k: float(v) * b * b for k, v in counts.items()} if isinstance(counts, dict) else counts * (b * b)
 
+HALF_BLOCK = 10000   # CpGs per alternating genome block for the marker halves (about 1 Mb; 2026-12-14)
+
 def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02, ucol=None, bcol=None):
     """The Deconvolver's sequencing solver (register DECONV-SOLVER OPTION E RESULT, 2026-12-11; W5's bars met: pure 74/74, absent-cell intervals
     contain 0 in 100 %, planted shares inside 94.7 %, no share below 0, sum 1).
@@ -591,6 +593,23 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
         for k in np.flatnonzero(c0[:K]):
             second[cells[k]] = dict(share=round(float(_g[k]), 5), se=round(float(_gs[k]), 5), agrees=bool(_g[k] >= 2 * _gs[k]))
     except Exception as _e_s: second = dict(status="ERROR", reason=f"{type(_e_s).__name__}: {_e_s}"[:160])
+    halves = {}
+    try:   # family 2 (2026-12-14): the call on two disjoint halves of the markers, alternating genome blocks of HALF_BLOCK CpGs, as Planck reads half-missions
+        _hb = (np.asarray([int(float(x)) for x in sites]) // HALF_BLOCK) % 2; _out = {}
+        for h in (0, 1):
+            ix = np.flatnonzero(_hb == h)
+            if len(ix) < 50: raise ValueError(f"half {h} has {len(ix)} markers")
+            _sp2 = np.flatnonzero(sh > 0); _p2, _v2 = _var(yy[ix], A[ix], S[ix], None if nn is None else nn[ix], sh[_sp2], _sp2)
+            _w3 = 1.0 / _v2; _H3 = A[ix].T @ (A[ix] * _w3[:, None]); _Hi3 = np.linalg.pinv(_H3); _se3 = np.sqrt(np.clip(np.diag(_Hi3), 0, None))
+            _f3 = norm1(D21._solve(yy[ix], A[ix], S[ix], lab_w, n=None if nn is None else nn[ix]))
+            _out[h] = (_f3, _se3, len(ix))
+        for k in np.flatnonzero(c0[:K]):
+            fa, sa, fb, sb = _out[0][0][k], _out[0][1][k], _out[1][0][k], _out[1][1][k]
+            halves[cells[k]] = dict(share_a=round(float(fa), 5), se_a=round(float(sa), 5), share_b=round(float(fb), 5), se_b=round(float(sb), 5),
+                                    called_both=bool(fa >= 2 * sa and fb >= 2 * sb), shows_in_both=bool(fa >= sa and fb >= sb), agree=bool(abs(fa - fb) <= 2 * np.sqrt(sa ** 2 + sb ** 2)))
+        halves = dict(status="OK", markers=[_out[0][2], _out[1][2]], block_cpgs=HALF_BLOCK, cells=halves,
+                      rule="each half fitted alone (the signed-off fit), as Planck reads half-missions: detection stays with the full call; a cell is supported when it shows in each half (share >= 1 SE there) and the two halves agree within 2 combined SE; called_both (>= 2 SE in each) is reported beside")
+    except Exception as _e_h: halves = dict(status="ERROR", reason=f"{type(_e_h).__name__}: {_e_h}"[:160])
     rel = {}
     try:   # stage 4: each called cell's reliability by injection (Planck's Monte Carlo quality assessment): the fitted mixture redrawn at the sample's own calls, the cell at its share
         _rg = np.random.default_rng(seed + 7); _nn = np.maximum(nn if nn is not None else np.full(len(yy), 20.0), 1).astype(int); _pp = np.clip(A[:, _sp] @ point[_sp], 0, 1)
@@ -600,7 +619,7 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
                 ys = _rg.binomial(_nn, _pp) / _nn; kk, zz = confirm(ys, A, S, nn, c0.copy()); hit += bool(kk[k])
             rel[cells[k]] = round(hit / 20, 2)
     except Exception as _e_r: rel = dict(status="ERROR", reason=f"{type(_e_r).__name__}: {_e_r}"[:160])
-    confirmation = dict(rule="a called atlas cell is kept only when its own stacked evidence, against the mixture the other called cells predict, reads z >= 2 (k = 2)", reliability_by_injection=rel, second_method=second,
+    confirmation = dict(halves=halves, rule="a called atlas cell is kept only when its own stacked evidence, against the mixture the other called cells predict, reads z >= 2 (k = 2)", reliability_by_injection=rel, second_method=second,
                         z=Zc, rejected=[cells[k] for k in np.flatnonzero(rejected[:K])], banana=banana, lineages=lineages)
     def _unk(pt, lo_=None, hi_=None):
         if U is None: return dict(status="NOT_AVAILABLE", reason="the atlas layout is not available: no unknown-cell column")

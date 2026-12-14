@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 1953,
+   "lines": 1955,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -370,13 +370,13 @@
      "function": "_law_sphere",
      "name": "_law_sphere",
      "line": 581,
-     "end": 779,
+     "end": 781,
      "args": [
       "a",
       "cnt",
       "o"
      ],
-     "lines": 199,
+     "lines": 201,
      "doc": "IAM's Law Sphere on Atlas_IAMCell v3. Each pixel read from the sample's molecules by the held-error counter, per CpG, and set against the law's expected point per CpG in the sample's own cell shares (stage_law_sphere.expect_v3, reading_v3). Written under bundle development.law_sphere.",
      "constants": [],
      "data_files": [
@@ -391,8 +391,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_dev_run",
      "name": "_dev_run",
-     "line": 781,
-     "end": 839,
+     "line": 783,
+     "end": 841,
      "args": [
       "a",
       "o",
@@ -412,8 +412,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_site_counts",
      "name": "_site_counts",
-     "line": 843,
-     "end": 885,
+     "line": 845,
+     "end": 887,
      "args": [
       "pat"
      ],
@@ -431,8 +431,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "_lab_sites",
      "name": "_lab_sites",
-     "line": 887,
-     "end": 898,
+     "line": 889,
+     "end": 900,
      "args": [
       "a"
      ],
@@ -446,8 +446,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main",
      "name": "main",
-     "line": 901,
-     "end": 1946,
+     "line": 903,
+     "end": 1948,
      "args": [],
      "lines": 1046,
      "doc": "",
@@ -481,8 +481,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._stopped",
      "name": "_stopped",
-     "line": 1195,
-     "end": 1199,
+     "line": 1197,
+     "end": 1201,
      "args": [
       "r"
      ],
@@ -498,8 +498,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._panel",
      "name": "_panel",
-     "line": 1472,
-     "end": 1479,
+     "line": 1474,
+     "end": 1481,
      "args": [],
      "lines": 8,
      "doc": "",
@@ -511,8 +511,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._cnt_v3",
      "name": "_cnt_v3",
-     "line": 1546,
-     "end": 1548,
+     "line": 1548,
+     "end": 1550,
      "args": [],
      "lines": 3,
      "doc": "",
@@ -524,8 +524,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1787,
-     "end": 1788,
+     "line": 1789,
+     "end": 1790,
      "args": [
       "b",
       "it",
@@ -541,8 +541,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 1907,
-     "end": 1907,
+     "line": 1909,
+     "end": 1909,
      "args": [
       "v"
      ],
@@ -556,8 +556,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 1908,
-     "end": 1916,
+     "line": 1910,
+     "end": 1918,
      "args": [
       "x",
       "depth"
@@ -10986,7 +10986,7 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 596,
+   "lines": 604,
    "functions": [
     {
      "file": "stage_law_sphere.py",
@@ -11601,8 +11601,8 @@
      "file": "stage_law_sphere.py",
      "function": "expect_v3",
      "name": "expect_v3",
-     "line": 448,
-     "end": 519,
+     "line": 450,
+     "end": 527,
      "args": [
       "Ccpg",
       "umap",
@@ -11610,9 +11610,10 @@
       "r",
       "mols"
      ],
-     "lines": 72,
+     "lines": 78,
      "doc": "The law's expected point per pixel from the atlas v3, in the sample's own shares s_c: e_i = sum_c s_c law_level_c,i (a CpG where a share cell has no law level is left out); a_i = sum_c s_c m_c,i / n_c,i (the atlas's measured point); eps_i = sum_c s_c [cls_c,i = held] (1 - law_level_c,i) / sum_c s_c [cls_c,i = held] (the law's held error where the mixture holds). Pixel values are sums over the pixe",
      "constants": [
+      "ECELL_MAX",
       "EXACT_MIN_SHARE"
      ],
      "data_files": [],
@@ -11622,8 +11623,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3",
      "name": "reading_v3",
-     "line": 521,
-     "end": 595,
+     "line": 529,
+     "end": 603,
      "args": [
       "C",
       "X",
@@ -11643,8 +11644,8 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3.summ",
      "name": "summ",
-     "line": 549,
-     "end": 586,
+     "line": 557,
+     "end": 594,
      "args": [
       "m"
      ],
@@ -12941,19 +12942,22 @@
   },
   {
    "file": "stage_witnesses.py",
-   "lines": 54,
+   "lines": 72,
    "functions": [
     {
      "file": "stage_witnesses.py",
      "function": "witnesses",
      "name": "witnesses",
      "line": 7,
-     "end": 53,
+     "end": 71,
      "args": [
       "o",
-      "_Ccpg"
+      "_Ccpg",
+      "C",
+      "X",
+      "umap"
      ],
-     "lines": 47,
+     "lines": 65,
      "doc": "",
      "constants": [],
      "data_files": [],
@@ -12964,14 +12968,14 @@
   },
   {
    "file": "stage_compare.py",
-   "lines": 65,
+   "lines": 149,
    "functions": [
     {
      "file": "stage_compare.py",
      "function": "_d_se",
      "name": "_d_se",
-     "line": 21,
-     "end": 23,
+     "line": 23,
+     "end": 25,
      "args": [
       "iv"
      ],
@@ -12985,14 +12989,16 @@
      "file": "stage_compare.py",
      "function": "table",
      "name": "table",
-     "line": 26,
-     "end": 64,
+     "line": 28,
+     "end": 73,
      "args": [
       "o"
      ],
-     "lines": 39,
+     "lines": 46,
      "doc": "",
-     "constants": [],
+     "constants": [
+      "READ_FAMILY"
+     ],
      "data_files": [],
      "traced_calls": {}
     },
@@ -13000,8 +13006,8 @@
      "file": "stage_compare.py",
      "function": "table.add",
      "name": "add",
-     "line": 44,
-     "end": 47,
+     "line": 46,
+     "end": 49,
      "args": [
       "key",
       "x",
@@ -13010,6 +13016,124 @@
      "lines": 4,
      "doc": "",
      "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_compare.py",
+     "function": "where_table",
+     "name": "where_table",
+     "line": 80,
+     "end": 148,
+     "args": [
+      "o",
+      "name",
+      "name_units",
+      "name_pos"
+     ],
+     "lines": 69,
+     "doc": "Every place a reading flags, side by side (2026-12-14; report_spec RS80): one row per gene-library place with each reading that flagged it:   Locator (loss, gain)       the Locator's called places (already named)   Globe (right, left)        the Globe's strongest called pixels (unit ids)   region families            copy-timing, clock-site, island-territory, islands-meter-run and domain-run groups",
+     "constants": [
+      "PLACE_FIELDS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_compare.py",
+     "function": "where_table.put",
+     "name": "put",
+     "line": 93,
+     "end": 98,
+     "args": [
+      "base",
+      "src",
+      "detail"
+     ],
+     "lines": 6,
+     "doc": "",
+     "constants": [
+      "PLACE_FIELDS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    }
+   ],
+   "first_entered": null
+  },
+  {
+   "file": "stage_id_families.py",
+   "lines": 85,
+   "functions": [
+    {
+     "file": "stage_id_families.py",
+     "function": "_theta",
+     "name": "_theta",
+     "line": 23,
+     "end": 24,
+     "args": [
+      "b",
+      "e"
+     ],
+     "lines": 2,
+     "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_id_families.py",
+     "function": "sphere_witness",
+     "name": "sphere_witness",
+     "line": 27,
+     "end": 53,
+     "args": [
+      "C",
+      "X",
+      "exclude_units",
+      "blocks",
+      "min_calls"
+     ],
+     "lines": 27,
+     "doc": "The Information Sphere's with-and-without test for each cell of the law's expected point (family 3). On every pixel with at least min_calls calls that holds none of the call's markers, the sample's Fisher-Rao (Bhattacharyya) angle theta to the law's expected point, in chi-square form 4 n theta^2. For each cell k: remove it, renormalize the others' shares, and read the rise delta_k = sum 4 n [theta",
+     "constants": [
+      "SPHERE_BLOCKS",
+      "SPHERE_MIN_CALLS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_id_families.py",
+     "function": "balance_witness",
+     "name": "balance_witness",
+     "line": 56,
+     "end": 73,
+     "args": [
+      "held"
+     ],
+     "lines": 18,
+     "doc": "The restore balance on the cell's own molecules (family 3): at the cell's unique held runs, the molecules read as the cell's own keep a held-versus-lost balance BALANCE_OF_EPS(loss); a present cell runs at the law's balance for its looseness (its loss within the operating range of the law's), and its molecules are there (share at least 2 SE above 0). The balance is a one-to-one function of the los",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_id_families.py",
+     "function": "verdict",
+     "name": "verdict",
+     "line": 76,
+     "end": 84,
+     "args": [
+      "w",
+      "family1_holds"
+     ],
+     "lines": 9,
+     "doc": "The confirmation rule across families: w = {witness: True/False}.",
+     "constants": [
+      "FAMILY",
+      "FAMILY_NAME"
+     ],
      "data_files": [],
      "traced_calls": {}
     }
@@ -14690,14 +14814,14 @@
   },
   {
    "file": "stage_globe_v3.py",
-   "lines": 414,
+   "lines": 421,
    "functions": [
     {
      "file": "stage_globe_v3.py",
      "function": "genome_rank",
      "name": "genome_rank",
-     "line": 64,
-     "end": 69,
+     "line": 66,
+     "end": 71,
      "args": [
       "umap",
       "nU"
@@ -14712,8 +14836,8 @@
      "file": "stage_globe_v3.py",
      "function": "_bb_cdf",
      "name": "_bb_cdf",
-     "line": 72,
-     "end": 81,
+     "line": 74,
+     "end": 83,
      "args": [
       "x",
       "n",
@@ -14730,8 +14854,8 @@
      "file": "stage_globe_v3.py",
      "function": "null_p_left",
      "name": "null_p_left",
-     "line": 84,
-     "end": 97,
+     "line": 86,
+     "end": 99,
      "args": [
       "x",
       "n",
@@ -14750,8 +14874,8 @@
      "file": "stage_globe_v3.py",
      "function": "departures",
      "name": "departures",
-     "line": 100,
-     "end": 115,
+     "line": 102,
+     "end": 117,
      "args": [
       "C",
       "X",
@@ -14769,8 +14893,8 @@
      "file": "stage_globe_v3.py",
      "function": "paint",
      "name": "paint",
-     "line": 118,
-     "end": 123,
+     "line": 120,
+     "end": 125,
      "args": [
       "z",
       "rank",
@@ -14788,8 +14912,8 @@
      "file": "stage_globe_v3.py",
      "function": "_ring",
      "name": "_ring",
-     "line": 126,
-     "end": 128,
+     "line": 128,
+     "end": 130,
      "args": [
       "m"
      ],
@@ -14803,8 +14927,8 @@
      "file": "stage_globe_v3.py",
      "function": "block_shuffle",
      "name": "block_shuffle",
-     "line": 131,
-     "end": 137,
+     "line": 133,
+     "end": 139,
      "args": [
       "order_chrom",
       "run",
@@ -14823,8 +14947,8 @@
      "file": "stage_globe_v3.py",
      "function": "_c_ratio",
      "name": "_c_ratio",
-     "line": 140,
-     "end": 144,
+     "line": 142,
+     "end": 146,
      "args": [
       "zs",
       "L"
@@ -14839,8 +14963,8 @@
      "file": "stage_globe_v3.py",
      "function": "clustering",
      "name": "clustering",
-     "line": 147,
-     "end": 161,
+     "line": 149,
+     "end": 163,
      "args": [
       "zs",
       "chrom",
@@ -14862,8 +14986,8 @@
      "file": "stage_globe_v3.py",
      "function": "overdispersion",
      "name": "overdispersion",
-     "line": 164,
-     "end": 180,
+     "line": 166,
+     "end": 182,
      "args": [
       "C",
       "X",
@@ -14879,8 +15003,8 @@
      "file": "stage_globe_v3.py",
      "function": "spectrum",
      "name": "spectrum",
-     "line": 183,
-     "end": 201,
+     "line": 185,
+     "end": 203,
      "args": [
       "sky_nest",
       "rank",
@@ -14902,8 +15026,8 @@
      "file": "stage_globe_v3.py",
      "function": "tilt_fit",
      "name": "tilt_fit",
-     "line": 204,
-     "end": 211,
+     "line": 206,
+     "end": 213,
      "args": [
       "sky_nest",
       "nside"
@@ -14918,8 +15042,8 @@
      "file": "stage_globe_v3.py",
      "function": "remove_tilt",
      "name": "remove_tilt",
-     "line": 214,
-     "end": 222,
+     "line": 216,
+     "end": 224,
      "args": [
       "z",
       "rank",
@@ -14936,8 +15060,8 @@
      "file": "stage_globe_v3.py",
      "function": "tilt",
      "name": "tilt",
-     "line": 225,
-     "end": 242,
+     "line": 227,
+     "end": 244,
      "args": [
       "sky_nest",
       "nside",
@@ -14957,8 +15081,8 @@
      "file": "stage_globe_v3.py",
      "function": "tilt.proj",
      "name": "proj",
-     "line": 233,
-     "end": 233,
+     "line": 235,
+     "end": 235,
      "args": [
       "y"
      ],
@@ -14972,8 +15096,8 @@
      "file": "stage_globe_v3.py",
      "function": "minkowski",
      "name": "minkowski",
-     "line": 245,
-     "end": 260,
+     "line": 247,
+     "end": 262,
      "args": [
       "ring",
       "nu"
@@ -14990,8 +15114,8 @@
      "file": "stage_globe_v3.py",
      "function": "minkowski.comps",
      "name": "comps",
-     "line": 253,
-     "end": 255,
+     "line": 255,
+     "end": 257,
      "args": [
       "sel"
      ],
@@ -15005,8 +15129,8 @@
      "file": "stage_globe_v3.py",
      "function": "morphology",
      "name": "morphology",
-     "line": 263,
-     "end": 276,
+     "line": 265,
+     "end": 278,
      "args": [
       "sky_nest",
       "rng"
@@ -15024,8 +15148,8 @@
      "file": "stage_globe_v3.py",
      "function": "_H",
      "name": "_H",
-     "line": 279,
-     "end": 280,
+     "line": 281,
+     "end": 282,
      "args": [
       "p"
      ],
@@ -15039,8 +15163,8 @@
      "file": "stage_globe_v3.py",
      "function": "entropy",
      "name": "entropy",
-     "line": 283,
-     "end": 292,
+     "line": 285,
+     "end": 294,
      "args": [
       "D",
       "X",
@@ -15056,8 +15180,8 @@
      "file": "stage_globe_v3.py",
      "function": "_territory_names",
      "name": "_territory_names",
-     "line": 295,
-     "end": 304,
+     "line": 297,
+     "end": 306,
      "args": [],
      "lines": 10,
      "doc": "",
@@ -15071,8 +15195,8 @@
      "file": "stage_globe_v3.py",
      "function": "territories",
      "name": "territories",
-     "line": 307,
-     "end": 320,
+     "line": 309,
+     "end": 322,
      "args": [
       "rec",
       "names"
@@ -15087,8 +15211,8 @@
      "file": "stage_globe_v3.py",
      "function": "pair",
      "name": "pair",
-     "line": 323,
-     "end": 338,
+     "line": 325,
+     "end": 340,
      "args": [
       "Ca",
       "Cb",
@@ -15108,8 +15232,8 @@
      "file": "stage_globe_v3.py",
      "function": "read",
      "name": "read",
-     "line": 341,
-     "end": 402,
+     "line": 343,
+     "end": 409,
      "args": [
       "C",
       "X",
@@ -15122,10 +15246,11 @@
       "map_out",
       "names"
      ],
-     "lines": 62,
+     "lines": 67,
      "doc": "C: the sample's pixel counts (stage_law_sphere.to_units); X: the law's expected point per pixel (expect_v3); umap: CpG -> pixel; rec: the Law Sphere record (territories); phi: measure_phi's record or a number; prior: (C, phi) of an earlier sample of the same person. Returns the Globe record (bundle key 'globe').",
      "constants": [
       "FDR",
+      "GLOBE_PLACES",
       "NSIDE",
       "SEED",
       "SEM_K",
@@ -15138,8 +15263,8 @@
      "file": "stage_globe_v3.py",
      "function": "retire_old",
      "name": "retire_old",
-     "line": 405,
-     "end": 413,
+     "line": 412,
+     "end": 420,
      "args": [
       "o",
       "globe"
@@ -16057,7 +16182,7 @@
   },
   {
    "file": "stage_atlas_layers.py",
-   "lines": 653,
+   "lines": 671,
    "functions": [
     {
      "file": "stage_atlas_layers.py",
@@ -16484,10 +16609,28 @@
     },
     {
      "file": "stage_atlas_layers.py",
+     "function": "run_places",
+     "name": "run_places",
+     "line": 428,
+     "end": 441,
+     "args": [
+      "RP",
+      "meter",
+      "top",
+      "fdr"
+     ],
+     "lines": 14,
+     "doc": "Each unmethylated run as a place (2026-12-14): stray marks observed against the law's stray level mixed in the shares (plus the conversion meter), counting z with a binomial variance, Benjamini-Hochberg at fdr on the gain side; the top runs by z, with chromosome and hg19 span, for the where table. Counting only: the person-to-person width and overdispersion are not in this z (marked).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_atlas_layers.py",
      "function": "domains_and_runs",
      "name": "domains_and_runs",
-     "line": 428,
-     "end": 512,
+     "line": 444,
+     "end": 530,
      "args": [
       "Ccpg",
       "r",
@@ -16497,7 +16640,7 @@
       "mols",
       "conv"
      ],
-     "lines": 85,
+     "lines": 87,
      "doc": "AT11 and AT12 on the sample, from the atlas v3 layout of its present cells (tier1 x250, cls, law_level; tier0 percell_ref_v3.npz). loose_firm_domains  EACH present cell on its OWN layout (A5, wiring 2026-12-11): the cell's loose domains are stretches where its own domain                     looseness x_c > L_STAR = 1/e spanning >= DOMAIN_MIN_BP, its firm domains x_c < L_STAR likewise; in each kind",
      "constants": [
       "DOMAIN_MIN_BP",
@@ -16513,8 +16656,8 @@
      "file": "stage_atlas_layers.py",
      "function": "published_tables",
      "name": "published_tables",
-     "line": 518,
-     "end": 534,
+     "line": 536,
+     "end": 552,
      "args": [
       "r",
       "tables",
@@ -16534,8 +16677,8 @@
      "file": "stage_atlas_layers.py",
      "function": "read",
      "name": "read",
-     "line": 537,
-     "end": 567,
+     "line": 555,
+     "end": 585,
      "args": [
       "Ccpg",
       "r",
@@ -16558,8 +16701,8 @@
      "file": "stage_atlas_layers.py",
      "function": "ensure_keys",
      "name": "ensure_keys",
-     "line": 576,
-     "end": 590,
+     "line": 594,
+     "end": 608,
      "args": [
       "o",
       "why"
@@ -16576,8 +16719,8 @@
      "file": "stage_atlas_layers.py",
      "function": "_u_median",
      "name": "_u_median",
-     "line": 597,
-     "end": 599,
+     "line": 615,
+     "end": 617,
      "args": [
       "n",
       "width",
@@ -16594,8 +16737,8 @@
      "file": "stage_atlas_layers.py",
      "function": "column_calibration_build",
      "name": "column_calibration_build",
-     "line": 601,
-     "end": 617,
+     "line": 619,
+     "end": 635,
      "args": [
       "per_library",
       "out"
@@ -16612,8 +16755,8 @@
      "file": "stage_atlas_layers.py",
      "function": "column_calibration",
      "name": "column_calibration",
-     "line": 619,
-     "end": 625,
+     "line": 637,
+     "end": 643,
      "args": [
       "path"
      ],
@@ -16630,8 +16773,8 @@
      "file": "stage_atlas_layers.py",
      "function": "valley_witness",
      "name": "valley_witness",
-     "line": 627,
-     "end": 652,
+     "line": 645,
+     "end": 670,
      "args": [
       "Ccpg",
       "called",
@@ -17058,7 +17201,7 @@
   },
   {
    "file": "stage_where.py",
-   "lines": 262,
+   "lines": 321,
    "functions": [
     {
      "file": "stage_where.py",
@@ -17271,10 +17414,89 @@
     },
     {
      "file": "stage_where.py",
+     "function": "_lib",
+     "name": "_lib",
+     "line": 199,
+     "end": 203,
+     "args": [
+      "chs"
+     ],
+     "lines": 5,
+     "doc": "",
+     "constants": [
+      "NAME_COLS",
+      "POSITIONS",
+      "REF_DIR"
+     ],
+     "data_files": [
+      "import pyarrow.parquet"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where.py",
+     "function": "name_positions",
+     "name": "name_positions",
+     "line": 206,
+     "end": 221,
+     "args": [
+      "items",
+      "near_bp"
+     ],
+     "lines": 16,
+     "doc": "{key: (chr, start, end)} -> {key: the gene-library place overlapping the span (or the nearest on the chromosome within near_bp), with its nearest genes (NCBI RefSeq and UCSC), promoter or body relation, island and CpG context, and distance_bp}; unplaced keys carry a reason.",
+     "constants": [
+      "POSITIONS"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where.py",
+     "function": "name_units",
+     "name": "name_units",
+     "line": 224,
+     "end": 230,
+     "args": [
+      "units"
+     ],
+     "lines": 7,
+     "doc": "{unit: the gene-library row of that pixel id} (Globe and region-family places carry pixel ids).",
+     "constants": [
+      "NAME_COLS",
+      "POSITIONS",
+      "REF_DIR"
+     ],
+     "data_files": [
+      "import pyarrow.parquet"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where.py",
+     "function": "name_cpgs",
+     "name": "name_cpgs",
+     "line": 233,
+     "end": 255,
+     "args": [
+      "cpgs",
+      "r",
+      "near_bp"
+     ],
+     "lines": 23,
+     "doc": "Names CpGs by their number (wgbstools numbering): chromosome and hg19 position from the atlas's own per-chromosome CpG tables (tier1/x250, columns cpg and pos), else from the positions file (IAM_Q2_POSITIONS); then name_positions. Unplaced CpGs carry a reason.",
+     "constants": [],
+     "data_files": [
+      "pyarrow.parquet"
+     ],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_where.py",
      "function": "run",
      "name": "run",
-     "line": 199,
-     "end": 213,
+     "line": 258,
+     "end": 272,
      "args": [
       "C",
       "X",
@@ -17294,8 +17516,8 @@
      "file": "stage_where.py",
      "function": "variant_check",
      "name": "variant_check",
-     "line": 219,
-     "end": 261,
+     "line": 278,
+     "end": 320,
      "args": [
       "pat_path",
       "out",
@@ -18525,7 +18747,7 @@
   },
   {
    "file": "stage_seq_atlas.py",
-   "lines": 1346,
+   "lines": 1365,
    "functions": [
     {
      "file": "stage_seq_atlas.py",
@@ -18975,8 +19197,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called",
      "name": "deconvolve_called",
-     "line": 489,
-     "end": 631,
+     "line": 491,
+     "end": 650,
      "args": [
       "beta",
       "R",
@@ -18988,9 +19210,11 @@
       "ucol",
       "bcol"
      ],
-     "lines": 143,
+     "lines": 160,
      "doc": "The Deconvolver's sequencing solver (register DECONV-SOLVER OPTION E RESULT, 2026-12-11; W5's bars met: pure 74/74, absent-cell intervals contain 0 in 100 %, planted shares inside 94.7 %, no share below 0, sum 1). 1. Main's signed-off fit: weighted non-negative least squares on every cell (stage_deconv_v21._solve), normalized; its interval from resampled    refits (marker sites resampled, each cel",
-     "constants": [],
+     "constants": [
+      "HALF_BLOCK"
+     ],
      "data_files": [],
      "traced_calls": {}
     },
@@ -18998,8 +19222,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called.call",
      "name": "call",
-     "line": 524,
-     "end": 527,
+     "line": 526,
+     "end": 529,
      "args": [
       "fa"
      ],
@@ -19013,8 +19237,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called.refit",
      "name": "refit",
-     "line": 528,
-     "end": 531,
+     "line": 530,
+     "end": 533,
      "args": [
       "yv",
       "Av",
@@ -19032,8 +19256,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called._var",
      "name": "_var",
-     "line": 533,
-     "end": 536,
+     "line": 535,
+     "end": 538,
      "args": [
       "yv",
       "Av",
@@ -19052,8 +19276,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called.confirm",
      "name": "confirm",
-     "line": 537,
-     "end": 546,
+     "line": 539,
+     "end": 548,
      "args": [
       "yv",
       "Av",
@@ -19071,8 +19295,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called._f",
      "name": "_f",
-     "line": 568,
-     "end": 570,
+     "line": 570,
+     "end": 572,
      "args": [
       "i"
      ],
@@ -19086,8 +19310,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called._unk",
      "name": "_unk",
-     "line": 605,
-     "end": 609,
+     "line": 624,
+     "end": 628,
      "args": [
       "pt",
       "lo_",
@@ -19103,8 +19327,8 @@
      "file": "stage_seq_atlas.py",
      "function": "deconvolve_called._blocks",
      "name": "_blocks",
-     "line": 615,
-     "end": 617,
+     "line": 634,
+     "end": 636,
      "args": [
       "rg"
      ],
@@ -19118,8 +19342,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_reference",
      "name": "metaa_reference",
-     "line": 635,
-     "end": 661,
+     "line": 654,
+     "end": 680,
      "args": [
       "piece_dirs",
       "out"
@@ -19139,8 +19363,8 @@
      "file": "stage_seq_atlas.py",
      "function": "floor_sites",
      "name": "floor_sites",
-     "line": 666,
-     "end": 689,
+     "line": 685,
+     "end": 708,
      "args": [
       "piece_dirs",
       "out",
@@ -19162,8 +19386,8 @@
      "file": "stage_seq_atlas.py",
      "function": "input_floors",
      "name": "input_floors",
-     "line": 694,
-     "end": 710,
+     "line": 713,
+     "end": 729,
      "args": [
       "samples_csv",
       "out"
@@ -19180,8 +19404,8 @@
      "file": "stage_seq_atlas.py",
      "function": "floors_of",
      "name": "floors_of",
-     "line": 712,
-     "end": 717,
+     "line": 731,
+     "end": 736,
      "args": [
       "gsms"
      ],
@@ -19200,8 +19424,8 @@
      "file": "stage_seq_atlas.py",
      "function": "half_floor",
      "name": "half_floor",
-     "line": 719,
-     "end": 726,
+     "line": 738,
+     "end": 745,
      "args": [
       "half"
      ],
@@ -19218,8 +19442,8 @@
      "file": "stage_seq_atlas.py",
      "function": "library_floor",
      "name": "library_floor",
-     "line": 728,
-     "end": 739,
+     "line": 747,
+     "end": 758,
      "args": [
       "beta",
       "calls",
@@ -19237,8 +19461,8 @@
      "file": "stage_seq_atlas.py",
      "function": "identity_side_table",
      "name": "identity_side_table",
-     "line": 741,
-     "end": 750,
+     "line": 760,
+     "end": 769,
      "args": [
       "cell",
       "out",
@@ -19259,8 +19483,8 @@
      "file": "stage_seq_atlas.py",
      "function": "floor_by_position",
      "name": "floor_by_position",
-     "line": 752,
-     "end": 796,
+     "line": 771,
+     "end": 815,
      "args": [
       "pat",
       "path",
@@ -19278,8 +19502,8 @@
      "file": "stage_seq_atlas.py",
      "function": "floor_by_position.mh",
      "name": "mh",
-     "line": 786,
-     "end": 790,
+     "line": 805,
+     "end": 809,
      "args": [
       "items"
      ],
@@ -19293,8 +19517,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_half_counts",
      "name": "metaa_half_counts",
-     "line": 800,
-     "end": 819,
+     "line": 819,
+     "end": 838,
      "args": [
       "samples_csv",
       "out",
@@ -19315,8 +19539,8 @@
      "file": "stage_seq_atlas.py",
      "function": "range_of_average",
      "name": "range_of_average",
-     "line": 823,
-     "end": 841,
+     "line": 842,
+     "end": 860,
      "args": [
       "meth",
       "reads",
@@ -19333,8 +19557,8 @@
      "file": "stage_seq_atlas.py",
      "function": "sphere_columns",
      "name": "sphere_columns",
-     "line": 843,
-     "end": 862,
+     "line": 862,
+     "end": 881,
      "args": [
       "out",
       "cols",
@@ -19358,8 +19582,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_maps",
      "name": "noise_maps",
-     "line": 866,
-     "end": 882,
+     "line": 885,
+     "end": 901,
      "args": [
       "cols"
      ],
@@ -19378,8 +19602,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_check",
      "name": "noise_check",
-     "line": 884,
-     "end": 898,
+     "line": 903,
+     "end": 917,
      "args": [
       "cols",
       "ref"
@@ -19401,8 +19625,8 @@
      "file": "stage_seq_atlas.py",
      "function": "sky_mask_sites",
      "name": "sky_mask_sites",
-     "line": 902,
-     "end": 908,
+     "line": 921,
+     "end": 927,
      "args": [
       "ids"
      ],
@@ -19421,8 +19645,8 @@
      "file": "stage_seq_atlas.py",
      "function": "sky_null",
      "name": "sky_null",
-     "line": 910,
-     "end": 923,
+     "line": 929,
+     "end": 942,
      "args": [
       "v",
       "order",
@@ -19440,8 +19664,8 @@
      "file": "stage_seq_atlas.py",
      "function": "minkowski",
      "name": "minkowski",
-     "line": 927,
-     "end": 944,
+     "line": 946,
+     "end": 963,
      "args": [
       "ring",
       "nu"
@@ -19458,8 +19682,8 @@
      "file": "stage_seq_atlas.py",
      "function": "minkowski.comps",
      "name": "comps",
-     "line": 940,
-     "end": 942,
+     "line": 959,
+     "end": 961,
      "args": [
       "sel"
      ],
@@ -19473,8 +19697,8 @@
      "file": "stage_seq_atlas.py",
      "function": "sky_minkowski",
      "name": "sky_minkowski",
-     "line": 946,
-     "end": 969,
+     "line": 965,
+     "end": 988,
      "args": [
       "v",
       "order",
@@ -19492,8 +19716,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_minkowski",
      "name": "noise_minkowski",
-     "line": 971,
-     "end": 982,
+     "line": 990,
+     "end": 1001,
      "args": [
       "cols",
       "man",
@@ -19514,8 +19738,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_null",
      "name": "noise_null",
-     "line": 984,
-     "end": 994,
+     "line": 1003,
+     "end": 1013,
      "args": [
       "cols",
       "man"
@@ -19535,8 +19759,8 @@
      "file": "stage_seq_atlas.py",
      "function": "bridge",
      "name": "bridge",
-     "line": 996,
-     "end": 1014,
+     "line": 1015,
+     "end": 1033,
      "args": [
       "cols"
      ],
@@ -19555,8 +19779,8 @@
      "file": "stage_seq_atlas.py",
      "function": "genome_spectrum",
      "name": "genome_spectrum",
-     "line": 1019,
-     "end": 1031,
+     "line": 1038,
+     "end": 1050,
      "args": [
       "v",
       "chrom",
@@ -19577,8 +19801,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_spectrum",
      "name": "noise_spectrum",
-     "line": 1033,
-     "end": 1043,
+     "line": 1052,
+     "end": 1062,
      "args": [
       "cols"
      ],
@@ -19596,8 +19820,8 @@
      "file": "stage_seq_atlas.py",
      "function": "terr_half_counts",
      "name": "terr_half_counts",
-     "line": 1048,
-     "end": 1061,
+     "line": 1067,
+     "end": 1080,
      "args": [
       "samples_csv",
       "out"
@@ -19618,8 +19842,8 @@
      "file": "stage_seq_atlas.py",
      "function": "terr_counts_of",
      "name": "terr_counts_of",
-     "line": 1063,
-     "end": 1079,
+     "line": 1082,
+     "end": 1098,
      "args": [
       "cells",
       "half",
@@ -19641,8 +19865,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_donor_counts",
      "name": "metaa_donor_counts",
-     "line": 1084,
-     "end": 1097,
+     "line": 1103,
+     "end": 1116,
      "args": [
       "samples_csv",
       "out",
@@ -19661,8 +19885,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_inner_reference",
      "name": "metaa_inner_reference",
-     "line": 1101,
-     "end": 1115,
+     "line": 1120,
+     "end": 1134,
      "args": [
       "trimmed_counts",
       "out",
@@ -19682,8 +19906,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_inner_of",
      "name": "metaa_inner_of",
-     "line": 1117,
-     "end": 1122,
+     "line": 1136,
+     "end": 1141,
      "args": [
       "cell",
       "path"
@@ -19700,8 +19924,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_donors_of",
      "name": "metaa_donors_of",
-     "line": 1124,
-     "end": 1134,
+     "line": 1143,
+     "end": 1153,
      "args": [
       "cell",
       "half",
@@ -19722,8 +19946,8 @@
      "file": "stage_seq_atlas.py",
      "function": "beta_vs_pat",
      "name": "beta_vs_pat",
-     "line": 1136,
-     "end": 1164,
+     "line": 1155,
+     "end": 1183,
      "args": [
       "beta_src",
       "pat_path",
@@ -19743,8 +19967,8 @@
      "file": "stage_seq_atlas.py",
      "function": "noise_at_identity",
      "name": "noise_at_identity",
-     "line": 1166,
-     "end": 1187,
+     "line": 1185,
+     "end": 1206,
      "args": [
       "path"
      ],
@@ -19764,8 +19988,8 @@
      "file": "stage_seq_atlas.py",
      "function": "metaa_reference_of",
      "name": "metaa_reference_of",
-     "line": 1189,
-     "end": 1204,
+     "line": 1208,
+     "end": 1223,
      "args": [
       "cell",
       "path"
@@ -19786,8 +20010,8 @@
      "file": "stage_seq_atlas.py",
      "function": "held_reference",
      "name": "held_reference",
-     "line": 1206,
-     "end": 1230,
+     "line": 1225,
+     "end": 1249,
      "args": [
       "samples",
       "out"
@@ -19802,8 +20026,8 @@
      "file": "stage_seq_atlas.py",
      "function": "compare_pair",
      "name": "compare_pair",
-     "line": 1232,
-     "end": 1247,
+     "line": 1251,
+     "end": 1266,
      "args": [
       "a_path",
       "b_path",
@@ -19821,8 +20045,8 @@
      "file": "stage_seq_atlas.py",
      "function": "compare",
      "name": "compare",
-     "line": 1249,
-     "end": 1301,
+     "line": 1268,
+     "end": 1320,
      "args": [
       "lbeta",
       "piece_dirs",
@@ -19843,8 +20067,8 @@
      "file": "stage_seq_atlas.py",
      "function": "geo_url",
      "name": "geo_url",
-     "line": 1303,
-     "end": 1305,
+     "line": 1322,
+     "end": 1324,
      "args": [
       "gsm",
       "title"
@@ -19859,8 +20083,8 @@
      "file": "stage_seq_atlas.py",
      "function": "ref_compare",
      "name": "ref_compare",
-     "line": 1308,
-     "end": 1325,
+     "line": 1327,
+     "end": 1344,
      "args": [
       "cell",
       "seq_cell",
@@ -19876,8 +20100,8 @@
      "file": "stage_seq_atlas.py",
      "function": "swap_dir",
      "name": "swap_dir",
-     "line": 1331,
-     "end": 1345,
+     "line": 1350,
+     "end": 1364,
      "args": [
       "d"
      ],
@@ -21404,6 +21628,6 @@
    "first_entered": null
   }
  ],
- "n_files": 71,
- "n_functions": 1123
+ "n_files": 72,
+ "n_functions": 1134
 }

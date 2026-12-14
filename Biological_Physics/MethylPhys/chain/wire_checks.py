@@ -1872,7 +1872,10 @@ def W_ID_ORDER(seed=5):
         P = SQ.prepare_v3(Cc, Ms, law_axis=law_axis); y = SQ.apply_line(P["levels"], P["line"]) if line else P["levels"]
         d = SQ.deconvolve_called(pd.Series(y), R, P["markers"], counts=pd.Series(SQ.counts_on_line(P["counts"], P["line"]) if line else P["counts"]), boot=60, seed=seed, ucol=ucol)
         return P, d
-    P, d = run(sample()); L = P["line"]
+    _hb0 = SQ.HALF_BLOCK; SQ.HALF_BLOCK = 150
+    try: P, d = run(sample())
+    finally: SQ.HALF_BLOCK = _hb0
+    L = P["line"]
     b_true = (1 - beta) * (1 - a0); a_true = a0 + (1 - a0) * beta * stray
     ok_a = L["status"] == "OK" and abs(L["b"] - b_true) <= 2 * L["se_b"] + 1e-3 and abs(L["a"] - a_true) <= 2 * L["se_a"] + 1e-3
     tgt = f_true / f_true.sum(); inside = [d["interval_95"][cells[k]][0] - 1e-3 <= tgt[k] <= d["interval_95"][cells[k]][1] + 1e-3 for k in range(3)]
@@ -1886,8 +1889,9 @@ def W_ID_ORDER(seed=5):
     rl = d["confirmation"].get("reliability_by_injection") or {}; nt = (P["record"].get("noise") or {}).get("null_test") or {}
     ok_f = all((rl.get(c) or 0) >= 0.9 for c in ("c0", "c1", "c2")) and bool(nt.get("passed")) and P["line"].get("held_axis_loss_ratio") is not None
     sm = d["confirmation"].get("second_method") or {}; ok_g = all((sm.get(c) or {}).get("agrees") for c in ("c0", "c1", "c2"))
+    hv = ((d["confirmation"].get("halves") or {}).get("cells") or {}); ok_h = all((hv.get(c) or {}).get("shows_in_both") and (hv.get(c) or {}).get("agree") for c in ("c0", "c1", "c2"))
     _, d0 = run(sample(), line=False)
-    return ok_a and ok_b and ok_c and ok_d and ok_e and ok_f and ok_g, dict(second_method=sm, reliability=rl, null_test=nt, held_axis_loss_ratio=P["line"].get("held_axis_loss_ratio"), banana={k: v for k, v in list(bc.items())[:5]}, line=dict(a=L["a"], b=L["b"], se_a=L["se_a"], se_b=L["se_b"], a_true=round(a_true, 6), b_true=round(b_true, 6)),
+    return ok_a and ok_b and ok_c and ok_d and ok_e and ok_f and ok_g and ok_h, dict(halves=hv, second_method=sm, reliability=rl, null_test=nt, held_axis_loss_ratio=P["line"].get("held_axis_loss_ratio"), banana={k: v for k, v in list(bc.items())[:5]}, line=dict(a=L["a"], b=L["b"], se_a=L["se_a"], se_b=L["se_b"], a_true=round(a_true, 6), b_true=round(b_true, 6)),
         called=d["called"], shares={c: round(d["shares"][c], 4) for c in cells[:4]}, inside=inside, z=z, rejected=d["confirmation"]["rejected"],
         flagged_clean=clean, flagged_with_unnamed=dirty, unknown_with_unnamed=u2, called_with_unnamed=d2["called"],
         without_line=dict(called=d0["called"], shares={c: round(d0["shares"][c], 4) for c in cells[:4]}, unknown=(d0.get("unknown_cell") or {}).get("share")),
@@ -1964,6 +1968,35 @@ def W_WHERE_COMPARE():
     except Exception as e: v = dict(error=str(e)[:120]); ok_c = False
     return ok_a and ok_b and ok_c, dict(order=[(x["unit"], x["readings"]) for x in P], runs_called=[x["cpg_first"] for x in rp["places"]], gene=v.get("nearest_gene_refseq"), checks=dict(table=ok_a, runs=ok_b, library=ok_c))
 CHECKS["W_WHERE_COMPARE"] = W_WHERE_COMPARE
+
+
+
+
+def W_ID_FAMILIES(seed=21):
+    """The evidence families (2026-12-14). (a) The Sphere's with-and-without test on 30,000 planted pixels: cells A, B, C at 0.6, 0.3, 0.1 of
+    the sample, each with its own levels; the law's expected point is built with A, B, C and a false cell F at 0.02. Removing A, B or C raises
+    the angle (z >= 2); removing F does not (z < 2); pixels holding the call's markers are excluded. (b) The restore balance: a cell's held
+    molecules on the law support it; at three times the law's loss, or with no share of the molecules, they do not. (c) The family rule:
+    family 1 alone is not enough; family 1 with one independent witness for and none against confirms; two against one does not."""
+    import stage_id_families as F
+    rng = np.random.default_rng(seed); nU = 30000
+    lv = np.clip(rng.beta(0.6, 0.6, (nU, 4)), 0.01, 0.99)
+    wt = np.array([0.6, 0.3, 0.1, 0.0]); n = rng.poisson(30, nU).astype(float); m = rng.binomial(n.astype(int), lv @ wt).astype(float)
+    ma = rng.binomial(m.astype(int), 0.5).astype(float); na = rng.binomial(n.astype(int), 0.5).astype(float); ma = np.minimum(ma, na)
+    Cc = dict(meth_a=ma, calls_a=na, meth_b=m - ma, calls_b=n - na)
+    wx = np.array([0.6, 0.3, 0.08, 0.02]); X = dict(status="OK", e_cell=lv.astype(np.float32), e_cells=["A", "B", "C", "F"], e_weights=list(wx))
+    sp = F.sphere_witness(Cc, X, exclude_units=list(range(0, 500)))
+    ok_a = sp.get("status") == "OK" and all(sp["cells"][c]["supports"] for c in "ABC") and not sp["cells"]["F"]["supports"] and sp["pixels"] <= nU - 500
+    import stage_law_constants as LC
+    ll = float(LC.EPS_LAW); base = dict(status="OK", loss_law=ll, se=0.002, pi=0.2, molecules=3000)
+    b1 = F.balance_witness(dict(base, loss_cell=ll)); b2 = F.balance_witness(dict(base, loss_cell=3 * ll)); b3 = F.balance_witness(dict(base, loss_cell=ll, pi=0.0))
+    ok_b = b1["supports"] and not b2["supports"] and not b3["supports"]
+    v1 = F.verdict(dict(second_method_gls=True), True); v2 = F.verdict(dict(second_method_gls=True, marker_halves=True), True)
+    v3 = F.verdict(dict(marker_halves=True, birthmarks_stacked=False, sphere_with_without=False), True); v4 = F.verdict(dict(marker_halves=True), False)
+    ok_c = (not v1["confirmed"]) and v2["confirmed"] and (not v3["confirmed"]) and (not v4["confirmed"])
+    return ok_a and ok_b and ok_c, dict(sphere={c: (v["z"], v["supports"]) for c, v in (sp.get("cells") or {}).items()}, balance=[b1["supports"], b2["supports"], b3["supports"]],
+                                        rule=[v1["confirmed"], v2["confirmed"], v3["confirmed"], v4["confirmed"]], checks=dict(sphere=ok_a, balance=ok_b, rule=ok_c))
+CHECKS["W_ID_FAMILIES"] = W_ID_FAMILIES
 
 
 if __name__ == "__main__":

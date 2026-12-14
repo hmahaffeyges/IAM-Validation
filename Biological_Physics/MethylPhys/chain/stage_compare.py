@@ -18,6 +18,8 @@ many readings agree out of how many were made. Nothing here changes a result: it
 import math
 
 
+READ_FAMILY = {"second_method": 1, "banana": 1, "matched_filter": 1, "tools_fit": 1, "law_channel": 1, "birthmarks": 2, "marker_half_a": 2, "marker_half_b": 2, "by_origin": 3}
+
 def _d_se(iv):
     try: lo, hi = float(iv[0]), float(iv[1]); return (hi - lo) / 3.92 if hi > lo else None
     except Exception: return None
@@ -33,14 +35,14 @@ def table(o):
     dtc = {c["cell"]: c for c in ((o.get("deconv_tools") or {}).get("cells") or []) if isinstance(c, dict) and "cell" in c}
     org = (((o.get("deconv_tools") or {}).get("read_origin") or {}).get("cells") or {})
     lch = ((o.get("deconv_tools") or {}).get("law_channel") or {}); lsh = lch.get("shares") or {}; lse = lch.get("share_se_model") or {}
-    wit = ((o.get("candidate_witnesses") or {}).get("cells") or {})
+    wit_all = o.get("candidate_witnesses") or {}; wit = (wit_all.get("cells") or {})
     names = set(called) | {c for c, v in ban.items() if v.get("reading") == "detected"} | {c for c, v in stk.items() if (v.get("stacked_share_over_se") or 0) >= 2}
     rows = []
     for c in sorted(names, key=lambda x: -float((dec.get(x) or {}).get("share") or 0)):
         d = dec.get(c) or {}; ds = float(d.get("share") or 0); dse = _d_se(d.get("interval_95") or [0, 0]) or 0.0
         r = dict(cell=c, called=c in called, deconvolver=round(ds, 4), deconvolver_interval_95=d.get("interval_95"))
         if c in allfit: r["all_cell_fit"] = allfit[c]
-        reads = []
+        reads = []; hv = ((cf.get("halves") or {}).get("cells") or {}).get(c) or {}
         def add(key, x, se):
             if x is None: return
             r[key] = dict(share=round(float(x), 4), se=round(float(se), 4) if se is not None else None)
@@ -52,14 +54,21 @@ def table(o):
         s = stk.get(c) or {}; add("birthmarks", s.get("stacked_share"), s.get("stacked_share_se"))
         t = dtc.get(c) or {}; add("matched_filter", t.get("filter_share"), t.get("filter_se")); add("tools_fit", t.get("share"), t.get("se"))
         m = org.get(c) or {}; add("by_origin", m.get("read_share"), m.get("read_share_se"))
+        if hv: add("marker_half_a", hv.get("share_a"), hv.get("se_a")); add("marker_half_b", hv.get("share_b"), hv.get("se_b"))
         if isinstance(lsh, dict) and c in lsh: add("law_channel", lsh.get(c), lse.get(c) if isinstance(lse, dict) else None)
         if c in zc: r["confirmation_z"] = zc[c]
         if c in rel: r["reliability_by_injection"] = rel[c]
         w = wit.get(c) or {}
-        if w: r["witnesses"] = dict(against=w.get("against"), confirmed=w.get("confirmed"), each=w.get("witnesses"))
-        r["agreement"] = dict(agree=sum(1 for _, a in reads if a), made=len(reads), disagree=[k for k, a in reads if not a])
+        if w: r["witnesses"] = dict(against=w.get("against"), confirmed=w.get("confirmed"), reason=w.get("reason"), each=w.get("witnesses")); r["families"] = w.get("families")
+        sp = ((wit_all.get("sphere") or {}).get("cells") or {}).get(c)
+        if sp: r["sphere_with_without"] = sp
+        bl = (wit_all.get("restore_balance") or {}).get(c)
+        if bl: r["restore_balance"] = bl
+        r["agreement"] = dict(agree=sum(1 for _, a in reads if a), made=len(reads), disagree=[k for k, a in reads if not a],
+                              by_family={fn: dict(agree=sum(1 for k, a in reads if READ_FAMILY.get(k) == f and a), made=sum(1 for k, _ in reads if READ_FAMILY.get(k) == f)) for f, fn in ((1, "same markers"), (2, "different CpGs"), (3, "different physics"))})
+        r["confirmed"] = (w or {}).get("confirmed")
         rows.append(r)
-    return dict(status="OK", rule="each share-type reading against the Deconvolver's share: agree when |x - d| <= 2 sqrt(se_x^2 + se_d^2); the banana agrees when the "
+    return dict(status="OK", rule="readings grouped by evidence family (1 same markers, 2 different CpGs, 3 different physics); confirmation across families is candidate_witnesses' rule; each share-type reading against the Deconvolver's share: agree when |x - d| <= 2 sqrt(se_x^2 + se_d^2); the banana agrees when the "
                 "Deconvolver's share lies in its 95 % interval widened by 2 SE", cells=rows,
                 what="every identification tool's finding for each candidate cell, side by side (as Planck compared its separation methods)")
 

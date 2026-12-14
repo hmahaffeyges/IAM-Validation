@@ -5273,6 +5273,8 @@ A second method beside the call (2026-12-13), as Planck runs NILC beside Command
 
 Each called share's 95 % interval (2026-12-13) is the wider of its two evaluations of the same quantity: the whole-procedure block bootstrap and the bounded posterior on the simplex (the banana), as the share's uncertainty is the larger of its Type A and Type B evaluations elsewhere in the chain. The bootstrap alone missed the trade between a small called cell and the unknown-cell column.
 
+The marker halves (2026-12-14, evidence family 2): the markers are split into two halves by alternating genome blocks of HALF_BLOCK = 10,000 CpG numbers (about 1 Mb), and each half is fitted alone with the signed-off fit and its inverse-variance error. As Planck reads half-missions, detection stays with the full call; the halves test consistency: a called cell is supported when it shows in each half (share at least 1 SE) and the halves agree within 2 combined SE. Recorded under confirmation.halves.
+
 ### stage_seq_atlas.py::_bh_called
 Benjamini-Hochberg at q = 0.05 on one-sided p-values: True for the cells called present.
 
@@ -5360,6 +5362,8 @@ Read by origin (2026-12-12): beside each molecule's exact expectation, its log-l
 The laboratory's term on held calls (2026-12-13). The exact expectation puts the atlas laboratory's term T on held calls only: each held call's per-call loss is loss_of_eps(EPS_LAB(eps)) = T eps. T is not a divisor of the whole-sample ratio: in a mixture only part of the expected isolated losses come from held calls (about a third in the known-answer samples), so dividing the whole ratio by T over-corrects (it read 1.07 where 1 was planted). With T in the expectation the reading is the counted losses over the expected, with no further division.
 
 Held-only molecules (2026-12-13). Each qualifying molecule is marked held-only when every one of its calls is at a CpG held by every cell in the exact expectation. X['exact_held'] carries the counter's sums on those molecules alone (with the origin weights), beside X['exact'] on all of them. On held-only molecules the law's per-site held error is the whole model; the atlas laboratory reads 0.992 (95 % 0.975 to 1.013) times the law there over its 73 cell types, so its term is 1.
+
+Each cell's own expected column (2026-12-14): when at most ECELL_MAX = 40 cells are mixed, every cell's call-weighted level per pixel is kept (e_cell, e_cells, e_weights), so the Sphere's with-and-without witness can remove one cell and renormalize without rebuilding the expected point.
 
 ### stage_law_sphere.py::reading_v3.summ
 The summary over a set of pixels used by reading_v3: pooled angle and alarm; the observed hold (the counter's rate at the pixels' interior CpGs) with kicks, phi and coins per restore; the maintenance error rate pooled on the molecules (exact_ratio: observed over exact expected, on the laboratory's term) with its counting standard error, the losses counted and expected, chances, molecules and the expectation's step; the halves; pile-up pixels left out. Without the molecules' expectation it says so (hold_vs_law_status) and prints no maintenance error rate.
@@ -6668,8 +6672,12 @@ The covariance along the genome in the separated reading: 1 + (F - 1) p, with F 
 ### stage_witnesses.py::witnesses
 Stage 6 of identification: each called cell's independent witnesses, read from what the chain has already measured on the sample: its birthmarks stacked with brilliance weights (z >= 2), the ILC matched filter and the tools' stack, its own unique runs (held and bare, share at least 2 SE above 0), its own valleys, its molecules read by origin, each molecule's assignment over the present cells, the sibling markers that separate it from a cell of its own lineage, the second method's agreement, and the law fingerprint naming its type. Each witness is recorded as for or against; a cell two witnesses speak against is not confirmed: each_cell.cells[cell].confirmed = False and its separated score's status NOT_CONFIRMED. Planted check W_ID_WITNESSES.
 
+Evidence families (2026-12-14): three more witnesses join (the marker halves, family 2; the restore balance on the cell's own molecules and the Information Sphere's with-and-without angle, family 3), and the confirmation rule is the families' rule (stage_id_families.verdict) rather than a count of witnesses against. A cell not confirmed has its scores withheld with the reason.
+
 ### stage_compare.py::table
 Every identification tool's finding for each candidate cell, side by side, as Planck compared its separation methods: the Deconvolver's called share and interval, the all-cell fit, the second method (unconstrained inverse-variance), the banana (bounded posterior), the birthmarks stacked with brilliance weights, the matched filter (constrained ILC), the tools' own fit, molecules read by origin, the law channel, the cell's own evidence z, reliability by injection and the witnesses. A row for every cell any tool names. Each share-type reading is compared with the Deconvolver's share (agree when within 2 combined standard errors). Tools that read the same markers through the same model agree with one another by construction; the birthmark stack reads other CpGs and is the independent column. Nothing here changes a result.
+
+Readings grouped by evidence family (2026-12-14): family 1 the same markers through a different method, family 2 different CpGs (birthmarks, the two marker halves), family 3 different physics (molecules by origin); agreement is counted within each family, the Sphere and balance witnesses and the family verdict are shown for each cell.
 
 ### stage_compare.py::_d_se
 The standard error implied by a 95 % interval (its width over 3.92).
@@ -6682,4 +6690,16 @@ Every place a reading flags, side by side: one row per gene-library place with e
 
 ### stage_compare.py::where_table.put
 Adds one reading's flag to a place's row (a second flag from the same reading is added to its list).
+
+### stage_id_families.py::_theta
+The Fisher-Rao (Bhattacharyya) angle between two methylation levels, as the Law Sphere reads it.
+
+### stage_id_families.py::sphere_witness
+The Information Sphere's with-and-without test for each cell (evidence family 3). On every pixel with at least 10 calls that holds none of the call's markers, the sample's angle theta to the law's expected point, in chi-square form 4 n theta^2. For each cell, remove it, renormalize the others' shares, and read the rise of that sum. The genome is cut into 40 contiguous blocks and z is the total over its delete-one jackknife error, so the person's own departures and the overdispersion enter the error. A cell the sample carries raises the angle everywhere when removed: it supports when z >= 2. Genome-wide, outside the call's data, on a different metric.
+
+### stage_id_families.py::balance_witness
+The restore balance on the cell's own molecules (family 3): at the cell's unique held runs, the molecules read as its own keep the held-versus-lost balance BALANCE_OF_EPS of their loss rate. It supports presence when that loss is within the operating range of the law's for the cell (on the log scale, with the person-to-person width) and the molecules' share is at least 2 SE above 0. The balance is a one-to-one function of the loss rate, so it reads the same molecules as the held score; it witnesses presence because an absent cell's runs carry no maintained record. Single-strand bisulfite reads give no dyads directly; dyads need hairpin or duplex data.
+
+### stage_id_families.py::verdict
+The confirmation rule across evidence families: family 1 (same markers, different method) must hold, meaning the cell is called and the bounded posterior detects it; family 2 (different CpGs) or family 3 (different physics) must back it with at least one witness for; and the independent witnesses against (families 2 and 3) must not outnumber those for. Returns each family's witnesses for and against and the reason when a cell is not confirmed.
 

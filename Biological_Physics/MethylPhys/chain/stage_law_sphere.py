@@ -445,6 +445,8 @@ def match_cells(shares, cells):
         elif v and v > 0: out[k] = out.get(k, 0.0) + float(v)
     t = sum(out.values()); return ({c: v / t for c, v in out.items()} if t > 0 else {}), miss
 
+ECELL_MAX = 40   # cells whose own expected columns are kept (2026-12-14)
+
 def expect_v3(Ccpg, umap, shares, r=None, mols=None):
     """The law's expected point per pixel from the atlas v3, in the sample's own shares s_c:
        e_i = sum_c s_c law_level_c,i (a CpG where a share cell has no law level is left out); a_i = sum_c s_c m_c,i / n_c,i (the atlas's measured point);
@@ -463,6 +465,7 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
     cols = sorted(s); w = np.array([s[c] for c in cols])
     nU = int(umap.max()) + 1; Z = lambda: np.zeros(nU)
     Wc, Ec, Ac, Wo, Ho, Wn = Z(), Z(), Z(), Z(), Z(), Z(); TK = 32; Tc = np.zeros(nU * TK)
+    keepE = len(cols) <= ECELL_MAX; Ecell = np.zeros((nU, len(cols)), np.float32) if keepE else None   # 2026-12-14: each cell's own expected column (the Sphere's with-and-without witness)
     Cu = np.full(nU, -1, np.int64)   # Sphere-Globe wiring 2026-12-10: each pixel's chromosome (index into X['chromosomes']), layout for the Globe
     calls_all = np.asarray(Ccpg["calls_a"], float) + np.asarray(Ccpg["calls_b"], float); opp_all = np.asarray(Ccpg["opp"], float)
     chroms = sorted({f.split("/")[-1][len("law_level_"):-len(".parquet")] for f in V3.manifest(r) if f.startswith("tier1/law_level/")})
@@ -489,6 +492,8 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
         okH = (hw > 0) & np.isfinite(ep) & ok_i
         u = umap[np.clip(i, 0, len(umap) - 1)]; c = calls_all[np.clip(i, 0, len(calls_all) - 1)]; o = opp_all[np.clip(i, 0, len(opp_all) - 1)]
         Wc += np.bincount(u[okE], c[okE], nU); Ec += np.bincount(u[okE], (c * e)[okE], nU)
+        if keepE:
+            for j in range(len(cols)): Ecell[:, j] += np.bincount(u[okE], (c * lvq[:, j])[okE], nU).astype(np.float32)
         Wn += np.bincount(u[okA], c[okA], nU); Ac += np.bincount(u[okA], (c * a)[okA], nU)
         Wo += np.bincount(u[okH], o[okH], nU); Ho += np.bincount(u[okH], (o * ep)[okH], nU)
         t = np.clip(S["territory"].to_numpy(np.int64), 0, TK - 1); Tc += np.bincount((u * TK + t)[ok_i], minlength=nU * TK)
@@ -510,6 +515,9 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
         X = dict(e=np.where(Wc > 0, Ec / Wc, np.nan), a=np.where(Wn > 0, Ac / Wn, np.nan), eps=np.where(Wo > 0, Ho / Wo, np.nan),
                  eps_opp=Wo, territory=Tc.reshape(nU, TK).argmax(1), n_cpg_units=Tc.reshape(nU, TK).sum(1), chrom=Cu)
     X.update(status="OK", shares_used={c: round(v, 4) for c, v in s.items()}, unmatched=miss, chromosomes=chroms)
+    if keepE:
+        with np.errstate(invalid="ignore", divide="ignore"): X["e_cell"] = np.where(Wc[:, None] > 0, Ecell / np.maximum(Wc, 1e-300)[:, None], np.nan).astype(np.float32)
+        X["e_cells"] = list(cols); X["e_weights"] = [float(v) for v in w]
     if mols is not None:   # F702: per pixel, the counter's observed and exactly expected isolated losses, each molecule at its first call's pixel
         key = np.where((Mfirst >= 1) & (Mfirst < len(umap) - 1), umap[np.clip(Mfirst, 0, len(umap) - 1)], -1)
         X["origin"] = origin_weights(Lmix, Mlen, np.asarray(mols["w"], float))

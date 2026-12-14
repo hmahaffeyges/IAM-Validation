@@ -4,7 +4,7 @@ witnesses(o, Ccpg=None) changes the bundle o in place (o["candidate_witnesses"];
 
 
 
-def witnesses(o, _Ccpg=None):
+def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
     _ec = o.get("each_cell") if isinstance(o.get("each_cell"), dict) else {}
     _st = (((o.get("atlas_layers") or {}).get("identifier_stack") or {}).get("cells") or {})
     _W = {}; _unconf = []
@@ -14,8 +14,24 @@ def witnesses(o, _Ccpg=None):
         if _ln.get("applied") and _Ccpg is not None:
             _vw = (_ALv.valley_witness(_Ccpg, list((_ec.get("cells") or {}).keys()), float((_ln.get("held_axis") or {}).get("read")), float((_ln.get("bare_axis") or {}).get("law") or 0.013)).get("cells") or {})
     except Exception as _e_v: _vw = {}; o["valley_witness_error"] = f"{type(_e_v).__name__}: {_e_v}"[:200]
+    import stage_id_families as _FAM
+    _cf = ((o.get("cell_shares") or {}).get("confirmation") or {}); _hv = ((_cf.get("halves") or {}).get("cells") or {}); _bn = ((_cf.get("banana") or {}).get("cells") or {})
+    _sph = dict(status="NOT_RUN", reason="the Sphere's counts or expected point were not passed")
+    if C is not None and X is not None:
+        try:
+            _mk = ((o.get("identification_prep") or {}).get("marker_ids") or [])
+            _ex = sorted({int(umap[int(m)]) for m in _mk if umap is not None and 0 <= int(m) < len(umap)}) if _mk else None
+            _sph = _FAM.sphere_witness(C, X, exclude_units=_ex)
+        except Exception as _e_sp: _sph = dict(status="ERROR", reason=f"{type(_e_sp).__name__}: {_e_sp}"[:200])
+    _bal = {}
     for _c, _row in (_ec.get("cells") or {}).items():
         w = {}
+        _h = _hv.get(_c) or {}
+        if _h: w["marker_halves"] = bool(_h.get("shows_in_both") and _h.get("agree"))
+        _bw = _FAM.balance_witness(_row.get("held"))
+        if _bw is not None: w["restore_balance"] = _bw["supports"]; _bal[_c] = _bw
+        _sw = ((_sph.get("cells") or {}).get(_c) or {}) if isinstance(_sph, dict) else {}
+        if "supports" in _sw: w["sphere_with_without"] = bool(_sw["supports"])
         s_ = _st.get(_c) or {}
         if s_.get("stacked_share_over_se") is not None: w["birthmarks_stacked"] = bool(s_["stacked_share_over_se"] >= 2)
         bd = (_row.get("bare") or {}); hd = (_row.get("held") or {})
@@ -41,13 +57,15 @@ def witnesses(o, _Ccpg=None):
         lf = _row.get("law_fingerprint") or {}
         if lf.get("consistent_with_type") is not None: w["lawprint_names_the_type"] = bool(lf["consistent_with_type"])
         nfail = sum(1 for v in w.values() if v is False)
-        _W[_c] = dict(witnesses=w, against=nfail, confirmed=bool(nfail < 2))
-        if nfail >= 2: _unconf.append(_c)
+        _f1 = bool((_bn.get(_c) or {}).get("reading") == "detected") if _bn else True   # family 1: called (every row here is) and the bounded posterior detects it
+        _vd = _FAM.verdict(w, _f1)
+        _W[_c] = dict(witnesses=w, against=nfail, confirmed=_vd["confirmed"], families=_vd["families"], reason=_vd["reason"])
+        if not _vd["confirmed"]: _unconf.append(_c)
     o["candidate_witnesses"] = dict(status="OK", rule="each called cell's independent witnesses: its birthmarks stacked with brilliance weights (z >= 2), its own unique runs (its molecules' share at least 2 SE above 0), LAWPRINT naming its type; a cell two witnesses speak against is not confirmed and its scores are withheld",
-                                    cells=_W, not_confirmed=_unconf, valleys=_vw, siblings=((o.get("fragment_channel") or {}).get("siblings")), reliability_by_injection=((o.get("cell_shares") or {}).get("confirmation") or {}).get("reliability_by_injection"),
+                                    cells=_W, not_confirmed=_unconf, valleys=_vw, sphere=_sph, restore_balance=_bal, family_rule=_FAM.__doc__.split("A cell is CONFIRMED")[1].strip().replace("\n", " "), siblings=((o.get("fragment_channel") or {}).get("siblings")), reliability_by_injection=((o.get("cell_shares") or {}).get("confirmation") or {}).get("reliability_by_injection"),
                                     laboratory_split="the laboratory-split maps calibrate the laboratory term (atlas_layers.lab_split); a per-candidate split needs the call run on each laboratory's reference: owed")
     for _c in _unconf:
         if isinstance(_ec.get("cells", {}).get(_c), dict): _ec["cells"][_c]["confirmed"] = False
         _sp = (_ec.get("separated") or {}).get("cells") or {}
-        if isinstance(_sp.get(_c), dict): _sp[_c]["status"] = "NOT_CONFIRMED"; _sp[_c]["reason"] = "two independent witnesses speak against this cell's presence (candidate_witnesses)"
+        if isinstance(_sp.get(_c), dict): _sp[_c]["status"] = "NOT_CONFIRMED"; _sp[_c]["reason"] = "not confirmed across the evidence families (candidate_witnesses): " + (_W.get(_c) or {}).get("reason", "")
     return o

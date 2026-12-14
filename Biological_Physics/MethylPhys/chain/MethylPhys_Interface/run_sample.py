@@ -741,7 +741,7 @@ def _law_sphere(a, cnt, o):
         except Exception as e:
             if isinstance(o.get("each_cell"), dict): o["each_cell"]["separated"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     try:   # stage 6, the candidates' independent witnesses (ID-TOOLBOX, 2026-12-13), before any cell's score is reported
-        import stage_witnesses as _WIT; _WIT.witnesses(o, _Ccpg)
+        import stage_witnesses as _WIT; _WIT.witnesses(o, _Ccpg, C=C, X=_X3, umap=umap)
         try: import stage_compare as _CMP; o["identification_compare"] = _CMP.table(o)   # every tool's finding per candidate, side by side (2026-12-14)
         except Exception as _e_cmp: o["identification_compare"] = dict(status="ERROR", reason=f"{type(_e_cmp).__name__}: {_e_cmp}"[:200])
         try: o["where_compare"] = _CMP.where_table(o)   # every flagged place, named with its genes, with the readings that flagged it (2026-12-14)
@@ -1552,7 +1552,7 @@ def main():
                 _bv3, _nv3 = _SQv3.levels_at(_dsr[1], _Cv3["_cpg"])
                 try:   # ID-TOOLBOX (2026-12-13), Planck's order: masks, the calibration line on the axis CpGs, the sample's own noise, before the call
                     _prep = _SQv3.prepare_v3(_Cv3["_cpg"], _dsr[1], cells=[str(c) for c in _dsr[0]["cells"]]); _bv3, _nv3 = _prep["levels"], _prep["counts"]; _dsr = (_dsr[0], _prep["markers"])
-                    o["identification_prep"] = _prep["record"]
+                    o["identification_prep"] = _prep["record"]; o["identification_prep"]["marker_ids"] = [int(float(x)) for x in _prep["markers"]]   # the call's markers, kept out of the Sphere witness (2026-12-14)
                 except Exception as _e_pr: _prep = None; o["identification_prep"] = dict(status="ERROR", reason=f"{type(_e_pr).__name__}: {_e_pr}"[:200])
             o["sequencing_ruler"] = dict(deconvolver="Atlas_IAMCell_v3 (74 cell types)" if _dsr is not None else "NOT AVAILABLE: Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing",
                                          markers=(len(_dsr[1]) if _dsr is not None else 0), markers_read=(len(_bv3) if _bv3 else 0))
