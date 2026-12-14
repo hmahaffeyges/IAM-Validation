@@ -6657,3 +6657,6 @@ Every identification tool's finding for each candidate cell, side by side, as Pl
 ### stage_compare.py::_d_se
 The standard error implied by a 95 % interval (its width over 3.92).
 
+### stage_compare.py::table.add
+Adds one tool's share and standard error to the row, and records whether it agrees with the Deconvolver's share within 2 combined standard errors.
+

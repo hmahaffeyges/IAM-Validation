@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **71 Python files** holding **1123 functions** (nested ones included); 1122 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **71 Python files** holding **1123 functions** (nested ones included); 1123 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -10199,6 +10199,12 @@ Every identification tool's finding for each candidate cell, side by side, as Pl
 The standard error implied by a 95 % interval (its width over 3.92).
 
 *Code:* `stage_compare.py` line 21 (3 lines) · arguments: iv · calls: not called on the traced runs
+
+### `stage_compare.py::table.add`
+
+Adds one tool's share and standard error to the row, and records whether it agrees with the Deconvolver's share within 2 combined standard errors.
+
+*Code:* `stage_compare.py` line 44 (4 lines) · arguments: key, x, se · calls: not called on the traced runs
 
 ## How the references are split and loaded
 
