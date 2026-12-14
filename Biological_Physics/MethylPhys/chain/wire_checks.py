@@ -1671,7 +1671,7 @@ def W_NILC(seed=29, reps=40):
     templates, each site drawn from the template plus its own template and donor spread (Normal) and 0.02 technical noise. Each cell's fraction
     must come back unbiased (mean error within 2 SE over the replicates) and inside its own reported 2-sigma interval in at least 0.90 of the
     cell-replicates (k = 2 gives 0.954)."""
-    import stage_toolkit as TK
+    import stage_toolkit as TK, pandas as pd
     D, N, CM = TK._atlas_e(None); rng = np.random.default_rng(seed); K = len(N.cells)
     base = np.array([0.01, 0.06, 0.03, 0.04, 0.08, 0.10, 0.50, 0.05, 0.04, 0.04, 0.03, 0.02][:K]); base = base / base.sum()
     err = []; cov = []
