@@ -50,7 +50,9 @@ import numpy as np
 import stage_law_constants as LC
 import stage_iamcell_atlas as V3
 
-SET_ASIDE_NAMES = ("chrX", "chrY", "chrM", "allelic candidate")   # names of the dictionary's mask bits set aside from autosomal readings
+BLACKLIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Mappability_Blacklist", "hg19-blacklist.v2.bed.gz")
+BLACKLIST_BIT, BLACKLIST_NAME = 64, "ENCODE Blacklist v2 (problematic regions)"   # 2026-12-14: regions where reads pile up or cannot be placed uniquely
+SET_ASIDE_NAMES = ("chrX", "chrY", "chrM", "allelic candidate", BLACKLIST_NAME)   # names of the mask bits set aside from autosomal readings
 PURITY_MIN = 0.85   # rule K18 (F663, 2026-12-08): a coefficient read across a type's atlas libraries uses only libraries at this purity or above (a rule, not a law value)
 
 
@@ -61,6 +63,7 @@ def _dictionary(r):
 def mask_bits(r):
     """The dictionary's mask bits as {bit: name} and the bits set aside (an OR of the bits whose names are in SET_ASIDE_NAMES)."""
     mb = {int(k): str(v) for k, v in (_dictionary(r).get("mask_bits") or {}).items()}
+    if BLACKLIST and os.path.exists(BLACKLIST): mb[BLACKLIST_BIT] = BLACKLIST_NAME   # the chain's own bit, beside the atlas dictionary's
     aside = 0
     for b, nm in mb.items():
         if nm in SET_ASIDE_NAMES: aside |= b
@@ -69,12 +72,34 @@ def mask_bits(r):
 
 def mask_index(r, n):
     """Per CpG index (1-based, arrays of length n + 2) the mask bits of tier1 sites, every chromosome the manifest lists."""
-    mk = np.zeros(n + 2, np.uint8)
+    mk = np.zeros(n + 2, np.uint8); BL = blacklist()
     chroms = sorted(f.split("/")[-1][len("sites_"):-len(".parquet")] for f in V3.manifest(r) if f.startswith("tier1/sites/"))
     for ch in chroms:
         S = V3.layer("sites", ch, ["mask"], r=r); i = S["cpg"].to_numpy(np.int64); ok = (i >= 1) & (i <= n)
         mk[i[ok]] = S["mask"].to_numpy(np.uint8)[ok]
+        if BL is not None and ch in BL and "pos" in S.columns:   # the ENCODE Blacklist v2 regions, by each CpG's hg19 position
+            st, en = BL[ch]; pos = S["pos"].to_numpy(np.int64); k = np.searchsorted(st, pos, "right") - 1
+            inb = (k >= 0) & (pos < en[np.clip(k, 0, len(en) - 1)]) & ok
+            mk[i[inb]] |= np.uint8(BLACKLIST_BIT)
     return mk, chroms
+
+
+def blacklist():
+    """The ENCODE Blacklist v2 (hg19) as {chrom: (starts, ends)}, merged and sorted (BED, 0-based half-open); None when the file is absent."""
+    if not BLACKLIST or not os.path.exists(BLACKLIST): return None
+    import gzip
+    R_ = {}
+    for ln in gzip.open(BLACKLIST, "rt"):
+        f = ln.split("\t")
+        if len(f) >= 3: R_.setdefault(f[0], []).append((int(f[1]), int(f[2])))
+    out = {}
+    for ch, iv in R_.items():
+        iv.sort(); m = [list(iv[0])]
+        for a, b in iv[1:]:
+            if a <= m[-1][1]: m[-1][1] = max(m[-1][1], b)
+            else: m.append([a, b])
+        out[ch] = (np.array([x[0] for x in m], np.int64), np.array([x[1] for x in m], np.int64))
+    return out
 
 
 def set_aside_calls(Ccpg, mk, bits):

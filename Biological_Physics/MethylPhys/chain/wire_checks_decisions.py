@@ -68,6 +68,36 @@ def W_PLATFORM_METER(seed=41, n_mix=16, depth=20, q_s=0.03, q_ref=0.004):
 
 
 def W_SET_ASIDE():
+    """The atlas dictionary's set-aside bits, the chain's ENCODE Blacklist bit switched off (it has its own check, W_SET_ASIDE_BLACKLIST)."""
+    import stage_atlas_layers as AL
+    _bl = AL.BLACKLIST; AL.BLACKLIST = None
+    try: return _W_SET_ASIDE()
+    finally: AL.BLACKLIST = _bl
+
+
+def W_SET_ASIDE_BLACKLIST():
+    """The ENCODE Blacklist bit (2026-12-14) on the synthetic atlas (13,000 CpGs on chr1 at 9 bp spacing): a planted list of two regions,
+    chr1:9,000-18,000 and chr1:45,000-45,900 (BED, half-open), plus one on chr2 the atlas does not have. (a) Exactly the CpGs inside take bit 64
+    (1,000 + 100) and nothing else changes; (b) they leave the readings beside the dictionary's own set-aside bits and are named; (c) with the
+    file absent the bit is not named and nothing more is set aside."""
+    import gzip, tempfile, stage_atlas_layers as AL, wire_checks as WC
+    n = 13000; d, P = WC._WAL_atlas(n); f = os.path.join(tempfile.mkdtemp(), "bl.bed.gz")
+    with gzip.open(f, "wt") as fh: fh.write("chr1\t9000\t18000\tHigh Signal Region\nchr1\t45000\t45900\tLow Mappability\nchr2\t0\t100000\tHigh Signal Region\n")
+    _bl = AL.BLACKLIST
+    try:
+        AL.BLACKLIST = None; mk0, _ = AL.mask_index(d, n)
+        AL.BLACKLIST = f; mk1, _ = AL.mask_index(d, n); bits, aside = AL.mask_bits(d)
+        pos = np.arange(1, n + 1) * 9; want = ((pos >= 9000) & (pos < 18000)) | ((pos >= 45000) & (pos < 45900))
+        got = (mk1[1:n + 1] & AL.BLACKLIST_BIT) > 0
+        ok_a = bool((got == want).all()) and int(got.sum()) == int(want.sum()) and bool(((mk1 & ~np.uint8(AL.BLACKLIST_BIT)) == mk0).all())
+        ok_b = bits.get(AL.BLACKLIST_BIT) == AL.BLACKLIST_NAME and bool(aside & AL.BLACKLIST_BIT)
+        AL.BLACKLIST = f + ".absent"; bits2, aside2 = AL.mask_bits(d); mk2, _ = AL.mask_index(d, n)
+        ok_c = AL.BLACKLIST_BIT not in bits2 and bool((mk2 == mk0).all())
+    finally: AL.BLACKLIST = _bl
+    return ok_a and ok_b and ok_c, dict(in_regions=int(got.sum()), expected=int(want.sum()), checks=dict(exact=ok_a, named=ok_b, absent=ok_c))
+
+
+def _W_SET_ASIDE():
     import stage_atlas_layers as AL, stage_law_sphere as LS, wire_checks as WC
     n = 13000; d, P = WC._WAL_atlas(n); rng = np.random.default_rng(3)
     C = {k: rng.integers(1, 9, n + 2).astype(np.float64) for k in ("err", "opp", "meth_a", "calls_a", "meth_b", "calls_b", "held", "unm", "loose", "gerr", "gopp")}
@@ -201,7 +231,7 @@ def W_LAWREF_MAIN(seed=17):
     return all(checks.values()), dict(checks=checks, law_levels_used=rec["law_levels_used"], cells_on_the_law=rec["cells_on_the_law"], planted={R["cells"][j]: round(sh[R["cells"][j]], 4) for j in (0, 5, 9)})
 
 
-CHECKS = dict(W_PLATFORM_METER=W_PLATFORM_METER, W_SET_ASIDE=W_SET_ASIDE, W_GOF_COV=W_GOF_COV, W_RETIRED=W_RETIRED, W_FRAG_PUBLISHED=W_FRAG_PUBLISHED,
+CHECKS = dict(W_PLATFORM_METER=W_PLATFORM_METER, W_SET_ASIDE=W_SET_ASIDE, W_SET_ASIDE_BLACKLIST=W_SET_ASIDE_BLACKLIST, W_GOF_COV=W_GOF_COV, W_RETIRED=W_RETIRED, W_FRAG_PUBLISHED=W_FRAG_PUBLISHED,
               W_CLOCK_V3=W_CLOCK_V3, W_LAWREF_MAIN=W_LAWREF_MAIN)
 
 if __name__ == "__main__":

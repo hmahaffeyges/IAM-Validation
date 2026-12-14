@@ -5728,10 +5728,10 @@ A run that stops writes a bundle (2026-12-12). When the one button exits with co
 Stage 7: the unmethylated admixture the calibration line measured (1 - b, when at least 2 standard errors above 0) and the bare axis's law level, given to the separated score as its known background part; nothing when the line was not applied.
 
 ### stage_atlas_layers.py::mask_bits
-Reads `tier0/dictionary.json` key `mask_bits` ({bit: name}). Returns the map and the bits set aside from autosomal readings: those named chrX, chrY, chrM and allelic candidate. No law pieces.
+The mask bits as {bit: name} (the atlas dictionary's, plus bit 64 'ENCODE Blacklist v2 (problematic regions)' when the chain's list is present) and the bits set aside from every per-CpG law reading: chrX, chrY, chrM, allelic candidates and the blacklist regions.
 
 ### stage_atlas_layers.py::mask_index
-Reads the `mask` column of `tier1/sites/sites_<chr>.parquet` for every chromosome in the manifest. Returns one byte of mask bits for each CpG index (1-based). No law pieces.
+Per CpG index the mask bits of the atlas v3 sites (the dictionary's bits: chrX, chrY, chrM, allelic candidate, all-bare, array-visible), every chromosome the manifest lists; plus the chain's own bit 64 for every CpG whose hg19 position lies inside an ENCODE Blacklist v2 region (2026-12-14), read from the sites layer's positions.
 
 ### stage_atlas_layers.py::set_aside_calls
 Reads the sample's per-CpG calls (both read halves) and the mask index. Output: `atlas_layers.set_aside.by_bit[<name>] = {bit, cpgs, calls}` and `calls_total`. No law pieces.
@@ -5847,6 +5847,9 @@ A witness for each called cell (stage 6, 2026-12-13): the sample's level over th
 
 ### stage_atlas_layers.py::run_places
 Each unmethylated run as a place: stray marks observed against the law's stray level mixed in the shares (plus the conversion meter), a counting z, Benjamini-Hochberg at 5 % on the gain side; the 300 strongest runs with chromosome and hg19 span go into the record for the where table. The z is counting only (the person-to-person width and overdispersion are not in it), and the record says so.
+
+### stage_atlas_layers.py::blacklist
+Reads the ENCODE Blacklist v2 for hg19 (Runtime Matrices/Mappability_Blacklist/hg19-blacklist.v2.bed.gz; Amemiya, Kundaje and Boyle 2019) as merged, sorted intervals per chromosome (BED, 0-based half-open); None when the file is absent.
 
 ### stage_fragments.py::windows
 Reads one chromosome's sorted CpG positions (bp). For each CpG it returns the first and one-past-last index of the CpGs within ±83 bp (FRAGMENT_BP 167 // 2), i.e. the CpGs one 167 bp cell-free fragment centered on it can carry together. Geometry only (chromatosome, Lo et al. 2010; Snyder et al. 2016); no law piece. Output: two index arrays.
@@ -6938,4 +6941,13 @@ The summary page and the main report, as HTML, with its own contents entries.
 
 ### report_front.py::regions
 Section 3.2: the regions table from the Locator's gain and loss places, ranked by z (q saturates near the floating-point floor at plasma depth): locus (hg19), nearest gene and its relation, feature (CpG island or domain block), site class (unmethylated sites gaining marks, or held sites losing them), direction, CpGs, array probes (0 = array-blind), observed over expected, z, q, beyond the operating limit, and every tool that also flags the place (where_compare). Returns the HTML and the places for the summary page.
+
+### wire_checks_decisions.py::W_SET_ASIDE_BLACKLIST
+Planted check of the blacklist bit: on the synthetic atlas, a planted list of two regions marks exactly the 1,100 CpGs inside them, names the bit beside the dictionary's set-aside bits, and with the file absent changes nothing.
+
+### wire_checks_decisions.py::W_SET_ASIDE
+The atlas dictionary's set-aside bits on the synthetic atlas, with the chain's blacklist bit switched off (it has its own check).
+
+### wire_checks_decisions.py::_W_SET_ASIDE
+The body of W_SET_ASIDE: the set-aside CpGs are zeroed in every count array, their calls recorded per bit, the record shared with the atlas-layer readings, and nothing changes without the atlas.
 
