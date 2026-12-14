@@ -1921,6 +1921,24 @@ def W_ID_WITNESSES():
 CHECKS["W_ID_WITNESSES"] = W_ID_WITNESSES
 
 
+
+
+def W_ID_COMPARE():
+    """The side-by-side table (2026-12-14) on a planted record: cell X read alike by every tool (all agree), cell Y whose birthmark stack
+    disagrees, cell Z named only by its birthmarks (it gets a row, not called). Each reading is taken from its own section."""
+    import stage_compare as SC
+    o = dict(cell_shares=dict(cells=[dict(cell="X", share=0.5, interval_95=[0.46, 0.54]), dict(cell="Y", share=0.04, interval_95=[0.02, 0.06]), dict(cell="Z", share=0.0, interval_95=[0, 0])],
+                              cells_called=["X", "Y"], confirmation=dict(second_method=dict(X=dict(share=0.49, se=0.02), Y=dict(share=0.035, se=0.01)), z=dict(X=30, Y=6),
+                              banana=dict(cells=dict(X=dict(reading="detected", mean=0.5, interval_95=[0.47, 0.53]), Y=dict(reading="detected", mean=0.04, interval_95=[0.02, 0.06]))))),
+             atlas_layers=dict(identifier_stack=dict(cells=dict(X=dict(stacked_share=0.51, stacked_share_se=0.01, stacked_share_over_se=51), Y=dict(stacked_share=-0.03, stacked_share_se=0.002, stacked_share_over_se=-15),
+                                                                Z=dict(stacked_share=0.05, stacked_share_se=0.01, stacked_share_over_se=5)))),
+             deconv_tools=dict(cells=[dict(cell="X", share=0.5, se=0.02, filter_share=0.52, filter_se=0.03)], read_origin=dict(cells=dict(X=dict(read_share=0.5, read_share_se=0.02)))))
+    R = {r["cell"]: r for r in SC.table(o)["cells"]}
+    ok = set(R) == {"X", "Y", "Z"} and R["X"]["agreement"]["agree"] == R["X"]["agreement"]["made"] == 6 and "birthmarks" in R["Y"]["agreement"]["disagree"] and not R["Z"]["called"]
+    return ok, {k: v["agreement"] for k, v in R.items()}
+CHECKS["W_ID_COMPARE"] = W_ID_COMPARE
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

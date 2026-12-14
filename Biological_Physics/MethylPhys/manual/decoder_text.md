@@ -6651,3 +6651,9 @@ The covariance along the genome in the separated reading: 1 + (F - 1) p, with F 
 ### stage_witnesses.py::witnesses
 Stage 6 of identification: each called cell's independent witnesses, read from what the chain has already measured on the sample: its birthmarks stacked with brilliance weights (z >= 2), the ILC matched filter and the tools' stack, its own unique runs (held and bare, share at least 2 SE above 0), its own valleys, its molecules read by origin, each molecule's assignment over the present cells, the sibling markers that separate it from a cell of its own lineage, the second method's agreement, and the law fingerprint naming its type. Each witness is recorded as for or against; a cell two witnesses speak against is not confirmed: each_cell.cells[cell].confirmed = False and its separated score's status NOT_CONFIRMED. Planted check W_ID_WITNESSES.
 
+### stage_compare.py::table
+Every identification tool's finding for each candidate cell, side by side, as Planck compared its separation methods: the Deconvolver's called share and interval, the all-cell fit, the second method (unconstrained inverse-variance), the banana (bounded posterior), the birthmarks stacked with brilliance weights, the matched filter (constrained ILC), the tools' own fit, molecules read by origin, the law channel, the cell's own evidence z, reliability by injection and the witnesses. A row for every cell any tool names. Each share-type reading is compared with the Deconvolver's share (agree when within 2 combined standard errors). Tools that read the same markers through the same model agree with one another by construction; the birthmark stack reads other CpGs and is the independent column. Nothing here changes a result.
+
+### stage_compare.py::_d_se
+The standard error implied by a 95 % interval (its width over 3.92).
+

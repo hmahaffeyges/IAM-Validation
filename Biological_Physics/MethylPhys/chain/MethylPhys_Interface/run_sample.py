@@ -742,6 +742,8 @@ def _law_sphere(a, cnt, o):
             if isinstance(o.get("each_cell"), dict): o["each_cell"]["separated"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     try:   # stage 6, the candidates' independent witnesses (ID-TOOLBOX, 2026-12-13), before any cell's score is reported
         import stage_witnesses as _WIT; _WIT.witnesses(o, _Ccpg)
+        try: import stage_compare as _CMP; o["identification_compare"] = _CMP.table(o)   # every tool's finding per candidate, side by side (2026-12-14)
+        except Exception as _e_cmp: o["identification_compare"] = dict(status="ERROR", reason=f"{type(_e_cmp).__name__}: {_e_cmp}"[:200])
     except Exception as e: o["candidate_witnesses"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if _SE is not None:   # the whole-sample maintenance error rate in a mixture, from the Law Sphere and each cell's score (moved here 2026-12-13)
         try: o["maintenance_in_mixture"] = _SE.mixture_maintenance(rec.get("whole") if rec.get("status") == "OK" else None, o.get("each_cell"))
