@@ -207,10 +207,13 @@ def per_cell(B):
             return f"{_f(val)} ± {_f(se, 2)} <small>({lo:.3f} to {hi:.3f})</small>", vd
         import stage_law_constants as L
         hv, hvd = cell_reading(h, "A_cell", "A_se", L.SD_PERSON_LN_HELD); bv, bvd = cell_reading(b, "B_cell", "B_se", L.SD_PERSON_LND_BARE)
-        out = [x for x in (hvd, bvd) if x and x != "inside"]
-        rows.append([E(c), _f((sh.get(c) or {}).get("share") or v.get("share")), hv, bv, _f((v.get("entropy") or {}).get("reading") if isinstance(v.get("entropy"), dict) else v.get("entropy")),
-                     ("<b class='out'>" + E(", ".join(sorted(set(out)))) + "</b>") if out else ("<b class='in'>inside</b>" if (hvd or bvd) else "–")])
-    return (_tbl(["Cell", "Share", "Maintenance (held side, A) ± SE (range)", "De novo writing (unmethylated side, B) ± SE (range)", "Entropy", "Where it sits"], rows)
+        sp = (((B.get("each_cell") or {}).get("separated") or {}).get("cells") or {}).get(c) or {}
+        sv, svd = cell_reading(sp, "A_sep", "A_se", L.SD_PERSON_LN_HELD)   # the same cell's maintenance by component separation (every CpG all called cells hold)
+        out = [x for x in (hvd, bvd, svd) if x and x != "inside"]
+        rows.append([E(c), _f((sh.get(c) or {}).get("share") or v.get("share")), hv, sv, bv, _f((v.get("entropy") or {}).get("reading") if isinstance(v.get("entropy"), dict) else v.get("entropy")),
+                     ("<b class='out'>" + E(", ".join(sorted(set(out)))) + "</b>") if out else ("<b class='in'>inside</b>" if (hvd or bvd or svd) else "–")])
+    return (_tbl(["Cell", "Share", "Maintenance at its own held runs (A) ± SE (range)", "Maintenance by separation (A) ± SE (range)", "De novo writing (unmethylated side, B) ± SE (range)", "Entropy", "Where it sits"], rows)
+            + "<p class='note'>Maintenance is read two ways, side by side: at the cell's own held runs (molecules only it keeps marked; few for blood cells, whose identity sits on the unmethylated side), and by separating the whole sample's losses at every CpG all called cells hold into each cell's part (every cell, the shares' errors carried). Where both read, they should agree.</p>"
             + "<p class='note'>Each cell's readings on the law's scale: 1 is the law's point for that cell type; the range is its operating range against the law (k = 2), "
               "the cell's own counting error with the person-to-person width. Right of 1 is more writing (toward the full surface), left is less (toward the floor). "
               "An exceedance is re-checked and monitored, never a diagnosis.</p>")

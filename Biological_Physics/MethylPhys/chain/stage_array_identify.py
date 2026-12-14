@@ -150,8 +150,9 @@ def array_needed(beta, shares, panel, intervals=None, min_probes=NEEDED_MIN_PROB
         blk = np.array_split(np.arange(n), B); jk = np.array([np.mean(np.delete(sp, ix)) for ix in blk])
         se = float(np.sqrt((B - 1) / B * np.sum((jk - jk.mean()) ** 2)))
         iv = (intervals or {}).get(c) or [s, s]; ses = (float(iv[1]) - float(iv[0])) / 3.92
-        z = (m - s) / max((se ** 2 + ses ** 2) ** 0.5, 1e-9)
-        out[c] = dict(status="OK", probes=n, basis=basis, share=round(s, 5), share_se=round(ses, 5), share_at_own_probes=round(m, 5), se=round(se, 5), z=round(z, 3), needed=bool(z >= -2.0))
+        z = (m - s) / max((se ** 2 + ses ** 2) ** 0.5, 1e-9)   # arrays keep the share test: the probe estimate is linear (a present cell reads its full share) and a stand-in leaves a residue, not zero
+        out[c] = dict(status="OK", probes=n, basis=basis, share=round(s, 5), share_se=round(ses, 5), share_at_own_probes=round(m, 5), se=round(se, 5), z=round(z, 3),
+                      readability=round(m / s, 4) if s else None, needed=bool(z >= -2.0))
     return dict(status="OK", line=dict(a=round(a_, 5), g=round(g_, 5), probes_all_unmethylated=nlo, probes_all_held=nhi,
                                        what="the array's level scale on its own fixed probes, so the platform's offset is not read as a cell"),
                 cells=out, refit_without=sorted(c for c, r in out.items() if r.get("status") == "OK" and not r["needed"]),

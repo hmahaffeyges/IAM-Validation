@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **73 Python files** holding **1152 functions** (nested ones included); 1152 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **73 Python files** holding **1153 functions** (nested ones included); 1153 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -127,10 +127,10 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 120 | 11 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
-| `stage_witnesses.py` | 189 | 5 | 0 | 0 |
+| `stage_witnesses.py` | 206 | 6 | 0 | 0 |
 | `stage_compare.py` | 161 | 5 | 0 | 0 |
 | `stage_id_families.py` | 85 | 4 | 0 | 0 |
-| `stage_array_identify.py` | 159 | 7 | 0 | 0 |
+| `stage_array_identify.py` | 160 | 7 | 0 | 0 |
 | `tools/build_atlas_calibration.py` | 38 | 2 | 0 | 0 |
 | `tools/chain_trace.py` | 234 | 23 | 0 | 0 |
 | `stage_neighbor_protection.py` | 121 | 8 | 0 | 0 |
@@ -142,7 +142,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_entropy_law.py` | 330 | 16 | 0 | 0 |
 | `stage_atlas_layers.py` | 671 | 33 | 0 | 0 |
 | `stage_percell_law.py` | 263 | 11 | 0 | 0 |
-| `stage_percell_sep.py` | 130 | 3 | 0 | 0 |
+| `stage_percell_sep.py` | 135 | 3 | 0 | 0 |
 | `stage_conv_corr.py` | 72 | 6 | 0 | 0 |
 | `stage_where.py` | 321 | 17 | 0 | 0 |
 | `stage_where_groups.py` | 77 | 4 | 0 | 0 |
@@ -10248,29 +10248,21 @@ Writes this process's call counts per chain function (counts_<pid>.json); a fork
 
 ### `stage_percell_sep.py::fit`
 
-The core of component separation. At CpGs every called cell holds, the sample's unmethylated fraction is fitted by weighted least squares as a constant (loss no called cell explains: an unnamed cell, conversion) plus each cell's law held-error pattern times g_c = T f_c a_c; weights are calls over the law's binomial variance. a_c = g_c / (T f_c). Counting error from the fit's covariance scaled by the Pearson dispersion (never below binomial); the share's standard error carried through f_c; a cell whose pattern is collinear with the others' (variance inflation above 50) is not assessable.
+Fits the whole sample's losses at every CpG all called cells hold as the sum of each cell's part (component separation) plus an unexplained loss, weighted by counting and the person term (noise map 1). The fit's scatter (Pearson dispersion) is judged against the sample's own copy overdispersion phi_ref, measured from its two read halves at the same CpGs (2026-12-14): beyond phi_ref x (1 + 2 sqrt(2/dof)) a writer the shares do not name is present and the values are kept but not reported as the cells' scores. Judged against counting alone (the earlier limit), every cell of every known-answer sample was flagged although every writer was named (scatter 1.37 against read-half noise 1.53); against the measured noise only the sample with a missed 25 % megakaryocyte share is flagged (3.12 against 1.49). Planted check W_SEP_PHI.
 
-Person term (2026-12-13): each site's weight is 1 / (q(1 - q)/n + sum_c f_c^2 sigma2_c,i), sigma2 from noise map 1 (the atlas's donor halves less their counting part, tier1 sigma2, floored at 0 per site). With it the dispersion should read near 1, the check that the noise maps do their job; the dispersion scales the errors only when it exceeds 1.
-
-The unknown cell as a known part (2026-12-13): off, the unknown cell's expected loss at each site, is taken from the level and added to the weights' variance; the cells and the unexplained loss are fitted to the rest. Model check: the raw Pearson dispersion against counting's limit 1 + 2 sqrt(2 / degrees of freedom); beyond it a writer the shares do not name is present, and each cell's value is kept with status MODEL_INCOMPLETE and that reason, not reported as its score.
-
-*Code:* `stage_percell_sep.py` line 32 (40 lines) · arguments: E, n, u, f, T, sd_f, S2, off · calls: not called on the traced runs · constants read: `INFL`, `MIN_CALLS`, `MIN_SITES`, `VIF_MAX`
+*Code:* `stage_percell_sep.py` line 32 (41 lines) · arguments: E, n, u, f, T, sd_f, S2, off, phi_ref · calls: not called on the traced runs · constants read: `INFL`, `MIN_CALLS`, `MIN_SITES`, `VIF_MAX`
 
 ### `stage_percell_sep.py::read`
 
-Reads each called cell's maintenance on the law by component separation: loads the atlas v3 law_level and cls layers for the called cells chromosome by chromosome, keeps CpGs all of them hold, takes the sample's calls and unmethylated calls there from the per-CpG counts, and calls fit with the Deconvolver's shares and their standard errors (from the bootstrap intervals). Runs after every identification tool; reported beside the unique-runs reading as each_cell.separated.
+Gathers every CpG all called cells hold (atlas v3 classes), the law's expected loss there for each cell, the counts and noise map 1's person variance, measures the sample's copy overdispersion from its read halves at those CpGs (stage_deconv_tools.measure_phi), and calls fit; the unknown and background shares enter as fixed offsets.
 
-unknown_share (2026-12-13): the Deconvolver's unknown-cell share. The called cells' shares are scaled to 1 - unknown_share (not to 1), and the unknown cell enters the fit on the law, its held error at each site the called cells' mean there (the same local looseness).
-
-background_share (2026-12-13): the Deconvolver's background share. The called cells' shares are scaled to 1 less the unknown's and the background's shares; the background enters the fit as a known part, losing every held call but its stray level, the background column's median level in the Deconvolver's fit (cell_shares.background.level_median).
-
-*Code:* `stage_percell_sep.py` line 89 (41 lines) · arguments: Ccpg, shares, share_sd, r, min_share, unknown_share, background_share, background_level · calls: not called on the traced runs · constants read: `INFL`
+*Code:* `stage_percell_sep.py` line 90 (45 lines) · arguments: Ccpg, shares, share_sd, r, min_share, unknown_share, background_share, background_level · calls: not called on the traced runs · constants read: `INFL`
 
 ### `stage_percell_sep.py::_infl`
 
 The covariance along the genome in the separated reading: 1 + (F - 1) p, with F the share-weighted sum_factor at the mean run of consecutive CpGs used and p the person term's mean share of each site's variance; multiplies the fit's covariance.
 
-*Code:* `stage_percell_sep.py` line 74 (13 lines) · arguments: idx, E, n, S2, f, T, cols, r · calls: not called on the traced runs
+*Code:* `stage_percell_sep.py` line 75 (13 lines) · arguments: idx, E, n, S2, f, T, cols, r · calls: not called on the traced runs
 
 ### `stage_witnesses.py::witnesses`
 
@@ -10280,31 +10272,45 @@ Evidence families (2026-12-14): three more witnesses join (the marker halves, fa
 
 ADDED 2026-12-14 (ID-CONFIRM-STRICT): each cell's needed-share test is a witness (share_at_own_bare_runs) and is decisive: a cell that fails is not confirmed whatever the family vote, and is listed in refit_without; the record keeps needed, refit_without and needed_rule.
 
-*Code:* `stage_witnesses.py` line 34 (73 lines) · arguments: o, _Ccpg, C, X, umap · calls: not called on the traced runs · constants read: `NEEDED_RULE`
+*Code:* `stage_witnesses.py` line 51 (73 lines) · arguments: o, _Ccpg, C, X, umap · calls: not called on the traced runs · constants read: `NEEDED_RULE`
 
 ### `stage_witnesses.py::witnesses_array`
 
 Stage 6 on an array: each called cell's witnesses an array can give, by family (the second method, family 1; the marker halves and the birthmark stack, family 2; the Sphere's with-and-without angle, family 3) and the family rule. Molecule witnesses and the law fingerprint need reads and do not exist on arrays; the record says so. An unconfirmed cell's per-cell array readings are marked withheld with the reason.
 
-*Code:* `stage_witnesses.py` line 109 (37 lines) · arguments: o · calls: not called on the traced runs
+*Code:* `stage_witnesses.py` line 126 (37 lines) · arguments: o · calls: not called on the traced runs
 
 ### `stage_witnesses.py::add_footprint`
 
 The nucleosome footprint as an evidence-family-3 witness (2026-12-14), run after the fragment channel. Each called cell's coverage dip at its own unique unmethylated runs (fragment_channel.F2). The full dip of a pure cell is calibrated in the sample on its brightest confirmed cell (dip over share), as Planck sets its gain on its brightest calibrator. A cell supports when its dip is at least 2 SE and not more than 2 SE below share x full dip; it speaks against when the dip falls more than 2 SE below that prediction. The family verdict is recomputed, a newly unconfirmed cell's scores are withheld with the reason, and both side-by-side tables are rebuilt. Needs a BAM (fragment ends).
 
-*Code:* `stage_witnesses.py` line 151 (38 lines) · arguments: o · calls: not called on the traced runs · constants read: `FOOTPRINT_Z`
+*Code:* `stage_witnesses.py` line 168 (38 lines) · arguments: o · calls: not called on the traced runs · constants read: `FOOTPRINT_Z`
 
 ### `stage_witnesses.py::needed`
 
 The needed-share test (ID-CONFIRM-STRICT, 2026-12-14). For one called cell: its molecule share pi at its own unmethylated runs (runs every other atlas cell holds methylated; the unmethylated-side reading of each_cell) against its called share. z = (pi - share) / sqrt(se_share^2 + se_pi^2), with se_share from the 95 % interval (width / 3.92) and se_pi = sqrt(phi pi (1 - pi) / molecules), phi = 2 (the copy overdispersion from read halves). Needed when z >= -2 (one-sided, k = 2). None when the unmethylated side was not read or fewer than 30 molecules. Only the cell, or a tissue the atlas does not hold, leaves unmethylated molecules at those runs, so a lookalike standing in for an unnamed tissue, or a relative, carries far less than its share there.
 
-*Code:* `stage_witnesses.py` line 23 (9 lines) · arguments: row, share_rec, phi · calls: not called on the traced runs · constants read: `NEEDED_K`, `NEEDED_MIN_MOLECULES`
+*Code:* `stage_witnesses.py` line 40 (9 lines) · arguments: row, share_rec, phi · calls: not called on the traced runs · constants read: `NEEDED_MIN_MOLECULES`
 
 ### `stage_witnesses.py::_pi_se`
 
 Counting SE of a molecule share over the molecules read, inflated by the copy overdispersion phi. Replaces the rate's SE that the unique-runs witnesses had used for the molecule share.
 
-*Code:* `stage_witnesses.py` line 15 (6 lines) · arguments: d, phi · calls: not called on the traced runs
+*Code:* `stage_witnesses.py` line 16 (6 lines) · arguments: d, phi · calls: not called on the traced runs
+
+### `stage_witnesses.py::present_or_standin`
+
+The needed decision (2026-12-14): two states for a called cell at its own runs or probes. Present: its own molecules (or level movement)
+are there in proportion to its share, m ~ N(r s, sqrt(se_s^2 + se_m^2)) with r its readability there (r = 1 when every one of its molecules
+reads as its own). Stand-in: almost none are, m ~ N(0, se_m). The cell is needed when the present state is the more likely of the two at
+r = 1, the same weight to each: a relative or a lookalike standing in for an unnamed tissue reads near 0 and fails; a present cell whose
+readability at its own runs is below 1 (few runs, levels that vary along them) is not mistaken for a stand-in. readability = m / s is kept
+as its own reading. The earlier form (m not more than 2 SE below s) tested whether the share is exact, a different question, and removed a
+present megakaryocyte at 25 % (readability 0.68) on the known answers of 2026-12-14. Sequencing only: molecules of an absent cell are not
+there to count, while a present cell's own molecules can read below 1. Arrays keep the share test (array_needed): the probe estimate is
+linear, so a present cell reads its full share, and a stand-in leaves a residue rather than zero.
+
+*Code:* `stage_witnesses.py` line 24 (14 lines) · arguments: m, se_m, s, se_s · calls: not called on the traced runs
 
 ### `stage_compare.py::table`
 
@@ -10410,7 +10416,7 @@ The needed-share test on an array (ID-CONFIRM-STRICT). For each called cell c, t
 
 Close relatives (2026-12-14). With 74 cell types, several close relatives share most of their unmethylated probes, so a cell often has fewer than 20 probes of its own and the test could not read it (on the first array runs no called cell had any). Where that happens the test reads the cell at the probes where its atlas level differs from the other called cells' share-weighted level by at least NEEDED_CONTRAST (0.3), either way: there the level moves with that cell's share alone among the called cells. A relative standing in for the real cell reads near 0 there and is not needed; a relative truly present reads its share. Planted check W_ARRAY_NEEDED_RELATIVE: an absent relative read -0.018 and was dropped, a present one read 0.190 against 0.2 and was kept.
 
-*Code:* `stage_array_identify.py` line 117 (42 lines) · arguments: beta, shares, panel, intervals, min_probes · calls: not called on the traced runs · constants read: `NEEDED_CONTRAST`
+*Code:* `stage_array_identify.py` line 117 (43 lines) · arguments: beta, shares, panel, intervals, min_probes · calls: not called on the traced runs · constants read: `NEEDED_CONTRAST`
 
 ## How the references are split and loaded
 

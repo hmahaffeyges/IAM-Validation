@@ -1,6 +1,7 @@
 """Stage 6 of identification (ID-TOOLBOX, 2026-12-13): each called cell's independent witnesses, read from what the chain has already measured
 on the sample, before any cell's score is reported. A cell two witnesses speak against is not confirmed and its scores are withheld.
 witnesses(o, Ccpg=None) changes the bundle o in place (o["candidate_witnesses"]; each_cell.cells[c]["confirmed"]; the separated score's status)."""
+import math
 
 
 
@@ -20,15 +21,31 @@ def _pi_se(d, phi=2.0):
     except (TypeError, ValueError): return None
 
 
+def present_or_standin(m, se_m, s, se_s):
+    """The needed decision (2026-12-14): two states for a called cell at its own runs or probes. Present: its own molecules (or level movement)
+    are there in proportion to its share, m ~ N(r s, sqrt(se_s^2 + se_m^2)) with r its readability there (r = 1 when every one of its molecules
+    reads as its own). Stand-in: almost none are, m ~ N(0, se_m). The cell is needed when the present state is the more likely of the two at
+    r = 1, the same weight to each: a relative or a lookalike standing in for an unnamed tissue reads near 0 and fails; a present cell whose
+    readability at its own runs is below 1 (few runs, levels that vary along them) is not mistaken for a stand-in. readability = m / s is kept
+    as its own reading. The earlier form (m not more than 2 SE below s) tested whether the share is exact, a different question, and removed a
+    present megakaryocyte at 25 % (readability 0.68) on the known answers of 2026-12-14. Sequencing only: molecules of an absent cell are not
+    there to count, while a present cell's own molecules can read below 1. Arrays keep the share test (array_needed): the probe estimate is
+    linear, so a present cell reads its full share, and a stand-in leaves a residue rather than zero."""
+    se1 = max((se_s ** 2 + se_m ** 2) ** 0.5, 1e-9); se0 = max(se_m, 1e-9)
+    l1 = -0.5 * ((m - s) / se1) ** 2 - math.log(se1); l0 = -0.5 * (m / se0) ** 2 - math.log(se0)
+    return dict(needed=bool(l1 >= l0), log_ratio_present_vs_standin=round(float(l1 - l0), 3), readability=round(float(m / s), 4) if s else None,
+                z_against_share=round(float((m - s) / se1), 3))
+
+
 def needed(row, share_rec, phi=2.0):
     """The needed-share test for one cell: None when not assessable (no unmethylated-side reading or fewer than NEEDED_MIN_MOLECULES)."""
     bd = (row or {}).get("bare") or {}; s = share_rec or {}
     if bd.get("status") != "OK" or bd.get("pi") is None or (bd.get("molecules") or 0) < NEEDED_MIN_MOLECULES: return None
     if s.get("share") is None or not s.get("interval_95"): return None
     ses = (float(s["interval_95"][1]) - float(s["interval_95"][0])) / 3.92; pse = _pi_se(bd, phi) or 0.0
-    z = (float(bd["pi"]) - float(s["share"])) / max((ses ** 2 + pse ** 2) ** 0.5, 1e-9)
+    d = present_or_standin(float(bd["pi"]), pse, float(s["share"]), ses)
     return dict(share=round(float(s["share"]), 5), share_se=round(ses, 5), pi_bare=round(float(bd["pi"]), 5), pi_se=round(pse, 6),
-                molecules=int(bd["molecules"]), z=round(z, 3), needed=bool(z >= -NEEDED_K))
+                molecules=int(bd["molecules"]), z=d["z_against_share"], readability=d["readability"], log_ratio_present_vs_standin=d["log_ratio_present_vs_standin"], needed=d["needed"])
 
 
 def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
@@ -92,7 +109,7 @@ def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
         _f1 = bool((_bn.get(_c) or {}).get("reading") == "detected") if _bn else True   # family 1: called (every row here is) and the bounded posterior detects it
         _vd = _FAM.verdict(w, _f1)
         if _c in _need and not _need[_c]["needed"]:   # the decisive test (ID-CONFIRM-STRICT): a cell whose own unmethylated runs do not carry its share is not needed
-            _vd = dict(_vd, confirmed=False, reason=f"not needed: its molecule share at its own unmethylated runs ({_need[_c]['pi_bare']:.4f}) is {-_need[_c]['z']:.1f} SE below its called share ({_need[_c]['share']:.4f}); the call is refitted without it")
+            _vd = dict(_vd, confirmed=False, reason=f"not needed: its molecule share at its own unmethylated runs ({_need[_c]['pi_bare']:.4f}) is closer to a stand-in (none) than to its called share ({_need[_c]['share']:.4f}); the call is refitted without it")
             _refit.append(_c)
         _W[_c] = dict(witnesses=w, against=nfail, confirmed=_vd["confirmed"], families=_vd["families"], reason=_vd["reason"])
         if not _vd["confirmed"]: _unconf.append(_c)

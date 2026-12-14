@@ -6683,19 +6683,17 @@ Planted check that noise map 1 does its job in the separated reading: each cell'
 ### wire_checks.py::W_PERCELL_MAPS
 Planted check of the maps in the unique-runs reading: masked CpGs leave every molecule; the person term restores 95 % coverage when people differ site by site (counting alone covers about 86 %); the covariance factor equals sum_factor.
 
+### wire_checks.py::W_NEEDED_READABILITY
+Planted check of the sequencing needed decision (present against stand-in): a present cell at readability 0.68 is kept (the earlier share test removed it), a stand-in reading 0.05 of its share is not.
+
+### wire_checks.py::W_SEP_PHI
+Planted check of the separated score's noise test: losses drawn with copy overdispersion 1.5; with every writer named each cell reads its planted 1 and is OK; a writer at 0.25 left out of the shares is flagged.
+
 ### stage_percell_sep.py::fit
-The core of component separation. At CpGs every called cell holds, the sample's unmethylated fraction is fitted by weighted least squares as a constant (loss no called cell explains: an unnamed cell, conversion) plus each cell's law held-error pattern times g_c = T f_c a_c; weights are calls over the law's binomial variance. a_c = g_c / (T f_c). Counting error from the fit's covariance scaled by the Pearson dispersion (never below binomial); the share's standard error carried through f_c; a cell whose pattern is collinear with the others' (variance inflation above 50) is not assessable.
-
-Person term (2026-12-13): each site's weight is 1 / (q(1 - q)/n + sum_c f_c^2 sigma2_c,i), sigma2 from noise map 1 (the atlas's donor halves less their counting part, tier1 sigma2, floored at 0 per site). With it the dispersion should read near 1, the check that the noise maps do their job; the dispersion scales the errors only when it exceeds 1.
-
-The unknown cell as a known part (2026-12-13): off, the unknown cell's expected loss at each site, is taken from the level and added to the weights' variance; the cells and the unexplained loss are fitted to the rest. Model check: the raw Pearson dispersion against counting's limit 1 + 2 sqrt(2 / degrees of freedom); beyond it a writer the shares do not name is present, and each cell's value is kept with status MODEL_INCOMPLETE and that reason, not reported as its score.
+Fits the whole sample's losses at every CpG all called cells hold as the sum of each cell's part (component separation) plus an unexplained loss, weighted by counting and the person term (noise map 1). The fit's scatter (Pearson dispersion) is judged against the sample's own copy overdispersion phi_ref, measured from its two read halves at the same CpGs (2026-12-14): beyond phi_ref x (1 + 2 sqrt(2/dof)) a writer the shares do not name is present and the values are kept but not reported as the cells' scores. Judged against counting alone (the earlier limit), every cell of every known-answer sample was flagged although every writer was named (scatter 1.37 against read-half noise 1.53); against the measured noise only the sample with a missed 25 % megakaryocyte share is flagged (3.12 against 1.49). Planted check W_SEP_PHI.
 
 ### stage_percell_sep.py::read
-Reads each called cell's maintenance on the law by component separation: loads the atlas v3 law_level and cls layers for the called cells chromosome by chromosome, keeps CpGs all of them hold, takes the sample's calls and unmethylated calls there from the per-CpG counts, and calls fit with the Deconvolver's shares and their standard errors (from the bootstrap intervals). Runs after every identification tool; reported beside the unique-runs reading as each_cell.separated.
-
-unknown_share (2026-12-13): the Deconvolver's unknown-cell share. The called cells' shares are scaled to 1 - unknown_share (not to 1), and the unknown cell enters the fit on the law, its held error at each site the called cells' mean there (the same local looseness).
-
-background_share (2026-12-13): the Deconvolver's background share. The called cells' shares are scaled to 1 less the unknown's and the background's shares; the background enters the fit as a known part, losing every held call but its stray level, the background column's median level in the Deconvolver's fit (cell_shares.background.level_median).
+Gathers every CpG all called cells hold (atlas v3 classes), the law's expected loss there for each cell, the counts and noise map 1's person variance, measures the sample's copy overdispersion from its read halves at those CpGs (stage_deconv_tools.measure_phi), and calls fit; the unknown and background shares enter as fixed offsets.
 
 ### stage_percell_sep.py::_infl
 The covariance along the genome in the separated reading: 1 + (F - 1) p, with F the share-weighted sum_factor at the mean run of consecutive CpGs used and p the person term's mean share of each site's variance; multiplies the fit's covariance.
@@ -6718,6 +6716,17 @@ The needed-share test (ID-CONFIRM-STRICT, 2026-12-14). For one called cell: its 
 
 ### stage_witnesses.py::_pi_se
 Counting SE of a molecule share over the molecules read, inflated by the copy overdispersion phi. Replaces the rate's SE that the unique-runs witnesses had used for the molecule share.
+
+### stage_witnesses.py::present_or_standin
+The needed decision (2026-12-14): two states for a called cell at its own runs or probes. Present: its own molecules (or level movement)
+are there in proportion to its share, m ~ N(r s, sqrt(se_s^2 + se_m^2)) with r its readability there (r = 1 when every one of its molecules
+reads as its own). Stand-in: almost none are, m ~ N(0, se_m). The cell is needed when the present state is the more likely of the two at
+r = 1, the same weight to each: a relative or a lookalike standing in for an unnamed tissue reads near 0 and fails; a present cell whose
+readability at its own runs is below 1 (few runs, levels that vary along them) is not mistaken for a stand-in. readability = m / s is kept
+as its own reading. The earlier form (m not more than 2 SE below s) tested whether the share is exact, a different question, and removed a
+present megakaryocyte at 25 % (readability 0.68) on the known answers of 2026-12-14. Sequencing only: molecules of an absent cell are not
+there to count, while a present cell's own molecules can read below 1. Arrays keep the share test (array_needed): the probe estimate is
+linear, so a present cell reads its full share, and a stand-in leaves a residue rather than zero.
 
 ### stage_compare.py::table
 Every identification tool's finding for each candidate cell, side by side, as Planck compared its separation methods: the Deconvolver's called share and interval, the all-cell fit, the second method (unconstrained inverse-variance), the banana (bounded posterior), the birthmarks stacked with brilliance weights, the matched filter (constrained ILC), the tools' own fit, molecules read by origin, the law channel, the cell's own evidence z, reliability by injection and the witnesses. A row for every cell any tool names. Each share-type reading is compared with the Deconvolver's share (agree when within 2 combined standard errors). Tools that read the same markers through the same model agree with one another by construction; the birthmark stack reads other CpGs and is the independent column. Nothing here changes a result.
@@ -6907,7 +6916,7 @@ Section 1.1: each called cell's share, 95 % interval, resampled median and confi
 Section 1.2: the evidence table, one row per called cell and one column per tool, grouped by evidence family (same markers with a different method; different CpGs; different physics), then reliability by injection and the verdict with its reason; each cell colored for, against or not assessable.
 
 ### report_front.py::per_cell
-Section 2.1: each cell type's maintenance (A) and de novo (B) scores with SE and their operating range against the law (k = 2, the person width by side), its entropy, and where it sits; a reading whose SE is as large as itself is stated as not resolved.
+Section 2.1: each cell type side by side: maintenance at its own held runs (A), maintenance by component separation (A_sep, every CpG all called cells hold; for blood cells, whose identity sits on the unmethylated side, the only maintenance reading), de novo writing (B) and entropy, each with SE and its operating range against the law (k = 2, the person width by side) and where it sits; a reading whose SE is as large as itself is stated as not resolved.
 
 ### report_front.py::scale
 Section 2.0: the law's fixed marks and the two operating ranges, printed once above the scores, from the law module.

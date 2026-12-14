@@ -2239,6 +2239,47 @@ def W_ARRAY_LINE(seed=4):
                                         checks=dict(line=ok_a, call=ok_b, progenitor=ok_c))
 CHECKS["W_ARRAY_LINE"] = W_ARRAY_LINE
 
+
+
+def W_NEEDED_READABILITY():
+    """The needed decision on sequencing (2026-12-14): present against stand-in, stage_witnesses.present_or_standin. (a) A present cell whose
+    readability at its own runs is 0.68 (share 0.25, SE 0.03; molecule share 0.17, counting SE 0.01): needed; the earlier share test (2 SE below)
+    would have removed it. (b) The same at 8 % (0.081, SE 0.01; 0.054, SE 0.008): needed. (c) A stand-in (share 0.038, SE 0.012; molecule share
+    0.0019, SE 0.0005): not needed. (d) A present cell at readability 1 (0.52, SE 0.03; 0.51, SE 0.004): needed."""
+    import stage_witnesses as WT
+    a = WT.present_or_standin(0.17, 0.01, 0.25, 0.03); b = WT.present_or_standin(0.054, 0.008, 0.081, 0.01)
+    c_ = WT.present_or_standin(0.0019, 0.0005, 0.038, 0.012); d = WT.present_or_standin(0.51, 0.004, 0.52, 0.03)
+    old_a = (0.17 - 0.25) / (0.03 ** 2 + 0.01 ** 2) ** 0.5 >= -2
+    ok = a["needed"] and b["needed"] and not c_["needed"] and d["needed"]
+    return ok, dict(present_068=a, present_8pct=b, standin=c_, present_1=d, earlier_rule_keeps_present_068=bool(old_a))
+CHECKS["W_NEEDED_READABILITY"] = W_NEEDED_READABILITY
+
+
+
+def W_SEP_PHI(seed=6):
+    """The separated score judged against the sample's own measured noise (2026-12-14). Three cells, 40,000 CpGs every called cell holds, about 20
+    calls each, the losses drawn with copy overdispersion phi = 1.5 (beta-binomial, as copies make them). (a) Every writer named, phi_ref = 1.5
+    (as the read halves give): every cell OK, each A within 2 SE of its planted 1; the earlier limit (counting alone) flags them all, reported
+    beside. (b) A fourth writer at 0.25 left out of the shares, its losses at its own sites: MODEL_INCOMPLETE."""
+    import stage_percell_sep as PS
+    rng = np.random.default_rng(seed); N, K = 40000, 3; T = 1.0
+    E = np.clip(rng.gamma(2.0, 0.02, (N, K)), 0.002, 0.4); n = rng.poisson(20, N).clip(4, None); f = np.array([0.5, 0.3, 0.2]); phi = 1.5
+    def draw(q):
+        rho = (phi - 1) / np.maximum(n - 1, 1); a_ = q * (1 - rho) / rho; b_ = (1 - q) * (1 - rho) / rho
+        return rng.binomial(n, rng.beta(np.maximum(a_, 1e-6), np.maximum(b_, 1e-6)))
+    u = draw(np.clip(E @ f, 1e-5, 0.5))
+    r1 = PS.fit(E, n.astype(float), u.astype(float), f, T, phi_ref=phi); r0 = PS.fit(E, n.astype(float), u.astype(float), f, T)
+    ok_a = all(v["status"] == "OK" and abs(v["A_sep"] - 1) <= 2 * v["A_se"] for v in r1["cells"].values())
+    E4 = np.clip(rng.gamma(2.0, 0.06, N), 0.002, 0.6); f4 = np.array([0.5, 0.3, 0.2]) * 0.75
+    u2 = draw(np.clip(E @ f4 + 0.25 * E4, 1e-5, 0.5))
+    r2 = PS.fit(E, n.astype(float), u2.astype(float), f, T, phi_ref=phi)
+    ok_b = all(v["status"] == "MODEL_INCOMPLETE" for v in r2["cells"].values())
+    return ok_a and ok_b, dict(named=dict(dispersion=r1["dispersion_raw"], limit=r1["dispersion_counting_limit"], cells={k: (v["status"], v["A_sep"], v["A_se"]) for k, v in r1["cells"].items()}),
+                               earlier_limit=dict(limit=r0["dispersion_counting_limit"], statuses=[v["status"] for v in r0["cells"].values()]),
+                               missing_writer=dict(dispersion=r2["dispersion_raw"], limit=r2["dispersion_counting_limit"], statuses=[v["status"] for v in r2["cells"].values()]),
+                               checks=dict(named=ok_a, missing=ok_b))
+CHECKS["W_SEP_PHI"] = W_SEP_PHI
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

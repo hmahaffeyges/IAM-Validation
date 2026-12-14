@@ -12943,14 +12943,14 @@
   },
   {
    "file": "stage_witnesses.py",
-   "lines": 189,
+   "lines": 206,
    "functions": [
     {
      "file": "stage_witnesses.py",
      "function": "_pi_se",
      "name": "_pi_se",
-     "line": 15,
-     "end": 20,
+     "line": 16,
+     "end": 21,
      "args": [
       "d",
       "phi"
@@ -12963,10 +12963,28 @@
     },
     {
      "file": "stage_witnesses.py",
+     "function": "present_or_standin",
+     "name": "present_or_standin",
+     "line": 24,
+     "end": 37,
+     "args": [
+      "m",
+      "se_m",
+      "s",
+      "se_s"
+     ],
+     "lines": 14,
+     "doc": "The needed decision (2026-12-14): two states for a called cell at its own runs or probes. Present: its own molecules (or level movement) are there in proportion to its share, m ~ N(r s, sqrt(se_s^2 + se_m^2)) with r its readability there (r = 1 when every one of its molecules reads as its own). Stand-in: almost none are, m ~ N(0, se_m). The cell is needed when the present state is the more likely ",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_witnesses.py",
      "function": "needed",
      "name": "needed",
-     "line": 23,
-     "end": 31,
+     "line": 40,
+     "end": 48,
      "args": [
       "row",
       "share_rec",
@@ -12975,7 +12993,6 @@
      "lines": 9,
      "doc": "The needed-share test for one cell: None when not assessable (no unmethylated-side reading or fewer than NEEDED_MIN_MOLECULES).",
      "constants": [
-      "NEEDED_K",
       "NEEDED_MIN_MOLECULES"
      ],
      "data_files": [],
@@ -12985,8 +13002,8 @@
      "file": "stage_witnesses.py",
      "function": "witnesses",
      "name": "witnesses",
-     "line": 34,
-     "end": 106,
+     "line": 51,
+     "end": 123,
      "args": [
       "o",
       "_Ccpg",
@@ -13006,8 +13023,8 @@
      "file": "stage_witnesses.py",
      "function": "witnesses_array",
      "name": "witnesses_array",
-     "line": 109,
-     "end": 145,
+     "line": 126,
+     "end": 162,
      "args": [
       "o"
      ],
@@ -13021,8 +13038,8 @@
      "file": "stage_witnesses.py",
      "function": "add_footprint",
      "name": "add_footprint",
-     "line": 151,
-     "end": 188,
+     "line": 168,
+     "end": 205,
      "args": [
       "o"
      ],
@@ -13213,7 +13230,7 @@
   },
   {
    "file": "stage_array_identify.py",
-   "lines": 159,
+   "lines": 160,
    "functions": [
     {
      "file": "stage_array_identify.py",
@@ -13330,7 +13347,7 @@
      "function": "array_needed",
      "name": "array_needed",
      "line": 117,
-     "end": 158,
+     "end": 159,
      "args": [
       "beta",
       "shares",
@@ -13338,7 +13355,7 @@
       "intervals",
       "min_probes"
      ],
-     "lines": 42,
+     "lines": 43,
      "doc": "The needed-share test on an array (ID-CONFIRM-STRICT, 2026-12-14). For each called cell c, the probes where c is unmethylated (atlas level <= 0.2) and every other atlas cell holds (>= 0.7): only c, or a tissue the atlas does not hold, lowers the level there. Where fewer than min_probes such probes exist (close relatives in the atlas), the probes where c's atlas level differs from the other called ",
      "constants": [
       "NEEDED_CONTRAST"
@@ -17320,14 +17337,14 @@
   },
   {
    "file": "stage_percell_sep.py",
-   "lines": 130,
+   "lines": 135,
    "functions": [
     {
      "file": "stage_percell_sep.py",
      "function": "fit",
      "name": "fit",
      "line": 32,
-     "end": 71,
+     "end": 72,
      "args": [
       "E",
       "n",
@@ -17336,9 +17353,10 @@
       "T",
       "sd_f",
       "S2",
-      "off"
+      "off",
+      "phi_ref"
      ],
-     "lines": 40,
+     "lines": 41,
      "doc": "Core. E: sites x K law held errors of the K called cells (all held at every site); n: calls per site; u: unmethylated calls per site; f: the K shares; T: the laboratory's term; sd_f: the shares' standard errors (or None). Returns a_c with counting and share errors.",
      "constants": [
       "INFL",
@@ -17353,8 +17371,8 @@
      "file": "stage_percell_sep.py",
      "function": "_infl",
      "name": "_infl",
-     "line": 74,
-     "end": 86,
+     "line": 75,
+     "end": 87,
      "args": [
       "idx",
       "E",
@@ -17375,8 +17393,8 @@
      "file": "stage_percell_sep.py",
      "function": "read",
      "name": "read",
-     "line": 89,
-     "end": 129,
+     "line": 90,
+     "end": 134,
      "args": [
       "Ccpg",
       "shares",
@@ -17387,7 +17405,7 @@
       "background_share",
       "background_level"
      ],
-     "lines": 41,
+     "lines": 45,
      "doc": "Ccpg: the sample's per-CpG counts (stage_law_sphere.count_pat_cpg: meth_a, calls_a, meth_b, calls_b); shares: {cell: share} from Stage D21 (called cells); share_sd: {cell: standard error} (from the Deconvolver's bootstrap intervals); r: the atlas v3 folder.",
      "constants": [
       "INFL"
@@ -21962,5 +21980,5 @@
   }
  ],
  "n_files": 73,
- "n_functions": 1152
+ "n_functions": 1153
 }

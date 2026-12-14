@@ -29,7 +29,7 @@ MIN_CALLS = 1
 INFL = None   # set by read: 1 + (covariance factor - 1) x the person term's share of the site variance
 
 
-def fit(E, n, u, f, T, sd_f=None, S2=None, off=None):
+def fit(E, n, u, f, T, sd_f=None, S2=None, off=None, phi_ref=None):
     """Core. E: sites x K law held errors of the K called cells (all held at every site); n: calls per site; u: unmethylated calls per site;
     f: the K shares; T: the laboratory's term; sd_f: the shares' standard errors (or None). Returns a_c with counting and share errors."""
     E = np.asarray(E, float); n = np.asarray(n, float); u = np.asarray(u, float); f = np.asarray(f, float); K = E.shape[1]
@@ -48,7 +48,8 @@ def fit(E, n, u, f, T, sd_f=None, S2=None, off=None):
     except np.linalg.LinAlgError: return dict(status="NOT_ASSESSABLE", reason="the cells' held-error patterns are not separable (singular)", sites=int(len(n)))
     beta = Ai @ bvec; r = y - X @ beta
     dof = max(len(y) - K - 1, 1); phi_raw = float((w * r * r).sum() / dof); phi = max(1.0, phi_raw)    # Pearson dispersion, never below binomial
-    phi_hi = 1 + 2 * np.sqrt(2.0 / dof)   # UNKNOWN-CELL (2026-12-13): beyond counting at k = 2, the fit is missing a component
+    _pr = float(phi_ref) if phi_ref else 1.0   # 2026-12-14: the sample's own copy overdispersion, from its read halves at these same CpGs
+    phi_hi = _pr * (1 + 2 * np.sqrt(2.0 / dof))   # UNKNOWN-CELL: beyond the sample's own measured noise at k = 2, the fit is missing a component
     cov = phi * Ai * (INFL if INFL is not None else 1.0)   # the covariance along the genome (AT08) widens the person part
     # separability: each cell's variance inflation from the weighted, centred design
     Xc = E - np.average(E, axis=0, weights=w); C = (Xc.T * w) @ Xc; d = np.sqrt(np.diag(C))
@@ -65,10 +66,10 @@ def fit(E, n, u, f, T, sd_f=None, S2=None, off=None):
         if st == "OK" and phi_raw > phi_hi: st = "MODEL_INCOMPLETE"
         out[c] = dict(status=st, A_sep=round(float(a), 4), A_se=round(se, 4), se_counting=round(float(se_count), 4),
                       se_share=None if se_share is None else round(float(se_share), 4), vif=round(float(vif[c]), 2),
-                      **({} if st == "OK" else dict(reason=(f"the fit's dispersion {phi_raw:.2f} exceeds counting's {phi_hi:.3f} (k = 2): a writer the shares do not name is present; the value is kept, not reported as the cell's score"
+                      **({} if st == "OK" else dict(reason=(f"the fit's dispersion {phi_raw:.2f} exceeds the sample's own measured noise {phi_hi:.3f} (read halves at these CpGs, k = 2): a writer the shares do not name is present; the value is kept, not reported as the cell's score"
                                                             if st == "MODEL_INCOMPLETE" else f"held-error pattern collinear with the other cells' (variance inflation {vif[c]:.0f} > {VIF_MAX:.0f})"))))
     return dict(status="OK", cells=out, unexplained_loss=round(float(beta[K]), 6), unexplained_loss_se=round(float(np.sqrt(cov[K, K])), 6),
-                dispersion=round(phi, 3), dispersion_raw=round(phi_raw, 3), dispersion_counting_limit=round(float(phi_hi), 4), person_term=S2 is not None, sites=int(len(y)), calls=float(n.sum()))
+                dispersion=round(phi, 3), dispersion_raw=round(phi_raw, 3), dispersion_counting_limit=round(float(phi_hi), 4), dispersion_read_halves=round(_pr, 4), person_term=S2 is not None, sites=int(len(y)), calls=float(n.sum()))
 
 
 def _infl(idx, E, n, S2, f, T, cols, r):
@@ -119,7 +120,11 @@ def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0, unknown_share=None,
     INFL = _infl(np.concatenate(Is) if Is else None, np.vstack(Es), np.concatenate(ns), np.vstack(Ss), f, T, cols, r)
     E_ = np.vstack(Es); off = (fu * T * E_.mean(1) if fu > 0 else 0.0) + fb * (1 - (float(background_level) if background_level is not None else 0.0))   # unknown on the law; background at the Deconvolver's own level
     off = None if np.isscalar(off) and off == 0 else np.broadcast_to(np.asarray(off, float), (E_.shape[0],)).copy()
-    res = fit(E_, np.concatenate(ns), np.concatenate(us), f, T, sd_f, S2=np.vstack(Ss), off=off); res["covariance_inflation"] = INFL; INFL = None
+    try:   # 2026-12-14: the copy overdispersion measured on the same CpGs (the sample's two read halves), the noise the fit's scatter is judged against
+        import stage_deconv_tools as _DT; _mp = _DT.measure_phi(Ccpg, units=np.concatenate(Is)); phi_ref = _mp.get("phi") if _mp.get("measured") else None
+    except Exception: _mp, phi_ref = dict(measured=False), None
+    res = fit(E_, np.concatenate(ns), np.concatenate(us), f, T, sd_f, S2=np.vstack(Ss), off=off, phi_ref=phi_ref); res["covariance_inflation"] = INFL; INFL = None
+    res["read_halves"] = {k: v for k, v in _mp.items() if k != "note"}
     res["unknown_share_used"] = round(fu, 5); res["background_share_used"] = round(fb, 5)
     if res.get("status") == "OK":
         res["cells"] = {cols[k]: dict(share=round(float(f[k]), 4), **v) for k, v in res["cells"].items()}
