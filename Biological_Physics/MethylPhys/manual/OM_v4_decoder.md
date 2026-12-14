@@ -7101,6 +7101,8 @@ not move to one place is dropped and counted), each landing on the hg19 CpG whos
 The table the round-1 tools read (each cell's level, uncertainty and donor spread by site), served from the atlas the chain is using
 (IAM-Atlas v2.1, or the IAM Sequencing Atlas for a sequenced sample); a cell the active atlas lacks stops the reading with its name.
 
+The frame also carries each cell's interval as {cell}_ci_lo and {cell}_ci_hi (v2.1's mu_lo and mu_hi) and {cell}_n_obs (2 where v2.1 publishes a level, 0 where it does not: v2.1 publishes a level only where its own observation rule was met), the columns the array solver (stage_comp_methods.build_deconv, DeconvV2) reads. Without them the array composition by constrained ILC (W_NILC) and atlas_e could not run on IAM-Atlas v2.1 (2026-12-13).
+
 *Code:* `stage_toolkit.py` line 252 (17 lines) · arguments: cells · calls: not called on the traced runs · constants read: `_C`
 
 ### `stage_toolkit.py::_sky_in_mix_core`

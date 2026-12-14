@@ -264,6 +264,8 @@ def atlas_frame(cells):
         if mu.notna().sum() == 0: miss.append(c); continue
         out[f"{c}_mean"] = mu.astype("float32"); out[f"{c}_sd"] = ((SA._col("mu_hi", c) - SA._col("mu_lo", c)) / 3.92).astype("float32")
         out[f"{c}_donor_sd"] = SA._col("donor_sd", c).astype("float32")
+        out[f"{c}_ci_lo"] = SA._col("mu_lo", c).astype("float32"); out[f"{c}_ci_hi"] = SA._col("mu_hi", c).astype("float32")   # 2026-12-13: the solver reads the interval as ci_lo/ci_hi
+        out[f"{c}_n_obs"] = mu.notna().astype("int16") * 2   # v2.1 publishes a level only where its own observation rule was met; that rule stands in for the count
     if miss: raise KeyError(f"not in {'the IAM Sequencing Atlas' if SA.SEQ_ATLAS else 'IAM-Atlas v2.1'}: {', '.join(miss)}")
     A = pd.DataFrame(out); A.index = A.index.astype(str); _C[key] = A; return A
 
