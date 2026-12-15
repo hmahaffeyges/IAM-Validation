@@ -518,7 +518,14 @@ def compsep_stats(lines, present, r=None, chroms=CHROMS[:22]):
     return S, (ci, mm, nn), col
 
 
-def compsep_accumulate(S, data, col, f0, r=None, chroms=CHROMS[:22], aside=None, line=None, phi=1.0):
+def _align(D, c, idx):
+    """A layer's column c at the CpG indices idx (NaN where the layer has no row)."""
+    ci = D["cpg"].to_numpy(np.int64); k = np.searchsorted(ci, idx); out = np.full(len(idx), np.nan)
+    ok = k < len(ci); ok[ok] = ci[k[ok]] == idx[ok]; out[ok] = D[c].to_numpy(np.float64)[k[ok]]; return out
+
+
+
+def compsep_accumulate(S, data, col, f0, r=None, chroms=CHROMS[:22], aside=None, line=None, phi=1.0, noise_maps=True):
     """Fills S chromosome by chromosome at the nominal shares f0 (fixing the weights); see compsep_stats."""
     ci, mm, nn = data; cells = S["cells"]; K = len(cells); f0 = np.asarray(f0, float)
     for ch in chroms:
@@ -529,23 +536,38 @@ def compsep_accumulate(S, data, col, f0, r=None, chroms=CHROMS[:22], aside=None,
         if not ok.any(): continue
         kk = k[ok]; nsite = nn[kk]; y = mm[kk] / nsite
         cl = np.stack([C[col[c]].to_numpy(np.int8)[ok] for c in cells], 1); L = np.stack([Lv[col[c]].to_numpy(np.float64)[ok] for c in cells], 1)
-        _acc_arrays(S, cl, L, y, nsite, f0, line=line, phi=phi)
+        tv = None
+        if noise_maps:   # the atlas's two noise maps (AT05 sigma2 from donor halves less the read-half counting noise, AT06/AT07) and the atlas level's distance from the law's template
+            try:
+                cs = [col[c] for c in cells]; Sg = V3.layer("sigma2", ch, cols=cs, r=r); Mm = V3.layer("m", ch, cols=cs, r=r); Nn = V3.layer("n", ch, cols=cs, r=r)
+                sg = np.stack([_align(Sg, c, idx) for c in cs], 1)[ok]; lv = np.stack([_align(Mm, c, idx) / np.maximum(_align(Nn, c, idx), 1) for c in cs], 1)[ok]
+                med = np.nanmedian(np.where(np.isfinite(sg), sg, np.nan), 0); sg = np.where(np.isfinite(sg), sg, med[None, :])
+                tv = np.nan_to_num(sg, nan=0.0)
+                L = np.where(np.isfinite(lv), lv, L)   # 2026-12-15 (F722, W_COMPSEP_TEMPLATE): each cell's template is its MEASURED healthy level (Commander with
+                # empirical templates); the readings are then reading / the same cell type's healthy reference, the gauge's own definition (1 = healthy)
+            except Exception as e: S.setdefault("noise_map_errors", []).append(f"{ch}: {type(e).__name__}: {e}"[:120])
+        _acc_arrays(S, cl, L, y, nsite, f0, line=line, phi=phi, tvar=tv)
     return S
 
 
-def _acc_arrays(S, cl, L, y, nsite, f0, line=None, phi=1.0):
+def _acc_arrays(S, cl, L, y, nsite, f0, line=None, phi=1.0, tvar=None):
     """Adds one block of CpGs (rows) x present cells (columns) to the estimator's statistics: classes cl (1 held, 2 bare, 3 loose), the law's
     levels L, the sample's methylated share y and calls nsite, weights at the nominal shares f0. Planck's stage 8: the cell is scored through the
     same calibration and noise objects as the call: the instrument line (level_read = a + b level_law, read on the sample's own axis CpGs) maps
-    the reading back onto the law's scale, y' = (y - a) / b, and the weights carry b^2 / phi (phi the sample's noise from its read halves)."""
+    the reading back onto the law's scale, y' = (y - a) / b, and the weights carry b^2 / phi (phi the sample's noise from its read halves).
+    tvar (rows x cells, 2026-12-15, F722): each cell's person-to-person variance at each site from the atlas's two noise maps (sigma2: donor
+    halves less the read-half counting noise); with measured templates (compsep_accumulate) the template's own level is the healthy atlas level;
+    it enters the noise model as sum_c f_c^2 tvar_c beside counting, as Planck carries foreground-template uncertainty in its noise model."""
     Lf = np.where(np.isfinite(L), L, 0.5)
     held, bare = cl == 1, cl == 2; use = (held | bare).any(1)
     if not use.any(): return S
     held, bare, Lf, y, nsite = held[use], bare[use], Lf[use], y[use], nsite[use]
+    tv = None if tvar is None else np.nan_to_num(np.asarray(tvar, float)[use], nan=0.0)
     g = np.concatenate([np.where(held, -(1 - Lf), 0.0), np.where(bare, Lf, 0.0)], 1)
     h = np.where(held, 1.0, np.where(bare, 0.0, Lf))
     a_, b_ = (0.0, 1.0) if line is None else (float(line[0]), float(line[1]))
     mu = h @ f0 + g @ np.concatenate([f0, f0]); p = np.clip(a_ + b_ * mu, 1e-4, 1 - 1e-4); w = nsite * b_ ** 2 / (p * (1 - p) * max(float(phi), 1e-9))
+    if tv is not None: w = 1.0 / (1.0 / w + tv @ (f0 ** 2))   # counting plus the found cells' template variance
     y = (y - a_) / b_
     gw = g * w[:, None]; hw = h * w[:, None]
     S["gg"] += gw.T @ g; S["gh"] += gw.T @ h; S["gy"] += gw.T @ y; S["hh"] += hw.T @ h; S["hy"] += hw.T @ y; S["yy"] += float((w * y * y).sum())
@@ -612,6 +634,7 @@ def compsep(lines, shares, share_se=None, r=None, aside=None, line=None, phi=1.0
     if D is not None:   # the banana is available: fit shares and scores jointly (Commander), the fixed-share solve kept beside it
         try: o = dict(compsep_joint(S, D), fixed_shares=o)
         except Exception as e: o["joint"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:160])
+    if S.get("noise_map_errors"): o["noise_map_errors"] = S["noise_map_errors"][:5]
     o["status"] = "OK"; o["share_uncertainty"] = "the banana (the call's posterior draws)" if D is not None else ("normal spread clipped at 0" if se is not None else "not carried"); o["shares_used"] = {c: round(float(v), 5) for c, v in zip(S["cells"], f0)}
     o["through"] = dict(line=None if line is None else [round(float(line[0]), 6), round(float(line[1]), 6)], phi=round(float(phi), 4), masks=aside is not None)
     return o

@@ -17166,7 +17166,7 @@
   },
   {
    "file": "stage_percell_law.py",
-   "lines": 646,
+   "lines": 669,
    "functions": [
     {
      "file": "stage_percell_law.py",
@@ -17565,10 +17565,27 @@
     },
     {
      "file": "stage_percell_law.py",
+     "function": "_align",
+     "name": "_align",
+     "line": 521,
+     "end": 524,
+     "args": [
+      "D",
+      "c",
+      "idx"
+     ],
+     "lines": 4,
+     "doc": "A layer's column c at the CpG indices idx (NaN where the layer has no row).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
      "function": "compsep_accumulate",
      "name": "compsep_accumulate",
-     "line": 521,
-     "end": 533,
+     "line": 528,
+     "end": 550,
      "args": [
       "S",
       "data",
@@ -17578,9 +17595,10 @@
       "chroms",
       "aside",
       "line",
-      "phi"
+      "phi",
+      "noise_maps"
      ],
-     "lines": 13,
+     "lines": 23,
      "doc": "Fills S chromosome by chromosome at the nominal shares f0 (fixing the weights); see compsep_stats.",
      "constants": [
       "CHROMS"
@@ -17592,8 +17610,8 @@
      "file": "stage_percell_law.py",
      "function": "_acc_arrays",
      "name": "_acc_arrays",
-     "line": 536,
-     "end": 553,
+     "line": 553,
+     "end": 575,
      "args": [
       "S",
       "cl",
@@ -17602,9 +17620,10 @@
       "nsite",
       "f0",
       "line",
-      "phi"
+      "phi",
+      "tvar"
      ],
-     "lines": 18,
+     "lines": 23,
      "doc": "Adds one block of CpGs (rows) x present cells (columns) to the estimator's statistics: classes cl (1 held, 2 bare, 3 loose), the law's levels L, the sample's methylated share y and calls nsite, weights at the nominal shares f0. Planck's stage 8: the cell is scored through the same calibration and noise objects as the call: the instrument line (level_read = a + b level_law, read on the sample's own",
      "constants": [],
      "data_files": [],
@@ -17614,8 +17633,8 @@
      "file": "stage_percell_law.py",
      "function": "compsep_solve",
      "name": "compsep_solve",
-     "line": 556,
-     "end": 597,
+     "line": 578,
+     "end": 619,
      "args": [
       "S",
       "f",
@@ -17636,8 +17655,8 @@
      "file": "stage_percell_law.py",
      "function": "compsep_solve.one",
      "name": "one",
-     "line": 561,
-     "end": 564,
+     "line": 583,
+     "end": 586,
      "args": [
       "fv"
      ],
@@ -17651,8 +17670,8 @@
      "file": "stage_percell_law.py",
      "function": "compsep",
      "name": "compsep",
-     "line": 600,
-     "end": 617,
+     "line": 622,
+     "end": 640,
      "args": [
       "lines",
       "shares",
@@ -17663,7 +17682,7 @@
       "phi",
       "share_samples"
      ],
-     "lines": 18,
+     "lines": 19,
      "doc": "One call: the statistics from the sample's molecules, then the scores at the given shares (normalized to sum 1 over the present cells).",
      "constants": [],
      "data_files": [],
@@ -17673,8 +17692,8 @@
      "file": "stage_percell_law.py",
      "function": "compsep_joint",
      "name": "compsep_joint",
-     "line": 620,
-     "end": 645,
+     "line": 643,
+     "end": 668,
      "args": [
       "S",
       "prior_draws",
@@ -22335,5 +22354,5 @@
   }
  ],
  "n_files": 73,
- "n_functions": 1171
+ "n_functions": 1172
 }
