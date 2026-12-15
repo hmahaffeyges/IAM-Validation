@@ -395,7 +395,7 @@
 "kind": "reading on IAM's Law",
 "routes": "array",
 "mode": "every run of its route",
-"name": "Entropy on the array (Met-A route)",
+"name": "Entropy on the array",
 "role": "result",
 "description": "Mean entropy of the sample's array levels over that of its expected state, in bits, with its error (R06).",
 "rows": [
@@ -930,7 +930,7 @@
 "kind": "reading on IAM's Law",
 "routes": "array",
 "mode": "option (extras runner)",
-"name": "Met-A against the atlas (extras)",
+"name": "Methylation entropy against the atlas (extras)",
 "role": "result",
 "description": "The entropy reading of the array route read against IAM-Atlas v2.1 rather than the purified panel; an option of the extras runner.",
 "rows": [
@@ -7423,7 +7423,7 @@
 "kind": "reading on IAM's Law",
 "routes": "array",
 "mode": "option (extras runner)",
-"name": "Met-A against the atlas (arrays)",
+"name": "Methylation entropy against the atlas (arrays)",
 "role": "result",
 "description": "The entropy reading A at the cell's identity sites, read against IAM-Atlas v2.1 with the same-run tare (E01, E04).",
 "rows": [
@@ -7448,7 +7448,7 @@
 "kind": "reading on IAM's Law",
 "routes": "array",
 "mode": "option (extras runner)",
-"name": "Met-A against the atlas",
+"name": "Methylation entropy against the atlas",
 "role": "result",
 "description": "The entropy reading A against IAM-Atlas v2.1 (array route).",
 "rows": [
@@ -7523,7 +7523,7 @@
 "kind": "reading on IAM's Law",
 "routes": "array",
 "mode": "option (extras runner)",
-"name": "Met-A self-tare",
+"name": "Methylation entropy self-tare",
 "role": "result",
 "description": "The same-run tare applied to Met-A.",
 "rows": [
@@ -7568,7 +7568,7 @@
 "kind": "reading on IAM's Law",
 "routes": "array",
 "mode": "option (extras runner)",
-"name": "Met-A values",
+"name": "Methylation entropy values",
 "role": "result",
 "description": "The entropy values behind A.",
 "rows": [
@@ -7783,7 +7783,7 @@
 "kind": "reading on IAM's Law",
 "routes": "sequencing",
 "mode": "every run of its route",
-"name": "Entropy ratio on the law (the old Met-A)",
+"name": "Entropy ratio on the law",
 "role": "result",
 "description": "The sample's entropy over the law's at identity CpGs; 1 on the law, the full surface at its ceiling.",
 "rows": [

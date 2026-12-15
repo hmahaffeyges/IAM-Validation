@@ -27,7 +27,7 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--genome` | the genome build of --coverage positions: hg19, or hg38 (moved to hg19 with the UCSC chain) | - | - | not yet confirmed end to end | IN USE |
 | `--cpg-bed` | the hg19 CpG dictionary (CpG.bed.gz of the aligner index release hg19-bwameth-index-v1); needed with --coverage (or IAM_CPG_BED) | - | - | not yet confirmed end to end | IN USE |
 | `--alignment-qc` | a JSON from the alignment step with its conversion rate and duplicate fraction, read by intake | - | - | not yet confirmed end to end | IN USE |
-| `--seq-beta` | a .beta file of per-CpG counts (hg19 CpG numbering), or CALL.bw,COV.bw, a GRCh38 bigWig pair of per-CpG levels and coverage: read as the sample's values at IAM-Atlas v2.1's sites; every reading but those that need molecules (IAM-A, the counter); with --seq-values N, sites with fewer than N reads have no value | turned on by the one button itself | - | not yet confirmed end to end | IN USE |
+| `--seq-beta` | a .beta file of per-CpG counts (hg19 CpG numbering), or CALL.bw,COV.bw, a GRCh38 bigWig pair of per-CpG levels and coverage: read as the sample's values at IAM-Atlas v2.1's sites; every reading but those that need molecules (Maintenance reading, the counter); with --seq-values N, sites with fewer than N reads have no value | turned on by the one button itself | - | not yet confirmed end to end | IN USE |
 
 ### About the sample
 
@@ -44,7 +44,7 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--seq-chemistry` | the chemistry of the sequencing input (bisulfite or enzymatic conversion) |
 | `--seq-cell` | the cell type of a sorted or isolated sequenced sample, when known; otherwise the Deconvolver's main cell is used, never the specimen's words |
 | `--cell-panel` | the cells the Deconvolver splits the sample into: 'atlas' (every cell type of the reference atlas: Atlas_IAMCell v3 for sequencing, IAM-Atlas v2.1 for arrays) or 'blood' (the six blood cells) |
-| `--metaa-atlas` | the cell Met-A reads on an array sample (an IAM-Atlas v2.1 cell name, e.g. monocytes), against that cell in IAM-Atlas v2.1 on the self-tared values; without it a sorted or isolated sample's Met-A reads the cell the Deconvolver found most of; recorded as set by the operator |
+| `--metaa-atlas` | the cell Methylation entropy reading reads on an array sample (an IAM-Atlas v2.1 cell name, e.g. monocytes), against that cell in IAM-Atlas v2.1 on the self-tared values; without it a sorted or isolated sample's Methylation entropy reading reads the cell the Deconvolver found most of; recorded as set by the operator |
 
 ### An earlier sample of the same person
 
@@ -128,10 +128,10 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--law-vary` | with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range, KEY=LO:HI:N |
 | `--law-vary-cell` | with --law-vary share=LO:HI:N: the cell whose share is varied |
 | `--genome-region` | with the genome globe: CpGs per region (default 1000) |
-| `--count-only` | with --pat: record Stage Q2's count (held losses and their opportunities) even where Stage Q0 stops an IAM-A reading; for building reference tables and for samples outside the atlas (cell lines, other species) |
+| `--count-only` | with --pat: record Stage Q2's count (held losses and their opportunities) even where Stage Q0 stops an Maintenance reading reading; for building reference tables and for samples outside the atlas (cell lines, other species) |
 | `--count-genome` | with --count-only: the genome the .pat file was made on (recorded) |
 | `--count-tiles` | with --count-only: also write the held losses tile by tile (2,000 consecutive CpGs per tile, in two independent halves of the molecules) |
-| `--count-sites` | with --count-only: also count the held losses only at a named set of CpGs, by Stage Q2's own rules (stage_q2_selfref.count_pat_sites): a cell's Met-A identity sites (e.g. neutrophils), islands (the islands region, loss and stray-mark sides), or epitoc2 (the mitotic clock's 163 CpGs and 25 CpGs either side); a comma list counts each set from the same file |
+| `--count-sites` | with --count-only: also count the held losses only at a named set of CpGs, by Stage Q2's own rules (stage_q2_selfref.count_pat_sites): a cell's Methylation entropy reading identity sites (e.g. neutrophils), islands (the islands region, loss and stray-mark sides), or epitoc2 (the mitotic clock's 163 CpGs and 25 CpGs either side); a comma list counts each set from the same file |
 
 ## 2. Specimen routes
 
@@ -407,7 +407,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 |---|---|---|---|---|
 | trace_detection_panel_v1.json | 2,685,457 | `c660883f2e077102` | JSON, keys: thresholds, addresses, class_means, class_sds | cmb_tools.py, stage_2c_trace_detection.py |
 
-#### Seq_Atlas: the sequencing atlas v1.x: held, floor and input references, Met-A reference, deconvolution reference, half and donor counts, Law Sphere and noise columns (66 files)
+#### Seq_Atlas: the sequencing atlas v1.x: held, floor and input references, Methylation entropy reading reference, deconvolution reference, half and donor counts, Law Sphere and noise columns (66 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|

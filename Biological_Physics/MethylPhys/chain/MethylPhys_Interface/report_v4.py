@@ -503,7 +503,7 @@ LS_BASIS = {"angle_law": ("about the floor", "calculated: measured state against
             "fidelity_law": ("cos^2 of the floor", "calculated"), "power_factor": ("cos of the floor", "calculated; an analogy to the grid's power factor"),
             "angle_law_atlas": ("small", "derived law against the measured atlas (no sample)"), "angle_atlas": ("about the floor", "measured against the measured atlas"),
             "hold_vs_law": ("1", "derived: the held-error counter's exact expectation under the law on the sample's own molecules (F702), on the laboratory's term"),
-            "kicks_held": (f"{LC.E_HOLD:.3f}", f"derived: ln({LC.G_OVER_F:.2f})"), "phi": (f"{LC.PHI:.4f}", f"derived: E_hold/M (compact form ln M/M = {LC.PHI_COMPACT:.4f})"), "coins_per_restore": ("2", "derived: two coins per restore (A2), by the slow-write identity"),
+            "kicks_held": (f"{LC.E_HOLD:.3f}", f"derived: ln({LC.G_OVER_F:.2f})"), "phi": (f"{LC.PHI:.4f}", f"derived: E_hold/M"), "coins_per_restore": ("2", "derived: two coins per restore (A2), by the slow-write identity"),
             "koide_q": (f"{LC.Q_CELL:.4f}", LC.TAGS["Q_CELL"].lower() + " (the restore balance)"), "halves": ("1", "instrument check (calculated)"), "depth": ("", "measured")}
 def _law_sphere_sec(o):
     """Edit 206: IAM's Law Sphere in the report: every output, whole and per job, beside its reference (law) value and its basis."""

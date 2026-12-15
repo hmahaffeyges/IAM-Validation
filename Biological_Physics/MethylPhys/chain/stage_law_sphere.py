@@ -182,7 +182,7 @@ LAYERS = [
     ("angle_atlas", "Angle to the atlas's measured level", "rad", "the angle between the sample's level and the atlas's measured level of the same cells (drift toward another job)"),
     ("hold_vs_law", "Hold against the law", "x law", "isolated losses on the pixel's qualifying molecules (keyed to each molecule's first call) over the counter's exact expectation under the law in the sample's own cells (F702), on the laboratory's term"),
     ("kicks_held", "Energy held per mark", "kT", f"ln((1 - h)/h): what each held mark carries, in thermal kicks (law: ln {LC.G_OVER_F:.2f} = {LC.E_HOLD:.3f})"),
-    ("phi", "Share of each coin kept as hold", "phi", f"kicks held over the coin's {LC.M:.2f} (law {LC.PHI:.4f}; compact form ln M/M = {LC.PHI_COMPACT:.4f})"),
+    ("phi", "Share of each coin kept as hold", "phi", f"kicks held over the coin's {LC.M:.2f} (law {LC.PHI:.4f} = E_hold/M)"),
     ("coins_per_restore", "Implied coins per restore", "coins", "the push the slow-write rule needs to give the measured hold, in coins (law 2)"),
     ("held_lost_balance", "Held-versus-lost balance", "Q", "(1 + lost/held)/3 of the pixel's isolated-loss rate over the laboratory term (the counter's exact read, F702): 1/3 fully held, 2/3 a coin-flip write; BALANCE_OF_EPS"),
     ("held_lost_balance_law", "Held-versus-lost balance, the law's", "Q", f"the same balance of the law's expected rate through the counter at the pixel (BALANCE_OF_EPS of the exact expectation; {LC.Q_CELL:.4f} at the reference point)"),
