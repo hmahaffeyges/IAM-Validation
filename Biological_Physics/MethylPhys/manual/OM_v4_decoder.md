@@ -6328,7 +6328,7 @@ Added. The maintenance part of the run summary line: "maintenance error rate R �
 
 Every number of IAM's Law the chain uses for the cell is computed here, from four inputs, by the law's own equations; no stage, report page or document types one. The module is generated from IAM's derivation record (the same record the book's derivation is written from) and carries its fingerprint; the chain's physics audit (CANON/physics_audit.py, run before every push) re-evaluates every equation independently, checks the inputs against the canon, and refuses any law value typed anywhere else in the chain.
 
-Inputs, each with its source: the in-cell free energy of ATP hydrolysis, 54 kJ/mol (Nelson and Cox 2017; measured in tissue at 53.5-61.7 kJ/mol), body temperature 310.15 K, and the exact SI constants N_A and k_B. From these: the coin M = 20.94 kT; the floor 1/(1 + e^M) = 8.05e-10; the work per restore w = 2M = 41.88 kT (one SAM, two ATP coins); the restore odds g/f = (w/2)/(1 - (1 - e^-w)/w) = 21.45 (the slow-write rule); the law's steady-state maintenance error 1/(1 + g/f) = 0.04454; the held energy ln(g/f) = 3.066 kT; the share of each coin kept as hold E_hold/M = 0.1464 (its compact form ln M/M within 1 %); the cell's Koide number (1 + f/g)/3 = 0.3489 (derived given the IAM identification); the domain law's amount 2 phi; and the gauge's fixed marks (Koide 1/3 and 2/3, the pump's 1/3, the coin flip 1/2).
+Inputs, each with its source: the in-cell free energy of ATP hydrolysis, 54 kJ/mol (Nelson and Cox 2017; measured in tissue at 53.5-61.7 kJ/mol), body temperature 310.15 K, and the exact SI constants N_A and k_B. From these: the coin M = 20.94 kT; the floor 1/(1 + e^M) = 8.05e-10; the work per restore w = 2M = 41.88 kT (one SAM, two ATP equivalents); the restore odds g/f = (w/2)/(1 - (1 - e^-w)/w) = 21.45 (the slow-write rule); the law's steady-state maintenance error 1/(1 + g/f) = 0.04454; the held energy ln(g/f) = 3.066 kT; the share of each coin kept as hold E_hold/M = 0.1464 (its compact form ln M/M within 1 %); the cell's Koide number (1 + f/g)/3 = 0.3489 (derived given the IAM identification); the domain law's amount 2 phi; and the gauge's fixed marks (Koide 1/3 and 2/3, the pump's 1/3, the coin flip 1/2).
 
 The module also gives every value at the two ends of the measured ATP band (BAND), so the gauge's own uncertainty from the coin can be printed beside a reading.
 
@@ -9846,7 +9846,7 @@ coin_by_type(cells, table). The instrument database row "coin size by cell type"
 
 ### `stage_sphere_inputs.py::donor_pressure`
 
-donor_pressure(ratio, ratio_se). The instrument database row "methyl-donor pressure". The measured SAM/SAH ratio as a free energy, ln(SAM/SAH) kT, in coins (divided by M) and as a share of the work per restore W = 2M (one SAM, two ATP coins). Measured (an input), never derived; no table carried (DONOR_RATIO_BY_TISSUE when IAM-Web carries it).
+donor_pressure(ratio, ratio_se). The instrument database row "methyl-donor pressure". The measured SAM/SAH ratio as a free energy, ln(SAM/SAH) kT, in coins (divided by M) and as a share of the work per restore W = 2M (one SAM, two ATP equivalents). Measured (an input), never derived; no table carried (DONOR_RATIO_BY_TISSUE when IAM-Web carries it).
 
 *Code:* `stage_sphere_inputs.py` line 115 (9 lines) · arguments: ratio, ratio_se · calls: not called on the traced runs
 
