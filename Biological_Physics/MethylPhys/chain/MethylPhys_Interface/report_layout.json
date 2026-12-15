@@ -1851,7 +1851,7 @@
 "kind": "reading",
 "id": "F07",
 "name": "Restore balance of held versus lost (per unit, per tissue job, whole)",
-"iam_name": "Koide Q",
+"iam_name": "restore balance Q",
 "field_term": "",
 "beside": "the law's Q_cell = 0.3489, Q_bare (2.5.02) and hemi-methylation (2.5.03)",
 "key": "law_sphere.whole.held_lost_balance; law_sphere.layers.held_lost_balance; law_sphere.jobs.*",
@@ -3327,7 +3327,7 @@
 "kind": "reading",
 "id": "B07",
 "name": "Platform calibration line (offset and gain of methylation levels)",
-"iam_name": "Koide null channel / affine instrument",
+"iam_name": "affine instrument",
 "field_term": "",
 "beside": "the before-call calibration line (5.3.01), its check",
 "key": "deconv_tools.instrument",
@@ -4258,6 +4258,22 @@
 "beside": "",
 "key": "cell_shares.cells (megakaryocytes)",
 "results": []
+},
+{
+"ord": "5.3.015",
+"group": "5.3",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Array's own calibration line (offset and gain before the call)",
+"iam_name": "",
+"field_term": "",
+"beside": "the sequencing calibration line (5.3.01) on the other route; both probe counts",
+"key": "cell_shares.array_identification.calibration_line",
+"results": [
+"cell_shares.array_identification.calibration_line"
+]
 }
 ]
 }

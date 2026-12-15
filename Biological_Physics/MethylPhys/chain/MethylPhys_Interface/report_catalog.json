@@ -687,7 +687,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
@@ -749,7 +749,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
@@ -768,7 +768,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
@@ -787,7 +787,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
@@ -1515,7 +1515,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 },
 {
 "id": "B42",
@@ -1814,7 +1814,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
@@ -1853,6 +1853,30 @@
 "id": "B01",
 "name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
 "equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+}
+],
+"family": "",
+"earlier_name": ""
+},
+{
+"unit": "cell_shares.array_identification.calibration_line",
+"section": "cell_shares",
+"kind": "the run's own meters and calibration",
+"routes": "array",
+"mode": "every run of its route",
+"name": "Array's own calibration line",
+"role": "result",
+"description": "The array's offset a and gain g read on its own fixed probes, with both probe counts; the call reads a + g x beta.",
+"rows": [
+{
+"id": "B45",
+"name": "The array's own calibration line (offset and gain before the call)",
+"equation": "beta_called = a + g x beta, clipped to 0-1; a and g fitted so the array's fixed probes read the atlas's levels: probes every atlas cell holds (all >= 0.85) and probes every atlas cell keeps unmethylated (all <= 0.10); applied when each set has at least 50 probes"
+},
+{
+"id": "B41",
+"name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
@@ -2235,7 +2259,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 },
 {
 "id": "R04",
@@ -4012,7 +4036,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
@@ -4036,7 +4060,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
@@ -8662,7 +8686,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
@@ -8705,7 +8729,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
@@ -8729,7 +8753,7 @@
 {
 "id": "B41",
 "name": "Identification in Planck's order on arrays (450K, EPIC v1, EPIC v2)",
-"equation": "the call (B31-B34) on IAM-Atlas v2.1 with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
+"equation": "the call (B31-B34) on IAM-Atlas v2.1, on the array's own calibration line (B45), with probes on chrX, chrY and unplaced set aside and the unknown-cell column; witnesses: marker halves (B35) and birthmarks at probes (family 2), the Sphere's with-and-without angle on probes outside the call (B36, family 3); the family rule (B38); each probe 100 effective calls where a count is needed"
 }
 ],
 "family": "",
