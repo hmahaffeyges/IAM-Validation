@@ -2343,6 +2343,57 @@ def W_SPHERE_BLOCK_SE(seed=8, reps=40):
     return ok, dict(block_se=ses, replicate_sd={q: round(v, 6) for q, v in emp.items()}, ratio={q: (round(r, 3) if r else None) for q, r in ratio.items()}, record=bse)
 CHECKS["W_SPHERE_BLOCK_SE"] = W_SPHERE_BLOCK_SE
 
+
+def _W_PRESENT_one(seed, A_true):
+    """One seed of W_PRESENT_ROUTE. Three cells X, Y, Z (shares 0.5, 0.3, 0.2) on 300 blocks: 4 CpGs where X is unmethylated and Y, Z hold
+    (they tag a molecule from X), then 6 CpGs all three hold (X has no CpG of its own to hold: a granulocyte's case), then 3 loose CpGs.
+    Molecules of 6-12 calls drawn whole, each from one cell at its per-call level; X's held loss planted at A_true times the law's. The roles
+    come from stage_percell_law.present_roles; X's held score on the present route should read A_true."""
+    import stage_percell_law as S, stage_law_constants as LC
+    rng = np.random.default_rng(seed); R, T, H, G = 300, 4, 6, 3; per = T + H + G; n = R * per; cpg = np.arange(1, n + 1, dtype=np.int64)
+    cls = np.full((3, n), 3, np.int8); x = np.full((3, n), 0.30)
+    for b in range(R):
+        a = b * per; cls[:, a:a + T] = 1; cls[0, a:a + T] = 2; cls[:, a + T:a + T + H] = 1
+    role = S.present_roles(cls)
+    par = {"X": dict(L=0.20, kappa=0.70, assessable=True), "Y": dict(L=0.30, kappa=0.90, assessable=True), "Z": dict(L=0.25, kappa=0.80, assessable=True)}
+    level = np.empty((3, n))
+    for j, c in enumerate("XYZ"):
+        eps = np.asarray(LC.EPS_DOMAIN(x[j], par[c]["L"]), float); stray = np.asarray(LC.STRAY_DOMAIN(x[j], par[c]["L"], par[c]["kappa"]), float)
+        q = _q_of_eps(eps) * (A_true if c == "X" else 1.0)
+        level[j] = np.where(cls[j] == 1, 1 - q, np.where(cls[j] == 2, stray, 0.5))
+    u = np.flatnonzero((role > 0).any(0)); runs = []
+    for j in range(3):
+        v = np.flatnonzero(role[j] > 0)
+        if not len(v): continue
+        cut = np.flatnonzero(np.diff(v) > 2 * S.FLANK + 1)
+        for a_, b_ in zip(np.r_[0, cut + 1], np.r_[cut, len(v) - 1]): runs.append((j, cpg[v[a_]], cpg[v[b_]]))
+    Rr = np.array(runs, np.int64)
+    xref = dict(cells=np.array(["X", "Y", "Z"]), cpg=cpg[u], cls=cls[:, u], lvl=np.full((3, len(u)), 32767, np.uint16), x250=(x[:, u] * 250).astype(np.uint8),
+                role=role[:, u], run_cell=Rr[:, 0], run_kind=np.full(len(Rr), 4), run_lo=Rr[:, 1], run_hi=Rr[:, 2], allbare=np.zeros(0, np.int64))
+    lines = _draw_whole(rng, level, [0.5, 0.3, 0.2], int(1.5 * n))
+    with _lab(1.0): out = S.read_present(lines, xref, {"X": 0.5, "Y": 0.3, "Z": 0.2}, par, ["X"])
+    h = out["X"]
+    return dict(A=h.get("A_cell"), A_se=h.get("A_se"), status=h.get("status"), roles=dict(fit_own=int((role[0] == 1).sum()), flank=int((role[0] == 2).sum()), tag=int((role[0] == 3).sum())),
+                molecules=h.get("molecules"), tagged=h.get("molecules_tagged"))
+
+
+def W_PRESENT_ROUTE(seeds=10):
+    """PERCELL-ROUTES (2026-12-14): a cell with no CpG of its own to hold (no unique held runs, no present-relative held runs) is read on the
+    molecules its own unmethylated CpGs tag. Planted A = 1 and A = 2; the mean over seeds is judged against the planted value with its standard
+    error of the mean (k = 2), as W2."""
+    out = {}; ok = True
+    for A_true in (1.0, 2.0):
+        R = [_W_PRESENT_one(s, A_true) for s in range(1, seeds + 1)]
+        if any(r["status"] != "OK" for r in R): return False, dict(reason="not read", first=R[0])
+        A = np.array([r["A"] for r in R]) / A_true; sem = A.std(ddof=1) / np.sqrt(len(A))
+        good = abs(A.mean() - 1) <= 2 * sem; ok &= bool(good)
+        out[f"A{A_true:g}"] = dict(mean=round(float(A.mean() * A_true), 4), sem=round(float(sem * A_true), 4), ok=bool(good), roles=R[0]["roles"], molecules=R[0]["molecules"], tagged=R[0]["tagged"])
+    return ok, out
+
+
+CHECKS["W_PRESENT_ROUTE"] = W_PRESENT_ROUTE
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

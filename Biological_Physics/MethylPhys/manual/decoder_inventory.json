@@ -17166,7 +17166,7 @@
   },
   {
    "file": "stage_percell_law.py",
-   "lines": 284,
+   "lines": 457,
    "functions": [
     {
      "file": "stage_percell_law.py",
@@ -17246,7 +17246,7 @@
      "function": "em_cell",
      "name": "em_cell",
      "line": 105,
-     "end": 137,
+     "end": 143,
      "args": [
       "mols",
       "pX_of",
@@ -17255,7 +17255,7 @@
       "held",
       "surface"
      ],
-     "lines": 33,
+     "lines": 39,
      "doc": "EM over one cell's molecules, each read by origin (decision 2026-12-12): mols list of (cols, y, w); Pothers[o, col]. Three components:   X        the cell, every call at its own fitted rate (held: loss rate; bare: mark rate);   others   the other called cells at their law levels, in their Deconvolver shares;   surface  writing no called cell gives: every call at a coin flip, the law's full surface",
      "constants": [],
      "data_files": [],
@@ -17265,8 +17265,8 @@
      "file": "stage_percell_law.py",
      "function": "meter_excess",
      "name": "meter_excess",
-     "line": 140,
-     "end": 167,
+     "line": 146,
+     "end": 173,
      "args": [
       "ab",
       "ref",
@@ -17284,8 +17284,8 @@
      "file": "stage_percell_law.py",
      "function": "meter_conversion",
      "name": "meter_conversion",
-     "line": 169,
-     "end": 177,
+     "line": 175,
+     "end": 183,
      "args": [
       "conv"
      ],
@@ -17299,8 +17299,8 @@
      "file": "stage_percell_law.py",
      "function": "shares_in",
      "name": "shares_in",
-     "line": 180,
-     "end": 181,
+     "line": 186,
+     "end": 187,
      "args": [
       "shares",
       "c"
@@ -17315,8 +17315,8 @@
      "file": "stage_percell_law.py",
      "function": "person_terms",
      "name": "person_terms",
-     "line": 184,
-     "end": 198,
+     "line": 190,
+     "end": 204,
      "args": [
       "ref",
       "cells",
@@ -17332,8 +17332,8 @@
      "file": "stage_percell_law.py",
      "function": "person_se",
      "name": "person_se",
-     "line": 201,
-     "end": 212,
+     "line": 207,
+     "end": 218,
      "args": [
       "cols",
       "wts",
@@ -17348,10 +17348,127 @@
     },
     {
      "file": "stage_percell_law.py",
+     "function": "_runs",
+     "name": "_runs",
+     "line": 234,
+     "end": 242,
+     "args": [
+      "mask",
+      "bridge",
+      "run_min"
+     ],
+     "lines": 9,
+     "doc": "mask CpGs in runs holding at least run_min of them, bridged across `bridge` CpGs (unclassed).",
+     "constants": [
+      "RUN_MIN"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "present_roles",
+     "name": "present_roles",
+     "line": 245,
+     "end": 260,
+     "args": [
+      "CL",
+      "uniq_bare",
+      "flank"
+     ],
+     "lines": 16,
+     "doc": "CL [C, n] int8, the class (0 unclassed, 1 held, 2 bare, 3 loose) of the C cells present at n consecutive CpGs; uniq_bare [C, n] bool, each cell's unique unmethylated runs (or None). Returns role [C, n] int8 (0 unused; 1, 2, 3 as above).",
+     "constants": [
+      "FLANK"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "_at_cpgs",
+     "name": "_at_cpgs",
+     "line": 263,
+     "end": 268,
+     "args": [
+      "D",
+      "cols",
+      "cpgs",
+      "dtype"
+     ],
+     "lines": 6,
+     "doc": "A tier-1 layer's values (D: cpg and the cell columns) at the CpG indices asked for, cells x CpGs; 0 where the layer has no row.",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "present_ref",
+     "name": "present_ref",
+     "line": 271,
+     "end": 310,
+     "args": [
+      "present",
+      "ref",
+      "r",
+      "chroms"
+     ],
+     "lines": 40,
+     "doc": "The sample's own reference for the cells present (the Deconvolver's called cells): per cell, the CpGs of roles 1-3 with each present cell's class, level (m / n) and domain looseness (x250) there, and each cell's intervals covering its own role CpGs (run_cell, run_lo, run_hi, 1-based CpG index as the .pat). Built from the atlas v3 tier-1 layers cls, m, n, x250 (each file checked against the manifes",
+     "constants": [
+      "CHROMS",
+      "FLANK"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "gather_exact",
+     "name": "gather_exact",
+     "line": 313,
+     "end": 338,
+     "args": [
+      "lines",
+      "xref",
+      "aside"
+     ],
+     "lines": 26,
+     "doc": "Molecules overlapping each interval of xref: per interval, (columns, calls, weight) at the CpGs xref lists (other CpGs dropped).",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
+     "function": "read_present",
+     "name": "read_present",
+     "line": 341,
+     "end": 368,
+     "args": [
+      "lines",
+      "xref",
+      "shares",
+      "params",
+      "score_cells",
+      "aside",
+      "r"
+     ],
+     "lines": 28,
+     "doc": "Each scored cell's held score on the present route: roles 1 and 2 fitted, role 3 tagging the origin at the cell's law level; a molecule with role-2 calls enters only with a tagging call. The same three-part fit as the unique runs (em_cell), against the law's per-call loss over the fitted CpGs, through A_CONTROL_FREE; the person term over the same CpGs.",
+     "constants": [
+      "MIN_MOLECULES"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
      "function": "read",
      "name": "read",
-     "line": 215,
-     "end": 283,
+     "line": 371,
+     "end": 456,
      "args": [
       "lines",
       "shares",
@@ -17362,11 +17479,13 @@
       "conv",
       "aside"
      ],
-     "lines": 69,
+     "lines": 86,
      "doc": "lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); r: the atlas v3 folder (default IAMCELL_ATLAS); the meter is formed here (meter_excess: the all-bare CpGs' mark rate in excess of the law's strays); detected: the cells the Deconvolver detects (interval excludes 0); only these are scored, the others stay in the background (None = all).",
      "constants": [
+      "FLANK",
       "MIN_MOLECULES",
-      "NULL_CELLS"
+      "NULL_CELLS",
+      "RUN_MIN"
      ],
      "data_files": [],
      "traced_calls": {}
@@ -22019,5 +22138,5 @@
   }
  ],
  "n_files": 73,
- "n_functions": 1155
+ "n_functions": 1161
 }

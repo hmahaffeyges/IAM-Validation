@@ -111,15 +111,21 @@ def em_cell(mols, pX_of, Pothers, w_o, held, surface=True):
     Returns pi (the cell's share of the molecules), pi_surface, rate, se. surface=False gives the two-component fit."""
     if not mols: return None
     lB = []; K = []; N = []; W = []
-    for cols, y, w in mols:
+    KA, NA, L0 = [], [], []   # all calls (for the full surface) and the fixed part of the cell's own likelihood (2026-12-14, origin-tagged molecules)
+    for m in mols:
+        cols, y, w = m[0], m[1], m[2]; f = m[3] if len(m) > 3 else None
         po = Pothers[:, cols]; lb = (y * np.log(po) + (1 - y) * np.log(1 - po)).sum(1)
-        mx = lb.max(); lB.append(mx + np.log((w_o * np.exp(lb - mx)).sum())); K.append(int(y.sum())); N.append(len(y)); W.append(w)
-    lB, K, N, W = map(np.array, (lB, K, N, W)); U = N - K; lev_c = LC.CEILING_EPS   # the full surface's level per call
-    lC = K * np.log(lev_c) + U * np.log(1 - lev_c)
+        mx = lb.max(); lB.append(mx + np.log((w_o * np.exp(lb - mx)).sum())); W.append(w); KA.append(int(y.sum())); NA.append(len(y))
+        if f is None: K.append(int(y.sum())); N.append(len(y)); L0.append(0.0)
+        else:   # the calls that tag the origin (the cell's own unmethylated CpGs) are read at the cell's law level; only the calls it holds are fitted
+            px = np.clip(pX_of[cols[~f]], 1e-6, 1 - 1e-6); yy = y[~f]; L0.append(float((yy * np.log(px) + (1 - yy) * np.log(1 - px)).sum()))
+            K.append(int(y[f].sum())); N.append(int(f.sum()))
+    lB, K, N, W, KA, NA, L0 = map(np.array, (lB, K, N, W, KA, NA, L0)); U = N - K; lev_c = LC.CEILING_EPS   # the full surface's level per call
+    lC = KA * np.log(lev_c) + (NA - KA) * np.log(1 - lev_c)
     pi, pc, th = 0.5, (0.02 if surface else 0.0), (0.05 if held else 0.02)
     for _ in range(EM_ITER):
         p = (1 - th) if held else th
-        lX = K * np.log(max(p, 1e-9)) + U * np.log(max(1 - p, 1e-9))
+        lX = K * np.log(max(p, 1e-9)) + U * np.log(max(1 - p, 1e-9)) + L0
         a = np.log(max(pi, 1e-12)) + lX; b = np.log(max(1 - pi - pc, 1e-12)) + lB; c = (np.log(max(pc, 1e-12)) + lC) if surface else np.full(len(lX), -np.inf)
         m = np.maximum(np.maximum(a, b), c); ea, eb, ec = np.exp(a - m), np.exp(b - m), np.exp(c - m); z = ea + eb + ec
         r, rc = ea / z, ec / z
@@ -133,7 +139,7 @@ def em_cell(mols, pX_of, Pothers, w_o, held, surface=True):
     # its share there is taken as the share the full surface finds, relative to the cell's, and the rate's uncertainty carries it (in quadrature)
     se_unnamed = float(th * pc / max(pi, 1e-9)) if surface else 0.0
     se = float(np.sqrt(se_count ** 2 + se_unnamed ** 2)) if se_count is not None else None
-    return dict(pi=pi, pi_surface=pc, rate=th, se=se, se_counting=se_count, se_unnamed=se_unnamed, molecules=int(W.sum()), calls=int((W * N).sum()), effective_calls=float(eff),
+    return dict(pi=pi, pi_surface=pc, rate=th, se=se, se_counting=se_count, se_unnamed=se_unnamed, molecules=int(W.sum()), calls=int((W * N).sum()), calls_tagging=int((W * (NA - N)).sum()), effective_calls=float(eff),
                 surface_molecules=float((W * rc).sum()))
 
 
@@ -212,6 +218,156 @@ def person_se(cols, wts, s2, rho):
     return float(np.sqrt(var * fac)), round(fac, 3)
 
 
+
+# ===== THE CELLS PRESENT AND ORIGIN-TAGGED MOLECULES (2026-12-14, PERCELL-ROUTES; F712) =====
+# The unique runs above are runs no other atlas type holds. Blood cells are held wherever almost every tissue is held, so they have none
+# (F706). IAM's Law gives every cell's level at every CpG, so two more routes read a cell's own maintenance, each molecule by its origin:
+#   role 1  a CpG the cell holds while EVERY OTHER CELL PRESENT in the sample is unmethylated (runs of at least RUN_MIN, unclassed bridged);
+#   role 3  a CpG on the cell's own unmethylated run (unique among the atlas types, or unmethylated in the cell while every other present
+#           cell holds it): these calls TAG the molecule's origin and are read at the cell's law level, never fitted;
+#   role 2  a CpG the cell holds within FLANK CpGs of a tagging CpG: fitted, on molecules that also carry a tagging call.
+FLANK = 20      # CpG indices each side of a tagging CpG searched for CpGs the cell holds (beyond any cfDNA or short-read molecule)
+RUN_MIN = 3     # code CpGs in a present-relative run (as the atlas's own runs, jobs/atlas_domains.py)
+CHROMS = [f"chr{i}" for i in range(1, 23)]
+
+
+def _runs(mask, bridge, run_min=RUN_MIN):
+    """mask CpGs in runs holding at least run_min of them, bridged across `bridge` CpGs (unclassed)."""
+    ok = mask | bridge; e = np.r_[False, ok, False]; st = np.flatnonzero(~e[:-1] & e[1:]); en = np.flatnonzero(e[:-1] & ~e[1:])
+    out = np.zeros(len(mask), bool)
+    if not len(st): return out
+    cs = np.r_[0, np.cumsum(mask)]
+    for a, b in zip(st, en):
+        if cs[b] - cs[a] >= run_min: out[a:b] = mask[a:b]
+    return out
+
+
+def present_roles(CL, uniq_bare=None, flank=FLANK):
+    """CL [C, n] int8, the class (0 unclassed, 1 held, 2 bare, 3 loose) of the C cells present at n consecutive CpGs; uniq_bare [C, n] bool,
+    each cell's unique unmethylated runs (or None). Returns role [C, n] int8 (0 unused; 1, 2, 3 as above)."""
+    C, n = CL.shape; role = np.zeros((C, n), np.int8)
+    for j in range(C):
+        oth = [o for o in range(C) if o != j]
+        held, bare, unc = CL[j] == 1, CL[j] == 2, CL[j] == 0
+        allb = np.logical_and.reduce([CL[o] == 2 for o in oth]) if oth else np.zeros(n, bool)
+        allh = np.logical_and.reduce([CL[o] == 1 for o in oth]) if oth else np.zeros(n, bool)
+        r1 = _runs(held & allb, unc)
+        tag = _runs(bare & allh, unc) | ((uniq_bare[j] & bare) if uniq_bare is not None else False)
+        if tag.any():
+            near = np.convolve(tag.astype(np.int32), np.ones(2 * flank + 1, np.int32), "same") > 0
+            role[j][held & near & ~r1] = 2
+        role[j][tag] = 3; role[j][r1] = 1
+    return role
+
+
+def _at_cpgs(D, cols, cpgs, dtype):
+    """A tier-1 layer's values (D: cpg and the cell columns) at the CpG indices asked for, cells x CpGs; 0 where the layer has no row."""
+    out = np.zeros((len(cols), len(cpgs)), dtype); ci = D["cpg"].to_numpy(np.int64); k = np.searchsorted(ci, cpgs)
+    ok = k < len(ci); ok[ok] = ci[k[ok]] == cpgs[ok]
+    for j, c in enumerate(cols): out[j, ok] = D[c].to_numpy()[k[ok]]
+    return out
+
+
+def present_ref(present, ref=None, r=None, chroms=CHROMS):
+    """The sample's own reference for the cells present (the Deconvolver's called cells): per cell, the CpGs of roles 1-3 with each present
+    cell's class, level (m / n) and domain looseness (x250) there, and each cell's intervals covering its own role CpGs (run_cell, run_lo, run_hi,
+    1-based CpG index as the .pat). Built from the atlas v3 tier-1 layers cls, m, n, x250 (each file checked against the manifest)."""
+    names = list(V3.cells(r)); col = {c: next((k for k in names if k.strip().lower() == c.strip().lower()), None) for c in present}
+    cells = [c for c in present if col[c] is not None]
+    if len(cells) < 2: return None
+    rc = [str(k).strip().lower() for k in (ref["cells"] if ref is not None else [])]
+    keep_cpg, keep = [], {k: [] for k in ("cls", "lvl", "x250", "role")}; runs = []
+    for ch in chroms:
+        try: L = V3.layer("cls", ch, cols=[col[c] for c in cells], r=r)
+        except Exception: continue
+        idx = L["cpg"].to_numpy(np.int64); i0 = int(idx.min()); n = int(idx.max()) - i0 + 1
+        CL = np.zeros((len(cells), n), np.int8)
+        for j, c in enumerate(cells): CL[j, idx - i0] = L[col[c]].to_numpy(np.int8)
+        del L
+        UB = np.zeros((len(cells), n), bool)
+        if ref is not None:
+            for j, c in enumerate(cells):
+                if c.strip().lower() not in rc: continue
+                s_ = (ref["run_cell"] == rc.index(c.strip().lower())) & (ref["run_kind"] == 2)
+                lo, hi = ref["run_lo"][s_] - i0, ref["run_hi"][s_] - i0
+                for a_, b_ in zip(lo[(lo >= 0) & (hi < n)], hi[(lo >= 0) & (hi < n)]): UB[j, a_:b_ + 1] = True
+        role = present_roles(CL, UB)
+        use = np.flatnonzero((role > 0).any(0))
+        if not len(use): continue
+        M = V3.layer("m", ch, cols=[col[c] for c in cells], r=r); Nn = V3.layer("n", ch, cols=[col[c] for c in cells], r=r); X = V3.layer("x250", ch, cols=[col[c] for c in cells], r=r)
+        m_, n_, x_ = (_at_cpgs(D, [col[c] for c in cells], use + i0, dt) for D, dt in ((M, np.float64), (Nn, np.float64), (X, np.uint8))); del M, Nn, X
+        lvl = np.where(n_ > 0, np.round(65534 * m_ / np.maximum(n_, 1)), 65535).astype(np.uint16)
+        keep_cpg.append(use + i0); keep["cls"].append(CL[:, use]); keep["lvl"].append(lvl); keep["x250"].append(x_); keep["role"].append(role[:, use])
+        for j in range(len(cells)):   # each cell's intervals over its own role CpGs (gaps up to 2 FLANK + 1 joined, so a tag and its flank sit in one)
+            u = np.flatnonzero(role[j] > 0)
+            if not len(u): continue
+            cut = np.flatnonzero(np.diff(u) > 2 * FLANK + 1)
+            for a_, b_ in zip(np.r_[0, cut + 1], np.r_[cut, len(u) - 1]): runs.append((j, int(u[a_] + i0), int(u[b_] + i0)))
+    if not keep_cpg: return None
+    R = np.array(runs, np.int64).reshape(-1, 3)
+    return dict(cells=np.array(cells), cpg=np.concatenate(keep_cpg), cls=np.concatenate(keep["cls"], 1), lvl=np.concatenate(keep["lvl"], 1),
+                x250=np.concatenate(keep["x250"], 1), role=np.concatenate(keep["role"], 1), run_cell=R[:, 0].astype(np.int16), run_kind=np.full(len(R), 4, np.int8),
+                run_lo=R[:, 1], run_hi=R[:, 2], allbare=np.zeros(0, np.int64))
+
+
+def gather_exact(lines, xref, aside=None):
+    """Molecules overlapping each interval of xref: per interval, (columns, calls, weight) at the CpGs xref lists (other CpGs dropped)."""
+    import bisect
+    lo, hi, cpg = xref["run_lo"], xref["run_hi"], xref["cpg"]; order = np.argsort(lo); los = lo[order]; hm = np.maximum.accumulate(hi[order])
+    _lo = los.tolist(); _hm = hm.tolist(); out = {}
+    for line in lines:
+        p = line.rstrip("\n").split("\t")
+        if len(p) < 4: continue
+        i0 = int(p[1]); e = i0 + len(p[2]) - 1; s_ = bisect.bisect_right(_lo, e)
+        if not (s_ > 0 and _hm[s_ - 1] >= i0): continue
+        pat, w = p[2], int(p[3]); pos = np.array([i0 + q for q, ch in enumerate(pat) if ch != "."], np.int64)
+        if not len(pos): continue
+        y = np.array([1 if ch == "C" else 0 for ch in pat if ch != "."], np.int8)
+        if aside is not None:
+            k_ = ~aside[np.clip(pos, 0, len(aside) - 1)]; pos, y = pos[k_], y[k_]
+            if not len(pos): continue
+        cix = np.searchsorted(cpg, pos); ok = (cix < len(cpg)) & (cpg[np.minimum(cix, len(cpg) - 1)] == pos)
+        if not ok.any(): continue
+        pos, y, cix = pos[ok], y[ok], cix[ok]; k = s_ - 1
+        while k >= 0 and _hm[k] >= pos[0]:
+            r_ = order[k]
+            if hi[r_] >= pos[0] and lo[r_] <= pos[-1]:
+                m = (pos >= lo[r_]) & (pos <= hi[r_])
+                if m.any(): out.setdefault(int(r_), []).append((cix[m], y[m], w))
+            k -= 1
+    return out
+
+
+def read_present(lines, xref, shares, params, score_cells, aside=None, r=None):
+    """Each scored cell's held score on the present route: roles 1 and 2 fitted, role 3 tagging the origin at the cell's law level; a molecule
+    with role-2 calls enters only with a tagging call. The same three-part fit as the unique runs (em_cell), against the law's per-call loss
+    over the fitted CpGs, through A_CONTROL_FREE; the person term over the same CpGs."""
+    cells = [str(c) for c in xref["cells"]]; P, EPS, STR = law_levels(xref, {c: params[c] for c in cells})
+    runs = gather_exact(lines, xref, aside=aside); S2, RHO = person_terms(xref, cells, r=r); out = {}
+    for c in score_cells:
+        if c not in cells: out[c] = dict(status="NOT_ASSESSABLE", reason="the cell has no class layer in the atlas"); continue
+        j = cells.index(c); others = [k for k in range(len(cells)) if k != j]
+        w_o = np.array([shares.get(cells[o], 0.0) for o in others], np.float64)
+        if not len(others) or w_o.sum() <= 0: out[c] = dict(status="NOT_ASSESSABLE", reason="no other present cell"); continue
+        w_o = w_o / w_o.sum(); role = xref["role"][j]; mols = []; n1 = n2 = 0
+        for r_ in np.flatnonzero(xref["run_cell"] == j):
+            for cols, y, w in runs.get(int(r_), []):
+                ro = role[cols]; fit = (ro == 1) | (ro == 2); tag = ro == 3
+                if not fit.any(): continue
+                if (ro == 2).any() and not tag.any(): fit = ro == 1   # flank calls need a tagging call on the same molecule
+                if not fit.any(): continue
+                k_ = fit | tag; mols.append((cols[k_], y[k_], w, fit[k_])); n1 += int((ro[k_] == 1).any()); n2 += int(tag[k_].any())
+        if len(mols) < MIN_MOLECULES:
+            out[c] = dict(status="NOT_ASSESSABLE", molecules=len(mols), reason=f"fewer than {MIN_MOLECULES} molecules on the present route"); continue
+        fit = em_cell(mols, P[j], P[others], w_o, True)
+        fc = np.concatenate([m[0][m[3]] for m in mols]); fw = np.concatenate([np.full(int(m[3].sum()), m[2]) for m in mols])
+        ref_loss = float(np.average(LS.loss_of_eps(EPS[j, fc]), weights=fw)); score = LC.A_CONTROL_FREE(fit["rate"], ref_loss)
+        sp, sfac = person_se(fc, fw, S2.get(c), RHO.get(c)); se_tot = float(np.sqrt(fit["se"] ** 2 + sp ** 2)) if sp is not None else fit["se"]
+        out[c] = dict(status="OK", route="present", A_cell=round(score, 4), A_se=round(LC.A_CONTROL_FREE(se_tot, ref_loss), 4), loss_cell=fit["rate"], loss_law=ref_loss,
+                      molecules_present_runs=n1, molecules_tagged=n2, **{k: v for k, v in fit.items() if k != "rate"})
+    return out
+# ===== end THE CELLS PRESENT AND ORIGIN-TAGGED MOLECULES =====
+
 def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=None, aside=None):
     """lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); r: the atlas v3 folder (default IAMCELL_ATLAS);
     the meter is formed here (meter_excess: the all-bare CpGs' mark rate in excess of the law's strays);
@@ -257,6 +413,23 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
                 ref_q = float(np.average(STR[j, cols], weights=wts)); score = (fit["rate"] - meter) / ref_q
                 row[tag] = dict(status="OK", B_cell=round(score, 4), B_se=round(fit["se"] / ref_q, 4), q_cell=fit["rate"], q_law=ref_q, meter=meter, **{k: v for k, v in fit.items() if k != "rate"})
         res[c] = row
+    present_route = dict(status="NOT_RUN")
+    try:   # 2026-12-14 (PERCELL-ROUTES, F712): the present route for every scored cell; it becomes the held score where the unique runs give none
+        _sc = [c for c in res if params.get(c, {}).get("assessable")]
+        _rew = (lines.seek(0) or True) if hasattr(lines, "seek") else isinstance(lines, (list, tuple))
+        if not _rew: present_route = dict(status="NOT_RUN", reason="the molecule lines cannot be read a second time")
+        elif _sc:
+            xref = present_ref(present, ref=ref, r=r)
+            if xref is None: present_route = dict(status="NOT_ASSESSABLE", reason="fewer than two present cells with a class layer")
+            else:
+                _hp = read_present(lines, xref, {c: shares[c] for c in present}, params, _sc, aside=aside, r=r)
+                for c, v in _hp.items():
+                    res[c]["held_present"] = v; res[c]["held"]["route"] = "unique runs"
+                    if res[c]["held"].get("status") != "OK" and v.get("status") == "OK":
+                        res[c]["held_unique_runs"] = res[c]["held"]; res[c]["held"] = v
+                present_route = dict(status="OK", cells=len(_hp), cpgs=int(len(xref["cpg"])), intervals=int(len(xref["run_lo"])), flank=FLANK, run_min=RUN_MIN,
+                                     rule="the held score reads the cell's unique runs when they give one; otherwise the present route (role 1: held in the cell, unmethylated in every other present cell; roles 2 and 3: the cell's held CpGs on molecules tagged by its own unmethylated run)")
+    except Exception as _e_p: present_route = dict(status="ERROR", reason=f"{type(_e_p).__name__}: {_e_p}"[:200])
     null = dict(status="NOT_RUN")
     try:   # 2026-12-15: the stand-in residue measured in this sample (Planck's null from the data, not assumed zero): the same molecule-share fit
         # at the unmethylated runs of uncalled cells, the called cells as the alternative; a called cell must read clearly above this to be needed
@@ -279,5 +452,5 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
     except Exception as _e_n: null = dict(status="ERROR", reason=f"{type(_e_n).__name__}: {_e_n}"[:200])
     sf = dict(written_calls_per_million=round(1e6 * ab["meth"] / ab["calls"], 2) if ab["calls"] else None, calls=ab["calls"],
               fully_written_molecules_per_million=round(1e6 * ab["full"] / ab["mols"], 2) if ab["mols"] else None, molecules=ab["mols"])
-    return dict(status="OK", label="each cell on IAM's Law at its unique runs (atlas v3)", score_first=sf, cells=res, standin_null=null, meter=mt, island_excess=isl, unmatched_cells=unmatched, not_detected=not_detected, scored_only="cells the Deconvolver detects (share interval excludes 0)",
+    return dict(status="OK", label="each cell on IAM's Law at its unique runs and on the cells present (atlas v3)", score_first=sf, cells=res, present_route=present_route, standin_null=null, meter=mt, island_excess=isl, unmatched_cells=unmatched, not_detected=not_detected, scored_only="cells the Deconvolver detects (share interval excludes 0)",
                 reference=dict(unique_runs=int(len(ref["run_lo"])), cpgs=int(len(ref["cpg"])), all_bare=int(len(ref["allbare"]))))
