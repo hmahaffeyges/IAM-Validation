@@ -497,7 +497,7 @@ def W_LOCATOR(seed=17, n_plant=100, phi_true=1.6, half_depth=4, excess_over_limi
 CHECKS["W_LOCATOR"] = W_LOCATOR
 
 def W_WINDOW(seed=23, n_windows=60, pix_per_window=20, n_plant=10, mols_per_window=3000, cluster=1.5, copies=5):
-    """The window reader on the law (Locator wiring 2026-12-10, the author's decision: independence at each site's own held error). A synthetic atlas
+    """The window reader on the law (Locator wiring 2026-12-10, as decided: independence at each site's own held error). A synthetic atlas
     v3 of 2 cells (shares 0.4 / 0.6) on 60,000 CpGs (1,200 pixels of 50; 60 windows of 20 pixels), every CpG held in both cells at the law module's
     level 1 - EPS_DOMAIN(x, L) with its own domain looseness x per cell (log-uniform 0.02 to 5, L = 0.2), so the held error differs from site to
     site and from cell to cell. Molecules: 3,000 per window, each from one cell by the shares, 10 to 30 consecutive CpGs with about 8 % uncalled,
@@ -2443,13 +2443,6 @@ def W_BOUNDARY_FIT():
 CHECKS["W_BOUNDARY_FIT"] = W_BOUNDARY_FIT
 
 
-if __name__ == "__main__":
-    pick = sys.argv[1:] or list(CHECKS); bad = 0
-    for k in pick:
-        try: ok, info = CHECKS[k]()
-        except Exception as e: ok, info = False, dict(error=repr(e)[:300])
-        bad += not ok; print(("PASS " if ok else "FAIL ") + k, json.dumps(info, default=str), flush=True)
-    print(f"wire_checks: {len(pick) - bad} PASS, {bad} FAIL"); sys.exit(1 if bad else 0)
 CHECKS["W_COMPSEP"] = W_COMPSEP   # PERCELL-VISIBILITY part c (2026-12-15)
 CHECKS["W_COMPSEP_LINE"] = W_COMPSEP_LINE   # Planck stage 8: scoring through the instrument line (2026-12-15)
 
@@ -2511,3 +2504,12 @@ def W_COMPSEP_TEMPLATE():
     ok = bool((np.abs(m - np.array([A, B])) <= 2 * se).all() and (r > 1 / 1.5).all() and (r < 1.5).all())
     return ok, dict(A=m[0].round(3).tolist(), B=m[1].round(3).tolist(), se_A=se[0].round(4).tolist(), se_B=se[1].round(4).tolist(), se_over_scatter=r.round(2).tolist())
 CHECKS["W_COMPSEP_TEMPLATE"] = W_COMPSEP_TEMPLATE   # the law's template with real cells scattered around it (F722 correction)
+
+
+if __name__ == "__main__":
+    pick = sys.argv[1:] or list(CHECKS); bad = 0
+    for k in pick:
+        try: ok, info = CHECKS[k]()
+        except Exception as e: ok, info = False, dict(error=repr(e)[:300])
+        bad += not ok; print(("PASS " if ok else "FAIL ") + k, json.dumps(info, default=str), flush=True)
+    print(f"wire_checks: {len(pick) - bad} PASS, {bad} FAIL"); sys.exit(1 if bad else 0)
