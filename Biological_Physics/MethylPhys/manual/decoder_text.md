@@ -5633,6 +5633,8 @@ read(lines, shares, ref, classed_L, detected, r): per called cell, held A_cell =
 
 The meter is meter_conversion (conv, from the run's non-CpG count); the islands' excess over the law at the CpGs every called cell keeps bare is reported as island_excess, a reading, never subtracted.
 
+The stand-in null (2026-12-15): after the called cells are scored, the same molecule-share fit (em_cell, the called cells as the alternative) runs at the unmethylated runs of up to NULL_CELLS = 24 uncalled cells, spread evenly through the atlas. Their median and robust spread (1.4826 x the median absolute deviation) are what a cell that is not there reads in this sample: each_cell.standin_null {cells, pi_median, pi_spread, pi_q95, per_cell}. NOT_ASSESSABLE with fewer than 5 such cells.
+
 ### stage_percell_law.py::meter_excess
 Added (F702). The meter the de novo score removes: the sample's mark rate at the all-bare CpGs (every classed cell keeps them bare) in EXCESS of the law's own strays there, floored at 0: meter = max(0, sum_i m_i / sum_i n_i - sum_i n_i sum_c s_c STRAY_DOMAIN(x_c,i, L_c, kappa_c) / sum_i n_i), with n_i, m_i the sample's calls and marks at each all-bare CpG, s_c the present cells' shares renormalised, x_c,i from the atlas v3 x250 layer at those CpGs, L_c and kappa_c each cell's own (cell_params). It removes the laboratory's false marks (conversion failure), never the law's own strays: the islands meter it replaces removed both, so a planted cardiomyocyte read a de novo rate of 0.19. Without calls at all-bare CpGs or without the atlas it removes nothing and says why (status NOT_MEASURED). The floor at 0 gives a small upward bias of the meter (and downward of the de novo rate) when the excess is within counting of 0.
 
@@ -6692,6 +6694,9 @@ Planted check of the sequencing needed decision (present against stand-in): a pr
 ### wire_checks.py::W_SEP_PHI
 Planted check of the separated score's noise test: losses drawn with copy overdispersion 1.5; with every writer named each cell reads its planted 1 and is OK; a writer at 0.25 left out of the shares is flagged.
 
+### wire_checks.py::W_STANDIN_NULL
+Planted check of the stand-in null: a residue of fully unmethylated molecules (0.004) that no called cell owns; the fit at twelve uncalled cells reads the null (0.0042); a stand-in called at 0.03 is refitted out against it and would pass against zero; present cells at readability 1 and 0.68 are kept.
+
 ### stage_percell_sep.py::fit
 Fits the whole sample's losses at every CpG all called cells hold as the sum of each cell's part (component separation) plus an unexplained loss, weighted by counting and the person term (noise map 1). The fit's scatter (Pearson dispersion) is judged against the sample's own copy overdispersion phi_ref, measured from its two read halves at the same CpGs (2026-12-14): beyond phi_ref x (1 + 2 sqrt(2/dof)) a writer the shares do not name is present and the values are kept but not reported as the cells' scores. Judged against counting alone (the earlier limit), every cell of every known-answer sample was flagged although every writer was named (scatter 1.37 against read-half noise 1.53); against the measured noise only the sample with a missed 25 % megakaryocyte share is flagged (3.12 against 1.49). Planted check W_SEP_PHI.
 
@@ -6708,6 +6713,8 @@ Evidence families (2026-12-14): three more witnesses join (the marker halves, fa
 
 ADDED 2026-12-14 (ID-CONFIRM-STRICT): each cell's needed-share test is a witness (share_at_own_bare_runs) and is decisive: a cell that fails is not confirmed whatever the family vote, and is listed in refit_without; the record keeps needed, refit_without and needed_rule.
 
+The own-unique-runs witness on the unmethylated side (2026-12-15) supports a cell only when its molecule share exceeds the sample's stand-in null by 2 combined SE (its own and the null's spread), not merely zero.
+
 ### stage_witnesses.py::witnesses_array
 Stage 6 on an array: each called cell's witnesses an array can give, by family (the second method, family 1; the marker halves and the birthmark stack, family 2; the Sphere's with-and-without angle, family 3) and the family rule. Molecule witnesses and the law fingerprint need reads and do not exist on arrays; the record says so. An unconfirmed cell's per-cell array readings are marked withheld with the reason.
 
@@ -6716,6 +6723,8 @@ The nucleosome footprint as an evidence-family-3 witness (2026-12-14), run after
 
 ### stage_witnesses.py::needed
 The needed-share test (ID-CONFIRM-STRICT, 2026-12-14). For one called cell: its molecule share pi at its own unmethylated runs (runs every other atlas cell holds methylated; the unmethylated-side reading of each_cell) against its called share. z = (pi - share) / sqrt(se_share^2 + se_pi^2), with se_share from the 95 % interval (width / 3.92) and se_pi = sqrt(phi pi (1 - pi) / molecules), phi = 2 (the copy overdispersion from read halves). Needed when z >= -2 (one-sided, k = 2). None when the unmethylated side was not read or fewer than 30 molecules. Only the cell, or a tissue the atlas does not hold, leaves unmethylated molecules at those runs, so a lookalike standing in for an unnamed tissue, or a relative, carries far less than its share there.
+
+Takes null = each_cell.standin_null and records the stand-in used (pi, spread, cells), or states that the null was not read and zero was used.
 
 ### stage_witnesses.py::_pi_se
 Counting SE of a molecule share over the molecules read, inflated by the copy overdispersion phi. Replaces the rate's SE that the unique-runs witnesses had used for the molecule share.
@@ -6730,6 +6739,8 @@ as its own reading. The earlier form (m not more than 2 SE below s) tested wheth
 present megakaryocyte at 25 % (readability 0.68) on the known answers of 2026-12-14. Sequencing only: molecules of an absent cell are not
 there to count, while a present cell's own molecules can read below 1. Arrays keep the share test (array_needed): the probe estimate is
 linear, so a present cell reads its full share, and a stand-in leaves a residue rather than zero.
+
+Since 2026-12-15 the stand-in state is centered on the sample's own null (null_m, null_sd from each_cell.standin_null), not on zero: on the full-mix known answer two absent cells read 0.0052 and 0.0033 at their own runs with 21,000-45,000 molecules, far enough from zero to pass, and inside the residue an uncalled cell reads. Planted check W_STANDIN_NULL.
 
 ### stage_compare.py::table
 Every identification tool's finding for each candidate cell, side by side, as Planck compared its separation methods: the Deconvolver's called share and interval, the all-cell fit, the second method (unconstrained inverse-variance), the banana (bounded posterior), the birthmarks stacked with brilliance weights, the matched filter (constrained ILC), the tools' own fit, molecules read by origin, the law channel, the cell's own evidence z, reliability by injection and the witnesses. A row for every cell any tool names. Each share-type reading is compared with the Deconvolver's share (agree when within 2 combined standard errors). Tools that read the same markers through the same model agree with one another by construction; the birthmark stack reads other CpGs and is the independent column. Nothing here changes a result.

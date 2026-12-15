@@ -127,7 +127,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_iamrcell.py` | 69 | 4 | 0 | 0 |
 | `stage_iamcell_atlas.py` | 120 | 11 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
-| `stage_witnesses.py` | 206 | 6 | 0 | 0 |
+| `stage_witnesses.py` | 209 | 6 | 0 | 0 |
 | `stage_compare.py` | 161 | 5 | 0 | 0 |
 | `stage_id_families.py` | 85 | 4 | 0 | 0 |
 | `stage_array_identify.py` | 160 | 7 | 0 | 0 |
@@ -141,7 +141,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_fragments.py` | 686 | 35 | 0 | 0 |
 | `stage_entropy_law.py` | 330 | 16 | 0 | 0 |
 | `stage_atlas_layers.py` | 696 | 34 | 0 | 0 |
-| `stage_percell_law.py` | 263 | 11 | 0 | 0 |
+| `stage_percell_law.py` | 284 | 11 | 0 | 0 |
 | `stage_percell_sep.py` | 135 | 3 | 0 | 0 |
 | `stage_conv_corr.py` | 72 | 6 | 0 | 0 |
 | `stage_where.py` | 321 | 17 | 0 | 0 |
@@ -8302,19 +8302,19 @@ EACH CELL IN A MIXTURE, SCORED ON IAM'S LAW (IAMCell readings B16 held, B17 bare
 
 load_ref(path): the per-cell reference (Runtime Matrices/PerCell_Law/percell_ref_v3.npz, built by jobs/percell_ref_build.py from the new atlas): cells; each unique run's cell, kind (1 held, 2 bare) and CpG range; per CpG in the runs every cell's law class, atlas level, calls and domain looseness x (x250 / 250); the all-bare CpGs (score first).
 
-*Code:* `stage_percell_law.py` line 32 (7 lines) · arguments: path · calls: not called on the traced runs · files named: `percell_ref_v3.npz`, `s tier0/percell_ref_v3.npz`
+*Code:* `stage_percell_law.py` line 33 (7 lines) · arguments: path · calls: not called on the traced runs · files named: `percell_ref_v3.npz`, `s tier0/percell_ref_v3.npz`
 
 ### `stage_percell_law.py::cell_params`
 
 cell_params(cells): each cell's loose share L and kappa from Runtime Matrices/Bare_Side (measured by role); a cell absent there gets L from its classed loose share and kappa 0.806 (F598 pooled), and is flagged in the output.
 
-*Code:* `stage_percell_law.py` line 40 (16 lines) · arguments: cells, classed_L, r · calls: not called on the traced runs · constants read: `KAPPA_POOLED` · files named: `dictionary.json`, `tier0/dictionary.json`
+*Code:* `stage_percell_law.py` line 41 (16 lines) · arguments: cells, classed_L, r · calls: not called on the traced runs · constants read: `KAPPA_POOLED` · files named: `dictionary.json`, `tier0/dictionary.json`
 
 ### `stage_percell_law.py::law_levels`
 
 law_levels(ref, params): per cell per run CpG the level the law (or the layout) gives: held 1 - q with q = EPS_LAB(EPS_DOMAIN(x, L)) (stage_law_sphere.loss_of_eps; the laboratory's term enters on held molecules, as in the Law Sphere's expected level); bare 1/(1 + D) = STRAY_DOMAIN(x, L, kappa); loose or unclassed the atlas level (layout). Returns the levels and each cell's own law steady-state maintenance error and stray level (the score's denominators come from these). Every constant from stage_law_constants (derived from M).
 
-*Code:* `stage_percell_law.py` line 57 (13 lines) · arguments: ref, params · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 58 (13 lines) · arguments: ref, params · calls: not called on the traced runs
 
 ### `stage_percell_law.py::gather`
 
@@ -8323,7 +8323,7 @@ gather(lines, ref): reads the sample's molecule lines once; for each unique run,
 
 Masks (2026-12-13): with aside given (the set-aside CpGs from stage_atlas_layers.apply_set_aside: sex chromosomes, chrM, allelic candidates), a molecule's calls at those CpGs leave the reading before it is assigned to any run.
 
-*Code:* `stage_percell_law.py` line 71 (32 lines) · arguments: lines, ref, aside · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 72 (32 lines) · arguments: lines, ref, aside · calls: not called on the traced runs
 
 ### `stage_percell_law.py::em_cell`
 
@@ -8331,7 +8331,7 @@ em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Ber
 
 Read by origin (2026-12-12). Three components: the cell at its own fitted rate; the other called cells at their law levels in their Deconvolver shares; and the full surface, every call at a coin flip (the law's upper fixed point), for writing no called cell gives. A molecule from a cell the atlas does not name (a tumor's, in a loose stretch) is read there and counted (pi_surface, surface_molecules), never taken as the cell's losses. The rate's uncertainty carries an unnamed-cell term, rate x pi_surface / pi, in quadrature with counting: an unnamed cell that writes exactly where this cell alone writes cannot be told from it molecule by molecule. Planted check W_PERCELL_ORIGIN: a 5 % unnamed cell (loose, held and bare in equal parts) moved the plain fit's loss rate from 0.030 to 0.051; with the full surface it reads 0.028, covered at 0.975 with the unnamed-cell term; with no unnamed cell the reading is unchanged.
 
-*Code:* `stage_percell_law.py` line 104 (33 lines) · arguments: mols, pX_of, Pothers, w_o, held, surface · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 105 (33 lines) · arguments: mols, pX_of, Pothers, w_o, held, surface · calls: not called on the traced runs
 
 ### `stage_percell_law.py::read`
 
@@ -8341,37 +8341,39 @@ read(lines, shares, ref, classed_L, detected, r): per called cell, held A_cell =
 
 The meter is meter_conversion (conv, from the run's non-CpG count); the islands' excess over the law at the CpGs every called cell keeps bare is reported as island_excess, a reading, never subtracted.
 
-*Code:* `stage_percell_law.py` line 214 (49 lines) · arguments: lines, shares, ref, classed_L, detected, r, conv, aside · calls: not called on the traced runs · constants read: `MIN_MOLECULES`
+The stand-in null (2026-12-15): after the called cells are scored, the same molecule-share fit (em_cell, the called cells as the alternative) runs at the unmethylated runs of up to NULL_CELLS = 24 uncalled cells, spread evenly through the atlas. Their median and robust spread (1.4826 x the median absolute deviation) are what a cell that is not there reads in this sample: each_cell.standin_null {cells, pi_median, pi_spread, pi_q95, per_cell}. NOT_ASSESSABLE with fewer than 5 such cells.
+
+*Code:* `stage_percell_law.py` line 215 (69 lines) · arguments: lines, shares, ref, classed_L, detected, r, conv, aside · calls: not called on the traced runs · constants read: `MIN_MOLECULES`, `NULL_CELLS`
 
 ### `stage_percell_law.py::meter_excess`
 
 Added (F702). The meter the de novo score removes: the sample's mark rate at the all-bare CpGs (every classed cell keeps them bare) in EXCESS of the law's own strays there, floored at 0: meter = max(0, sum_i m_i / sum_i n_i - sum_i n_i sum_c s_c STRAY_DOMAIN(x_c,i, L_c, kappa_c) / sum_i n_i), with n_i, m_i the sample's calls and marks at each all-bare CpG, s_c the present cells' shares renormalised, x_c,i from the atlas v3 x250 layer at those CpGs, L_c and kappa_c each cell's own (cell_params). It removes the laboratory's false marks (conversion failure), never the law's own strays: the islands meter it replaces removed both, so a planted cardiomyocyte read a de novo rate of 0.19. Without calls at all-bare CpGs or without the atlas it removes nothing and says why (status NOT_MEASURED). The floor at 0 gives a small upward bias of the meter (and downward of the de novo rate) when the excess is within counting of 0.
 
-*Code:* `stage_percell_law.py` line 139 (28 lines) · arguments: ab, ref, shares, params, r · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 140 (28 lines) · arguments: ab, ref, shares, params, r · calls: not called on the traced runs
 
 ### `stage_percell_law.py::meter_conversion`
 
 The laboratory's false-mark rate removed from the de novo scores: bisulfite non-conversion measured where no cell writes (non-CpG cytosines, else an unmethylated spike-in, else the plastid), from the run's own count. Marks at CpG islands are never subtracted: they may be an unnamed cell's writing, a tumor's. A .pat file carries no non-CpG calls, so on it nothing is removed and the reason is stated.
 
-*Code:* `stage_percell_law.py` line 168 (9 lines) · arguments: conv · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 169 (9 lines) · arguments: conv · calls: not called on the traced runs
 
 ### `stage_percell_law.py::person_terms`
 
 Per present cell: noise map 1's person variance (tier1 sigma2, floored at 0) at each reference CpG of the unique-runs reading, and the cell's person correlation by lag along the genome (the dictionary's person_covariance_by_lag). A missing layer or cell gives None, and the counting error stands alone.
 
-*Code:* `stage_percell_law.py` line 183 (15 lines) · arguments: ref, cells, r · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 184 (15 lines) · arguments: ref, cells, r · calls: not called on the traced runs
 
 ### `stage_percell_law.py::person_se`
 
 The person term's standard error of a cell's rate over the reference columns used: sqrt(sum c_k^2 sigma2_k) / sum c_k with c_k the calls at column k, widened by the covariance factor (stage_atlas_layers.sum_factor at the mean run of consecutive columns). Added in quadrature to the EM's counting error.
 
-*Code:* `stage_percell_law.py` line 200 (12 lines) · arguments: cols, wts, s2, rho · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 201 (12 lines) · arguments: cols, wts, s2, rho · calls: not called on the traced runs
 
 ### `stage_percell_law.py::shares_in`
 
 A cell's share from the Deconvolver's shares, matched without case.
 
-*Code:* `stage_percell_law.py` line 179 (2 lines) · arguments: shares, c · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 180 (2 lines) · arguments: shares, c · calls: not called on the traced runs
 
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 
@@ -10278,25 +10280,29 @@ Evidence families (2026-12-14): three more witnesses join (the marker halves, fa
 
 ADDED 2026-12-14 (ID-CONFIRM-STRICT): each cell's needed-share test is a witness (share_at_own_bare_runs) and is decisive: a cell that fails is not confirmed whatever the family vote, and is listed in refit_without; the record keeps needed, refit_without and needed_rule.
 
-*Code:* `stage_witnesses.py` line 51 (73 lines) · arguments: o, _Ccpg, C, X, umap · calls: not called on the traced runs · constants read: `NEEDED_RULE`
+The own-unique-runs witness on the unmethylated side (2026-12-15) supports a cell only when its molecule share exceeds the sample's stand-in null by 2 combined SE (its own and the null's spread), not merely zero.
+
+*Code:* `stage_witnesses.py` line 53 (74 lines) · arguments: o, _Ccpg, C, X, umap · calls: not called on the traced runs · constants read: `NEEDED_RULE`
 
 ### `stage_witnesses.py::witnesses_array`
 
 Stage 6 on an array: each called cell's witnesses an array can give, by family (the second method, family 1; the marker halves and the birthmark stack, family 2; the Sphere's with-and-without angle, family 3) and the family rule. Molecule witnesses and the law fingerprint need reads and do not exist on arrays; the record says so. An unconfirmed cell's per-cell array readings are marked withheld with the reason.
 
-*Code:* `stage_witnesses.py` line 126 (37 lines) · arguments: o · calls: not called on the traced runs
+*Code:* `stage_witnesses.py` line 129 (37 lines) · arguments: o · calls: not called on the traced runs
 
 ### `stage_witnesses.py::add_footprint`
 
 The nucleosome footprint as an evidence-family-3 witness (2026-12-14), run after the fragment channel. Each called cell's coverage dip at its own unique unmethylated runs (fragment_channel.F2). The full dip of a pure cell is calibrated in the sample on its brightest confirmed cell (dip over share), as Planck sets its gain on its brightest calibrator. A cell supports when its dip is at least 2 SE and not more than 2 SE below share x full dip; it speaks against when the dip falls more than 2 SE below that prediction. The family verdict is recomputed, a newly unconfirmed cell's scores are withheld with the reason, and both side-by-side tables are rebuilt. Needs a BAM (fragment ends).
 
-*Code:* `stage_witnesses.py` line 168 (38 lines) · arguments: o · calls: not called on the traced runs · constants read: `FOOTPRINT_Z`
+*Code:* `stage_witnesses.py` line 171 (38 lines) · arguments: o · calls: not called on the traced runs · constants read: `FOOTPRINT_Z`
 
 ### `stage_witnesses.py::needed`
 
 The needed-share test (ID-CONFIRM-STRICT, 2026-12-14). For one called cell: its molecule share pi at its own unmethylated runs (runs every other atlas cell holds methylated; the unmethylated-side reading of each_cell) against its called share. z = (pi - share) / sqrt(se_share^2 + se_pi^2), with se_share from the 95 % interval (width / 3.92) and se_pi = sqrt(phi pi (1 - pi) / molecules), phi = 2 (the copy overdispersion from read halves). Needed when z >= -2 (one-sided, k = 2). None when the unmethylated side was not read or fewer than 30 molecules. Only the cell, or a tissue the atlas does not hold, leaves unmethylated molecules at those runs, so a lookalike standing in for an unnamed tissue, or a relative, carries far less than its share there.
 
-*Code:* `stage_witnesses.py` line 40 (9 lines) · arguments: row, share_rec, phi · calls: not called on the traced runs · constants read: `NEEDED_MIN_MOLECULES`
+Takes null = each_cell.standin_null and records the stand-in used (pi, spread, cells), or states that the null was not read and zero was used.
+
+*Code:* `stage_witnesses.py` line 40 (11 lines) · arguments: row, share_rec, phi, null · calls: not called on the traced runs · constants read: `NEEDED_MIN_MOLECULES`
 
 ### `stage_witnesses.py::_pi_se`
 
@@ -10316,7 +10322,9 @@ present megakaryocyte at 25 % (readability 0.68) on the known answers of 2026-12
 there to count, while a present cell's own molecules can read below 1. Arrays keep the share test (array_needed): the probe estimate is
 linear, so a present cell reads its full share, and a stand-in leaves a residue rather than zero.
 
-*Code:* `stage_witnesses.py` line 24 (14 lines) · arguments: m, se_m, s, se_s · calls: not called on the traced runs
+Since 2026-12-15 the stand-in state is centered on the sample's own null (null_m, null_sd from each_cell.standin_null), not on zero: on the full-mix known answer two absent cells read 0.0052 and 0.0033 at their own runs with 21,000-45,000 molecules, far enough from zero to pass, and inside the residue an uncalled cell reads. Planted check W_STANDIN_NULL.
+
+*Code:* `stage_witnesses.py` line 24 (14 lines) · arguments: m, se_m, s, se_s, null_m, null_sd · calls: not called on the traced runs
 
 ### `stage_compare.py::table`
 

@@ -725,7 +725,7 @@
 {
 "id": "B44",
 "name": "Is each called cell needed? Its share at its own unmethylated runs",
-"equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2"
+"equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2; the stand-in state reads the sample's own null: pi_own ~ N(null_m, sqrt(se_pi^2 + null_sd^2)), null_m and null_sd from the same fit at the own runs of up to 24 uncalled cells"
 }
 ],
 "family": "",
@@ -744,7 +744,7 @@
 {
 "id": "B44",
 "name": "Is each called cell needed? Its share at its own unmethylated runs",
-"equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2"
+"equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2; the stand-in state reads the sample's own null: pi_own ~ N(null_m, sqrt(se_pi^2 + null_sd^2)), null_m and null_sd from the same fit at the own runs of up to 24 uncalled cells"
 },
 {
 "id": "B41",
@@ -1606,7 +1606,7 @@
 {
 "id": "B44",
 "name": "Is each called cell needed? Its share at its own unmethylated runs",
-"equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2"
+"equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2; the stand-in state reads the sample's own null: pi_own ~ N(null_m, sqrt(se_pi^2 + null_sd^2)), null_m and null_sd from the same fit at the own runs of up to 24 uncalled cells"
 }
 ],
 "family": "",
@@ -2216,7 +2216,7 @@
 {
 "id": "B44",
 "name": "Is each called cell needed? Its share at its own unmethylated runs",
-"equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2"
+"equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2; the stand-in state reads the sample's own null: pi_own ~ N(null_m, sqrt(se_pi^2 + null_sd^2)), null_m and null_sd from the same fit at the own runs of up to 24 uncalled cells"
 }
 ],
 "family": "",
@@ -3020,6 +3020,25 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": ""
+},
+{
+"unit": "each_cell.standin_null",
+"section": "each_cell",
+"kind": "identification",
+"routes": "sequencing",
+"mode": "every run of its route",
+"name": "Stand-in null (in-sample)",
+"role": "result",
+"description": "What a cell that is not there reads at its own unmethylated runs in this sample: the median and spread of the molecule-share fit at up to 24 uncalled cells.",
+"rows": [
+{
+"id": "B44",
+"name": "Is each called cell needed? Its share at its own unmethylated runs",
+"equation": "z = (pi_own - s) / sqrt(se_s^2 + se_pi^2), se_pi = sqrt(phi pi_own (1 - pi_own) / n); needed when z >= -2; the stand-in state reads the sample's own null: pi_own ~ N(null_m, sqrt(se_pi^2 + null_sd^2)), null_m and null_sd from the same fit at the own runs of up to 24 uncalled cells"
+}
+],
+"family": "",
 "earlier_name": ""
 },
 {

@@ -28,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KAPPA_POOLED = LC.KAPPA_POOLED   # wiring edit 2026-12-09: from the law module (a measured input there), no longer typed here
 MIN_MOLECULES = 30            # molecules at a cell's runs below which its score is NOT ASSESSABLE (counting, not physics)
 EM_ITER, EM_TOL = 300, 1e-9
+NULL_CELLS = 24              # uncalled cells read for the in-sample stand-in null (2026-12-15)
 
 def load_ref(path=None):
     """The per-cell reference: the given path, else the atlas v3's tier0/percell_ref_v3.npz (checked against its manifest); None when neither exists."""
@@ -256,7 +257,27 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
                 ref_q = float(np.average(STR[j, cols], weights=wts)); score = (fit["rate"] - meter) / ref_q
                 row[tag] = dict(status="OK", B_cell=round(score, 4), B_se=round(fit["se"] / ref_q, 4), q_cell=fit["rate"], q_law=ref_q, meter=meter, **{k: v for k, v in fit.items() if k != "rate"})
         res[c] = row
+    null = dict(status="NOT_RUN")
+    try:   # 2026-12-15: the stand-in residue measured in this sample (Planck's null from the data, not assumed zero): the same molecule-share fit
+        # at the unmethylated runs of uncalled cells, the called cells as the alternative; a called cell must read clearly above this to be needed
+        _pres = [cells.index(o) for o in present]; _wp = np.array([shares[cells[o]] for o in _pres], np.float64)
+        if len(_pres) and _wp.sum() > 0:
+            _wp = _wp / _wp.sum(); _unc = [c for c in cells if c not in present]
+            _pick = [_unc[int(k)] for k in np.unique(np.linspace(0, len(_unc) - 1, min(NULL_CELLS, len(_unc))).round().astype(int))] if _unc else []
+            _pi = {}
+            for c in _pick:
+                j = cells.index(c); rr = [r for r in np.nonzero((ref["run_cell"] == j) & (ref["run_kind"] == 2))[0] if int(r) in runs]
+                mols = [m for r in rr for m in runs[int(r)]]
+                if len(mols) < MIN_MOLECULES: continue
+                f_ = em_cell(mols, None, P[_pres], _wp, False)
+                if f_ and f_.get("pi") is not None: _pi[c] = round(float(f_["pi"]), 6)
+            if len(_pi) >= 5:
+                v = np.array(list(_pi.values())); med = float(np.median(v)); mad = float(1.4826 * np.median(np.abs(v - med)))
+                null = dict(status="OK", cells=len(_pi), pi_median=round(med, 6), pi_spread=round(max(mad, 1e-6), 6), pi_q95=round(float(np.percentile(v, 95)), 6), per_cell=_pi,
+                            what="each uncalled cell's molecule share at its own unmethylated runs, read by the same fit as a called cell's: what a cell that is not there reads in this sample")
+            else: null = dict(status="NOT_ASSESSABLE", cells=len(_pi), reason="fewer than 5 uncalled cells with enough molecules at their own runs")
+    except Exception as _e_n: null = dict(status="ERROR", reason=f"{type(_e_n).__name__}: {_e_n}"[:200])
     sf = dict(written_calls_per_million=round(1e6 * ab["meth"] / ab["calls"], 2) if ab["calls"] else None, calls=ab["calls"],
               fully_written_molecules_per_million=round(1e6 * ab["full"] / ab["mols"], 2) if ab["mols"] else None, molecules=ab["mols"])
-    return dict(status="OK", label="each cell on IAM's Law at its unique runs (atlas v3)", score_first=sf, cells=res, meter=mt, island_excess=isl, unmatched_cells=unmatched, not_detected=not_detected, scored_only="cells the Deconvolver detects (share interval excludes 0)",
+    return dict(status="OK", label="each cell on IAM's Law at its unique runs (atlas v3)", score_first=sf, cells=res, standin_null=null, meter=mt, island_excess=isl, unmatched_cells=unmatched, not_detected=not_detected, scored_only="cells the Deconvolver detects (share interval excludes 0)",
                 reference=dict(unique_runs=int(len(ref["run_lo"])), cpgs=int(len(ref["cpg"])), all_bare=int(len(ref["allbare"]))))

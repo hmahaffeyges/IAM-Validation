@@ -2281,6 +2281,38 @@ def W_SEP_PHI(seed=6):
                                checks=dict(named=ok_a, missing=ok_b))
 CHECKS["W_SEP_PHI"] = W_SEP_PHI
 
+
+
+def W_STANDIN_NULL(seed=11):
+    """The needed decision against the sample's own stand-in null (2026-12-15). Molecules at a cell's unmethylated runs (6 calls each) come from the
+    called cells, which hold there (each call methylated with probability 0.95), plus a residue of fully unmethylated molecules at 0.004 that no
+    called cell owns. (a) Twelve uncalled cells read by stage_percell_law.em_cell give the null: median within 0.003 of what the same fit reads
+    for a cell whose own share is 0. (b) A stand-in called at 0.03 whose runs carry only that residue is NOT needed against the measured null and
+    IS needed against a null of zero (the earlier form). (c) A cell present at 0.03 (readability 1) is needed. (d) A cell present at 0.25 with
+    readability 0.68 is needed."""
+    import stage_percell_law as PL, stage_witnesses as SW
+    rng = np.random.default_rng(seed); ncol = 6; Pothers = np.full((2, ncol), 0.95); w_o = np.array([0.6, 0.4])
+    def mols(n, own, resid=0.004):
+        out = []
+        for _ in range(n):
+            u = rng.random()
+            if u < own: y = (rng.random(ncol) < 0.02).astype(np.int8)
+            elif u < own + resid: y = np.zeros(ncol, np.int8)
+            else: y = (rng.random(ncol) < 0.95).astype(np.int8)
+            out.append((np.arange(ncol), y, 1))
+        return out
+    def fit(ms):
+        f = PL.em_cell(ms, None, Pothers, w_o, False); return float(f["pi"]), float(np.sqrt(max(f["pi"], 1e-6) * (1 - f["pi"]) * 2.0 / f["molecules"]))
+    nulls = [fit(mols(20000, 0.0))[0] for _ in range(12)]; med = float(np.median(nulls)); sd = float(1.4826 * np.median(np.abs(np.array(nulls) - med)))
+    ok_a = abs(med - fit(mols(20000, 0.0))[0]) <= 0.003
+    m_b, se_b = fit(mols(30000, 0.0)); rb1 = SW.present_or_standin(m_b, se_b, 0.03, 0.01, med, sd); rb0 = SW.present_or_standin(m_b, se_b, 0.03, 0.01)
+    m_c, se_c = fit(mols(30000, 0.03)); rc = SW.present_or_standin(m_c, se_c, 0.03, 0.01, med, sd)
+    m_d, se_d = fit(mols(30000, 0.25 * 0.68)); rd = SW.present_or_standin(m_d, se_d, 0.25, 0.03, med, sd)
+    ok = ok_a and (not rb1["needed"]) and rb0["needed"] and rc["needed"] and rd["needed"]
+    return ok, dict(null_median=round(med, 5), null_spread=round(sd, 5), standin=dict(pi=round(m_b, 5), needed_with_null=rb1["needed"], needed_with_zero=rb0["needed"]),
+                    present_003=dict(pi=round(m_c, 5), needed=rc["needed"]), present_025_r068=dict(pi=round(m_d, 5), needed=rd["needed"]))
+CHECKS["W_STANDIN_NULL"] = W_STANDIN_NULL
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

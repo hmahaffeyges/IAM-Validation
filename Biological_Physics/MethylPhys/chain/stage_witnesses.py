@@ -21,31 +21,33 @@ def _pi_se(d, phi=2.0):
     except (TypeError, ValueError): return None
 
 
-def present_or_standin(m, se_m, s, se_s):
+def present_or_standin(m, se_m, s, se_s, null_m=0.0, null_sd=0.0):
     """The needed decision (2026-12-14): two states for a called cell at its own runs or probes. Present: its own molecules (or level movement)
     are there in proportion to its share, m ~ N(r s, sqrt(se_s^2 + se_m^2)) with r its readability there (r = 1 when every one of its molecules
-    reads as its own). Stand-in: almost none are, m ~ N(0, se_m). The cell is needed when the present state is the more likely of the two at
+    reads as its own). Stand-in: none are, and m reads the sample's own stand-in residue, m ~ N(null_m, sqrt(se_m^2 + null_sd^2)), with null_m and null_sd the median and robust spread of the same fit at the unmethylated runs of uncalled cells (stage_percell_law, standin_null; 2026-12-15: a stand-in leaves a residue, not zero, and at tens of thousands of molecules a residue of 0.003-0.005 was far enough from zero to pass two absent cells on the full mix). The cell is needed when the present state is the more likely of the two at
     r = 1, the same weight to each: a relative or a lookalike standing in for an unnamed tissue reads near 0 and fails; a present cell whose
     readability at its own runs is below 1 (few runs, levels that vary along them) is not mistaken for a stand-in. readability = m / s is kept
     as its own reading. The earlier form (m not more than 2 SE below s) tested whether the share is exact, a different question, and removed a
     present megakaryocyte at 25 % (readability 0.68) on the known answers of 2026-12-14. Sequencing only: molecules of an absent cell are not
     there to count, while a present cell's own molecules can read below 1. Arrays keep the share test (array_needed): the probe estimate is
     linear, so a present cell reads its full share, and a stand-in leaves a residue rather than zero."""
-    se1 = max((se_s ** 2 + se_m ** 2) ** 0.5, 1e-9); se0 = max(se_m, 1e-9)
-    l1 = -0.5 * ((m - s) / se1) ** 2 - math.log(se1); l0 = -0.5 * (m / se0) ** 2 - math.log(se0)
+    se1 = max((se_s ** 2 + se_m ** 2) ** 0.5, 1e-9); se0 = max((se_m ** 2 + null_sd ** 2) ** 0.5, 1e-9)
+    l1 = -0.5 * ((m - s) / se1) ** 2 - math.log(se1); l0 = -0.5 * ((m - null_m) / se0) ** 2 - math.log(se0)   # stand-in: the sample's own null (2026-12-15)
     return dict(needed=bool(l1 >= l0), log_ratio_present_vs_standin=round(float(l1 - l0), 3), readability=round(float(m / s), 4) if s else None,
                 z_against_share=round(float((m - s) / se1), 3))
 
 
-def needed(row, share_rec, phi=2.0):
+def needed(row, share_rec, phi=2.0, null=None):
     """The needed-share test for one cell: None when not assessable (no unmethylated-side reading or fewer than NEEDED_MIN_MOLECULES)."""
     bd = (row or {}).get("bare") or {}; s = share_rec or {}
     if bd.get("status") != "OK" or bd.get("pi") is None or (bd.get("molecules") or 0) < NEEDED_MIN_MOLECULES: return None
     if s.get("share") is None or not s.get("interval_95"): return None
     ses = (float(s["interval_95"][1]) - float(s["interval_95"][0])) / 3.92; pse = _pi_se(bd, phi) or 0.0
-    d = present_or_standin(float(bd["pi"]), pse, float(s["share"]), ses)
+    _n = null if (null or {}).get("status") == "OK" else None
+    d = present_or_standin(float(bd["pi"]), pse, float(s["share"]), ses, *((float(_n["pi_median"]), float(_n["pi_spread"])) if _n else (0.0, 0.0)))
+    d["standin"] = (dict(pi=_n["pi_median"], spread=_n["pi_spread"], cells=_n["cells"]) if _n else dict(pi=0.0, spread=0.0, note="the in-sample null was not read; the stand-in is taken at zero"))
     return dict(share=round(float(s["share"]), 5), share_se=round(ses, 5), pi_bare=round(float(bd["pi"]), 5), pi_se=round(pse, 6),
-                molecules=int(bd["molecules"]), z=d["z_against_share"], readability=d["readability"], log_ratio_present_vs_standin=d["log_ratio_present_vs_standin"], needed=d["needed"])
+                molecules=int(bd["molecules"]), z=d["z_against_share"], readability=d["readability"], log_ratio_present_vs_standin=d["log_ratio_present_vs_standin"], needed=d["needed"], standin=d["standin"])
 
 
 def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
@@ -82,8 +84,9 @@ def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
         bd = (_row.get("bare") or {}); hd = (_row.get("held") or {})
         for nm, d in (("own_unique_runs_bare", bd), ("own_unique_runs_held", hd)):   # 2026-12-14: the SE of the molecule share pi itself (it was the rate's SE)
             _pse = _pi_se(d)
-            if d.get("status") == "OK" and d.get("pi") is not None and _pse: w[nm] = bool(d["pi"] >= 2 * _pse)
-        _nd = needed(_row, _shares.get(_c))
+            _nl = _ec.get("standin_null") or {}; _n0, _ns = ((float(_nl["pi_median"]), float(_nl["pi_spread"])) if _nl.get("status") == "OK" and nm == "own_unique_runs_bare" else (0.0, 0.0))
+            if d.get("status") == "OK" and d.get("pi") is not None and _pse: w[nm] = bool(d["pi"] - _n0 >= 2 * (_pse ** 2 + _ns ** 2) ** 0.5)   # 2026-12-15: above the sample's own stand-in null, not above zero
+        _nd = needed(_row, _shares.get(_c), null=_ec.get("standin_null"))
         if _nd is not None:
             _need[_c] = _nd; w["share_at_own_bare_runs"] = _nd["needed"]
         _tc = {d_.get("cell"): d_ for d_ in ((o.get("deconv_tools") or {}).get("cells") or []) if isinstance(d_, dict)}.get(_c) or {}

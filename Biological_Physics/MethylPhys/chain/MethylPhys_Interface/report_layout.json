@@ -4274,6 +4274,22 @@
 "results": [
 "cell_shares.array_identification.calibration_line"
 ]
+},
+{
+"ord": "1.5.045",
+"group": "1.5",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Stand-in null at own runs",
+"iam_name": "",
+"field_term": "",
+"beside": "each cell's share at its own runs (B44)",
+"key": "each_cell.standin_null",
+"results": [
+"each_cell.standin_null"
+]
 }
 ]
 }
