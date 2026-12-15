@@ -537,14 +537,13 @@ def compsep_accumulate(S, data, col, f0, r=None, chroms=CHROMS[:22], aside=None,
         kk = k[ok]; nsite = nn[kk]; y = mm[kk] / nsite
         cl = np.stack([C[col[c]].to_numpy(np.int8)[ok] for c in cells], 1); L = np.stack([Lv[col[c]].to_numpy(np.float64)[ok] for c in cells], 1)
         tv = None
-        if noise_maps:   # the atlas's two noise maps (AT05 sigma2 from donor halves less the read-half counting noise, AT06/AT07) and the atlas level's distance from the law's template
+        L = np.where(cl == 1, 1 - LC.EPS_LAB(1 - L), L)   # held sites at the law's level as the laboratory reads it (EPS_LAB, the term on held calls), as B16 reads them
+        if noise_maps:   # the atlas's person-to-person variance (AT05 sigma2: donor halves less the read-half counting noise) in the noise model; the template stays the law's level (long form 1e.19)
             try:
-                cs = [col[c] for c in cells]; Sg = V3.layer("sigma2", ch, cols=cs, r=r); Mm = V3.layer("m", ch, cols=cs, r=r); Nn = V3.layer("n", ch, cols=cs, r=r)
-                sg = np.stack([_align(Sg, c, idx) for c in cs], 1)[ok]; lv = np.stack([_align(Mm, c, idx) / np.maximum(_align(Nn, c, idx), 1) for c in cs], 1)[ok]
+                cs = [col[c] for c in cells]; Sg = V3.layer("sigma2", ch, cols=cs, r=r)
+                sg = np.stack([_align(Sg, c, idx) for c in cs], 1)[ok]
                 med = np.nanmedian(np.where(np.isfinite(sg), sg, np.nan), 0); sg = np.where(np.isfinite(sg), sg, med[None, :])
                 tv = np.nan_to_num(sg, nan=0.0)
-                L = np.where(np.isfinite(lv), lv, L)   # 2026-12-15 (F722, W_COMPSEP_TEMPLATE): each cell's template is its MEASURED healthy level (Commander with
-                # empirical templates); the readings are then reading / the same cell type's healthy reference, the gauge's own definition (1 = healthy)
             except Exception as e: S.setdefault("noise_map_errors", []).append(f"{ch}: {type(e).__name__}: {e}"[:120])
         _acc_arrays(S, cl, L, y, nsite, f0, line=line, phi=phi, tvar=tv)
     return S

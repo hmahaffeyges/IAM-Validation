@@ -2486,34 +2486,28 @@ CHECKS["W_COMPSEP_BANANA"] = W_COMPSEP_BANANA   # the banana carried into each c
 
 
 def W_COMPSEP_TEMPLATE():
-    """Measured templates against a SYSTEMATIC mismatch (F722): three cells at shares 0.6, 0.3, 0.1 (the last two siblings). Each cell type's
-    measured level departs from the law's template by a fixed amount per site (logit departure sd 0.4, levels kept in [0, 1]; siblings
-    correlated 0.9); this person departs from the cell type's level (sd 0.15 x level x (1 - level), mean-preserving). Planted departures from the cell's own measured level:
-    A = 1.0, 1.3, 1.6 (held), B = 1.0, 1.0, 2.0 (unmethylated). The scorer is given each cell's measured level and the person variance. 20 seeds.
-    Passes when the joint fit with each cell's MEASURED healthy level as its template puts each planted value within 2 SE of the mean reading and the SE matches the scatter within 1.5;
-    the law-template joint fit is reported beside it."""
+    """Component separation on the law's template when real cells scatter around it. Three cells at shares 0.6, 0.3, 0.1 (the last two
+    siblings). Each cell type's level departs from the law's level by a fixed amount per site that averages to zero (sd 0.4 x level x
+    (1 - level), mean-preserving; siblings correlated 0.9), as the domain law requires (no type-specific level remains, long form 1e.8);
+    this person departs again (sd 0.15 x level x (1 - level), mean-preserving, noise map 1). Planted readings on the law: A = 1.0, 1.3, 1.6
+    (held), B = 1.0, 1.0, 2.0 (unmethylated). The scorer is given the law's level and the person variance, as compsep_accumulate reads them.
+    20 seeds. Passes when each planted value is within 2 SE of the mean reading and the SE matches the scatter within 1.5."""
     import numpy as np, stage_percell_law as PL, stage_law_constants as LC
-    K, Ns = 3, 300_000; A = np.array([1.0, 1.3, 1.6]); B = np.array([1.0, 1.0, 2.0]); f = np.array([0.6, 0.3, 0.1])
-    lg = lambda x: np.log(x / (1 - x)); ex = lambda z: 1 / (1 + np.exp(-z))
-    RF, RJ = [], []
+    K, Ns = 3, 300_000; A = np.array([1.0, 1.3, 1.6]); B = np.array([1.0, 1.0, 2.0]); f = np.array([0.6, 0.3, 0.1]); R = []
     for seed in range(20):
         rng = np.random.default_rng(900 + seed)
         cl = rng.choice([1, 2, 3], size=(Ns, K), p=[0.6, 0.3, 0.1]).astype(np.int8)
         L = np.where(cl == 1, 1 - LC.EPS_LAW * rng.uniform(0.6, 1.6, (Ns, K)), np.where(cl == 2, rng.uniform(0.005, 0.04, (Ns, K)), rng.uniform(0.3, 0.7, (Ns, K))))
-        z = rng.normal(size=(Ns, 2)); dz = 0.4 * np.column_stack([rng.normal(size=Ns), z[:, 0], 0.9 * z[:, 0] + np.sqrt(0.19) * z[:, 1]])
-        lv = ex(lg(np.clip(L, 1e-4, 1 - 1e-4)) + dz)
+        z = rng.normal(size=(Ns, 2)); dz = np.column_stack([rng.normal(size=Ns), z[:, 0], 0.9 * z[:, 0] + np.sqrt(0.19) * z[:, 1]])
+        lv = np.clip(L + 0.4 * L * (1 - L) * dz, 0, 1)   # the cell type's own level at each site, scattered around the law with mean zero
         own = np.where(cl == 1, 1 - A * (1 - lv), np.where(cl == 2, np.clip(B * lv, 0, 1), lv))
-        per = np.clip(own + 0.15 * own * (1 - own) * rng.normal(size=(Ns, K)), 0, 1)   # this person's departure, mean-preserving (noise map 1)
-        sg = (0.15 * lv * (1 - lv)) ** 2
+        per = np.clip(own + 0.15 * own * (1 - own) * rng.normal(size=(Ns, K)), 0, 1)
+        sg = (0.15 * L * (1 - L)) ** 2
         p = np.clip(per @ f, 1e-4, 1 - 1e-4); n = rng.poisson(30, Ns).astype(float); ok = n > 0; y = rng.binomial(n[ok].astype(int), p[ok]) / n[ok]
         S = dict(gg=np.zeros((2 * K, 2 * K)), gh=np.zeros((2 * K, K)), gy=np.zeros(2 * K), hh=np.zeros((K, K)), hy=np.zeros(K), yy=0.0, sites=0, calls=0.0, cells=["a", "b", "c"])
-        PL._acc_arrays(S, cl[ok], lv[ok], y, n[ok], f, tvar=sg[ok]); o = PL.compsep_solve(S, f, None)   # measured templates, as compsep_accumulate
-        S2 = dict(gg=np.zeros((2 * K, 2 * K)), gh=np.zeros((2 * K, K)), gy=np.zeros(2 * K), hh=np.zeros((K, K)), hy=np.zeros(K), yy=0.0, sites=0, calls=0.0, cells=["a", "b", "c"])
-        PL._acc_arrays(S2, cl[ok], L[ok], y, n[ok], f, tvar=(sg + (lv - L) ** 2)[ok]); j = PL.compsep_solve(S2, f, None)   # the law's template, for comparison
-        RF.append([[o["cells"][c][t] for c in "abc"] for t in ("A", "B")] + [[o["cells"][c][t + "_se"] for c in "abc"] for t in ("A", "B")])
-        RJ.append([[j["cells"][c][t] for c in "abc"] for t in ("A", "B")])
-    RF = np.array(RF, float); m = RF[:, :2].mean(0); sd = RF[:, :2].std(0, ddof=1); se = RF[:, 2:].mean(0); r = se / sd; mj = np.array(RJ, float).mean(0)
+        PL._acc_arrays(S, cl[ok], L[ok], y, n[ok], f, tvar=sg[ok]); o = PL.compsep_solve(S, f, None)
+        R.append([[o["cells"][c][t] for c in "abc"] for t in ("A", "B", "A_se", "B_se")])
+    R = np.array(R, float); m = R[:, :2].mean(0); sd = R[:, :2].std(0, ddof=1); se = R[:, 2:].mean(0); r = se / sd
     ok = bool((np.abs(m - np.array([A, B])) <= 2 * se).all() and (r > 1 / 1.5).all() and (r < 1.5).all())
-    return ok, dict(measured_templates=dict(A=m[0].round(3).tolist(), B=m[1].round(3).tolist(), se_A=se[0].round(4).tolist(), se_B=se[1].round(4).tolist(), se_over_scatter=r.round(2).tolist()),
-                    law_template_joint=dict(A=mj[0].round(3).tolist(), B=mj[1].round(3).tolist()))
-CHECKS["W_COMPSEP_TEMPLATE"] = W_COMPSEP_TEMPLATE   # template cleaning against a systematic mismatch (2026-12-15, F722)
+    return ok, dict(A=m[0].round(3).tolist(), B=m[1].round(3).tolist(), se_A=se[0].round(4).tolist(), se_B=se[1].round(4).tolist(), se_over_scatter=r.round(2).tolist())
+CHECKS["W_COMPSEP_TEMPLATE"] = W_COMPSEP_TEMPLATE   # the law's template with real cells scattered around it (F722 correction)

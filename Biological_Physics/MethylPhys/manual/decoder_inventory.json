@@ -17166,7 +17166,7 @@
   },
   {
    "file": "stage_percell_law.py",
-   "lines": 669,
+   "lines": 668,
    "functions": [
     {
      "file": "stage_percell_law.py",
@@ -17585,7 +17585,7 @@
      "function": "compsep_accumulate",
      "name": "compsep_accumulate",
      "line": 528,
-     "end": 550,
+     "end": 549,
      "args": [
       "S",
       "data",
@@ -17598,7 +17598,7 @@
       "phi",
       "noise_maps"
      ],
-     "lines": 23,
+     "lines": 22,
      "doc": "Fills S chromosome by chromosome at the nominal shares f0 (fixing the weights); see compsep_stats.",
      "constants": [
       "CHROMS"
@@ -17610,8 +17610,8 @@
      "file": "stage_percell_law.py",
      "function": "_acc_arrays",
      "name": "_acc_arrays",
-     "line": 553,
-     "end": 575,
+     "line": 552,
+     "end": 574,
      "args": [
       "S",
       "cl",
@@ -17633,8 +17633,8 @@
      "file": "stage_percell_law.py",
      "function": "compsep_solve",
      "name": "compsep_solve",
-     "line": 578,
-     "end": 619,
+     "line": 577,
+     "end": 618,
      "args": [
       "S",
       "f",
@@ -17655,8 +17655,8 @@
      "file": "stage_percell_law.py",
      "function": "compsep_solve.one",
      "name": "one",
-     "line": 583,
-     "end": 586,
+     "line": 582,
+     "end": 585,
      "args": [
       "fv"
      ],
@@ -17670,8 +17670,8 @@
      "file": "stage_percell_law.py",
      "function": "compsep",
      "name": "compsep",
-     "line": 622,
-     "end": 640,
+     "line": 621,
+     "end": 639,
      "args": [
       "lines",
       "shares",
@@ -17692,8 +17692,8 @@
      "file": "stage_percell_law.py",
      "function": "compsep_joint",
      "name": "compsep_joint",
-     "line": 643,
-     "end": 668,
+     "line": 642,
+     "end": 667,
      "args": [
       "S",
       "prior_draws",

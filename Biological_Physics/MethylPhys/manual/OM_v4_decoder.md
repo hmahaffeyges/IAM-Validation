@@ -141,7 +141,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_fragments.py` | 686 | 35 | 0 | 0 |
 | `stage_entropy_law.py` | 330 | 16 | 0 | 0 |
 | `stage_atlas_layers.py` | 696 | 34 | 0 | 0 |
-| `stage_percell_law.py` | 669 | 28 | 0 | 0 |
+| `stage_percell_law.py` | 668 | 28 | 0 | 0 |
 | `stage_percell_sep.py` | 135 | 3 | 0 | 0 |
 | `stage_conv_corr.py` | 72 | 6 | 0 | 0 |
 | `stage_where.py` | 321 | 17 | 0 | 0 |
@@ -8436,33 +8436,33 @@ compsep_stats(lines, present): the found cells' atlas columns and the sample's c
 
 ### `stage_percell_law.py::compsep_accumulate`
 
-compsep_accumulate(S, data, col, f0): reads atlas v3's cls and law_level layers chromosome by chromosome for the found cells, keeps the CpGs where any found cell is held (cls 1) or bare (cls 2) and the sample has calls, and adds them with _acc_arrays at the nominal shares f0; set-aside CpGs are left out. With noise_maps (default), each found cell's template at each site is its MEASURED healthy level from the atlas (m/n), not the law's level, and the person-to-person variance sigma2 (the two noise maps: donor halves less read-half counting noise; missing values filled with the cell's median) enters the noise model as sum_c f_c^2 sigma2_c beside counting. The readings are then each cell's reading / the same cell type's healthy reference, the gauge's definition (1 = healthy, measured on purified cells). Reason: F722 (the law's template gave confident wrong readings on real plasma) and W_COMPSEP_TEMPLATE.
+compsep_accumulate(S, data, col, f0): reads atlas v3's cls and law_level layers chromosome by chromosome for the found cells, keeps the CpGs where any found cell is held (cls 1) or bare (cls 2) and the sample has calls, and adds them with _acc_arrays at the nominal shares f0; set-aside CpGs are left out. Each found cell's template at each site is the law's level at that cell type's layout (the atlas's law_level layer; held sites as the laboratory reads them, 1 - EPS_LAB(eps), the term on held calls as in read()), loose sites at the measured level (layout), as every per-cell reading on IAM's Law is read (long form 1e.19: the atlas gives identity, the law gives scale). With noise_maps (default), the atlas's person-to-person variance sigma2 (AT05: donor halves less the read-half counting noise; missing values filled with the cell's median) enters the noise model as sum_c f_c^2 sigma2_c beside counting. 1 is the law's reference point.
 
-*Code:* `stage_percell_law.py` line 528 (23 lines) · arguments: S, data, col, f0, r, chroms, aside, line, phi, noise_maps · calls: not called on the traced runs · constants read: `CHROMS`
+*Code:* `stage_percell_law.py` line 528 (22 lines) · arguments: S, data, col, f0, r, chroms, aside, line, phi, noise_maps · calls: not called on the traced runs · constants read: `CHROMS`
 
 ### `stage_percell_law.py::_acc_arrays`
 
 _acc_arrays(S, cl, L, y, nsite, f0): one block of CpGs into the statistics. Model at CpG i: y_i = sum_c f_c (1 - A_c (1 - L_ci)) at held, f_c B_c L_ci at bare, f_c L_ci at loose (0.5 where the law gives no level). Weights n_i / p_i (1 - p_i) at the law's prediction (A = B = 1). Through the call's objects (Planck's stage 8): the reading is mapped back by the sample's instrument line, y' = (y - a)/b, the weights carry b^2/phi (phi the noise from the sample's read halves), and the call's set-aside masks leave the same CpGs out; the one button passes identification_prep's line and noise.
 
-*Code:* `stage_percell_law.py` line 553 (23 lines) · arguments: S, cl, L, y, nsite, f0, line, phi, tvar · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 552 (23 lines) · arguments: S, cl, L, y, nsite, f0, line, phi, tvar · calls: not called on the traced runs
 
 ### `stage_percell_law.py::compsep_solve`
 
 compsep_solve(S, f, share_se): the generalized least-squares solution for every found cell's A and B at shares f; covariance from the normal matrix, scaled by the reduced chi-square when above 1; the shares' uncertainty carried by 64 redraws of the shares (normal, clipped at 0, renormalized); returns each cell's A, B, their SE and the SE's counting and share parts, status NOT_ASSESSABLE when a cell has no information.
 
-*Code:* `stage_percell_law.py` line 578 (42 lines) · arguments: S, f, share_se, draws, seed, share_draws · calls: not called on the traced runs · constants read: `COMPSEP_SHARE_DRAWS`
+*Code:* `stage_percell_law.py` line 577 (42 lines) · arguments: S, f, share_se, draws, seed, share_draws · calls: not called on the traced runs · constants read: `COMPSEP_SHARE_DRAWS`
 
 ### `stage_percell_law.py::compsep`
 
 compsep(lines, shares, share_se): the full estimator in one call (PERCELL-VISIBILITY part c); the one button stores it as each_cell.compsep beside the unique-runs reading. Planted check: wire_checks.W_COMPSEP. Through the call's objects (Planck's stage 8): the reading is mapped back by the sample's instrument line, y' = (y - a)/b, the weights carry b^2/phi (phi the noise from the sample's read halves), and the call's set-aside masks leave the same CpGs out; the one button passes identification_prep's line and noise.
 
-*Code:* `stage_percell_law.py` line 622 (19 lines) · arguments: lines, shares, share_se, r, aside, line, phi, share_samples · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 621 (19 lines) · arguments: lines, shares, share_se, r, aside, line, phi, share_samples · calls: not called on the traced runs
 
 ### `stage_percell_law.py::compsep_joint`
 
 compsep_joint(S, prior_draws): the shares and the scores fitted jointly, as Commander fits amplitudes and spectral parameters together. The model is linear in each found cell's share f, v = f A and w = f B (held: f - v (1 - L); bare: w L; loose: f L). The call's banana (its posterior draws of the shares) is a Gaussian prior on f, so every held and bare CpG refines the shares. The joint posterior is Gaussian; A = v / f and B = w / f are read from 4,000 draws (median, half the 68 % interval as SE); a cell whose share is not held above zero in 90 % of draws is NOT_ASSESSABLE. Covariance scaled by the reduced chi-square when above 1. compsep returns it whenever the banana's draws are present, with the fixed-share solve kept beside it (fixed_shares).
 
-*Code:* `stage_percell_law.py` line 643 (26 lines) · arguments: S, prior_draws, n_mc, seed · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 642 (26 lines) · arguments: S, prior_draws, n_mc, seed · calls: not called on the traced runs
 
 ### `stage_percell_law.py::_align`
 
