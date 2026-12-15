@@ -1601,6 +1601,24 @@ def main():
                                                       flag="DEVELOPMENT: the summed shares of the four atlas cells pure megakaryocyte DNA lands on (absorption test 1); it also holds real erythroid and macrophage DNA; read against the person's own level")
         _neu_iso = _S0spec.ACCEPTED_SPECIMENS.get(_S0spec.normalise_specimen(a.specimen)) == "isolated neutrophils"   # 2026-11-09: sorted neutrophils get the atlas readings too (the first commissioning's branch still runs)
         _atlas_spec = (str(a.specimen).lower() in ("whole blood", "buffy coat") or _S0spec.is_plasma(a.specimen) or _S0spec.is_tissue(a.specimen) or _S0spec.is_isolated(a.specimen) or _S0spec.atlas_cell_of(a.specimen) or _neu_iso)
+        if not getattr(a, "_seqv", None) and not (getattr(a, "pat", None) or getattr(a, "bam", None)) and _atlas_spec and (o.get("cell_shares") or {}).get("cells"):
+            # ARRAY-PERCELL-ALL (2026-12-15): every cell the Deconvolver finds on an array is scored, each against its own IAM-Atlas v2.1 reference
+            # (restored; d45ead0 of 2026-12-12 removed it with the --old-readings option by mistake, leaving arrays with no per-cell reading)
+            try:
+                import stage_metaa_atlas as _SAx, stage_t_selftare as _STx
+                _bsx, _infx = _STx.selftare_map(_pd.Series(beta, dtype="float64"))
+                _valsx = _bsx if _bsx is not None else _pd.Series(beta, dtype="float64")
+                _shrx = {r["cell"]: r["share"] for r in o["cell_shares"]["cells"] if r.get("share")}
+                o["met_a_each_cell"] = _SAx.read_in_mix(_valsx, _shrx)
+                o["met_a_each_cell"]["values"] = "Stage 1, then Stage T step 1 (self-tare II)" if _bsx is not None else "Stage 1 (Stage T step 1 could not run)"
+                _depx = {r["cell"]: _SAx.departure_in_mix(_valsx, _shrx, r["cell"]) for r in o["met_a_each_cell"].get("cells", []) if r.get("A") is not None}
+                a._cell_dep = _depx
+                try: o["met_a_each_cell"] = _SAx.cell_prediction(o.get("met_a_each_cell"), _valsx, _shrx, None)
+                except Exception as e: (o.get("met_a_each_cell") or {}).update(prediction_rule=f"not made: {type(e).__name__}: {str(e)[:120]}")
+                try: o["cscore_each_cell"] = _SAx.cscore_limits(_SAx.cscore_in_mix(_valsx, _shrx, _depx), o.get("array_type"))
+                except Exception as e: o["cscore_each_cell"] = {"reason": f"{type(e).__name__}: {e}"[:200]}
+                print("Each found cell on the array: " + "; ".join(f"{r['cell']} {r['A']:.3f}" for r in o["met_a_each_cell"].get("cells", []) if r.get("A") is not None), flush=True)
+            except Exception as e: o["met_a_each_cell"] = {"status": "ERROR", "reason": f"{type(e).__name__}: {e}"[:200]}
         _m, _c, _t = o.get("met_a") or {}, o.get("met_a_cscore") or {}, o.get("tare") or {}
         _rd = "    ".join(x for x in (("" if str(_m.get("state", "")).startswith("withheld") else f"Met-A {_t['A_rel']:.3f} (tared)" if _t.get("A_rel") is not None else (f"Met-A {_m['A']:.3f}" if _m.get("A") is not None else "")),
                                      (f"C-score {_c['C_rel']:.2f} (tared)" if _c.get("C_rel") is not None else (f"C-score {_c['C']:.2f}" if _c.get("C") is not None else ""))) if x)

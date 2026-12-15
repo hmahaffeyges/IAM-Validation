@@ -5746,6 +5746,8 @@ A run that stops writes a bundle (2026-12-12). When the one button exits with co
 ### run_sample.py::_bg_line
 Stage 7: the unmethylated admixture the calibration line measured (1 - b, when at least 2 standard errors above 0) and the bare axis's law level, given to the separated score as its known background part; nothing when the line was not applied.
 
+### run_sample.py::array_each_cell
+On an array sample, every cell the Deconvolver finds is scored against its own IAM-Atlas v2.1 reference: the self-tare maps the array's values (Stage T step 1), stage_metaa_atlas.read_in_mix reads each found cell's methylation entropy at its identity sites in the sample's own shares, cell_prediction gives each cell the array's own healthy prediction, and cscore_in_mix with cscore_limits gives each cell's clustering reading and its limit. The rows feed cells_found, the sample's result cell by cell. Runs by default on every array whose specimen the atlas covers; sequenced samples are read by methylation_entropy.each_cell instead.
 ### stage_atlas_layers.py::mask_bits
 The mask bits as {bit: name} (the atlas dictionary's, plus bit 64 'ENCODE Blacklist v2 (problematic regions)' when the chain's list is present) and the bits set aside from every per-CpG law reading: chrX, chrY, chrM, allelic candidates and the blacklist regions.
 

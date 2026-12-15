@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2010,
+   "lines": 2028,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -447,9 +447,9 @@
      "function": "main",
      "name": "main",
      "line": 903,
-     "end": 2003,
+     "end": 2021,
      "args": [],
-     "lines": 1101,
+     "lines": 1119,
      "doc": "",
      "constants": [
       "BIO",
@@ -524,8 +524,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1835,
-     "end": 1836,
+     "line": 1853,
+     "end": 1854,
      "args": [
       "b",
       "it",
@@ -541,8 +541,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 1959,
-     "end": 1959,
+     "line": 1977,
+     "end": 1977,
      "args": [
       "v"
      ],
@@ -556,8 +556,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 1960,
-     "end": 1968,
+     "line": 1978,
+     "end": 1986,
      "args": [
       "x",
       "depth"
