@@ -1,0 +1,61 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-14",
+ "title": "The route into each blood cell's own record; every planted cell confirmed on the known answers; the Handbook as a full supplement",
+ "set_out": "Finish the per-sample report so every result has a home; build the Instrument Handbook into a complete supplement with every equation, reading and result linked to its instrument; work the seven-item plan for the day (the confirmation rule and the missing scores for the largest cells, the reruns of the sequencing samples and array mixtures, the report's coverage, the fragment pieces, the full-form audit, the flowchart, the move to the new repository); find out why each cell's own score in a mixture stopped reading blood cells; and prepare the handoff and the BLOODPAC showcase tests.",
+ "open_at_turnover": "The known answers with the present route; the coherent-molecule measurement; megakaryocytes; the move to the new repository; the BLOODPAC showcase tests; the report's coverage, uncertainties and charts; the hepatocyte's high reading; the whole-sample hold check's reference; the rest of the full-form audit; the flowchart.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "entries": [
+    {
+     "title": "Known answers on the stand-in null",
+     "what": "every planted cell confirmed; stand-ins refitted out",
+     "status": "synthetic only",
+     "outcome": "met on the known answers",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Each cell's own score in a mixture (OW-PLASMA-PER-CELL)",
+     "what": "blood cells not assessable on unique stretches",
+     "status": "synthetic only",
+     "outcome": "not met for blood cells",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Route count (PERCELL-ROUTES)",
+     "what": "origin-tagged molecules reach every blood cell; megakaryocytes almost none",
+     "status": "diagnosis",
+     "outcome": "recorded",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Array forward transfer (ARR-FORWARD)",
+     "what": "pooled met on four units; per cell type not met",
+     "status": "development",
+     "outcome": "not met per cell",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Coherent molecules (COHERENT-MOLECULES)",
+     "what": "planned, checked on planted molecules and launched",
+     "status": "in progress",
+     "outcome": "launched on 2026-12-14; judged on 2026-12-15",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    }
+   ],
+   "heading": "What ran, and how each came out"
+  }
+ ]
+}
