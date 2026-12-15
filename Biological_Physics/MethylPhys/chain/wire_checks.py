@@ -2313,6 +2313,36 @@ def W_STANDIN_NULL(seed=11):
                     present_003=dict(pi=round(m_c, 5), needed=rc["needed"]), present_025_r068=dict(pi=round(m_d, 5), needed=rd["needed"]))
 CHECKS["W_STANDIN_NULL"] = W_STANDIN_NULL
 
+
+
+def W_SPHERE_BLOCK_SE(seed=8, reps=40):
+    """The whole-sample Sphere readings' SEs by genome blocks (2026-12-15). A Sphere of 3,000 units (expected level per unit drawn from held,
+    unmethylated and loose classes; the law's held error 0.045 at held units), read 40 times with fresh counting noise (about 30 calls a unit,
+    held chances binomial at the held error). For angle_law_rms, alarm_law, held_err, kicks_held, phi and halves the block SE of one sample
+    (blocks of 50 units) lies within a factor 1.6 of the scatter of the reading across the 40 replicates (the SE it estimates). The hold readings
+    (held_err, kicks_held, phi) take the counting SE derived from the sample's own counts; the same bar applies to them.)"""
+    import stage_law_sphere as LS
+    rng = np.random.default_rng(seed); nU = 3000
+    cls = rng.choice([1, 2, 3], nU, p=[0.6, 0.3, 0.1]); e = np.where(cls == 1, 0.955, np.where(cls == 2, 0.02, rng.uniform(0.3, 0.7, nU)))
+    eps = np.where(cls == 1, 0.045, np.nan)
+    X = dict(status="OK", e=e, a=np.clip(e + rng.normal(0, 0.01, nU), 0.001, 0.999), eps=eps, territory=np.zeros(nU, int), n_cpg_units=np.full(nU, 20),
+             shares_used={}, unmatched=[], chromosomes=["chr1"])
+    keys = ("angle_law_rms", "alarm_law", "held_err", "kicks_held", "phi", "halves"); vals = {k: [] for k in keys}; ses = None
+    _b = LS.BLOCK_UNITS; LS.BLOCK_UNITS = 50
+    try:
+        for k in range(reps):
+            ca = rng.poisson(15, nU).astype(float); cb = rng.poisson(15, nU).astype(float); opp = np.where(cls == 1, rng.poisson(40, nU), 0).astype(float)
+            C = dict(calls_a=ca, calls_b=cb, meth_a=rng.binomial(ca.astype(int), e).astype(float), meth_b=rng.binomial(cb.astype(int), e).astype(float),
+                     opp=opp, err=rng.binomial(opp.astype(int), np.nan_to_num(eps)).astype(float))
+            rec, _ = LS.reading_v3(C, dict(X)); W = rec["whole"]
+            for q in keys: vals[q].append(W[q])
+            if ses is None: ses = {q: W.get(q + "_se") for q in keys}; bse = W.get("block_se")
+    finally: LS.BLOCK_UNITS = _b
+    emp = {q: float(np.std(vals[q], ddof=1)) for q in keys}; ratio = {q: (ses[q] / emp[q] if ses.get(q) and emp[q] > 0 else None) for q in keys}
+    ok = all(r is not None and 1 / 1.6 <= r <= 1.6 for r in ratio.values())
+    return ok, dict(block_se=ses, replicate_sd={q: round(v, 6) for q, v in emp.items()}, ratio={q: (round(r, 3) if r else None) for q, r in ratio.items()}, record=bse)
+CHECKS["W_SPHERE_BLOCK_SE"] = W_SPHERE_BLOCK_SE
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **73 Python files** holding **1154 functions** (nested ones included); 1154 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **73 Python files** holding **1155 functions** (nested ones included); 1155 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -120,7 +120,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `reference_door.py` | 97 | 6 | 0 | 0 |
 | `stage_q2_globe.py` | 167 | 15 | 0 | 0 |
 | `stage_info_sphere.py` | 216 | 16 | 0 | 0 |
-| `stage_law_sphere.py` | 604 | 37 | 0 | 0 |
+| `stage_law_sphere.py` | 642 | 38 | 0 | 0 |
 | `stage_law_expect.py` | 205 | 7 | 0 | 0 |
 | `stage_law_constants.py` | 203 | 31 | 0 | 0 |
 | `stage_bare_side.py` | 218 | 12 | 0 | 0 |
@@ -6213,7 +6213,7 @@ Reads saved counts back onto the sphere's units, with the run's shares; the swee
 Each pixel's departure from its reference value for one output: the law's value where it gives one; the angles from what counting
 alone gives; depth from the sample's own median.
 
-*Code:* `stage_law_sphere.py` line 377 (11 lines) · arguments: key, Lay · calls: not called on the traced runs · constants read: `LAW_VALUE`
+*Code:* `stage_law_sphere.py` line 379 (11 lines) · arguments: key, Lay · calls: not called on the traced runs · constants read: `LAW_VALUE`
 
 ### `stage_law_sphere.py::dilution_calibrate`
 
@@ -6225,13 +6225,13 @@ dilution_calibrate(x, N): Edit 379 (2026-12-08; calibration K14, depth dilution;
 
 The mean of the units' values in each cell of an equirectangular grid on the sphere (the information sphere's direction convention).
 
-*Code:* `stage_law_sphere.py` line 388 (8 lines) · arguments: X, v, H, W · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 390 (8 lines) · arguments: X, v, H, W · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::spec`
 
 The Law Sphere page's explanation: pixels of Atlas_IAMCell v3, departures from IAM's Law in the sample's own cell shares; the place of a point on the sphere is drawing layout.
 
-*Code:* `stage_law_sphere.py` line 396 (26 lines) · arguments: rec, Lay, positions, sample · calls: not called on the traced runs · constants read: `GROUPS`, `LAYERS`
+*Code:* `stage_law_sphere.py` line 398 (26 lines) · arguments: rec, Lay, positions, sample · calls: not called on the traced runs · constants read: `GROUPS`, `LAYERS`
 
 ### `stage_law_sphere.py::unit_map`
 
@@ -7852,25 +7852,25 @@ Edit 295: the exact expected gain errors over opportunities on the sample's own 
 
 Counts a sample's molecules by the held-error counter's rule (count_pat_units) with one unit per CpG index (1-based), so every later pixel is an exact sum of its CpGs. Arrays of length n_cpg + 2 (28.2 million CpGs on hg19): run on a machine with a few GB of memory, never a laptop.
 
-*Code:* `stage_law_sphere.py` line 427 (3 lines) · arguments: lines, n_cpg · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 429 (3 lines) · arguments: lines, n_cpg · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::to_units`
 
 Sums the per-CpG counts into the Law Sphere's pixels (islands, then blocks of 50 CpGs). Identical to counting on the pixels directly, so every stage that reads pixel counts (the methylated side, the unmethylated side, the Deconvolver's tools) is unchanged.
 
-*Code:* `stage_law_sphere.py` line 431 (4 lines) · arguments: Ccpg, umap · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 433 (4 lines) · arguments: Ccpg, umap · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::_norm`
 
 Normalizes a cell name for matching (lower case, punctuation to spaces), so 'B cells', 'b_cells' and 'b cells' are one cell.
 
-*Code:* `stage_law_sphere.py` line 436 (2 lines) · arguments: c · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 438 (2 lines) · arguments: c · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::match_cells`
 
 Puts the sample's cell shares (the Deconvolver's names) onto the atlas v3's columns; shares are renormalised over the matched cells and the unmatched names are returned and printed.
 
-*Code:* `stage_law_sphere.py` line 439 (8 lines) · arguments: shares, cells · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 441 (8 lines) · arguments: shares, cells · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::expect_v3`
 
@@ -7886,13 +7886,13 @@ Held-only molecules (2026-12-13). Each qualifying molecule is marked held-only w
 
 Each cell's own expected column (2026-12-14): when at most ECELL_MAX = 40 cells are mixed, every cell's call-weighted level per pixel is kept (e_cell, e_cells, e_weights), so the Sphere's with-and-without witness can remove one cell and renormalize without rebuilding the expected point.
 
-*Code:* `stage_law_sphere.py` line 450 (78 lines) · arguments: Ccpg, umap, shares, r, mols · calls: not called on the traced runs · constants read: `ECELL_MAX`, `EXACT_MIN_SHARE`
+*Code:* `stage_law_sphere.py` line 452 (78 lines) · arguments: Ccpg, umap, shares, r, mols · calls: not called on the traced runs · constants read: `ECELL_MAX`, `EXACT_MIN_SHARE`
 
 ### `stage_law_sphere.py::reading_v3.summ`
 
 The summary over a set of pixels used by reading_v3: pooled angle and alarm; the observed hold (the counter's rate at the pixels' interior CpGs) with kicks, phi and coins per restore; the maintenance error rate pooled on the molecules (exact_ratio: observed over exact expected, on the laboratory's term) with its counting standard error, the losses counted and expected, chances, molecules and the expectation's step; the halves; pile-up pixels left out. Without the molecules' expectation it says so (hold_vs_law_status) and prints no maintenance error rate.
 
-*Code:* `stage_law_sphere.py` line 557 (38 lines) · arguments: m · calls: not called on the traced runs
+*Code:* `stage_law_sphere.py` line 559 (38 lines) · arguments: m · calls: not called on the traced runs
 
 ### `stage_law_sphere.py::held_molecules`
 
@@ -9983,13 +9983,21 @@ sample's molecules were not available to the exact read.
 
 The headline hold (2026-12-13): hold_vs_law is read on held-only molecules (X['exact_held']) whenever any carries an expectation, and hold_vs_law_basis says which basis was used. The all-molecule reading is kept as hold_vs_law_all_molecules: it also depends on the expectation's model of non-held calls inside held molecules (calls treated as independent at population levels), which over-expects isolated losses on real, coherent molecules (atlas libraries 0.925 there against 0.992 held-only).
 
-*Code:* `stage_law_sphere.py` line 529 (75 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
+Metering uncertainty of the whole-sample readings (Handbook K25, 2026-12-15). After summ(live) gives the whole-sample readings, block_se adds each one's SE. The hold readings are counts: held_err_se = sqrt(h (1 - h) / n x phi_c), h the held error over n chances at the units read (pile-ups left out), phi_c = max(1, halves^2) the run's copy overdispersion from its two random read halves; kicks_held_se = held_err_se / (h (1 - h)) (E_OF_EPS's derivative), phi_se = kicks_held_se / M (PHI_OF_ODDS), coins_per_restore_se by a centered difference of COINS_OF_PUSH(push_for_odds((1 - h)/h)); hold_se_basis states the chances and phi_c. The genome-wide sums (angle_law_rms, alarm_law, fidelity_law, power_factor, halves, angle_atlas_rms, angle_law_atlas_rms) take the spread over BLOCK_BOOT = 200 resamples of genome blocks of BLOCK_UNITS = 500 contiguous units (the units lie in genome order): per block the subtotals each reading needs are kept (squared angles and units read, squared counting floors, read-half disagreement and its floor, squared angles to the atlas and between law and atlas), the blocks are drawn with replacement by a multinomial weight, and each reading is recomputed from the weighted subtotals as summ computes it from the units. floor_rms is the counting expectation at the sample's depth and carries no SE. With fewer than 20 blocks block_se records NOT_ASSESSABLE. Every SE is the sample's own term u; the operating range adds W (OPERATING_HALFWIDTH), and against the same person the person's sixth cancels (WITHIN_PERSON_HALFWIDTH). Planted check W_SPHERE_BLOCK_SE.
+
+*Code:* `stage_law_sphere.py` line 531 (111 lines) · arguments: C, X, conv · calls: not called on the traced runs · constants read: `LAYERS`, `MIN_CALLS`, `MIN_OPP`
 
 ### `stage_law_sphere.py::origin_weights`
 
 Read by origin (2026-12-12). Each qualifying molecule's weight of coming from a called cell: the called cells' mixture likelihood of its calls (each cell at its per-call levels, in its share) against the full surface, every call at a coin flip, the law's upper fixed point. The unnamed share is fitted by EM over the molecules. On a planted set (5 % unnamed, half loose, half held where the called cells are bare) it fitted 0.051; called-cell molecules kept weight 0.995, loose unnamed molecules 0.11, held-where-bare unnamed molecules 0. The weights enter the whole-sample count; the unnamed share and molecules are reported (origin), never dropped from the record.
 
 *Code:* `stage_law_sphere.py` line 89 (18 lines) · arguments: Lmix, length, w, iters · calls: not called on the traced runs
+
+### `stage_law_sphere.py::reading_v3.block_se`
+
+Inner function of reading_v3 (Handbook K25): the SEs of the whole-sample readings, by counting for the hold readings and by genome-block resampling for the genome-wide sums; see reading_v3.
+
+*Code:* `stage_law_sphere.py` line 597 (36 lines) · arguments: m, r, nb, size, seed · calls: not called on the traced runs
 
 ### `stage_law_constants.py::BALANCE_OF_EPS`
 

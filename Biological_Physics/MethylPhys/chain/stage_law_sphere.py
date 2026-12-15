@@ -367,6 +367,8 @@ def fit_v3(Ccpg, umap, shares, key, lo, hi, n=21, mols=None, cell=None, r=None, 
 
 # ---- edit 208: the Law Sphere as a page (the website's globe viewer, one layer per output, each a coded difference from its reference value)
 TEX_H, TEX_W = 128, 256
+BLOCK_UNITS, BLOCK_BOOT = 500, 200   # genome blocks for the whole-sample SEs: 500 contiguous units (about 2-3 Mb), 200 draws (2026-12-15)
+
 GROUPS = [("Against the law", ["alarm_law", "angle_law", "fidelity_law", "power_factor"]),
           ("Hold (the record)", ["hold_vs_law", "kicks_held", "phi", "coins_per_restore", "held_lost_balance", "held_lost_balance_law"]),
           ("The atlas and the law", ["angle_law_atlas", "angle_atlas"]),
@@ -592,10 +594,46 @@ def reading_v3(C, X, conv=None):
             r.update(held_lost_balance=round(float(_KQ(_ro)), 5), held_lost_balance_law=round(float(_KQ(rx["rate_exp"])), 5),
                      held_lost_balance_se=round(float(_dq * _ro * rx["raw_se"] / max(rx["raw"], 1e-12)), 6))
         r.update(pileup_units=int((m & pile).sum())); return r
+    def block_se(m, r, nb=BLOCK_BOOT, size=BLOCK_UNITS, seed=0):
+        """SE of the whole-sample readings by genome blocks (2026-12-15): units lie in genome order, so runs of `size` contiguous units are
+        genome blocks; the blocks are resampled with replacement (nb draws) and each reading is recomputed from the blocks' own subtotals, exactly
+        as summ computes it from the units. Adds <reading>_se for every reading summ gives that has no SE of its own."""
+        blk = np.arange(nU) // size; nB = int(blk.max()) + 1 if nU else 0
+        if nB < 20: r["block_se"] = dict(status="NOT_ASSESSABLE", reason=f"{nB} genome blocks of {size} units; at least 20 are needed"); return r
+        q = m & okL; mh = m & ~pile & (opp > 0) & np.isfinite(ex); mv = m & okHv & ~pile
+        ta_ok = m & okL & np.isfinite(Lay["angle_atlas"]); tl_ok = m & okL & np.isfinite(a)
+        bs = lambda v, mm: np.bincount(blk[mm], weights=np.asarray(v, float)[mm], minlength=nB)
+        S = dict(t2=bs(th ** 2, q), f2=bs(fl ** 2, q), nq=bs(np.ones(nU), q), err=bs(err, mh), opp=bs(opp, mh),
+                 hv=bs(np.nan_to_num(_theta(ba, bb)) ** 2, mv), hf=bs(np.nan_to_num(hfl) ** 2, mv), nv=bs(np.ones(nU), mv),
+                 ta=bs(np.nan_to_num(Lay["angle_atlas"]) ** 2, ta_ok), nta=bs(np.ones(nU), ta_ok), tl=bs(np.nan_to_num(Lay["angle_law_atlas"]) ** 2, tl_ok), ntl=bs(np.ones(nU), tl_ok))
+        rng = np.random.default_rng(seed); W = rng.multinomial(nB, np.full(nB, 1.0 / nB), size=nb).astype(float)   # nb x nB block counts
+        T = {k: W @ v for k, v in S.items()}
+        with np.errstate(invalid="ignore", divide="ignore"):
+            ang = np.sqrt(T["t2"] / T["nq"]); flr = np.sqrt(T["f2"] / T["nq"]); hp = T["err"] / T["opp"]; od = (1 - hp) / hp
+            D = dict(angle_law_rms=ang, floor_rms=flr, alarm_law=ang / flr, fidelity_law=np.cos(ang) ** 2, power_factor=np.cos(ang), held_err=hp, kicks_held=np.log(od),
+                     phi=LC.PHI_OF_ODDS(od), coins_per_restore=LC.COINS_OF_PUSH(push_for_odds(od)), halves=np.sqrt(T["hv"] / T["nv"]) / np.sqrt(T["hf"] / T["nv"]),
+                     angle_atlas_rms=np.sqrt(T["ta"] / T["nta"]), angle_law_atlas_rms=np.sqrt(T["tl"] / T["ntl"]))
+        # the hold readings are counts: their SE is derived from the sample's own counts (F620's rule), the held error's binomial error on its
+        # chances widened by the run's copy overdispersion (the read halves' agreement squared, K24), carried through the law's own functions
+        hp0, n0 = r.get("held_err"), float(opp[mh].sum())
+        if hp0 and 0 < hp0 < 1 and n0 > 0:
+            phc = max(1.0, float(r.get("halves") or 1.0) ** 2)
+            se_h = float(np.sqrt(hp0 * (1 - hp0) / n0 * phc)); od0 = (1 - hp0) / hp0
+            dh = max(se_h * 1e-3, 1e-12)
+            _d = lambda f: abs(float(f(hp0 + dh)) - float(f(hp0 - dh))) / (2 * dh) * se_h   # first-order propagation through the law module's own function
+            r.update(held_err_se=float(f"{se_h:.3g}"), kicks_held_se=float(f"{_d(LC.E_OF_EPS):.3g}"), phi_se=float(f"{_d(lambda h: LC.PHI_OF_ODDS((1 - h) / h)):.3g}"),
+                     coins_per_restore_se=float(f"{_d(lambda h: LC.COINS_OF_PUSH(push_for_odds((1 - h) / h))):.3g}"), hold_se_basis=f"counting: binomial on {int(n0):,} held chances x copy overdispersion {phc:.2f} (read halves), through the law's functions")
+        for k, v in D.items():
+            if k in ("held_err", "kicks_held", "phi", "coins_per_restore", "floor_rms"): continue   # counts (above) and the counting floor (an expectation from the depth)
+            if k in r and (k + "_se") not in r:
+                v = np.asarray(v, float); v = v[np.isfinite(v)]
+                if len(v) >= nb // 2: r[k + "_se"] = float(f"{np.std(v, ddof=1):.3g}")
+        r["block_se"] = dict(status="OK", blocks=nB, units_per_block=size, draws=nb, method="the genome-wide sums (angles, alarm, fidelity, power factor, halves): genome blocks of contiguous units resampled with replacement, each recomputed from the blocks' subtotals; the hold readings by counting")
+        return r
     terr = np.asarray(X["territory"]); live = X["n_cpg_units"] > 0
     jobs = {f"territory_{int(t)}": summ(live & (terr == t)) for t in sorted(set(terr[live].tolist()))}
     rec = dict(stage="IAM's Law Sphere on the IAMCell atlas v3 (per CpG, summed into pixels)", status="OK", atlas="Atlas_IAMCell v3 (10.5281/zenodo.25001829)",
-               shares_used=X["shares_used"], unmatched_cells=X["unmatched"], exact_cells=X.get("exact_cells"), chromosomes=len(X["chromosomes"]), whole=summ(live), jobs=jobs,
+               shares_used=X["shares_used"], unmatched_cells=X["unmatched"], exact_cells=X.get("exact_cells"), chromosomes=len(X["chromosomes"]), whole=block_se(live, summ(live)), jobs=jobs,
                layers=[dict(key=k, name=nm_, unit=un, about=ab) for k, nm_, un, ab in LAYERS if k in Lay],
                law=dict(M=round(LC.M, 5), eps_law=round(LC.EPS_LAW, 6), E_hold=round(LC.E_HOLD, 4), floor=LC.FLOOR))
     if _KQ is None: rec["held_lost_balance"] = dict(status="NOT_RUN", reason="the law module has no BALANCE_OF_EPS (the held-versus-lost balance of a held error); never typed in the chain")

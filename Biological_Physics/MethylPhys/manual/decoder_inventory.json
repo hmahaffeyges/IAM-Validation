@@ -10987,7 +10987,7 @@
   },
   {
    "file": "stage_law_sphere.py",
-   "lines": 604,
+   "lines": 642,
    "functions": [
     {
      "file": "stage_law_sphere.py",
@@ -11482,8 +11482,8 @@
      "file": "stage_law_sphere.py",
      "function": "departure",
      "name": "departure",
-     "line": 377,
-     "end": 387,
+     "line": 379,
+     "end": 389,
      "args": [
       "key",
       "Lay"
@@ -11500,8 +11500,8 @@
      "file": "stage_law_sphere.py",
      "function": "texture",
      "name": "texture",
-     "line": 388,
-     "end": 395,
+     "line": 390,
+     "end": 397,
      "args": [
       "X",
       "v",
@@ -11518,8 +11518,8 @@
      "file": "stage_law_sphere.py",
      "function": "spec",
      "name": "spec",
-     "line": 396,
-     "end": 421,
+     "line": 398,
+     "end": 423,
      "args": [
       "rec",
       "Lay",
@@ -11539,8 +11539,8 @@
      "file": "stage_law_sphere.py",
      "function": "count_pat_cpg",
      "name": "count_pat_cpg",
-     "line": 427,
-     "end": 429,
+     "line": 429,
+     "end": 431,
      "args": [
       "lines",
       "n_cpg"
@@ -11555,8 +11555,8 @@
      "file": "stage_law_sphere.py",
      "function": "to_units",
      "name": "to_units",
-     "line": 431,
-     "end": 434,
+     "line": 433,
+     "end": 436,
      "args": [
       "Ccpg",
       "umap"
@@ -11571,8 +11571,8 @@
      "file": "stage_law_sphere.py",
      "function": "_norm",
      "name": "_norm",
-     "line": 436,
-     "end": 437,
+     "line": 438,
+     "end": 439,
      "args": [
       "c"
      ],
@@ -11586,8 +11586,8 @@
      "file": "stage_law_sphere.py",
      "function": "match_cells",
      "name": "match_cells",
-     "line": 439,
-     "end": 446,
+     "line": 441,
+     "end": 448,
      "args": [
       "shares",
       "cells"
@@ -11602,8 +11602,8 @@
      "file": "stage_law_sphere.py",
      "function": "expect_v3",
      "name": "expect_v3",
-     "line": 450,
-     "end": 527,
+     "line": 452,
+     "end": 529,
      "args": [
       "Ccpg",
       "umap",
@@ -11624,14 +11624,14 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3",
      "name": "reading_v3",
-     "line": 529,
-     "end": 603,
+     "line": 531,
+     "end": 641,
      "args": [
       "C",
       "X",
       "conv"
      ],
-     "lines": 75,
+     "lines": 111,
      "doc": "One sample on IAM's Law Sphere against the law's expected point from the atlas v3 (expect_v3). C: the sample's counts on the pixels (to_units). Layers per pixel: the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance error rate (held error over the law's held error at that pixel, W1); kicks, phi and coins per restore from the ob",
      "constants": [
       "LAYERS",
@@ -11645,13 +11645,32 @@
      "file": "stage_law_sphere.py",
      "function": "reading_v3.summ",
      "name": "summ",
-     "line": 557,
-     "end": 594,
+     "line": 559,
+     "end": 596,
      "args": [
       "m"
      ],
      "lines": 38,
      "doc": "",
+     "constants": [],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_law_sphere.py",
+     "function": "reading_v3.block_se",
+     "name": "block_se",
+     "line": 597,
+     "end": 632,
+     "args": [
+      "m",
+      "r",
+      "nb",
+      "size",
+      "seed"
+     ],
+     "lines": 36,
+     "doc": "SE of the whole-sample readings by genome blocks (2026-12-15): units lie in genome order, so runs of `size` contiguous units are genome blocks; the blocks are resampled with replacement (nb draws) and each reading is recomputed from the blocks' own subtotals, exactly as summ computes it from the units. Adds <reading>_se for every reading summ gives that has no SE of its own.",
      "constants": [],
      "data_files": [],
      "traced_calls": {}
@@ -22000,5 +22019,5 @@
   }
  ],
  "n_files": 73,
- "n_functions": 1154
+ "n_functions": 1155
 }
