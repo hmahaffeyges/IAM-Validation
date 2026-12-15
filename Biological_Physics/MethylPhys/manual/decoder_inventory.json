@@ -3,7 +3,7 @@
  "files": [
   {
    "file": "MethylPhys_Interface/run_sample.py",
-   "lines": 2007,
+   "lines": 2010,
    "functions": [
     {
      "file": "MethylPhys_Interface/run_sample.py",
@@ -447,9 +447,9 @@
      "function": "main",
      "name": "main",
      "line": 903,
-     "end": 2000,
+     "end": 2003,
      "args": [],
-     "lines": 1098,
+     "lines": 1101,
      "doc": "",
      "constants": [
       "BIO",
@@ -524,8 +524,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._ctx",
      "name": "_ctx",
-     "line": 1832,
-     "end": 1833,
+     "line": 1835,
+     "end": 1836,
      "args": [
       "b",
       "it",
@@ -541,8 +541,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._short",
      "name": "_short",
-     "line": 1956,
-     "end": 1956,
+     "line": 1959,
+     "end": 1959,
      "args": [
       "v"
      ],
@@ -556,8 +556,8 @@
      "file": "MethylPhys_Interface/run_sample.py",
      "function": "main._walk",
      "name": "_walk",
-     "line": 1957,
-     "end": 1965,
+     "line": 1960,
+     "end": 1968,
      "args": [
       "x",
       "depth"
@@ -13059,7 +13059,7 @@
   },
   {
    "file": "stage_compare.py",
-   "lines": 161,
+   "lines": 170,
    "functions": [
     {
      "file": "stage_compare.py",
@@ -13115,14 +13115,14 @@
      "function": "where_table",
      "name": "where_table",
      "line": 80,
-     "end": 160,
+     "end": 169,
      "args": [
       "o",
       "name",
       "name_units",
       "name_pos"
      ],
-     "lines": 81,
+     "lines": 90,
      "doc": "Every place a reading flags, side by side (2026-12-14; report_spec RS80): one row per gene-library place with each reading that flagged it:   Locator (loss, gain)       the Locator's called places (already named)   Globe (right, left)        the Globe's strongest called pixels (unit ids)   region families            copy-timing, clock-site, island-territory, islands-meter-run and domain-run groups",
      "constants": [
       "PLACE_FIELDS"

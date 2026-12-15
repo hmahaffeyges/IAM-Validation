@@ -496,9 +496,9 @@
 "iam_name": "",
 "field_term": "",
 "beside": "",
-"key": "each_cell.cells.confirmed",
+"key": "candidate_witnesses.cells.confirmed",
 "results": [
-"each_cell.cells.confirmed"
+"candidate_witnesses.cells.confirmed"
 ]
 },
 {

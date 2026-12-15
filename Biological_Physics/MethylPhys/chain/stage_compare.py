@@ -135,6 +135,15 @@ def where_table(o, name=None, name_units=None, name_pos=None):
             if v.get("unit") is not None: put(v, src if key == "F1" else f"{src} ({x.get('cell')})", d)
             else: unplaced.append(dict(source=src, **d, reason=v.get("reason")))
     fl = (((o.get("cell_shares") or {}).get("confidence_map")) or {}).get("flagged_markers") or []
+    _probe = [m for m in fl if not str(m).lstrip("-").isdigit()]
+    if _probe:   # 2026-12-15: on arrays the flagged markers are probe names; each is placed by its CpG through the array atlas's sequencing key
+        try:
+            import stage_array_identify as _SAI; _K = _SAI._key()
+            fl = [m for m in fl if str(m).lstrip("-").isdigit()] + [int(_K[m]) for m in _probe if m in _K.index]
+            for m in _probe:
+                if m not in _K.index: unplaced.append(dict(source="confidence map", probe=str(m), reason="array probe with no sequencing CpG in the atlas key"))
+        except Exception as e:
+            unplaced += [dict(source="confidence map", probe=str(m), reason=f"{type(e).__name__}: {e}"[:160]) for m in _probe]; fl = [m for m in fl if str(m).lstrip("-").isdigit()]
     if fl:
         try: Nm = name(fl)
         except Exception as e: Nm = {int(m): dict(reason=f"{type(e).__name__}: {e}"[:160]) for m in fl}

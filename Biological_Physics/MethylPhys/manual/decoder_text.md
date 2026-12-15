@@ -1393,6 +1393,8 @@ Sibling markers and molecule assignment as witnesses (2026-12-13). For two calle
 
 ADDED 2026-12-14 (ID-CONFIRM-STRICT): the sequencing call is kept as a function of its reference (_d21_call). When a called cell is not needed (stage_witnesses.needed), the call is refitted once without it (the unknown-cell column takes its share) and every reading that uses the shares (the Deconvolver's tools, the Sphere, each cell's score, the witnesses) is read again; cell_shares.refit records the cells dropped, the rule and the first call.
 
+The refit record (cell_shares.refit) is written on every run (2026-12-15): when every called cell is needed it records an empty list and the rule, so the report states that no cell was refitted out.
+
 ### run_sample.py::main._panel
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
@@ -6758,6 +6760,8 @@ Every place a reading flags, side by side: one row per gene-library place with e
 
 Fragment places (2026-12-14): footprint blocks (labeled with the cell whose runs they hold) and size bins join the table through the gene library.
 
+On arrays (2026-12-15) the confidence map's flagged markers are probe names; each is numbered by its CpG through the array atlas's sequencing key before it is placed, and a probe with no CpG in the key is listed as unplaced with that reason (it had stopped the table with a ValueError).
+
 ### stage_compare.py::where_table.put
 Adds one reading's flag to a place's row (a second flag from the same reading is added to its list).
 
@@ -6852,8 +6856,13 @@ The bundle's node for a catalog result. Under a per-cell table the result is col
 ### report_hb.py::render
 The per-sample report (REPORT-SAMPLE-MODE): every result of report_catalog.json (the IAM-Web results table, the Handbook's 'Everything IAMCell reports') placed in one of three ways: read on this sample (value, uncertainty, gauge and operating range where it is on the law's scale, tables, composition bars), not assessed on this run (with the run's own reason), or a result of the other route. Opens with a contents list naming every result under its kind and route, then 'Every result at a glance'; the Globe and the Information Sphere as pictures and in the webpage's viewers from the run's own map and layers files. Refuses to finish if any catalog result has no place. Nothing is computed: every number is the chain's own, from the bundle.
 
+Each value states its uncertainty type from the catalog (2026-12-15): an SE or interval when the chain gives one; otherwise 'derived from physics: exact', 'a count', 'the uncertainty of <reading>, shown beside it', or 'uncertainty not yet computed by the chain' (a measured reading the chain has not yet given an SE; work item SE-FOR-ALL). Readings on the scale around 1 are matched by anchored names, so an uncertainty (hold_vs_law_se) is never drawn on the gauge; hold_vs_law_all_molecules is on the scale. Intake's success word MANIFEST_COMPLETE counts as a success.
+
 ### report_hb.py::percell_gauges
 Each called cell on IAM's Law: its methylated-side and unmethylated-side readings, each with its gauge and both operating ranges; a cell not confirmed is listed as withheld.
+
+### report_hb.py::_empty_reason
+Why a result has no value on this run: absent from the record ('not written by this run'), or written without a value, with the enclosing section's status and reason when it carries them (2026-12-15; the report had called both 'not written').
 
 ### report_globes.py::_xyz_nest
 Unit vectors of every HEALPix NESTED pixel at NSIDE (the chain's own nest_pix2ang; no healpy).

@@ -169,7 +169,7 @@ def table(x, maxrows=40):
 import re as _re
 HELD_PAT = _re.compile(r"(hold_vs_law|maintenance_error_rate|A_cell|A_rel|\.A$|held\.A)")
 BARE_PAT = _re.compile(r"(B_cell|bare_side\.score|denovo|\.B$|bare\.B)")
-ONE_PAT = _re.compile(r"(hold_vs_law|maintenance_error_rate$|A_cell$|B_cell$|\.A$|\.B$|A_rel$|score$|\bratio$)")
+ONE_PAT = _re.compile(r"(hold_vs_law$|hold_vs_law_raw$|hold_vs_law_all_molecules$|maintenance_error_rate$|A_cell$|B_cell$|\.A$|\.B$|A_rel$|score$|\bratio$)")   # 2026-12-15: anchored, so an uncertainty (hold_vs_law_se) is never drawn on the gauge
 
 
 def law_scale(unit, parent):
@@ -241,10 +241,24 @@ def sibling_se(B, unit):
     return None
 
 
+def _empty_reason(B, unit):
+    """Why a result has no value on this run (2026-12-15): absent from the record, or written without a value; the nearest enclosing section's
+    status and reason are given when it carries them."""
+    x = B; parts = unit.split("."); par = None
+    for p in parts:
+        if isinstance(x, dict) and p in x: par, x = x, x[p]
+        else: return "not written by this run"
+    why = ""
+    if isinstance(par, dict):
+        st, rs = str(par.get("status") or ""), str(par.get("reason") or par.get("note") or "")
+        if st and st.upper() not in ("OK", "DONE", "PASS") or rs: why = f": {st}{' ' if st and rs else ''}{rs}"[:200]
+    return "written without a value on this run" + why
+
+
 def _status(x):
     if isinstance(x, dict):
         st = str(x.get("status") or "")
-        if st and st.upper() not in ("OK", "DONE", "PASS"): return st, str(x.get("reason") or x.get("refusal") or "")
+        if st and st.upper() not in ("OK", "DONE", "PASS", "MANIFEST_COMPLETE", "MET", "CONSISTENT"): return st, str(x.get("reason") or x.get("refusal") or "")   # 2026-12-15: intake's success word
     return None, None
 
 
@@ -266,8 +280,9 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
         head = (f"<div class='entry' id='{_anch(u)}'><h4>{E(r['name'] or u)} <span class='key'>{E(u)}</span></h4><p>{E(r['description'])}</p>"
                 + (f"<ul class='rows'>{rows}</ul>" if rows else "") + f"<p class='hb'><a href='{handbook_url}#{_anch(u)}'>Handbook entry</a></p>")
         if x is None:
-            notas += 1; body = f"<div class='this na'><b>This sample:</b> not assessed ({'an option of the extras runner, not run' if 'option' in (r.get('mode') or '') else 'not written by this run'}).</div>"
-            GL.append((k, r.get("family") or "", u, r["name"] or u, "", "", "", "not assessed: " + ("an option, not run" if "option" in (r.get("mode") or "") else "not written by this run")))
+            _why = _empty_reason(B, u)
+            notas += 1; body = f"<div class='this na'><b>This sample:</b> not assessed ({'an option of the extras runner, not run' if 'option' in (r.get('mode') or '') else E(_why)}).</div>"
+            GL.append((k, r.get("family") or "", u, r["name"] or u, "", "", "", "not assessed: " + ("an option, not run" if "option" in (r.get("mode") or "") else _why)))
         else:
             st, why = _status(x)
             if st:
@@ -277,7 +292,11 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
                 shown += 1; v, se, iv = headline(x); parts = []
                 if v is not None and se is None and not isinstance(x, dict): se = sibling_se(B, u)
                 if v is not None:
-                    parts.append(f"<p class='val'>{_fmt(v)}" + (f" ± {_fmt(se)} (SE)" if se else "") + (f"; 95 % interval {_fmt(iv[0])} to {_fmt(iv[1])}" if iv else "") + "</p>")
+                    _uk = r.get("uncertainty") or "measured"
+                    _ut = ("" if (se or iv) else (" (derived from physics: exact, no measurement uncertainty)" if _uk == "derived" else " (a count)" if _uk == "count"
+                           else (f" (the uncertainty of <a href='#{_anch(_uk.split(':', 1)[1])}'>{E(_uk.split(':', 1)[1])}</a>, shown beside it)" if _uk.startswith("uncertainty of:")
+                           else " (uncertainty not yet computed by the chain)")))
+                    parts.append(f"<p class='val'>{_fmt(v)}" + (f" ± {_fmt(se)} (SE)" if se else "") + (f"; 95 % interval {_fmt(iv[0])} to {_fmt(iv[1])}" if iv else "") + _ut + "</p>")
                     gb = gauge_block(v, se, u) if r["kind"] in ("reading on IAM's Law", "identification") else ""
                     if gb: parts.append(gb)
                 if isinstance(x, dict) and isinstance(x.get("cells"), list) and x["cells"] and isinstance(x["cells"][0], dict) and "share" in x["cells"][0]:

@@ -26,7 +26,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "measured"
 },
 {
 "unit": "array_clustering.C",
@@ -45,7 +46,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "measured"
 },
 {
 "unit": "array_clustering.C_wide",
@@ -64,7 +66,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "measured"
 },
 {
 "unit": "array_clustering.limit",
@@ -83,7 +86,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "derived"
 },
 {
 "unit": "array_clustering.limit_wide",
@@ -102,7 +106,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "derived"
 },
 {
 "unit": "array_clustering.neighbor_corr",
@@ -121,7 +126,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "measured"
 },
 {
 "unit": "array_clustering.pixels",
@@ -140,7 +146,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "count"
 },
 {
 "unit": "array_clustering.run",
@@ -159,7 +166,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "count"
 },
 {
 "unit": "array_clustering.run_wide",
@@ -178,7 +186,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "count"
 },
 {
 "unit": "array_clustering.within",
@@ -197,7 +206,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "count"
 },
 {
 "unit": "array_clustering.within_wide",
@@ -216,7 +226,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (arrays)"
+"earlier_name": "C-Score (arrays)",
+"uncertainty": "count"
 },
 {
 "unit": "array_derived",
@@ -235,7 +246,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_distance",
@@ -254,7 +266,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_distance.angle",
@@ -273,7 +286,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_distance.held_side",
@@ -292,7 +306,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_distance.reference_angle",
@@ -311,7 +326,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_distance.site_groups",
@@ -330,7 +346,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_distance.unmethylated_side",
@@ -349,7 +366,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_distance.whole",
@@ -368,7 +386,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_entropy",
@@ -387,7 +406,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A (arrays)"
+"earlier_name": "Met-A (arrays)",
+"uncertainty": "measured"
 },
 {
 "unit": "array_entropy.mean_H_expected_bits",
@@ -406,7 +426,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A (arrays)"
+"earlier_name": "Met-A (arrays)",
+"uncertainty": "derived"
 },
 {
 "unit": "array_entropy.mean_H_sample_bits",
@@ -425,7 +446,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A (arrays)"
+"earlier_name": "Met-A (arrays)",
+"uncertainty": "measured"
 },
 {
 "unit": "array_entropy.ratio",
@@ -444,7 +466,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A (arrays)"
+"earlier_name": "Met-A (arrays)",
+"uncertainty": "measured"
 },
 {
 "unit": "array_entropy.ratio_se",
@@ -463,7 +486,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A (arrays)"
+"earlier_name": "Met-A (arrays)",
+"uncertainty": "uncertainty of:array_entropy.ratio"
 },
 {
 "unit": "array_globe",
@@ -482,7 +506,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_globe.blocks",
@@ -501,7 +526,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_globe.blocks_changed",
@@ -520,7 +546,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_globe.blocks_changed_by",
@@ -539,7 +566,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_globe.clustering",
@@ -558,7 +586,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_globe.held_sites",
@@ -577,7 +606,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_globe.morphology",
@@ -596,7 +626,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_globe.site_z",
@@ -615,7 +646,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_globe.spectrum",
@@ -634,7 +666,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_globe.tilt",
@@ -653,7 +686,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_globe.unmethylated_sites",
@@ -672,7 +706,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_identifier_stack",
@@ -691,7 +726,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_law_projection",
@@ -710,7 +746,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_needed",
@@ -729,7 +766,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_needed.line",
@@ -753,7 +791,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_sphere",
@@ -772,7 +811,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_sphere.cells",
@@ -791,7 +831,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_visibility.n_cpgs",
@@ -815,7 +856,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_visibility.probes_keyed",
@@ -834,7 +876,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "array_visibility.probes_with_value",
@@ -858,7 +901,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "atlas_cell",
@@ -877,7 +921,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "atlas_e",
@@ -896,7 +941,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A"
+"earlier_name": "Met-A",
+"uncertainty": "measured"
 },
 {
 "unit": "atlas_layers",
@@ -940,7 +986,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "atlas_layers.bare_runs",
@@ -969,7 +1016,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "atlas_layers.loose_firm_domains",
@@ -998,7 +1046,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "atlas_layers.purity_rule",
@@ -1027,7 +1076,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side",
@@ -1071,7 +1121,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.D",
@@ -1095,7 +1146,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.L",
@@ -1114,7 +1166,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.bare_bins",
@@ -1133,7 +1186,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.bare_line",
@@ -1152,7 +1206,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.dilution",
@@ -1171,7 +1226,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.drive_law",
@@ -1195,7 +1251,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "derived"
 },
 {
 "unit": "bare_side.drive_slope",
@@ -1219,7 +1276,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.eraser_share",
@@ -1243,7 +1301,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.held_amount_on_law",
@@ -1262,7 +1321,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.held_bins",
@@ -1281,7 +1341,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.kappa",
@@ -1305,7 +1366,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.lnD",
@@ -1324,7 +1386,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.lnD_counting_se",
@@ -1343,7 +1406,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "uncertainty of:bare_side.lnD"
 },
 {
 "unit": "bare_side.lnD_less_nb",
@@ -1362,7 +1426,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.lnD_less_nb_law",
@@ -1381,7 +1446,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "derived"
 },
 {
 "unit": "bare_side.n_b",
@@ -1400,7 +1466,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.n_h",
@@ -1419,7 +1486,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.score",
@@ -1443,7 +1511,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "bare_side.t",
@@ -1467,7 +1536,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "brightness",
@@ -1480,7 +1550,8 @@
 "description": "The interval of the level scale the sample uses (extras runner option --dev-brightness).",
 "rows": [],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses",
@@ -1524,7 +1595,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses.cells",
@@ -1543,7 +1615,28 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
+},
+{
+"unit": "candidate_witnesses.cells.confirmed",
+"section": "candidate_witnesses",
+"kind": "reading on IAM's Law",
+"routes": "sequencing",
+"mode": "every run of its route",
+"name": "Each cell confirmed",
+"role": "result",
+"description": "Whether each called cell is confirmed across the evidence families (family 1 holds, an independent family backs it, and it is needed against the sample's own stand-in null).",
+"rows": [
+{
+"id": "B38",
+"name": "Evidence families: the confirmation rule for each candidate cell",
+"equation": "confirmed when family 1 holds (called, and the bounded posterior detects it) and at least one witness of family 2 or 3 supports it, with witnesses against in families 2 and 3 not outnumbering those for"
+}
+],
+"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses.footprint",
@@ -1562,7 +1655,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses.laboratory_split",
@@ -1591,7 +1685,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses.needed",
@@ -1610,7 +1705,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses.not_confirmed",
@@ -1639,7 +1735,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses.reliability_by_injection",
@@ -1668,7 +1765,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses.restore_balance",
@@ -1697,7 +1795,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses.siblings",
@@ -1716,7 +1815,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses.sphere",
@@ -1745,7 +1845,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "candidate_witnesses.valleys",
@@ -1774,7 +1875,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares",
@@ -1818,7 +1920,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.all_cell_fit",
@@ -1837,7 +1940,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.array_identification",
@@ -1856,7 +1960,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.array_identification.calibration_line",
@@ -1880,7 +1985,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.background",
@@ -1899,7 +2005,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.cells",
@@ -1923,7 +2030,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.cells_called",
@@ -1942,7 +2050,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.confidence_map",
@@ -1961,7 +2070,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.confirmation",
@@ -1985,7 +2095,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.confirmation.banana",
@@ -2014,7 +2125,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.confirmation.halves",
@@ -2038,7 +2150,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.confirmation.lineages",
@@ -2062,7 +2175,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.confirmation.rejected",
@@ -2086,7 +2200,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.confirmation.reliability_by_injection",
@@ -2110,7 +2225,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.confirmation.second_method",
@@ -2134,7 +2250,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.confirmation.z",
@@ -2163,7 +2280,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.main_solver_beside",
@@ -2182,7 +2300,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.reading",
@@ -2201,7 +2320,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.refit",
@@ -2220,7 +2340,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares.unknown_cell",
@@ -2244,7 +2365,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares_blood6",
@@ -2273,7 +2395,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares_blood6.all_cell_fit",
@@ -2292,7 +2415,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares_blood6.array_identification",
@@ -2311,7 +2435,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares_blood6.cells",
@@ -2330,7 +2455,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares_blood6.cells_called",
@@ -2349,7 +2475,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares_blood6.confidence_map",
@@ -2368,7 +2495,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares_blood6.confirmation",
@@ -2387,7 +2515,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares_blood6.main_solver_beside",
@@ -2406,7 +2535,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares_blood6.unknown_cell",
@@ -2425,7 +2555,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cell_shares_blood6.withheld",
@@ -2444,7 +2575,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cells_found",
@@ -2468,7 +2600,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "cells_found.cells",
@@ -2492,7 +2625,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools",
@@ -2536,7 +2670,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools.cells",
@@ -2570,7 +2705,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools.goodness_of_fit",
@@ -2589,7 +2725,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools.instrument",
@@ -2608,7 +2745,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools.laboratory_correction",
@@ -2637,7 +2775,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools.law_channel",
@@ -2656,7 +2795,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools.lineages",
@@ -2675,7 +2815,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools.overdispersion",
@@ -2704,7 +2845,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools.present",
@@ -2723,7 +2865,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools.read_origin",
@@ -2752,7 +2895,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "deconv_tools.unknown_cell",
@@ -2771,7 +2915,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "count"
 },
 {
 "unit": "direction",
@@ -2784,7 +2929,8 @@
 "description": "Whether the sample's departure points toward another cell type's pattern (extras runner option --dev-direction).",
 "rows": [],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "each_cell",
@@ -2828,7 +2974,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "each_cell.cells",
@@ -2857,7 +3004,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A each cell"
+"earlier_name": "IAM-A each cell",
+"uncertainty": "measured"
 },
 {
 "unit": "each_cell.cells.bare",
@@ -2876,26 +3024,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
-},
-{
-"unit": "each_cell.cells.confirmed",
-"section": "each_cell",
-"kind": "reading on IAM's Law",
-"routes": "sequencing",
-"mode": "every run of its route",
-"name": "Each cell confirmed",
-"role": "result",
-"description": "",
-"rows": [
-{
-"id": "B38",
-"name": "Evidence families: the confirmation rule for each candidate cell",
-"equation": "confirmed when family 1 holds (called, and the bounded posterior detects it) and at least one witness of family 2 or 3 supports it, with witnesses against in families 2 and 3 not outnumbering those for"
-}
-],
-"family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "each_cell.cells.held",
@@ -2914,7 +3044,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A each cell"
+"earlier_name": "IAM-A each cell",
+"uncertainty": "measured"
 },
 {
 "unit": "each_cell.cells.law_fingerprint",
@@ -2933,7 +3064,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "each_cell.island_excess",
@@ -2962,7 +3094,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "each_cell.not_detected",
@@ -2991,7 +3124,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "each_cell.separated",
@@ -3020,7 +3154,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "each_cell.standin_null",
@@ -3039,7 +3174,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "each_cell.within_person",
@@ -3058,7 +3194,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "epic_v2",
@@ -3082,7 +3219,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "foreign",
@@ -3101,7 +3239,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "foreign.called",
@@ -3120,7 +3259,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "foreign.f",
@@ -3139,7 +3279,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "foreign.se",
@@ -3158,7 +3299,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel",
@@ -3202,7 +3344,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.F1",
@@ -3226,7 +3369,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.F1.places",
@@ -3250,7 +3394,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.F2",
@@ -3279,7 +3424,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.F2.places",
@@ -3303,7 +3449,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.F3",
@@ -3322,7 +3469,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.F4",
@@ -3341,7 +3489,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.anomalous",
@@ -3360,7 +3509,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.assignment",
@@ -3379,7 +3529,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.background",
@@ -3408,7 +3559,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.blocks",
@@ -3427,7 +3579,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.loss_runs",
@@ -3446,7 +3599,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.siblings",
@@ -3465,7 +3619,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.uxm",
@@ -3484,7 +3639,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "fragment_channel.windows",
@@ -3513,7 +3669,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe",
@@ -3562,7 +3719,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (Met-A side; whole genome and own cell); C-Score sky; IAM-A C-Score (C, rho)"
+"earlier_name": "C-Score (Met-A side; whole genome and own cell); C-Score sky; IAM-A C-Score (C, rho)",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.blocks",
@@ -3581,7 +3739,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.blocks_changed",
@@ -3600,7 +3759,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.blocks_changed_by",
@@ -3619,7 +3779,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.blocks_changed_on_XY",
@@ -3638,7 +3799,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.cell_blocks_changed",
@@ -3657,7 +3819,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.clustering",
@@ -3681,7 +3844,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score (Met-A side; whole genome and own cell)"
+"earlier_name": "C-Score (Met-A side; whole genome and own cell)",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.entropy",
@@ -3700,7 +3864,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.epimutation_load",
@@ -3724,7 +3889,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "C-Score sky"
+"earlier_name": "C-Score sky",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.morphology",
@@ -3748,7 +3914,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.overdispersion_between_pixels",
@@ -3772,7 +3939,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A C-Score (C, rho)"
+"earlier_name": "IAM-A C-Score (C, rho)",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.places",
@@ -3791,7 +3959,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.spectrum",
@@ -3815,7 +3984,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.territories",
@@ -3839,7 +4009,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.territories.territories",
@@ -3868,7 +4039,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.territories.territories_changed",
@@ -3892,7 +4064,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "globe.tilt",
@@ -3916,7 +4089,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "hard_failures",
@@ -3940,7 +4114,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "iamrcell",
@@ -3959,7 +4134,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "iamrcell.families",
@@ -3978,7 +4154,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "iamrcell.gathered",
@@ -3997,7 +4174,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "count"
 },
 {
 "unit": "iamrcell.gauge",
@@ -4016,7 +4194,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "iamrcell.not_gathered",
@@ -4035,7 +4214,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "count"
 },
 {
 "unit": "identification_compare",
@@ -4059,7 +4239,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "identification_compare.cells",
@@ -4083,7 +4264,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "identification_prep",
@@ -4102,7 +4284,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "identification_prep.line",
@@ -4121,7 +4304,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "identification_prep.mask",
@@ -4140,7 +4324,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "identification_prep.noise",
@@ -4159,7 +4344,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake",
@@ -4183,7 +4369,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.array_type",
@@ -4207,7 +4394,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.bead_qc",
@@ -4231,7 +4419,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.call_rate",
@@ -4255,7 +4444,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.call_rate_status",
@@ -4279,7 +4469,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.ctrl_qc",
@@ -4303,7 +4494,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.ctrl_qc_metrics",
@@ -4327,7 +4519,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.detection_qc",
@@ -4351,7 +4544,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.epic_identity_site_coverage",
@@ -4375,7 +4569,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.hm450_coverage_gate",
@@ -4399,7 +4594,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.hm450_reference_coverage",
@@ -4423,7 +4619,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.integrity_status",
@@ -4447,7 +4644,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.pct_probes_bead_count_ge_3",
@@ -4471,7 +4669,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.pct_probes_detected_p_le_01",
@@ -4495,7 +4694,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.predicted_sex",
@@ -4519,7 +4719,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.sex_check",
@@ -4543,7 +4744,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.stage0_borderline",
@@ -4567,7 +4769,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.stage0_hard_fail",
@@ -4591,7 +4794,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.stage0_verdict",
@@ -4615,7 +4819,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "intake.stage1_qc",
@@ -4639,7 +4844,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "lab_correction",
@@ -4658,7 +4864,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "lab_correction.q_atlas",
@@ -4677,7 +4884,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "lab_correction.q_sample",
@@ -4696,7 +4904,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "lab_correction.q_sample_se",
@@ -4715,7 +4924,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "lab_correction.shift",
@@ -4734,7 +4944,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "label_check",
@@ -4753,7 +4964,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "label_check.agrees",
@@ -4772,7 +4984,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "label_check.claimed_cell",
@@ -4791,7 +5004,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "label_check.found",
@@ -4810,7 +5024,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere",
@@ -4864,7 +5079,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A each cell"
+"earlier_name": "IAM-A each cell",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.bare_side",
@@ -4883,7 +5099,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.chromosomes",
@@ -4912,7 +5129,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A each cell"
+"earlier_name": "IAM-A each cell",
+"uncertainty": "count"
 },
 {
 "unit": "law_sphere.control_free",
@@ -4925,7 +5143,8 @@
 "description": "Counted held losses over the law's expected losses in the sample's shares, the laboratory's term on held calls inside the expectation; 1 on the law (C01).",
 "rows": [],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.jobs",
@@ -4949,7 +5168,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.law",
@@ -4962,7 +5182,8 @@
 "description": "M, the law's held error, E_hold and the floor this run read against.",
 "rows": [],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.law.E_hold",
@@ -4991,7 +5212,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A each cell"
+"earlier_name": "IAM-A each cell",
+"uncertainty": "derived"
 },
 {
 "unit": "law_sphere.law.M",
@@ -5004,7 +5226,8 @@
 "description": "",
 "rows": [],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "derived"
 },
 {
 "unit": "law_sphere.law.eps_law",
@@ -5017,7 +5240,8 @@
 "description": "",
 "rows": [],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "derived"
 },
 {
 "unit": "law_sphere.law.floor",
@@ -5030,7 +5254,8 @@
 "description": "",
 "rows": [],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "derived"
 },
 {
 "unit": "law_sphere.layers",
@@ -5054,7 +5279,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.alarm_law",
@@ -5078,7 +5304,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.angle_atlas",
@@ -5102,7 +5329,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.angle_law",
@@ -5121,7 +5349,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.angle_law_atlas",
@@ -5140,7 +5369,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.coins_per_restore",
@@ -5164,7 +5394,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.depth",
@@ -5183,7 +5414,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.fidelity_law",
@@ -5202,7 +5434,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.halves",
@@ -5226,7 +5459,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.held_lost_balance",
@@ -5245,7 +5479,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.held_lost_balance_law",
@@ -5264,7 +5499,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.hold_vs_law",
@@ -5288,7 +5524,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.hold_vs_law_raw",
@@ -5307,7 +5544,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.kicks_held",
@@ -5326,7 +5564,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.phi",
@@ -5350,7 +5589,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.layers.power_factor",
@@ -5369,7 +5609,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.retention_energy",
@@ -5388,7 +5629,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole",
@@ -5457,7 +5699,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.alarm_law",
@@ -5481,7 +5724,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.angle_atlas_rms",
@@ -5505,7 +5749,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.angle_law_atlas_rms",
@@ -5524,7 +5769,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.angle_law_rms",
@@ -5543,7 +5789,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.coins_per_restore",
@@ -5562,7 +5809,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.fidelity_law",
@@ -5581,7 +5829,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.floor_rms",
@@ -5605,7 +5854,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.halves",
@@ -5629,7 +5879,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.held_err",
@@ -5648,7 +5899,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.held_losses_counted",
@@ -5667,7 +5919,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "count"
 },
 {
 "unit": "law_sphere.whole.held_losses_expected",
@@ -5686,7 +5939,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "derived"
 },
 {
 "unit": "law_sphere.whole.held_lost_balance",
@@ -5705,7 +5959,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.held_lost_balance_law",
@@ -5724,7 +5979,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "derived"
 },
 {
 "unit": "law_sphere.whole.held_lost_balance_se",
@@ -5743,7 +5999,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "uncertainty of:law_sphere.whole.held_lost_balance"
 },
 {
 "unit": "law_sphere.whole.hold_vs_law",
@@ -5767,7 +6024,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.hold_vs_law_all_molecules",
@@ -5786,7 +6044,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.hold_vs_law_raw",
@@ -5810,7 +6069,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.hold_vs_law_se",
@@ -5829,7 +6089,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "uncertainty of:law_sphere.whole.hold_vs_law"
 },
 {
 "unit": "law_sphere.whole.kicks_held",
@@ -5848,7 +6109,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.phi",
@@ -5867,7 +6129,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "law_sphere.whole.power_factor",
@@ -5886,7 +6149,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance",
@@ -5930,7 +6194,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count",
@@ -5969,7 +6234,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.conv_fail",
@@ -5988,7 +6254,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.conv_fail_lambda",
@@ -6007,7 +6274,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.coupling",
@@ -6026,7 +6294,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.coupling_err_share",
@@ -6045,7 +6314,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.coupling_pair_share",
@@ -6064,7 +6334,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.end_damage",
@@ -6083,7 +6354,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.gain_err",
@@ -6102,7 +6374,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.held_by_distance",
@@ -6121,7 +6394,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.held_by_length",
@@ -6140,7 +6414,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.held_e_call",
@@ -6159,7 +6434,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.held_err",
@@ -6178,7 +6454,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.held_err_by_tile_call",
@@ -6197,7 +6474,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.held_err_firm_tiles",
@@ -6216,7 +6494,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.held_err_length",
@@ -6235,7 +6514,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.held_err_loose_tiles",
@@ -6254,7 +6534,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.loose_share",
@@ -6273,7 +6554,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.loss_dispersion",
@@ -6292,7 +6574,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.loss_run_excess_2",
@@ -6311,7 +6594,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.loss_run_excess_3",
@@ -6330,7 +6614,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.loss_run_ratio",
@@ -6349,7 +6634,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.loss_runs",
@@ -6368,7 +6654,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.meter",
@@ -6387,7 +6674,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.tc_err",
@@ -6406,7 +6694,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.tile_line_n",
@@ -6430,7 +6719,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.count.tile_p10",
@@ -6449,7 +6739,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.held_err",
@@ -6478,7 +6769,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.held_errors_counted",
@@ -6507,7 +6799,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.law_expected_held_error",
@@ -6536,7 +6829,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.maintenance_error_rate",
@@ -6555,7 +6849,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.maintenance_error_rate_se",
@@ -6574,7 +6869,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "uncertainty of:maintenance.maintenance_error_rate"
 },
 {
 "unit": "maintenance.measured_held_error",
@@ -6603,7 +6899,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.mixture",
@@ -6632,7 +6929,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.operating_halfwidth_ln",
@@ -6661,7 +6959,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "derived"
 },
 {
 "unit": "maintenance.operating_range",
@@ -6685,7 +6984,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A"
+"earlier_name": "IAM-A",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.per_cell",
@@ -6714,7 +7014,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.se_ln",
@@ -6743,7 +7044,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "uncertainty of:maintenance.maintenance_error_rate"
 },
 {
 "unit": "maintenance.single_layout_reading",
@@ -6772,7 +7074,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.sites",
@@ -6796,7 +7099,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.sites.epitoc2",
@@ -6815,7 +7119,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.sites.islands",
@@ -6834,7 +7139,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.sites.timing",
@@ -6853,7 +7159,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance.sites.timing_by_family",
@@ -6872,7 +7179,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance_in_mixture",
@@ -6891,7 +7199,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A in a mixture"
+"earlier_name": "IAM-A in a mixture",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance_in_mixture.beside",
@@ -6910,7 +7219,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A in a mixture"
+"earlier_name": "IAM-A in a mixture",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance_in_mixture.each_cell",
@@ -6929,7 +7239,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A in a mixture"
+"earlier_name": "IAM-A in a mixture",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance_in_mixture.held_error",
@@ -6948,7 +7259,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A in a mixture"
+"earlier_name": "IAM-A in a mixture",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance_in_mixture.law_held_error",
@@ -6967,7 +7279,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A in a mixture"
+"earlier_name": "IAM-A in a mixture",
+"uncertainty": "derived"
 },
 {
 "unit": "maintenance_in_mixture.maintenance_error_rate",
@@ -6986,7 +7299,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A in a mixture"
+"earlier_name": "IAM-A in a mixture",
+"uncertainty": "measured"
 },
 {
 "unit": "maintenance_in_mixture.maintenance_error_rate_se",
@@ -7005,7 +7319,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A in a mixture"
+"earlier_name": "IAM-A in a mixture",
+"uncertainty": "uncertainty of:maintenance_in_mixture.maintenance_error_rate"
 },
 {
 "unit": "maintenance_in_mixture.operating_halfwidth_ln",
@@ -7024,7 +7339,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A in a mixture"
+"earlier_name": "IAM-A in a mixture",
+"uncertainty": "derived"
 },
 {
 "unit": "maintenance_in_mixture.operating_range",
@@ -7043,7 +7359,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A in a mixture"
+"earlier_name": "IAM-A in a mixture",
+"uncertainty": "measured"
 },
 {
 "unit": "metaa_atlas",
@@ -7067,7 +7384,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A shift per 1 % loss"
+"earlier_name": "Met-A; Met-A shift per 1 % loss",
+"uncertainty": "measured"
 },
 {
 "unit": "metaa_atlas.A",
@@ -7091,7 +7409,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A shift per 1 % loss"
+"earlier_name": "Met-A; Met-A shift per 1 % loss",
+"uncertainty": "measured"
 },
 {
 "unit": "metaa_atlas.H_ref_atlas",
@@ -7115,7 +7434,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A shift per 1 % loss"
+"earlier_name": "Met-A; Met-A shift per 1 % loss",
+"uncertainty": "measured"
 },
 {
 "unit": "metaa_atlas.levels_at_identity",
@@ -7139,7 +7459,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A shift per 1 % loss"
+"earlier_name": "Met-A; Met-A shift per 1 % loss",
+"uncertainty": "measured"
 },
 {
 "unit": "metaa_atlas.selftare",
@@ -7158,7 +7479,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "metaa_atlas.shift_per_1pct_loss",
@@ -7182,7 +7504,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A shift per 1 % loss"
+"earlier_name": "Met-A; Met-A shift per 1 % loss",
+"uncertainty": "measured"
 },
 {
 "unit": "metaa_atlas.values",
@@ -7206,7 +7529,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A shift per 1 % loss"
+"earlier_name": "Met-A; Met-A shift per 1 % loss",
+"uncertainty": "measured"
 },
 {
 "unit": "methylation_entropy",
@@ -7245,7 +7569,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A distance to ceiling; Met-A shift per 1 % loss"
+"earlier_name": "Met-A; Met-A distance to ceiling; Met-A shift per 1 % loss",
+"uncertainty": "measured"
 },
 {
 "unit": "methylation_entropy.beside",
@@ -7274,7 +7599,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A distance to ceiling"
+"earlier_name": "Met-A; Met-A distance to ceiling",
+"uncertainty": "measured"
 },
 {
 "unit": "methylation_entropy.by_compartment",
@@ -7298,7 +7624,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "methylation_entropy.each_cell",
@@ -7317,7 +7644,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A"
+"earlier_name": "Met-A",
+"uncertainty": "measured"
 },
 {
 "unit": "methylation_entropy.identity",
@@ -7346,7 +7674,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A distance to ceiling; Met-A shift per 1 % loss"
+"earlier_name": "Met-A; Met-A distance to ceiling; Met-A shift per 1 % loss",
+"uncertainty": "measured"
 },
 {
 "unit": "methylation_entropy.identity.headroom",
@@ -7370,7 +7699,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A distance to ceiling"
+"earlier_name": "Met-A; Met-A distance to ceiling",
+"uncertainty": "measured"
 },
 {
 "unit": "methylation_entropy.identity.level_change",
@@ -7389,7 +7719,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A"
+"earlier_name": "Met-A",
+"uncertainty": "measured"
 },
 {
 "unit": "methylation_entropy.identity.ratio",
@@ -7408,7 +7739,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A"
+"earlier_name": "Met-A",
+"uncertainty": "measured"
 },
 {
 "unit": "methylation_entropy.identity.ratio_at_floor",
@@ -7427,7 +7759,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A"
+"earlier_name": "Met-A",
+"uncertainty": "derived"
 },
 {
 "unit": "methylation_entropy.identity.ratio_at_full_surface",
@@ -7446,7 +7779,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A"
+"earlier_name": "Met-A",
+"uncertainty": "derived"
 },
 {
 "unit": "methylation_entropy.identity.ratio_se",
@@ -7465,7 +7799,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A"
+"earlier_name": "Met-A",
+"uncertainty": "uncertainty of:methylation_entropy.identity.ratio"
 },
 {
 "unit": "methylation_entropy.identity.sensitivity_per_1pct_loss",
@@ -7489,7 +7824,8 @@
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
-"earlier_name": "Met-A; Met-A shift per 1 % loss"
+"earlier_name": "Met-A; Met-A shift per 1 % loss",
+"uncertainty": "measured"
 },
 {
 "unit": "mixture_check",
@@ -7508,7 +7844,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "mixture_check.groups",
@@ -7527,7 +7864,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "mixture_check.mixed",
@@ -7546,7 +7884,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "count"
 },
 {
 "unit": "mixture_check.refusal",
@@ -7565,7 +7904,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "never_marked_islands",
@@ -7594,7 +7934,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "never_marked_islands.all",
@@ -7613,7 +7954,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "never_marked_islands.meter_beside",
@@ -7642,7 +7984,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "never_marked_islands.off_array",
@@ -7661,7 +8004,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "nilc",
@@ -7680,7 +8024,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "percell_b",
@@ -7704,7 +8049,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": "IAM-A each cell"
+"earlier_name": "IAM-A each cell",
+"uncertainty": "measured"
 },
 {
 "unit": "reference",
@@ -7753,7 +8099,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "reference.atlas_v3",
@@ -7777,7 +8124,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "reference.calibrated_terms",
@@ -7801,7 +8149,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "reference.files_checked",
@@ -7825,7 +8174,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "reference.law_calibration",
@@ -7854,7 +8204,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "reference.refused",
@@ -7878,7 +8229,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "report_safeguards",
@@ -7897,7 +8249,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "report_safeguards.claim_scan",
@@ -7916,7 +8269,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "report_safeguards.red_flags",
@@ -7935,7 +8289,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sample_sex",
@@ -7959,7 +8314,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sample_sex.agreement",
@@ -7978,7 +8334,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sample_sex.read",
@@ -7997,7 +8354,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "selftare_ii",
@@ -8016,7 +8374,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sequencing_intake",
@@ -8035,7 +8394,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sequencing_intake.file_checks_failed",
@@ -8054,7 +8414,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sequencing_values",
@@ -8078,7 +8439,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sequencing_values.atlas_sites",
@@ -8097,7 +8459,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sequencing_values.calls_per_site_median",
@@ -8116,7 +8479,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sequencing_values.calls_per_site_p10",
@@ -8135,7 +8499,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sequencing_values.genome_coverage",
@@ -8159,7 +8524,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sequencing_values.sites_with_any_call",
@@ -8178,7 +8544,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sequencing_values.sites_with_value",
@@ -8197,7 +8564,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "set_aside",
@@ -8221,7 +8589,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "set_aside._aside",
@@ -8245,7 +8614,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "set_aside.by_bit",
@@ -8269,7 +8639,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "set_aside.calls_total",
@@ -8293,7 +8664,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "set_aside.cpgs_left_out",
@@ -8317,7 +8689,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "set_aside.set_aside_from_readings",
@@ -8341,7 +8714,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sky",
@@ -8360,7 +8734,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sphere_inputs",
@@ -8389,7 +8764,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sphere_inputs.coin_by_type",
@@ -8408,7 +8784,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sphere_inputs.copy_lag",
@@ -8427,7 +8804,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sphere_inputs.donor_pressure",
@@ -8446,7 +8824,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sphere_inputs.dyad_triple",
@@ -8465,7 +8844,8 @@
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "sphere_inputs.loose_share",
@@ -8484,7 +8864,8 @@
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "stage1.detection",
@@ -8503,7 +8884,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "stage1.n_cpgs",
@@ -8522,7 +8904,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "trace",
@@ -8535,7 +8918,8 @@
 "description": "Blood cells present at trace shares (extras runner option --dev-trace).",
 "rows": [],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where",
@@ -8579,7 +8963,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where.gain",
@@ -8603,7 +8988,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where.loss",
@@ -8627,7 +9013,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where.pixels",
@@ -8656,7 +9043,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where.variant_check",
@@ -8685,7 +9073,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_compare",
@@ -8709,7 +9098,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_compare.places",
@@ -8728,7 +9118,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_compare.places_flagged_by_two_or_more",
@@ -8752,7 +9143,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_compare.unplaced",
@@ -8776,7 +9168,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_judged",
@@ -8795,7 +9188,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_judged.cell",
@@ -8814,7 +9208,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_judged.changed",
@@ -8833,7 +9228,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_regions",
@@ -8852,7 +9248,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_regions.families",
@@ -8871,7 +9268,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_shape",
@@ -8900,7 +9298,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_shape.expected",
@@ -8919,7 +9318,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_shape.molecules",
@@ -8938,7 +9338,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_shape.sites",
@@ -8957,7 +9358,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_shape.whole",
@@ -8976,7 +9378,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 },
 {
 "unit": "where_shape.windows",
@@ -9005,7 +9408,8 @@
 }
 ],
 "family": "",
-"earlier_name": ""
+"earlier_name": "",
+"uncertainty": "measured"
 }
 ],
 "families": [

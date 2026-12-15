@@ -87,7 +87,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,007 | 30 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,010 | 30 | 11 | 10 |
 | `stage_0_intake.py` | 1,313 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -128,7 +128,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_iamcell_atlas.py` | 120 | 11 | 0 | 0 |
 | `stage_within_person.py` | 93 | 4 | 0 | 0 |
 | `stage_witnesses.py` | 209 | 6 | 0 | 0 |
-| `stage_compare.py` | 161 | 5 | 0 | 0 |
+| `stage_compare.py` | 170 | 5 | 0 | 0 |
 | `stage_id_families.py` | 85 | 4 | 0 | 0 |
 | `stage_array_identify.py` | 160 | 7 | 0 | 0 |
 | `tools/build_atlas_calibration.py` | 38 | 2 | 0 | 0 |
@@ -1704,7 +1704,9 @@ Sibling markers and molecule assignment as witnesses (2026-12-13). For two calle
 
 ADDED 2026-12-14 (ID-CONFIRM-STRICT): the sequencing call is kept as a function of its reference (_d21_call). When a called cell is not needed (stage_witnesses.needed), the call is refitted once without it (the unknown-cell column takes its share) and every reading that uses the shares (the Deconvolver's tools, the Sphere, each cell's score, the witnesses) is read again; cell_shares.refit records the cells dropped, the rule and the first call.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 903 (1098 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_STOP` · files named: `.gz`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `_array_globe.npz`, `_bundle.json`, `epic_v2_values.csv`
+The refit record (cell_shares.refit) is written on every run (2026-12-15): when every called cell is needed it records an empty list and the rule, so the report states that no cell was refitted out.
+
+*Code:* `MethylPhys_Interface/run_sample.py` line 903 (1101 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_STOP` · files named: `.gz`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `_array_globe.npz`, `_bundle.json`, `epic_v2_values.csv`
 
 ### `run_sample.py::main._panel`
 
@@ -1725,7 +1727,7 @@ mismatch was reported as a detection failure).
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1832 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1835 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -7484,13 +7486,13 @@ Edit 246: the islands meter and clock counts, counted once and reused by the IAM
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1956 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1959 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1957 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1960 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -10352,7 +10354,9 @@ Every place a reading flags, side by side: one row per gene-library place with e
 
 Fragment places (2026-12-14): footprint blocks (labeled with the cell whose runs they hold) and size bins join the table through the gene library.
 
-*Code:* `stage_compare.py` line 80 (81 lines) · arguments: o, name, name_units, name_pos · calls: not called on the traced runs · constants read: `PLACE_FIELDS`
+On arrays (2026-12-15) the confidence map's flagged markers are probe names; each is numbered by its CpG through the array atlas's sequencing key before it is placed, and a probe with no CpG in the key is listed as unplaced with that reason (it had stopped the table with a ValueError).
+
+*Code:* `stage_compare.py` line 80 (90 lines) · arguments: o, name, name_units, name_pos · calls: not called on the traced runs · constants read: `PLACE_FIELDS`
 
 ### `stage_compare.py::where_table.put`
 

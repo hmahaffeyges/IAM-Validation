@@ -1618,6 +1618,7 @@ def main():
                     _ivn = {r["cell"]: r.get("interval_95") for r in (_csn.get("cells") or []) if r.get("interval_95")}
                     o["array_needed"] = _AIDn.array_needed(_pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"), _shn, list(_csn.get("panel") or _shn), intervals=_ivn)
                     _vta = o["array_needed"].get("refit_without") or []
+                    if not _vta: o["cell_shares"]["refit"] = dict(without=[], rule=o["array_needed"].get("rule"), note="every called cell was needed: no refit")   # 2026-12-15
                     if _vta:
                         print(f"Identification: refitting without {', '.join(_vta)} (not needed at their own unmethylated probes)", flush=True)
                         _first_a = dict(cells_called=_csn.get("cells_called"), unknown_cell=_csn.get("unknown_cell"))
@@ -1811,6 +1812,8 @@ def main():
     # ID-CONFIRM-STRICT (2026-12-14): a called cell whose own unmethylated runs do not carry its share is not needed; the call is refitted without it
     # (the unknown-cell column takes its share) and every reading that uses the shares is read again, once
     _veto = list(((o.get("candidate_witnesses") or {}).get("refit_without") or []))
+    if not _veto and isinstance(o.get("cell_shares"), dict) and "refit" not in o["cell_shares"] and isinstance(o.get("candidate_witnesses"), dict):
+        o["cell_shares"]["refit"] = dict(without=[], rule=o["candidate_witnesses"].get("needed_rule"), note="every called cell was needed: no refit")   # 2026-12-15: recorded on every run
     if _veto and getattr(a, "law_sphere", False) and a.pat and "_d21_call" in locals() and locals().get("_dsr_id") is not None:
         try:
             import stage_seq_atlas as _SQd
