@@ -11837,6 +11837,8 @@
      "doc": "Every derived quantity from the inputs (defaults: the values above). Call with e.g. DG_ATP=57100.0 for another coin.",
      "constants": [
       "ATLAS_TERM_LAW",
+      "BALANCE_AT_COIN_FLIP",
+      "BALANCE_AT_FLOOR",
       "CEILING_EPS",
       "DEDW_2M",
       "DE_DC",
@@ -11848,8 +11850,6 @@
       "G_OVER_F",
       "INPUTS",
       "KAPPA_POOLED",
-      "KOIDE_FLOOR",
-      "KOIDE_SUDDEN",
       "K_B",
       "LND_LEVEL",
       "L_STAR",
@@ -12331,7 +12331,7 @@
       "NB"
      ],
      "lines": 3,
-     "doc": "Koide's number of the unwritten record at l* = 1/e (kept = unwritten, lost = a stray write, lost/kept = 1/D); with n_b at the sample's own value [DERIVED given the held side's identification (F621)] (record eq:Q_BARE)",
+     "doc": "the restore balance of the unwritten record at l* = 1/e (kept = unwritten, lost = a stray write, lost/kept = 1/D); with n_b at the sample's own value [DERIVED given the held side's identification (F621)] (record eq:Q_BARE)",
      "constants": [
       "LND_LEVEL"
      ],
@@ -16452,7 +16452,7 @@
       "score"
      ],
      "lines": 11,
-     "doc": "D08: the restore balance of the unmethylated record, Koide's number of the unwritten record at l* = 1/e (kept = unwritten, lost = a stray write): Q_BARE at the sample's own bare amount n_b (its bare line) and at the law's n_b (NB_BARE at the cell's kappa and the sample's loose share), beside the paid-pump ceiling. Read from the bare-side score; nothing typed.",
+     "doc": "D08: the restore balance of the unmethylated record, the balance of the unwritten record at l* = 1/e (kept = unwritten, lost = a stray write): Q_BARE at the sample's own bare amount n_b (its bare line) and at the law's n_b (NB_BARE at the cell's kappa and the sample's loose share), beside the paid-pump ceiling. Read from the bare-side score; nothing typed.",
      "constants": [],
      "data_files": [],
      "traced_calls": {}

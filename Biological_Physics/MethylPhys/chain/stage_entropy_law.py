@@ -254,13 +254,13 @@ def mixture_maintenance(whole, each_cell=None):
 
 
 def restore_balance(score):
-    """D08: the restore balance of the unmethylated record, Koide's number of the unwritten record at l* = 1/e (kept = unwritten, lost = a stray
+    """D08: the restore balance of the unmethylated record, the balance of the unwritten record at l* = 1/e (kept = unwritten, lost = a stray
     write): Q_BARE at the sample's own bare amount n_b (its bare line) and at the law's n_b (NB_BARE at the cell's kappa and the sample's loose
     share), beside the paid-pump ceiling. Read from the bare-side score; nothing typed."""
     sc = score or {}; nb_s = sc.get("n_b_sample"); nb_l = (sc.get("lnD_law_terms") or {}).get("n_b_law")
     if sc.get("status") != "OK" or nb_l is None:
         return dict(status="NOT_READ", reason="the bare-side score did not run (no bare line or no loose share)")
-    return dict(status="OK", reading="restore balance of the unmethylated record (Koide's number at l* = 1/e)",
+    return dict(status="OK", reading="restore balance of the unmethylated record at l* = 1/e",
                 restore_balance=(round(float(LC.Q_BARE(float(nb_s))), 6) if nb_s is not None else None),
                 restore_balance_law=round(float(LC.Q_BARE(float(nb_l))), 6), pump_ceiling=float(LC.PUMP_CEILING),
                 n_b_sample=nb_s, n_b_law=nb_l, function="Q_BARE (IAM-Web eq:Q_BARE)")

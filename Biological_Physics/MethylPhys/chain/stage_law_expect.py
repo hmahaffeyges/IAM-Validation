@@ -1,6 +1,6 @@
 """Maintenance error rate on IAM's Law (control-free): a sample's firm sites' held error against IAM's Law, derived from M, at the sample's own map of loosely held territory.
 Nothing fitted to biology. Each firm unit's expected held error is eps_law(x) = 1 / (1 + exp(E_law - Q_cell (1 - L) ln(x / l*))): E_law (the healthy
-hold, the slow-write rule at x = 2M), Q_cell (the cell's Koide number) and l* = 1/e from M (law module); x the unit's counted domain looseness
+hold, the slow-write rule at x = 2M), Q_cell (the cell's restore balance) and l* = 1/e from M (law module); x the unit's counted domain looseness
 (Law Sphere units within 60 on either side, the unit left out), L the sample's loose share from IAM-A's count. A_control_free = measured / expected,
 read against its laboratory's term (the atlas laboratory's on this reading: ATLAS_TERM_LAW, measured by role, F653). Edit 370 (2026-12-08).
 F702 (2026-12-10): 'measured' and 'expected' are the held-error counter's isolated losses on the sample's qualifying molecules that lie wholly in
@@ -66,7 +66,7 @@ def derived_level(bins, L):
     if n <= 0.02 or not use: return dict(status="NOT_RUN", reason="too loose a cell (n = Q_cell (1 - L) near 0) or no neighbourhood bins in 0.05-0.30")
     w = np.array([b["opp"] for b in use]); E0s = np.array([LC.E_OF_EPS(b["held_err"]) + n * np.log(b["x_mean"]) for b in use])
     E0 = float((w * E0s).sum() / w.sum()); l_star = float(LC.LSTAR_OF_E0(E0, float(L)))   # IAM-Web eq:LSTAR_OF_E0
-    return dict(status="OK", label="each cell type's reference level from IAM's Law (the held energy and the Koide number from M, the fall with the held share); the intercept read from this sample, not imposed",
+    return dict(status="OK", label="each cell type's reference level from IAM's Law (the held energy and the restore balance from M, the fall with the held share); the intercept read from this sample, not imposed",
                 E_law=round(E_LAW, 4), Q_cell=round(Q_CELL, 5), n=round(n, 5), E0=round(E0, 4), l_star=round(l_star, 4),
                 residual_from_l_star_kT=round(E0 - float(LC.E_DOMAIN(1.0, float(L))), 4), l_star_basis="l* = 1/e, the looseness term's stationary point (derived 2026-12-07)",
                 bins_used=len(use), note="on the sample's raw scale; a laboratory's term (its law reading) moves l*: the atlas laboratory reads ~1/4 raw")

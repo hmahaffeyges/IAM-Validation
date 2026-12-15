@@ -10,7 +10,7 @@ V01  dyad_triple       U, H, M per CpG pair from double-stranded (hairpin-linked
                        bisulfite reads carry ONE strand of a molecule, so the reading is NOT_AVAILABLE on them.
 V02  restore_balance   by region: the restore balance Q = (1 + lost/held)/3 read from the region's held losses (per-call loss q_obs at held
                        CpGs; site error eps = q / T, the per-site held error with the laboratory term divided out), against the law's Q at the region's own
-                       looseness and loose share (EPS_DOMAIN), and the sudden point KOIDE_SUDDEN = 2/3 (one restore per loss, the coin flip).
+                       looseness and loose share (EPS_DOMAIN), and the sudden point BALANCE_AT_COIN_FLIP = 2/3 (one restore per loss, the coin flip).
                        Also the effective push: the X with ODDS_OF_PUSH(X) = the region's held-to-lost odds, in coins (COINS_OF_PUSH); the law
                        pays 2M at the reference point. Q above the law's is MORE writing toward the full surface, never 'lost fidelity'.
 V04  coin_by_type      M = DG_ATP(type)/(N_A k_B T) and every law value at that coin, from the law module's law(DG_ATP=...), for a cell type
@@ -88,7 +88,7 @@ def restore_balance(regions, L, term=None):
         dQ = (1 / (3 * (1 - eps) ** 2)) * ((1 - q) * (1 - 3 * q) / T) * math.sqrt(q * (1 - q) / n)
         el = float(LC.EPS_DOMAIN(x, L)); Ql = (1 + el / (1 - el)) / 3; z = (Q - Ql) / dQ
         X = push_of_odds((1 - eps) / eps); Xl = push_of_odds((1 - el) / el)
-        out[name] = dict(status="OK", calls=int(n), per_call_loss=_r(q), eps=_r(eps), Q=_r(Q), Q_se=_r(dQ), Q_law=_r(Ql), Q_sudden=_r(LC.KOIDE_SUDDEN), z=_r(z, 3),
+        out[name] = dict(status="OK", calls=int(n), per_call_loss=_r(q), eps=_r(eps), Q=_r(Q), Q_se=_r(dQ), Q_law=_r(Ql), Q_sudden=_r(LC.BALANCE_AT_COIN_FLIP), z=_r(z, 3),
                          state="within counting (k = 2)" if abs(z) <= K_COVER else ("exceedance above (toward the sudden point)" if z > 0 else "exceedance below"),
                          push_coins=_r(LC.COINS_OF_PUSH(X)) if X else None, push_coins_law=_r(LC.COINS_OF_PUSH(Xl)) if Xl else None)
     return dict(name="restore balance by region (suddenness): Q = (1 + lost/held)/3 against the law's at the region's looseness and the sudden point 2/3",

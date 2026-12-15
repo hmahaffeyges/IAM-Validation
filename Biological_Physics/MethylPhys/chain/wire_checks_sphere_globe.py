@@ -2,7 +2,7 @@
 """wire_checks_sphere_globe.py - planted checks of the Sphere-Globe wiring (2026-12-10). Registered in wire_checks.py as W_SPHERE and W_GLOBE;
 also runs alone: python3 wire_checks_sphere_globe.py. Synthetic inputs with KNOWN answers, small (< 1 min, < 1 GB).
 W_SPHERE  stage_law_sphere on a synthetic atlas v3 of two chromosomes (chr1, chrX): each pixel's chromosome from expect_v3; the whole and per-job
-          angle to the atlas's counted level and angle between the law and the atlas equal a brute-force rms; the Koide balance is output only
+          angle to the atlas's counted level and angle between the law and the atlas equal a brute-force rms; the restore balance is output only
           through the law module's function (BALANCE_OF_EPS) and is otherwise marked NOT_RUN; the Law Sphere page text carries no retired word.
 W_GLOBE   stage_globe_v3 on 30,000 synthetic pixels (chr1, chrX, chrY): (a) a sample drawn ON the law reads within every null (calls, epimutation
           load, clustering, dispersion, tilt, spectrum at the law's white level, entropy); (b) planted departures are found: more writing on a run
