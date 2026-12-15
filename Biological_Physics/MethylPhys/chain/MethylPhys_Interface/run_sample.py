@@ -713,6 +713,18 @@ def _law_sphere(a, cnt, o):
             with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det, conv=_conv_of(o), aside=(_sa or {}).get("_aside"))   # 2026-12-12: the meter is the conversion check only
             o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
         except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
+        try:   # PERCELL-VISIBILITY part c (2026-12-15): component separation over every CpG a found cell holds or keeps bare, with the shares' SE carried through
+            _shd = {x["cell"]: x.get("share") for x in ((o.get("cell_shares") or {}).get("cells") or []) if x["cell"] in _det and x.get("share")}
+            _sse = {x["cell"]: (x.get("se") or (((x.get("interval_95") or [0, 0])[1] - (x.get("interval_95") or [0, 0])[0]) / 3.92)) for x in ((o.get("cell_shares") or {}).get("cells") or []) if x["cell"] in _shd}
+            if len(_shd) >= 1:
+                print("Each found cell by component separation: held and unmethylated-side scores over all its held and bare CpGs", flush=True)
+                _ip = o.get("identification_prep") or {}; _ln = _ip.get("line") or {}; _nz = _ip.get("noise") or {}
+                _line = (_ln["a"], _ln["b"]) if _ln.get("status") == "OK" and _ln.get("b") else None; _phi = float(_nz.get("phi") or 1.0) if _nz.get("status") == "OK" else 1.0
+                with op(a.pat) as _fh: _cs = _PL.compsep(_fh, _shd, share_se=_sse, aside=(_sa or {}).get("_aside"), line=_line, phi=_phi)   # Planck stage 8: through the call's mask, line and noise
+                if isinstance(o.get("each_cell"), dict): o["each_cell"]["compsep"] = _cs
+                else: o["each_cell"] = dict(status="ERROR", compsep=_cs)
+        except Exception as e:
+            if isinstance(o.get("each_cell"), dict): o["each_cell"]["compsep"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # >>> FINGERPRINTS (wiring 2026-12-10): the law fingerprint of each found cell against its atlas type's (cell-type consistency check) >>>
     if isinstance(o.get("each_cell"), dict) and o["each_cell"].get("status") == "OK":
         try:

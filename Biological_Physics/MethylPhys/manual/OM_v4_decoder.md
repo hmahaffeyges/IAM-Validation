@@ -83,11 +83,11 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **73 Python files** holding **1162 functions** (nested ones included); 1162 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **73 Python files** holding **1170 functions** (nested ones included); 1168 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
-| `MethylPhys_Interface/run_sample.py` | 2,028 | 30 | 11 | 10 |
+| `MethylPhys_Interface/run_sample.py` | 2,040 | 30 | 11 | 10 |
 | `stage_0_intake.py` | 1,313 | 49 | 33 | 1 |
 | `stage_0_1_qc_handoff.py` | 194 | 7 | 7 | 0 |
 | `stage_1_idat_calibration.py` | 232 | 6 | 6 | 0 |
@@ -141,7 +141,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_fragments.py` | 686 | 35 | 0 | 0 |
 | `stage_entropy_law.py` | 330 | 16 | 0 | 0 |
 | `stage_atlas_layers.py` | 696 | 34 | 0 | 0 |
-| `stage_percell_law.py` | 478 | 18 | 0 | 0 |
+| `stage_percell_law.py` | 605 | 26 | 0 | 0 |
 | `stage_percell_sep.py` | 135 | 3 | 0 | 0 |
 | `stage_conv_corr.py` | 72 | 6 | 0 | 0 |
 | `stage_where.py` | 321 | 17 | 0 | 0 |
@@ -1509,7 +1509,7 @@ truncated IDAT: each must stop with a named reason, never a traceback. Release c
 
 The islands meter on atlas v3's never-marked islands (unchanged) and the epiTOC2 clock CpGs from stage_entropy_law.clock_cpgs (decision D15), both as CpG numbers; the older atlas's probe key is no longer read.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 845 (43 lines) · arguments: pat · calls: not called on the traced runs · files named: `_v1.npz`, `pyarrow.parquet`, `units.npz`
+*Code:* `MethylPhys_Interface/run_sample.py` line 857 (43 lines) · arguments: pat · calls: not called on the traced runs · files named: `_v1.npz`, `pyarrow.parquet`, `units.npz`
 
 ### `run_sample.py::_bio_root`
 
@@ -1624,7 +1624,7 @@ The bundle has no 'development' section (2026-12-12). Every reading the one butt
 
 Order (2026-12-13): the Deconvolver's shares (Stage D21), the Deconvolver's tools, the atlas-layer tools, then each cell on IAM's Law (stage_percell_law.read), its fingerprint and within-person readings, then the mixture's maintenance reading, which uses each cell's score. The tools that let each cell be seen come before it is scored.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 581 (201 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_globe_v3.npz`, `_where_places.csv`, `positions.npz`, `s unused_islands_v1.json`
+*Code:* `MethylPhys_Interface/run_sample.py` line 581 (213 lines) · arguments: a, cnt, o · calls: not called on the traced runs · files named: `_globe_v3.npz`, `_where_places.csv`, `positions.npz`, `s unused_islands_v1.json`
 
 ### `run_sample.py::_build`
 
@@ -1642,7 +1642,7 @@ labeled DEVELOPMENT, and an error in one is caught and recorded. None of them ch
 
 The bundle has no 'development' section (2026-12-12). Every reading the one button runs is its own named section of the bundle (for example law_sphere, deconv_tools, foreign, nilc, atlas_e, percell_b), read and reported like any other; this code reads or writes that section by its own name.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 783 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
+*Code:* `MethylPhys_Interface/run_sample.py` line 795 (59 lines) · arguments: a, o, beta, intake · calls: array run 1, bam run 1
 
 ### `run_sample.py::main`
 
@@ -1706,14 +1706,14 @@ ADDED 2026-12-14 (ID-CONFIRM-STRICT): the sequencing call is kept as a function 
 
 The refit record (cell_shares.refit) is written on every run (2026-12-15): when every called cell is needed it records an empty list and the rule, so the report states that no cell was refitted out.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 903 (1119 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_STOP` · files named: `.gz`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `_array_globe.npz`, `_bundle.json`, `epic_v2_values.csv`
+*Code:* `MethylPhys_Interface/run_sample.py` line 915 (1119 lines) · arguments: none · calls: array run 1, bam run 1 · constants read: `BIO`, `CONTROL_SITES`, `CONTROL_SITES_ABOUT`, `ENG`, `_STOP` · files named: `.gz`, `FILE.npz`, `MethylPhys/chain/Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json`, `OUT.csv`, `OUT.npz`, `POS.npz`, `Runtime Matrices/Clock_Sites/epitoc2_sites.csv`, `Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet`, `Runtime Matrices/Intake/intake_thresholds_v2.json`, `_array_globe.npz`, `_bundle.json`, `epic_v2_values.csv`
 
 ### `run_sample.py::main._panel`
 
 Turns `--cell-panel` into the IAM-Deconvolver's panel: nothing for `blood` (its six commissioned cells), every IAM-Atlas v2.1 cell type for
 `atlas`, or the named cells, refusing any name the atlas does not hold.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1474 (8 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1486 (8 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::main._stopped`
 
@@ -1721,13 +1721,13 @@ True when an intake record's status begins with QUARANTINE. Intake checks it aft
 cause. Without it a later step overwrote the status, and the verdict named a downstream symptom (seen 2026-09-23: an array-type
 mismatch was reported as a detection failure).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1197 (5 lines) · arguments: r · calls: array run 3
+*Code:* `MethylPhys_Interface/run_sample.py` line 1209 (5 lines) · arguments: r · calls: array run 3
 
 ### `run_sample.py::main._ctx`
 
 Builds the comparison record Stage 12b needs from a draw: the identifier hash, the array type and the calibration pipeline.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1853 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1865 (2 lines) · arguments: b, it, pipe · calls: not called on the traced runs
 
 ## 2. Stage 0, intake: `stage_0_intake.py`
 
@@ -7480,19 +7480,19 @@ Edit 246: the same correction for one molecule-counted gain rate.
 
 Edit 246: the islands meter and clock counts, counted once and reused by the IAM-A step; the clock's gain rate is also given on the atlas's conversion scale (gain_err_on_atlas_scale).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 889 (12 lines) · arguments: a · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 901 (12 lines) · arguments: a · calls: not called on the traced runs
 
 ### `run_sample.py::main._short`
 
 The short calibration record attached to a reading that names an atlas cell (edit 354): whether the column sits on the law, its held-side residual and its level-side residual at held places, each over the atlas laboratory's own term. The full record of each column read is kept once, in the bundle's reference block.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1977 (1 lines) · arguments: v · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1989 (1 lines) · arguments: v · calls: not called on the traced runs
 
 ### `run_sample.py::main._walk`
 
 Walks the whole bundle (nested records and lists, to depth 8, the reference block itself skipped) and attaches the short calibration record to every record whose 'cell' names an atlas column, whichever instrument wrote it (edit 354). Collects the columns read, so the reference block can hold their full records and name those flagged.
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1978 (9 lines) · arguments: x, depth · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1990 (9 lines) · arguments: x, depth · calls: not called on the traced runs
 
 ### `stage_where.py::bh`
 
@@ -8422,6 +8422,42 @@ A cell's share from the Deconvolver's shares, matched without case.
 
 *Code:* `stage_percell_law.py` line 201 (2 lines) · arguments: shares, c · calls: not called on the traced runs
 
+### `stage_percell_law.py::_calls_per_cpg`
+
+_calls_per_cpg(lines): the sample's methylated and total calls at each CpG index (1-based, as the .pat), counted in chunks of two million lines into dense arrays; returns the CpG indices with calls, their methylated and total counts.
+
+*Code:* `stage_percell_law.py` line 483 (20 lines) · arguments: lines, chunk, n0 · calls: not called on the traced runs
+
+### `stage_percell_law.py::compsep_stats`
+
+compsep_stats(lines, present): the found cells' atlas columns and the sample's calls per CpG; opens the estimator's statistics (normal-equation blocks for the held and unmethylated-side scores and for the share-weighted base).
+
+*Code:* `stage_percell_law.py` line 505 (14 lines) · arguments: lines, present, r, chroms · calls: not called on the traced runs · constants read: `CHROMS`
+
+### `stage_percell_law.py::compsep_accumulate`
+
+compsep_accumulate(S, data, col, f0): reads atlas v3's cls and law_level layers chromosome by chromosome for the found cells, keeps the CpGs where any found cell is held (cls 1) or bare (cls 2) and the sample has calls, and adds them with _acc_arrays at the nominal shares f0; set-aside CpGs are left out.
+
+*Code:* `stage_percell_law.py` line 521 (13 lines) · arguments: S, data, col, f0, r, chroms, aside, line, phi · calls: not called on the traced runs · constants read: `CHROMS`
+
+### `stage_percell_law.py::_acc_arrays`
+
+_acc_arrays(S, cl, L, y, nsite, f0): one block of CpGs into the statistics. Model at CpG i: y_i = sum_c f_c (1 - A_c (1 - L_ci)) at held, f_c B_c L_ci at bare, f_c L_ci at loose (0.5 where the law gives no level). Weights n_i / p_i (1 - p_i) at the law's prediction (A = B = 1). Through the call's objects (Planck's stage 8): the reading is mapped back by the sample's instrument line, y' = (y - a)/b, the weights carry b^2/phi (phi the noise from the sample's read halves), and the call's set-aside masks leave the same CpGs out; the one button passes identification_prep's line and noise.
+
+*Code:* `stage_percell_law.py` line 536 (18 lines) · arguments: S, cl, L, y, nsite, f0, line, phi · calls: not called on the traced runs
+
+### `stage_percell_law.py::compsep_solve`
+
+compsep_solve(S, f, share_se): the generalized least-squares solution for every found cell's A and B at shares f; covariance from the normal matrix, scaled by the reduced chi-square when above 1; the shares' uncertainty carried by 64 redraws of the shares (normal, clipped at 0, renormalized); returns each cell's A, B, their SE and the SE's counting and share parts, status NOT_ASSESSABLE when a cell has no information.
+
+*Code:* `stage_percell_law.py` line 556 (36 lines) · arguments: S, f, share_se, draws, seed · calls: not called on the traced runs · constants read: `COMPSEP_SHARE_DRAWS`
+
+### `stage_percell_law.py::compsep`
+
+compsep(lines, shares, share_se): the full estimator in one call (PERCELL-VISIBILITY part c); the one button stores it as each_cell.compsep beside the unique-runs reading. Planted check: wire_checks.W_COMPSEP. Through the call's objects (Planck's stage 8): the reading is mapped back by the sample's instrument line, y' = (y - a)/b, the weights carry b^2/phi (phi the noise from the sample's read halves), and the call's set-aside masks leave the same CpGs out; the one button passes identification_prep's line and noise.
+
+*Code:* `stage_percell_law.py` line 594 (11 lines) · arguments: lines, shares, share_se, r, aside, line, phi · calls: not called on the traced runs
+
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 
 Book chapter "The IAMCell atlas"; SOP section "The IAMCell atlas (v3)"; IAMCell database, atlas part (one row per product: equation, basis, bucket path, builder, status). Every builder below lives in `atlas/tools/` (from the wiring edit; until then in the Google bucket at `code/atlas_v3_2026-12-08/` with SHA256SUMS). Each one writes blocks of 1,000,000 CpGs (29 blocks; the last holds 217,448), stores each block as soon as it is written, and skips blocks already stored, so a reclaimed machine resumes where it stopped. Each was checked on planted synthetic data first; the check is part of its job.
@@ -8516,7 +8552,7 @@ A CpG number from the atlas manifest as an integer string: '12.0' and '12' both 
 
 The per-CpG count for the Deconvolver's v3 levels when the side-by-side pass was not started: the Law Sphere's counter (count_pat_cpg) on the identity map, summed into the sphere's pixels, returned with the per-CpG arrays under _cpg so the Law Sphere takes the same counts (stage_prefetch.share).
 
-*Code:* `MethylPhys_Interface/run_sample.py` line 1548 (3 lines) · arguments: none · calls: not called on the traced runs
+*Code:* `MethylPhys_Interface/run_sample.py` line 1560 (3 lines) · arguments: none · calls: not called on the traced runs
 
 ### `run_sample.py::_maintenance_block`
 
@@ -11211,9 +11247,9 @@ Reference build: stage_deconv_tools.law_reference and law_reference_v3; LAW_REFE
 <a id="walk-b16"></a>
 ### B16. Per-cell maintenance methylation fidelity in a mixture (maintenance error rate)
 
-**How the code carries it out.** Per present cell X that the Deconvolver detects, on the .pat route (stage_percell_law.read). It reads X's unique held runs from the atlas (tier0/percell_ref_v3: runs where only X holds). Every molecule overlapping a run enters a two-part mixture: with weight pi_X it came from X and each call is written with probability 1 - theta_X (theta_X the per-call loss, fitted); otherwise it came from another present cell, weighted by its share, at that cell's law level at each CpG (held 1 - q, unmethylated STRAY_DOMAIN, loose measured). EM fits (pi_X, theta_X); the error comes from the effective calls. Score A_X = theta_X / (T x the law's per-call loss averaged over the run CpGs), through A_CONTROL_FREE; the law's per-call loss comes from EPS_DOMAIN(x, L_X) through loss_of_eps. L_X is the cell's own (atlas dictionary, measured by role). Fewer than 30 molecules: not assessable. Output each_cell A_cell, A_se. Resolution: molecule in, one score per cell. The present route (2026-12-14) reads every scored cell a second way: CpGs the cell holds while every other cell present is unmethylated, and CpGs it holds on molecules that also carry a call on the cell's own unmethylated run, which tags the molecule's origin; those tagging calls are read at the cell's law level, and only the calls at CpGs it holds fit its loss. The held score takes the unique runs when they give one and the present route otherwise. A fit whose rate stops at its lower bound (no loss on the cell's calls) is not a reading: the cell reports not assessable with the one-sided 95 % upper limit a zero count allows (3 events over its effective calls), never a score of 0.
+**How the code carries it out.** Per present cell X that the Deconvolver detects, on the .pat route (stage_percell_law.read). It reads X's unique held runs from the atlas (tier0/percell_ref_v3: runs where only X holds). Every molecule overlapping a run enters a two-part mixture: with weight pi_X it came from X and each call is written with probability 1 - theta_X (theta_X the per-call loss, fitted); otherwise it came from another present cell, weighted by its share, at that cell's law level at each CpG (held 1 - q, unmethylated STRAY_DOMAIN, loose measured). EM fits (pi_X, theta_X); the error comes from the effective calls. Score A_X = theta_X / (T x the law's per-call loss averaged over the run CpGs), through A_CONTROL_FREE; the law's per-call loss comes from EPS_DOMAIN(x, L_X) through loss_of_eps. L_X is the cell's own (atlas dictionary, measured by role). Fewer than 30 molecules: not assessable. Output each_cell A_cell, A_se. Resolution: molecule in, one score per cell. The present route (2026-12-14) reads every scored cell a second way: CpGs the cell holds while every other cell present is unmethylated, and CpGs it holds on molecules that also carry a call on the cell's own unmethylated run, which tags the molecule's origin; those tagging calls are read at the cell's law level, and only the calls at CpGs it holds fit its loss. The held score takes the unique runs when they give one and the present route otherwise. A fit whose rate stops at its lower bound (no loss on the cell's calls) is not a reading: the cell reports not assessable with the one-sided 95 % upper limit a zero count allows (3 events over its effective calls), never a score of 0. Component separation (beside the unique-runs reading): every CpG where a found cell is held or bare, shared as well as its own, enters one weighted least-squares fit of all found cells' held scores A and unmethylated-side scores B against the law's levels at the Deconvolver's shares, as Planck separates a component behind the foregrounds, read through the same masks, instrument line and noise as the call; the SE is counting, widened by the sample's own misfit when larger, with the shares' uncertainty carried through.
 
-**How the code is tested.** W2 (wire_checks.py): two cells at shares 1/2, molecules drawn whole on the law; X's held score reads 1 over 10 seeds within 2 standard errors. W_EXACT: molecules drawn whole on the law read 1 and the laboratory's term acts as a pure divisor. W_LAWPRINT reads a cell planted off the reference point. The planted molecules are drawn whole across unique runs, loose CpGs and all-bare CpGs, each from one cell at its per-call level everywhere, with a laboratory term of 1, so the known answer is exactly 1. Each check builds a synthetic input with a known answer and judges it by its own counting uncertainty at k = 2; it runs alone with python3 wire_checks.py NAME, and the file exits 0 only when every check passes. The constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun. W_PRESENT_ROUTE: three cells, the scored one with no CpG of its own to hold, read only through tagged molecules: 0.998 +- 0.016 planted at 1 and 2.015 +- 0.021 planted at 2 over 10 seeds (k = 2). Planted check W_BOUNDARY_FIT: no loss on 7 calls reads not assessable with an upper limit of 14.3; 4,000 molecules at the law's rate read 0.985 +- 0.032.
+**How the code is tested.** W2 (wire_checks.py): two cells at shares 1/2, molecules drawn whole on the law; X's held score reads 1 over 10 seeds within 2 standard errors. W_EXACT: molecules drawn whole on the law read 1 and the laboratory's term acts as a pure divisor. W_LAWPRINT reads a cell planted off the reference point. The planted molecules are drawn whole across unique runs, loose CpGs and all-bare CpGs, each from one cell at its per-call level everywhere, with a laboratory term of 1, so the known answer is exactly 1. Each check builds a synthetic input with a known answer and judges it by its own counting uncertainty at k = 2; it runs alone with python3 wire_checks.py NAME, and the file exits 0 only when every check passes. The constants used here live in stage_law_constants.py, computed from the law's measured inputs; changes are made there and the chain's checks are rerun. W_PRESENT_ROUTE: three cells, the scored one with no CpG of its own to hold, read only through tagged molecules: 0.998 +- 0.016 planted at 1 and 2.015 +- 0.021 planted at 2 over 10 seeds (k = 2). Planted check W_BOUNDARY_FIT: no loss on 7 calls reads not assessable with an upper limit of 14.3; 4,000 molecules at the law's rate read 0.985 +- 0.032. W_COMPSEP: three cells, planted A = 1.0, 1.5, 0.8 and B = 1.0, 2.0, 1.0, 40 seeds: recovered within 2 SE, SE matching the scatter within 1.5. W_COMPSEP_LINE: the same, read through an instrument line (a = 0.028, b = 0.967); recovered the same way.
 
 **How to change or replicate it.** The constants come from eq:EPS_DOMAIN and eq:A_CONTROL_FREE, with input ATLAS_TERM_LAW, computed in stage_law_constants.py. stage_percell_law.py: em_cell, law_levels, read, MIN_MOLECULES; the atlas files tier0/percell_ref_v3.npz and dictionary.json. Rerun W2, W_EXACT and W_LAWPRINT. The per-cell scores feed the fingerprint check and the within-person readings, so those change with any change here. MIN_MOLECULES is a counting limit, not physics. Law values are never typed into a stage directly: a check refuses a law module that differs from the constants file, so a change to a law quantity is made in stage_law_constants.py and the chain's checks are rerun.
 

@@ -475,3 +475,130 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
               fully_written_molecules_per_million=round(1e6 * ab["full"] / ab["mols"], 2) if ab["mols"] else None, molecules=ab["mols"])
     return dict(status="OK", label="each cell on IAM's Law at its unique runs and on the cells present (atlas v3)", score_first=sf, cells=res, present_route=present_route, standin_null=null, meter=mt, island_excess=isl, unmatched_cells=unmatched, not_detected=not_detected, scored_only="cells the Deconvolver detects (share interval excludes 0)",
                 reference=dict(unique_runs=int(len(ref["run_lo"])), cpgs=int(len(ref["cpg"])), all_bare=int(len(ref["allbare"]))))
+
+
+COMPSEP_SHARE_DRAWS = 64   # share draws carried through each cell's score (PERCELL-VISIBILITY part b)
+
+
+def _calls_per_cpg(lines, chunk=2_000_000, n0=28_300_000):
+    """The sample's methylated and total calls at each CpG index (1-based, as the .pat), vectorized over chunks of lines into dense arrays."""
+    tot = np.zeros(n0 + 2); met = np.zeros(n0 + 2)
+    def flush(I0, P, W):
+        nonlocal tot, met
+        if not P: return
+        L = np.fromiter((len(x) for x in P), np.int64, len(P)); b = np.frombuffer("".join(P).encode(), np.uint8)
+        pos = np.repeat(np.asarray(I0, np.int64), L) + (np.arange(len(b)) - np.repeat(np.cumsum(L) - L, L)); ww = np.repeat(np.asarray(W, np.float64), L)
+        call = (b == 67) | (b == 84); pc, wc, cc = pos[call], ww[call], (b[call] == 67)
+        if len(pc) and pc.max() >= len(tot): tot = np.pad(tot, (0, int(pc.max()) + 2 - len(tot))); met = np.pad(met, (0, len(tot) - len(met)))
+        tot += np.bincount(pc, wc, minlength=len(tot)); met += np.bincount(pc, wc * cc, minlength=len(tot))
+    I0, P, W = [], [], []
+    for line in lines:
+        q = line.rstrip("\n").split("\t")
+        if len(q) < 4: continue
+        I0.append(int(q[1])); P.append(q[2]); W.append(int(q[3]))
+        if len(P) >= chunk: flush(I0, P, W); I0, P, W = [], [], []
+    flush(I0, P, W)
+    ci = np.flatnonzero(tot > 0)
+    return ci.astype(np.int64), met[ci], tot[ci]
+
+
+def compsep_stats(lines, present, r=None, chroms=CHROMS[:22]):
+    """PERCELL-VISIBILITY part c (2026-12-15): the sufficient statistics of the component-separation estimator of every present cell's
+    held score A and unmethylated-side score B, from ALL CpGs where a present cell holds or keeps the site bare (shared as well as unique).
+    At CpG i the sample's methylated share is the share-weighted sum of the present cells' law levels L (atlas v3 law_level, cls):
+    held  1 - A_c (1 - L),  bare  B_c L,  loose or unclassed  L (0.5 where the law gives none). So y_i - h_i.f = g_i.[f A, f B] with
+    g_i = (-(1 - L) at held, L at bare) and h_i = (1 at held, L at loose) per cell; weights n_i / p_i (1 - p_i) at the law's prediction
+    (A = B = 1). The statistics are kept per cell, so any shares can be solved afterwards without reading the sample again."""
+    names = list(V3.cells(r)); col = {c: next((k for k in names if k.strip().lower() == c.strip().lower()), None) for c in present}
+    cells = [c for c in present if col[c] is not None]; K = len(cells)
+    if K < 1: return None
+    ci, mm, nn = _calls_per_cpg(lines)
+    if not len(ci): return None
+    S = dict(gg=np.zeros((2 * K, 2 * K)), gh=np.zeros((2 * K, K)), gy=np.zeros(2 * K), hh=np.zeros((K, K)), hy=np.zeros(K), yy=0.0, sites=0, calls=0.0, cells=cells)
+    return S, (ci, mm, nn), col
+
+
+def compsep_accumulate(S, data, col, f0, r=None, chroms=CHROMS[:22], aside=None, line=None, phi=1.0):
+    """Fills S chromosome by chromosome at the nominal shares f0 (fixing the weights); see compsep_stats."""
+    ci, mm, nn = data; cells = S["cells"]; K = len(cells); f0 = np.asarray(f0, float)
+    for ch in chroms:
+        try: C = V3.layer("cls", ch, cols=[col[c] for c in cells], r=r); Lv = V3.layer("law_level", ch, cols=[col[c] for c in cells], r=r)
+        except Exception: continue
+        idx = C["cpg"].to_numpy(np.int64); k = np.searchsorted(ci, idx); ok = k < len(ci); ok[ok] = ci[k[ok]] == idx[ok]
+        if aside is not None: ok &= ~aside[np.clip(idx, 0, len(aside) - 1)]
+        if not ok.any(): continue
+        kk = k[ok]; nsite = nn[kk]; y = mm[kk] / nsite
+        cl = np.stack([C[col[c]].to_numpy(np.int8)[ok] for c in cells], 1); L = np.stack([Lv[col[c]].to_numpy(np.float64)[ok] for c in cells], 1)
+        _acc_arrays(S, cl, L, y, nsite, f0, line=line, phi=phi)
+    return S
+
+
+def _acc_arrays(S, cl, L, y, nsite, f0, line=None, phi=1.0):
+    """Adds one block of CpGs (rows) x present cells (columns) to the estimator's statistics: classes cl (1 held, 2 bare, 3 loose), the law's
+    levels L, the sample's methylated share y and calls nsite, weights at the nominal shares f0. Planck's stage 8: the cell is scored through the
+    same calibration and noise objects as the call: the instrument line (level_read = a + b level_law, read on the sample's own axis CpGs) maps
+    the reading back onto the law's scale, y' = (y - a) / b, and the weights carry b^2 / phi (phi the sample's noise from its read halves)."""
+    Lf = np.where(np.isfinite(L), L, 0.5)
+    held, bare = cl == 1, cl == 2; use = (held | bare).any(1)
+    if not use.any(): return S
+    held, bare, Lf, y, nsite = held[use], bare[use], Lf[use], y[use], nsite[use]
+    g = np.concatenate([np.where(held, -(1 - Lf), 0.0), np.where(bare, Lf, 0.0)], 1)
+    h = np.where(held, 1.0, np.where(bare, 0.0, Lf))
+    a_, b_ = (0.0, 1.0) if line is None else (float(line[0]), float(line[1]))
+    mu = h @ f0 + g @ np.concatenate([f0, f0]); p = np.clip(a_ + b_ * mu, 1e-4, 1 - 1e-4); w = nsite * b_ ** 2 / (p * (1 - p) * max(float(phi), 1e-9))
+    y = (y - a_) / b_
+    gw = g * w[:, None]; hw = h * w[:, None]
+    S["gg"] += gw.T @ g; S["gh"] += gw.T @ h; S["gy"] += gw.T @ y; S["hh"] += hw.T @ h; S["hy"] += hw.T @ y; S["yy"] += float((w * y * y).sum())
+    S["sites"] += int(use.sum()); S["calls"] += float(nsite.sum())
+    return S
+
+
+def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0):
+    """Each present cell's A (held) and B (unmethylated side) with their SE: the generalized least-squares (minimum-variance, unit-response)
+    solution at shares f, its covariance scaled by the data's reduced chi-square when above 1 (the molecules' coherence, F715, and any misfit
+    of the law's levels enter here, measured on the sample), and the shares' own uncertainty carried through by redrawing the shares."""
+    K = len(S["cells"]); f = np.asarray(f, float)
+    def one(fv):
+        F = np.concatenate([fv, fv]); M = S["gg"] * np.outer(F, F); b = F * (S["gy"] - S["gh"] @ fv)
+        Mi = np.linalg.pinv(M); th = Mi @ b; rr = S["yy"] - 2 * fv @ S["hy"] + fv @ S["hh"] @ fv
+        return th, Mi, max(rr - th @ b, 0.0), M
+    th, Mi, chi2, M = one(f); dof = max(S["sites"] - 2 * K, 1); scale = max(1.0, chi2 / dof)
+    cov = Mi * scale; info = np.diag(M)
+    sh_sd = np.zeros(2 * K)
+    if share_se is not None and draws:
+        rng = np.random.default_rng(seed); T = []
+        se = np.asarray(share_se, float)
+        for _ in range(draws):
+            fv = np.clip(f + rng.normal(0, 1, K) * se, 0, None)
+            if fv.sum() <= 0: continue
+            T.append(one(fv * f.sum() / fv.sum())[0])
+        if len(T) > 3: sh_sd = np.std(np.array(T), 0)
+    se_c = np.sqrt(np.clip(np.diag(cov), 0, None)); se_t = np.sqrt(se_c ** 2 + sh_sd ** 2)
+    out = {}
+    for j, c in enumerate(S["cells"]):
+        rec = {}
+        for tag, q in (("A", j), ("B", K + j)):
+            ok = info[q] > 0 and np.isfinite(th[q]) and se_t[q] > 0
+            rec[tag] = round(float(th[q]), 5) if ok else None
+            rec[tag + "_se"] = round(float(se_t[q]), 5) if ok else None
+            rec[tag + "_se_counting"] = round(float(np.sqrt(Mi[q, q])), 5) if ok else None
+            rec[tag + "_se_shares"] = round(float(sh_sd[q]), 5)
+            rec[tag + "_status"] = "OK" if ok else "NOT_ASSESSABLE"
+        out[c] = rec
+    return dict(cells=out, sites=S["sites"], calls=S["calls"], chi2_per_dof=round(chi2 / dof, 4), scale=round(scale, 4),
+                rule="component separation over every CpG a present cell holds or keeps bare: each cell's held score A and unmethylated-side score B "
+                     "by generalized least squares against the law's levels at the shares; SE = counting x sqrt(reduced chi-square, when above 1), "
+                     "with the shares' uncertainty carried through")
+
+
+def compsep(lines, shares, share_se=None, r=None, aside=None, line=None, phi=1.0):
+    """One call: the statistics from the sample's molecules, then the scores at the given shares (normalized to sum 1 over the present cells)."""
+    present = [c for c, v in shares.items() if v and v > 0]
+    st = compsep_stats(lines, present, r=r)
+    if st is None: return dict(status="NOT_RUN", reason="no present cell in the atlas, or no calls")
+    S, data, col = st; tot = sum(shares[c] for c in S["cells"]); f0 = np.array([shares[c] / tot for c in S["cells"]])
+    S = compsep_accumulate(S, data, col, f0, r=r, aside=aside, line=line, phi=phi)
+    se = None if share_se is None else np.array([float(share_se.get(c, 0.0)) / tot for c in S["cells"]])
+    o = compsep_solve(S, f0, se); o["status"] = "OK"; o["shares_used"] = {c: round(float(v), 5) for c, v in zip(S["cells"], f0)}
+    o["through"] = dict(line=None if line is None else [round(float(line[0]), 6), round(float(line[1]), 6)], phi=round(float(phi), 4), masks=aside is not None)
+    return o

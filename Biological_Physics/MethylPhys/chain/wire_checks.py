@@ -382,7 +382,37 @@ def W6(seed=17):
                     summary_line=lines[0].strip())
 
 
+
+def W_COMPSEP(line=None):
+    """PERCELL-VISIBILITY part c: the component-separation estimator recovers planted per-cell scores in a mixture. Three cells (shares
+    0.70, 0.20, 0.10) on 300,000 CpGs with random classes and the law's levels; planted held scores A = (1.0, 1.5, 0.8) and unmethylated-side
+    scores B = (1.0, 2.0, 1.0); calls Poisson(8) per CpG, drawn binomially; 40 seeds (12 left the SE-to-scatter ratio itself too uncertain to judge). Passes when every planted value lies within 2 SE of its
+    mean reading and the stated SE matches the seed-to-seed scatter within a factor of 1.5. W_COMPSEP_LINE: the same sample read through an
+    instrument line (a = 0.028, b = 0.967, pd01's own), the scorer given the line (Planck's stage 8)."""
+    import numpy as np, stage_percell_law as PL, stage_law_constants as LC
+    K, Ns = 3, 300_000; f = np.array([0.70, 0.20, 0.10]); A = np.array([1.0, 1.5, 0.8]); B = np.array([1.0, 2.0, 1.0])
+    R = []
+    for seed in range(40):
+        rng = np.random.default_rng(seed)
+        cl = rng.choice([1, 2, 3], size=(Ns, K), p=[0.6, 0.3, 0.1]).astype(np.int8)
+        L = np.where(cl == 1, 1 - LC.EPS_LAW * rng.uniform(0.6, 1.6, (Ns, K)), np.where(cl == 2, rng.uniform(0.005, 0.04, (Ns, K)), rng.uniform(0.3, 0.7, (Ns, K))))
+        mu = np.where(cl == 1, 1 - A * (1 - L), np.where(cl == 2, B * L, L)); p = np.clip(mu @ f, 0, 1) if line is None else np.clip(line[0] + line[1] * (mu @ f), 0, 1)
+        n = rng.poisson(8, Ns).astype(float); ok = n > 0; y = rng.binomial(n[ok].astype(int), p[ok]) / n[ok]
+        S = dict(gg=np.zeros((2 * K, 2 * K)), gh=np.zeros((2 * K, K)), gy=np.zeros(2 * K), hh=np.zeros((K, K)), hy=np.zeros(K), yy=0.0, sites=0, calls=0.0, cells=["a", "b", "c"])
+        PL._acc_arrays(S, cl[ok], L[ok], y, n[ok], f, line=line)
+        o = PL.compsep_solve(S, f, None)
+        R.append([[o["cells"][c][t] for c in "abc"] for t in ("A", "B")] + [[o["cells"][c][t + "_se"] for c in "abc"] for t in ("A", "B")])
+    R = np.array(R, float); mean = R[:, :2].mean(0); sd = R[:, :2].std(0, ddof=1); se = R[:, 2:].mean(0); truth = np.array([A, B])
+    pulls = np.abs(mean - truth) / (se / np.sqrt(len(R))); ratio = se / sd
+    ok = bool((np.abs(mean - truth) <= 2 * se).all() and (ratio > 1 / 1.5).all() and (ratio < 1.5).all())
+    return ok, dict(mean_A=mean[0].round(4).tolist(), mean_B=mean[1].round(4).tolist(), se_A=se[0].round(4).tolist(), se_B=se[1].round(4).tolist(),
+                    se_over_scatter=ratio.round(2).tolist(), pull_of_mean=pulls.round(2).tolist())
+
 CHECKS = dict(W1=W1, W2=W2, W3=W3, W4=W4, W5=W5, W5U=W5U, W6=W6)
+
+
+def W_COMPSEP_LINE():
+    return W_COMPSEP(line=(0.028, 0.967))
 
 def W_LOCATOR(seed=17, n_plant=100, phi_true=1.6, half_depth=4, excess_over_limit=1.5, copies=20):
     """The Locator on the law (Locator wiring 2026-12-10). A synthetic atlas v3 of 3 cells on 240,000 CpGs (4,800 pixels of 50 CpGs): per pixel and
@@ -2420,3 +2450,5 @@ if __name__ == "__main__":
         except Exception as e: ok, info = False, dict(error=repr(e)[:300])
         bad += not ok; print(("PASS " if ok else "FAIL ") + k, json.dumps(info, default=str), flush=True)
     print(f"wire_checks: {len(pick) - bad} PASS, {bad} FAIL"); sys.exit(1 if bad else 0)
+CHECKS["W_COMPSEP"] = W_COMPSEP   # PERCELL-VISIBILITY part c (2026-12-15)
+CHECKS["W_COMPSEP_LINE"] = W_COMPSEP_LINE   # Planck stage 8: scoring through the instrument line (2026-12-15)
