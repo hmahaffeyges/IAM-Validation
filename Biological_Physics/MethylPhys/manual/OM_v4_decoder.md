@@ -8345,6 +8345,9 @@ The meter is meter_conversion (conv, from the run's non-CpG count); the islands'
 
 The stand-in null (2026-12-15): after the called cells are scored, the same molecule-share fit (em_cell, the called cells as the alternative) runs at the unmethylated runs of up to NULL_CELLS = 24 uncalled cells, spread evenly through the atlas. Their median and robust spread (1.4826 x the median absolute deviation) are what a cell that is not there reads in this sample: each_cell.standin_null {cells, pi_median, pi_spread, pi_q95, per_cell}. NOT_ASSESSABLE with fewer than 5 such cells.
 
+
+Why the runs are unique among all atlas types, and what it costs (2026-12-14): the reading was rebuilt on 2026-12-09 to read each molecule's origin rather than share the held error out by the cells' shares (F656: shared out, plasma readings were 10-30 times noisier than counting). Runs unique among every atlas type exist for most tissues but not for blood cells, which are held wherever other tissues are: granulocytes and monocytes get no held runs and the held score returns NOT_ASSESSABLE for them (F706, F712). The routes that restore them are counted first (jobs/percell_route_count.py, PERCELL-ROUTES): runs held in the cell and unmethylated in every other CALLED cell, and molecules crossing the cell's own unmethylated runs read at the CpGs it holds.
+
 *Code:* `stage_percell_law.py` line 215 (69 lines) · arguments: lines, shares, ref, classed_L, detected, r, conv, aside · calls: not called on the traced runs · constants read: `MIN_MOLECULES`, `NULL_CELLS`
 
 ### `stage_percell_law.py::meter_excess`
