@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **73 Python files** holding **1172 functions** (nested ones included); 1169 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **73 Python files** holding **1172 functions** (nested ones included); 1170 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -8436,7 +8436,7 @@ compsep_stats(lines, present): the found cells' atlas columns and the sample's c
 
 ### `stage_percell_law.py::compsep_accumulate`
 
-compsep_accumulate(S, data, col, f0): reads atlas v3's cls and law_level layers chromosome by chromosome for the found cells, keeps the CpGs where any found cell is held (cls 1) or bare (cls 2) and the sample has calls, and adds them with _acc_arrays at the nominal shares f0; set-aside CpGs are left out.
+compsep_accumulate(S, data, col, f0): reads atlas v3's cls and law_level layers chromosome by chromosome for the found cells, keeps the CpGs where any found cell is held (cls 1) or bare (cls 2) and the sample has calls, and adds them with _acc_arrays at the nominal shares f0; set-aside CpGs are left out. With noise_maps (default), each found cell's template at each site is its MEASURED healthy level from the atlas (m/n), not the law's level, and the person-to-person variance sigma2 (the two noise maps: donor halves less read-half counting noise; missing values filled with the cell's median) enters the noise model as sum_c f_c^2 sigma2_c beside counting. The readings are then each cell's reading / the same cell type's healthy reference, the gauge's definition (1 = healthy, measured on purified cells). Reason: F722 (the law's template gave confident wrong readings on real plasma) and W_COMPSEP_TEMPLATE.
 
 *Code:* `stage_percell_law.py` line 528 (23 lines) · arguments: S, data, col, f0, r, chroms, aside, line, phi, noise_maps · calls: not called on the traced runs · constants read: `CHROMS`
 
@@ -8463,6 +8463,12 @@ compsep(lines, shares, share_se): the full estimator in one call (PERCELL-VISIBI
 compsep_joint(S, prior_draws): the shares and the scores fitted jointly, as Commander fits amplitudes and spectral parameters together. The model is linear in each found cell's share f, v = f A and w = f B (held: f - v (1 - L); bare: w L; loose: f L). The call's banana (its posterior draws of the shares) is a Gaussian prior on f, so every held and bare CpG refines the shares. The joint posterior is Gaussian; A = v / f and B = w / f are read from 4,000 draws (median, half the 68 % interval as SE); a cell whose share is not held above zero in 90 % of draws is NOT_ASSESSABLE. Covariance scaled by the reduced chi-square when above 1. compsep returns it whenever the banana's draws are present, with the fixed-share solve kept beside it (fixed_shares).
 
 *Code:* `stage_percell_law.py` line 643 (26 lines) · arguments: S, prior_draws, n_mc, seed · calls: not called on the traced runs
+
+### `stage_percell_law.py::_align`
+
+_align(D, c, idx): a tier-1 layer's column c at the CpG indices idx, NaN where the layer has no row.
+
+*Code:* `stage_percell_law.py` line 521 (4 lines) · arguments: D, c, idx · calls: not called on the traced runs
 
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 
