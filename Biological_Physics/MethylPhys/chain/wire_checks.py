@@ -2452,3 +2452,33 @@ if __name__ == "__main__":
     print(f"wire_checks: {len(pick) - bad} PASS, {bad} FAIL"); sys.exit(1 if bad else 0)
 CHECKS["W_COMPSEP"] = W_COMPSEP   # PERCELL-VISIBILITY part c (2026-12-15)
 CHECKS["W_COMPSEP_LINE"] = W_COMPSEP_LINE   # Planck stage 8: scoring through the instrument line (2026-12-15)
+
+
+def W_COMPSEP_BANANA():
+    """The share's uncertainty carried through from the call's banana (Planck's stage 8). Three cells, the third faint: shares (0.78, 0.20, 0.02);
+    the banana (the prior on the shares in the joint fit) is 400 draws from a posterior bounded at zero (gamma for the faint share, normal for the others, renormalized). Each of 40 seeds
+    draws the TRUE shares from the banana, plants held scores A = (1.0, 1.2, 1.5) and unmethylated-side scores B = (1.0, 1.0, 2.0), and is scored
+    by the joint fit of shares and scores (Commander). Passes when every planted value lies within 2 stated SE of its mean reading and the stated SE
+    (counting and shares) matches the seed-to-seed scatter within a factor of 1.5."""
+    import numpy as np, stage_percell_law as PL, stage_law_constants as LC
+    K, Ns = 3, 300_000; A = np.array([1.0, 1.2, 1.5]); B = np.array([1.0, 1.0, 2.0]); g = np.random.default_rng(99)
+    D = np.column_stack([g.normal(0.78, 0.02, 400), g.normal(0.20, 0.015, 400), g.gamma(4.0, 0.005, 400)]); D = np.clip(D, 0, None); D /= D.sum(1, keepdims=True)
+    fm = D.mean(0); R = []
+    for seed in range(40):
+        rng = np.random.default_rng(1000 + seed); ft = D[rng.integers(len(D))]
+        cl = rng.choice([1, 2, 3], size=(Ns, K), p=[0.6, 0.3, 0.1]).astype(np.int8)
+        L = np.where(cl == 1, 1 - LC.EPS_LAW * rng.uniform(0.6, 1.6, (Ns, K)), np.where(cl == 2, rng.uniform(0.005, 0.04, (Ns, K)), rng.uniform(0.3, 0.7, (Ns, K))))
+        mu = np.where(cl == 1, 1 - A * (1 - L), np.where(cl == 2, B * L, L)); p = np.clip(mu @ ft, 0, 1)
+        n = rng.poisson(30, Ns).astype(float); ok = n > 0; y = rng.binomial(n[ok].astype(int), p[ok]) / n[ok]
+        S = dict(gg=np.zeros((2 * K, 2 * K)), gh=np.zeros((2 * K, K)), gy=np.zeros(2 * K), hh=np.zeros((K, K)), hy=np.zeros(K), yy=0.0, sites=0, calls=0.0, cells=["a", "b", "c"])
+        PL._acc_arrays(S, cl[ok], L[ok], y, n[ok], fm)
+        o = PL.compsep_joint(S, D, n_mc=3000, seed=seed)
+        for c in "abc":
+            for t in ("A", "B"): o["cells"][c][t + "_se_shares"] = 0.0
+        R.append([[o["cells"][c][t] for c in "abc"] for t in ("A", "B")] + [[o["cells"][c][t + "_se"] for c in "abc"] for t in ("A", "B")] + [[o["cells"][c][t + "_se_shares"] for c in "abc"] for t in ("A", "B")])
+    R = np.array(R, float); mean = R[:, :2].mean(0); sd = R[:, :2].std(0, ddof=1); se = R[:, 2:4].mean(0); sh = R[:, 4:6].mean(0); truth = np.array([A, B])
+    ratio = se / sd
+    ok = bool((np.abs(mean - truth) <= 2 * se).all() and (ratio > 1 / 1.5).all() and (ratio < 1.5).all())
+    return ok, dict(mean_A=mean[0].round(4).tolist(), mean_B=mean[1].round(4).tolist(), se_A=se[0].round(4).tolist(), se_B=se[1].round(4).tolist(),
+                    se_shares_A=sh[0].round(4).tolist(), se_shares_B=sh[1].round(4).tolist(), se_over_scatter=ratio.round(2).tolist())
+CHECKS["W_COMPSEP_BANANA"] = W_COMPSEP_BANANA   # the banana carried into each cell's score (2026-12-15)

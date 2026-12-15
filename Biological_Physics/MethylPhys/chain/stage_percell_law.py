@@ -553,10 +553,10 @@ def _acc_arrays(S, cl, L, y, nsite, f0, line=None, phi=1.0):
     return S
 
 
-def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0):
+def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0, share_draws=None):
     """Each present cell's A (held) and B (unmethylated side) with their SE: the generalized least-squares (minimum-variance, unit-response)
     solution at shares f, its covariance scaled by the data's reduced chi-square when above 1 (the molecules' coherence, F715, and any misfit
-    of the law's levels enter here, measured on the sample), and the shares' own uncertainty carried through by redrawing the shares."""
+    of the law's levels enter here, measured on the sample), and the shares' own uncertainty carried through by redrawing the shares: from the call's banana draws when given, else a normal spread clipped at 0."""
     K = len(S["cells"]); f = np.asarray(f, float)
     def one(fv):
         F = np.concatenate([fv, fv]); M = S["gg"] * np.outer(F, F); b = F * (S["gy"] - S["gh"] @ fv)
@@ -565,7 +565,13 @@ def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0):
     th, Mi, chi2, M = one(f); dof = max(S["sites"] - 2 * K, 1); scale = max(1.0, chi2 / dof)
     cov = Mi * scale; info = np.diag(M)
     sh_sd = np.zeros(2 * K)
-    if share_se is not None and draws:
+    if share_draws is not None and len(share_draws) > 3:   # the banana: the call's own posterior draws of the shares, the zero wall kept
+        T = []
+        for fv in np.asarray(share_draws, float):
+            fv = np.clip(fv, 0, None)
+            if fv.sum() > 0: T.append(one(fv / fv.sum() * f.sum())[0])
+        if len(T) > 3: sh_sd = np.std(np.array(T), 0)
+    elif share_se is not None and draws:
         rng = np.random.default_rng(seed); T = []
         se = np.asarray(share_se, float)
         for _ in range(draws):
@@ -591,7 +597,7 @@ def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0):
                      "with the shares' uncertainty carried through")
 
 
-def compsep(lines, shares, share_se=None, r=None, aside=None, line=None, phi=1.0):
+def compsep(lines, shares, share_se=None, r=None, aside=None, line=None, phi=1.0, share_samples=None):
     """One call: the statistics from the sample's molecules, then the scores at the given shares (normalized to sum 1 over the present cells)."""
     present = [c for c, v in shares.items() if v and v > 0]
     st = compsep_stats(lines, present, r=r)
@@ -599,6 +605,41 @@ def compsep(lines, shares, share_se=None, r=None, aside=None, line=None, phi=1.0
     S, data, col = st; tot = sum(shares[c] for c in S["cells"]); f0 = np.array([shares[c] / tot for c in S["cells"]])
     S = compsep_accumulate(S, data, col, f0, r=r, aside=aside, line=line, phi=phi)
     se = None if share_se is None else np.array([float(share_se.get(c, 0.0)) / tot for c in S["cells"]])
-    o = compsep_solve(S, f0, se); o["status"] = "OK"; o["shares_used"] = {c: round(float(v), 5) for c, v in zip(S["cells"], f0)}
+    D = None
+    if share_samples and all(c in share_samples for c in S["cells"]):
+        D = np.array([share_samples[c] for c in S["cells"]], float).T
+    o = compsep_solve(S, f0, se, share_draws=D)
+    if D is not None:   # the banana is available: fit shares and scores jointly (Commander), the fixed-share solve kept beside it
+        try: o = dict(compsep_joint(S, D), fixed_shares=o)
+        except Exception as e: o["joint"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:160])
+    o["status"] = "OK"; o["share_uncertainty"] = "the banana (the call's posterior draws)" if D is not None else ("normal spread clipped at 0" if se is not None else "not carried"); o["shares_used"] = {c: round(float(v), 5) for c, v in zip(S["cells"], f0)}
     o["through"] = dict(line=None if line is None else [round(float(line[0]), 6), round(float(line[1]), 6)], phi=round(float(phi), 4), masks=aside is not None)
     return o
+
+
+def compsep_joint(S, prior_draws, n_mc=4000, seed=0):
+    """Commander's way (2026-12-15): the shares and the scores fitted JOINTLY. The model is linear in each cell's share f, v = f A and w = f B:
+    y_i = h_i.f + g_i.[v, w] (held: f - v (1 - L); bare: w L; loose: f L). The call's banana enters as a Gaussian prior on f (its draws' mean and
+    covariance), so every held and bare CpG refines the shares, not only the markers. The joint posterior (f, v, w) is Gaussian; each cell's
+    A = v / f and B = w / f are read by drawing from it: the median, the 68 % interval, and SE = half that interval's width. The covariance is
+    scaled by the reduced chi-square when above 1, as compsep_solve."""
+    K = len(S["cells"]); D = np.asarray(prior_draws, float); D = D / D.sum(1, keepdims=True)
+    m = D.mean(0); C = np.cov(D.T) + np.eye(K) * 1e-10; P = np.linalg.pinv(C)
+    N = np.zeros((3 * K, 3 * K)); N[:K, :K] = S["hh"]; N[:K, K:] = S["gh"].T; N[K:, :K] = S["gh"]; N[K:, K:] = S["gg"]
+    rhs = np.concatenate([S["hy"], S["gy"]])
+    Np = N.copy(); Np[:K, :K] += P; rp = rhs.copy(); rp[:K] += P @ m
+    Ci = np.linalg.pinv(Np); th = Ci @ rp
+    chi2 = max(S["yy"] - 2 * th @ rhs + th @ N @ th, 0.0); dof = max(S["sites"] - 3 * K, 1); scale = max(1.0, chi2 / dof)
+    rng = np.random.default_rng(seed); X = rng.multivariate_normal(th, Ci * scale, size=n_mc, method="eigh")
+    f, v, w = X[:, :K], X[:, K:2 * K], X[:, 2 * K:]
+    out = {}
+    for j, c in enumerate(S["cells"]):
+        good = f[:, j] > 1e-6; rec = dict(share=round(float(th[j]), 5), share_se=round(float(np.sqrt(Ci[j, j] * scale)), 5), share_prior=round(float(m[j]), 5))
+        for tag, num in (("A", v[:, j]), ("B", w[:, j])):
+            if good.mean() < 0.9: rec.update({tag: None, tag + "_se": None, tag + "_status": "NOT_ASSESSABLE", tag + "_why": "the share is not held above zero in the joint fit"}); continue
+            r = num[good] / f[good, j]; q16, q50, q84 = np.percentile(r, [16, 50, 84])
+            rec.update({tag: round(float(q50), 5), tag + "_se": round(float((q84 - q16) / 2), 5), tag + "_interval_68": [round(float(q16), 5), round(float(q84), 5)], tag + "_status": "OK"})
+        out[c] = rec
+    return dict(cells=out, sites=S["sites"], chi2_per_dof=round(chi2 / dof, 4), scale=round(scale, 4),
+                rule="shares and scores fitted jointly (Commander): the model is linear in f, fA and fB; the call's banana is the prior on the shares; "
+                     "each cell's held and unmethylated-side scores are ratios read from the joint posterior (median, half the 68 % width)")

@@ -563,7 +563,8 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
                             else dict(reading="not detected", upper_limit_95=round(float(q95[k]), 5), mean=round(float(pm[k]), 5)))
             if k < K and c0[k] and not det: c0[k] = False; rejected[k] = True   # a faint called cell the bounded posterior does not hold above zero
         banana = dict(status="OK", rule="each faint share read on the simplex posterior (flat prior, the zero wall kept): detected when its mean is at least 2 posterior standard deviations above 0; otherwise reported as an upper limit (95 %) and not called",
-                      draws=int(len(Dr)), cells=rd)
+                      draws=int(len(Dr)), cells=rd,
+                      samples={names[k]: [round(float(x), 6) for x in Dr[:, k]] for k in range(KU) if names[k] in rd})   # 2026-12-15: the posterior draws, so each found cell's score carries its share's own uncertainty (Planck's stage 8)
         cl = [k for k in range(K) if c0[k]]
         if len(cl) >= 2:
             Rr = np.corrcoef(Dr[:, cl].T); par = list(range(len(cl)))
