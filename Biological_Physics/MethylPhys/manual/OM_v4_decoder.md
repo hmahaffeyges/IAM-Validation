@@ -83,7 +83,7 @@ consequences make the instruments possible.
 
 ## The chain in numbers
 
-Read from the code at build time: the one command can load **73 Python files** holding **1161 functions** (nested ones included); 1161 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
+Read from the code at build time: the one command can load **73 Python files** holding **1162 functions** (nested ones included); 1162 of them have their entry in this Decoder, and a push is refused when one does not. Called: how many of a file's functions each traced run used (the array run on a healthy whole blood; the sequencing run on the release check's planted BAM).
 
 | file | lines | functions | called, array run | called, sequencing run |
 |---|---|---|---|---|
@@ -141,7 +141,7 @@ Read from the code at build time: the one command can load **73 Python files** h
 | `stage_fragments.py` | 686 | 35 | 0 | 0 |
 | `stage_entropy_law.py` | 330 | 16 | 0 | 0 |
 | `stage_atlas_layers.py` | 696 | 34 | 0 | 0 |
-| `stage_percell_law.py` | 457 | 17 | 0 | 0 |
+| `stage_percell_law.py` | 478 | 18 | 0 | 0 |
 | `stage_percell_sep.py` | 135 | 3 | 0 | 0 |
 | `stage_conv_corr.py` | 72 | 6 | 0 | 0 |
 | `stage_where.py` | 321 | 17 | 0 | 0 |
@@ -8327,13 +8327,19 @@ Masks (2026-12-13): with aside given (the set-aside CpGs from stage_atlas_layers
 
 *Code:* `stage_percell_law.py` line 72 (32 lines) · arguments: lines, ref, aside · calls: not called on the traced runs
 
+### `stage_percell_law.py::at_bound`
+
+at_bound(fit, ref_rate, held=True): a per-cell fit whose rate sits at the EM's lower bound (RATE_FLOOR_FIT = 1e-5; no loss on held calls, no stray mark on bare calls) is not a reading. Returns None when the rate is a reading; otherwise NOT_ASSESSABLE with the reason, the effective calls, and the one-sided 95 % upper limit a zero count allows (3 events over the effective calls), on the score's own scale. Used by both routes (the cell's unique runs and the present route). Found by the known answers of 2026-12-15 (F714), where two cells read exactly 0.
+
+*Code:* `stage_percell_law.py` line 108 (10 lines) · arguments: fit, ref_rate, held · calls: not called on the traced runs · constants read: `RATE_FLOOR_FIT`
+
 ### `stage_percell_law.py::em_cell`
 
 em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Bern(y; p_X) + (1 - pi) sum_o w_o prod Bern(y; p_o,i), fitted by EM for the cell's local share pi and its own per-CALL rate (held: the per-call loss theta, p_X = 1 - theta; bare: the stray rate q); standard error sqrt(r(1 - r)/n_eff) from the effective calls. Its calls are those of each molecule at the run's CpGs, the same CpGs the law's denominator is averaged over.
 
 Read by origin (2026-12-12). Three components: the cell at its own fitted rate; the other called cells at their law levels in their Deconvolver shares; and the full surface, every call at a coin flip (the law's upper fixed point), for writing no called cell gives. A molecule from a cell the atlas does not name (a tumor's, in a loose stretch) is read there and counted (pi_surface, surface_molecules), never taken as the cell's losses. The rate's uncertainty carries an unnamed-cell term, rate x pi_surface / pi, in quadrature with counting: an unnamed cell that writes exactly where this cell alone writes cannot be told from it molecule by molecule. Planted check W_PERCELL_ORIGIN: a 5 % unnamed cell (loose, held and bare in equal parts) moved the plain fit's loss rate from 0.030 to 0.051; with the full surface it reads 0.028, covered at 0.975 with the unnamed-cell term; with no unnamed cell the reading is unchanged. A molecule may carry a fourth element, a fit mask (2026-12-14): calls outside it (the cell's own unmethylated CpGs that tag its origin) are read at the cell's law level pX_of and never fitted; the full surface still reads every call; calls_tagging counts them.
 
-*Code:* `stage_percell_law.py` line 105 (39 lines) · arguments: mols, pX_of, Pothers, w_o, held, surface · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 120 (39 lines) · arguments: mols, pX_of, Pothers, w_o, held, surface · calls: not called on the traced runs
 
 ### `stage_percell_law.py::read`
 
@@ -8348,73 +8354,73 @@ The stand-in null (2026-12-15): after the called cells are scored, the same mole
 
 Why the runs are unique among all atlas types, and what it costs (2026-12-14): the reading was rebuilt on 2026-12-09 to read each molecule's origin rather than share the held error out by the cells' shares (F656: shared out, plasma readings were 10-30 times noisier than counting). Runs unique among every atlas type exist for most tissues but not for blood cells, which are held wherever other tissues are: granulocytes and monocytes get no held runs and the held score returns NOT_ASSESSABLE for them (F706, F712). The routes that restore them are counted first (jobs/percell_route_count.py, PERCELL-ROUTES): runs held in the cell and unmethylated in every other CALLED cell, and molecules crossing the cell's own unmethylated runs read at the CpGs it holds. Since 2026-12-14 read() also runs the present route (read_present) for every scored cell when the molecule lines can be read a second time; the held score keeps the unique runs when they give one and takes the present route otherwise, marked by held.route; both readings are kept (held_unique_runs, held_present), with the route's summary in present_route.
 
-*Code:* `stage_percell_law.py` line 371 (86 lines) · arguments: lines, shares, ref, classed_L, detected, r, conv, aside · calls: not called on the traced runs · constants read: `FLANK`, `MIN_MOLECULES`, `NULL_CELLS`, `RUN_MIN`
+*Code:* `stage_percell_law.py` line 388 (90 lines) · arguments: lines, shares, ref, classed_L, detected, r, conv, aside · calls: not called on the traced runs · constants read: `FLANK`, `MIN_MOLECULES`, `NULL_CELLS`, `RUN_MIN`
 
 ### `stage_percell_law.py::_runs`
 
 _runs(mask, bridge, run_min): the CpGs of `mask` that sit in runs holding at least run_min of them (RUN_MIN = 3, as the atlas's own runs in jobs/atlas_domains.py), bridged across unclassed CpGs.
 
-*Code:* `stage_percell_law.py` line 234 (9 lines) · arguments: mask, bridge, run_min · calls: not called on the traced runs · constants read: `RUN_MIN`
+*Code:* `stage_percell_law.py` line 249 (9 lines) · arguments: mask, bridge, run_min · calls: not called on the traced runs · constants read: `RUN_MIN`
 
 ### `stage_percell_law.py::present_roles`
 
 present_roles(CL, uniq_bare, flank): for the cells present in the sample (CL: their classes at consecutive CpGs), each cell's role at each CpG. Role 1: the cell holds it while every other present cell is unmethylated (a run of at least 3). Role 3: the cell's own unmethylated CpGs that tag a molecule's origin, either on its unique unmethylated runs (no other atlas type unmethylated there) or where every other present cell holds it. Role 2: a CpG the cell holds within FLANK (20) CpG indices of a role-3 CpG. Why: IAM's Law gives every cell's level at every CpG, so a cell needs no runs unique among all 74 atlas types to be read; blood cells have none (F706, F712). The cells present are the comparison, as the in-mix reading before 2026-12-09 used (F263), and every molecule is still read by its origin, so nothing is shared out by the shares (F656).
 
-*Code:* `stage_percell_law.py` line 245 (16 lines) · arguments: CL, uniq_bare, flank · calls: not called on the traced runs · constants read: `FLANK`
+*Code:* `stage_percell_law.py` line 260 (16 lines) · arguments: CL, uniq_bare, flank · calls: not called on the traced runs · constants read: `FLANK`
 
 ### `stage_percell_law.py::_at_cpgs`
 
 _at_cpgs(D, cols, cpgs, dtype): a tier-1 layer's values at the CpG indices asked for (cells x CpGs), 0 where the layer has no row; used by present_ref for m, n and x250.
 
-*Code:* `stage_percell_law.py` line 263 (6 lines) · arguments: D, cols, cpgs, dtype · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 278 (6 lines) · arguments: D, cols, cpgs, dtype · calls: not called on the traced runs
 
 ### `stage_percell_law.py::present_ref`
 
 present_ref(present, ref, r, chroms): the sample's own reference for the cells the Deconvolver called, built per autosome from the atlas v3 tier-1 layers cls, m, n and x250 (each file checked against the manifest by stage_iamcell_atlas.layer): the CpGs with a role for any present cell, every present cell's class, level (m / n, stored as the per-cell reference does) and domain looseness there, the roles, and each cell's intervals over its own role CpGs (gaps up to 2 FLANK + 1 joined, so a tagging run and its flank sit in one interval). The unique unmethylated runs come from tier0/percell_ref_v3.npz. Returns None with fewer than two present cells.
 
-*Code:* `stage_percell_law.py` line 271 (40 lines) · arguments: present, ref, r, chroms · calls: not called on the traced runs · constants read: `CHROMS`, `FLANK`
+*Code:* `stage_percell_law.py` line 286 (40 lines) · arguments: present, ref, r, chroms · calls: not called on the traced runs · constants read: `CHROMS`, `FLANK`
 
 ### `stage_percell_law.py::gather_exact`
 
 gather_exact(lines, xref, aside): one pass over the molecule lines; for each interval of xref, the molecules overlapping it, with their calls at the CpGs xref lists only (other CpGs dropped) and their counts. The masks (set-aside CpGs) apply as in gather.
 
-*Code:* `stage_percell_law.py` line 313 (26 lines) · arguments: lines, xref, aside · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 328 (26 lines) · arguments: lines, xref, aside · calls: not called on the traced runs
 
 ### `stage_percell_law.py::read_present`
 
 read_present(lines, xref, shares, params, score_cells, aside, r): each scored cell's held score on the present route. A molecule enters with its role-1 calls, or with role-2 calls only when it also carries a role-3 call (its origin tagged by the cell's own unmethylated CpG). The fit is em_cell's three parts (the cell, the other present cells at their law levels in their shares, the full surface): the cell's role-3 calls are read at its own law level (unmethylated: STRAY_DOMAIN) and never fitted; only the calls at CpGs it holds fit its per-call loss. A = A_CONTROL_FREE(fitted loss, the law's per-call loss averaged over the fitted CpGs); the person term over the same CpGs (person_se). Planted check W_PRESENT_ROUTE: a cell with no CpG of its own to hold, read only through tagged molecules, reads 0.998 +- 0.016 planted at 1 and 2.015 +- 0.021 planted at 2 (10 seeds).
 
-*Code:* `stage_percell_law.py` line 341 (28 lines) · arguments: lines, xref, shares, params, score_cells, aside, r · calls: not called on the traced runs · constants read: `MIN_MOLECULES`
+*Code:* `stage_percell_law.py` line 356 (30 lines) · arguments: lines, xref, shares, params, score_cells, aside, r · calls: not called on the traced runs · constants read: `MIN_MOLECULES`
 
 ### `stage_percell_law.py::meter_excess`
 
 Added (F702). The meter the de novo score removes: the sample's mark rate at the all-bare CpGs (every classed cell keeps them bare) in EXCESS of the law's own strays there, floored at 0: meter = max(0, sum_i m_i / sum_i n_i - sum_i n_i sum_c s_c STRAY_DOMAIN(x_c,i, L_c, kappa_c) / sum_i n_i), with n_i, m_i the sample's calls and marks at each all-bare CpG, s_c the present cells' shares renormalised, x_c,i from the atlas v3 x250 layer at those CpGs, L_c and kappa_c each cell's own (cell_params). It removes the laboratory's false marks (conversion failure), never the law's own strays: the islands meter it replaces removed both, so a planted cardiomyocyte read a de novo rate of 0.19. Without calls at all-bare CpGs or without the atlas it removes nothing and says why (status NOT_MEASURED). The floor at 0 gives a small upward bias of the meter (and downward of the de novo rate) when the excess is within counting of 0.
 
-*Code:* `stage_percell_law.py` line 146 (28 lines) · arguments: ab, ref, shares, params, r · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 161 (28 lines) · arguments: ab, ref, shares, params, r · calls: not called on the traced runs
 
 ### `stage_percell_law.py::meter_conversion`
 
 The laboratory's false-mark rate removed from the de novo scores: bisulfite non-conversion measured where no cell writes (non-CpG cytosines, else an unmethylated spike-in, else the plastid), from the run's own count. Marks at CpG islands are never subtracted: they may be an unnamed cell's writing, a tumor's. A .pat file carries no non-CpG calls, so on it nothing is removed and the reason is stated.
 
-*Code:* `stage_percell_law.py` line 175 (9 lines) · arguments: conv · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 190 (9 lines) · arguments: conv · calls: not called on the traced runs
 
 ### `stage_percell_law.py::person_terms`
 
 Per present cell: noise map 1's person variance (tier1 sigma2, floored at 0) at each reference CpG of the unique-runs reading, and the cell's person correlation by lag along the genome (the dictionary's person_covariance_by_lag). A missing layer or cell gives None, and the counting error stands alone.
 
-*Code:* `stage_percell_law.py` line 190 (15 lines) · arguments: ref, cells, r · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 205 (15 lines) · arguments: ref, cells, r · calls: not called on the traced runs
 
 ### `stage_percell_law.py::person_se`
 
 The person term's standard error of a cell's rate over the reference columns used: sqrt(sum c_k^2 sigma2_k) / sum c_k with c_k the calls at column k, widened by the covariance factor (stage_atlas_layers.sum_factor at the mean run of consecutive columns). Added in quadrature to the EM's counting error.
 
-*Code:* `stage_percell_law.py` line 207 (12 lines) · arguments: cols, wts, s2, rho · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 222 (12 lines) · arguments: cols, wts, s2, rho · calls: not called on the traced runs
 
 ### `stage_percell_law.py::shares_in`
 
 A cell's share from the Deconvolver's shares, matched without case.
 
-*Code:* `stage_percell_law.py` line 186 (2 lines) · arguments: shares, c · calls: not called on the traced runs
+*Code:* `stage_percell_law.py` line 201 (2 lines) · arguments: shares, c · calls: not called on the traced runs
 
 ## 21b. The IAMCell atlas (v3): how to rebuild every product
 

@@ -2394,6 +2394,25 @@ def W_PRESENT_ROUTE(seeds=10):
 CHECKS["W_PRESENT_ROUTE"] = W_PRESENT_ROUTE
 
 
+def W_BOUNDARY_FIT():
+    """F714 (2026-12-15): a per-cell fit with no loss on a handful of calls sits at its bound and reports NOT_ASSESSABLE with the one-sided
+    95 % upper limit (3 events over the effective calls), never a score of 0; a cell with ample calls at the law's rate still reads 1 (k = 2)."""
+    import stage_percell_law as PL, stage_law_constants as LC
+    rng = np.random.default_rng(7); P_o = np.full((1, 40), 0.5); w_o = np.array([1.0]); law = 0.03
+    few = [(np.arange(i, i + 1), np.ones(1, int), 1.0) for i in range(7)]   # 7 held calls, none lost (held calls read 1 = methylated)
+    f1 = PL.em_cell(few, None, np.full((1, 40), 0.02), w_o, True, surface=False); b1 = PL.at_bound(f1, law, True)
+    many = []
+    for i in range(4000):
+        cols = np.arange(i % 30, i % 30 + 8); y = (rng.random(8) > law).astype(int); many.append((cols, y, 1.0))
+    f2 = PL.em_cell(many, None, np.full((1, 40), 0.02), w_o, True, surface=False); b2 = PL.at_bound(f2, law, True)
+    A2 = LC.A_CONTROL_FREE(f2["rate"], law) / LC.A_CONTROL_FREE(law, law); se2 = f2["se"] / law
+    ok = bool(b1 and b1["status"] == "NOT_ASSESSABLE" and (b1["upper_limit_95"] or 0) > 1 and b2 is None and abs(A2 - 1) <= 2 * se2)
+    return ok, dict(few=b1, many=dict(A=round(float(A2), 4), se=round(float(se2), 4), at_bound=b2 is not None))
+
+
+CHECKS["W_BOUNDARY_FIT"] = W_BOUNDARY_FIT
+
+
 if __name__ == "__main__":
     pick = sys.argv[1:] or list(CHECKS); bad = 0
     for k in pick:

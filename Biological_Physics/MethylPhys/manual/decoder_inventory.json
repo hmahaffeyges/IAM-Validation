@@ -17166,7 +17166,7 @@
   },
   {
    "file": "stage_percell_law.py",
-   "lines": 457,
+   "lines": 478,
    "functions": [
     {
      "file": "stage_percell_law.py",
@@ -17243,10 +17243,29 @@
     },
     {
      "file": "stage_percell_law.py",
+     "function": "at_bound",
+     "name": "at_bound",
+     "line": 108,
+     "end": 117,
+     "args": [
+      "fit",
+      "ref_rate",
+      "held"
+     ],
+     "lines": 10,
+     "doc": "A fit at its lower bound is not a reading (2026-12-15, F714): with no loss (held) or stray mark (bare) on the cell's effective calls the fitted rate stops at the EM's bound and its counting uncertainty has no meaning. Returns None when the rate is a reading; otherwise the NOT_ASSESSABLE row with the one-sided 95 % upper limit a zero count allows (3 events over the effective calls), on the same sca",
+     "constants": [
+      "RATE_FLOOR_FIT"
+     ],
+     "data_files": [],
+     "traced_calls": {}
+    },
+    {
+     "file": "stage_percell_law.py",
      "function": "em_cell",
      "name": "em_cell",
-     "line": 105,
-     "end": 143,
+     "line": 120,
+     "end": 158,
      "args": [
       "mols",
       "pX_of",
@@ -17265,8 +17284,8 @@
      "file": "stage_percell_law.py",
      "function": "meter_excess",
      "name": "meter_excess",
-     "line": 146,
-     "end": 173,
+     "line": 161,
+     "end": 188,
      "args": [
       "ab",
       "ref",
@@ -17284,8 +17303,8 @@
      "file": "stage_percell_law.py",
      "function": "meter_conversion",
      "name": "meter_conversion",
-     "line": 175,
-     "end": 183,
+     "line": 190,
+     "end": 198,
      "args": [
       "conv"
      ],
@@ -17299,8 +17318,8 @@
      "file": "stage_percell_law.py",
      "function": "shares_in",
      "name": "shares_in",
-     "line": 186,
-     "end": 187,
+     "line": 201,
+     "end": 202,
      "args": [
       "shares",
       "c"
@@ -17315,8 +17334,8 @@
      "file": "stage_percell_law.py",
      "function": "person_terms",
      "name": "person_terms",
-     "line": 190,
-     "end": 204,
+     "line": 205,
+     "end": 219,
      "args": [
       "ref",
       "cells",
@@ -17332,8 +17351,8 @@
      "file": "stage_percell_law.py",
      "function": "person_se",
      "name": "person_se",
-     "line": 207,
-     "end": 218,
+     "line": 222,
+     "end": 233,
      "args": [
       "cols",
       "wts",
@@ -17350,8 +17369,8 @@
      "file": "stage_percell_law.py",
      "function": "_runs",
      "name": "_runs",
-     "line": 234,
-     "end": 242,
+     "line": 249,
+     "end": 257,
      "args": [
       "mask",
       "bridge",
@@ -17369,8 +17388,8 @@
      "file": "stage_percell_law.py",
      "function": "present_roles",
      "name": "present_roles",
-     "line": 245,
-     "end": 260,
+     "line": 260,
+     "end": 275,
      "args": [
       "CL",
       "uniq_bare",
@@ -17388,8 +17407,8 @@
      "file": "stage_percell_law.py",
      "function": "_at_cpgs",
      "name": "_at_cpgs",
-     "line": 263,
-     "end": 268,
+     "line": 278,
+     "end": 283,
      "args": [
       "D",
       "cols",
@@ -17406,8 +17425,8 @@
      "file": "stage_percell_law.py",
      "function": "present_ref",
      "name": "present_ref",
-     "line": 271,
-     "end": 310,
+     "line": 286,
+     "end": 325,
      "args": [
       "present",
       "ref",
@@ -17427,8 +17446,8 @@
      "file": "stage_percell_law.py",
      "function": "gather_exact",
      "name": "gather_exact",
-     "line": 313,
-     "end": 338,
+     "line": 328,
+     "end": 353,
      "args": [
       "lines",
       "xref",
@@ -17444,8 +17463,8 @@
      "file": "stage_percell_law.py",
      "function": "read_present",
      "name": "read_present",
-     "line": 341,
-     "end": 368,
+     "line": 356,
+     "end": 385,
      "args": [
       "lines",
       "xref",
@@ -17455,7 +17474,7 @@
       "aside",
       "r"
      ],
-     "lines": 28,
+     "lines": 30,
      "doc": "Each scored cell's held score on the present route: roles 1 and 2 fitted, role 3 tagging the origin at the cell's law level; a molecule with role-2 calls enters only with a tagging call. The same three-part fit as the unique runs (em_cell), against the law's per-call loss over the fitted CpGs, through A_CONTROL_FREE; the person term over the same CpGs.",
      "constants": [
       "MIN_MOLECULES"
@@ -17467,8 +17486,8 @@
      "file": "stage_percell_law.py",
      "function": "read",
      "name": "read",
-     "line": 371,
-     "end": 456,
+     "line": 388,
+     "end": 477,
      "args": [
       "lines",
       "shares",
@@ -17479,7 +17498,7 @@
       "conv",
       "aside"
      ],
-     "lines": 86,
+     "lines": 90,
      "doc": "lines: the sample's molecule lines; shares: {cell: share} from the Deconvolver (called cells); r: the atlas v3 folder (default IAMCELL_ATLAS); the meter is formed here (meter_excess: the all-bare CpGs' mark rate in excess of the law's strays); detected: the cells the Deconvolver detects (interval excludes 0); only these are scored, the others stay in the background (None = all).",
      "constants": [
       "FLANK",
@@ -22138,5 +22157,5 @@
   }
  ],
  "n_files": 73,
- "n_functions": 1161
+ "n_functions": 1162
 }

@@ -102,6 +102,21 @@ def gather(lines, ref, aside=None):
             k -= 1
     return out, ab
 
+RATE_FLOOR_FIT = 1e-5   # the EM's rate stops at 1e-6; a fitted rate at or below this sits at the bound (no event on the cell's calls)
+
+
+def at_bound(fit, ref_rate, held=True):
+    """A fit at its lower bound is not a reading (2026-12-15, F714): with no loss (held) or stray mark (bare) on the cell's effective calls the
+    fitted rate stops at the EM's bound and its counting uncertainty has no meaning. Returns None when the rate is a reading; otherwise the
+    NOT_ASSESSABLE row with the one-sided 95 % upper limit a zero count allows (3 events over the effective calls), on the same scale as the score."""
+    if fit is None or fit.get("rate") is None or fit["rate"] > RATE_FLOOR_FIT: return None
+    eff = float(fit.get("effective_calls") or 0.0); up = (3.0 / eff) if eff > 0 else None
+    lim = (LC.A_CONTROL_FREE(up, ref_rate) if held else up / ref_rate) if (up is not None and ref_rate) else None
+    return dict(status="NOT_ASSESSABLE", reason=f"no {'loss' if held else 'stray mark'} on the cell's {eff:.1f} effective calls (the law expects {eff * ref_rate:.2f}); "
+                "the fit sits at its bound, so only an upper limit is read", upper_limit_95=None if lim is None else round(float(lim), 4),
+                effective_calls=round(eff, 2), molecules=fit.get("molecules"), pi=fit.get("pi"))
+
+
 def em_cell(mols, pX_of, Pothers, w_o, held, surface=True):
     """EM over one cell's molecules, each read by origin (decision 2026-12-12): mols list of (cols, y, w); Pothers[o, col]. Three components:
       X        the cell, every call at its own fitted rate (held: loss rate; bare: mark rate);
@@ -362,6 +377,8 @@ def read_present(lines, xref, shares, params, score_cells, aside=None, r=None):
         fit = em_cell(mols, P[j], P[others], w_o, True)
         fc = np.concatenate([m[0][m[3]] for m in mols]); fw = np.concatenate([np.full(int(m[3].sum()), m[2]) for m in mols])
         ref_loss = float(np.average(LS.loss_of_eps(EPS[j, fc]), weights=fw)); score = LC.A_CONTROL_FREE(fit["rate"], ref_loss)
+        _b = at_bound(fit, ref_loss, True)
+        if _b: out[c] = dict(_b, route="present", molecules_present_runs=n1, molecules_tagged=n2); continue
         sp, sfac = person_se(fc, fw, S2.get(c), RHO.get(c)); se_tot = float(np.sqrt(fit["se"] ** 2 + sp ** 2)) if sp is not None else fit["se"]
         out[c] = dict(status="OK", route="present", A_cell=round(score, 4), A_se=round(LC.A_CONTROL_FREE(se_tot, ref_loss), 4), loss_cell=fit["rate"], loss_law=ref_loss,
                       molecules_present_runs=n1, molecules_tagged=n2, **{k: v for k, v in fit.items() if k != "rate"})
@@ -406,11 +423,15 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
             if held:
                 ref_eps = float(np.average(EPS[j, cols], weights=wts)); ref_loss = float(np.average(LS.loss_of_eps(EPS[j, cols]), weights=wts))   # F702: the law's per-CALL loss, like the fit's
                 score = LC.A_CONTROL_FREE(fit["rate"], ref_loss)
+                _b = at_bound(fit, ref_loss, True)
+                if _b: row[tag] = _b; continue
                 sp, sfac = person_se(cols, wts, S2.get(c), RHO.get(c))   # the person term over the sites used, widened by the covariance along the genome
                 se_tot = float(np.sqrt(fit["se"] ** 2 + sp ** 2)) if sp is not None else fit["se"]
                 row[tag] = dict(status="OK", A_cell=round(score, 4), A_se=round(LC.A_CONTROL_FREE(se_tot, ref_loss), 4), se_person=None if sp is None else round(float(sp), 6), covariance_factor=sfac, loss_cell=fit["rate"], loss_law=ref_loss, eps_law=ref_eps, **{k: v for k, v in fit.items() if k != "rate"})
             else:
                 ref_q = float(np.average(STR[j, cols], weights=wts)); score = (fit["rate"] - meter) / ref_q
+                _b = at_bound(fit, ref_q, False)
+                if _b: row[tag] = _b; continue
                 row[tag] = dict(status="OK", B_cell=round(score, 4), B_se=round(fit["se"] / ref_q, 4), q_cell=fit["rate"], q_law=ref_q, meter=meter, **{k: v for k, v in fit.items() if k != "rate"})
         res[c] = row
     present_route = dict(status="NOT_RUN")

@@ -5623,6 +5623,8 @@ gather(lines, ref): reads the sample's molecule lines once; for each unique run,
 
 Masks (2026-12-13): with aside given (the set-aside CpGs from stage_atlas_layers.apply_set_aside: sex chromosomes, chrM, allelic candidates), a molecule's calls at those CpGs leave the reading before it is assigned to any run.
 
+### stage_percell_law.py::at_bound
+at_bound(fit, ref_rate, held=True): a per-cell fit whose rate sits at the EM's lower bound (RATE_FLOOR_FIT = 1e-5; no loss on held calls, no stray mark on bare calls) is not a reading. Returns None when the rate is a reading; otherwise NOT_ASSESSABLE with the reason, the effective calls, and the one-sided 95 % upper limit a zero count allows (3 events over the effective calls), on the score's own scale. Used by both routes (the cell's unique runs and the present route). Found by the known answers of 2026-12-15 (F714), where two cells read exactly 0.
 ### stage_percell_law.py::em_cell
 em_cell(mols, _, P_others, w_o, held): the mixture likelihood P(y) = pi prod Bern(y; p_X) + (1 - pi) sum_o w_o prod Bern(y; p_o,i), fitted by EM for the cell's local share pi and its own per-CALL rate (held: the per-call loss theta, p_X = 1 - theta; bare: the stray rate q); standard error sqrt(r(1 - r)/n_eff) from the effective calls. Its calls are those of each molecule at the run's CpGs, the same CpGs the law's denominator is averaged over.
 
@@ -6990,3 +6992,5 @@ The atlas dictionary's set-aside bits on the synthetic atlas, with the chain's b
 ### wire_checks_decisions.py::_W_SET_ASIDE
 The body of W_SET_ASIDE: the set-aside CpGs are zeroed in every count array, their calls recorded per bit, the record shared with the atlas-layer readings, and nothing changes without the atlas.
 
+### wire_checks.py::W_BOUNDARY_FIT
+W_BOUNDARY_FIT(): planted check of at_bound: 7 held calls with no loss read NOT_ASSESSABLE with an upper limit above 1; 4,000 molecules at the law's rate are not at the bound and read 1 within 2 standard errors.
