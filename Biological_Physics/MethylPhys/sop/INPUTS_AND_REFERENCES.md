@@ -15,7 +15,7 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--grn` | the array's green-channel raw file (IDAT, .gz allowed), given with --red: Illumina EPIC v1, EPIC v2 or 450K, read from the file's header | EPIC v1 and 450K: Stage 0 custody, detection and control-probe checks, Stage 1 calibration (methylprep 1.7.1, pinned manifests); EPIC v2: the same detection limits (SeSAMe's pOOBAH) and the same control-probe checks, calibration by SeSAMe, replicate probes averaged onto EPIC v1 names; then every array reading on the IAM-Atlas v2.1 sites the array carries | 450K covers fewer of the atlas's sites; the coverage gate states how many. Arrays carry no molecules: the molecule readings (counter, coupling, run lengths, origin) do not apply | EPIC v1 and EPIC v2: 47 public whole-blood DNAs run on both platforms (GSE286313), being read now; 450K and EPIC v1 sorted cells: 27 held-out atlas arrays (25 cell types) through the isolated-cells route on the branch, 25 read to the end and 2 stopped at intake with their reason; the Deconvolver's top call was the array's own cell type in 23 of 25 | IN USE |
 | `--red` | the array's red-channel raw file (IDAT, .gz allowed), given with --grn | as --grn | as --grn | not yet confirmed end to end | IN USE |
 | `--betas` | a table of methylation values per array site (CSV: site id, value) read as an array sample; the Deconvolver and every array reading run on it | every array reading on the values as given | no custody or control-probe checks (no raw files); the calibration that produced the values is the provider's | not yet confirmed end to end | IN USE |
-| `--pat` | a molecule file of a bisulfite or enzymatic sequencing library (wgbstools .pat or .pat.gz, hg19 CpG numbering): every molecule with its CpG pattern | every sequencing reading: intake and sex from chrX/chrY, the Deconvolver on Atlas_IAMCell v3, each cell scored on IAM's Law, the whole-sample count read by origin, the Law Sphere, the Locator, regions, the window reader | no fragment ends or lengths (give --fragment-bam beside it for the fragment family) | synthetic whole-genome samples with known answers (planted and at the law), run end to end; real samples: not yet | IN USE |
+| `--pat` | a molecule file of a bisulfite or enzymatic sequencing library (wgbstools .pat or .pat.gz, hg19 CpG numbering): every molecule with its CpG pattern | every sequencing reading: intake and sex from chrX/chrY, the Deconvolver on Atlas_IAMCell v3, each cell scored on IAM's Law, the whole-sample count read by origin, the Information Sphere, the Locator, regions, the window reader | no fragment ends or lengths (give --fragment-bam beside it for the fragment family) | synthetic whole-genome samples with known answers (planted and at the law), run end to end; real samples: not yet | IN USE |
 | `--geo-pat` | a GEO sample accession (GSM...) whose molecule file is fetched and read as --pat | as --pat | only samples GEO publishes as .pat files | not yet confirmed end to end | IN USE |
 | `--geo-dir` | where --geo-pat files are written (default: a temporary folder) | - | - | not yet confirmed end to end | IN USE |
 | `--bam` | an aligned bisulfite or enzymatic sequencing BAM (bwa-meth or Bismark), given with --ref-fasta; the chain counts the molecules itself | as --pat, plus the fragment family from the same file when it is paired-end, and the conversion rate from non-CpG cytosines | - | not yet confirmed end to end | IN USE |
@@ -69,8 +69,8 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--save-betas` | also write the sample's calibrated array values (after the detection mask) as cpg_id,beta (.parquet or .csv) |
 | `--globe-blocks-out` | save the Globe's score per block of 10 neighboring sites (kept for pooling across samples) |
 | `--q2-counts-out` | save the maintenance counter's raw tallies, stamped with the counter's fingerprint (kept for re-reading without the molecules) |
-| `--law-counts-out` | save the sample's per-unit molecule counts and its shares (what --build law-sphere-sweep and law-sphere-fit read) |
-| `--law-sphere-out` | save the Law Sphere's per-unit layers |
+| `--law-counts-out` | save the sample's per-unit molecule counts and its shares (what --build Information Sphere-sweep and Information Sphere-fit read) |
+| `--law-sphere-out` | save the Information Sphere's per-unit layers |
 | `--explorer-spec` | also write the report globe's layers as a Globe Explorer spec (JSON) |
 | `--banner` | a statement printed at the top of the report and both PDFs (for example that a change was planted into the sample for a test) |
 
@@ -124,8 +124,8 @@ Every option is listed. Its help text at the terminal is generated from the same
 | `--build-mix` | with --build constructed-draw: atlas tissues added and their shares (test material only) |
 | `--build-depth` | with --build constructed-draw: reads per site in each half |
 | `--build-with-mk` | with --build seq-deconv-ref: keep the megakaryocyte column |
-| `--law-counts` | with --build law-sphere-sweep or law-sphere-fit: the run's saved counts (its shares), with --pat |
-| `--law-vary` | with --build law-sphere-sweep or law-sphere-fit: the run-time input varied and its range, KEY=LO:HI:N |
+| `--law-counts` | with --build Information Sphere-sweep or Information Sphere-fit: the run's saved counts (its shares), with --pat |
+| `--law-vary` | with --build Information Sphere-sweep or Information Sphere-fit: the run-time input varied and its range, KEY=LO:HI:N |
 | `--law-vary-cell` | with --law-vary share=LO:HI:N: the cell whose share is varied |
 | `--genome-region` | with the genome globe: CpGs per region (default 1000) |
 | `--count-only` | with --pat: record Stage Q2's count (held losses and their opportunities) even where Stage Q0 stops an Maintenance reading reading; for building reference tables and for samples outside the atlas (cell lines, other species) |
@@ -407,7 +407,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 |---|---|---|---|---|
 | trace_detection_panel_v1.json | 2,685,457 | `c660883f2e077102` | JSON, keys: thresholds, addresses, class_means, class_sds | cmb_tools.py, stage_2c_trace_detection.py |
 
-#### Seq_Atlas: the sequencing atlas v1.x: held, floor and input references, Methylation entropy reading reference, deconvolution reference, half and donor counts, Law Sphere and noise columns (66 files)
+#### Seq_Atlas: the sequencing atlas v1.x: held, floor and input references, Methylation entropy reading reference, deconvolution reference, half and donor counts, Information Sphere and noise columns (66 files)
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|

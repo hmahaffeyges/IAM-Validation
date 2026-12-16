@@ -2945,7 +2945,7 @@
 {
 "id": "AT26",
 "name": "Law fingerprint per library",
-"equation": "per library: steady-state maintenance error, L, n_h, n_b, kappa, ln D, t from the chain's own Law Sphere"
+"equation": "per library: steady-state maintenance error, L, n_h, n_b, kappa, ln D, t from the chain's own Information Sphere"
 },
 {
 "id": "B12",
@@ -3080,7 +3080,7 @@
 {
 "id": "AT26",
 "name": "Law fingerprint per library",
-"equation": "per library: steady-state maintenance error, L, n_h, n_b, kappa, ln D, t from the chain's own Law Sphere"
+"equation": "per library: steady-state maintenance error, L, n_h, n_b, kappa, ln D, t from the chain's own Information Sphere"
 },
 {
 "id": "B12",
@@ -3110,7 +3110,7 @@
 {
 "id": "AT26",
 "name": "Law fingerprint per library",
-"equation": "per library: steady-state maintenance error, L, n_h, n_b, kappa, ln D, t from the chain's own Law Sphere"
+"equation": "per library: steady-state maintenance error, L, n_h, n_b, kappa, ln D, t from the chain's own Information Sphere"
 },
 {
 "id": "B12",
@@ -3140,7 +3140,7 @@
 {
 "id": "AT26",
 "name": "Law fingerprint per library",
-"equation": "per library: steady-state maintenance error, L, n_h, n_b, kappa, ln D, t from the chain's own Law Sphere"
+"equation": "per library: steady-state maintenance error, L, n_h, n_b, kappa, ln D, t from the chain's own Information Sphere"
 },
 {
 "id": "B12",
@@ -5033,14 +5033,14 @@
 "kind": "reading on IAM's Law",
 "routes": "sequencing",
 "mode": "every run of its route",
-"name": "The Information Sphere (Law Sphere)",
+"name": "The Information Sphere",
 "role": "result",
 "description": "The sample read on IAM's Law at every unit of the genome: angle to the law, fidelity, power factor, held-versus-lost balance, hold against the law, kicks held, the efficiency phi and coins per restore, whole and by tissue family (F01-F08).",
 "rows": [
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 },
 {
 "id": "A10",
@@ -5115,7 +5115,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 },
 {
 "id": "A10",
@@ -5164,7 +5164,7 @@
 {
 "id": "F08",
 "name": "Law Sphere readings per tissue family (Jobs)",
-"equation": "every Law Sphere reading repeated for 14 tissue families"
+"equation": "every Information Sphere reading repeated for 14 tissue families"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -5198,7 +5198,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 },
 {
 "id": "A10",
@@ -5410,7 +5410,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 }
 ],
 "family": "",
@@ -5520,7 +5520,7 @@
 {
 "id": "F08",
 "name": "Law Sphere readings per tissue family (Jobs)",
-"equation": "every Law Sphere reading repeated for 14 tissue families"
+"equation": "every Information Sphere reading repeated for 14 tissue families"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -5645,7 +5645,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 },
 {
 "id": "C04",
@@ -6060,7 +6060,7 @@
 {
 "id": "F08",
 "name": "Law Sphere readings per tissue family (Jobs)",
-"equation": "every Law Sphere reading repeated for 14 tissue families"
+"equation": "every Information Sphere reading repeated for 14 tissue families"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -8125,7 +8125,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 },
 {
 "id": "A06",
@@ -8490,7 +8490,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 }
 ],
 "family": "",
@@ -8510,7 +8510,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 }
 ],
 "family": "",
@@ -8530,7 +8530,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 }
 ],
 "family": "",
@@ -8550,7 +8550,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 }
 ],
 "family": "",
@@ -8575,7 +8575,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 }
 ],
 "family": "",
@@ -8595,7 +8595,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 }
 ],
 "family": "",
@@ -8615,7 +8615,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Law Sphere unit)"
+"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
 }
 ],
 "family": "",

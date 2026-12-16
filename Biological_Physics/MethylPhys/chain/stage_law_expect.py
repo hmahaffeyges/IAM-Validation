@@ -170,7 +170,11 @@ def maintenance_block(q, cf, whole=None):
     if mixed and w_.get("hold_vs_law") is not None and w_.get("hold_vs_law_se") is not None:
         # 2026-12-12 (whole-genome synthetic run): in a mixture a CpG firm in one cell is loose in another, so one sample-wide layout misplaces the
         # law's expectation (it read 1.70 at the law). The mixture's reading is the Law Sphere's: each called cell at its own atlas layout, in its share.
-        A_m = float(w_["hold_vs_law"]); se_m = float(w_["hold_vs_law_se"]) / max(A_m, 1e-12); hw_m = float(LC.OPERATING_HALFWIDTH(se_m, LC.SD_PERSON_LN_HELD))
+        A_m = float(w_["hold_vs_law"])
+        if not A_m > 0:   # a mixture whose held calls carry no counted loss (a thin plasma chunk): no reading, stated, never a crash
+            out["refusal"] = "maintenance error rate not read: the mixture's held calls carry no counted loss at this depth (the Information Sphere's whole-sample reading is 0)"
+            return out
+        se_m = float(w_["hold_vs_law_se"]) / max(A_m, 1e-12); hw_m = float(LC.OPERATING_HALFWIDTH(se_m, LC.SD_PERSON_LN_HELD))
         st_m = STATES[0] if abs(_math.log(A_m)) <= hw_m else (STATES[1] if A_m > 1 else STATES[2])
         out.update(maintenance_error_rate=round(A_m, 4), maintenance_error_rate_se=round(A_m * se_m, 4), state=st_m, se_ln=round(se_m, 5),
                    person_width_ln=float(LC.SD_PERSON_LN_HELD), operating_halfwidth_ln=round(hw_m, 5), operating_range=[round(_math.exp(-hw_m), 4), round(_math.exp(hw_m), 4)],
