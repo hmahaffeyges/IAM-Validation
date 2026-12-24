@@ -1101,7 +1101,7 @@
 },
 {
 "id": "D02",
-"name": "Writer selectivity (odds against writing a unmethylated site)",
+"name": "Writer selectivity (odds against writing an unmethylated site)",
 "equation": "ln D(L) = E_law + 1 + n_b + ln((1 - L_ref)/(1 - L)); read per sample through l* = 1/e: ln D = a_b + n_b"
 },
 {
@@ -1141,7 +1141,7 @@
 },
 {
 "id": "D02",
-"name": "Writer selectivity (odds against writing a unmethylated site)",
+"name": "Writer selectivity (odds against writing an unmethylated site)",
 "equation": "ln D(L) = E_law + 1 + n_b + ln((1 - L_ref)/(1 - L)); read per sample through l* = 1/e: ln D = a_b + n_b"
 }
 ],
@@ -7979,7 +7979,7 @@
 },
 {
 "id": "D02",
-"name": "Writer selectivity (odds against writing a unmethylated site)",
+"name": "Writer selectivity (odds against writing an unmethylated site)",
 "equation": "ln D(L) = E_law + 1 + n_b + ln((1 - L_ref)/(1 - L)); read per sample through l* = 1/e: ln D = a_b + n_b"
 },
 {
@@ -8029,7 +8029,7 @@
 },
 {
 "id": "D02",
-"name": "Writer selectivity (odds against writing a unmethylated site)",
+"name": "Writer selectivity (odds against writing an unmethylated site)",
 "equation": "ln D(L) = E_law + 1 + n_b + ln((1 - L_ref)/(1 - L)); read per sample through l* = 1/e: ln D = a_b + n_b"
 },
 {
