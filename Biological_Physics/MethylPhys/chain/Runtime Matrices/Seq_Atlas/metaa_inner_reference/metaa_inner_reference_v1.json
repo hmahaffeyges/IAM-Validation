@@ -9,7 +9,7 @@
   "--build",
   "seq-metaa-inner",
   "--build-input",
-  "/Users/hmahaffeyges/.claude-science/orgs/b3fa12f1-8d79-429e-bb1a-aa5513757937/workspaces/1ee15a11-4119-40d8-abd8-f57c96e7c721/land/metaa_donor_counts_t1.parquet",
+  "metaa_donor_counts_t1.parquet",
   "--build-out",
   "../Runtime Matrices/Seq_Atlas/metaa_inner_reference/metaa_inner_reference_v1.parquet",
   "--bundle",
