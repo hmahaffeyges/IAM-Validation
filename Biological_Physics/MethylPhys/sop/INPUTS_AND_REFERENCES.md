@@ -233,11 +233,11 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
 | README.md | 843 | `8dbbd47e614ae525` | - | stage_iamcell_atlas.py, wire_checks.py |
-| detection_panel_v3.json | 552,100 | `30b3f774a286859e` | JSON, keys: markers, blood_ref, foreign_ref, blood_columns, noise_floor, not_detectable. version v3; built 2026-09-27 | toolkit_foreign_detection.py |
+| detection_panel_v3.json | 552,100 | `30b3f774a286859e` | JSON, keys: markers, blood_ref, foreign_ref, blood_columns, noise_floor, not_detectable. version v3 | toolkit_foreign_detection.py |
 | iamatlas_celltype_markers_v0_2.json | 200,311 | `e63d518f7cb08656` | JSON, keys: artifact_id, source_atlas, source_sha256, selection_method, selection_criterion, algorithm_provenance, n_top_per_celltype, n_celltypes, celltype_to_class, H_min_by_class, build_date, build_session ... | no chain code |
-| iamatlas_celltype_markers_v0_3_TRIAL.json | 353,405 | `76b8f82a2b3da578` | JSON, keys: markers_by_celltype, report. version v0_3_TRIAL; built 2026-09-22 | no chain code |
+| iamatlas_celltype_markers_v0_3_TRIAL.json | 353,405 | `76b8f82a2b3da578` | JSON, keys: markers_by_celltype, report. version v0_3_TRIAL | no chain code |
 | percell_exclusivity_v0.json | 20,373 | `bdbd8c3431f7dba6` | JSON, keys: entries | no chain code |
-| twin_family_thresholds_v1.json | 1,258 | `ac7163ee1aaddfa7` | JSON, keys: twin_r, cross_source_r, cross_source_low_coverage, cross_source_high_coverage, min_separating_loci, sep_delta, min_celltype_coverage, n_celltype_markers_per_celltype. version v1; built 2026-09-27 | stage_atlas_u3.py, stage_comp_methods.py |
+| twin_family_thresholds_v1.json | 1,258 | `ac7163ee1aaddfa7` | JSON, keys: twin_r, cross_source_r, cross_source_low_coverage, cross_source_high_coverage, min_separating_loci, sep_delta, min_celltype_coverage, n_celltype_markers_per_celltype. version v1 | stage_atlas_u3.py, stage_comp_methods.py |
 
 #### Clock_Sites: age-clock sites (2 files)
 
@@ -332,8 +332,8 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
-| intake_thresholds_v1.json | 1,479 | `58f7e6073e8f2a5c` | JSON, keys: call_rate, detection, bead, bisulfite_conversion. version v1; built 2026-09-27 | run_sample.py, stage_0_intake.py |
-| intake_thresholds_v2.json | 3,761 | `c0941e5a58d2f95f` | JSON, keys: call_rate, detection, bead, bisulfite_conversion, hybridization, extension. version v2; built 2026-10-21 | run_sample.py, stage_0_intake.py |
+| intake_thresholds_v1.json | 1,479 | `58f7e6073e8f2a5c` | JSON, keys: call_rate, detection, bead, bisulfite_conversion. version v1 | run_sample.py, stage_0_intake.py |
+| intake_thresholds_v2.json | 3,761 | `c0941e5a58d2f95f` | JSON, keys: call_rate, detection, bead, bisulfite_conversion, hybridization, extension. version v2 | run_sample.py, stage_0_intake.py |
 
 #### Lab_Correction: conversion correction (1 files)
 

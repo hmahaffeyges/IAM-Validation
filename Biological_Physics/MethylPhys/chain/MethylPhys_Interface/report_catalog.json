@@ -4105,7 +4105,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4360,7 +4360,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4385,7 +4385,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4410,7 +4410,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4435,7 +4435,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4460,7 +4460,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4485,7 +4485,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4510,7 +4510,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4535,7 +4535,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4560,7 +4560,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4585,7 +4585,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4610,7 +4610,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4635,7 +4635,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4660,7 +4660,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4685,7 +4685,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4710,7 +4710,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4735,7 +4735,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4760,7 +4760,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4785,7 +4785,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4810,7 +4810,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -4835,7 +4835,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "R01",
@@ -5040,7 +5040,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 },
 {
 "id": "A10",
@@ -5115,7 +5115,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 },
 {
 "id": "A10",
@@ -5198,7 +5198,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 },
 {
 "id": "A10",
@@ -5319,7 +5319,7 @@
 "rows": [
 {
 "id": "F06",
-"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle, Rao 1945/Fisher 1922)",
+"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle; Bhattacharyya 1943, Rao 1945)",
 "equation": "theta to the reference atlas; theta between the law's state and the atlas's"
 },
 {
@@ -5364,7 +5364,7 @@
 "rows": [
 {
 "id": "F06",
-"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle, Rao 1945/Fisher 1922)",
+"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle; Bhattacharyya 1943, Rao 1945)",
 "equation": "theta to the reference atlas; theta between the law's state and the atlas's"
 }
 ],
@@ -5410,7 +5410,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 }
 ],
 "family": "",
@@ -5645,7 +5645,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 },
 {
 "id": "C04",
@@ -5689,7 +5689,7 @@
 },
 {
 "id": "F06",
-"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle, Rao 1945/Fisher 1922)",
+"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle; Bhattacharyya 1943, Rao 1945)",
 "equation": "theta to the reference atlas; theta between the law's state and the atlas's"
 },
 {
@@ -5749,7 +5749,7 @@
 },
 {
 "id": "F06",
-"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle, Rao 1945/Fisher 1922)",
+"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle; Bhattacharyya 1943, Rao 1945)",
 "equation": "theta to the reference atlas; theta between the law's state and the atlas's"
 },
 {
@@ -5774,7 +5774,7 @@
 "rows": [
 {
 "id": "F06",
-"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle, Rao 1945/Fisher 1922)",
+"name": "Angle to the reference atlas; angle between law and atlas (Fisher–Rao angle; Bhattacharyya 1943, Rao 1945)",
 "equation": "theta to the reference atlas; theta between the law's state and the atlas's"
 },
 {
@@ -7150,7 +7150,7 @@
 {
 "id": "C16",
 "name": "Mitotic clock (epiTOC2) gain and loss",
-"equation": "held and gain errors at the 163 epiTOC2 CpGs +/- 25"
+"equation": "held and gain errors at the 163 epiTOC2 CpGs, each widened to the 25 CpGs on either side"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -7170,7 +7170,7 @@
 {
 "id": "C16",
 "name": "Mitotic clock (epiTOC2) gain and loss",
-"equation": "held and gain errors at the 163 epiTOC2 CpGs +/- 25"
+"equation": "held and gain errors at the 163 epiTOC2 CpGs, each widened to the 25 CpGs on either side"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -8120,12 +8120,12 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 },
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 },
 {
 "id": "A06",
@@ -8360,7 +8360,7 @@
 {
 "id": "A02",
 "name": "Genetic sex from the molecules",
-"equation": "ratio_X = calls on X / autosomal calls (per CpG), ratio_Y likewise; sex = the band the ratios fall in"
+"equation": "x = (chrX molecules per CpG) / (autosomal molecules per CpG), y likewise for chrY (measured); sex (rule): male if y >= 0.08 and x <= 0.75, female if y <= 0.04 and x >= 0.80, otherwise unclear. Bands set between the values on 54 GSE186458 libraries with GEO's recorded sex: female x 0.87-1.13, y 0.014-0.021; male x 0.44-0.56, y 0.17-0.37"
 },
 {
 "id": "K11",
@@ -8385,7 +8385,7 @@
 {
 "id": "A02",
 "name": "Genetic sex from the molecules",
-"equation": "ratio_X = calls on X / autosomal calls (per CpG), ratio_Y likewise; sex = the band the ratios fall in"
+"equation": "x = (chrX molecules per CpG) / (autosomal molecules per CpG), y likewise for chrY (measured); sex (rule): male if y >= 0.08 and x <= 0.75, female if y <= 0.04 and x >= 0.80, otherwise unclear. Bands set between the values on 54 GSE186458 libraries with GEO's recorded sex: female x 0.87-1.13, y 0.014-0.021; male x 0.44-0.56, y 0.17-0.37"
 }
 ],
 "family": "",
@@ -8405,7 +8405,7 @@
 {
 "id": "A02",
 "name": "Genetic sex from the molecules",
-"equation": "ratio_X = calls on X / autosomal calls (per CpG), ratio_Y likewise; sex = the band the ratios fall in"
+"equation": "x = (chrX molecules per CpG) / (autosomal molecules per CpG), y likewise for chrY (measured); sex (rule): male if y >= 0.08 and x <= 0.75, female if y <= 0.04 and x >= 0.80, otherwise unclear. Bands set between the values on 54 GSE186458 libraries with GEO's recorded sex: female x 0.87-1.13, y 0.014-0.021; male x 0.44-0.56, y 0.17-0.37"
 }
 ],
 "family": "",
@@ -8445,7 +8445,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 }
 ],
 "family": "",
@@ -8465,7 +8465,7 @@
 {
 "id": "A01",
 "name": "Sample intake checks (file, genome build, conversion, coverage, duplicates)",
-"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads through the alignment step (erase_gh.sh, bwa-meth, fixed batch size); checks: readable to the end, build hg19, conversion >= 0.98, coverage per chromosome, specimen word known; else refused with the reason"
+"equation": "accepted inputs, sequencing: a .pat(.gz) file (wgbstools; or fetched from GEO by GSM, hg19 picked), an aligned BAM (bwa-meth or Bismark, with the reference FASTA), a per-site table with its pipeline named, or raw reads from public SRA through the alignment script doors/data/DEV_ERASE_01/erase_gh.sh (read pairs taken in spread blocks planned by erase_blocks.py; bwa-meth 0.2.0, SAMtools 1.9, Sambamba 0.6.5 duplicate marking, wgbstools 0.1.0 bam2pat; RRBS libraries trimmed by Trim Galore 0.6.10 and not duplicate-marked); checks: (Q0.1, rule) readable to the end, four fields on every line; (Q0.2, rule) every CpG index inside its hg19 chromosome range, the build the atlas and the position reference were measured on (a file named for another build, such as hg38, is refused with the advice to use the same sample's hg19 file, which GEO usually holds; no liftover is applied); (Q0.3, limit) bisulfite conversion >= 0.98 when the alignment record gives it, the ENCODE WGBS data standard; (Q0.4, rule) molecules on every autosome, so the file is a whole genome; (Q0.5, Q0.6) the share of molecules with at least 6 calls and the duplicate fraction, recorded but never a refusal; a refused file is stopped with the reason. The specimen named on the sample is recorded only and never refuses a file."
 }
 ],
 "family": "",
@@ -8490,7 +8490,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 }
 ],
 "family": "",
@@ -8510,7 +8510,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 }
 ],
 "family": "",
@@ -8530,7 +8530,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 }
 ],
 "family": "",
@@ -8550,7 +8550,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 }
 ],
 "family": "",
@@ -8575,7 +8575,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 }
 ],
 "family": "",
@@ -8595,7 +8595,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 }
 ],
 "family": "",
@@ -8615,7 +8615,7 @@
 {
 "id": "A04",
 "name": "Read depth (calls per CpG, per unit)",
-"equation": "depth = calls / CpG (and calls / Information Sphere unit)"
+"equation": "depth = calls per CpG, and calls per Law Sphere unit (a unit is one CpG island, or a block of 50 consecutive CpGs outside islands); a unit's level is read only at 20 or more calls"
 }
 ],
 "family": "",
