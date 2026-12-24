@@ -77,6 +77,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
+### · On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
 <a id="iama-commission"></a>
 ## Does our second instrument read the same DNA the same way everywhere?
 
@@ -136,6 +140,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
+### · On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
 <a id="neurons"></a>
 ## Brain cells: does healthy order hold in cells that never divide?
 
@@ -180,6 +188,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 ### · On hold until the wiring edit. Cortical neuron libraries are in the new atlas's 74 cell types; never-used neuron libraries stay set aside for commissioning.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
+### · On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
@@ -230,6 +242,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
+### · On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
 <a id="blood-group"></a>
 ## Can a tube of blood tell us about a GROUP of people?
 
@@ -268,6 +284,10 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 ### · On hold behind the wiring edit and the simulation test.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
+### · On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
@@ -315,5 +335,9 @@ Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
 
 ### · We ran the lever sweep on the derived equations: moving the ATP coin shifts the held and bare sides by equal and opposite amounts (ratio -1.03). The person-to-person spread does not follow that pattern at 13 or 31 persons.
+
+Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)
+
+### · On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.
 
 Record: [METHYLPHYS_DEVELOPMENT_LOG.md](METHYLPHYS_DEVELOPMENT_LOG.md)

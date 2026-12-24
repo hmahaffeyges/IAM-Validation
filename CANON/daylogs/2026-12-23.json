@@ -1,0 +1,77 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-23",
+ "title": "The long form made referee-ready; the writer-estimate scripts shipped with it; the work moved to the new chat",
+ "set_out": "Restore the working folder and every account in the new chat; read the documents and IAM's physics again; answer every point of the full-form audit with proofs, evidence and citations without changing any derivation's status or physics; ship the scripts behind the long form's writer figures; rebuild the backup.",
+ "open_at_turnover": "The Handbook pass (references, then text points); the law-module edit through the gate (the floor balance written as its definition, the strand wording, internal numbers out of public text); the AWS backup key; the book with both buttons; the SOP and Decoder clean-up; the sealed test plans; the researcher first-visit audit.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "What ran, and how each came out",
+   "entries": [
+    {
+     "title": "Long-form audit points",
+     "what": "every long-form and equations-of-state point answered",
+     "status": "audit",
+     "outcome": "met; no derivation status or physics changed",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Pump ceiling",
+     "what": "proof that a paid pump keeps at most one third, checked at 50 digits",
+     "status": "audit",
+     "outcome": "met",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Entropy budget of section 6.8",
+     "what": "signed budget written out; zero internal production; the record an exchange",
+     "status": "audit",
+     "outcome": "met",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Writer-estimate scripts",
+     "what": "eight scripts copied with comments cleaned; every printed number compared with the originals",
+     "status": "audit",
+     "outcome": "met: 7,767 numbers identical",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Bottom-up check D4",
+     "what": "compared like with like (Merloni's own local density)",
+     "status": "audit",
+     "outcome": "met: 0.360, inside 0.25 to 0.6; 38 of 38 pass",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Equation checks",
+     "what": "equations script and law checks after the edits",
+     "status": "audit",
+     "outcome": "met: 67 with the long form, 114 law checks",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "title": "Backup",
+     "what": "archive rebuilt and uploaded to Google",
+     "status": "structure",
+     "outcome": "met in Google; the AWS copy failed for want of a working key",
+     "reference": "none (not a reading against healthy)",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    }
+   ]
+  }
+ ]
+}

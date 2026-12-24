@@ -35,9 +35,9 @@ built in public*. Each line links to the record it comes from.
 
 | date | update |
 |---|---|
+| | On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | On hold for one more step. The new atlas (74 cell types, every CpG) is built; we are wiring it and IAM's Law into the chain in one edit, then a simulation test, then blood is read again. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | Paused. Our order is now: finish the sequencing chain, then plasma and arrays, then read the earlier validation tests again, then freeze a numbered release. Blood is read again on that release. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| | Paused while we finish the sequencing chain and its report. Blood is read again with the finished chain, after the leukemia study, together with plasma. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 
 *The full story so far, every update in plain words: [field notes](Biological_Physics/MethylPhys/FIELD_NOTES.md#blood-normal).*
 
@@ -50,9 +50,9 @@ built in public*. Each line links to the record it comes from.
 
 | date | update |
 |---|---|
+| | On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | On hold until the wiring edit. The held reading is now the maintenance error rate against IAM's Law, with no control samples; commissioning reads it on data never used, after the simulation test. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | Still on hold. On sequencing, most of this instrument's healthy ranges now pass on libraries held out of its own reference; commissioning follows the chain's sign-off and the numbered release. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| | Still on hold. On sequencing, this instrument's healthy ranges are now being rebuilt from libraries held out of its own reference; commissioning follows the chain's sign-off. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 
 *The full story so far, every update in plain words: [field notes](Biological_Physics/MethylPhys/FIELD_NOTES.md#iama-commission).*
 
@@ -65,9 +65,9 @@ built in public*. Each line links to the record it comes from.
 
 | date | update |
 |---|---|
+| | On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | On hold until the wiring edit. Cortical neuron libraries are in the new atlas's 74 cell types; never-used neuron libraries stay set aside for commissioning. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | Still on hold until the chain is finished. Never-used cortical neuron libraries are read in every healthy check. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| | Still on hold. The finished sequencing chain comes first; never-used cortical neuron libraries are already read in our healthy checks. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 
 *The full story so far, every update in plain words: [field notes](Biological_Physics/MethylPhys/FIELD_NOTES.md#neurons).*
 
@@ -80,9 +80,9 @@ built in public*. Each line links to the record it comes from.
 
 | date | update |
 |---|---|
+| | On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | On hold. The new atlas lists, type by type, which references come from surgery on patients' organs; healthy-donor lung is still on our list of data we need. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | Still on hold. Most of the atlas's solid-tissue references come from surgery on patients' organs; the report now states this type by type, and healthy-donor lung is on our list of data we need. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| | Still on hold for the same reason. Whole lung tissue is now being read through the sequencing chain as a test of mixed samples; the tumors stay unread. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 
 *The full story so far, every update in plain words: [field notes](Biological_Physics/MethylPhys/FIELD_NOTES.md#lung).*
 
@@ -95,9 +95,9 @@ built in public*. Each line links to the record it comes from.
 
 | date | update |
 |---|---|
+| | On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | On hold behind the wiring edit and the simulation test. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | Still on hold behind the finished chain and the numbered release. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| | Still on hold behind the sequencing chain's sign-off and the leukemia study. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 
 *The full story so far, every update in plain words: [field notes](Biological_Physics/MethylPhys/FIELD_NOTES.md#blood-group).*
 
@@ -110,9 +110,9 @@ built in public*. Each line links to the record it comes from.
 
 | date | update |
 |---|---|
+| | On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | We ran the lever sweep on the derived equations: moving the ATP coin shifts the held and bare sides by equal and opposite amounts (ratio -1.03). The person-to-person spread does not follow that pattern at 13 or 31 persons. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 | | No change this week; the levers wait for the finished chain. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
-| | The input card's levers now move the readings they should and no others, measured on one library's saved molecule counts. [record](Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) |
 
 *The full story so far, every update in plain words: [field notes](Biological_Physics/MethylPhys/FIELD_NOTES.md#levers).*
 

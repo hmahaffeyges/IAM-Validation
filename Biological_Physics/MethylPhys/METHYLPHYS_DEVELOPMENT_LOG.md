@@ -8747,3 +8747,15 @@ Method review of the day: report every judged result the same hour with its verd
 **Machines:** Google spot in Toronto for the known answers, the route counts and the forward transfer; AWS spot for the array mixtures; GitHub for the planted checks; a relaunch watcher on every Google job. The nightly backup went to Google, AWS and iCloud.
 
 **Open at turnover:** The known answers with the present route; the coherent-molecule measurement; megakaryocytes; the move to the new repository; the BLOODPAC showcase tests; the report's coverage, uncertainties and charts; the hepatocyte's high reading; the whole-sample hold check's reference; the rest of the full-form audit; the flowchart.
+
+### 2026-12-23 · Day summary
+**Set out:** Restore the work in the new chat, read the physics again, make the long form referee-ready without changing any derivation's status or physics, ship the writer-estimate scripts, rebuild the backup.
+**Ran, and how each came out:** The audit points of the long form and the equations-of-state sheet were answered with proofs, evidence and citations; the pump ceiling was proved; section 6.8's entropy budget was written out; the eight writer-estimate scripts were shipped with all 7,767 printed numbers unchanged; check D4 now compares like with like and passes (38 of 38); the equation checks pass (67 and 114); the backup archive was rebuilt.
+**Successes:** The long form, its equations sheet and the writer checks are in IAMCell on both branches with every check passing.
+**Learned:** A check that fails is traced and fixed, never shipped with a caveat; a comparison must use one source's own numbers on both sides. Method review: keep answering audit points with evidence and statuses unchanged; add a check that refuses a status change without a decision row.
+**Errors (the agent's own), and what caught each:** Derivation statuses were changed on an automated referee's word; the author caught it and they were restored. The first clean-up of the writer scripts removed code; a name error caught it, and the clean-up was limited to comments. Check D4 was first shipped with a caveat; the author caught it.
+**The author's instructions and corrections:** The audit is a checklist, not orders; no derivation status or physics changes without discussion; simple arithmetic mistakes are reported after full diligence; a failing check is never left in.
+**Path changes:** None today.
+**Data:** None today.
+**Machines:** None today.
+**Open at turnover:** The Handbook pass; the law-module edit through the gate; the AWS backup key; the book with both buttons; the SOP and Decoder; the sealed test plans; the researcher first-visit audit.

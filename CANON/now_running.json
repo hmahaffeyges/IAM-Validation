@@ -92,6 +92,11 @@
      "date": "2026-12-09",
      "text": "On hold for one more step. The new atlas (74 cell types, every CpG) is built; we are wiring it and IAM's Law into the chain in one edit, then a simulation test, then blood is read again.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-24",
+     "text": "On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ]
   },
@@ -165,6 +170,11 @@
      "date": "2026-12-09",
      "text": "On hold until the wiring edit. The held reading is now the maintenance error rate against IAM's Law, with no control samples; commissioning reads it on data never used, after the simulation test.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-24",
+     "text": "On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ]
   },
@@ -225,6 +235,11 @@
     {
      "date": "2026-12-09",
      "text": "On hold until the wiring edit. Cortical neuron libraries are in the new atlas's 74 cell types; never-used neuron libraries stay set aside for commissioning.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-24",
+     "text": "On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ]
@@ -287,6 +302,11 @@
      "date": "2026-12-09",
      "text": "On hold. The new atlas lists, type by type, which references come from surgery on patients' organs; healthy-donor lung is still on our list of data we need.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-24",
+     "text": "On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ]
   },
@@ -340,6 +360,11 @@
     {
      "date": "2026-12-09",
      "text": "On hold behind the wiring edit and the simulation test.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-24",
+     "text": "On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ],
@@ -401,6 +426,11 @@
     {
      "date": "2026-12-09",
      "text": "We ran the lever sweep on the derived equations: moving the ATP coin shifts the held and bare sides by equal and opposite amounts (ratio -1.03). The person-to-person spread does not follow that pattern at 13 or 31 persons.",
+     "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
+    },
+    {
+     "date": "2026-12-24",
+     "text": "On hold while we finish the instrument and move it to its own repository for researchers; the sealed tests begin after that.",
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ],
