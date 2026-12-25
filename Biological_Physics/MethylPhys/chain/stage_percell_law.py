@@ -577,6 +577,9 @@ def _acc_arrays(S, cl, L, y, nsite, f0, line=None, phi=1.0, tvar=None):
     return S
 
 
+COMPSEP_SE_MAX = 0.5   # 2026-12-25 (F733): 2 SE >= 1 on the law's scale; such a score cannot tell the law from no error or from twice the law
+
+
 def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0, share_draws=None):
     """Each present cell's A (held) and B (unmethylated side) with their SE: the generalized least-squares (minimum-variance, unit-response)
     solution at shares f, its covariance scaled by the data's reduced chi-square when above 1 (the molecules' coherence, F715, and any misfit
@@ -609,11 +612,16 @@ def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0, share_
         rec = {}
         for tag, q in (("A", j), ("B", K + j)):
             ok = info[q] > 0 and np.isfinite(th[q]) and se_t[q] > 0
-            rec[tag] = round(float(th[q]), 5) if ok else None
+            wide = ok and se_t[q] >= COMPSEP_SE_MAX   # 2026-12-25 (F733): a score whose 95 % interval is wider than the law's whole distance to no error is not a reading
+            rec[tag] = round(float(th[q]), 5) if ok and not wide else None
             rec[tag + "_se"] = round(float(se_t[q]), 5) if ok else None
             rec[tag + "_se_counting"] = round(float(np.sqrt(Mi[q, q])), 5) if ok else None
             rec[tag + "_se_shares"] = round(float(sh_sd[q]), 5)
-            rec[tag + "_status"] = "OK" if ok else "NOT_ASSESSABLE"
+            rec[tag + "_status"] = "OK" if ok and not wide else "NOT_ASSESSABLE"
+            if wide:
+                rec[tag + "_unresolved"] = round(float(th[q]), 5)
+                rec[tag + "_reason"] = (f"uncertainty {float(se_t[q]):.3g} on the law's scale (1 = the law): the 95 % interval is wider than the distance "
+                                        "from the law to no error, so the shares and the molecules leave this cell's score undetermined")
         out[c] = rec
     return dict(cells=out, sites=S["sites"], calls=S["calls"], chi2_per_dof=round(chi2 / dof, 4), scale=round(scale, 4),
                 rule="component separation over every CpG a present cell holds or keeps bare: each cell's held score A and unmethylated-side score B "
