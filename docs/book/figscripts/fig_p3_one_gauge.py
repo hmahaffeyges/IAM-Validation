@@ -4,8 +4,9 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import matplotlib.patheffects as pe
 import math, json, pathlib
-_SRD = pathlib.Path(__file__).resolve().parents[3] / "Biological_Physics" / "MethylPhys" / "chain" / "Runtime Matrices" / "IAM_A_SelfRef"
-_SR = json.load(open(_SRD / "selfref_line_v1.json")); _BD = json.load(open(_SRD / "band_v1.json"))
+import importlib as _il, sys as _sys
+_sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "Biological_Physics" / "MethylPhys" / "chain")); _LC = _il.import_module("stage_law_constants")
+_HW0 = float(_LC.OPERATING_HALFWIDTH(0.0, _LC.SD_PERSON_LN_HELD)); _FULL = 0.5 / float(_LC.EPS_LAW); _FL = float(_LC.FLOOR) / float(_LC.EPS_LAW)   # IAM's Law at the reference point
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import FixedLocator, FixedFormatter, NullLocator
@@ -24,12 +25,12 @@ _peq = 1 / (1 + math.exp(_h * 5e9 / (_k * 0.035)))
 QF = _peq * 40e-9 / 68e-6 / e(1e-3)          # thermal floor of the transmon reading on its own gauge (6.2e-4)
 
 G = [
-    # Cell: commissioned IAM-A (2026-10-17), each sample against its own line; band v1 and the line from the chain's runtime matrices
-    dict(title="Cell · CD8 T cells · IAM-A", sub="held error over what the sample's own loose share predicts, on single molecules", lim=(1/14, 14), hmin=1/14, cmap=cm_cell,
-         band=(_BD["lo"], _BD["hi"]), hmin_lab="H$_{\\min}$ 1–2×10⁻⁸, off the left edge\n(thermal kicks win against one ATP)", fail=0.5/_SR["firm"], fail_lab=f"surface full {0.5/(_SR['firm']+_SR['slope']):.2f}–{0.5/_SR['firm']:.2f}",
+    # Cell: IAM-A, each sample against IAM's Law at its own layout (chain law module); Normal the operating range at zero counting error
+    dict(title="Cell · IAM-A", sub="held error over IAM's Law at the sample's own layout, on single molecules", lim=(1/14, 14), hmin=1/14, cmap=cm_cell,
+         band=(float(np.exp(-_HW0)), float(np.exp(_HW0))), hmin_lab=f"H$_{{\\min}}$ {_FL:.2e}, off the left edge".replace("e-0", "e-"), fail=_FULL, fail_lab=f"surface full {_FULL:.2f}\n(reference point)",
          zones=[(1.35, 6.0, "more error · breach, cancer: to be measured →")],
-         marks=[(1.0, "healthy, its own line", "#1d7a46")],
-         ticks=[0.1, 0.3, 1, 3, round(0.5/(_SR["firm"]+_SR["slope"]), 2), round(0.5/_SR["firm"], 2)]),
+         marks=[(1.0, "IAM's Law", "#1d7a46")],
+         ticks=[0.1, 0.3, 1, 3, round(_FULL, 2)]),
     # Qubit: transmon reading of Chapter ch:ascoreqc (5 GHz, own 35 mK, T1 68 us, 40 ns gate, p = 1e-3, illustrative);
     # thermal floor p_eq t_g / T1 with p_eq = 1/(1+exp(hf/kT)) (Chapter ch:qplatforms).
     dict(title="Qubit · transmon reading · two-qubit gate", sub="ε = −ln(1 − p); 5 GHz at its own 35 mK, T1 68 µs, 40 ns gate, p = 10⁻³",

@@ -154,10 +154,12 @@ def fig_fullsurface():
     q = np.linspace(0, 1, 101)
     A_meta = ((1 - q) * h.mean() + q * 1.0) / HREF
     Amax = 1 / HREF
-    # (b) IAM-A as commissioned (2026-10-18; was the retired position form): A = eps / eps_pred(L), eps_pred(L) = firm + slope * L from the chain's
-    # self-reference line; the full surface is the held error at one half, so it is the sample's own: 0.5 / eps_pred(L)
-    SL = json.load(open(MP / "chain" / "Runtime Matrices" / "IAM_A_SelfRef" / "selfref_line_v1.json")); BD = json.load(open(MP / "chain" / "Runtime Matrices" / "IAM_A_SelfRef" / "band_v1.json"))
-    lo_b, hi_b = BD.get("lo", BD.get("band", {}).get("lo")), BD.get("hi", BD.get("band", {}).get("hi"))
+    # (b) IAM-A against IAM's Law at the sample's own layout: A = eps / eps_law(x, L), eps_law from M alone (chain law module); the full surface is the
+    # held error at one half, 0.5 / eps_law. Curves: the reference point (x = l*) and the tightest firm domain in a sample with no loose tiles (x = 0.05, L = 0).
+    import importlib as _il, sys as _sys
+    _sys.path.insert(0, str(MP / "chain")); _LC = _il.import_module("stage_law_constants")
+    hw0 = float(_LC.OPERATING_HALFWIDTH(0.0, _LC.SD_PERSON_LN_HELD)); lo_b, hi_b = float(np.exp(-hw0)), float(np.exp(hw0))
+    CASES = ((float(_LC.EPS_LAW), "-", "reference point"), (float(_LC.EPS_DOMAIN(0.05, 0.0)), "--", "$x=0.05$, $L=0$"))
     e = np.logspace(np.log10(0.01), np.log10(0.5), 300)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(S.TEXTW, 2.6))
     a1.plot(q * 100, A_meta, color=S.IAM); normal_band(a1)
@@ -166,17 +168,17 @@ def fig_fullsurface():
     a1.set_title("Arrays: Met-A from 1 to 1/0.330263"); S.panel_letter(a1, "a")
     fig.subplots_adjust(wspace=0.35)
     a2.axhspan(lo_b, hi_b, color=NCOL, alpha=0.30, lw=0, zorder=0); a2.axhline(1.0, color=S.GR, lw=0.6, ls="--", zorder=0)
-    a2.text(0.6 * 0.97, hi_b * 1.02, "Normal (band v1)", ha="right", va="bottom", fontsize=6, color=NCOL)
-    for L, ls in ((0.0, "-"), (1.0, "--")):
-        ep = SL["firm"] + SL["slope"] * L; a2.plot(e, e / ep, color=S.IAM, ls=ls, label=f"loose share {L:.0f}: $\\varepsilon_{{\\rm pred}}$ = {ep:.4f}")
-        a2.plot(0.5, 0.5 / ep, "o", color=S.IAM, ms=4); a2.annotate(f"full: {0.5 / ep:.2f}", (0.5, 0.5 / ep), xytext=(-38, 4 if L == 0 else -10), textcoords="offset points", fontsize=6.5)
-    a2.set_xscale("log"); a2.set_yscale("log"); a2.set_xlim(0.01, 0.6); a2.set_ylim(0.2, 16)
-    a2.set_yticks([0.25, 0.5, 1, 2, 4, 8, 16], ["0.25", "0.5", "1", "2", "4", "8", "16"]); a2.yaxis.set_minor_formatter(plt.NullFormatter())
+    a2.text(0.6 * 0.97, hi_b * 1.02, "Normal (operating range)", ha="right", va="bottom", fontsize=6, color=NCOL)
+    for ep, ls, lab in CASES:
+        a2.plot(e, e / ep, color=S.IAM, ls=ls, label=f"{lab}: $\\varepsilon_{{\\rm law}}$ = {ep:.4f}")
+        a2.plot(0.5, 0.5 / ep, "o", color=S.IAM, ms=4); a2.annotate(f"full: {0.5 / ep:.2f}", (0.5, 0.5 / ep), xytext=(-40, -10 if ls == "-" else 4), textcoords="offset points", fontsize=6.5)
+    a2.set_xscale("log"); a2.set_yscale("log"); a2.set_xlim(0.01, 0.6); a2.set_ylim(0.2, 32)
+    a2.set_yticks([0.25, 0.5, 1, 2, 4, 8, 16, 32], ["0.25", "0.5", "1", "2", "4", "8", "16", "32"]); a2.yaxis.set_minor_formatter(plt.NullFormatter())
     a2.set_xticks([0.01, 0.03, 0.1, 0.3, 0.5], ["0.01", "0.03", "0.1", "0.3", "0.5"]); a2.xaxis.set_minor_formatter(plt.NullFormatter())
-    a2.set_xlabel(r"held error $\varepsilon$ (counter)"); a2.set_ylabel(r"IAM-A $=\varepsilon/\varepsilon_{\rm pred}(L)$"); a2.legend(loc="lower right", fontsize=6)
-    a2.set_title("Molecules: IAM-A against the sample's own line"); S.panel_letter(a2, "b")
+    a2.set_xlabel(r"held error $\varepsilon$ (counter)"); a2.set_ylabel(r"IAM-A $=\varepsilon/\varepsilon_{\rm law}(x,L)$"); a2.legend(loc="lower right", fontsize=6, frameon=False)
+    a2.set_title("Molecules: IAM-A against IAM's Law"); S.panel_letter(a2, "b")
     S.save(fig, "part6", "fig_p4_05_fullsurface")
-    return dict(Amax_meta=Amax, Amax_iama_L0=0.5 / SL["firm"], Amax_iama_L1=0.5 / (SL["firm"] + SL["slope"]), Hmean=float(h.mean()))
+    return dict(Amax_meta=Amax, Amax_iama_ref=0.5 / CASES[0][0], Amax_iama_tight=0.5 / CASES[1][0], Hmean=float(h.mean()))
 
 
 def fig_surfaces():

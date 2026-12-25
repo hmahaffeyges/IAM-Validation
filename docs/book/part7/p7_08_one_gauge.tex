@@ -32,7 +32,7 @@ trapped ion, Rydberg decay in a neutral atom, two-level fluctuators in a transmo
 replication), and each field writes its thresholds in its own units.
 \begin{center}\small\begin{tabular}{p{0.11\textwidth}p{0.24\textwidth}p{0.22\textwidth}p{0.29\textwidth}}\toprule
 score & reading & healthy reference ($A=1$) & $H_{\min}$ (on the gauge)\\\midrule
-IAM-A & held error, $\varepsilon$ & the sample's own: $\varepsilon_{\rm pred}(L)$, the held error its loose share predicts & $1/(1+e^{M})=8.1\times10^{-10}$ over $\varepsilon_{\rm pred}(L)$: $1$--$2\times10^{-8}$\\
+IAM-A & held error, $\varepsilon$ & IAM's Law at the sample's own layout: $\varepsilon_{\rm law}(x,L)$, $0.04454$ at the reference point & $1/(1+e^{M})=8.05\times10^{-10}$ over $\varepsilon_{\rm law}$: $1.81\times10^{-8}$ at the reference point\\
 Met-A & $\langle H(\beta)\rangle$ at identity sites & purified healthy cells, same platform & the same floor; neutrophils at $8\times10^{-8}$\\
 C-score & clustering of the residual map & healthy median clustering & ---\\
 qubit gauge & $\varepsilon=-\ln(1-p_{2Q})$ & the device as built & thermal floor $p_{\rm eq}t_g/T_1$ (transmon reading: $6\times10^{-4}$)\\
@@ -40,7 +40,7 @@ chip gauge & $E_{\rm sw}=\mathrm{TDP}/(Nf)$ & the chip as built & Landauer floor
 \end{tabular}\end{center}
 Some systems also have a point on the high side where they stop working: for a qubit, the gate error at which error correction fails ($p\approx1\,\%$;
 the transmon worked example at $A=10$). For cells the high side is the cancer direction. Breach and the cancer region beyond it lie to the right of Normal and are to be measured on this scale from per-person data; the far end, a full
-surface, is known: $1/0.330263=3.03$ on Met-A for neutrophils, and on IAM-A the sample's own, the held error at one half, $0.5/\varepsilon_{\rm pred}(L)$, between $6.68$ and $12.42$ \calc. For a compact star the far-right line is a
+surface, is known: $1/0.330263=3.03$ on Met-A for neutrophils, and on IAM-A the sample's own, the held error at one half over the law's, $0.5/\varepsilon_{\rm law}$: $11.23$ at the reference point, $11.3$ to $22.0$ across the firm domains \calc. For a compact star the far-right line is a
 limiting mass: the Chandrasekhar mass for a white dwarf and the maximum (TOV) mass for a neutron star (Chapter~\ref{ch:blackholes}, Fig.~\ref{fig:stargauge}). The region between $H_{\min}$ and the healthy
 band is less error than healthy; for cells what it means biologically is the next thing to measure.
 
@@ -54,7 +54,7 @@ read by one instrument. The predictive novelty is on the biological side, where 
 
 \begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{figures/part7/one_gauge.pdf}
 \caption{One gauge for every score. $A=1$ is the healthy reading of that same system (green); $H_{\min}$ (gray line) is the lowest error it can hold
-before thermal kicks win, and nothing reads below it (gray zone). Cell: the commissioned IAM-A, each sample read against what its own loose share predicts (commissioned on healthy CD8 T cells), band v1 0.779--1.055 (white box), $H_{\min}$ far off the left edge ($1$--$2\times10^{-8}$), surface full at $0.5/\varepsilon_{\rm pred}(L)$, 6.68--12.42; breach to be measured. Qubit: a transmon at 5\,GHz and its own 35\,mK~\cite{Jin2015}, $T_1=68\,\mu$s~\cite{GoogleWillow2025}, an
+before thermal kicks win, and nothing reads below it (gray zone). Cell: IAM-A, each sample read against IAM's Law at its own layout, its operating range at zero counting error 0.923--1.083 (white box), $H_{\min}$ far off the left edge ($1.81\times10^{-8}$ at the reference point), surface full at $0.5/\varepsilon_{\rm law}$, 11.23 at the reference point; breach to be measured. Qubit: a transmon at 5\,GHz and its own 35\,mK~\cite{Jin2015}, $T_1=68\,\mu$s~\cite{GoogleWillow2025}, an
 illustrative 40\,ns gate and two-qubit error $10^{-3}$, against its thermal floor $p_{\rm eq}t_g/T_1=6.2\times10^{-7}$ (at $6.2\times10^{-4}$); error correction fails near
 $p=1\,\%$. Chip: AMD Ryzen 9 9950X (170\,W, $(20.0\text{--}20.6)\times10^9$ transistors, 4.3\,GHz, $T_j=75\,^\circ$C) against the Landauer floor.
 Each row has its own log scale, centered on 1.}\label{fig:onegauge}\end{figure}
@@ -90,11 +90,11 @@ $A_{\rm rel}=A/\mathrm{median}(A_{\rm ref})$; nothing is fitted. The array's own
 blood cell holds fixed, is checked against the references' range, and if it falls outside, the gauge state is withheld. The gauge is read on
 $A_{\rm rel}$, and each reading states the smallest loss of the cell's pattern that specimen could have shown.
 \paragraph{IAM-A} (single molecules) reads the held error directly: $\varepsilon$ is the rate of an isolated unmethylated call between two
-methylated calls, on molecules with at least 6 CpGs and at least 80\,\% methylated, on the methylated channel only. The sample is read against its own reference: its loose share $L$ (the share of 2,000-CpG tiles below 70\,\% methylated) predicts, on the healthy self-reference line, the held error it should carry.
-\begin{equation}\text{IAM-A}=\frac{\varepsilon}{\varepsilon_{\rm pred}(L)},\qquad \varepsilon_{\rm pred}(L)=0.0403+0.0346\,L,\end{equation}
-measured on 56 healthy cell types and frozen (Chapter~\ref{ch:iama}); commissioned on healthy blood CD8 T cells. The earlier form, $H(\varepsilon)/(P_{\rm cell}H(\varepsilon_0))$ with a frozen per-cell position, is now a development flag.
+methylated calls, on molecules with at least 6 CpGs and at least 80\,\% methylated, on the methylated channel only. The sample is read against IAM's Law at its own layout: from $M$ alone, the law gives the held error a firm site should carry at its domain's looseness $x$ and the sample's loose share $L$ (the share of 2,000-CpG tiles below 70\,\% methylated).
+\begin{equation}\text{IAM-A}=\frac{\varepsilon}{\varepsilon_{\rm law}(x,L)},\qquad \varepsilon_{\rm law}(x,L)=\frac{1}{1+\exp\!\bigl[E_{\rm hold}-Q_{\rm cell}(1-L)\ln(x/l^{*})\bigr]},\end{equation}
+counted through the same molecules and the laboratory's term (Chapter~\ref{ch:iama}); its first form, against a measured healthy line, was commissioned on healthy blood CD8 T cells. The earlier form, $H(\varepsilon)/(P_{\rm cell}H(\varepsilon_0))$ with a frozen per-cell position, is now a development flag.
 \begin{itemize}
-\item $A=1$: errors at the rate the sample's own state predicts; Normal is band v1, $0.779$--$1.055$ (Met-A's band is not borrowed).
+\item $A=1$: errors at the rate IAM's Law gives at the sample's own layout; Normal is the operating range, at least $0.923$--$1.083$ (Met-A's band is not borrowed).
 \item $A>1$: more error; the pattern is blurring.
 \item $A<1$: less error than the standard; the pattern is locking tighter than normal.
 \end{itemize}

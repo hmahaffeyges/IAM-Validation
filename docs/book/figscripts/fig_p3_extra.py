@@ -159,18 +159,19 @@ for i, a in enumerate(ax):
     S.panel_letter(a, "abcd"[i], dx=-0.30)
 fig.tight_layout(w_pad=0.6); S.save(fig, "part3", "fig_four_floors")
 
-# ============ p3_07 figure 2: the cell gauge, commissioned IAM-A = eps / eps_pred(L) (2026-10-19; the position form is retired) ============
-_SRD = REPO / "Biological_Physics" / "MethylPhys" / "chain" / "Runtime Matrices" / "IAM_A_SelfRef"
-_SR = json.load(open(_SRD / "selfref_line_v1.json")); _BD = json.load(open(_SRD / "band_v1.json"))
+# ============ p3_07 figure 2: the cell gauge, IAM-A = eps / eps_law(x, L), IAM's Law at the sample's own layout (chain law module) ============
+import importlib as _il, sys as _sys
+_sys.path.insert(0, str(REPO / "Biological_Physics" / "MethylPhys" / "chain")); _LC = _il.import_module("stage_law_constants")
+_hw0 = float(_LC.OPERATING_HALFWIDTH(0.0, _LC.SD_PERSON_LN_HELD))
 eh = np.linspace(1e-3, 0.5, 600); fig, ax = plt.subplots(figsize=(0.62 * S.TEXTW, 2.7))
-for Lq, ls in ((0, "-"), (1, "--")):
-    ep = _SR["firm"] + _SR["slope"] * Lq; ax.plot(eh, eh / ep, color=S.IAM, ls=ls, label=f"L = {Lq}: healthy at ε = {ep:.4f}, full surface {0.5/ep:.2f}")
+for ep, ls, nm in ((float(_LC.EPS_LAW), "-", "reference point"), (float(_LC.EPS_DOMAIN(0.05, 0.0)), "--", "x = 0.05, L = 0")):
+    ax.plot(eh, eh / ep, color=S.IAM, ls=ls, label=f"{nm}: law at ε = {ep:.4f}, full surface {0.5/ep:.2f}")
     ax.plot(0.5, 0.5 / ep, "o", color=S.DATA, ms=4); ax.plot(ep, 1.0, "o", color=S.DATA, ms=3)
-    print(f"L={Lq}: eps_pred {ep:.4f}; full surface {0.5/ep:.2f}")
-ax.axhspan(_BD["lo"], _BD["hi"], color=S.ALT, alpha=0.25, lw=0)
-ax.set_xlabel(r"held error per site $\varepsilon$"); ax.set_ylabel(r"IAM-A $=\varepsilon/\varepsilon_{\rm pred}(L)$")
-ax.set_xlim(0, 0.52); ax.set_ylim(0, 13.2); ax.legend(fontsize=6.5, frameon=False, loc="upper left")
-ax.set_title("The cell gauge: each sample against its own line; the floor is off the left edge")
+    print(f"{nm}: eps_law {ep:.4f}; full surface {0.5/ep:.2f}")
+ax.axhspan(np.exp(-_hw0), np.exp(_hw0), color=S.ALT, alpha=0.25, lw=0)
+ax.set_xlabel(r"held error per site $\varepsilon$"); ax.set_ylabel(r"IAM-A $=\varepsilon/\varepsilon_{\rm law}(x,L)$")
+ax.set_xlim(0, 0.52); ax.set_ylim(0, 23.5); ax.legend(fontsize=6.5, frameon=False, loc="upper left")
+ax.set_title("The cell gauge: each sample against IAM's Law; the floor is off the left edge")
 fig.tight_layout(); S.save(fig, "part3", "fig_cell_gauge")
 
 # p3_09 fig_reach_cell retired 2026-10-04 (development readings; author ruling)

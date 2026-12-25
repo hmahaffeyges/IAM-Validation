@@ -20,7 +20,7 @@ neutrophil reference on EPIC: 6 physical arrays, 6,000 identity sites, floor 0.3
 held-out Met-A of the six reference arrays, SD 0.020 & \measured & Ch.~\ref{ch:meta} \\ \rowrule
 C-Score commissioned against IAM-Atlas v2.1 alone on sorted monocytes (450K), limit times the cell's atlas-measured factor & \measured, commissioned & Ch.~\ref{ch:cscore} \\ \rowrule
 Met-A commissioned against IAM-Atlas v2.1 alone on sorted neutrophils (450K) and sorted monocytes (EPIC v1 and 450K); first commissioned on isolated neutrophils, EPIC v1, against a same-run tare & \measured, commissioned & Ch.~\ref{ch:meta} \\ \rowrule
-IAM-A $=\varepsilon/\varepsilon_{\rm pred}(L)$, each sample against its own loose share; band v1 $0.779$--$1.055$ & definition; line \measured & Ch.~\ref{ch:iama} \\ \rowrule
+IAM-A $=\varepsilon/\varepsilon_{\rm law}(x,L)$, each sample against IAM's Law at its own loose share and domain looseness; Normal its operating range, at least $0.923$--$1.083$ & definition \derived; laboratory term \measured & Ch.~\ref{ch:iama} \\ \rowrule
 $E_{\rm hold}=3.08\,\kB T$, $\varepsilon_0=0.044$, $\varphi=E_{\rm hold}/M=0.147$ & \measured, \calc & Ch.~\ref{ch:iama} \\ \rowrule
 neutrophil position $P=1.149$ (3 donors, whole files, 1.140--1.155), earlier position form, now a development flag & \measured & Ch.~\ref{ch:iama} \\ \rowrule
 IAM-Atlas v2.1, 79 cells: commissioned for three cell references (450K) and the colon and lung blind sites & \measured & Ch.~\ref{ch:atlas} \\ \rowrule
@@ -30,7 +30,7 @@ IAM-A (sequencing, its own reference): commissioned on healthy blood CD8 T cells
 Met-A C-score baseline 1.0103 (blocks of 10); healthy band 0.877--1.152, read one-sided, set on healthy cohorts; commissioned on whole blood, being re-commissioned with its limit from the atlases alone & \calibrated & Ch.~\ref{ch:cscore} \\ \rowrule
 Group-A (groups of whole bloods in one series): commissioned women against men $-0.36$\,\%, a planted 1\,\% loss found at 7.253 standard errors, each reading centered on healthy people run the same way; being re-commissioned against the atlas alone & \measured & Ch.~\ref{ch:groupa} \\ \rowrule
 $A=1$ healthy in the middle; Normal is each cell's measured width (the design tolerance $1\pm0.05$ superseded) & the middle established; the widths being measured & Ch.~\ref{ch:gauge} \\ \rowrule
-floor $\Hmin$: Met-A $7.6\times10^{-8}$, IAM-A $1$--$2\times10^{-8}$ (the sample's own); surface full: Met-A 3.03, IAM-A $0.5/\varepsilon_{\rm pred}(L)$, 6.68--12.42; C-score far end 45 & \calc & Ch.~\ref{ch:gauge} \\ \rowrule
+floor $\Hmin$: Met-A $7.6\times10^{-8}$, IAM-A $1.81\times10^{-8}$ at the reference point ($1.8$--$3.5\times10^{-8}$ across the firm domains); surface full: Met-A 3.03, IAM-A $0.5/\varepsilon_{\rm law}$, 11.23 at the reference point (11.3--22.0); C-score far end 45 & \calc & Ch.~\ref{ch:gauge} \\ \rowrule
 breach and the cancer region on this gauge & \openprob{} (to be measured) & Ch.~\ref{ch:gauge} \\ \rowrule
 the Met-A floor ($H_{\min}$ on the Met-A scale) & \openprob & Ch.~\ref{ch:gauge} \\ \rowrule
 at fixed holding energy, held error $\varepsilon_0$: $0.75\times$ at 10\,\textdegree C, $1.014\times$ at 38.5\,\textdegree C; entropy floor $H(\varepsilon_0)$: $0.81\times$ and $1.011\times$ & \calc & Ch.~\ref{ch:temperature} \\ \rowrule
@@ -64,7 +64,7 @@ rather than a label. \observed}
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.98\textwidth]{figures/part6/fig_p4_24_summary.pdf}
 \caption{Measured readings of Part~\ref{part:4} on the one gauge, each against its own healthy reference: held-out reference neutrophils
-(Chapter~\ref{ch:meta}); healthy CD8 T cells of IAM-A's sealed grand test, each against its own loose share, with IAM-A's own Normal band (band v1, 0.779--1.055) shaded on its row (Chapter~\ref{ch:iama}); tared mixtures
+(Chapter~\ref{ch:meta}); healthy CD8 T cells of IAM-A's sealed grand test, read on its first form against the measured healthy line, with that form's Normal band (band v1, 0.779--1.055) shaded on its row (Chapter~\ref{ch:iama}); tared mixtures
 (Chapter~\ref{ch:instrument}); IMR90 channels (Chapter~\ref{ch:gauge}). Normal shaded; log scale. \measured}
 \label{fig:p4_summary}
 \end{figure}

@@ -1,11 +1,11 @@
 \chapter{IAM-A: held error on single molecules}\label{ch:iama}
 
 % physics-tie: begin (CANON/physics_ties.py; edit CANON/physics_ties.json)
-\paragraph{The physics behind this reading.} IAM-A reads the held error, the marks lost on single molecules, against what the cell's own loosely held share predicts; the form of that line comes from the energy with which a cell holds a mark, 3.08\,$k_BT$ measured across 56 healthy cell types (Chapter~\ref{ch:landauer}), so the sample is its own reference.
+\paragraph{The physics behind this reading.} IAM-A reads the held error, the marks lost on single molecules, against what IAM's Law gives at the sample's own loosely held share and each domain's looseness; the law's hold, $3.066\,k_BT$, comes from one ATP at 310\,K through the slow-write rule and matches the $3.08\,k_BT$ measured across 56 healthy cell types (Chapter~\ref{ch:landauer}), so the sample needs no other reference.
 % physics-tie: end
 
 
-\textbf{IAM-A is commissioned on healthy blood CD8 T cells}: read against each sample's own loose share, 7 of 8 healthy CD8 T-cell samples from a laboratory it had never seen (GSE144691) read Normal on the sealed test (bar 0.75, at least 8 read); the sample-shape check declined five, as the rule allows (\texttt{COMMISSIONING\_NOTE\_IAMA.md}). Every other specimen is development. \measured
+\textbf{IAM-A reads every sample against IAM's Law at the sample's own layout}, with nothing fitted to biology (Section~\ref{sec:iama_reading}). \derived{} Its first form, read against a measured healthy line, was commissioned on healthy blood CD8 T cells: 7 of 8 healthy CD8 T-cell samples from a laboratory it had never seen (GSE144691) read Normal on the sealed test (bar 0.75, at least 8 read); the sample-shape check declined five, as the rule allows (\texttt{COMMISSIONING\_NOTE\_IAMA.md}). \measured{} The law form is calibrated on the atlas laboratory; every other laboratory and specimen is development.
 
 \section{What a molecule shows that an array cannot}
 
@@ -144,27 +144,41 @@ type's own level was set instead by its own map of loosely held territory (Secti
 as fast in precancerous tissue, then read in IAM's terms as the share of the writer's stray marks that survives each round of writing and
 erasing; the islands' own stray-mark level (PHY-093) is the measured input that connects the two. \openprob
 
-\section{The reading: each sample against its own reference}
+\section{The reading: each sample against IAM's Law}\label{sec:iama_reading}
 
-The commissioned IAM-A needs no outside reference. A sample's own molecules carry two numbers. The first is its held error
+IAM-A needs no outside reference. A sample's own molecules carry two numbers. The first is its held error
 $\varepsilon$, Eq.~\eqref{eq:eps}. The second is its \emph{loose share} $L$: the genome is cut into tiles of 2,000 consecutive CpGs,
-and $L$ is the share of tiles (each with at least 200 calls) whose mean methylation is below 0.70. Across 56 healthy cell types
-(153 samples of one public atlas~\cite{Loyfer2023}, counted by the chain), the held error follows the loose share on one line,
+and $L$ is the share of tiles (each with at least 200 calls) whose mean methylation is below 0.70. IAM's Law gives the held error a firmly
+held site should carry, from $M$ alone, at the looseness $x$ of its own domain and the sample's loose share $L$; the reading is the sample's
+counted isolated losses over what that law gives on the same molecules:
 \begin{equation}
-  \varepsilon_{\rm pred}(L)=0.0403+0.0346\,L,\qquad
-  \text{IAM-A}=\frac{\varepsilon}{\varepsilon_{\rm pred}(L)},
+  \varepsilon_{\rm law}(x,L)=\frac{1}{1+\exp\!\bigl[E_{\rm hold}-Q_{\rm cell}\,(1-L)\ln(x/l^{*})\bigr]},\qquad
+  \text{IAM-A}=\frac{\sum_u k_u}{\sum_u \mathbb{E}\bigl[k_u \,\big|\, T_{\rm lab}\,\varepsilon_{\rm law}(x_u,L)\bigr]},
   \label{eq:iama}
 \end{equation}
-fitted once (Theil--Sen, across cell types) and frozen in the chain (self-reference line v1). \measured{} A sample is read against what its
-own loose share predicts: 1 is on the healthy line, above 1 is more held sites lost than its own state predicts (right on the gauge). So the middle mark of IAM-A's gauge is not an average of other people: it is computed from the sample itself. The form of the line follows from the cell's design, which holds firm the part of the genome it uses and leaves the share $L$ loose; its two constants are the measured part, counted once. An attempt to derive the firm rate from the copying enzyme's own error, $1/(1+D)$, did not hold on the commissioned counter (DEV-WRITER-01 and -02), so it stays measured. \measured{}
+with $E_{\rm hold}=3.066$ (in units of $\kB T$), $Q_{\rm cell}=0.3489$ and $l^{*}=1/e$, each from $M$ (Section~\ref{sec:middle_candidate}). \derived{} The sum runs over
+the sample's firm units, domains of looseness $x_u=0.05$--$0.30$; $k_u$ counts the isolated losses on the unit's qualifying molecules, and the
+denominator is the counter's exact expectation on those same molecules, each held call lost with probability $T_{\rm lab}\,\varepsilon_{\rm law}(x_u,L)$
+and the qualifying rule included. $T_{\rm lab}$ is the laboratory's term on held calls, measured once for each laboratory: for the atlas
+laboratory it is 1, read on its own 73 libraries, one per cell type (median 0.992, 95\,\% 0.975--1.013). \measured{} So 1 is IAM's Law at the
+sample's own layout, and above 1 is more held sites lost than the law gives (right on the gauge). The middle mark of IAM-A's gauge is not
+an average of other people: it comes from $M$ and the sample itself. Normal is the operating range $|\ln A|\le2\sqrt{\sigma^2+w^2}$, with $\sigma$
+the sample's own counting error and $w=0.04$ the person-to-person width in $\ln$, measured once on 49 healthy libraries of 14 types: at least
+0.923--1.083. \measured{}
 Before reading, a sample-shape check compares the sample's tile distribution with the healthy samples of its cell type and refuses
-a sample whose shape lies outside them; a refused sample is listed with its reason and not read. The healthy band, v1, is
-$0.779$--$1.055$, set on healthy samples only.
+a sample whose shape lies outside them; a refused sample is listed with its reason and not read.
 
-\textbf{Commissioned} on healthy blood CD8 T cells, whole-genome bisulfite: on a rule sealed before any of the data was
+\subsection*{The measured healthy line (the first form)}
+
+Across 56 healthy cell types (153 samples of one public atlas~\cite{Loyfer2023}, counted by the chain), the held error follows the loose
+share on one line, $\varepsilon=0.0403+0.0346\,L$, fitted once (Theil--Sen, across cell types) and frozen in the chain (self-reference line v1). \measured{}
+IAM-A's first form read each sample against this line, $\varepsilon/(0.0403+0.0346\,L)$, with the healthy band v1, $0.779$--$1.055$, set on healthy
+samples only. It was commissioned on healthy blood CD8 T cells, whole-genome bisulfite: on a rule sealed before any of the data was
 downloaded, 7 of the 8 samples it read, from a laboratory it had never seen, read Normal; the shape check refused five (all four naive
 samples and one central-memory sample). The counts, the line and the shape reference were rebuilt identically from public data on a clean
-machine (158 of 158). Other cell types and chemistries are development.
+machine (158 of 158). \measured{} An attempt to derive the line's firm rate from the copying enzyme's own error, $1/(1+D)$, did not hold on the
+commissioned counter (DEV-WRITER-01 and -02). The line is a measurement of healthy cells; IAM's Law is what every sample is read against.
+Commissioning the law form on laboratories it has never seen is open. \openprob
 
 \subsection*{The earlier form: a frozen position (retired to a development flag)}
 

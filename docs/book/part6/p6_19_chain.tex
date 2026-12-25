@@ -30,7 +30,7 @@ Stage M & a neutrophil share above 0; at least 90\,\% of the identity sites meas
 Stage MC & blocks of 10 sites; enough blocks; baseline 1.0103; band 0.877--1.152, read one-sided & SOP \\
 Stage T & median tare against same-run references & SOP \\
 Stage D21 & IAM-Atlas v2.1 tables; the six-cell blood panel & FROZEN\_INPUTS\_v4 \\
-Stage Q2 & enough qualifying molecules; the sample-shape check; self-reference line v1; band v1 0.779--1.055 & FROZEN\_INPUTS\_v4 \\
+Stage Q2 & enough qualifying molecules; the sample-shape check; IAM's Law and the laboratory's term from the law module; the first form's self-reference line v1 and band v1 0.779--1.055, kept in the chain & FROZEN\_INPUTS\_v4 \\
 Stage SKY & C-score departures on HEALPix, NSIDE 128, nested order; nothing scored & FROZEN\_INPUTS\_v4 \\
 \bottomrule
 \end{tabular}
@@ -103,11 +103,10 @@ The operating procedure is in the operations manual.
 % COMMISSIONING-RETURN fig:p4_detlimit: figure taken out 2026-10-03 (plotted development values from the removed fitted tare). Put back, redrawn from the commissioned chain; see development/COMMISSIONING_RETURNS.md.
 
 
-\section{Stage Q2: IAM-A against the sample's own reference}
+\section{Stage Q2: IAM-A against IAM's Law at the sample's own layout}
 
 Single-molecule input (a read-level \texttt{.pat} file or an aligned whole-genome bisulfite BAM) passes the intake checks of Stage Q0,
-is counted once for its held error and its loose share, passes the sample-shape check, and is read as IAM-A, Eq.~\eqref{eq:iama}, on
-band v1. Commissioned on healthy blood CD8 T cells; every other cell type is read and printed with the note that it has not yet been tested with this instrument. The earlier position
+is counted once for its held error and its loose share, passes the sample-shape check, and is read as IAM-A, Eq.~\eqref{eq:iama}: its counted isolated losses over the counter's exact expectation under IAM's Law at its own layout, through its laboratory's term, with Normal its operating range. The first form, read against the measured healthy line on band v1, was commissioned on healthy blood CD8 T cells; the law form is calibrated on the atlas laboratory, and every other laboratory and cell type is read and printed with the note that it has not been tested with this instrument. The earlier position
 reading (Stage Q, Eq.~\eqref{eq:iamapos}) runs only behind a development flag.
 
 A sequenced sample from a laboratory the atlas has never held is read the same way: against the same laboratory's own healthy samples of the same

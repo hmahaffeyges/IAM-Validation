@@ -1280,7 +1280,8 @@
   },
   "ch:iama|eq:iama": {
    "entry": 515,
-   "sheet": "IAM-A against the sample's own reference: measured held error over what its loose share $L$ predicts on the healthy self-reference line (commissioned 2026-10-17)."
+   "sheet": "IAM-A against IAM's Law at the sample's own layout: counted isolated losses over the counter's exact expectation, each held call lost with probability $T_{\\rm lab}\\,\\varepsilon_{\\rm law}(x_u,L)$, from $M$ alone.",
+   "why": "the reading moved from the measured healthy line to IAM's Law"
   },
   "ch:cscore|eq:z": {
    "entry": 516,
