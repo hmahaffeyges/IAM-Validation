@@ -5625,7 +5625,7 @@
 {
 "id": "C20",
 "name": "Retention energy per CpG (map, kT)",
-"equation": "E_u = kT ln((1 - eps_u)/eps_u) at every unit u, with its counting band"
+"equation": "E_u/kT = ln((1 - eps_u)/eps_u) at every unit u, with its counting band"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -6280,7 +6280,7 @@
 {
 "id": "C10",
 "name": "Loss over-dispersion across molecules",
-"equation": "D = var(losses per molecule) / binomial var"
+"equation": "dispersion = var(losses per molecule) / binomial var (not the odds D)"
 },
 {
 "id": "C11",
@@ -6625,7 +6625,7 @@
 {
 "id": "C10",
 "name": "Loss over-dispersion across molecules",
-"equation": "D = var(losses per molecule) / binomial var"
+"equation": "dispersion = var(losses per molecule) / binomial var (not the odds D)"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -8935,7 +8935,7 @@
 {
 "id": "R02",
 "name": "noob background and dye-bias calibration; SNP-probe array noise read",
-"equation": "noob background and dye-bias; beta = M / (M + U + 100); self-tare II"
+"equation": "noob background and dye-bias; beta = I_meth / (I_meth + I_unmeth + 100); then the run's own tare (Stage T)"
 }
 ],
 "family": "",
@@ -8955,7 +8955,7 @@
 {
 "id": "R02",
 "name": "noob background and dye-bias calibration; SNP-probe array noise read",
-"equation": "noob background and dye-bias; beta = M / (M + U + 100); self-tare II"
+"equation": "noob background and dye-bias; beta = I_meth / (I_meth + I_unmeth + 100); then the run's own tare (Stage T)"
 }
 ],
 "family": "",
