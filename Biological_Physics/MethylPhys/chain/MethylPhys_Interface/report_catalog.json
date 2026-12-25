@@ -3595,7 +3595,7 @@
 {
 "id": "B28",
 "name": "Unmethylated runs where every cell type is methylated (loss side of score first)",
-"equation": "per fragment at CpGs every atlas cell holds: runs of >= 3 consecutive unwritten calls; per million fragments, beside the law's expectation from eps_law (each call unwritten with probability T eps)"
+"equation": "per fragment at CpGs every atlas cell holds: runs of >= 3 consecutive unwritten calls; per million fragments, beside the law's expectation from eps_law (each call unwritten with probability T_lab eps_law, T_lab the laboratory term of row A11)"
 }
 ],
 "family": "",
@@ -6230,7 +6230,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 },
 {
 "id": "A08",
@@ -6725,7 +6725,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -6820,7 +6820,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -6850,7 +6850,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -6880,7 +6880,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -6950,7 +6950,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -6980,7 +6980,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -7010,7 +7010,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -7065,7 +7065,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -7095,7 +7095,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -7125,7 +7125,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -7145,7 +7145,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 },
 {
 "id": "C16",
@@ -7190,7 +7190,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -7975,7 +7975,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 },
 {
 "id": "D02",
@@ -8025,7 +8025,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 },
 {
 "id": "D02",
@@ -8135,7 +8135,7 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 },
 {
 "id": "A11",
@@ -8994,12 +8994,12 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 },
 {
 "id": "AT04",
 "name": "Laboratory-term calibration of the held-CpG methylation level",
-"equation": "level_cal = 1 - (1 - level) / T_lab ; T_lab = ATLAS_TERM_LAW ; applied at held CpGs"
+"equation": "level_cal = 1 - (1 - level) / T_lab ; T_lab = the laboratory's own term (row A11; for the atlas laboratory ATLAS_TERM_LAW = 1) ; applied at held CpGs"
 },
 {
 "id": "B14",
@@ -9089,12 +9089,12 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 },
 {
 "id": "AT04",
 "name": "Laboratory-term calibration of the held-CpG methylation level",
-"equation": "level_cal = 1 - (1 - level) / T_lab ; T_lab = ATLAS_TERM_LAW ; applied at held CpGs"
+"equation": "level_cal = 1 - (1 - level) / T_lab ; T_lab = the laboratory's own term (row A11; for the atlas laboratory ATLAS_TERM_LAW = 1) ; applied at held CpGs"
 }
 ],
 "family": "",
@@ -9119,12 +9119,12 @@
 {
 "id": "A07",
 "name": "Islands meter (library false-call floor)",
-"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001 (PHY-093)"
+"equation": "u_islands = methylated calls / calls at islands no reference type methylates; slope 1.01 on the meter, intercept 0.0001"
 },
 {
 "id": "AT04",
 "name": "Laboratory-term calibration of the held-CpG methylation level",
-"equation": "level_cal = 1 - (1 - level) / T_lab ; T_lab = ATLAS_TERM_LAW ; applied at held CpGs"
+"equation": "level_cal = 1 - (1 - level) / T_lab ; T_lab = the laboratory's own term (row A11; for the atlas laboratory ATLAS_TERM_LAW = 1) ; applied at held CpGs"
 }
 ],
 "family": "",
