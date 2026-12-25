@@ -2164,6 +2164,8 @@ Every cell type of IAM-Atlas v2.1, read from the atlas's own columns, for `--cel
 of them instead of the six blood cells. Development: the Deconvolver is commissioned on the six-cell panel only, so every share from another
 panel is flagged.
 
+### stage_v4.py::signed_call_levels
+The signed-off sequencing call's input, exactly as at sign-off: each level is corrected by the islands meter, o_ref = q_atlas + (o - q_s)(1 - q_atlas)/(1 - q_s), where q_s is the sample's islands meter (marks at islands no reference cell writes) and q_atlas the atlas's own value from conversion_ref_v1.json, unclipped. It is used for the call only (stage_d21 with signed=True); every other reading keeps the rule that island marks are never taken as non-conversion. When the islands meter was not counted the levels pass unchanged and the record says so. Returns the corrected levels and a one-line record of the correction.
 ### stage_v4.py::stage_d21
 Changed on the sequencing path only (when a v3 reference is passed). The array path, the commissioned v2.1 Deconvolver, is unchanged. With a v3 reference the shares now come from deconvolve_v3 instead of the v2.1 solver (non-negative least squares with weights refit from its own shares and a 200-refit bootstrap). The record names the tool as version 3, states that each interval is share ± 2 standard uncertainties, gives each cell's standard uncertainty, the interval's construction and its coverage factor, and drops the resampled median, which no longer exists on this path. When calls are given it states that the weights are fixed at equal shares and the interval uses each marker's calls.
 
@@ -4480,6 +4482,8 @@ Generated from IAM-Web eq:NB_BARE (never edited here). NB_BARE(KAPPA, L) = KAPPA
 
 `NB_BARE(KAPPA, L) = KAPPA * Q_CELL * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
+### CANON/law_formula_check.py
+Finds law formulas typed by hand in the chain. Any arithmetic in a chain stage on a law-module value (LC.NAME, or a module-level alias of one) is a law formula: it must be a function on IAM-Web, generated into the law module (stage_law_constants.py), and called, so that no stage carries its own copy of the law that can go stale. Exempt: a law function's own call, and passing a value through. Usage: `python3 CANON/law_formula_check.py [CHAIN_DIR] [--json OUT]`; it exits 1 when any hit is found, and it expects 0. CANON/physics_audit.py runs it on every push.
 ### stage_law_constants.py::LND_DOMAIN
 Generated from IAM-Web eq:LND_DOMAIN (never edited here). LND_DOMAIN(X, L, KAPPA) = LND_LEVEL + NB_BARE (1 - ln(X / L_STAR)): the law's writer's selection step ln D at an unmethylated site whose domain looseness is X, in a cell of loose share L and response kappa
 
@@ -5327,6 +5331,8 @@ Edit 286 (development, run_sample.py's spread option; findings F313-F319): the e
 ### stage_metaa_atlas.py::_spread
 Edit 286: the variance of a healthy sample's level at each site, sum_k f_k^2 sd_k^2 over the cells in the sample's shares that have a column there (each cell's donor_sd from the atlas), the shares renormalized over those cells as the expectation's own mix rule.
 
+### stage_seq_copies.py::expected_H_copies
+Used only when a sequencing library's own copy distribution is set (stage_metaa_atlas.COPIES, the development option for linearly amplified libraries; off by default, so the one button's entropy expectation is the exact binomial one). It gives the expected disorder H(k/n) at a site of healthy level e with n calls when the calls are copies of fewer molecules drawn from the measured copy distribution q: each site's molecules Poisson(n / mean(q)), each methylated with probability e and copied by q, tabulated by e in steps of 0.01 and by call count, and taken as a ratio to the same simulation without copies times the exact binomial expectation, so the tabulation's binning cancels. copy_distribution measures q from the library-floor sites, where every healthy cell holds the CpG unmarked and a false call is mostly one molecule's copies; sites holding two false molecules are removed by a Poisson deconvolution. Nothing fitted.
 ### stage_q2_selfref.py::held_counts
 Edit 289 (development, run_sample.py's variant-mask option; findings F310, F315, F320): IAM-A's isolated steady-state maintenance errors and chances on one held molecule. Without VMASK exactly the count used before. With VMASK (load_variant_mask, the common-variant mask in Runtime Matrices/Variant_Mask) a call at a CpG that is a common single-base variant is not a chance, so a DNA variant is not read as a lost mark; it still counts as a marked neighbor. The '.' positions of the pattern keep each call at its own CpG index.
 
@@ -5765,8 +5771,10 @@ A run that stops writes a bundle. When the one button exits with code 2 (the sam
 ### run_sample.py::_bg_line
 Stage 7: the unmethylated admixture the calibration line measured (1 - b, when at least 2 standard errors above 0) and the bare axis's law level, given to the separated score as its known background part; nothing when the line was not applied.
 
-### run_sample.py::array_each_cell
+### run_sample.py::main, the array per-cell readings
 On an array sample, every cell the Deconvolver finds is scored against its own IAM-Atlas v2.1 reference: the self-tare maps the array's values (Stage T step 1), stage_metaa_atlas.read_in_mix reads each found cell's methylation entropy at its identity sites in the sample's own shares, cell_prediction gives each cell the array's own healthy prediction, and cscore_in_mix with cscore_limits gives each cell's clustering reading and its limit. The rows feed cells_found, the sample's result cell by cell. Runs by default on every array whose specimen the atlas covers; sequenced samples are read by methylation_entropy.each_cell instead.
+
+In the code: inside main(), under the array-only test (the sequencing route is refused there, guarded by wire_checks_decisions.py), the call `stage_metaa_atlas.read_in_mix` writing bundle key met_a_each_cell.
 ### stage_atlas_layers.py::mask_bits
 The mask bits as {bit: name} (the atlas dictionary's, plus bit 64 'ENCODE Blacklist v2 (problematic regions)' when the chain's list is present) and the bits set aside from every per-CpG law reading: chrX, chrY, chrM, allelic candidates and the blacklist regions.
 
@@ -6746,6 +6754,25 @@ Planted check of the whole-sample SEs (K25): a Sphere of 3,000 units (held at 0.
 ### stage_percell_sep.py::fit
 Fits the whole sample's losses at every CpG all called cells hold as the sum of each cell's part (component separation) plus an unexplained loss, weighted by counting and the person term (noise map 1). The fit's scatter (Pearson dispersion) is judged against the sample's own copy overdispersion phi_ref, measured from its two read halves at the same CpGs: beyond phi_ref x (1 + 2 sqrt(2/dof)) a writer the shares do not name is present and the values are kept but not reported as the cells' scores. Judged against counting alone (the earlier limit), every cell of every known-answer sample was flagged although every writer was named (scatter 1.37 against read-half noise 1.53); against the measured noise only the sample with a missed 25 % megakaryocyte share is flagged (3.12 against 1.49). Planted check W_SEP_PHI.
 
+### wire_checks_sphere_globe.py
+Planted checks of the Information Sphere and Globe wiring, with known answers on small synthetic inputs (under a minute, under 1 GB). Registered in wire_checks.py as W_SPHERE and W_GLOBE, and runs alone: `python3 wire_checks_sphere_globe.py`.
+
+- **W_SPHERE:** stage_law_sphere on a synthetic two-chromosome atlas (chr1, chrX). Each pixel's chromosome comes from expect_v3; the whole and per-job angles to the atlas's level, and the angle between the law and the atlas, equal a brute-force rms; the restore balance is given only through the law module's function (BALANCE_OF_EPS), otherwise marked NOT_RUN.
+- **W_GLOBE:** stage_globe_v3 on 30,000 synthetic pixels (chr1, chrX, chrY). A sample drawn on the law reads within every null (calls, epimutation load, clustering, dispersion, tilt, spectrum at the law's white level, entropy). Planted departures are found (more writing on a run of chr1 and on chrX, less writing on held pixels), the clustering, dispersion and tilt rise, the entropy equals brute force, and the right calls equal the Locator's on the same input. Two draws of one person on the law do not differ; planted pixels do. A planted territory beyond its operating limit is changed and one at the law is not. A planted monopole and dipole are measured, kept in the tilt record and removed from the map the clustering, spectrum and morphology read. Minkowski functionals: at most 2 of 10 flags outside the shuffle null at k = 2 on the law, more than 2 on the planted sample.
+### Which code reads each atlas map
+IAM-Web table map_consumers names, for each atlas map a reading depends on, the code that must read it and why; the chain's checks hold each link (status REQUIRED).
+
+| Map | Read by | For |
+|---|---|---|
+| AT05 noise map 1 person variance (tier1 sigma2) | stage_percell_law.py | the person term in the unique-runs per-cell score's error |
+| AT05 noise map 1 person variance (tier1 sigma2) | stage_percell_sep.py | each site's person term in the separated per-cell score |
+| AT05 noise map 1 person variance (tier1 sigma2) | stage_seq_atlas.py | the Deconvolver weights each marker by its reference spread, built from tier1 sigma2 plus counting (jobs/deconv_ref_v3.py) |
+| AT06 noise map 2 counting part (tier1 d2, c2) | stage_percell_sep.py | counting variance per site (binomial, confirmed by noise map 2) |
+| AT08 person covariance along the genome | stage_percell_law.py | every score's error over correlated neighboring sites |
+| AT08 person covariance along the genome | stage_percell_sep.py | every score's error over correlated neighboring sites |
+| AT16 masks (sex chromosomes, chrM, allelic) | MethylPhys_Interface/run_sample.py | the per-CpG counts zeroed at masked sites before every per-CpG reading |
+| AT16 masks (sex chromosomes, chrM, allelic) | stage_percell_law.py | allelic one-halves kept out of the unique-runs score |
+| AT17 plasma background | MethylPhys_Interface/run_sample.py | the separated reading fits the background as its flat unexplained loss at all-held CpGs; set beside the fragment channel background (all-bare side) |
 ### stage_percell_sep.py::read
 Gathers every CpG all called cells hold (atlas v3 classes), the law's expected loss there for each cell, the counts and noise map 1's person variance, measures the sample's copy overdispersion from its read halves at those CpGs (stage_deconv_tools.measure_phi), and calls fit; the unknown and background shares enter as fixed offsets.
 
