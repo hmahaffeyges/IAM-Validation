@@ -1039,9 +1039,9 @@ def main():
     if not getattr(a, "build", None) and any(getattr(a, _k, None) for _k in ("pat", "geo_pat", "bam", "site_table", "seq_beta")):   # FIN-A2 (2026-12-12): a sequenced sample needs the whole Atlas_IAMCell v3
         _v3d = (_rdc.get("atlas_v3") or {})
         if _v3d.get("state") != "checked":
-            _why = ("IAMCELL_ATLAS is not set to an unpacked Atlas_IAMCell v3" if _v3d.get("ok") is None else
+            _atlas_why = ("IAMCELL_ATLAS is not set to an unpacked Atlas_IAMCell v3" if _v3d.get("ok") is None else
                     f"{_v3d.get('missing', 0)} atlas files missing, in: " + ", ".join(_v3d.get("missing_archives") or []))
-            print("  ATLAS_INCOMPLETE - a sequenced sample is read on the whole Atlas_IAMCell v3 (10.5281/zenodo.25001829): " + _why +
+            print("  ATLAS_INCOMPLETE - a sequenced sample is read on the whole Atlas_IAMCell v3 (10.5281/zenodo.25001829): " + _atlas_why +
                   ". Fetch it with: " + str(_v3d.get("fetch") or __import__("stage_iamcell_atlas").FETCH_COMMAND), flush=True)
             if a.bundle: json.dump({"status": "ATLAS_INCOMPLETE", "id": a.id, "atlas_v3": _v3d, "command": ["run_sample.py"] + sys.argv[1:]}, open(a.bundle, "w"), indent=1, default=str)
             sys.exit(8)
