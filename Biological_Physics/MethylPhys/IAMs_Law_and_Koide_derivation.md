@@ -294,7 +294,7 @@ $$|v|^2=\textstyle\sum m_i\ \ (\text{the rest energy}),\qquad |v\cdot\hat n|^2=\
 At Koide's $Q=2/3$ the axis (the scale the record keeps, Step 4) carries **exactly half the rest energy**; the plane (the dropped phase $\delta$) carries
 the other half. Reading (IAM IDENTIFICATION): matter's rest energy written as a Koide record from 3D onto the 2D surface holds half as record and
 leaves half as working energy; the ledger books the held half, which is $\tfrac12M_mc^2/k_BT_{GH}$, i.e. $\beta_m=\Omega_m/2$. The $1/3$ in the record
-term's $1/6$ of matter's horizon-flux entropy is the shell geometry $1/d$. Charged leptons: $Q=0.666661$ (PDG 2024), axis share 0.500004 (both unchanged with PDG 2025).
+term's $1/6$ of matter's horizon-flux entropy is the shell geometry $1/d$. Charged leptons: $Q=0.666664463$ (PDG 2024 pole masses), axis share 0.500001652 (both unchanged with PDG 2025).
 GAP: that every record matter writes is Koide-shaped (three components, $Q=2/3$), not only the lepton masses; the light quarks do not satisfy Koide.
 Step 4 already shows a sudden write gives $Q=2/3$ by geometry; the step to close is that matter's records on the local surface are such writes.
 
