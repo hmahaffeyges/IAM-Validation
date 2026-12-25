@@ -287,7 +287,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
-| cell_gauge_marks_v1.json | 5,221 | `f7071161476c8efe` | JSON, keys: book, floor, normal, breach, full_surface, left_region, right_region, direction_entry, normal_by_instrument, reading, misreading, forbidden ... | report_v3.py, report_v4.py |
+| cell_gauge_marks_v1.json | 5,249 | `f916a648409cb541` | JSON, keys: book, floor, normal, breach, full_surface, left_region, right_region, direction_entry, normal_by_instrument, reading, misreading, forbidden ... | report_v3.py, report_v4.py |
 
 #### IAMCell_v3 (2 files)
 

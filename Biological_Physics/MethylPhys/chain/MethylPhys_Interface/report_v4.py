@@ -2,7 +2,7 @@
 """Report for chain v4 (2026-10-17; two views 2026-10-18). One self-contained HTML page per sample, and the same report as two PDFs.
 
 Two views of the same readings (author 2026-10-16/18: researchers get the table, everyone else the gauge): the RESEARCHER view opens first
-(results table; the physics behind each reading; the sample's sky beside its cell's healthy sky from IAM-Atlas v2.1; one section
+(results table; the physics behind each reading; the sample's sky beside its cell's reference sky from IAM-Atlas v2.1; one section
 per instrument), and the PLAIN view (the floor-to-ceiling gauges, one sentence each, and the sky). The technical record follows both.
 
 Front: the reading at a glance (every commissioned instrument, its reading, its state and its commissioning status), then one section per
@@ -66,7 +66,7 @@ def glance_rows(o):
     sh, m, c, t, q = o.get("cell_shares") or {}, o.get("met_a") or {}, o.get("met_a_cscore") or {}, o.get("tare") or {}, o.get("iam_a") or {}
     rows = []
     cfr = (o.get("cells_found") or {}).get("cells") or []   # 2026-11-07 (author): the result is each cell found, first
-    if cfr: rows.append(("Each cell found", "Each cell the IAM-Deconvolver found, read against its own healthy profile in the atlas (Met-A; the table 'Each cell found')",
+    if cfr: rows.append(("Each cell found", "Each cell the IAM-Deconvolver found, read against its own reference profile in the atlas (Met-A; the table 'Each cell found')",
                          ", ".join(f"{cellname(x['cell'])} {x['met_a']:.3f}" for x in cfr if x.get("met_a") is not None)[:300] or "no cell readable at its identity sites",
                          "; ".join(f"{cellname(x['cell'])}: {x['met_a_state']}" for x in cfr if x.get("met_a_state"))[:300],
                          ("commissioned for " + cellname(cfr[0]["cell"]) + " (sorted sample, this platform); every other row development") if str(cfr[0].get("met_a_status", "")).startswith("commissioned") else "development, not commissioned"))
@@ -95,24 +95,24 @@ def glance_rows(o):
     mw = o.get("met_a_whole") or {}
     if mw.get("A") is not None:   # 2026-10-23: Met-A for the whole sample over every atlas site (development, flagged)
         bp = mw.get("by_place") or {}
-        rows.append(("Met-A, whole sample", "Has the sample as a whole departed from its own expected healthy self, over every atlas site",
+        rows.append(("Met-A, whole sample", "Has the sample as a whole departed from its own expected reference state, over every atlas site",
                      f"A {mw['A']} ({mw['sites']:,} sites; " + "; ".join(f"{k} {v['A']}" for k, v in bp.items() if v) + ")", "",
                      "development, not commissioned; " + str(mw.get("state") or _tl(o))))
     elif mw.get("reason"): rows.append(("Met-A, whole sample", "Has the sample as a whole departed", "", "", "not read: " + str(mw.get("reason"))[:120]))
     te = (o.get("territories") or {}).get("sets") or {}
     if any(v.get("A") is not None for v in te.values()):   # 2026-10-23: cancer's own territories (development, flagged)
-        rows.append(("Territories", "Gains at islands every healthy cell keeps unmarked; losses in loosely held domains",
+        rows.append(("Territories", "Gains at islands every cell type keeps unmarked; losses in loosely held domains",
                      "; ".join(f"{k} A {v.get('A')}, level change {v.get('level_change'):+}" for k, v in te.items() if v.get("A") is not None), "",
                      "development, not commissioned; " + _tl(o)))
     sp = o.get("info_sphere") or {}
     if sp.get("territories_read"):   # 2026-10-23: the information sphere, on by default (development, flagged)
-        rows.append(("Information sphere", "Which cell programs moved, and how far the sample sits from its own expected healthy self",
+        rows.append(("Information sphere", "Which cell programs moved, and how far the sample sits from its own expected reference state",
                      f"{sp.get('territories_changed')} of {sp.get('territories_read')} territories changed; distance {sp.get('fisher_rao_rms_rad')} rad", "",
                      "development, not commissioned (page " + str(sp.get("html") or "") + ")"))
     elif sp.get("reason"): rows.append(("Information sphere", "Which cell programs moved", "", "", "not drawn: " + str(sp.get("reason"))[:120]))
     if c.get("C") is not None:
         val = f"C_rel {c['C_rel']}" if c.get("C_rel") is not None else f"C {c['C']} ({_tl(o)})"
-        st = ("commissioned" if c.get("commissioning") else "not tared: needs 3 same-run healthy references" if c.get("C_rel") is None and o.get("specimen") == "whole blood"
+        st = ("commissioned" if c.get("commissioning") else "not tared: needs 3 same-run reference samples" if c.get("C_rel") is None and o.get("specimen") == "whole blood"
               else untested(o.get("specimen") or "this specimen", "the C-Score"))
         rows.append(("C-Score, commissioned", "Are the neutrophil's departures clustered or scattered", val, str(c.get("C_call") or ""), st))
     else: rows.append(("C-Score, commissioned", "Are the neutrophil's departures clustered or scattered", "", "", "not run" if not o.get("met_a") else "not read: " + str(c.get("reason", ""))))
@@ -125,7 +125,7 @@ def glance_rows(o):
     g = o.get("globe") or {}
     rows.append(("Globe", "Where on the genome the sample changed", f"{g.get('blocks_changed')} of {g.get('blocks'):,} blocks changed" if g.get("drawn") else "", "", "development, not commissioned" if g.get("drawn") else "not drawn: " + str(g.get("reason") or "")[:120]))
     ga = o.get("group_a") or {}
-    rows.append(("Group-A", "Does this person's group differ from its healthy group", str(ga.get("reading") or ""), "", str(ga.get("status") or "a group reading: shown in the series summary when this sample is read as one member of a series")))
+    rows.append(("Group-A", "Does this person's group differ from its reference group", str(ga.get("reading") or ""), "", str(ga.get("status") or "a group reading: shown in the series summary when this sample is read as one member of a series")))
     _mq = "Is each methylated CpG still held, against IAM's Law at the sample's own layout"   # wiring 2026-12-09 (### WIRE-MAINT): one maintenance reading
     if q.get("maintenance_error_rate") is not None:
         rows.append(("Maintenance error rate", _mq, f"{q['maintenance_error_rate']:.4f} ± {q['maintenance_error_rate_se']:.4f}", str(q.get("state") or ""), "development: read on IAM's Law, no control samples"))
@@ -142,7 +142,7 @@ def _shares(o):
                    f"<td><b>{100*r['share']:.1f} %</b></td><td>{100*r['interval_95'][0]:.1f} to {100*r['interval_95'][1]:.1f} %</td><td>{chip(r['status'] if r['status'] != 'development' else untested(r['cell'] if 'cell' in r else 'this cell type', 'the IAM-Deconvolver', noun='shares'))}</td></tr>"
                    for r in sorted(sh["cells"], key=lambda r: -r["share"]))
     return (h + f"<table><tr><th>Cell</th><th></th><th>Share</th><th>Range (information)</th><th>Status</th></tr>{rows}</table>"
-            f"<p class='note'>Read on {sh.get('sites_used')} of {sh.get('markers')} marker sites. Each cell's healthy profile, with its uncertainty and the spread "
+            f"<p class='note'>Read on {sh.get('sites_used')} of {sh.get('markers')} marker sites. Each cell's reference profile, with its uncertainty and the spread "
             "between people, comes from the 79-cell atlas fitted as one model across 21 public sources. Commissioned on mixtures from a laboratory the "
             "atlas never saw: median share error 0.016. The ranges are printed as information; they are not calibrated.</p>")
 
@@ -163,7 +163,7 @@ def _cscore(o):
     img = (f"<img alt='C-Score bar' src='{_uri(_f)}'>" if _f else "") + _skypair(o)
     val = c.get("C_rel") if c.get("C_rel") is not None else c.get("C")
     return (f"<h2 id='v4-cscore'>C-Score: clustered or scattered</h2><p class='big'>{'C_rel' if c.get('C_rel') is not None else 'C'} {E(str(val))}</p>"
-            f"<p>{chip('commissioned' if c.get('commissioning') else ('not tared: needs 3 same-run healthy references (whole blood is its commissioned scope)' if o.get('specimen') == 'whole blood' and c.get('C_rel') is None else untested(o.get('specimen') or 'this specimen', 'the C-Score')))} {E(str(c.get('C_call', c.get('C_rel_reason', ''))))}. "
+            f"<p>{chip('commissioned' if c.get('commissioning') else ('not tared: needs 3 same-run reference samples (whole blood is its commissioned scope)' if o.get('specimen') == 'whole blood' and c.get('C_rel') is None else untested(o.get('specimen') or 'this specimen', 'the C-Score')))} {E(str(c.get('C_call', c.get('C_rel_reason', ''))))}. "
             "Healthy reads near 1; above 1.152 is a clustered departure.</p>" + img)
 
 def _iama(o):
@@ -223,7 +223,7 @@ def _coupling(o):
     _f = (o.get("_figs") or {}).get("coupling")
     return (h + (f"<img alt='coupling gauge' src='{_uri(_f)}'>" if _f else "")
             + f"<p>{chip('in development')} <b>{E(str(k.get('state')))}</b> (Normal {k['band']['lo']:.3f} to {k['band']['hi']:.3f}). Coupling {k['coupling']:.3f} "
-              f"against {k['healthy']:.3f} for healthy {E(cellname(str(k.get('cell'))))}; 1 on this gauge is the healthy cell, above it errors cluster more, "
+              f"against {k['healthy']:.3f} for the reference {E(cellname(str(k.get('cell'))))}; 1 on this gauge is the reference cell, above it errors cluster more, "
               f"below it they fall more independently.</p>")
 
 def _figs(o, base):
@@ -241,18 +241,18 @@ def _figs(o, base):
     if q.get("maintenance_error_rate") is not None and q.get("operating_range") and q.get("floor") is not None:   # wiring 2026-12-09 (### WIRE-MAINT): the one maintenance reading, from its block
         F["iam_a"] = RF.gauge_png(base + "_gauge_maintenance.png", "maintenance error rate", float(q["maintenance_error_rate"]), float(q["floor"]), float(q["ceiling"]),
                                   (float(q["operating_range"][0]), float(q["operating_range"][1])), "the sample against IAM's Law at its own layout", str(q.get("state") or ""),
-                                  ends=("0  lower fixed point\nbelow it a cell can no longer hold its identity", "{ceiling:.2f}  upper fixed point\nevery identity site at a coin flip"),
+                                  ends=("0  lower fixed point\nthe least error one coin can buy; no reading falls below it", "{ceiling:.2f}  upper fixed point\nevery identity site at a coin flip"),
                                   ref_text="1  reference point (IAM's Law)", band_text="operating range around 1, the reference point from IAM's Law", needle_ha="auto")
     k = o.get("coupling_a") or {}
     if k.get("A") is not None and k.get("ceiling") and (k.get("band") or {}).get("lo") is not None:
         F["coupling"] = RF.gauge_png(base + "_gauge_coupling.png", "coupling-A", float(k["A"]), 0.0, float(k["ceiling"]), (k["band"]["lo"], k["band"]["hi"]),
-                                     f"{cellname(k.get('cell', ''))}, against healthy coupling", str(k.get("state", "")),
+                                     f"{cellname(k.get('cell', ''))}, against its reference coupling", str(k.get("state", "")),
                                      ends=("0  floor\nno two errors are ever neighbors", "{ceiling:.2f}  every molecule's errors in one run\nthis sample's most clustered arrangement"))
     return F
 
 PHYS_INTRO = ("One law runs under every reading here: a mark held against thermal noise costs energy, and the loss of that hold shows as entropy, "
-              "in bits. Each reading is a ratio to its healthy reference, so healthy reads 1. Its gauge runs from 0, the floor (below it a cell can no "
-              "longer hold its identity), to saturation, the most the scale can register (every identity site fully scrambled). Both ends are derived "
+              "in bits. Each reading is a ratio to its reference point, so the reference point reads 1. Its gauge runs from 0, the floor (the least error one "
+              "coin can buy, the most faithful record; no reading falls below it), to saturation, the most the scale can register (every identity site fully scrambled). Both ends are derived "
               "from physics, not fitted to data.")
 def _physics(o):
     rows = physics_rows(o)
@@ -278,17 +278,17 @@ def physics_rows(o):
                      "A reading is given only when enough of the array's noise sites are measured to show the array is clean enough to read."))
     elif m.get("A") is not None:
         a = t.get("A_rel") if t.get("A_rel") is not None else m["A"]
-        ref_txt = (f"Healthy 1 is the median of this run's {t.get('n_refs')} healthy references (their own Met-A {float(t['reference_median']):.3f}). "
-                   if t.get("A_rel") is not None and t.get("reference_median") is not None else "Healthy 1 is the committed healthy reference of the cell type. ")
-        bits = (f"On isolated neutrophils the healthy reference is {_href():.3f} bits per site, so this reading is {float(a) * _href():.3f} bits per site. "
-                if m.get("specimen") not in ("whole blood", "buffy coat") else "In whole blood the expectation is the healthy profile of each cell type, weighted by this sample's cell shares. ")
-        rows.append(("Met-A", f"&lang;H(&beta;)&rang; over {m.get('n_sites', '')} identity sites of the neutrophil, divided by its healthy expectation; "
+        ref_txt = (f"The reference point 1 is the median of this run's {t.get('n_refs')} reference samples (their own Met-A {float(t['reference_median']):.3f}). "
+                   if t.get("A_rel") is not None and t.get("reference_median") is not None else "The reference point 1 is the committed reference of the cell type. ")
+        bits = (f"On isolated neutrophils the reference is {_href():.3f} bits per site, so this reading is {float(a) * _href():.3f} bits per site. "
+                if m.get("specimen") not in ("whole blood", "buffy coat") else "In whole blood the expectation is the reference profile of each cell type, weighted by this sample's cell shares. ")
+        rows.append(("Met-A", f"&lang;H(&beta;)&rang; over {m.get('n_sites', '')} identity sites of the neutrophil, divided by its reference expectation; "
                      f"<b>{'A_rel' if t.get('A_rel') is not None else 'A'} = {float(a):.3f}</b>.",
-                     f"<b>Gauge: 0 &middot; healthy 1 &middot; saturation {float(G['full_surface']['Met-A']):.2f}.</b> " + ref_txt + bits
-                     + "The floor (0 on the gauge) is the least entropy a cell can carry and still hold its identity; saturation is every identity site fully scrambled."))
+                     f"<b>Gauge: 0 &middot; reference point 1 &middot; saturation {float(G['full_surface']['Met-A']):.2f}.</b> " + ref_txt + bits
+                     + "The floor (0 on the gauge) is the least error one coin can buy, the most faithful record; no reading falls below it. Saturation is every identity site fully scrambled."))
     if c.get("C") is not None:
         rows.append(("C-Score", f"How the departures of Met-A's identity sites cluster along the genome: the variance of the means of blocks of "
-                     f"{c.get('block_sites', 10)} neighboring sites over the variance of single sites, divided by the healthy median; "
+                     f"{c.get('block_sites', 10)} neighboring sites over the variance of single sites, divided by the reference median; "
                      f"<b>{'C_rel' if c.get('C_rel') is not None else 'C'} = {float(c.get('C_rel') if c.get('C_rel') is not None else c['C']):.3f}</b>.",
                      "A ratio of clustering, so it has no derived floor or ceiling. Healthy reads near 1; the Normal band 0.877 to 1.152 was set on "
                      "617 healthy arrays from 19 studies and held in two laboratories that had no part in setting it. The sky below shows the same departures."))
@@ -348,7 +348,7 @@ def detail_tables(o):
     sh = (o.get("cell_shares") or {}).get("cells") or []
     ru = o.get("atlas_ruler") or {}; mp = ru.get("maps") or {}
     cf = o.get("cells_found") or {}; cfr = cf.get("cells") or []   # 2026-11-07 (author): the result is each cell found, first
-    T.append(("v4-cells-found", "Each cell found, read against its own healthy profile in the atlas",
+    T.append(("v4-cells-found", "Each cell found, read against its own reference profile in the atlas",
               "The IAM-Deconvolver says which cells are in this sample; each one found is read by every instrument that can read it, against that cell's own healthy profile in the atlas, in this sample's own cell mix. This is the result. The whole-sample reading further down is a side line.",
               ["Cell", "Share", "Met-A", "Met-A state (Normal from the atlas's donors)", "Met-A status", "C-Score (limit)", "C-Score status", "Maintenance error rate", "Note"],
               [[cellname(x["cell"]), f"{100*(x.get('share') or 0):.1f} %", _f(x.get("met_a")) or "-",
@@ -405,7 +405,7 @@ def detail_tables(o):
               ["Reading", "Value", "Saturation", "Distance to the ceiling", "Turnover share", "Methylated sites past 0.5"], cl,
               (DEV + ".") if cl else "Not read: no atlas reading carries it on this sample."))
     c = o.get("met_a_cscore") or {}; ce = o.get("cscore_each_cell") or {}; wg = ce.get("whole_genome") or {}; q = o.get("iam_a") or {}
-    cr = [["1. C-Score, commissioned (neutrophil identity sites)", _f(c.get("C_rel") if c.get("C_rel") is not None else c.get("C")), str(c.get("C_call") or c.get("reason") or ("not read" if c.get("C") is None else ""))[:120], "commissioned" if c.get("commissioning") else ("commissioned on whole blood; untared here (needs 3 same-run healthy references for the band)" if c.get("C") is not None and sp_ == "whole blood" else ("outside what it was commissioned on" if c.get("C") is not None else ""))],
+    cr = [["1. C-Score, commissioned (neutrophil identity sites)", _f(c.get("C_rel") if c.get("C_rel") is not None else c.get("C")), str(c.get("C_call") or c.get("reason") or ("not read" if c.get("C") is None else ""))[:120], "commissioned" if c.get("commissioning") else ("commissioned on whole blood; untared here (needs 3 same-run reference samples for the band)" if c.get("C") is not None and sp_ == "whole blood" else ("outside what it was commissioned on" if c.get("C") is not None else ""))],
           ["2. C-Score, whole genome (every atlas site)", _f(wg.get("C")), "" if wg.get("C") is not None else str(ce.get("reason") or "not read"), DEV]]
     each = [x for x in ce.get("cells", []) if x.get("C") is not None]
     cr.append(["3. C-Score, each cell", ("; ".join(f"{cellname(x['cell'])} {x['C']:.3f}" for x in sorted(each, key=lambda x: -(x.get("share") or 0))[:8])) or "-", f"{len(each)} cells read" if each else "not read", DEV])
@@ -432,7 +432,7 @@ def detail_tables(o):
               ("Reference: " + str(g.get("reference") or "") + ". " + DEV + ". The turning globe: " + os.path.basename(str(g.get("html") or "the globe page beside this report")) + ".") if g.get("drawn") else "Not drawn: " + str(g.get("reason") or "") + "."))
     sp = o.get("info_sphere") or {}
     T.append(("v4-sphere", "The information sphere: which cell programs moved",
-              "Every site placed by how it behaves across the atlas's 79 cell types, so sites that work together sit together. The sample is read territory by territory against its own expected healthy self, with its distance from that self in the sphere's own measure (the Fisher-Rao angle).",
+              "Every site placed by how it behaves across the atlas's 79 cell types, so sites that work together sit together. The sample is read territory by territory against its own expected reference state, with its distance from that self in the sphere's own measure (the Fisher-Rao angle).",
               ["Territories read", "Territories changed", "Distance (rad)"],
               [[str(sp.get("territories_read")), str(sp.get("territories_changed")), _f(sp.get("fisher_rao_rms_rad"))]] if sp.get("territories_read") else [],
               (DEV + ". Page: " + os.path.basename(str(sp.get("html") or "")) + ".") if sp.get("territories_read") else "Not drawn: " + str(sp.get("reason") or "") + "."))
