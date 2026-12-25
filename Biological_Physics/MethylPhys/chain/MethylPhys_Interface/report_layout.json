@@ -335,22 +335,9 @@
 "cell_shares.confirmation.banana",
 "cell_shares.confirmation.lineages",
 "cell_shares.confirmation.reliability_by_injection",
-"cell_shares.confirmation.rejected"
+"cell_shares.confirmation.rejected",
+"deconv_tools.overdispersion"
 ]
-},
-{
-"ord": "1.1.03",
-"group": "1.1",
-"tier": "Primary (main report)",
-"page": "main report",
-"kind": "reading",
-"id": "B03",
-"name": "Credible interval for small cell fractions (Bayesian posterior near zero)",
-"iam_name": "Banana posterior",
-"field_term": "",
-"beside": "",
-"key": "deconv_tools.cells.*",
-"results": []
 },
 {
 "ord": "1.1.04",
@@ -856,60 +843,6 @@
 "key": "cell_shares.refit",
 "results": [
 "cell_shares.refit"
-]
-},
-{
-"ord": "1.7.03",
-"group": "1.7",
-"tier": "Primary (main report)",
-"page": "main report",
-"kind": "reading",
-"id": "B26",
-"name": "Mixture check (sorted sample or mixture: second lineage above its limit)",
-"iam_name": "",
-"field_term": "",
-"beside": "",
-"key": "mixture_check",
-"results": [
-"mixture_check",
-"mixture_check.groups",
-"mixture_check.mixed",
-"mixture_check.refusal"
-]
-},
-{
-"ord": "1.7.04",
-"group": "1.7",
-"tier": "Primary (main report)",
-"page": "main report",
-"kind": "reading",
-"id": "B09",
-"name": "Sample identity / purity check (declared cell type vs measured)",
-"iam_name": "Label check",
-"field_term": "",
-"beside": "",
-"key": "label_check; operator_cell",
-"results": [
-"label_check",
-"label_check.agrees",
-"label_check.claimed_cell",
-"label_check.found"
-]
-},
-{
-"ord": "1.7.05",
-"group": "1.7",
-"tier": "Additional (appendix)",
-"page": "appendix",
-"kind": "reading",
-"id": "",
-"name": "Overdispersion of the call's residuals",
-"iam_name": "",
-"field_term": "",
-"beside": "",
-"key": "deconv_tools.overdispersion",
-"results": [
-"deconv_tools.overdispersion"
 ]
 },
 {
@@ -4289,6 +4222,79 @@
 "key": "each_cell.standin_null",
 "results": [
 "each_cell.standin_null"
+]
+},
+{
+"ord": "1.1.03",
+"group": "1.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "The comparison call on the sequencing atlas v3",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "cell_shares_v3",
+"results": [
+"cell_shares_v3"
+]
+},
+{
+"ord": "1.7.03",
+"group": "1.7",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Cells the needed test would have removed",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "cell_shares.needed_check",
+"results": [
+"cell_shares.needed_check"
+]
+},
+{
+"ord": "1.7.04",
+"group": "1.7",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Mixture check (a second lineage group above its limit)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "mixture_check",
+"results": [
+"mixture_check",
+"mixture_check.floor",
+"mixture_check.groups",
+"mixture_check.mixed",
+"mixture_check.refusal"
+]
+},
+{
+"ord": "1.7.05",
+"group": "1.7",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "",
+"name": "Label check (the stated specimen against the cells found)",
+"iam_name": "",
+"field_term": "",
+"beside": "",
+"key": "label_check",
+"results": [
+"label_check",
+"label_check.agrees",
+"label_check.chain_cell",
+"label_check.claimed_cell",
+"label_check.found",
+"label_check.specimen"
 ]
 }
 ]

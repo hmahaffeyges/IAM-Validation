@@ -1596,6 +1596,23 @@ def main():
         _d21_call = lambda _sr: V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_sr, counts=(_nv3 if (_dsr_id is not None and _bv3 is not None) else None))   # main's weighting: the calls enter the site weights only with --seq-noise-weight (restored 2026-12-11)
         o["cell_shares"] = _d21_call(_dsr_id)
         if _lawref is not None and isinstance(o.get("cell_shares"), dict): o["cell_shares"]["reference_levels"] = _lawref
+        if a._seqv and _dsr is not None and V4.SIGNED_SEQ_CALL:   # CALL-RESTORE (signed-off register; broke record deconv_v3_switch, id_confirm_strict):
+            # the sequencing call is the signed-off one (commit e9c47ea): the sample's own levels at the signed-off reference's sites, the IAM-Deconvolver
+            # version 2 fit. The sequencing atlas v3 call above is kept beside it under cell_shares_v3, labeled development; it feeds no reading.
+            try:
+                import stage_seq_atlas as _SQs, stage_0_intake as _S0s
+                _sgn = _SQs.deconv_reference_of(os.path.join(os.path.dirname(_SQs.DECONV_REF), "deconv_reference_mk_dev.parquet"))
+                if _sgn is not None:
+                    _bs_in = _pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"); _lab_in = "the levels as corrected above"
+                    if V4.SIGNED_CALL_ISLANDS and not (o.get("lab_correction") or {}).get("applied") and getattr(a, "_site_counts", None) is not None:
+                        _bs_in, _lab_in = V4.signed_call_levels(_bs_in, a._site_counts)   # the call's input only, corrected as at sign-off
+                    o["cell_shares_v3"] = dict(o["cell_shares"], role="development: the sequencing atlas v3 call, read beside the signed-off call for comparison; it feeds no reading")
+                    o["cell_shares"] = V4.stage_d21(_bs_in, _panel(), sequencing=True, seqref=_sgn, signed=True)
+                    if isinstance(o["cell_shares"], dict) and o["cell_shares"].get("cells"):
+                        o["cell_shares"]["cells_called"] = [c for c, _ in _S0s.cells_found(o["cell_shares"])]
+                        o["cell_shares"]["call_input"] = _lab_in
+                    print("Stage D21: the signed-off sequencing call (58 cell types); the sequencing atlas v3 call kept beside it (development)", flush=True)
+            except Exception as _e_sg: o["cell_shares_signed"] = dict(status="ERROR", reason=f"{type(_e_sg).__name__}: {_e_sg}"[:240])
         if a._seqv and _dsr is not None:   # edit 280: the IAM Sequencing Atlas only
             o["cell_shares_v21"] = dict(status="NOT_RUN", reason="sequenced samples are read against the IAM Sequencing Atlas only; IAM-Atlas v2.1 is the array atlas (on sequenced blood it misreads monocytes and NK as tissue macrophages, presence test its levels are not a healthy ruler for sequencing, F301); development option --v21-presence")
         if not a._seqv and (a.cell_panel or "blood") != "blood":   # 2026-11-09: the commissioned six-cell reading beside the atlas panel's
@@ -1845,6 +1862,10 @@ def main():
     _veto = list(((o.get("candidate_witnesses") or {}).get("refit_without") or []))
     if not _veto and isinstance(o.get("cell_shares"), dict) and "refit" not in o["cell_shares"] and isinstance(o.get("candidate_witnesses"), dict):
         o["cell_shares"]["refit"] = dict(without=[], rule=o["candidate_witnesses"].get("needed_rule"), note="every called cell was needed: no refit")   # 2026-12-15: recorded on every run
+    if _veto and isinstance(o.get("cell_shares"), dict) and str(o["cell_shares"].get("call", "")).startswith("the signed-off"):   # CALL-RESTORE: recorded, never removes a cell
+        o["cell_shares"]["needed_check"] = dict(would_have_removed=_veto, rule=(o.get("candidate_witnesses") or {}).get("needed_rule"),
+                                                note="recorded beside each cell; it never removes a cell from the signed-off call (broke record id_confirm_strict)")
+        _veto = []
     if _veto and getattr(a, "law_sphere", False) and a.pat and "_d21_call" in locals() and locals().get("_dsr_id") is not None:
         try:
             import stage_seq_atlas as _SQd

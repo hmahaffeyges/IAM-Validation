@@ -33,9 +33,24 @@ def atlas_panel():
 
 ARRAY_PLANCK_ORDER = True   # 2026-12-14: arrays through identification in Planck's order (stage_array_identify)
 
-def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None):
+SIGNED_SEQ_CALL = True   # CALL-RESTORE: the sequencing call is the signed-off call (signed-off register, commit e9c47ea); the v3 call is read beside it
+SIGNED_CALL_ISLANDS = True   # CALL-RESTORE: the call's input corrected as at sign-off (islands meter); readings keep the 12-12 rule (no island correction). Settled by the regression on the 30 plasmas.
+
+def signed_call_levels(beta, site_counts):
+    """The signed-off call's input exactly as at commit e9c47ea (stage_conv_corr at that commit): o_ref = q_atlas + (o - q_s)(1 - q_atlas)/(1 - q_s),
+    q_s the islands meter (marks at islands no reference cell writes), q_atlas from conversion_ref_v1.json, unclipped. For the call only: every
+    reading keeps the rule that island marks are never taken as non-conversion."""
+    import stage_conv_corr as CC
+    isl = (site_counts or {}).get("islands") or {}; q, n = isl.get("gain_err"), isl.get("gain_opp")
+    if q is None or not n: return beta, "not corrected: the islands meter was not counted"
+    q_r = CC.load_ref()["q_ref"]; f = (1.0 - q_r) / (1.0 - float(q))
+    return q_r + (pd.Series(beta, dtype="float64") - float(q)) * f, f"corrected as at sign-off: islands meter q_s {float(q):.5f}, atlas {q_r:.5f} (the call's input only)"
+
+def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None, signed=False):
+    """signed=True (CALL-RESTORE): the signed-off sequencing call (commit e9c47ea): the sequencing reference with the megakaryocyte column
+    (58 cell types, measured levels) and the IAM-Deconvolver version 2 fit. The sequencing atlas v3 call (signed=False) is read beside it."""
     if seqref is not None:   # 2026-10-30 (plan 35.30, development): a sequenced sample split on the IAM Sequencing Atlas (stage_seq_atlas.deconv_reference_of)
-        R, M = seqref; panel = list(R["cells"]); ref = "Atlas_IAMCell_v3"   # WIRE-DECONV 2026-12-09
+        R, M = seqref; panel = list(R["cells"]); ref = ("the signed-off sequencing reference (58 cell types, measured levels)" if signed else "Atlas_IAMCell_v3")   # WIRE-DECONV 2026-12-09; CALL-RESTORE
     else:
         panel = list(panel or D21.BLOOD6); ref = "IAM-Atlas v2.1"
         if tuple(panel) not in _REF:
@@ -54,7 +69,10 @@ def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None):
                                "stage_v4.MIN_MARKER_SHARE (operational, not measured)", "too few of the sites that tell the six blood cells apart were measured to solve the shares",
                                "check Stage 1 detection (probes at background are removed); a complete EPIC v1 array measures nearly all of them", provisional=True)
         return rec
-    if seqref is not None:   # Atlas_IAMCell v3: the sequencing solver (option E: main's fit, cells called present, refit, whole-procedure intervals)
+    if seqref is not None and signed:   # CALL-RESTORE: the signed-off fit, exactly as signed off (IAM-Deconvolver version 2)
+        d = D21.deconvolve(b, R, M, counts=counts)
+        rec.update(call="the signed-off sequencing call (commit e9c47ea): IAM-Deconvolver version 2 on the signed-off sequencing reference", solver="IAM-Deconvolver version 2 (weighted fit with the atlas spread and the laboratory term)")
+    elif seqref is not None:   # Atlas_IAMCell v3: the sequencing solver (option E: main's fit, cells called present, refit, whole-procedure intervals)
         import stage_seq_atlas as _SQv3; d = _SQv3.deconvolve_v3(b, R, M, counts=counts)
         rec.update(solver="main's weighted non-negative fit, cells called present (Benjamini-Hochberg 5 %, share >= 2 SE), the called cells refitted; "
                           "intervals from bootstrapping the whole procedure", cells_called=d.get("called"), all_cell_fit=d.get("all_cell_fit"), unknown_cell=d.get("unknown_cell"), confirmation=d.get("confirmation"), confidence_map=d.get("confidence_map"), background=d.get("background"))   # UNKNOWN-CELL, AT17 (2026-12-13)

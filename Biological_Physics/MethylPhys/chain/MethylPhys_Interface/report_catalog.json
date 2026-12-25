@@ -1886,12 +1886,12 @@
 "mode": "every run of its route",
 "name": "Cell-type composition (the Deconvolver's shares)",
 "role": "result",
-"description": "Which cell types the sample holds and in what share, each with its 95 % interval, the cells called present and the unknown-cell share (B01, R04).",
+"description": "Which cell types the sample holds and in what share, each with its 95 % interval, by the signed-off call (B01). Every share-dependent reading reads this block and no other.",
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B27",
@@ -1935,8 +1935,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 }
 ],
 "family": "",
@@ -1955,8 +1955,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 }
 ],
 "family": "",
@@ -2000,8 +2000,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 }
 ],
 "family": "",
@@ -2020,8 +2020,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B27",
@@ -2045,8 +2045,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 }
 ],
 "family": "",
@@ -2065,8 +2065,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 }
 ],
 "family": "",
@@ -2085,8 +2085,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B19",
@@ -2110,8 +2110,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B03",
@@ -2140,8 +2140,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B35",
@@ -2165,8 +2165,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B04",
@@ -2190,8 +2190,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B32",
@@ -2215,8 +2215,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B32",
@@ -2240,8 +2240,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B32",
@@ -2265,8 +2265,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B19",
@@ -2295,8 +2295,28 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
+}
+],
+"family": "",
+"earlier_name": "",
+"uncertainty": "measured"
+},
+{
+"unit": "cell_shares.needed_check",
+"section": "cell_shares",
+"kind": "identification",
+"routes": "sequencing",
+"mode": "every sequencing run",
+"name": "Cells the needed test would have removed",
+"role": "result",
+"description": "The cells the needed test against the sample's own stand-in would have dropped from the call, recorded beside the call; the signed-off call keeps every cell (B01).",
+"rows": [
+{
+"id": "B01",
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 }
 ],
 "family": "",
@@ -2315,8 +2335,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 }
 ],
 "family": "",
@@ -2355,8 +2375,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B21",
@@ -2579,6 +2599,26 @@
 "uncertainty": "measured"
 },
 {
+"unit": "cell_shares_v3",
+"section": "cell_shares_v3",
+"kind": "identification",
+"routes": "sequencing",
+"mode": "every sequencing run",
+"name": "The comparison call on the sequencing atlas v3",
+"role": "result",
+"description": "The same sample identified on the sequencing atlas v3 reference (B47), printed beside the signed-off call for comparison; it feeds no reading.",
+"rows": [
+{
+"id": "B47",
+"name": "The comparison call on the sequencing atlas v3 (read beside the signed-off call)",
+"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+}
+],
+"family": "",
+"earlier_name": "",
+"uncertainty": "measured"
+},
+{
 "unit": "cells_found",
 "section": "cells_found",
 "kind": "identification",
@@ -2640,8 +2680,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B02",
@@ -2685,8 +2725,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B03",
@@ -2760,8 +2800,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B02",
@@ -2830,8 +2870,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B02",
@@ -2880,8 +2920,8 @@
 "rows": [
 {
 "id": "B01",
-"name": "The sequencing Deconvolver: cell-type composition from sequencing (Atlas_IAMCell v3)",
-"equation": "levels at marker units: beta_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0, sum f_g = 1 (non-negative least squares, jackknife errors); mu_{g,i} = the type's layout x the law (held 1 - eps, bare 1/(1 + D)) once the dictionary is built"
+"name": "The sequencing Deconvolver's call: cell-type composition from sequencing (the signed-off call)",
+"equation": "at each marker CpG i: y_i = sum_g f_g mu_{g,i} + e_i, f_g >= 0; weighted non-negative least squares with weight 1 / (sum_g f_g^2 sd_{g,i}^2 + lab_sd^2), refined over three passes; shares normalized to sum 1, the raw sum reported; 95 % intervals by resampling the markers and drawing each cell's level from its measured spread. Input levels: o_ref = q_ref + (o - q_s)(1 - q_ref)/(1 - q_s), q_s the sample's islands meter, q_ref the atlas's"
 },
 {
 "id": "B02",
@@ -4955,7 +4995,7 @@
 "mode": "every run of its route",
 "name": "Label check",
 "role": "result",
-"description": "The declared specimen against the cells found; the label picks the route only (B09).",
+"description": "The specimen as stated, compared with the cells found in the sample's own data (B09). The label never chooses a route, a tool, a reference or a reader; it is recorded and compared only.",
 "rows": [
 {
 "id": "B09",
@@ -4975,7 +5015,7 @@
 "mode": "every run of its route",
 "name": "Label agrees with the cells found",
 "role": "result",
-"description": "Whether the declared specimen matches the cells the Deconvolver found (B09).",
+"description": "Whether the stated specimen matches the cells the Deconvolver found (B09).",
 "rows": [
 {
 "id": "B09",
