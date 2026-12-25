@@ -651,6 +651,7 @@ CHECKS["W_IDENT_LAYOUT"] = W_IDENT_LAYOUT
 
 
 # ===== W_ATLAS_LAYERS (wiring edit 2026-12-10, family: the atlas layers; register ### WIRE-ATLAS-LAYERS) =====
+_WAL_POS0 = 2_100_000   # the synthetic CpGs sit in chr1:2.10-2.22 Mb, clear of the ENCODE Blacklist v2 (hg19 chr1:0-750,100 is blacklisted, and the set-aside marks blacklisted CpGs by position)
 def _WAL_atlas(n):
     """A synthetic atlas v3 folder for stage_atlas_layers, with its manifest: two cells X (donor halves, measured covariance) and Y (one half)."""
     import pandas as pd
@@ -661,10 +662,10 @@ def _WAL_atlas(n):
                "mask_bits": {"1": "chrX", "2": "chrY", "4": "chrM", "8": "allelic candidate", "16": "all-bare (plasma background template)", "32": "array-visible"}},
               open(f"{d}/tier0/dictionary.json", "w"))
     mask = np.zeros(n, np.uint8); mask[5000:6000] = 8; mask[9500:9700] = 1; mask[10000:10500] = 32     # allelic in the all-held set; chrX among X's identifiers
-    pd.DataFrame(dict(cpg=np.arange(1, n + 1), pos=np.arange(1, n + 1) * 9, mask=mask)).to_parquet(f"{d}/tier1/sites/sites_chr1.parquet", row_group_size=5000)
+    pd.DataFrame(dict(cpg=np.arange(1, n + 1), pos=_WAL_POS0 + np.arange(1, n + 1) * 9, mask=mask)).to_parquet(f"{d}/tier1/sites/sites_chr1.parquet", row_group_size=5000)
     np.savez_compressed(f"{d}/tier0/percell_ref_v3.npz", allheld=np.arange(1, 6001, dtype=np.int64), allbare=np.arange(12001, 12501, dtype=np.int64))
     os.makedirs(f"{d}/tier1/x250"); xr = np.random.default_rng(7)   # decision D7: each cell's domain looseness (x250) at every CpG
-    pd.DataFrame(dict(cpg=np.arange(1, n + 1), pos=np.arange(1, n + 1) * 9, X=xr.uniform(10, 250, n).astype(np.float32), Y=xr.uniform(10, 250, n).astype(np.float32))).to_parquet(f"{d}/tier1/x250/x250_chr1.parquet")
+    pd.DataFrame(dict(cpg=np.arange(1, n + 1), pos=_WAL_POS0 + np.arange(1, n + 1) * 9, X=xr.uniform(10, 250, n).astype(np.float32), Y=xr.uniform(10, 250, n).astype(np.float32))).to_parquet(f"{d}/tier1/x250/x250_chr1.parquet")
     iX = np.arange(7001, 9701); held = iX <= 8000
     lX = np.where(held, 0.95, 0.03); oX = np.where(held, 0.05, 0.85)
     iY = np.arange(10001, 11001); lY = np.full(len(iY), 0.9); oY = np.full(len(iY), 0.1)
