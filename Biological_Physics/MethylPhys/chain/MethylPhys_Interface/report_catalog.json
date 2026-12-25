@@ -1611,7 +1611,7 @@
 {
 "id": "B05",
 "name": "Cell-type-specific matched filter (signal of one cell, nulling its close relatives)",
-"equation": "w = C^-1 a / (a^T C^-1 a): a matched filter for one type, blind to its siblings and the instrument offset (constrained ILC)"
+"equation": "w = C^-1 X (X^T C^-1 X)^-1 e_1, with X = [a, the siblings' columns, a constant]: unit response to the target type a, zero response to each named sibling and to the instrument offset (constrained ILC); every other cell is removed at its fitted share first. C^-1 is the inverse-variance weight times the cell's brilliance at each marker."
 }
 ],
 "family": "",
@@ -1896,7 +1896,7 @@
 {
 "id": "B27",
 "name": "Dominant cell type and its share",
-"equation": "top cell = argmax_g f_g, with its 5-95 % interval"
+"equation": "top cell = argmax_g f_g, with its 90 % interval (5th to 95th percentile)"
 },
 {
 "id": "B32",
@@ -2026,7 +2026,7 @@
 {
 "id": "B27",
 "name": "Dominant cell type and its share",
-"equation": "top cell = argmax_g f_g, with its 5-95 % interval"
+"equation": "top cell = argmax_g f_g, with its 90 % interval (5th to 95th percentile)"
 }
 ],
 "family": "",
@@ -2116,7 +2116,7 @@
 {
 "id": "B03",
 "name": "Small-share credible interval",
-"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 5-95 % interval bounded at 0"
+"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 90 % interval (5th to 95th percentile) bounded at 0"
 },
 {
 "id": "B32",
@@ -2596,7 +2596,7 @@
 {
 "id": "B27",
 "name": "Dominant cell type and its share",
-"equation": "top cell = argmax_g f_g, with its 5-95 % interval"
+"equation": "top cell = argmax_g f_g, with its 90 % interval (5th to 95th percentile)"
 }
 ],
 "family": "",
@@ -2621,7 +2621,7 @@
 {
 "id": "B27",
 "name": "Dominant cell type and its share",
-"equation": "top cell = argmax_g f_g, with its 5-95 % interval"
+"equation": "top cell = argmax_g f_g, with its 90 % interval (5th to 95th percentile)"
 }
 ],
 "family": "",
@@ -2651,7 +2651,7 @@
 {
 "id": "B03",
 "name": "Small-share credible interval",
-"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 5-95 % interval bounded at 0"
+"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 90 % interval (5th to 95th percentile) bounded at 0"
 },
 {
 "id": "B04",
@@ -2661,7 +2661,7 @@
 {
 "id": "B05",
 "name": "Cell-type-specific matched filter (signal of one cell, nulling its close relatives)",
-"equation": "w = C^-1 a / (a^T C^-1 a): a matched filter for one type, blind to its siblings and the instrument offset (constrained ILC)"
+"equation": "w = C^-1 X (X^T C^-1 X)^-1 e_1, with X = [a, the siblings' columns, a constant]: unit response to the target type a, zero response to each named sibling and to the instrument offset (constrained ILC); every other cell is removed at its fitted share first. C^-1 is the inverse-variance weight times the cell's brilliance at each marker."
 },
 {
 "id": "B06",
@@ -2691,12 +2691,12 @@
 {
 "id": "B03",
 "name": "Small-share credible interval",
-"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 5-95 % interval bounded at 0"
+"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 90 % interval (5th to 95th percentile) bounded at 0"
 },
 {
 "id": "B05",
 "name": "Cell-type-specific matched filter (signal of one cell, nulling its close relatives)",
-"equation": "w = C^-1 a / (a^T C^-1 a): a matched filter for one type, blind to its siblings and the instrument offset (constrained ILC)"
+"equation": "w = C^-1 X (X^T C^-1 X)^-1 e_1, with X = [a, the siblings' columns, a constant]: unit response to the target type a, zero response to each named sibling and to the instrument offset (constrained ILC); every other cell is removed at its fitted share first. C^-1 is the inverse-variance weight times the cell's brilliance at each marker."
 },
 {
 "id": "B19",
@@ -2771,7 +2771,7 @@
 {
 "id": "B03",
 "name": "Small-share credible interval",
-"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 5-95 % interval bounded at 0"
+"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 90 % interval (5th to 95th percentile) bounded at 0"
 }
 ],
 "family": "",
@@ -2841,7 +2841,7 @@
 {
 "id": "B03",
 "name": "Small-share credible interval",
-"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 5-95 % interval bounded at 0"
+"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 90 % interval (5th to 95th percentile) bounded at 0"
 }
 ],
 "family": "",
@@ -2891,7 +2891,7 @@
 {
 "id": "B03",
 "name": "Small-share credible interval",
-"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 5-95 % interval bounded at 0"
+"equation": "posterior of f_g on the simplex (Dirichlet prior, MCMC); 90 % interval (5th to 95th percentile) bounded at 0"
 }
 ],
 "family": "",
@@ -7435,7 +7435,7 @@
 {
 "id": "E04",
 "name": "Sensitivity: entropy shift per 1 % methylation loss",
-"equation": "d(entropy ratio) / d(1 % loss)"
+"equation": "sensitivity = (E_loss - E) / E, where E is the expected entropy at the sample's own calls and E_loss the same with every held CpG's level lowered by 0.01 (one percentage point)"
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
@@ -7460,7 +7460,7 @@
 {
 "id": "E04",
 "name": "Sensitivity: entropy shift per 1 % methylation loss",
-"equation": "d(entropy ratio) / d(1 % loss)"
+"equation": "sensitivity = (E_loss - E) / E, where E is the expected entropy at the sample's own calls and E_loss the same with every held CpG's level lowered by 0.01 (one percentage point)"
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
@@ -7485,7 +7485,7 @@
 {
 "id": "E04",
 "name": "Sensitivity: entropy shift per 1 % methylation loss",
-"equation": "d(entropy ratio) / d(1 % loss)"
+"equation": "sensitivity = (E_loss - E) / E, where E is the expected entropy at the sample's own calls and E_loss the same with every held CpG's level lowered by 0.01 (one percentage point)"
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
@@ -7510,7 +7510,7 @@
 {
 "id": "E04",
 "name": "Sensitivity: entropy shift per 1 % methylation loss",
-"equation": "d(entropy ratio) / d(1 % loss)"
+"equation": "sensitivity = (E_loss - E) / E, where E is the expected entropy at the sample's own calls and E_loss the same with every held CpG's level lowered by 0.01 (one percentage point)"
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
@@ -7555,7 +7555,7 @@
 {
 "id": "E04",
 "name": "Sensitivity: entropy shift per 1 % methylation loss",
-"equation": "d(entropy ratio) / d(1 % loss)"
+"equation": "sensitivity = (E_loss - E) / E, where E is the expected entropy at the sample's own calls and E_loss the same with every held CpG's level lowered by 0.01 (one percentage point)"
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
@@ -7580,7 +7580,7 @@
 {
 "id": "E04",
 "name": "Sensitivity: entropy shift per 1 % methylation loss",
-"equation": "d(entropy ratio) / d(1 % loss)"
+"equation": "sensitivity = (E_loss - E) / E, where E is the expected entropy at the sample's own calls and E_loss the same with every held CpG's level lowered by 0.01 (one percentage point)"
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
@@ -7615,7 +7615,7 @@
 {
 "id": "E04",
 "name": "Sensitivity: entropy shift per 1 % methylation loss",
-"equation": "d(entropy ratio) / d(1 % loss)"
+"equation": "sensitivity = (E_loss - E) / E, where E is the expected entropy at the sample's own calls and E_loss the same with every held CpG's level lowered by 0.01 (one percentage point)"
 },
 {
 "id": "E05",
@@ -7725,7 +7725,7 @@
 {
 "id": "E04",
 "name": "Sensitivity: entropy shift per 1 % methylation loss",
-"equation": "d(entropy ratio) / d(1 % loss)"
+"equation": "sensitivity = (E_loss - E) / E, where E is the expected entropy at the sample's own calls and E_loss the same with every held CpG's level lowered by 0.01 (one percentage point)"
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
@@ -7875,7 +7875,7 @@
 {
 "id": "E04",
 "name": "Sensitivity: entropy shift per 1 % methylation loss",
-"equation": "d(entropy ratio) / d(1 % loss)"
+"equation": "sensitivity = (E_loss - E) / E, where E is the expected entropy at the sample's own calls and E_loss the same with every held CpG's level lowered by 0.01 (one percentage point)"
 }
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
