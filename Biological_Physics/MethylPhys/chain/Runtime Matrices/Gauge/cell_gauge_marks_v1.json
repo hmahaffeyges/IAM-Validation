@@ -2,8 +2,8 @@
  "_rule": "The cell gauge's marks, the single source the chain's report draws from (2026-10-13, author: 'placing it back in the report will help you remember'). Every value must match the book's gauge table, docs/book/part6/p6_06_gauge.tex, where the full surface is computed by verify_book.py; CANON/status_check.py refuses a mismatch. The DIRECTION is CANON/foundation.json entry gauge_direction, remembered by the black hole: right is more writing toward the full surface; left of the reference point is less writing, toward the floor; the floor is the least error one coin can buy, the most faithful record; no reading falls below it.",
  "book": "docs/book/part6/p6_06_gauge.tex",
  "floor": {
-  "A": 1e-07,
-  "book_anchor": "is at $1\\times10^{-7}$ on the Met-A row and $1.81\\times10^{-8}$ on the IAM-A row",
+  "A": 7.6e-08,
+  "book_anchor": "is at $7.6\\times10^{-8}$ on the Met-A row and $1.81\\times10^{-8}$ on the IAM-A row",
   "label": "floor: the least error one coin can buy, the most faithful record; no reading falls below it (one ATP against thermal kicks)"
  },
  "normal": {

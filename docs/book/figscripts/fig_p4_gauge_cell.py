@@ -66,7 +66,7 @@ def bar(xf, y, r, col, lab, dy, ha="center"):
     ax.annotate(lab, ((a + b) / 2, y + (h / 2 if dy > 0 else -h / 2)), xytext=(0, dy), textcoords="offset points", fontsize=6, color=col, ha=ha,
                 va="bottom" if dy > 0 else "top", arrowprops=dict(arrowstyle="-", lw=0.5, color=col))
 
-y = 3.3; xf = row(y, "Met-A", meta_floor, meta_full, rf"$H_{{\rm min}}$ {meta_floor:.0e}", f"surface full {meta_full:.2f}")
+y = 3.3; xf = row(y, "Met-A", meta_floor, meta_full, rf"$H_{{\rm min}}$ {meta_floor:.1e}", f"surface full {meta_full:.2f}")
 ax.text(0.98, y + h * 0.7, "breach and cancer region: to be measured", ha="right", va="bottom", fontsize=6, color=S.DATA)
 r = rng("healthy", "MetA_6000"); bar(xf, y, r, S.IAM, f"healthy held-out\n{r[0]:.3f}\u2013{r[1]:.3f}", -14, "right")
 r = rng("blur2pct", "MetA_6000"); bar(xf, y, r, S.DATA, f"2 % blur {r[0]:.3f}\u2013{r[1]:.3f}", -14, "left")
