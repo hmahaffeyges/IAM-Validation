@@ -1,6 +1,6 @@
 """part6/fig_gauge_cell (Chapter 'One gauge for a cell', Figure fig:gauge).
 
-One gauge, four readings, for neutrophils. Each row: the healthy reference 1 in the middle; the left half runs linearly from the floor to 1,
+One gauge, four readings, for neutrophils. Each row: the reference point 1 in the middle; the left half runs linearly from the floor to 1,
 the right half on a log scale from 1 to the far end. Values:
   * Normal 0.95-1.05 (CANON Normal_band) on Met-A only; IAM-A has no healthy band of its own yet and none is drawn;
   * floor H_min = H(1/(1+e^M)) (CANON H_min_cell), the same for both readings; full surface 1/(P H(eps0)) with eps0 = CANON eps0_meth;
@@ -29,7 +29,8 @@ lo_n, hi_n = CANON["Normal_band"]["value"]
 ref = json.load(open(S.REPO / "Biological_Physics/MethylPhys/chain/Runtime Matrices/Met_A_Floors/neutrophil_reference_v1_1.json"))
 C_far = ref["clustering_block"] / ref["healthy_clustering_median"]
 Hmin = CANON["H_min_cell"]["value"]
-iama_floor, iama_full, meta_full = Hmin / (P * H(eps0)), 1 / (P * H(eps0)), 1 / Href
+eps_law, eps_fl = CANON["eps0_candidate"]["value"], CANON["eps_floor_cell"]["value"]   # IAM-A read against IAM's Law at the reference point
+iama_floor, iama_full, meta_full = eps_fl / eps_law, 0.5 / eps_law, 1 / Href
 meta_floor = Hmin / Href
 st = list(csv.DictReader(open(S.REPO / "Biological_Physics/MethylPhys/reference_floors_v1/sky/sky_neut6_stats.csv")))
 rng = lambda m, col: (min(float(r[col]) for r in st if r["map"] == m), max(float(r[col]) for r in st if r["map"] == m))
@@ -69,7 +70,7 @@ y = 3.3; xf = row(y, "Met-A", meta_floor, meta_full, rf"$H_{{\rm min}}$ {meta_fl
 ax.text(0.98, y + h * 0.7, "breach and cancer region: to be measured", ha="right", va="bottom", fontsize=6, color=S.DATA)
 r = rng("healthy", "MetA_6000"); bar(xf, y, r, S.IAM, f"healthy held-out\n{r[0]:.3f}\u2013{r[1]:.3f}", -14, "right")
 r = rng("blur2pct", "MetA_6000"); bar(xf, y, r, S.DATA, f"2 % blur {r[0]:.3f}\u2013{r[1]:.3f}", -14, "left")
-y = 2.2; xf = row(y, "IAM-A", iama_floor, iama_full, rf"$H_{{\rm min}}$ {iama_floor:.0e}", f"surface full {iama_full:.2f}", normal=False)
+y = 2.2; xf = row(y, "IAM-A", iama_floor, iama_full, f"floor {iama_floor:.2e}", f"surface full {iama_full:.2f}", normal=False)
 ax.text(0.25, y + h * 0.7, "healthy band not yet measured", ha="center", va="bottom", fontsize=6, color=S.GR)
 ax.text(0.98, y + h * 0.7, "breach and cancer region: to be measured", ha="right", va="bottom", fontsize=6, color=S.DATA)
 y = 1.1; xf = row(y, "Met-A C-score", 0.0, C_far, "0", f"every block as one {C_far:.0f}", normal=False)

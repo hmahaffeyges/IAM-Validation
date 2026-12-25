@@ -3,7 +3,7 @@
  "book": "docs/book/part6/p6_06_gauge.tex",
  "floor": {
   "A": 1e-07,
-  "book_anchor": "is at $1\\times10^{-7}$ on the Met-A row and $1$--$2\\times10^{-8}$ on the IAM-A row (the sample's own), off the left edge",
+  "book_anchor": "is at $1\\times10^{-7}$ on the Met-A row and $1.81\\times10^{-8}$ on the IAM-A row",
   "label": "floor: the least error one coin can buy, the most faithful record; no reading falls below it (one ATP against thermal kicks)"
  },
  "normal": {
@@ -17,10 +17,10 @@
  },
  "full_surface": {
   "Met-A": 3.03,
-  "IAM-A": null,
-  "book_anchor": "full surface & Met-A $3.03$; IAM-A $0.5/\\varepsilon_{\\rm pred}(L)$, $6.68$--$12.42$",
+  "IAM-A": 11.23,
+  "book_anchor": "full surface & Met-A $3.03$; IAM-A $0.5/\\varepsilon_{\\rm law}=11.23$ at the reference point",
   "label": "full surface: every identity site fully scrambled - the 2D surface is full and past it the reading turns over",
-  "IAM-A_rule": "IAM-A reads each sample against its own line, A = eps/eps_pred(L), so its ends are the sample's own: the full surface is the held error at a coin flip, A = 0.5/eps_pred(L) (12.42 at L = 0, 6.68 at L = 1), and the floor is 1/(1+e^M) = 8.05e-10 over eps_pred(L) (2.0e-8 to 1.1e-8). The report draws them per sample. 4.26 and 1e-7 were the retired position form's ends (2026-10-17). IAM-A_position: 4.26, the end of the retired position form, used only to draw that form behind its development flag.",
+  "IAM-A_rule": "IAM-A reads the held error against IAM's Law at the sample's own layout, A = eps / (T_lab eps_law(x, L)); at the reference point eps_law = 0.04454 (from M), so the full surface (held error at a coin flip) is 0.5/eps_law = 11.23 and the floor 1/(1+e^M) = 8.05e-10 over eps_law is 1.81e-8; per unit both move with the unit's domain looseness. The report draws them per sample.",
   "IAM-A_position": 4.26
  },
  "left_region": "less writing than the reference point (senescence reads here)",

@@ -2,27 +2,27 @@
 
 \section{The reading}
 
-Every reading in this Part is an error score read on the same gauge: the reading divided by the same cell type's healthy
-reading, on the same instrument,
+Every reading in this Part is an error score read on the same gauge: the reading divided by the reference point of the same
+cell type, on the same instrument,
 \begin{equation}
-  A=\frac{\text{reading}}{\text{healthy reference}} .
+  A=\frac{\text{reading}}{\text{reference point}} .
   \label{eq:A}
 \end{equation}
 $A=1$ is the cell working as itself and sits in the middle. Far below it lies $\Hmin$, the floor: where thermal kicks win against everything one ATP can buy
 (Chapter~\ref{ch:iama}); nothing reads below it. The two ends of the gauge are fixed by physics: the floor by thermal kicks against one ATP,
-the ceiling by a coin flip at every identity site. \derived{} The healthy point is derived as well: from $M$ and the price of the methyl donor, the slow-write hold gives $E_{\rm hold}=3.066\,\kB T$ and $\phi=0.1464$ against $0.147$ measured, and the law's held error $\varepsilon_0=0.04454$ before the eraser (Section~\ref{sec:middle_candidate}). \derived{} The healthy pool's held error adds one measured input, the eraser's share. \measured{} What a reading divides by: for Met-A, purified healthy cells of the same type (Chapter~\ref{ch:meta}), because the identity sites and their healthy levels are the cell's own biology. \measured{} For IAM-A, the sample itself: the held error its own loose share predicts. On the derived line the intercept comes from $M$ and about 40~\% of the slope from the cooperative pump; each cell type's own level then follows from the cell's own map of loosely held territory through the law's neighborhood terms, whose form and constants are measured once, with no constant per type (Chapter~\ref{ch:iama}). \derived{} \measured{} The default line, used until that reading passes its chain tests, has both constants measured once across 56 healthy cell types. \measured{} Above 1 the cell makes more error than when healthy
+the ceiling by a coin flip at every identity site. \derived{} The healthy point is derived as well: from $M$ and the price of the methyl donor, the slow-write hold gives $E_{\rm hold}=3.066\,\kB T$ and $\phi=0.1464$ against $0.147$ measured, and the law's held error $\varepsilon_0=0.04454$ before the eraser (Section~\ref{sec:middle_candidate}). \derived{} The healthy pool's held error adds one measured input, the eraser's share. \measured{} What a reading divides by: for Met-A, purified healthy cells of the same type (Chapter~\ref{ch:meta}), because the identity sites and their healthy levels are the cell's own biology. \measured{} For IAM-A, IAM's Law itself: the held error the law gives at the sample's own loose share and each unit's domain looseness, times the laboratory's measured term (1 for the atlas laboratory); the law's form comes from $M$, and each cell type's own level follows from the cell's own map of loosely held territory through the law's neighborhood terms, whose constants are measured once, with no constant per type (Chapter~\ref{ch:iama}). \derived{} \measured{} Above 1 the cell makes more error than when healthy
 (Figure~\ref{fig:gauge}). The ratio is dimensionless and independent of laboratory, array and person, provided the reading
 and the reference are made on the same platform through the same calibration (Chapter~\ref{ch:instrument}). The same
-construction reads qubits and chips in Part~\ref{part:3}; for a cell the healthy reference is the right standard,
+construction reads qubits and chips in Part~\ref{part:3}; for a cell the reference point is the right standard,
 because the question is whether this cell is still the cell it should be.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{figures/part6/fig_gauge_cell.pdf}
 \caption{One gauge, four readings, for neutrophils: Met-A (EPIC arrays), IAM-A (single molecules), the Met-A C-score and the IAM-A
-C-score (not built). On every row 1 is the healthy reference, in the middle; the left half runs from the floor to 1 and the right half from 1 to
+C-score (not built). On every row 1 is the reference point, in the middle; the left half runs from the floor to 1 and the right half from 1 to
 the far end on a log scale, so the two halves are not on one scale. Normal (green) on the Met-A row is the superseded design tolerance $0.95$--$1.05$, drawn until each cell's measured width replaces it. Bars are measured readings: held-out
-healthy arrays, and the same arrays with known damage (Chapter~\ref{ch:skytools}). $\Hmin$, the floor where thermal kicks win against one ATP, is at $1\times10^{-7}$ on the Met-A row and $1$--$2\times10^{-8}$ on the IAM-A row (the sample's own), off the left edge. Breach and the cancer region lie to the right of Normal and are
-to be measured on this scale. The surface is full when every identity site sits at a coin flip: $3.03$ (Met-A); on IAM-A, read against the sample's own line, when the held error reaches one half, $0.5/\varepsilon_{\rm pred}(L)$, between $6.68$ and $12.42$.
+healthy arrays, and the same arrays with known damage (Chapter~\ref{ch:skytools}). $\Hmin$, the floor where thermal kicks win against one ATP, is at $1\times10^{-7}$ on the Met-A row and $1.81\times10^{-8}$ on the IAM-A row ($1/(1+e^{M})$ over the law's held error at the reference point), off the left edge. Breach and the cancer region lie to the right of Normal and are
+to be measured on this scale. The surface is full when every identity site sits at a coin flip: $3.03$ (Met-A); on IAM-A, read against the law, when the held error reaches one half, $0.5/\varepsilon_{\rm law}=11.23$ at the reference point (per unit it moves with the unit's domain looseness).
 The Met-A C-score sits on the same gauge: 1 is the healthy baseline, and its far end, every 50-site block moving as one, is 45. \calc}
 \label{fig:gauge}
 \end{figure}
@@ -32,12 +32,12 @@ The Met-A C-score sits on the same gauge: 1 is the healthy baseline, and its far
 \begin{center}\small
 \begin{tabular}{@{}p{0.2\textwidth}p{0.2\textwidth}p{0.5\textwidth}@{}}\toprule
 point & value (neutrophils) & status \\\midrule
-$\Hmin$ & Met-A $1\times10^{-7}$; IAM-A $8.05\times10^{-10}/\varepsilon_{\rm pred}(L)$, $1$--$2\times10^{-8}$ & \calc{} from $M$ alone: the error one ATP of holding energy still allows against thermal kicks, $\varepsilon_{\min}=1/(1+e^{M})$ (Ch.~\ref{ch:iama}) \\
-healthy reference & 1 (IAM-A: the sample's own line, $\varepsilon_{\rm pred}(L)=0.0403+0.0346\,L$; Met-A $0.330263$ bits) & IAM-A \measured; Met-A \calibrated \\
+$\Hmin$ & Met-A $1\times10^{-7}$; IAM-A $8.05\times10^{-10}/\varepsilon_{\rm law}=1.81\times10^{-8}$ & \calc{} from $M$ alone: the error one ATP of holding energy still allows against thermal kicks, $\varepsilon_{\min}=1/(1+e^{M})$ (Ch.~\ref{ch:iama}) \\
+reference point & 1 (IAM-A: IAM's Law at the cell's own layout, $\varepsilon_{\rm law}=0.04454$ at the reference point; Met-A $0.330263$ bits) & IAM-A \derived{} from $M$, its neighborhood constants \measured; Met-A \calibrated \\
 Normal (Met-A) & each cell's measured width & $A=1$ is the middle; the width of healthy is measured for each cell from the atlas's own donors and confirmed by the A-score database. The design tolerance $0.95$--$1.05$ (set by hand, confirmed on healthy arrays, 525 of 541 inside) is superseded, and the printed state uses it until the measured widths replace it; IAM-A has its own band, v1 $0.779$--$1.055$, each sample read against its own reference, and does not borrow this one \\
 breach & to be measured & placed from per-person data: tumor/normal pairs, the DNMT1-inhibitor series, blood cancers \\
 cancer region & beyond breach & to be measured the same way \\
-full surface & Met-A $3.03$; IAM-A $0.5/\varepsilon_{\rm pred}(L)$, $6.68$--$12.42$ & \calc{} from the healthy reference alone (Met-A) and from the sample's own line (IAM-A) \\
+full surface & Met-A $3.03$; IAM-A $0.5/\varepsilon_{\rm law}=11.23$ at the reference point & \calc{} from the reference point alone (Met-A) and from the law's held error (IAM-A) \\
 C-score far end & Met-A C-score $45$ & \calc{} block size 50 over the healthy baseline 1.1104; the sequencing C-score was tried and does not hold on reduced-representation reads \\\bottomrule
 \end{tabular}
 \end{center}
@@ -75,7 +75,7 @@ errors; the pattern is blurring. $A<1$: fewer errors than healthy; the pattern i
 \begin{tabular}{@{}p{0.22\textwidth}p{0.3\textwidth}p{0.38\textwidth}@{}}\toprule
 quantum computer & cell & what is measured \\\midrule
 bit & one CpG on one DNA copy & methylated or not \\
-intended state & the cell's identity pattern & the healthy reference \\
+intended state & the cell's identity pattern & the reference point \\
 gate error & held error (a held site lost from the write--erase balance) & isolated unmethylated calls on single molecules (IAM-A) \\
 $T_1$ decay & marks lost between divisions & region-wide loss; slow drift \\
 leakage & writing where the pattern has none & gains on the unmethylated channel \\
@@ -91,7 +91,7 @@ ordinary, $100.1^\circ$F is something to ask a doctor about, $104.1^\circ$F is a
 thermometer does not claim to name. The same instrument reads a freezer, because the phase change of water fixes
 $32^\circ$F whatever is in the room, and the same construction reads how far a dilution refrigerator sits from absolute zero.
 That is the difference between this gauge and a cohort score. $\Hmin$ and the ceiling are fixed by physics the way freezing
-and boiling are; the healthy reference is measured once on purified healthy cells, the way $98.6^\circ$F was, or, for IAM-A, computed from the sample's own state; and a reading
+and boiling are; the reference point is measured once on purified healthy cells for Met-A, the way $98.6^\circ$F was, or, for IAM-A, computed from IAM's Law at the cell's own layout; and a reading
 is of one specimen, not of its position among the others on the plate.
 
 \paragraph{One gauge, not one scale.} The gauge has the same shape everywhere: the system as built, or the cell when healthy, reads 1 in the
@@ -134,7 +134,7 @@ unmethylated channel, where conversion failure reads as methylation (Chapter~\re
 
 \section{What healthy means, for each instrument}\label{sec:healthy}
 
-Both instruments read a cell against its own healthy reference, but the two references are set differently. For Met-A the healthy
+Both instruments read a cell against its own reference point, but the two references are set differently. For Met-A the healthy
 height is measured for each cell type. For IAM-A it starts from one physical number shared by all cell types, the holding energy, and the cell's own map of
 loosely held territory places each cell type relative to it, through terms measured once.
 
@@ -143,7 +143,7 @@ loosely held territory places each cell type relative to it, through terms measu
 \toprule
  & Met-A & IAM-A \\\midrule
 what is read & entropy $H(\beta)$ on the cell's identity sites, on arrays & held error $\varepsilon$ on single molecules, by sequencing \\ \rowrule
-what healthy is tied to & a measured height: $0.330263$ bits, the mean over six purified neutrophil arrays \measured & the sample's own loose share, through the self-reference line measured on 56 healthy cell types \measured; the earlier position form, tied to a shared holding energy and a frozen position $P$, is retired \\ \rowrule
+what healthy is tied to & a measured height: $0.330263$ bits, the mean over six purified neutrophil arrays \measured & IAM's Law at the sample's own loose share and each unit's domain looseness: the hold from $M$ \derived, the neighborhood constants measured once on the atlas's healthy libraries \measured \\ \rowrule
 role of physics & fixes the two ends of the gauge \derived & fixes the two ends and the healthy hold: the slow-write rule at $x=2M$ gives $E_{\rm hold}=3.066\,kT$ and the law's held error from $M$ alone \derived; each cell type's own level then follows from its own map of loosely held territory through the law's neighborhood terms, whose form and constants are measured once \measured \\ \rowrule
 donors behind it & six (Salas~\cite{Salas2018}), screened healthy, aged 20--39 \observed & none for the hold, which is derived; the healthy libraries of the published sequencing atlas~\cite{Loyfer2023} for the self-reference line (153) and for the neighborhood terms' constants (156) \observed \\ \rowrule
 tested on cells that set nothing & other laboratories' healthy arrays read Normal (Chapter~\ref{ch:meta}) \measured & each donor read against the other two \measured; with no per-type value at all (the law and its measured neighborhood terms), 30 never-used healthy libraries of 17 types read at a median of 0.985, one band holding 22 of 24, and a second laboratory's three cord-blood donors fall inside with one laboratory term \measured (a development reading until its chain tests pass) \\ \bottomrule
