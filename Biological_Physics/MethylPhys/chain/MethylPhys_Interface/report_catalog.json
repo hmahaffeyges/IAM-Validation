@@ -5455,7 +5455,7 @@
 {
 "id": "K24",
 "name": "Copy overdispersion (read-half phi)",
-"equation": "phi = sum_over_units [ (p_a - p_b)^2 ] / sum_over_units [ p(1-p) * (1/n_a + 1/n_b) ], summed over CpG units with >= 10 calls in each half, pooled-level bias subtracted exactly"
+"equation": "phi = sum_over_units [ (p_a - p_b)^2 ] / sum_over_units [ p(1-p) * (1/n_a + 1/n_b) ], summed over CpG units with >= 10 calls in each half, and the pooled level's own bias removed: the pooled level comes from the same calls, so E[p(1-p) as read] = p(1-p)(1 - phi/N) with N = n_a + n_b, which at phi = 1 is the finite-sample correction N/(N-1); phi is the fixed point of this relation, floored at 1"
 }
 ],
 "family": "",
@@ -5905,7 +5905,7 @@
 {
 "id": "K24",
 "name": "Copy overdispersion (read-half phi)",
-"equation": "phi = sum_over_units [ (p_a - p_b)^2 ] / sum_over_units [ p(1-p) * (1/n_a + 1/n_b) ], summed over CpG units with >= 10 calls in each half, pooled-level bias subtracted exactly"
+"equation": "phi = sum_over_units [ (p_a - p_b)^2 ] / sum_over_units [ p(1-p) * (1/n_a + 1/n_b) ], summed over CpG units with >= 10 calls in each half, and the pooled level's own bias removed: the pooled level comes from the same calls, so E[p(1-p) as read] = p(1-p)(1 - phi/N) with N = n_a + n_b, which at phi = 1 is the finite-sample correction N/(N-1); phi is the fixed point of this relation, floored at 1"
 },
 {
 "id": "K25",
