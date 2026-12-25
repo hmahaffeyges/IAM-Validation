@@ -3,65 +3,65 @@
  "intro": {
   "title": "How to read this report",
   "paragraphs": [
-   "A methyl mark on DNA is a stored record. A cell writes it and then has to keep it against the constant agitation of heat, and keeping a record costs energy. Landauer's principle sets the least energy needed to hold one bit against heat; IAM's Law is that the same cost governs every physical record, from a qubit or a transistor to a methyl mark. For a cell this gives a scale that is not fitted to any group of people: a floor, where heat alone would set the error, and saturation, where a site has lost its mark entirely and reads as a coin flip. A healthy cell sits at a measured place between the two.",
-   "Every reading in this report is a ratio to its healthy expectation, so healthy reads 1. Readings are disorder in bits (Shannon entropy of the methylation level at each site), never a difference from a control group's average. Above 1 means more disorder than the healthy expectation: marks are being lost or gained where the healthy cell holds them. Below 1 means more order than expected.",
-   "The healthy expectation is built from this sample itself wherever possible: IAM-Atlas v2.1, 79 purified healthy human cell types, mixed in the shares the IAM-Deconvolver finds in this sample. No other person's sample is needed for the atlas readings, and IAM-A on sequencing needs none at all: its healthy mark is computed from the sample's own molecules.",
+   "A methyl mark on DNA is a stored record. A cell writes it and then has to keep it against the constant agitation of heat, and keeping a record costs energy. Landauer's principle sets the least energy needed to hold one bit against heat; IAM's Law is that the same cost governs every physical record, from a qubit or a transistor to a methyl mark. For a cell this gives a scale that is not fitted to any group of people: a floor, where heat alone would set the error, and saturation, where a site has lost its mark entirely and reads as a coin flip. A cell working as its reference sits at the reference point between the two.",
+   "Every reading in this report is a ratio to its reference expectation, so the reference reads 1. Readings are disorder in bits (Shannon entropy of the methylation level at each site), never a difference from a control group's average. Above 1 means more disorder than the reference expectation: marks are being lost or gained where the reference cell holds them. Below 1 means more order than expected.",
+   "The reference expectation is built from this sample itself wherever possible: IAM-Atlas v2.1, 79 purified human cell types, mixed in the shares the IAM-Deconvolver finds in this sample. No other person's sample is needed for the atlas readings, and IAM-A on sequencing needs none at all: its reference mark is computed from the sample's own molecules.",
    "The genome is read with the statistical methods cosmology built to map the microwave sky. Cosmologists read a faint signal spread over millions of positions, through instruments that each carry their own offset, and still state how sure they are at every point. The atlas was fitted the way a sky map is made (every source at once, each source's offset fitted beside the biology, an uncertainty at every value). Every site is placed on a HEALPix sphere, the equal-area pixelization of the Planck and WMAP maps, so clustered change shows as patches and scattered noise as speckle, and the sky's own measures (masks, power spectra, clustering) apply unchanged.",
    "Status. Each reading carries its status. Commissioned means the instrument passed a test written and sealed before its data was seen, in the scope it was tested on. Development means the reading is produced by the same chain and shown so it can be examined, but it has not yet passed its own sealed test; it is flagged and is not to be used as a finding. This report is for research use only."
   ]
  },
  "sections": {
   "v4-shares": {
-   "measures": "The share of each of IAM-Atlas v2.1's 79 healthy cell types in the sample, each with its range.",
-   "source": "The sample's own methylation levels at the sites that differ between cell types, matched against the atlas's healthy profiles; each share comes with the range the information supports.",
-   "compares": "The atlas's healthy cell profiles. Nothing is assumed about which cells belong in a specimen: the Deconvolver reports what fits.",
-   "physics": "A mixed sample is a weighted sum of its cells' records. Separating the mix first means every later reading compares each site with the healthy value for this person's own mix, so a shift in cell counts is never read as a change in the cells themselves.",
+   "measures": "The share of each of IAM-Atlas v2.1's 79 reference cell types in the sample, each with its range.",
+   "source": "The sample's own methylation levels at the sites that differ between cell types, matched against the atlas's reference profiles; each share comes with the range the information supports.",
+   "compares": "The atlas's reference cell profiles. Nothing is assumed about which cells belong in a specimen: the Deconvolver reports what fits.",
+   "physics": "A mixed sample is a weighted sum of its cells' records. Separating the mix first means every later reading compares each site with the reference value for this person's own mix, so a shift in cell counts is never read as a change in the cells themselves.",
    "significance": "Most of the difference between whole-blood samples is how many of each cell they hold. Measuring the mix, with its uncertainty, turns that from a nuisance into a reading of the immune system, and protects every other reading from it.",
    "status": "Commissioned on blood-cell shares on arrays, tested on neutrophils, monocytes, CD4 T and CD8 T cells. Shares of other cell types are development and are flagged as such in the table.",
    "instrument_name": "IAM-Deconvolver"
   },
   "v4-atlas": {
    "measures": "The ruler every atlas reading is set against, and whether this array was put on the atlas's scale first.",
-   "source": "IAM-Atlas v2.1: the healthy methylation profile of 79 purified human cell types at 813,951 sites, fitted at once from 21 public sources as one hierarchical model, so every value carries its own uncertainty. The ruler maps the array's own anchor sites (sites every healthy cell type holds unmarked, outside CpG islands and their shores, and sites every cell type holds marked) onto the atlas's values, one straight line per probe design.",
+   "source": "IAM-Atlas v2.1: the reference methylation profile of 79 purified human cell types at 813,951 sites, fitted at once from 21 public sources as one hierarchical model, so every value carries its own uncertainty. The ruler maps the array's own anchor sites (sites every reference cell type holds unmarked, outside CpG islands and their shores, and sites every cell type holds marked) onto the atlas's values, one straight line per probe design.",
    "compares": "The atlas's values at the same anchors. The shift applied is printed, never hidden.",
    "physics": "Each array, chip type and laboratory reads the same biology with its own offset and compression. A standard that every array is calibrated to plays the part a frequency standard plays on a power grid: one reference, so a reading means the same thing in any laboratory.",
-   "significance": "With every sample on one ruler, no laboratory needs its own healthy group to read a sample. The anchors exclude the places where early change is known to concentrate, so the ruler cannot absorb the signal it is meant to reveal.",
+   "significance": "With every sample on one ruler, no laboratory needs its own reference group to read a sample. The anchors exclude the places where early change is known to concentrate, so the ruler cannot absorb the signal it is meant to reveal.",
    "sky": "Map-making with a posterior: the atlas was fitted the way a microwave-sky map is, every source at once with its own offset (destriping), and an uncertainty at every value.",
    "status": "Commissioned on 79 cell types; met all three sealed bars against both published reference atlases; commissioned for three cell references and the colon and lung tissue tests.",
    "instrument_name": "IAM-Atlas v2.1"
   },
   "v4-whole": {
-   "measures": "Whether the sample as a whole has departed from its own expected healthy self: disorder over every atlas site, not only cell identity sites.",
-   "source": "At each site, the entropy of the sample's methylation level against the entropy of the atlas mixed in this sample's own cell shares. Each site counts by how firmly a healthy sample of this mix holds it (its distance from a half-held level), so firmly held sites count most and half-held sites least. Nothing is selected by hand and nothing is fitted.",
-   "compares": "The sample's own expected healthy self: IAM-Atlas v2.1 in this person's mix. It is also split by where the sites lie: cell identity sites, islands, loosely held domains, and the rest, so a change can be traced to where it comes from.",
-   "physics": "A held mark sits near 0 or 1, where its entropy is low; a mark lost or gained moves toward 0.5, where entropy is highest (1 bit). The ratio measures how much of the order the healthy cells hold has been lost, in physical units.",
-   "significance": "The most sensitive reading in the report: it moves when anything in the sample departs, including changes outside the cells' identity sites. Measured on healthy bloods, reading every site makes a loss easier to see in one person than reading identity sites alone. The per-cell readings below then say which cell moved.",
+   "measures": "Whether the sample as a whole has departed from its own expected reference state: disorder over every atlas site, not only cell identity sites.",
+   "source": "At each site, the entropy of the sample's methylation level against the entropy of the atlas mixed in this sample's own cell shares. Each site counts by how firmly a reference sample of this mix holds it (its distance from a half-held level), so firmly held sites count most and half-held sites least. Nothing is selected by hand and nothing is fitted.",
+   "compares": "The sample's own expected reference state: IAM-Atlas v2.1 in this person's mix. It is also split by where the sites lie: cell identity sites, islands, loosely held domains, and the rest, so a change can be traced to where it comes from.",
+   "physics": "A held mark sits near 0 or 1, where its entropy is low; a mark lost or gained moves toward 0.5, where entropy is highest (1 bit). The ratio measures how much of the order the reference cells hold has been lost, in physical units.",
+   "significance": "The most sensitive reading in the report: it moves when anything in the sample departs, including changes outside the cells' identity sites. Measured on reference bloods, reading every site makes a loss easier to see in one person than reading identity sites alone. The per-cell readings below then say which cell moved.",
    "status": "Development: produced by the same chain and shown for examination; not yet commissioned, so not a finding.",
    "instrument_name": null
   },
   "v4-each": {
-   "measures": "How far each cell found in the sample has drifted from its own healthy identity, cell by cell.",
-   "source": "Each cell's identity sites: up to 6,000 sites the cell holds mostly marked or mostly unmarked, steady from one healthy sample to the next, and chosen away from the ends so that wear can show. Read against that cell's healthy profile in IAM-Atlas v2.1, inside this sample's mix. A cell is read when at least half its identity sites are measured, and flagged below the commissioned coverage.",
-   "compares": "Each cell's own healthy profile in the atlas, weighted by its share in this sample.",
+   "measures": "How far each cell found in the sample has drifted from its own reference identity, cell by cell.",
+   "source": "Each cell's identity sites: up to 6,000 sites the cell holds mostly marked or mostly unmarked, steady from one reference sample to the next, and chosen away from the ends so that wear can show. Read against that cell's reference profile in IAM-Atlas v2.1, inside this sample's mix. A cell is read when at least half its identity sites are measured, and flagged below the commissioned coverage.",
+   "compares": "Each cell's own reference profile in the atlas, weighted by its share in this sample.",
    "physics": "Identity sites are where a cell's record is most firmly held, so drift there is the cell losing hold of what it is. Entropy rises from near 0 toward 1 bit as a site drifts toward a coin flip.",
    "significance": "When the whole-sample reading moves, these say where: which cell's identity is slipping. A rare cell needs a larger change to show, because its DNA is a smaller part of the sample.",
    "status": "Development: produced by the same chain and shown for examination; not yet commissioned, so not a finding.",
    "instrument_name": null
   },
   "v4-meta-c": {
-   "measures": "The commissioned Met-A: the neutrophil's drift from its healthy identity, in bits, on the physics gauge.",
-   "source": "The neutrophil's identity sites, read against Met-A's frozen healthy reference and tared against healthy arrays read in the same run.",
-   "compares": "Healthy neutrophil references, so healthy reads 1, on a gauge whose floor (the least entropy a cell can carry and still hold its identity) and saturation (every identity site fully scrambled) are derived from physics.",
-   "physics": "The floor and saturation are derived, not fitted; only the healthy mark is measured. A reading is the state of the record itself, not a difference from a group's average.",
+   "measures": "The commissioned Met-A: the neutrophil's drift from its reference identity, in bits, on the physics gauge.",
+   "source": "The neutrophil's identity sites, read against Met-A's frozen reference and tared against reference arrays read in the same run.",
+   "compares": "Neutrophil references, so the reference reads 1, on a gauge whose floor (the least entropy a cell can carry and still hold its identity) and saturation (every identity site fully scrambled) are derived from physics.",
+   "physics": "The floor and saturation are derived, not fitted; only the reference mark is measured. A reading is the state of the record itself, not a difference from a group's average.",
    "significance": "The reading that has passed a sealed test. Where this sample is outside its commissioned scope, the reading is still shown, and says so.",
    "status": "Commissioned on tested and commissioned against IAM-Atlas v2.1 alone on sorted neutrophils (450K) and sorted monocytes (EPIC v1, and 450K by COMMISSION-MONO450-01) (first commissioned on isolated neutrophils, EPIC v1, against a same-run tare).",
    "instrument_name": "Met-A"
   },
   "v4-territories": {
-   "measures": "Disorder at two fixed sets of sites the identity readings do not reach: islands every healthy cell type keeps unmarked, and marked sites some healthy cell types hold loosely (domains).",
+   "measures": "Disorder at two fixed sets of sites the identity readings do not reach: islands every reference cell type keeps unmarked, and marked sites some reference cell types hold loosely (domains).",
    "source": "Two fixed rules on IAM-Atlas v2.1 over the sites measured in all 79 cell types; nothing chosen by hand. Each set is read against the atlas in this sample's mix, with the mean level change beside it.",
-   "compares": "The sample's own expected healthy self at those sites.",
-   "physics": "An island no healthy cell marks has a single healthy state, unmarked; a mark gained there is a departure no healthy cell makes. A loosely held domain is where a held mark costs the most to keep and is the first to slip. Both are read as disorder in bits, the same physics as Met-A.",
+   "compares": "The sample's own expected reference state at those sites.",
+   "physics": "An island no reference cell marks has a single reference state, unmarked; a mark gained there is a departure no reference cell makes. A loosely held domain is where a held mark costs the most to keep and is the first to slip. Both are read as disorder in bits, the same physics as Met-A.",
    "significance": "These are the two places in the genome where early methylation change is best documented, and neither falls among the cells' identity sites. Reading them per person, against physics and the atlas, adds the most sensitive known places to the report without any training on cases.",
    "status": "Development: produced by the same chain and shown for examination; not yet commissioned, so not a finding.",
    "instrument_name": null
@@ -69,7 +69,7 @@
   "v4-cscores": {
    "measures": "Whether the sample's departures are scattered along the genome or clustered in runs, asked of four maps.",
    "source": "The departures in genome order, grouped in blocks of 10 neighboring sites: the variance of the block means (scaled by the square root of the block size) over the variance of single sites. Scattered departures give 1; departures that run along the genome give more. 1. Commissioned: the neutrophil's identity sites. 2. Whole genome: every atlas site. 3. Each cell: that cell's identity sites, in this sample's mix. 4. IAM-A: the held error region by region, on sequencing.",
-   "compares": "Its own statistic under scattered change, which is 1 by construction; the commissioned C-Score also has a healthy band set on healthy arrays from many laboratories.",
+   "compares": "Its own statistic under scattered change, which is 1 by construction; the commissioned C-Score also has an operating range set on reference arrays from many laboratories.",
    "physics": "It does not depend on how large the departures are, only on how they are laid out. Ordinary wear is local and random; a process that acts on a stretch of DNA moves neighbors together.",
    "significance": "It separates ordinary aging, which wears marks here and there, from change that acts on whole stretches of the genome, and it sees small changes because it reads thousands of sites at once.",
    "sky": "The question a power spectrum asks of the microwave sky (is the structure random, or does it have scale?) asked of the genome's map.",
@@ -78,17 +78,17 @@
   },
   "v4-iama": {
    "measures": "On single DNA molecules, how often a held mark has been lost where its neighbors on the same molecule kept theirs (the held error).",
-   "source": "Sequencing reads: each molecule's run of marks. The sample's own loose share (how much of its genome it holds loosely) predicts its expected held error on a line whose form comes from the physics and whose two constants were counted once on 56 healthy cell types.",
-   "compares": "The sample itself. Its healthy mark is computed from its own molecules, so no control group enters the reading.",
-   "physics": "Holding a mark costs energy. Across healthy cell types the energy that holds a methyl mark is the same within its spread, a fraction of one ATP per site, and the held error follows from it. The floor (heat alone) and saturation (half the sites unwritten) are derived.",
+   "source": "Sequencing reads: each molecule's run of marks. The sample's own loose share (how much of its genome it holds loosely) predicts its expected held error on a line whose form comes from the physics and whose two constants were counted once on 56 reference cell types.",
+   "compares": "The sample itself. Its reference mark is computed from its own molecules, so no control group enters the reading.",
+   "physics": "Holding a mark costs energy. Across reference cell types the energy that holds a methyl mark is the same within its spread, a fraction of one ATP per site, and the held error follows from it. The floor (heat alone) and saturation (half the sites unwritten) are derived.",
    "significance": "The reference is inside the sample. It needs sequencing input; arrays carry no single molecules, so on an array it says so and does not run.",
-   "status": "Commissioned on each sample against its own reference; sealed test on healthy blood CD8 T cells, whole-genome bisulfite.",
+   "status": "Commissioned on each sample against its own reference; sealed test on donor blood CD8 T cells, whole-genome bisulfite.",
    "instrument_name": "IAM-A"
   },
   "v4-groupa": {
-   "measures": "Whether a whole group has moved from its healthy group.",
-   "source": "Each person read by this same command; each reading centered on healthy people run the same way; the two groups' averages compared, with the smallest difference the study could have found printed beside it.",
-   "compares": "A healthy group read by the identical chain.",
+   "measures": "Whether a whole group has moved from its reference group.",
+   "source": "Each person read by this same command; each reading centered on reference donors run the same way; the two groups' averages compared, with the smallest difference the study could have found printed beside it.",
+   "compares": "A reference group read by the identical chain.",
    "physics": "One physical reading per person, each against the expected value for that person's own cell mix, with nothing fitted across sites.",
    "significance": "One person's whole blood cannot show a change of about one percent; a group can. It is a series reading, reported in the series summary; on a single sample it states that.",
    "status": "Commissioned on groups of whole bloods run in one series, EPIC v1.",
@@ -96,8 +96,8 @@
   },
   "v4-globe-sum": {
    "measures": "Where on the genome the sample changed.",
-   "source": "Every site placed at a fixed place on a HEALPix sphere by its position in the genome; the sample laid over its healthy reference (the atlas in this person's mix); a block of 10 neighboring sites lit only when its mean departure crosses the line pure chance crosses less than once in 20 samples over all blocks (5 % family-wise).",
-   "compares": "The sample's own healthy reference, site for site.",
+   "source": "Every site placed at a fixed place on a HEALPix sphere by its position in the genome; the sample laid over its reference (the atlas in this person's mix); a block of 10 neighboring sites lit only when its mean departure crosses the line pure chance crosses less than once in 20 samples over all blocks (5 % family-wise).",
+   "compares": "The sample's own reference, site for site.",
    "physics": "Equal-area pixels, so no part of the genome is stretched; no edges or seams; neighbors share patches, so clustered change shows as patches and scattered noise as speckle.",
    "significance": "A picture of where change sits, drawn by a rule fixed before the sample is read. A slider only fades the unchanged background; it never decides what changed.",
    "sky": "The same sphere and pixelization the Planck and WMAP missions used to map the cosmic microwave background, so the sky's masks and measures apply unchanged.",
@@ -105,9 +105,9 @@
    "instrument_name": null
   },
   "v4-sphere": {
-   "measures": "Which cell programs moved, and how far the sample sits from its own expected healthy self in information geometry.",
-   "source": "Every site placed by how it behaves across the atlas's 79 cell types (each site's own level taken out first), so sites that work together sit together wherever they lie on the DNA. Nobody placed them: the construction is fixed and nothing is fitted. The sample is read territory by territory against its own expected healthy self.",
-   "compares": "The sample's own expected healthy self. Each territory is judged against the sample's other territories, so the person's unchanged programs are the control for a changed one.",
+   "measures": "Which cell programs moved, and how far the sample sits from its own expected reference state in information geometry.",
+   "source": "Every site placed by how it behaves across the atlas's 79 cell types (each site's own level taken out first), so sites that work together sit together wherever they lie on the DNA. Nobody placed them: the construction is fixed and nothing is fitted. The sample is read territory by territory against its own expected reference state.",
+   "compares": "The sample's own expected reference state. Each territory is judged against the sample's other territories, so the person's unchanged programs are the control for a changed one.",
    "physics": "Information is spherical in a strict sense: a site at methylation level b is the point (sqrt b, sqrt(1 - b)) on a circle of radius 1, and the distance between two states is the angle between their points, the Fisher-Rao distance, the local form of relative entropy, the quantity IAM's Law bounds.",
    "significance": "The globe says where on the genome a change is; this sphere says what kind of change it is. A program failing at sites spread over many chromosomes is scattered dots on the globe but one territory here.",
    "sky": "The microwave sky is a sphere because it is the surface of last scattering seen from one place; this sphere is a sphere because probabilities live on one. The same tools (masks, spectra, cross-spectra of two readings) apply to both.",
@@ -116,10 +116,10 @@
   },
   "v4-ceiling": {
    "measures": "How close each atlas reading sits to the derived entropy ceiling, the right-hand mark of the gauge, and whether any part of the sample has passed it.",
-   "source": "Arithmetic on the readings above, nothing new measured and nothing fitted. A site's entropy peaks at 1 bit when its level reaches 0.5, so a reading of the form 'disorder over its healthy expectation' can rise no higher than its saturation: every site at 1 bit, divided by the healthy expectation. Distance to the ceiling is (saturation - reading) / (saturation - 1): 1 at the healthy expectation, 0 at the ceiling.",
-   "compares": "The ceiling the physics sets for this sample's own expectation. The turnover share is the share of sites whose level has crossed 0.5 to the far side of their healthy state.",
+   "source": "Arithmetic on the readings above, nothing new measured and nothing fitted. A site's entropy peaks at 1 bit when its level reaches 0.5, so a reading of the form 'disorder over its reference expectation' can rise no higher than its saturation: every site at 1 bit, divided by the reference expectation. Distance to the ceiling is (saturation - reading) / (saturation - 1): 1 at the reference expectation, 0 at the ceiling.",
+   "compares": "The ceiling the physics sets for this sample's own expectation. The turnover share is the share of sites whose level has crossed 0.5 to the far side of their reference state.",
    "physics": "Past the ceiling the reading turns over: a held mark that keeps being lost moves from 0.5 toward 0 and its entropy falls again, so a badly damaged sample would read lower than its damage warrants. The derivation says a sample should not reach that point; the turnover share is the check.",
-   "significance": "It answers how far from the ceiling a sample arrives, with no free parameter, and it guards every reading against the one way the gauge could under-read. It is informative near the ceiling and says little about a sample in the healthy range, which is expected to read close to 1.",
+   "significance": "It answers how far from the ceiling a sample arrives, with no free parameter, and it guards every reading against the one way the gauge could under-read. It is informative near the ceiling and says little about a sample in the operating range, which is expected to read close to 1.",
    "status": "Development: produced by the same chain and shown for examination; not yet commissioned, so not a finding.",
    "instrument_name": null
   }
@@ -142,10 +142,10 @@
    "seq.01": {
     "cosmo_tool": "Calibration against a fixed standard sky plus each exposure's own noise model, instead of comparison stars taken the same night.",
     "credit": "",
-    "field_how": "Atlas-referenced readings compare the sample with the healthy cell-type reference (the IAM Sequencing Atlas), measured once. Laboratory and library effects are corrected from the sample's own reads: its false-methylation rate at CpG islands that no healthy cell methylates, the library's noise floor at the sites read, the expectation at its own read depth, and its own cell composition. No same-batch healthy controls are needed. IAM-A uses no outside reference at all.",
-    "field_term": "Healthy reference and batch correction without matched controls",
+    "field_how": "Atlas-referenced readings compare the sample with the reference cell-type reference (the IAM Sequencing Atlas), measured once. Laboratory and library effects are corrected from the sample's own reads: its false-methylation rate at CpG islands that no reference cell methylates, the library's noise floor at the sites read, the expectation at its own read depth, and its own cell composition. No same-batch control samples are needed. IAM-A uses no outside reference at all.",
+    "field_term": "Reference and batch correction without matched controls",
     "id": "seq.01",
-    "job": "say what healthy each reading is compared with, and correct between-lab offsets",
+    "job": "say what reference each reading is compared with, and correct between-lab offsets",
     "law": "Not the law: a chain rule.",
     "link": "1. Reference and tare (the reference block)",
     "report_section": "v4-reference",
@@ -154,10 +154,10 @@
    "seq.02": {
     "cosmo_tool": "A reference sky map with noise maps from donor and read halves, masks, a sign-flip null and structure by scale.",
     "credit": "",
-    "field_how": "Built from published sorted-cell WGBS of healthy donors (Loyfer et al. 2023 and other sources): for each type and CpG, methylated and total read counts, the level, the person-to-person spread and the 95 % range (from the donors' spread with Student's t interval; not a model fit). Split by donor halves so every reading can be tested out of sample. Used both to identify cells and as the healthy ruler.",
-    "field_term": "Cell-type-resolved healthy methylation reference: whole-genome bisulfite sequencing, 28.2 million CpGs, 58 cell types",
+    "field_how": "Built from published sorted-cell WGBS of reference donors (Loyfer et al. 2023 and other sources): for each type and CpG, methylated and total read counts, the level, the person-to-person spread and the 95 % range (from the donors' spread with Student's t interval; not a model fit). Split by donor halves so every reading can be tested out of sample. Used both to identify cells and as the reference ruler.",
+    "field_term": "Cell-type-resolved methylation reference: whole-genome bisulfite sequencing, 28.2 million CpGs, 58 cell types",
     "id": "seq.02",
-    "job": "the ruler: what healthy is, at every CpG, for 58 cell types",
+    "job": "the ruler: the reference level, at every CpG, for 58 cell types",
     "law": "Not the law itself: a measured input the law uses.",
     "link": "2. Sequencing Atlas",
     "report_section": "v4-atlas",
@@ -170,12 +170,12 @@
      {
       "credit": "Planck Collaboration (2020) Planck 2018 results III, A&A 641:A3",
       "tool": "Null tests (shuffled and sign-flip nulls)",
-      "what": "a statistic run where the answer must be nothing (shuffled sites, sign-flipped halves, healthy against healthy) so a reading is only believed when it beats its own null"
+      "what": "a statistic run where the answer must be nothing (shuffled sites, sign-flipped halves, reference against reference) so a reading is only believed when it beats its own null"
      },
      {
       "credit": "Student (Gosset W.S.) (1908) The probable error of a mean, Biometrika 6:1-25, doi 10.1093/biomet/6.1.1",
       "tool": "Student's t interval (statistics, not cosmology)",
-      "what": "the 95 % range of a cell type's healthy level from its few donors, widened for the small number of donors"
+      "what": "the 95 % range of a cell type's reference level from its few donors, widened for the small number of donors"
      }
     ]
    },
@@ -200,7 +200,7 @@
    "seq.04": {
     "cosmo_tool": "Self-calibration: each sample is its own standard candle, read against the line its own loose share predicts.",
     "credit": "",
-    "field_how": "On every read at least 80 % methylated, counts the isolated unmethylated CpGs (an unmethylated CpG between two methylated neighbours): the held error. The sample's own share of loosely held (intermediate) CpGs predicts the held error a healthy cell of that looseness makes, from a line measured on healthy cells. IAM-A is the observed held error over that prediction: 1 is healthy; above 1 means marks are being lost on molecules the cell holds firmly, the footprint of failed maintenance after DNA replication (DNMT1 with UHRF1).",
+    "field_how": "On every read at least 80 % methylated, counts the isolated unmethylated CpGs (an unmethylated CpG between two methylated neighbours): the held error. The sample's own share of loosely held (intermediate) CpGs predicts the held error a reference cell of that looseness makes, from a line measured on reference cells. IAM-A is the observed held error over that prediction: 1 is the reference point; above 1 means marks are being lost on molecules the cell holds firmly, the footprint of failed maintenance after DNA replication (DNMT1 with UHRF1).",
     "field_term": "Maintenance-methylation fidelity: read-level discordance on fully methylated molecules, against the sample's own expectation",
     "id": "seq.04",
     "job": "how well the cell holds its record, against its own physics",
@@ -254,8 +254,8 @@
    "seq.07": {
     "cosmo_tool": "Blank-sky calibration (a dark frame): the detector's own false signal measured where the sky is known to be dark.",
     "credit": "",
-    "field_how": "Reads methylated calls at CpG islands that every healthy type in the atlas keeps unmethylated. In a healthy sample these are the library's own false calls (incomplete conversion, sequencing error), which correct the other readings; a rise above that level is real methylation gain at islands.",
-    "field_term": "Library false-methylation rate at CpG islands every healthy cell keeps unmethylated; island hypermethylation above it",
+    "field_how": "Reads methylated calls at CpG islands that every cell type in the atlas keeps unmethylated. In a reference sample these are the library's own false calls (incomplete conversion, sequencing error), which correct the other readings; a rise above that level is real methylation gain at islands.",
+    "field_term": "Library false-methylation rate at CpG islands every reference cell keeps unmethylated; island hypermethylation above it",
     "id": "seq.07",
     "job": "the dust correction: each library's own false-mark rate",
     "law": "Not the law: instrument or meter.",
@@ -332,10 +332,10 @@
    "seq.12": {
     "cosmo_tool": "Entropy of the record against the reference sky, with the expectation computed at the sample's own read depth: counting noise modeled, not ignored.",
     "credit": "",
-    "field_how": "Shannon entropy of methylation at each site, against the entropy a healthy cell of the same type shows at the same read depth. Sorted-cell Met-A: the type's identity CpGs against each healthy person of that type. Each cell in the mix: each found cell's identity CpGs against the atlas in the sample's composition. Whole sample: every atlas site, weighted by how firmly healthy holds it, against the atlas in the sample's composition.",
-    "field_term": "Normalized methylation entropy against a cell-type-matched healthy reference: sorted cell, each cell in a mixture, whole sample",
+    "field_how": "Shannon entropy of methylation at each site, against the entropy a reference cell of the same type shows at the same read depth. Sorted-cell Met-A: the type's identity CpGs against each reference person of that type. Each cell in the mix: each found cell's identity CpGs against the atlas in the sample's composition. Whole sample: every atlas site, weighted by how firmly the reference holds it, against the atlas in the sample's composition.",
+    "field_term": "Normalized methylation entropy against a cell-type-matched reference: sorted cell, each cell in a mixture, whole sample",
     "id": "seq.12",
-    "job": "the healthy height of each cell's identity sites; tests whether a type's level is physics or a quirk of IAM-A",
+    "job": "the reference height of each cell's identity sites; tests whether a type's level is physics or a quirk of IAM-A",
     "law": "IAM's Law, step 1d (The maintained hold (the slow write)): held/lost = (x/2)/(1 - (1 - e^-x)/x); sudden x -> 0 kept = lost; the cell at x = 2M: odds 21.45, E_hold 3.066 kT, phi = 0.1464 ~ ln M/M. Status: DERIVED (identity). IAM's Law, step 2 (The price): each nat costs at least k_BT held and k_BT spent; k_BT ln 2 per bit is the floor, paid at the receiving surface's own T. Status: DERIVED (Landauer) for the floor.",
     "link": "12. Met-A sequencing",
     "report_section": "v4-each",
@@ -353,7 +353,7 @@
      {
       "credit": "Student (Gosset W.S.) (1908) The probable error of a mean, Biometrika 6:1-25, doi 10.1093/biomet/6.1.1",
       "tool": "Student's t interval (statistics, not cosmology)",
-      "what": "the 95 % range of a cell type's healthy level from its few donors, widened for the small number of donors"
+      "what": "the 95 % range of a cell type's reference level from its few donors, widened for the small number of donors"
      }
     ]
    },
@@ -405,7 +405,7 @@
      {
       "credit": "Student (Gosset W.S.) (1908) The probable error of a mean, Biometrika 6:1-25, doi 10.1093/biomet/6.1.1",
       "tool": "Student's t interval (statistics, not cosmology)",
-      "what": "the 95 % range of a cell type's healthy level from its few donors, widened for the small number of donors"
+      "what": "the 95 % range of a cell type's reference level from its few donors, widened for the small number of donors"
      }
     ]
    },
@@ -413,7 +413,7 @@
     "cosmo_tool": "Fisher-Rao geometry (Rao 1945; Bhattacharyya 1943), the distance used to compare probability distributions.",
     "credit": "this work; Fisher-Rao geometry: Rao (1945); Bhattacharyya (1943)",
     "field_how": "Sites placed by their behavior across atlas types; the Fisher-Rao distance from the sample's expected self, with its counting floor. Array samples (parked for the array chain).",
-    "field_term": "Information-geometric (Fisher-Rao) distance of a sample from its expected healthy self, by groups of sites",
+    "field_term": "Information-geometric (Fisher-Rao) distance of a sample from its expected reference state, by groups of sites",
     "id": "seq.15",
     "job": "which group of sites moved, by geometry",
     "law": "Not the law: geometry (a yardstick).",
@@ -428,7 +428,7 @@
      {
       "credit": "Planck Collaboration (2020) Planck 2018 results III, A&A 641:A3",
       "tool": "Null tests (shuffled and sign-flip nulls)",
-      "what": "a statistic run where the answer must be nothing (shuffled sites, sign-flipped halves, healthy against healthy) so a reading is only believed when it beats its own null"
+      "what": "a statistic run where the answer must be nothing (shuffled sites, sign-flipped halves, reference against reference) so a reading is only believed when it beats its own null"
      },
      {
       "credit": "Rao C.R. (1945) Bull. Calcutta Math. Soc. 37:81-91 (Fisher-Rao distance); Bhattacharyya A. (1943) Bull. Calcutta Math. Soc. 35:99-109",
@@ -456,7 +456,7 @@
      {
       "credit": "Planck Collaboration (2020) Planck 2018 results III, A&A 641:A3",
       "tool": "Null tests (shuffled and sign-flip nulls)",
-      "what": "a statistic run where the answer must be nothing (shuffled sites, sign-flipped halves, healthy against healthy) so a reading is only believed when it beats its own null"
+      "what": "a statistic run where the answer must be nothing (shuffled sites, sign-flipped halves, reference against reference) so a reading is only believed when it beats its own null"
      },
      {
       "credit": "Hivon E. et al. (2002) ApJ 567:2, doi 10.1086/338126 (MASTER)",
@@ -478,7 +478,7 @@
    "seq.17": {
     "cosmo_tool": "Fisher-Rao angles on a HEALPix sphere; symmetrical components (Fortescue 1918), electrical engineering's three-phase decomposition.",
     "credit": "IAM's Law (this work); Fisher-Rao geometry: Rao (1945); Bhattacharyya (1943); symmetrical components: Fortescue (1918); HEALPix: Górski et al. (2005)",
-    "field_how": "Each unit (an island, or 50 CpGs) read from molecules by IAM-A's rule; the law's expected state built in the sample's own composition; the departure judged against counting noise. The hold alarm compares each type's hold with its measured healthy level.",
+    "field_how": "Each unit (an island, or 50 CpGs) read from molecules by IAM-A's rule; the law's expected state built in the sample's own composition; the departure judged against counting noise. The hold alarm compares each type's hold with its measured reference level.",
     "field_term": "Measured fidelity, gain and level region by region, against the state predicted from the energetics of maintenance in the sample's own cell mix",
     "id": "seq.17",
     "job": "HOW the cell is performing against the law",

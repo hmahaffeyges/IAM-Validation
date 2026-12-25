@@ -22,7 +22,7 @@ STAGES_2B = [("0", "Intake", "running (specimen rule; sex and age optional; iden
              ("2", "Composition, blood groups", "running"),
              ("3", "Atlas deconvolution", "development flag --dev-atlas-e; IAM-Atlas v2.1 COMMISSIONED 2026-10-16 for three cell references (cortical neurons, lung bronchus epithelium, naive CD4 T cells; 450K) and the colon and lung blind sites; its composition (U3) development; Deconvolution tool COMMISSIONED 2026-10-17 for blood-cell shares (neutrophils, monocytes, CD4 T, CD8 T; arrays), error bars information"), ("4", "NILC component separation", "development flag --dev-nilc"),
              ("5", "Met-A", "running (neutrophils); B cells behind --dev-percell-b"),
-             ("6", "C-score", "COMMISSIONED 2026-10-15 on whole blood (one-sided band, upper 1.152); IAM-A C-score in Stage Q (development)"), ("7", "IAM-A", "COMMISSIONED 2026-10-17 on healthy blood CD8 T cells (whole-genome bisulfite), read against its own reference; other specimens development"),
+             ("6", "C-score", "COMMISSIONED 2026-10-15 on whole blood (one-sided band, upper 1.152); IAM-A C-score in Stage Q (development)"), ("7", "IAM-A", "COMMISSIONED 2026-10-17 on donor blood CD8 T cells (whole-genome bisulfite), read against its own reference; other specimens development"),
              ("G", "Group-A", "COMMISSIONED 2026-10-20 for groups of whole bloods run in one series (chain/stage_groupa.py): compares groups, not one person"),
              ("8", "Same-run tare", "running (self-tare II, then the median tare; self-tare II wired 2026-10-04)"),
              ("9", "Noise gate", "running (state withheld above N_max untared, and below 90 % noise-site coverage)"),
@@ -50,7 +50,7 @@ CLAIM_SCAN = r"\b(cancer|tumou?r|leuka?emia|lymphoma|carcinoma|malignan\w*|diagn
 
 def _gauge(A, lo=None, hi=None, w=640, label="", instrument="Met-A", top=None):
     """The whole cell gauge, drawn from Runtime Matrices/Gauge/cell_gauge_marks_v1.json (the book's marks) - never a bare band.
-    Left to right: the floor (off the left edge), more order than healthy, Normal, over-writing, the full surface. The direction is
+    Left to right: the floor (off the left edge), more order than the reference, the operating range, over-writing, the full surface. The direction is
     CANON/foundation.json gauge_direction, remembered by the black hole: right is over-writing toward the full surface."""
     if A is None: return f'<p style="margin:2px 0"><b>{html.escape(label)}</b></p>' if label else ""   # no reading on the gauge: no gauge is drawn (2026-10-17)
     G = _load("Runtime Matrices/Gauge/cell_gauge_marks_v1.json")
@@ -63,7 +63,7 @@ def _gauge(A, lo=None, hi=None, w=640, label="", instrument="Met-A", top=None):
     xm = (x(nl) + x(nh)) // 2 if nl is not None else 30 + w // 2
     out = [f'<p style="margin:2px 0"><b>{E(label)}</b></p>', f'<svg width="{w + 60}" height="150" font-family="sans-serif" style="color:#333">',
            (f'<text x="{xm}" y="26" font-size="10" text-anchor="middle" fill="#2e7d32">Normal {nl:g}&#8211;{nh:g}</text>' if nl is not None else
-            f'<text x="{xm}" y="26" font-size="10" text-anchor="middle" fill="#555">healthy band not yet measured for {E(instrument)}</text>'),
+            f'<text x="{xm}" y="26" font-size="10" text-anchor="middle" fill="#555">no operating range measured for {E(instrument)}</text>'),
            f'<rect x="30" y="34" width="{x(top) - 30}" height="18" fill="#f2f2f2"/>',
            *((f'<rect x="{x(nh)}" y="34" width="{x(top) - x(nh)}" height="18" fill="#f6d5d1"/>',
               f'<rect x="30" y="34" width="{x(nl) - 30}" height="18" fill="#d6e4f5"/>',
@@ -118,7 +118,7 @@ def red_flags(o):
     if m.get("past_entropy_ceiling"): add("CAUTION", "ENTROPY_CEILING", "methylated sites past beta 0.5: A falls as loss continues; read beta, not A")
     if m.get("noise_gate") == "above the reference arrays' range" and t.get("A_rel") is not None:
         add("NOTE", "NOISE_ABOVE_RANGE_TARED", f"noise index {m.get('noise_index')} above N_max {m.get('noise_gate_N_max')}; reading is tared, so the gate does not withhold")
-    if c.get("C_call", "").startswith("above the band"): add("FLAG", "CSCORE_CLUSTERED", f"C-score {c.get('C_rel')} above the healthy band (1.152): clustered departure")
+    if c.get("C_call", "").startswith("above the band"): add("FLAG", "CSCORE_CLUSTERED", f"C-score {c.get('C_rel')} above the operating range (1.152): clustered departure")
     if c.get("C") is not None and not c.get("commissioning"): add("NOTE", "CSCORE_DEVELOPMENT", "C-score printed for development: specimen outside the commissioned scope (whole blood, EPIC v1) or untared")
     if (q.get("cscore") or {}).get("C") is not None: add("NOTE", "IAMA_CSCORE_DEVELOPMENT", "IAM-A C-score printed for development (independent errors = 1, derived); band not set")
     add("NOTE", "DEVELOPMENT_BUILD", str(o.get("build", "development build")) + "; not a diagnostic test")
@@ -174,13 +174,13 @@ def safeguards(o, prose):
 def troubleshooting(o):
     m, t, it = o.get("met_a") or {}, o.get("tare") or {}, o.get("intake") or {}
     T = []
-    if o.get("refusal_code") == "SPECIMEN_REFUSED": T.append(("specimen refused", "intake reads whole blood, buffy coat, isolated / sorted / purified neutrophils and constructed DNA mixtures of blood cells; this specimen needs its own healthy reference before it can be read"))
-    elif o.get("refusal"): T.append(("platform refused", "the chain reads EPIC v1 arrays only; a 450K or EPIC v2 array needs its own frozen healthy reference first"))
+    if o.get("refusal_code") == "SPECIMEN_REFUSED": T.append(("specimen refused", "intake reads whole blood, buffy coat, isolated / sorted / purified neutrophils and constructed DNA mixtures of blood cells; this specimen needs its own reference before it can be read"))
+    elif o.get("refusal"): T.append(("platform refused", "the chain reads EPIC v1 arrays only; a 450K or EPIC v2 array needs its own frozen reference first"))
     if "neutrophil share" in str(m.get("reason", "")): T.append(("no neutrophils to read", "the composition found no neutrophils in this blood (a share of 0); the shares are printed; there is no fixed share cut: any share above 0 is read with its own detection limit"))
     if "sites measured" in str(m.get("reason", "")) or "markers measured" in str(m.get("reason", "")):
         T.append(("too few sites or markers measured", "check Stage 1 detection: probes at background are removed before the reading; re-hybridize if the array is low-signal"))
     if m.get("A") is not None and t.get("A_rel") is None:
-        T.append(("untared", "run >= 3 healthy references of the same specimen type on the same slide (else the same batch) and give their untared readings with --ref-table (column A, and C for the C-Score)"))
+        T.append(("untared", "run >= 3 reference samples of the same specimen type on the same slide (else the same batch) and give their untared readings with --ref-table (column A, and C for the C-Score)"))
     if str(m.get("state", "")).startswith("withheld: only"): T.append(("noise sites not measured", "fewer than 90 % of the noise sites were measured, so the array's own noise is unknown and no state is shown; re-hybridize or check the array's signal"))
     elif str(m.get("state", "")).startswith("withheld"): T.append(("noise gate", "the array's noise index is above the reference arrays' range; tare it against same-run references to get a gauge state"))
     if m.get("past_entropy_ceiling"): T.append(("entropy ceiling", "the methylated sites have fallen past beta 0.5; read the mean beta, not A"))
@@ -217,7 +217,7 @@ def build(o, out, sid):
     rows = "".join(f"<tr><td>{e(k)}</td><td>{v*100:.1f} %</td></tr>" for k, v in sorted((a.get("fractions") or {}).items(), key=lambda kv: -kv[1]) if v >= 0.01)
     if str(m.get("state", "")).startswith("withheld"): gA, glabel = None, f"gauge not drawn - {m['state']}"   # the noise gate withholds the state: no gauge position
     elif t.get("A_rel") is not None: gA, glabel = t["A_rel"], f"tared: A_rel {t['A_rel']} ({t.get('state')})"
-    elif m.get("A") is not None and m.get("specimen") != "whole blood": gA, glabel = m["A"], f"untared: A {m['A']} against the healthy reference (no same-run references)"
+    elif m.get("A") is not None and m.get("specimen") != "whole blood": gA, glabel = m["A"], f"untared: A {m['A']} against the reference (no same-run references)"
     elif m.get("A") is not None: gA, glabel = None, "whole blood, untared: no gauge position until Stage T (supply >= 3 same-run references)"
     else: gA, glabel = None, ""
     P = [f"<div style='background:#fff3cd;padding:8px;border:1px solid #e0c060'><b>{e(o.get('build',''))}</b>. Not a diagnostic test.</div>",
@@ -234,13 +234,13 @@ def build(o, out, sid):
              f"from them (2 × their spread), which shows as A_rel moving within the band.</p>")(m["commissioning"]) if m.get("commissioning") else
             (f"<p style='background:#fff4e5;padding:6px;border:1px solid #e0a040'><b>{e(m['development'])}</b></p>" if m.get("development") else ""))
          + f"{_gauge(gA, label=glabel)}<p>A = <b>{m.get('A')}</b> ({e(str(m.get('state', m.get('reason',''))))}); "
-         f"neutrophil fraction {m.get('fraction')}; sites {m.get('n_sites')}; {e(str(m.get('expectation') or ('composition-matched healthy expectation (not computed: A withheld)' if m.get('specimen') == 'whole blood' else 'healthy reference')))}; shift per 1 % loss {m.get('shift_per_1pct_loss')}</p>"
+         f"neutrophil fraction {m.get('fraction')}; sites {m.get('n_sites')}; {e(str(m.get('expectation') or ('composition-matched reference expectation (not computed: A withheld)' if m.get('specimen') == 'whole blood' else 'reference')))}; shift per 1 % loss {m.get('shift_per_1pct_loss')}</p>"
          f"<p>Methylated sites mean beta {m.get('methylated_sites_mean_beta')}" + (" - <b>past the entropy ceiling: A falls as loss continues; read beta, not A</b>" if m.get('past_entropy_ceiling') else "") + "</p>",
          f"<h2 id='sec-tare'>Stage 8 same-run tare</h2><p>A_rel = <b>{t.get('A_rel')}</b> {e(str(t.get('state', t.get('reason',''))))}"
          f" | references {t.get('n_refs')} (median {t.get('reference_median')}) | detection limit: <b>{t.get('detection_limit_pct_loss')}</b> % loss of the neutrophil pattern (reference spread {t.get('reference_spread_sd')})</p>"
          f"<p>Tare method: step 1 self-tare II ({e(str((t.get('selftare_ii') or {}).get('status', 'not run')))}), then step 2 {e(str(t.get('method', 'median tare: not run')))}</p>",
          f"<h2 id='sec-noise-gate'>Stage 9 noise gate</h2><p>noise index N {m.get('noise_index')} ({m.get('noise_sites_measured')} of {m.get('noise_sites_total')} noise sites) | N_max {m.get('noise_gate_N_max')} | gate: {e(str(m.get('noise_gate')))}</p>",
-         f"<h2 id='sec-cscore'>Stage 6 Met-A C-score</h2><p>C = <b>{c.get('C')}</b> (healthy = 1; healthy held-out range {c.get('healthy_range')}); tared C_rel <b>{c.get('C_rel')}</b> against {c.get('C_n_refs')} same-run references; call: <b>{e(str(c.get('C_call', 'not tared')))}</b>; {e(str(c.get('status', c.get('reason',''))))}</p>"
+         f"<h2 id='sec-cscore'>Stage 6 Met-A C-score</h2><p>C = <b>{c.get('C')}</b> (reference = 1; reference held-out range {c.get('healthy_range')}); tared C_rel <b>{c.get('C_rel')}</b> against {c.get('C_n_refs')} same-run references; call: <b>{e(str(c.get('C_call', 'not tared')))}</b>; {e(str(c.get('status', c.get('reason',''))))}</p>"
          + (f"<p class='commissioned'>COMMISSIONED {e(str((c.get('commissioning') or {}).get('date')))} on {e(', '.join((c.get('commissioning') or {}).get('specimens', [])))}: {e(str((c.get('commissioning') or {}).get('reading_rule')))}; detection limit {e(str((c.get('commissioning') or {}).get('detection_limit')))}</p>" if c.get('commissioning') else "<p>not yet commissioned for this specimen</p>"),
          (f"<h2 id='sec-iam-a'>Stage 7 maintenance error rate - {e(str(q.get('cell')))}</h2>"
           f"<p>maintenance error rate = <b>{q.get('maintenance_error_rate')}</b> &plusmn; {q.get('maintenance_error_rate_se')} ({e(str(q.get('state') or q.get('refusal', '')))}); "

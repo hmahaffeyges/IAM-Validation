@@ -26,13 +26,13 @@ def _bar(ax, lo_v, hi_v, band, A, fl, cl, y0=0.0, h=1.0, grad=True, ticks=None, 
         if lo_v <= v <= hi_v: ax.plot([x(v)] * 2, [y0 - 0.1 * h, y0], color=SUB, lw=0.7); ax.text(x(v), y0 - 0.16 * h, lab, ha="center", va="top", fontsize=6.8, color=SUB)
     return x
 
-def gauge_png(out, name, A, floor, ceiling, band, subject, state="", unit="A", ends=None, ref_text="1  healthy reference", band_text="Normal band around 1, the healthy reference", needle_ha="center"):   # ends: (floor text, ceiling text); default Met-A/IAM-A
+def gauge_png(out, name, A, floor, ceiling, band, subject, state="", unit="A", ends=None, ref_text="1  reference point", band_text="operating range around 1, the reference point", needle_ha="center"):   # ends: (floor text, ceiling text); default Met-A/IAM-A
     """A floor-to-ceiling gauge for Met-A or IAM-A; A None draws no needle (a withheld state draws no gauge at all in the HTML)."""
     zoom = (band[1] - floor) / (ceiling - floor) < 0.25
     fig = plt.figure(figsize=(7.2, 2.25 if zoom else 1.55), facecolor="white")
     ax = fig.add_axes([0.04, 0.50 if zoom else 0.30, 0.92, 0.22 if zoom else 0.32]); ax.set_xlim(-0.01, 1.01); ax.set_ylim(-0.6, 1.9); ax.axis("off")
     _bar(ax, floor, ceiling, band, A, floor, ceiling)
-    ax.text(0, -0.45, (ends or ("0  floor\nbelow it a cell can no longer hold its identity", ""))[0], ha="left", va="top", fontsize=6.8, color=SUB)   # author 2026-10-18: 0, not 1e-7
+    ax.text(0, -0.45, (ends or ("0  floor\nthe least error one coin can buy; no reading falls below it", ""))[0], ha="left", va="top", fontsize=6.8, color=SUB)   # author 2026-10-18: 0, not 1e-7
     ax.text(1, -0.45, (ends[1].format(ceiling=ceiling) if ends else f"{ceiling:.2f}  saturation\nthe most this scale can register"), ha="right", va="top", fontsize=6.8, color=SUB)
     if (1 - floor) / (ceiling - floor) > 0.22:   # near the floor (IAM-A) the label goes on the magnified strip instead, so the two never collide
         ax.text((1 - floor) / (ceiling - floor), -0.45, ref_text, ha="center", va="top", fontsize=6.8, color="#1f6b43")
@@ -88,7 +88,7 @@ def atlas_sky_png(out, ids, cell, atlas_dir, nest_pix2ang, title=""):
     im = ax.imshow(np.ma.masked_invalid(img), cmap=cm, vmin=0, vmax=1, origin="lower", interpolation="nearest", extent=(-2, 2, -1, 1))
     e = Ellipse((0, 0), 4, 2, transform=ax.transData, fc="none", ec="#555555", lw=0.5); ax.add_patch(e); im.set_clip_path(e)
     ax.set_xlim(-2.02, 2.02); ax.set_ylim(-1.02, 1.02); ax.set_aspect("equal"); ax.set_axis_off()
-    ax.set_title(title or f"Healthy {cell} in IAM-Atlas v2.1, the same sites", loc="left", fontsize=9.5)
+    ax.set_title(title or f"Reference {cell} in IAM-Atlas v2.1, the same sites", loc="left", fontsize=9.5)
     cb = fig.colorbar(im, ax=ax, orientation="horizontal", fraction=0.045, pad=0.05, shrink=0.45, ticks=[0, 0.5, 1]); cb.set_label("methylation (atlas best value)", fontsize=9); cb.ax.tick_params(labelsize=8)
     fig.savefig(out, dpi=200, bbox_inches="tight"); plt.close(fig)
     hw = None   # v2.1 only: how sure the reference is at exactly these sites (half-width of its 95 % range)
@@ -146,11 +146,11 @@ def changes_sky_png(out, z, cell, atlas_dir, nest_pix2ang, readings="", thr=None
     im = ax.imshow(rgb, origin="lower", interpolation="nearest", extent=(-2, 2, -1, 1))
     e = Ellipse((0, 0), 4, 2, transform=ax.transData, fc="none", ec="#555555", lw=0.5); ax.add_patch(e); im.set_clip_path(e)
     ax.set_xlim(-2.02, 2.02); ax.set_ylim(-1.02, 1.02); ax.set_aspect("equal"); ax.set_axis_off()
-    ax.set_title(title or f"What changed at Met-A's {len(z):,} identity sites of {cell}: this sample laid over healthy {cell}", loc="left", fontsize=9.5)
+    ax.set_title(title or f"What changed at Met-A's {len(z):,} identity sites of {cell}: this sample laid over the reference {cell}", loc="left", fontsize=9.5)
     nd = nb
-    ax.legend(handles=[Patch(color="#c8c8c8", label="matches healthy (gray shade: the healthy cell's tagging)"),
-                       Patch(color=cm(0.92), label=f"more disorder than healthy: pattern lost (a block of {_B} sites beyond the 5 % family-wise line, {line:.2f})"),
-                       Patch(color=cm(0.08), label=f"more order than healthy (a block beyond \u2212{line:.2f})")],
+    ax.legend(handles=[Patch(color="#c8c8c8", label="matches the reference (gray shade: the reference cell's tagging)"),
+                       Patch(color=cm(0.92), label=f"more disorder than the reference: pattern lost (a block of {_B} sites beyond the 5 % family-wise line, {line:.2f})"),
+                       Patch(color=cm(0.08), label=f"more order than the reference (a block beyond \u2212{line:.2f})")],
               loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=1, fontsize=7.2, frameon=False)
     if readings: fig.text(0.5, 0.005, readings + f"   \u00b7   {nblk_ch} of {nd} blocks changed", ha="center", fontsize=9)
     fig.savefig(out, dpi=200, bbox_inches="tight"); plt.close(fig)

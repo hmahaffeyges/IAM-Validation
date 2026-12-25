@@ -400,7 +400,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
-| report_text.json | 50,100 | `5b23a921f67adf48` | JSON, keys: intro, sections, sequencing | report_v4.py |
+| report_text.json | 50,231 | `1a23550a372465d1` | JSON, keys: intro, sections, sequencing | report_v4.py |
 
 #### Runtime Matrices: trace detection panel (1 files)
 

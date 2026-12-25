@@ -96,21 +96,21 @@ def build_pdfs(o, F, out, sid, when):
     c = o.get("changes_sky") or {}
     if c.get("drawn") and c.get("png") and os.path.exists(c["png"]):
         import report_v4 as R4
-        st += [KeepTogether([P("What changed: the sample laid over its healthy reference", "h2"), _img(c["png"], 6.4), P(R4.SKY_CAP, "small")])]
+        st += [KeepTogether([P("What changed: the sample laid over its reference", "h2"), _img(c["png"], 6.4), P(R4.SKY_CAP, "small")])]
     if R._SEQ[0]:   # edit 235: every sequencing instrument, explained, with its physics and credits
         st += [P("How each instrument works (sequencing)", "h2"), P("Every instrument the chain ran on this sample, in the field's terms, with the step of IAM's Law it rests on and the credit for every method it borrows.", "small")]
         for _t, _e in R.instruments_seq(): st += [KeepTogether([P("<b>" + html.escape(_t) + "</b>")] + [P("<b>" + html.escape(l) + ".</b> " + html.escape(x), "small") for l, x in _e if x])]
     res["researcher"] = doc(base + "_researcher.pdf", st)
     # plain
     st = _head(o, sid, when, "Plain") + [P("The readings, in plain words", "h2"),
-          P("Each gauge runs from 0, the floor (below it a cell can no longer hold its identity), through 1, healthy, "
-            "to saturation, the most the scale can register. Healthy cells sit in the green band around 1. Moving right means the marks are being lost.")]
+          P("Each gauge runs from 0, the floor (the least error one coin can buy; no reading falls below it), through 1, the reference point, "
+            "to saturation, the most the scale can register. A cell working as its reference sits in the green band around 1. Moving right means the marks are being lost.")]
     if sh.get("cells"):
         top = sorted(sh["cells"], key=lambda r: -r["share"])[:4]
         st += [P("Which cells are in the sample", "h2"), P(", ".join(f"{R.cellname(r['cell'])} {100 * r['share']:.0f} %" for r in top) + ", read against the 79-cell IAM-Atlas v2.1.")]
-    for key, name, say in (("met_a", "Met-A", "How far the neutrophils' tagging level sits from healthy."),
+    for key, name, say in (("met_a", "Met-A", "How far the neutrophils' tagging level sits from its reference."),
                            ("iam_a", "Maintenance error rate", "Whether each methylated CpG is still held, read against IAM's Law at this sample's own layout: no control samples are needed."),
-                           ("cscore", "C-Score", "Whether the changes are scattered, as in healthy cells, or clustered along the genome.")):
+                           ("cscore", "C-Score", "Whether the changes are scattered, as in reference cells, or clustered along the genome.")):
         i = _img(F.get(key))
         if i: st += [KeepTogether([P(name, "h2"), i, P(say)])]
         elif key == "met_a" and str((o.get("met_a") or {}).get("state", "")).startswith("withheld"):
@@ -118,7 +118,7 @@ def build_pdfs(o, F, out, sid, when):
     c = o.get("changes_sky") or {}
     if c.get("drawn") and c.get("png") and os.path.exists(c["png"]):
         st += [KeepTogether([P("The sample on the sphere", "h2"), _img(c["png"], 5.6),
-                             P("Each point is one place in the genome. Gray means the same as a healthy cell. Color means different: a few scattered "
+                             P("Each point is one place in the genome. Gray means the same as the reference cell. Color means different: a few scattered "
                                "colored points are ordinary; colored patches mean the changes are bunched together along the genome.")])]
     res["plain"] = doc(base + "_plain.pdf", st)
     return res
