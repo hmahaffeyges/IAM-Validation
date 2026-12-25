@@ -724,6 +724,7 @@ def _law_sphere(a, cnt, o):
                 with op(a.pat) as _fh: _cs = _PL.compsep(_fh, _shd, share_se=_sse, aside=(_sa or {}).get("_aside"), line=_line, phi=_phi, share_samples=_bsm)   # Planck stage 8: through the call's mask, line and noise
                 if isinstance(o.get("each_cell"), dict): o["each_cell"]["compsep"] = _cs
                 else: o["each_cell"] = dict(status="ERROR", compsep=_cs)
+            elif isinstance(o.get("each_cell"), dict): o["each_cell"]["compsep"] = dict(status="NOT_RUN", reason="no cell detected (95 % interval above 0)")   # 2026-12-25 (F738): a skip is written, never silent
         except Exception as e:
             if isinstance(o.get("each_cell"), dict): o["each_cell"]["compsep"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # >>> FINGERPRINTS (wiring 2026-12-10): the law fingerprint of each found cell against its atlas type's (cell-type consistency check) >>>
@@ -1712,7 +1713,7 @@ def main():
                 except Exception as e: o["where_compare"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if seq and (a.pat or a.bam):   # chain v4 Stage Q2 - IAM-A against the sample's own reference (commissioned 2026-10-17)
         import stage_v4 as V4, stage_q2_selfref as _Q2
-        cells = set(_Q2.shape_reference()["cells"])
+        cells = set(_Q2.shape_reference()["cells"]) | set(_Q2.shape_reference(_Q2.SHAPE_FALLBACK)["cells"])   # 2026-12-25 (F737): the picker sees every type a shape reference holds; v1 stays the default and shape_check falls back to v2 only for types v1 lacks (granulocytes), so v1 types read exactly as before
         _noq2 = None; _noq2c = "NO_CHAIN_CELL"; _auto = a.seq_cell is None
         if a.seq_cell is None:   # 2026-11-07: the cell the Deconvolver found most of among those IAM-A holds a reference for; never the specimen's words
             import stage_0_intake as _S0; _fq = [c for c, _ in _S0.cells_found(o.get("cell_shares"))]
