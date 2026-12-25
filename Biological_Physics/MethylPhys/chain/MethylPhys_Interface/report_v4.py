@@ -659,7 +659,9 @@ def ends_odds(d_law):    # reading = D_law / D, D = (1 - q)/q
     return LC.GAUGE_LOW_ODDS(d_law), LC.GAUGE_HIGH_ODDS(d_law)
 def band_of(v, u, width):   # the normal operating range around 1: LC.OPERATING_HALFWIDTH (k = 2) on the reading's ln uncertainty and the person width
     if v is None or u is None or v <= 0: return None, None
-    h = LC.OPERATING_HALFWIDTH(u / v, width); return (math.exp(-h), math.exp(h)), h
+    h = LC.OPERATING_HALFWIDTH(u / v, width)
+    if not math.isfinite(h) or h > 700: return None, h   # 2026-12-25 (F739): a half-width too wide to exponentiate is no band (not assessed), never a crash
+    return (math.exp(-h), math.exp(h)), h
 def _rng(band):
     if not band: return NIB
     f = lambda x: f"{x:.3f}" if 1e-3 <= x < 1e3 else f"{x:.2e}"
