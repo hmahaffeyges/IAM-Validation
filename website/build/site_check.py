@@ -12,6 +12,11 @@ r = run("curl -fsSL --retry 6 --retry-delay 20 -o /tmp/tectonic.tgz https://gith
         "tectonic-0.15.0-x86_64-unknown-linux-musl.tar.gz && sudo tar -xzf /tmp/tectonic.tgz -C /usr/local/bin tectonic")
 print("tectonic rc", r.returncode, flush=True)
 run("pip install -q numpy scipy sympy beautifulsoup4 matplotlib pillow pyarrow")
+_skip = [a for a in sys.argv[1:] if a]   # test only: chapters to leave out of this run's copy of main.tex, to find which one breaks the build
+if _skip:
+    _m = open("docs/book/main.tex").read()
+    for _f in _skip: _m = _m.replace("\\input{" + _f + "}", "% skipped for this test: " + _f)
+    open("docs/book/main.tex", "w").write(_m); print("skipped:", _skip, flush=True)
 r = run("bash website/build/build.sh 2>&1")
 out = (r.stdout or "") + (r.stderr or "")
 open("xout/site_build_log.txt", "w").write(out)
