@@ -652,7 +652,7 @@ def column_calibration_build(per_library, out=CAL_V3):
     for cell, g in D.groupby("cell"):
         n = len(g); med = float(np.median(g["reading"].astype(float))); u = _u_median(n, LC.SD_PERSON_LN_HELD)
         cols[str(cell)] = dict(on_the_law=bool(abs(np.log(med)) <= 2 * u), held=dict(residual=round(med, 4), u_ln=round(u, 4), n_libraries=int(n)), level_held_places=None)
-    rec = dict(version="v3 (Atlas_IAMCell_v3; decision K17, 2026-12-11)", laboratory_terms=dict(ATLAS_TERM_LAW=LC.ATLAS_TERM_LAW),
+    rec = dict(version="v3 (Atlas_IAMCell_v3)", laboratory_terms=dict(ATLAS_TERM_LAW=LC.ATLAS_TERM_LAW),
                _rule="a column is off the law when its median maintenance reading (over the law module's laboratory term) lies more than 2 u from 1 on the ln scale, u from its libraries and the person width SD_PERSON_LN_HELD (k = 2)",
                columns=cols)
     if out:
