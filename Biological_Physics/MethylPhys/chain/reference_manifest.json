@@ -1,5 +1,5 @@
 {
- "_about": "checksums of the IAM Sequencing Atlas files the chain reads as its healthy reference (chain/Runtime Matrices/Seq_Atlas); built by reference_door.py build",
+ "_about": "checksums of the IAM Sequencing Atlas files the chain reads as its reference (chain/Runtime Matrices/Seq_Atlas); built by reference_door.py build",
  "files": {
   "array_sites/array_sites.json": {
    "bytes": 570,
@@ -134,8 +134,8 @@
    "sha256": "d07f46168f37facc7026a77434c397f7e4959906f685c8aac0d9299da64eba18"
   },
   "metaa_inner_reference/metaa_inner_reference_v1.json": {
-   "bytes": 670,
-   "sha256": "de96764c6e34723120cda33f667a81036002df75d79b08a3d68ef2d98cd42d91"
+   "bytes": 539,
+   "sha256": "e1a733ff09b464bc53d2863c222f66065ea09658701079042dc8d3c3bcdd4951"
   },
   "metaa_inner_reference/metaa_inner_reference_v1.parquet": {
    "bytes": 5609489,
