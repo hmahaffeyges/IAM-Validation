@@ -272,7 +272,7 @@ checks the atlases against their checksums before any reading (`reference_door.p
 
 **Reproduce it:** `python3 -c "import math; e=0.0445379; print(math.log(1/e), math.log(1/(1-e)))"`.
 
-**Status and open parts:** Calculated (an established bound applied). Still to check: that a held mark's loss is England's reverse transition, and the internal entropy term of a marked against a unmethylated site.
+**Status and open parts:** Calculated (an established bound applied). Still to check: that a held mark's loss is England's reverse transition, and the internal entropy term of a marked against an unmethylated site.
 
 #### Input: E_hold_meth, phi, eps0_meth and H_ref_cell (canon): the measured holding energy
 
@@ -4481,12 +4481,12 @@ Generated from IAM-Web eq:NB_BARE (never edited here). NB_BARE(KAPPA, L) = KAPPA
 `NB_BARE(KAPPA, L) = KAPPA * Q_CELL * (1 - L)` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
 ### stage_law_constants.py::LND_DOMAIN
-Generated from IAM-Web eq:LND_DOMAIN (never edited here). LND_DOMAIN(X, L, KAPPA) = LND_LEVEL + NB_BARE (1 - ln(X / L_STAR)): the law's writer's selection step ln D at a unmethylated site whose domain looseness is X, in a cell of loose share L and response kappa
+Generated from IAM-Web eq:LND_DOMAIN (never edited here). LND_DOMAIN(X, L, KAPPA) = LND_LEVEL + NB_BARE (1 - ln(X / L_STAR)): the law's writer's selection step ln D at an unmethylated site whose domain looseness is X, in a cell of loose share L and response kappa
 
 `LND_DOMAIN(X, L, KAPPA) = LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - log(X / L_STAR))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 
 ### stage_law_constants.py::STRAY_DOMAIN
-Generated from IAM-Web eq:STRAY_DOMAIN (never edited here). STRAY_DOMAIN(X, L, KAPPA) = 1 / (1 + exp(LND_DOMAIN)): the law's reference level at a unmethylated site (the stray level)
+Generated from IAM-Web eq:STRAY_DOMAIN (never edited here). STRAY_DOMAIN(X, L, KAPPA) = 1 / (1 + exp(LND_DOMAIN)): the law's reference level at an unmethylated site (the stray level)
 
 `STRAY_DOMAIN(X, L, KAPPA) = 1 / (1 + exp(LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - log(X / L_STAR))))` []. Called by the chain's stages; the physics audit re-evaluates it on every push.
 

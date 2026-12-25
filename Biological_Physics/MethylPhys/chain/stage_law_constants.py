@@ -1,5 +1,5 @@
 """IAM's Law for the cell: every derived constant, COMPUTED from the inputs below by the law's own equations.
-GENERATED from IAM's private derivation record (its law nodes; fingerprint 289cd9ed3357e9a7). Do not edit by hand: the chain's physics audit refuses a
+GENERATED from IAM's private derivation record (its law nodes; fingerprint b0180d9b492c93c2). Do not edit by hand: the chain's physics audit refuses a
 module that differs from the database, and any law value typed anywhere else in the chain. Change the database; regenerate.
 
 INPUTS (measured or established, with sources):
@@ -36,7 +36,7 @@ EQUATIONS (in order; each with its tag and references):
 """
 from math import exp, log
 
-DATABASE_FINGERPRINT = '289cd9ed3357e9a7'
+DATABASE_FINGERPRINT = 'b0180d9b492c93c2'
 
 ATLAS_TERM_LAW = 1.0
 DG_ATP = 54000.0
@@ -155,7 +155,7 @@ def LND_AT_LSTAR(A, NB):
     """the sample's bare line read at l* = 1/e (intercept A, amount NB) [DERIVED (l* = 1/e)] (record eq:LND_AT_LSTAR)"""
     return A - NB * _np.log(L_STAR)
 def LND_DOMAIN(X, L, KAPPA):
-    """the law's writer's selection step ln D at a unmethylated site whose domain looseness is X, in a cell of loose share L and response kappa [DERIVED (level, long form 1e.10; links 2-3; l* = 1/e)] (record eq:LND_DOMAIN)"""
+    """the law's writer's selection step ln D at an unmethylated site whose domain looseness is X, in a cell of loose share L and response kappa [DERIVED (level, long form 1e.10; links 2-3; l* = 1/e)] (record eq:LND_DOMAIN)"""
     return LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - _np.log(X / L_STAR))
 def LND_LAW(NB, L, LREF):
     """the law's ln D for one sample read through l* = 1/e, from its own bare amount NB, its loose share L and the cell's layout loose share LREF. NB is the sample's own measured amount, held fixed in the shift term; a change of NB with the loose share is carried by NB itself, not by the shift [DERIVED (level, long form 1e.10; slope coefficient 1, 1e.11)] (record eq:LND_LAW)"""
@@ -191,7 +191,7 @@ def SHARED_OFFSET_HALFWIDTH(SE, W, K):
     """half-width in ln for the mean of K cells of one sample around 1; beyond it the cells move together by more than the person's sixth allows [DERIVED (GUM k = 2; the person share 1/6)] (record eq:SHARED_OFFSET_HALFWIDTH)"""
     return 2 * _np.exp(0.5 * _np.log(SE ** 2 + PERSON_SHARE * W ** 2 + (1 - PERSON_SHARE) * W ** 2 / K))
 def STRAY_DOMAIN(X, L, KAPPA):
-    """the law's reference level at a unmethylated site (the stray level) [DERIVED (as LND_DOMAIN)] (record eq:STRAY_DOMAIN)"""
+    """the law's reference level at an unmethylated site (the stray level) [DERIVED (as LND_DOMAIN)] (record eq:STRAY_DOMAIN)"""
     return 1 / (1 + _np.exp(LND_LEVEL + KAPPA * Q_CELL * (1 - L) * (1 - _np.log(X / L_STAR))))
 def WITHIN_PERSON_HALFWIDTH(SE, W, K):
     """half-width in ln for a reading against the same person's own (K other cells of one sample, or K = 1 earlier sample); the person's sixth cancels [DERIVED (GUM k = 2; the person share 1/6)] (record eq:WITHIN_PERSON_HALFWIDTH)"""
