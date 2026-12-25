@@ -164,7 +164,7 @@ def _cscore(o):
     val = c.get("C_rel") if c.get("C_rel") is not None else c.get("C")
     return (f"<h2 id='v4-cscore'>C-Score: clustered or scattered</h2><p class='big'>{'C_rel' if c.get('C_rel') is not None else 'C'} {E(str(val))}</p>"
             f"<p>{chip('commissioned' if c.get('commissioning') else ('not tared: needs 3 same-run reference samples (whole blood is its commissioned scope)' if o.get('specimen') == 'whole blood' and c.get('C_rel') is None else untested(o.get('specimen') or 'this specimen', 'the C-Score')))} {E(str(c.get('C_call', c.get('C_rel_reason', ''))))}. "
-            "Healthy reads near 1; above 1.152 is a clustered departure.</p>" + img)
+            "The reference reads near 1; above 1.152 is a clustered departure.</p>" + img)
 
 def _iama(o):
     """The maintenance error rate (wiring 2026-12-09, ### WIRE-MAINT): the sample's held error at its firm methylated CpGs over IAM's Law's held error
@@ -290,41 +290,41 @@ def physics_rows(o):
         rows.append(("C-Score", f"How the departures of Met-A's identity sites cluster along the genome: the variance of the means of blocks of "
                      f"{c.get('block_sites', 10)} neighboring sites over the variance of single sites, divided by the reference median; "
                      f"<b>{'C_rel' if c.get('C_rel') is not None else 'C'} = {float(c.get('C_rel') if c.get('C_rel') is not None else c['C']):.3f}</b>.",
-                     "A ratio of clustering, so it has no derived floor or ceiling. Healthy reads near 1; the Normal band 0.877 to 1.152 was set on "
-                     "617 healthy arrays from 19 studies and held in two laboratories that had no part in setting it. The sky below shows the same departures."))
+                     "A ratio of clustering, so it has no derived floor or ceiling. The reference reads near 1; the operating range 0.877 to 1.152 was set on "
+                     "617 reference arrays from 19 studies and held in two laboratories that had no part in setting it. The sky below shows the same departures."))
     return rows
 
-SKY_CAP = ("Gray is where this sample matches healthy neutrophils from IAM-Atlas v2.1 (the shade is the healthy cell's own tagging). Color marks only "
+SKY_CAP = ("Gray is where this sample matches the reference neutrophils from IAM-Atlas v2.1 (the shade is the reference cell's own tagging). Color marks only "
            "blocks of 10 neighboring identity sites, in genome order, whose mean departure is beyond the line pure chance crosses less than once in 20 "
-           "samples (5 % family-wise over all blocks): red where the pattern is more disordered than healthy (marks lost), blue where it is more ordered. "
+           "samples (5 % family-wise over all blocks): red where the pattern is more disordered than the reference (marks lost), blue where it is more ordered. "
            "This is the globe's own change rule, so the flat picture and the globe count the same blocks. A picture of the reading; nothing is scored from it.")
 def _skypair(o):   # the overlay replaces the side-by-side pair (author 2026-10-18: "quieten the matches and showcase the changes")
     c, a = o.get("changes_sky") or {}, o.get("atlas_sky") or {}
     if not c.get("drawn"): return ""
     hw = a.get("range_halfwidth") or {}
-    sure = (f" How sure the healthy reference is at these sites: its 95 % range is half {hw['median']:.3f} wide at the median site (0 would be exact; "
+    sure = (f" How sure the reference is at these sites: its 95 % range is half {hw['median']:.3f} wide at the median site (0 would be exact; "
             f"nine sites in ten within {hw['p90']:.3f})." if hw else "")
-    return (f"<h3 id='v4-skypair'>What changed: the sample laid over its healthy reference</h3><figure><img alt='This sample laid over healthy neutrophils' "
+    return (f"<h3 id='v4-skypair'>What changed: the sample laid over its reference</h3><figure><img alt='This sample laid over the reference neutrophils' "
             f"src='{_uri(c['png'])}'><figcaption>{SKY_CAP}{sure}</figcaption></figure>")
 
 def _plain(o, F):
     sh, m, t, c, q = o.get("cell_shares") or {}, o.get("met_a") or {}, o.get("tare") or {}, o.get("met_a_cscore") or {}, o.get("iam_a") or {}
     P = ["<h2 id='v4-plain'>The readings, in plain words</h2><p>Each gauge runs from 0, the floor (below it a cell can no longer hold its identity), "
-         "through 1, healthy, to saturation, the most the scale can register. Healthy cells sit in the green band around 1. Moving right means the marks are being lost.</p>"]
+         "through 1, the reference point, to saturation, the most the scale can register. A cell working as its reference sits in the green band around 1. Moving right means the marks are being lost.</p>"]
     if sh.get("cells"):
         top = sorted(sh["cells"], key=lambda r: -r["share"])[:4]
         P.append("<h3>Which cells are in the sample</h3><p class='say'>" + E(", ".join(f"{cellname(r['cell'])} {100 * r['share']:.0f} %" for r in top))
                  + ", read against the 79-cell IAM-Atlas v2.1.</p>")
-    for key, name, say in (("met_a", "Met-A", "How far the neutrophils' tagging level sits from healthy."),
+    for key, name, say in (("met_a", "Met-A", "How far the neutrophils' tagging level sits from its reference."),
                            ("iam_a", "Maintenance error rate", "Whether each methylated CpG is still held, read against IAM's Law at this sample's own layout: no control samples are needed."),
-                           ("cscore", "C-Score", "Whether the changes are scattered, as in healthy cells, or clustered along the genome.")):
+                           ("cscore", "C-Score", "Whether the changes are scattered, as in reference cells, or clustered along the genome.")):
         if key in F: P.append(f"<h3>{name}</h3><img alt='{name} gauge' src='{_uri(F[key])}'><p class='say'>{E(say)}</p>")
         elif key == "met_a" and str(m.get("state", "")).startswith("withheld"):
             P.append("<h3>Met-A</h3><p class='say'>No reading on this sample: the array's own noise check could not confirm it was clean enough to read, so Met-A held back rather than guess.</p>")
         elif key == "iam_a" and q: P.append(f"<h3>Maintenance error rate</h3><p class='say'>Not read: {E(str(q.get('refusal', '')).split('.')[0])}.</p>")
     k = o.get("cscore_sky") or {}
     if k.get("drawn"): P.append(f"<h3>The sample on the sphere</h3><img alt='sky' src='{_uri(k['png'])}'><p class='say'>Each dot of color is one place in the genome. "
-                                "Speckle is what healthy looks like; patches mean the changes are bunched together.</p>")
+                                "Speckle is what the reference looks like; patches mean the changes are bunched together.</p>")
     return "".join(P)
 
 
@@ -349,7 +349,7 @@ def detail_tables(o):
     ru = o.get("atlas_ruler") or {}; mp = ru.get("maps") or {}
     cf = o.get("cells_found") or {}; cfr = cf.get("cells") or []   # 2026-11-07 (author): the result is each cell found, first
     T.append(("v4-cells-found", "Each cell found, read against its own reference profile in the atlas",
-              "The IAM-Deconvolver says which cells are in this sample; each one found is read by every instrument that can read it, against that cell's own healthy profile in the atlas, in this sample's own cell mix. This is the result. The whole-sample reading further down is a side line.",
+              "The IAM-Deconvolver says which cells are in this sample; each one found is read by every instrument that can read it, against that cell's own reference profile in the atlas, in this sample's own cell mix. This is the result. The whole-sample reading further down is a side line.",
               ["Cell", "Share", "Met-A", "Met-A state (Normal from the atlas's donors)", "Met-A status", "C-Score (limit)", "C-Score status", "Maintenance error rate", "Note"],
               [[cellname(x["cell"]), f"{100*(x.get('share') or 0):.1f} %", _f(x.get("met_a")) or "-",
                 ((str(x.get("met_a_state")) + (f" ({_f((x.get('met_a_gauge') or {}).get('normal', [None, None])[0], 3)} to {_f((x.get('met_a_gauge') or {}).get('normal', [None, None])[1], 3)}; {(x.get('met_a_gauge') or {}).get('donors')} donors)" if (x.get('met_a_gauge') or {}).get('normal') else "")
@@ -357,36 +357,36 @@ def detail_tables(o):
                 _f(x.get("maintenance_error_rate")) or "-", str(x.get("met_a_note") or x.get("reads") or "")[:110]] for x in cfr],
               (DEV + ". Measured: a cell's reading inside a mixed sample moves with a change in that cell and a change in the cells around it in proportion to the DNA each holds at its sites; each row says how much of a change would be the cell's own.") if cfr else "Not assembled: " + str(cf.get("reason") or "no cells found") + "."))
     T.append(("v4-atlas", "IAM-Atlas v2.1 and the ruler",
-              "Every atlas reading compares this sample with IAM-Atlas v2.1: 79 healthy cell types, 813,951 sites, built once from healthy donors. The ruler puts the array on the atlas's scale first, one straight line per probe design through sites every healthy cell type holds unmarked and marked (islands and their shores are never anchors). The shift is shown, never hidden.",
+              "Every atlas reading compares this sample with IAM-Atlas v2.1: 79 cell types, 813,951 sites, built once from reference donors. The ruler puts the array on the atlas's scale first, one straight line per probe design through sites every cell type holds unmarked and marked (islands and their shores are never anchors). The shift is shown, never hidden.",
               ["Probe design", "Array low anchor", "Atlas low", "Array high anchor", "Atlas high", "Slope"],
               [[d, _f(m.get("L")), _f(m.get("L_ref")), _f(m.get("U")), _f(m.get("U_ref")), _f(m.get("slope"))] for d, m in mp.items() if m],
               (DEV + "." if mp else "Not applied: " + str(ru.get("reason") or "no ruler record") + ".")))
     odd = [r for r in sh if (r.get("share") or 0) >= 0.02 and F.get(r["cell"]) and F.get(r["cell"]) not in BLOOD_FAMILIES] if sp_ in ("whole blood", "buffy coat", "pbmc") else []
     if odd:
         T.append(("v4-odd", "Cells not usually found in circulating blood",
-                  "The IAM-Deconvolver reports what fits. A share like this can be the platform's own difference from the atlas, or a change the healthy atlas has no name for. It is shown, not hidden, and read with care.",
+                  "The IAM-Deconvolver reports what fits. A share like this can be the platform's own difference from the atlas, or a change the atlas has no name for. It is shown, not hidden, and read with care.",
                   ["Cell", "Share", "Family"], [[cellname(r["cell"]), f"{100*r['share']:.1f} %", F.get(r["cell"])] for r in odd], ""))
     w = o.get("met_a_whole") or {}
     T.append(("v4-whole", "Met-A, whole sample: every atlas site",
-              "Disorder at every atlas site against the atlas mixed in this sample's own cell shares, each site counted by how firmly a healthy sample of this mix holds it. The sensitive reading: it moves when anything in the sample departs. Healthy reads 1.",
+              "Disorder at every atlas site against the atlas mixed in this sample's own cell shares, each site counted by how firmly a reference sample of this mix holds it. The sensitive reading: it moves when anything in the sample departs. The reference reads 1.",
               ["Sites", "Met-A", "Standard error", "Sites read"],
               ([["whole sample", _f(w.get("A")), _f(w.get("se_over_sites"), 5), f"{w.get('sites', 0):,}"]] + [[k, _f(v["A"]), _f(v.get("se_over_sites"), 5), f"{v.get('sites', 0):,}"] for k, v in (w.get("by_place") or {}).items() if v]) if w.get("A") is not None else [],
               (f"A 1 % loss of the held pattern moves this reading by about {_f(w.get('shift_per_1pct_loss'))}. State: {w.get('state', _tl(o))}. {DEV}." if w.get("A") is not None else "Not read: " + str(w.get("reason") or "no cell shares") + ".")))
     ec = o.get("met_a_each_cell") or {}; cells = sorted(ec.get("cells", []), key=lambda x: -(x.get("share") or 0))
     T.append(("v4-each", "Met-A for each cell: which cell moved",
-              "Each cell found, read at its own identity sites against its healthy profile in the atlas, in this sample's mix. When the whole-sample reading moves, these say which cell.",
+              "Each cell found, read at its own identity sites against its reference profile in the atlas, in this sample's mix. When the whole-sample reading moves, these say which cell.",
               ["Cell", "Share", "Met-A", "Note"],
               [[cellname(x["cell"]), f"{100*(x.get('share') or 0):.1f} %", _f(x.get("A")) or "-", x.get("not_found_flag") or x.get("coverage_flag") or x.get("reason") or ""] for x in cells],   # 2026-10-24: a cell not found says so first
               DEV + ". Untared." if cells else "Not read: " + str(ec.get("reason") or "no cell shares") + "."))
     m = o.get("met_a") or {}; t = o.get("tare") or {}
     T.append(("v4-meta-c", "Met-A, commissioned: the neutrophil on its gauge",
-              "The commissioned reading: the neutrophil's disorder at its 6,000 identity sites, against its frozen healthy reference, tared against same-run healthy arrays. Commissioned on isolated neutrophils, EPIC v1.",
+              "The commissioned reading: the neutrophil's disorder at its 6,000 identity sites, against its frozen reference, tared against same-run reference arrays. Commissioned on isolated neutrophils, EPIC v1.",
               ["Reading", "Value", "State"],
               [["A_rel" if t.get("A_rel") is not None else f"A ({_tl(o)})", _f(t.get("A_rel") if t.get("A_rel") is not None else m.get("A")), str(t.get("state") or m.get("state") or "")[:160]]] if m.get("A") is not None else [],
               ("" if m.get("A") is not None else "Not read: " + str(m.get("reason") or (o.get("refusal") or "")) [:200] + ".")))
     te = (o.get("territories") or {}).get("sets") or {}
     T.append(("v4-territories", "Territories: islands and loosely held domains",
-              "Islands: sites every healthy cell type keeps unmarked, where a mark gained is a departure no healthy cell makes. Domains: marked sites some healthy cell types hold loosely, where a held mark is most easily lost. Each read against the atlas in this sample's mix; healthy reads 1.",
+              "Islands: sites every cell type keeps unmarked, where a mark gained is a departure no reference cell makes. Domains: marked sites some cell types hold loosely, where a held mark is most easily lost. Each read against the atlas in this sample's mix; the reference reads 1.",
               ["Territory", "Disorder (A)", "Level change", "Standard error", "Sites measured"],
               [[k, _f(v.get("A")), (f"{v.get('level_change'):+.4f}" if v.get("level_change") is not None else ""), _f(v.get("se_over_sites"), 5), f"{v.get('measured', 0):,} of {v.get('set_size', 0):,}"] for k, v in te.items()],
               (DEV + ". State: " + str((o.get("territories") or {}).get("state") or _tl(o)) + ".") if te else "Not read."))
@@ -401,7 +401,7 @@ def detail_tables(o):
     for k, v in te.items():
         if v.get("A") is not None: _cl("Territory, " + k, v.get("A"), v.get("ceiling"))
     T.append(("v4-ceiling", "Distance to the ceiling",
-              "How close each reading sits to the ceiling the physics sets for it: 1 is the healthy expectation, 0 the ceiling.",
+              "How close each reading sits to the ceiling the physics sets for it: 1 is the reference expectation, 0 the ceiling.",
               ["Reading", "Value", "Saturation", "Distance to the ceiling", "Turnover share", "Methylated sites past 0.5"], cl,
               (DEV + ".") if cl else "Not read: no atlas reading carries it on this sample."))
     c = o.get("met_a_cscore") or {}; ce = o.get("cscore_each_cell") or {}; wg = ce.get("whole_genome") or {}; q = o.get("iam_a") or {}
@@ -420,13 +420,13 @@ def detail_tables(o):
                if q.get("maintenance_error_rate") is not None else []),
               (DEV + ".") if q.get("maintenance_error_rate") is not None else ("Not read: " + str(q.get("refusal")) + "." if q else "Not run: this sample has no sequencing input (arrays carry no single molecules).")))
     ga = o.get("group_a") or {}
-    T.append(("v4-groupa", "Group-A: this person's group against its healthy group",
-              "Group-A reads a group, not one person: it compares a group's readings with a healthy group's, window by window, after every member is read by this same command. Commissioned on EPIC v1 whole blood.",
+    T.append(("v4-groupa", "Group-A: this person's group against its reference group",
+              "Group-A reads a group, not one person: it compares a group's readings with a reference group's, window by window, after every member is read by this same command. Commissioned on EPIC v1 whole blood.",
               ["Group", "Reading", "Status"], [[str(ga.get("group")), str(ga.get("reading")), str(ga.get("status") or "")]] if ga.get("reading") is not None else [],
               "" if ga.get("reading") is not None else "Not part of a single-sample report: when this sample is read as one member of a series (run_series.py), Group-A's result is in that series' summary."))
     g = o.get("globe") or {}
     T.append(("v4-globe-sum", "The globe: where on the genome it changed",
-              "Every site keeps one place on the sphere, set by its position in the genome; the sample is laid over its healthy reference and only changed blocks of 10 neighboring sites light up.",
+              "Every site keeps one place on the sphere, set by its position in the genome; the sample is laid over its reference and only changed blocks of 10 neighboring sites light up.",
               ["Layer", "Changed blocks", "Blocks read"],
               [["whole genome", f"{g.get('blocks_changed', 0):,}", f"{g.get('blocks', 0):,}"]] + ([["Met-A's identity sites", f"{g.get('metaa_blocks_changed')}", f"{g.get('metaa_blocks')}"]] if g.get("metaa_blocks") else []) if g.get("drawn") else [],
               ("Reference: " + str(g.get("reference") or "") + ". " + DEV + ". The turning globe: " + os.path.basename(str(g.get("html") or "the globe page beside this report")) + ".") if g.get("drawn") else "Not drawn: " + str(g.get("reason") or "") + "."))
