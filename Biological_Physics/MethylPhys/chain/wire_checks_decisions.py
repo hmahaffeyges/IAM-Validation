@@ -171,7 +171,12 @@ def W_RETIRED():
     fc = msrc[msrc.index("if a.full_chain:"): msrc.index("a._full_chain = dict(on=on, not_run=skip)")]
     code_lines = "\n".join(l.split("#")[0] for l in fc.split("\n"))
     off_button = not any(s in code_lines for s in ("seq_copies = True", "info_sphere = True", "territories = True", "genome_globe = True", '"sky")'))
-    h1, b1 = _guarded(msrc, {"read_in_mix", "cscore_in_mix", "read_whole", "cscore_sky", "atlas_sky_png", "changes_sky_png", "RG.build", "sequencing_reference"}, "old_readings")
+    # The retired sequencing readings stay behind the old_readings flag. The array per-cell Met-A and C-Score (read_in_mix, cscore_in_mix) were restored
+    # on purpose for arrays only (run_sample.py: d45ead0 had removed them with the flag and left arrays with no per-cell reading): each call must sit
+    # under an array-only test (one that refuses the sequencing route, naming _seqv), so it can never run on a sequenced sample.
+    h1, b1 = _guarded(msrc, {"read_whole", "cscore_sky", "atlas_sky_png", "changes_sky_png", "RG.build", "sequencing_reference"}, "old_readings")
+    h1a, b1a = _guarded(msrc, {"read_in_mix", "cscore_in_mix"}, "_seqv"); h1 += h1a; b1 = b1 + b1a
+    # The library floor: retired. Every remaining call must be behind its flag; no call left at all is the stricter state and passes.
     h2, b2 = _guarded(msrc, {"library_floor", "copy_distribution"}, "library_floor")
     site = next(n for n in T.body if isinstance(n, ast.FunctionDef) and n.name == "_site_counts"); ssrc = ast.get_source_segment(rs, site)
     no_v21_key = "sites_sequencing_key" not in ssrc and "clock_cpgs" in ssrc
@@ -180,9 +185,9 @@ def W_RETIRED():
     v4 = open(os.path.join(HERE, "stage_v4.py"), encoding="utf-8").read(); q0 = open(os.path.join(HERE, "stage_q0_intake.py"), encoding="utf-8").read()
     no_shape = "shape_check(" not in v4 and "shape_check(" not in rs
     no_q07 = not any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "chk" and n.args and isinstance(n.args[0], ast.Constant) and n.args[0].value == "Q0.7 specimen" for n in ast.walk(ast.parse(q0)))
-    checks = dict(off_button=off_button, old_readings_guarded=(h1 > 0 and not b1), library_floor_guarded=(h2 > 0 and not b2), no_older_atlas_key=no_v21_key,
+    checks = dict(off_button=off_button, old_readings_guarded=(h1 > 0 and not b1), library_floor_guarded=(not b2), no_older_atlas_key=no_v21_key,
                   density_retired=not dens, shape_check_retired=no_shape, specimen_gate_retired=no_q07)
-    return all(checks.values()), dict(checks=checks, old_calls=h1, unguarded=b1 + b2, density_left_in=dens)
+    return all(checks.values()), dict(checks=checks, old_calls=h1, array_only_calls=h1a, library_floor_calls=h2, unguarded=b1 + b2, density_left_in=dens)
 
 
 def W_FRAG_PUBLISHED(seed=13):
