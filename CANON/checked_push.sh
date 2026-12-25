@@ -35,7 +35,6 @@ python3 website/build/build_home.py --check || { echo "checked_push.sh: THE PAGE
 python3 CANON/site_build_check.py || { echo "checked_push.sh: WEBSITE BUILD IS FAILING - push refused"; exit 1; }
 python3 CANON/commissioning_report.py --check || { echo "checked_push.sh: Biological_Physics/MethylPhys/COMMISSIONING_REPORT.md differs from the records - push refused"; exit 1; }
 python3 CANON/earlier_results.py --check || { echo "checked_push.sh: Biological_Physics/MethylPhys/EARLIER_RESULTS.md differs from the register - push refused"; exit 1; }
-python3 Biological_Physics/MethylPhys/sop/build_sop_v4.py --check || { echo "checked_push.sh: the chain v4 SOP differs from the chain's files - push refused"; exit 1; }
 python3 CANON/atlas_story.py --check || { echo "checked_push.sh: ATLAS STORY (README or book) differs from CANON/atlas_story.json - push refused"; exit 1; }
 python3 CANON/book_bits.py --check || { echo "checked_push.sh: BOOK BITS CHAPTER differs from CANON/four_domains.json - push refused"; exit 1; }
 python3 CANON/sex_chromosomes.py --check > /dev/null 2>&1 || { python3 CANON/sex_chromosomes.py --check 2>&1 | grep -v Warning | tail -2; echo "checked_push.sh: SEX SECTION STALE [failed: CANON/sex_chromosomes.py; a document's X and Y section differs from what the chain's files give: run python3 CANON/sex_chromosomes.py] - push refused"; exit 1; }

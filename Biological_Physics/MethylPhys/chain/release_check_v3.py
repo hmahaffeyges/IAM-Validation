@@ -375,11 +375,11 @@ def E11(tmp):
 
 
 def D1():
-    """Documents (STATUS.md rules, 2026-10-09): every frozen input the chain reads is named in the SOP; the frozen-input list matches the files."""
+    """Documents: every frozen input the chain reads is named in the inputs and reference files (manual/INPUTS_AND_REFERENCES.md, generated from the project record); the frozen-input list matches the files."""
     F = json.load(open(os.path.join(HERE, "FROZEN_INPUTS_v3.json")))["files"]
-    sop = open(os.path.join(HERE, "..", "sop", "MethylPhys_CPG_SOP_v3.md"), encoding="utf-8").read()
+    sop = open(os.path.join(HERE, "..", "manual", "INPUTS_AND_REFERENCES.md"), encoding="utf-8").read()
     miss = [os.path.basename(f) for f in F if os.path.basename(f) not in sop]
-    rec("D1", not miss, f"{len(F) - len(miss)} of {len(F)} frozen inputs named in the SOP" + (f"; missing: {miss}" if miss else ""))
+    rec("D1", not miss, f"{len(F) - len(miss)} of {len(F)} frozen inputs named in the inputs and reference files" + (f"; missing: {miss}" if miss else ""))
 
 
 def D2():

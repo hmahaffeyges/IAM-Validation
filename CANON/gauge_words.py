@@ -15,8 +15,7 @@ def surfaces(root="."):
          + glob.glob(J("CANON/daylogs/*.json")) + glob.glob(J("CANON/cards/*")) + glob.glob(J("website/cards/*"))
          + [J(x) for x in ("CANON/catalogue.json", "CANON/instruments.json", "CANON/now_running.json", "README.md", "REFERENCE.md",
                            "Biological_Physics/MethylPhys/README.md", "Biological_Physics/MethylPhys/STATUS.md", "Biological_Physics/MethylPhys/INSTRUMENTS.md",
-                           "Biological_Physics/MethylPhys/chain/MethylPhys_Interface/report_v3.py", "Biological_Physics/MethylPhys/sop/MethylPhys_CPG_SOP_v3.md",
-                           "Biological_Physics/MethylPhys/sop/MethylPhys_CPG_SOP_v3_full.md", "Biological_Physics/MethylPhys/manual/OM_v3_neutrophil_chain.md")])
+                           "Biological_Physics/MethylPhys/chain/MethylPhys_Interface/report_v3.py", "Biological_Physics/MethylPhys/manual/OM_v3_neutrophil_chain.md")])
     return sorted({f for f in F if os.path.isfile(f)})
 def scan_text(text, G):
     hits = []

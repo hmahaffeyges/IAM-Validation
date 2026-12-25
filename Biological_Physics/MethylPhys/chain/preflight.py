@@ -4,7 +4,7 @@ import inside a try block that catches ImportError is optional and skipped. Exit
 job stops in seconds, not after its long part.  Usage: python3 chain/preflight.py"""
 import ast, os, sys, importlib.util
 H = os.path.dirname(os.path.abspath(__file__)); D = [H, os.path.join(H, "MethylPhys_Interface")]
-T = [os.path.join(H, "..", "atlas", "tools"), os.path.join(H, "..", "manual"), os.path.join(H, "..", "sop")]   # repository folders the chain adds to its path
+T = [os.path.join(H, "..", "atlas", "tools"), os.path.join(H, "..", "manual")]   # repository folders the chain adds to its path
 local = {f[:-3] for d in D + [t for t in T if os.path.isdir(t)] for f in os.listdir(d) if f.endswith(".py")} | {"atlas", "Runtime Matrices"}
 def optional(tree):
     s = set()

@@ -50,7 +50,7 @@ nside = int(np.load(SKY / "sky_neut6_maps.npz")["nside"])                       
 assert (MP / "atlas" / "healpix_mapping" / "iamatlas_cpg_to_healpix_nside128.npy").exists()
 tum = (MP / "doors" / "PROC_TUMOUR_01_OUTCOME.md").read_text()
 assert re.search(r"tumour higher in \*\*3/4\*\*", tum)                                         # row 49
-sop = (MP / "sop" / "MethylPhys_CPG_SOP_v3.md").read_text()
+sop = (MP / "archive" / "sop_retired_2026-12-25" / "MethylPhys_CPG_SOP_v3.md").read_text()
 assert "8 blood groups by NNLS" in sop                                                         # row 1
 import json; _EH = json.load(open(REPO / "CANON" / "iam_canon.json"))["constants"]["E_hold_meth"]["value"]
 eps0, M = 1 / (1 + math.exp(_EH)), 54000 / (8.314462618 * 310.15)                              # row 33 (canon E_hold, 2026-10-19)

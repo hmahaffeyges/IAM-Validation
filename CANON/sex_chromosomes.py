@@ -11,7 +11,7 @@ Usage: python3 CANON/sex_chromosomes.py [--check]   (--check: refuse when any do
 import os, sys, json, re, importlib
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); MP = os.path.join(R, "Biological_Physics", "MethylPhys"); CH = os.path.join(MP, "chain")
 RM = os.path.join(CH, "Runtime Matrices")
-DOCS_MD = [os.path.join(MP, "manual", "decoder_text.md"), os.path.join(MP, "QUESTIONS_AND_ANSWERS.md"), os.path.join(MP, "INSTRUMENTS.md"), os.path.join(MP, "sop", "MethylPhys_CPG_SOP_v4.md")]
+DOCS_MD = [os.path.join(MP, "manual", "decoder_text.md"), os.path.join(MP, "QUESTIONS_AND_ANSWERS.md"), os.path.join(MP, "INSTRUMENTS.md")]
 DOC_TEX = os.path.join(R, "docs", "book", "part6", "p6_19_chain.tex")
 
 def facts():
