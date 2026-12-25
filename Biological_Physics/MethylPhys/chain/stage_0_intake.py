@@ -731,7 +731,7 @@ def validate_control_probes(control_summary: dict) -> dict:
         if not (lo <= ratio <= hi):
             flags.append("EXT_FAIL")
 
-    # BS_CONVERSION_MIN has never been measured against healthy arrays on this construction (PROC-STAGE0-04
+    # BS_CONVERSION_MIN has never been measured against reference arrays on this construction (PROC-STAGE0-04
     # will set it from the 732-array distribution). Until it is, a sample whose ONLY failing gate is the
     # bisulfite threshold is reported as uncalibrated rather than failed: the number is printed, and the
     # decision gate treats it as deferred. No sample is passed that a calibrated gate would fail.
@@ -1000,7 +1000,7 @@ def step_0_8_sex_check(record, sex_intensities=None) -> dict:
 # that stopped, penalized or deferred the array: what was measured on THIS array, the limit, where the limit comes from and whether it is
 # provisional, what it means, and what the user can do. release_check_v4.py (V9) fails if any Stage 0 stop has no entry here.
 # ============================================================================
-_TH_SRC = "Runtime Matrices/Intake/intake_thresholds_v2.json (detection, bead and call rate: PROC-INTAKE-01, 48 arrays; control probes: PROC-STAGE0-04, 337 healthy arrays of 3 laboratories)"
+_TH_SRC = "Runtime Matrices/Intake/intake_thresholds_v2.json (detection, bead and call rate: PROC-INTAKE-01, 48 arrays; control probes: PROC-STAGE0-04, 337 reference arrays of 3 laboratories)"
 def _fmt(x, nd=3):
     return "not measured" if x is None else (f"{x:,.{nd}f}" if isinstance(x, float) else str(x))
 def explain_stage0(record, hard_fail, borderline, deferred):
@@ -1028,19 +1028,19 @@ def explain_stage0(record, hard_fail, borderline, deferred):
             inv = hr is not None and hr < 1
             add("hybridization control probes (Step 0.4)", "stopped",
                 f"high-concentration control {_fmt(m.get('hyb_high_median'),0)}, medium {_fmt(m.get('hyb_medium_median'),0)}, low-concentration control {_fmt(m.get('hyb_low_median'),0)}, spread {_fmt(m.get('hyb_spread'))}",
-                f"the larger of high and low at least {HYB_HIGH_LOW_MIN_RATIO:g} times the smaller, with medium between them", "Runtime Matrices/Intake/intake_thresholds_v2.json (PROC-STAGE0-04: 337 healthy arrays of 3 laboratories; 0 of them stopped)", False,
+                f"the larger of high and low at least {HYB_HIGH_LOW_MIN_RATIO:g} times the smaller, with medium between them", "Runtime Matrices/Intake/intake_thresholds_v2.json (PROC-STAGE0-04: 337 reference arrays of 3 laboratories; 0 of them stopped)", False,
                 ("the high control reads BELOW the low one, the reverse of what the chemistry gives; on whole slides this is more often a control-address or labeling difference in the files than a failed hybridization, and the array's methylation values may still be sound"
                  if inv else "the hybridization controls are weaker than the array chemistry should give; the array may have hybridized poorly"),
-                "healthy arrays read a spread of 2.69 or more (337 arrays, 3 laboratories); rerun the array, and if a whole slide is stopped this way report it; the calibrated values can still be read with run_sample.py --betas, marked as having bypassed this check")
+                "reference arrays read a spread of 2.69 or more (337 arrays, 3 laboratories); rerun the array, and if a whole slide is stopped this way report it; the calibrated values can still be read with run_sample.py --betas, marked as having bypassed this check")
         if "EXT_FAIL" in cq:
             lo, hi = EXTENSION_BALANCE_RANGE
             add("extension control probes (Step 0.4)", "stopped", f"green (C and G) {_fmt(m.get('extension_meth_median'),0)}, red (A and T) {_fmt(m.get('extension_unmeth_median'),0)}, ratio {_fmt(er)}",
-                f"ratio between {lo:g} and {hi:g}", "Runtime Matrices/Intake/intake_thresholds_v2.json (PROC-STAGE0-04: 337 healthy arrays of 3 laboratories; 0 of them stopped)", False, "the single-base extension step is unbalanced between the two colors",
-                "healthy arrays read 0.45 to 1.22 (337 arrays, 3 laboratories); rerun the array, and report it with its slide")
+                f"ratio between {lo:g} and {hi:g}", "Runtime Matrices/Intake/intake_thresholds_v2.json (PROC-STAGE0-04: 337 reference arrays of 3 laboratories; 0 of them stopped)", False, "the single-base extension step is unbalanced between the two colors",
+                "reference arrays read 0.45 to 1.22 (337 arrays, 3 laboratories); rerun the array, and report it with its slide")
         if "BS_CONVERSION_LOW" in cq or cq.startswith("PROVISIONAL"):
             add("bisulfite conversion control probes (Step 0.4)", "printed, not used to stop" if cq.startswith("PROVISIONAL") or not BS_THRESHOLD_CALIBRATED else "stopped",
                 f"conversion efficiency {_fmt(bs)}", f"at least {BS_CONVERSION_MIN:g}", _TH_SRC + ("" if BS_THRESHOLD_CALIBRATED else "; status PROVISIONAL"), not BS_THRESHOLD_CALIBRATED,
-                "the bisulfite step converted too little of this array's DNA: unconverted DNA reads as methylated, so every value is pushed up; healthy arrays read a median of 0.93 to 0.97 by laboratory, and 1 of 337 healthy arrays read below 0.80",
+                "the bisulfite step converted too little of this array's DNA: unconverted DNA reads as methylated, so every value is pushed up; reference arrays read a median of 0.93 to 0.97 by laboratory, and 1 of 337 reference arrays read below 0.80",
                 "convert and hybridize the sample again; the calibrated values can still be read with run_sample.py --betas, marked as having bypassed this check")
     dq = str(record.get("detection_qc") or "")
     if dq == "FAIL_LOW_DETECTION" or dq == "DETECTION_BORDERLINE" or (dq.startswith("DEFERRED") and "detection" in deferred):

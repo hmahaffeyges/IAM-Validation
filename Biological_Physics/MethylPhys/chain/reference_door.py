@@ -1,7 +1,7 @@
 """The reference door (2026-11-07, lock 1 of the anti-drift locks; author: "healthy for comparisons MUST always come from the atlas's ... never tare
 our instruments with anything other than what we can be certain is healthy"; "we need to make sure this doesnt happen again").
 
-The chain's healthy references are the published atlases only: IAM-Atlas v2.1 (atlas/v2.1, its compact_manifest.json) and the IAM Sequencing
+The chain's reference samples are the published atlases only: IAM-Atlas v2.1 (atlas/v2.1, its compact_manifest.json) and the IAM Sequencing
 Atlas's files the chain runs on (chain/Runtime Matrices/Seq_Atlas, listed with their checksums in reference_manifest.json, which this file builds).
 Every run of the one command checks those files against their checksums before any reading (check), and every bundle records which atlas it read
 and every tare a reading applied (record). A file that does not match its checksum stops the run (REFERENCE_REFUSED): a reading against an
@@ -32,7 +32,7 @@ def _seq_files():
     return sorted(out)
 
 def build():
-    M = {"_about": "checksums of the IAM Sequencing Atlas files the chain reads as its healthy reference (chain/Runtime Matrices/Seq_Atlas); built by reference_door.py build",
+    M = {"_about": "checksums of the IAM Sequencing Atlas files the chain reads as its reference (chain/Runtime Matrices/Seq_Atlas); built by reference_door.py build",
          "files": {f: dict(bytes=os.path.getsize(os.path.join(SEQ, f)), sha256=_sha(os.path.join(SEQ, f))) for f in _seq_files()}}
     M["iamcell_v3"] = {f: dict(bytes=os.path.getsize(os.path.join(V3REF, f)), sha256=_sha(os.path.join(V3REF, f))) for f in _v3_files()}
     json.dump(M, open(MANIFEST, "w"), indent=1); return len(M["files"]) + len(M["iamcell_v3"])
@@ -76,17 +76,17 @@ def check():
 
 def record(o):
     """The bundle's reference block: the atlases checked and every tare a reading in this bundle applied (a tare divides by other samples; the
-    same-run healthy tare of the array instruments commissioned before 2026-11-07 is named as such, until their re-commissioning on the atlas)."""
+    same-run reference tare of the array instruments commissioned before 2026-11-07 is named as such, until their re-commissioning on the atlas)."""
     tares = []
     t = (o or {}).get("tare") or {}
-    if t.get("A_rel") is not None: tares.append(dict(reading="Met-A (neutrophils)", tare=t.get("state", "tared"), on="same-run healthy arrays (commissioned before the atlas-only rule; being re-commissioned)"))
+    if t.get("A_rel") is not None: tares.append(dict(reading="Met-A (neutrophils)", tare=t.get("state", "tared"), on="same-run reference arrays (commissioned before the atlas-only rule; being re-commissioned)"))
     for k in ("met_a_whole", "metaa_atlas"):
         x = (o or {}).get(k) or {}
-        if isinstance(x, dict) and x.get("A_rel") is not None: tares.append(dict(reading=k, tare=x.get("state", "tared"), on="the healthy samples given with --refs"))
+        if isinstance(x, dict) and x.get("A_rel") is not None: tares.append(dict(reading=k, tare=x.get("state", "tared"), on="the reference samples given with --refs"))
     cal = []   # 2026-11-07: a limit term calibrated on outside healthy samples is named too (the 450K C-Score platform term)
     for k in ("met_a_cscore", "cscore_each_cell"):
         w = (((o or {}).get(k) or {}).get("whole_genome") or {}) if isinstance((o or {}).get(k), dict) else {}
-        if "calibrated" in str(w.get("limit_rule", "")): cal.append(dict(reading=k + " whole genome", term=w["limit_rule"], on="spent healthy 450K bloods (DEV_CSCORE_LIMIT_01); being replaced by a term from the atlases"))
+        if "calibrated" in str(w.get("limit_rule", "")): cal.append(dict(reading=k + " whole genome", term=w["limit_rule"], on="spent reference 450K bloods (DEV_CSCORE_LIMIT_01); being replaced by a term from the atlases"))
     r = check()
     return dict(reference_atlases=r["atlases"], checked=r["ok"], files_checked=r["files_checked"], refused=r["refused"], atlas_v3=r.get("atlas_v3"), tares=tares, calibrated_terms=cal,
                 rule="the atlases are the only reference, in every instrument: no reading is tared with other samples")

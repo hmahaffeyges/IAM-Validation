@@ -1,10 +1,10 @@
 """stage_groupa.py - Group-A: has a whole group moved? (commissioned 2026-10-20, doors/COMMISSIONING_NOTE_GROUPA.md)
 
-The instrument's job: two groups of healthy people read as no different after the tare, and a group shift planted into healthy arrays is found.
+The instrument's job: two groups of reference donors read as no different after the tare, and a group shift planted into reference arrays is found.
 
-What it does. One person's whole-blood Met-A is too noisy to call a small change (healthy people differ by about 2 % after the tare), but the
+What it does. One person's whole-blood Met-A is too noisy to call a small change (reference donors differ by about 2 % after the tare), but the
 average of a group is not. Group-A takes each person's Met-A reading from the one command (run_sample.py, unchanged), tares each reading
-against healthy arrays run the same way (same slide when it holds at least 3 healthy references, else the same series; the C-Score band
+against reference arrays run the same way (same slide when it holds at least 3 reference samples, else the same series; the C-Score band
 test's tare, word for word), and compares the two groups' tared means (Welch: difference, standard error, t). Nothing is fitted.
 
   groups differ        |t| >= 2
@@ -25,9 +25,9 @@ Usage:
 """
 import os, sys, json, numpy as np, pandas as pd
 GROUPA_COMMISSIONING = {"status": "COMMISSIONED", "date": "2026-10-20", "reading": "Group-A", "platform": "EPIC v1", "specimens": ["whole blood"],
-    "scope": "two groups within one series, each person read by run_sample.py and tared against same-run healthy references",
+    "scope": "two groups within one series, each person read by run_sample.py and tared against same-run reference samples",
     "rule": "groups differ when |t| >= 2", "record": "doors/COMMISSIONING_NOTE_GROUPA.md",
-    "evidence": "DEV-GROUPA-COMMISSION-01, 278 healthy controls of GSE318173: women vs men 0.36 % apart (1.2 SE); a planted 1 % loss found, +2.00 % at 7.3 SE"}
+    "evidence": "DEV-GROUPA-COMMISSION-01, 278 control donors of GSE318173: women vs men 0.36 % apart (1.2 SE); a planted 1 % loss found, +2.00 % at 7.3 SE"}
 PRELIMINARY = "This score is preliminary until Group-A is officially commissioned on {what}."
 
 def tare(r, healthy):

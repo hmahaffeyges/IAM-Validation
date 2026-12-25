@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage Q2 - IAM-A self-reference (COMMISSIONED 2026-10-17 on healthy blood CD8 T cells, whole-genome bisulfite; IAMA_COMMISSIONING). Written 2026-10-15 to move the own-read loose share, the held
+"""Stage Q2 - IAM-A self-reference (COMMISSIONED 2026-10-17 on donor blood CD8 T cells, whole-genome bisulfite; IAMA_COMMISSIONING). Written 2026-10-15 to move the own-read loose share, the held
 error and the self-reference line out of side scripts (development/loose_share_2026-10-15/, doors/data/DEV_SECONDLAB_01/) into the chain.
 Author's rule (2026-10-15): side scripts are for exploration only; every logged test runs through the chain, and the gate checks the stamp.
 
@@ -618,9 +618,9 @@ def derived_reading(rec):
     return out
 
 # ---- sample-shape check (COM-IAMA-053; author: "Seal as drafted", 2026-10-15) --------------------------------------------------------------
-# A sample is read only if its tile 10th percentile is no more than MARGIN below the lowest healthy sample of its own cell type. MARGIN is the
-# 90th percentile, over cell types with at least 2 healthy samples, of the within-type spread (max - min) of the tile 10th percentile; it is
-# computed from the reference, never typed. A cell type with no healthy reference is not read.
+# A sample is read only if its tile 10th percentile is no more than MARGIN below the lowest reference sample of its own cell type. MARGIN is the
+# 90th percentile, over cell types with at least 2 reference samples, of the within-type spread (max - min) of the tile 10th percentile; it is
+# computed from the reference, never typed. A cell type with no reference is not read.
 SHAPE_Q = 0.90
 def build_shape_reference(records):
     """records: chain counts (count_pat/count_bam output with cell and tile_p10). Returns the reference dict (write it with write_json)."""
@@ -646,12 +646,12 @@ def shape_check(rec, cell, version=None, ref=None):
             J2 = shape_reference(SHAPE_FALLBACK); c2 = J2["cells"].get(cell)
             if c2 is not None: J, c, _ver = J2, c2, J2.get("version")
         except (IndexError, RuntimeError): pass
-    if c is None: return dict(read=False, reason=f"not read: no healthy reference of this type ({cell})", cell=cell)
+    if c is None: return dict(read=False, reason=f"not read: no reference of this type ({cell})", cell=cell)
     lo = c["min_p10"] - J["margin"]; p = rec.get("tile_p10")
     if p is None: return dict(read=False, reason="not read: no tile shape in this count", cell=cell)
     ok = p >= lo
     return dict(read=bool(ok), cell=cell, tile_p10=p, healthy_min_p10=c["min_p10"], margin=J["margin"], limit=lo, healthy_n=c["n"], shape_reference_version=_ver,
-                reason="read" if ok else f"not read: its lowest tenth of tiles reads {p:.3f}, below its healthy type's limit {lo:.3f} (sample shape outside healthy)")   # 2026-10-25: plain words; the report may not print "percentile"
+                reason="read" if ok else f"not read: its lowest tenth of tiles reads {p:.3f}, below its reference type's limit {lo:.3f} (sample shape outside the reference range)")   # 2026-10-25: plain words; the report may not print "percentile"
 
 # ---------------------------------------------------------------- the reading and its healthy band (COM-IAMA-054, sealed by the author 2026-10-16)
 def reading(rec, version=None):
@@ -659,11 +659,11 @@ def reading(rec, version=None):
     line; above 1 = more holes than its own line predicts (right on the gauge)."""
     q = residual(rec, version); return dict(A=rec["held_err"] / q["predicted"], **q)
 def build_band(healthy, version=None):
-    """healthy: counts of healthy samples from every laboratory, each already through the shape check (a refused sample is not passed in).
+    """healthy: counts of reference samples from every laboratory, each already through the shape check (a refused sample is not passed in).
     Band = 2.5th to 97.5th percentile of their readings, pooled (sealed 2026-10-16: 'Seal as drafted'). Returns the band with its counts."""
     a = np.array([reading(o, version)["A"] for o in healthy], dtype=float); labs = collections.Counter(o.get("lab", "unknown") for o in healthy)
     return dict(lo=float(np.percentile(a, 2.5)), hi=float(np.percentile(a, 97.5)), median=float(np.median(a)), n=int(len(a)), labs=dict(labs),
-                rule="2.5th to 97.5th percentile of pooled healthy readings, A = held error / line prediction (COM-IAMA-054)", line_version=version or line()["version"])
+                rule="2.5th to 97.5th percentile of pooled reference readings, A = held error / line prediction (COM-IAMA-054)", line_version=version or line()["version"])
 
 # ---------------------------------------------------------------- the grand sealed test (COM-IAMA-052), drafted 2026-10-16
 GRAND_SHARE = 0.75; GRAND_MIN_READ = 8
@@ -671,7 +671,7 @@ CD8_SHAPE_TYPE = {"naive": "naive cd8 t cells", "tem": "effector memory cd8 t ce
 def band(version=1):
     J = json.load(open(os.path.join(LINE_DIR, f"band_v{version}.json"), encoding="utf-8")); assert payload_sha(J) == J["chain_stamp"]["payload_sha256"]; return J
 IAMA_COMMISSIONING = {"status": "COMMISSIONED", "date": "2026-10-17", "record": "Biological_Physics/MethylPhys/doors/COMMISSIONING_NOTE_IAMA.md",
-    "specimens": ["healthy blood CD8 T cells"], "chemistry": ["whole-genome bisulfite"], "band": [0.7787, 1.0551],
+    "specimens": ["donor blood CD8 T cells"], "chemistry": ["whole-genome bisulfite"], "band": [0.7787, 1.0551],
     "files": {"selfref_line_v1.json": "4a61d83585178fe1914b8985ab252eb6e7d4cde2b766dca7b041198c66273cef", "band_v1.json": "2ea104136c0169407aec899908c8bec473e547d87a3c9bb93e074bd473b7979f", "shape_reference_v1.json": "3d5b32c4e42ffb1f033888c8c86a004cd9ce3eb647f25f5e20437499d56d0957"}}
 def commissioned_files_ok():
     """True when the line, band and shape reference the chain loads are byte-for-byte the files IAM-A was commissioned on (payload checksums in
@@ -682,7 +682,7 @@ def commissioned_files_ok():
         if payload_sha(J) != h: bad.append(f)
     return (not bad, bad)
 def grand_verdict(records, version=1, B=None, ref=None):
-    """records: [(count, shape type)] for each healthy sample. Each is shape-checked first (refused = listed, not counted); each read sample's
+    """records: [(count, shape type)] for each reference sample. Each is shape-checked first (refused = listed, not counted); each read sample's
     reading A must lie inside IAM-A's band v1. MET if at least GRAND_SHARE of the read samples are inside and at least GRAND_MIN_READ were read;
     NOT ASSESSED if fewer were read."""
     B = B or band(version); rows = []

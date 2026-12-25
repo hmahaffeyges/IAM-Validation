@@ -8,12 +8,12 @@ Runs after Stage 0 (intake) and Stage 1 (IDAT calibration), both driven by Methy
             or when the beta vector holds 700,000 probes or fewer (450K; floor pending)
   Stage A   composition (whole blood): NNLS on the 963 markers of blood_composition_EPIC_v1.json (8 groups from purified EPIC
             cells; no marker is a neutrophil identity site), sum 1; >= 90 % of the markers must be measured
-  Stage M   Met-A: isolated / sorted neutrophils -> healthy reference (stage_m_met_a.read); whole blood -> composition-matched healthy
+  Stage M   Met-A: isolated / sorted neutrophils -> reference (stage_m_met_a.read); whole blood -> composition-matched reference
             expectation, read at any neutrophil fraction above 0 with its own detection limit, when >= 90 % of the 6000 sites are measured
   Stage MC  Met-A C-score: clustering of the neutrophil residual map over the healthy baseline (commissioned 2026-10-15 on whole blood; band 0.877-1.152, one-sided)
   Stage T   step 1, self-tare II (adopted by the author 2026-10-04, DEV-SELFTARE-02; wired here 2026-10-04): each probe design mapped
             onto the reference arrays' scale by this array's own low and high fixed-site anchors (stage_t_selftare.selftare_map), before
-            Stages A, M and MC; no references; nothing is fitted. Step 2, the median tare against >= 3 healthy references run the same
+            Stages A, M and MC; no references; nothing is fitted. Step 2, the median tare against >= 3 reference samples run the same
             way (same slide, else same batch), whole blood and isolated alike: A_rel = A / median(reference A); nothing is fitted.
             Without references the reading is reported as untared (step 2 not run).
   Noise     Stage M records the array's noise index N (noise_sites_EPIC_v1.json). If N > N_max (noise_gate_EPIC_v1.json, the top of
@@ -26,7 +26,7 @@ IAM-A (sequencing) is Stage Q2 (stage_q2_selfref.py through stage_v4.py), called
 reading, Stage Q (stage_q_iam_a.py), runs only with --site-table or --iama-position.
 Formulas (canon: Met-A, C-score):
   H(b) = -b log2 b - (1-b) log2(1-b)
-  isolated:    Met-A = mean_i H(beta_i) / H_ref  (H_ref the healthy reference, 0.33026 bits; stored under the key 'floor' of metA_floors_v1_3.json,
+  isolated:    Met-A = mean_i H(beta_i) / H_ref  (H_ref the reference, 0.33026 bits; stored under the key 'floor' of metA_floors_v1_3.json,
                a name older than the gauge's three marks: it is the healthy middle mark, not the floor)
   whole blood: Met-A = mean_i H(beta_i) / mean_i H(e_i),  e_i = sum_g f_g mu_g,i  (f: this specimen's fractions; mu: purified healthy profiles)
   residual z_i = (H(beta_i) - H(ref_i)) / s_i  (ref_i = neutrophil mean H, or H(e_i) in blood; s_i = shrunk healthy SD of H among neutrophils)
@@ -44,7 +44,7 @@ METAA_COMMISSIONING = {   # doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md (autho
     "specimens": ["isolated neutrophils"],
     "stages": "0, 1, 2, 5, 6, 8 (self-tare II then the median tare), 9, 13",
     "detection_limit_pct_loss": {"isolated neutrophils": 2.0},
-    "detection_basis": "DEV-METAA-SENS-01: every healthy array left Normal at these losses of the neutrophil pattern, through the whole chain",
+    "detection_basis": "DEV-METAA-SENS-01: every reference array left Normal at these losses of the neutrophil pattern, through the whole chain",
     "not_commissioned": "whole blood (bar 7 met only on the reference laboratory's own truth sets; commissioned when met on an independent one), sky (11/12), direction (10), trace/foreign cells (3b/3c), other cell types",
     "note": "doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md"}
 CSCORE_COMMISSIONING = {   # doors/COMMISSIONING_NOTE_CSCORE.md (2026-10-15; plan rule: tests (a) and (b) met)
@@ -143,7 +143,7 @@ def stage_m_blood(beta, comp):
     mu = P["NEU"]; xd = x + fn * 0.01 * (0.5 - mu)            # a known 1 % loss of the neutrophils' pattern, at this specimen's own fraction
     rec["shift_per_1pct_loss"] = round(float(H(xd[ok].clip(1e-6, 1 - 1e-6)).mean() / H(e[ok]).mean()) - A, 5)
     rec.update(_ceiling(x[ok], mu[ok]))
-    rec.update(A=round(A, 4), n_sites=int(ok.sum()), expectation="composition-matched healthy (EPIC purified group profiles x this specimen's fractions)",
+    rec.update(A=round(A, 4), n_sites=int(ok.sum()), expectation="composition-matched reference (EPIC purified group profiles x this specimen's fractions)",
                state="untared: read A_rel (Stage T)")
     R = ref(); Sr = pd.Index(R["sites_ordered"])
     z = (H(beta.reindex(Sr)) - H(e.reindex(Sr))) / pd.Series(R["neutrophil_H_sd_shrunk"], index=Sr)
@@ -158,7 +158,7 @@ def _ceiling(x, mu):
     return {"methylated_sites_mean_beta": round(m, 4), "past_entropy_ceiling": bool(m < 0.5)}
 
 def stage_m_isolated(beta):
-    """Isolated / sorted neutrophils against their healthy reference. The healthy-reference state is kept as state_own_floor; the reading's state is
+    """Isolated / sorted neutrophils against their reference. The reference state is kept as state_own_floor; the reading's state is
     'untared' until Stage T reads it against >= 3 same-run references."""
     rec = SM.read(beta, "neutrophils", specimen="isolated neutrophils")
     R = ref(); S = pd.Index(R["sites_ordered"])
@@ -166,7 +166,7 @@ def stage_m_isolated(beta):
     x = beta.reindex(Sb); ok = x.notna() & mu.notna(); rec.update(_ceiling(x[ok], mu[ok]))
     if rec.get("A") is None: return rec, None
     xd = (x + 0.01 * (0.5 - mu))[ok].clip(1e-6, 1 - 1e-6); rec["shift_per_1pct_loss"] = round(float(H(xd).mean() / H(x[ok].clip(1e-6, 1 - 1e-6)).mean() * rec["A"]) - rec["A"], 5)
-    rec["state_own_floor"] = rec.pop("state"); rec["state"] = f"untared (healthy-reference state: {rec['state_own_floor']}): read A_rel (Stage T)"
+    rec["state_own_floor"] = rec.pop("state"); rec["state"] = f"untared (reference state: {rec['state_own_floor']}): read A_rel (Stage T)"
     z = (H(beta.reindex(S)) - pd.Series(R["neutrophil_H_mean"], index=S)) / pd.Series(R["neutrophil_H_sd_shrunk"], index=S)
     return rec, z
 
@@ -198,17 +198,17 @@ def _ref_records(ref_A, sample_id=None):
     return recs, n_self
 
 def stage_t_tare(A, ref_A, shift_1pct=None, sample_id=None):
-    """Same-run tare against >= MIN_REFS healthy references of the same specimen type run the same way (same slide, else same batch).
+    """Same-run tare against >= MIN_REFS reference samples of the same specimen type run the same way (same slide, else same batch).
     references: untared A values, or records {A[, id]}. A_rel = A / median(reference A); spread = SD of reference A / median.
     Nothing is fitted. Detection limit = 2 x reference spread / shift per 1 % loss."""
     recs, n_self = _ref_records(ref_A, sample_id)
     if A is None: return {"stage": "T", "A_rel": None, "reason": "no A"}
     if len(recs) < MIN_REFS:
         return {"stage": "T", "A_rel": None, "n_self_excluded": n_self, "reason": f"untared: {len(recs)} same-run reference arrays (>= {MIN_REFS} required); "
-                "the tare divides by healthy arrays run the same way, so give --ref-table with at least that many (same slide, else same batch)"}
+                "the tare divides by reference arrays run the same way, so give --ref-table with at least that many (same slide, else same batch)"}
     a_ = np.array([r["A"] for r in recs]); m = float(np.median(a_)); Ar = A / m; sd = float(np.std(a_ / m, ddof=1))
     dl = (2 * sd / shift_1pct) if shift_1pct and shift_1pct > 0 else None
-    return {"stage": "T", "n_refs": len(recs), "n_self_excluded": n_self, "method": "median tare (same-run healthy references)",
+    return {"stage": "T", "n_refs": len(recs), "n_self_excluded": n_self, "method": "median tare (same-run reference samples)",
             "reference_median": round(m, 4), "A_rel": round(Ar, 4), "reference_spread_sd": round(sd, 4),
             "detection_limit_pct_loss": (round(dl, 2) if dl is not None else None),
             "detection_note": "smallest loss of the cell's pattern (percent) this specimen could show: 2 x reference spread / shift per 1 % loss",
@@ -218,7 +218,7 @@ CSCORE_DEV_BAND = (0.877, 1.152)   # blocks of 10 (2026-10-09): 2.5-97.5 % of ta
 
 def stage_t_cscore(cs, ref_A, sample_id=None):
     """Same-run tare of the Met-A C-score, the same rule as the median tare of A (DEV-CSCORE-TARE-01): C_rel = C / median(C of >= MIN_REFS
-    same-run healthy references, records carrying C). The untared C depends on the laboratory; the tared C does not. Nothing is fitted."""
+    same-run reference samples, records carrying C). The untared C depends on the laboratory; the tared C does not. Nothing is fitted."""
     recs, _ = _ref_records(ref_A, sample_id)
     cs_ref = [r["C"] for r in recs if r.get("C") is not None]
     if cs.get("C") is None: return cs
@@ -231,7 +231,7 @@ def stage_t_cscore(cs, ref_A, sample_id=None):
         lo, hi = CSCORE_DEV_BAND
         cs["C_rel_band_dev"] = [lo, hi]; cs["C_rel_in_band_dev"] = bool(lo <= cs["C_rel"] <= hi)
     cs["C_call"] = ("above the band: clustered departure" if cs["C_rel"] > CSCORE_COMMISSIONING["band_upper"] else
-                    "less clustered than healthy (not a departure)" if cs["C_rel"] < CSCORE_DEV_BAND[0] else "not above the band")
+                    "less clustered than the reference (not a departure)" if cs["C_rel"] < CSCORE_DEV_BAND[0] else "not above the band")
     cs["status"] = "commissioned reading (one-sided band, CSCORE_COMMISSIONING)"
     return cs
 
@@ -248,16 +248,16 @@ def stage_t_selftare_ii(beta):
 def platform_refusal(beta, array_type=None):
     """None when the specimen is EPIC v1; otherwise the refusal text."""
     if array_type is not None and array_type not in ACCEPTED_ARRAY_TYPES:
-        return f"array type {array_type}: the chain reads EPIC v1 arrays only (its healthy neutrophil reference is frozen for EPIC v1)"
+        return f"array type {array_type}: the chain reads EPIC v1 arrays only (its neutrophil reference is frozen for EPIC v1)"
     p = SM.platform_of(beta)
     if p == "EPIC_v2":
-        return "EPIC v2 probe names (design suffix, e.g. cg..._TC21): the chain reads EPIC v1 arrays only (its healthy neutrophil reference is frozen for EPIC v1)"
+        return "EPIC v2 probe names (design suffix, e.g. cg..._TC21): the chain reads EPIC v1 arrays only (its neutrophil reference is frozen for EPIC v1)"
     if p != "EPIC":
-        return f"{len(beta):,} probes (450K or incomplete vector): the chain reads EPIC v1 arrays only (no 450K healthy neutrophil reference yet)"
+        return f"{len(beta):,} probes (450K or incomplete vector): the chain reads EPIC v1 arrays only (no 450K neutrophil reference yet)"
     return None
 
 def run_neutrophil(beta, specimen="whole blood", ref_A=None, array_type=None, sample_id=None):
-    """beta: pd.Series from Stage 1 (EPIC v1). ref_A: same-run healthy references - their Met-A before the median tare (met_a.A, which
+    """beta: pd.Series from Stage 1 (EPIC v1). ref_A: same-run reference samples - their Met-A before the median tare (met_a.A, which
     carries Stage T step 1, self-tare II, since 2026-10-04), or records {A, f_neu, N[, id]}
     (Stage T; plain A values or records with A). array_type: Stage 0's array type (header, else declared), or None for a beta table. sample_id: excluded from the
     references if a record carries it. Returns the array reading's records (Decoder section 5)."""
