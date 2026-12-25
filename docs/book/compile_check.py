@@ -15,7 +15,10 @@ log = open(os.path.join(B, "main.log"), encoding="latin-1").read() if os.path.ex
 errs = re.findall(r"(?m)^(\./[^:\n]+:\d+: .*|! .*)$", log)
 undef = sorted(set(re.findall(r"Reference `([^']+)' on page", log)))
 pages = re.search(r"Output written on main\.pdf \((\d+) pages", log)
-s = [f"latexmk rc {r.returncode}", f"pages {pages.group(1) if pages else 'none'}", f"errors {len(errs)}"] + errs[:60] + [f"undefined references {len(undef)}"] + undef[:80]
+import collections
+byfile = collections.Counter(e.split(":")[0] for e in errs if e.startswith("./"))
+fatal = re.findall(r"(?m)^(! (?:Emergency stop|Fatal error|TeX capacity exceeded|==> Fatal).*)$", log) + re.findall(r"(?m)^(\*\* .*|.*No pages of output.*)$", log)
+s = [f"latexmk rc {r.returncode}", f"pages {pages.group(1) if pages else 'none'}", f"errors {len(errs)}", "errors by file: " + ", ".join(f"{k} {v}" for k, v in byfile.most_common()), "fatal: " + " | ".join(fatal[:5])] + [e for e in errs if e.startswith("./")][:40] + [e for e in errs if e.startswith("!")][:20] + [f"undefined references {len(undef)}"] + undef[:80]
 open("xout/compile_summary.txt", "w").write("\n".join(s) + "\n"); print("\n".join(s))
 open("xout/main_log_tail.txt", "w").write(log[-20000:])
 if os.path.exists(os.path.join(B, "main.pdf")):
