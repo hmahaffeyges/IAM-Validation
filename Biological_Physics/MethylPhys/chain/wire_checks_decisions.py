@@ -41,10 +41,10 @@ def _counts(R, lvl, depth, rng):
     return out
 
 
-def W_PLATFORM_METER(seed=41, n_mix=16, depth=20, q_s=0.03, q_ref=0.004):
+def W_PLATFORM_METER(seed=41, n_mix=16, depth=20, q_s=0.03, q_ref=0.0):   # 2026-12-25: q_ref 0 (stage_conv_corr.Q_REF_CONVERSION: a true count is removed entirely)
     import stage_deconv_tools as DT
     rng = np.random.default_rng(seed); R = _synth_ref(rng); K = len(R["cells"]); S = R["S"]
-    sc = {"islands": {"gain_err": q_s, "gain_opp": 10 ** 7}}; lr = {"q_ref": q_ref, "libraries": 1}
+    sc = {"conversion": {"rate": q_s, "opportunities": 10 ** 7}}; lr = {"q_ref": q_ref, "libraries": 1}   # 2026-12-25: non-conversion from a true count (non-CpG or spike-in), never island marks (decision 2026-12-12, e8a159107)
     inside, za, zb, za_raw, applied, never = [], [], [], [], [], []
     for _ in range(n_mix):
         k = int(rng.integers(2, 5)); pick = rng.choice(K, k, replace=False); w = rng.dirichlet(np.ones(k)); f = np.zeros(K); f[pick] = w
