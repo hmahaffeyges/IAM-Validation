@@ -10,7 +10,14 @@ r = run("sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get 
 print("install rc", r.returncode, r.stderr[-400:])
 main = open(os.path.join(B, "main.tex")).read()
 eng = "-pdf"
-r = run(f"latexmk {eng} -interaction=nonstopmode -file-line-error -f main.tex", cwd=B)
+# each pass is bounded, so a pass that never ends still leaves its log (the last file it was reading names the place)
+for step in ("pdflatex", "bibtex", "pdflatex", "pdflatex"):
+    r = run(("timeout 1200 pdflatex -interaction=nonstopmode -file-line-error main.tex" if step == "pdflatex" else "bibtex main"), cwd=B)
+    print(step, "rc", r.returncode, flush=True)
+    if r.returncode == 124: print("a pass did not finish in 20 minutes; stopped", flush=True); break
+_lg = open(os.path.join(B, "main.log"), encoding="latin-1").read() if os.path.exists(os.path.join(B, "main.log")) else ""
+_files = re.findall(r"\(\./([\w/.-]+\.tex)", _lg)
+open("xout/last_files.txt", "w").write("\n".join(_files[-15:]) + "\n" + _lg[-3000:])
 log = open(os.path.join(B, "main.log"), encoding="latin-1").read() if os.path.exists(os.path.join(B, "main.log")) else ""
 errs = re.findall(r"(?m)^(\./[^:\n]+:\d+: .*|! .*)$", log)
 undef = sorted(set(re.findall(r"Reference `([^']+)' on page", log)))
@@ -18,7 +25,7 @@ pages = re.search(r"Output written on main\.pdf \((\d+) pages", log)
 import collections
 byfile = collections.Counter(e.split(":")[0] for e in errs if e.startswith("./"))
 fatal = re.findall(r"(?m)^(! (?:Emergency stop|Fatal error|TeX capacity exceeded|==> Fatal).*)$", log) + re.findall(r"(?m)^(\*\* .*|.*No pages of output.*)$", log)
-s = [f"latexmk rc {r.returncode}", f"pages {pages.group(1) if pages else 'none'}", f"errors {len(errs)}", "errors by file: " + ", ".join(f"{k} {v}" for k, v in byfile.most_common()), "fatal: " + " | ".join(fatal[:5])] + [e for e in errs if e.startswith("./")][:40] + [e for e in errs if e.startswith("!")][:20] + [f"undefined references {len(undef)}"] + undef[:80]
+s = [f"pdflatex rc {r.returncode}", "last files read: " + ", ".join(_files[-4:]), f"pages {pages.group(1) if pages else 'none'}", f"errors {len(errs)}", "errors by file: " + ", ".join(f"{k} {v}" for k, v in byfile.most_common()), "fatal: " + " | ".join(fatal[:5])] + [e for e in errs if e.startswith("./")][:40] + [e for e in errs if e.startswith("!")][:20] + [f"undefined references {len(undef)}"] + undef[:80]
 open("xout/compile_summary.txt", "w").write("\n".join(s) + "\n"); print("\n".join(s))
 open("xout/main_log_tail.txt", "w").write(log[-20000:])
 if os.path.exists(os.path.join(B, "main.pdf")):
