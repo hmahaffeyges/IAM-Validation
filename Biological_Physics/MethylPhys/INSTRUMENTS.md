@@ -16,8 +16,8 @@ scale has no zero and no ends. Analytical methylation metrology (reference mater
 how accurately a level is read; it does not say where healthy has to sit.
 
 **What this work offers that does not yet exist: a scale fixed by physics.** IAM's Law sets the scale before any control is read. One
-ATP's free energy at body temperature, M = 20.94 k_B T, sets the floor, 1/(1+e^M): the least writing on which a cell
-keeps its identity. The slow-write rule at x = 2M sets the healthy hold: 21.45 restores per loss,
+ATP's free energy at body temperature, M = 20.94 k_B T, sets the floor, 1/(1+e^M): the least error one coin can buy, the most
+faithful record; no reading falls below it. The slow-write rule at x = 2M sets the healthy hold: 21.45 restores per loss,
 3.066 k_B T per held mark, a share φ = E_hold/M = 0.1464 of each ATP (its compact form ln M/M = 0.1453 is about 0.8 % lower) (measured
 0.1473), and a held error of 0.04454 per site before the eraser (healthy pool measured
 0.0453). That held error is derived from M alone, before the cell's eraser acts. A blind test in a second laboratory, read with a measured eraser
