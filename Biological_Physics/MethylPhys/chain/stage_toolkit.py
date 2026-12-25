@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stage_toolkit.py - not yet commissioned. Chain v3 development round 2 (2026-10-04): the stages that sit behind development flags
+"""stage_toolkit.py - development (commissioning open). Chain v3 development round 2 (2026-10-04): the stages that sit behind development flags
 (doors/DEV_FLAGS_01.md). Nothing here changes a reading, a gauge or a tare; each function returns a record that run_sample.py writes under
 bundle["development"][<stage>] with the label STATUS_LABEL. Exception since 2026-10-04: selftare_map is Stage T step 1, self-tare II, adopted by the
 author and called by conductor_v3.stage_t_selftare_ii on every reading; --selftare-ii is a no-op alias and selftare_ii() is no longer called by run_sample.py. Physics only: every line is set on the array's own noise or on same-run references;
@@ -20,7 +20,7 @@ stage_t_selftare.py and Runtime Matrices/Stage_T/ on 2026-10-22 (F23)."""
 import json, os
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); RM = os.path.join(HERE, "Runtime Matrices"); DEVDIR = os.path.join(RM, "Development")
-STATUS_LABEL = "not yet commissioned"
+STATUS_LABEL = "development (commissioning open)"
 BLOOD8 = ["NEU", "EOS", "BASO", "MONO", "B", "NK", "CD4T", "CD8T"]
 PARENTS = {"NEU": "neutrophils", "EOS": "eosinophils", "BASO": "basophils", "MONO": "monocytes", "B": "b cells", "NK": "nk cells",
            "CD4T": "cd4 t cells", "CD8T": "cd8 t cells"}
@@ -86,7 +86,7 @@ def anchor_range(beta, f_neu, refs=None, st=None):
     out.update(R_rel=round(rel, 5), refs=len(refs), spread=None if spread is None else round(spread, 5))
     if f_neu and f_neu > 0:
         out.update(loss_every_site_pct=round(100 * (1 - rel) / f_neu, 2), detection_limit_pct=None if spread is None else round(100 * 2 * spread / f_neu, 2))
-    return _rec("anchor_range", **out, note="preliminary (not yet commissioned): a loss of the neutrophils' pattern that reaches every site, read from the self-tare's own anchor range")
+    return _rec("anchor_range", **out, note="preliminary (development (commissioning open)): a loss of the neutrophils' pattern that reaches every site, read from the self-tare's own anchor range")
 
 # ---------------------------------------------------------------- v3 per-site uncertainty (DEV-TOOLKIT-ADDED-02)
 def site_uncertainty(beta, st=None):

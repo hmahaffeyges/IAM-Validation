@@ -140,7 +140,7 @@ def stage_q2(rec, cell, chemistry="whole-genome bisulfite", source=None):
     _cok, _cbad = Q2.commissioned_files_ok()
     if cell in CD8_TYPES and chemistry == "whole-genome bisulfite" and _cok: out["commissioning"] = Q2.IAMA_COMMISSIONING
     elif cell in CD8_TYPES and chemistry == "whole-genome bisulfite": out["development"] = f"the commissioned files have changed ({', '.join(_cbad)}): not the commissioned reading"
-    if "commissioning" not in out and "development" not in out: out["development"] = "not yet commissioned for this cell type or chemistry (commissioned: healthy blood CD8 T cells, whole-genome bisulfite)"
+    if "commissioning" not in out and "development" not in out: out["development"] = "development (commissioning open) for this cell type or chemistry (commissioned: healthy blood CD8 T cells, whole-genome bisulfite)"
     return out
 
 # ---------------------------------------------------------------- SKY: the C-Score's departures on the sphere

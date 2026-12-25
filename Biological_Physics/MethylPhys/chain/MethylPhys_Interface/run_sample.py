@@ -319,7 +319,7 @@ def _build(a):
         L, rep = IS.build(B.values, G, n_random=a.build_random, construction=a.build_construction or "v1")
         _np.savez_compressed(a.build_out, sites=_np.array(B.index.astype(str)), cells=_np.array(B.columns.astype(str)), **L)
         rep.update(input=os.path.basename(a.build_input), groups_file=os.path.basename(a.build_groups) if a.build_groups else None, output=os.path.basename(a.build_out),
-                   command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="not yet commissioned (DEV-SPHERE-01)")
+                   command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (DEV-SPHERE-01)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in rep.items() if k not in ("command",)}, default=str)[:1500]); return 0
     if a.build == "seq-table":   # 2026-10-30 (plan 35.30, development): a published per-CpG table (hg19 or hg38) written as .lbeta on the hg19 numbering
@@ -363,49 +363,49 @@ def _build(a):
     if a.build == "seq-terr-halves":   # 2026-11-01 (plan 35.30, development): each cell's reads at every island site, per sealed donor half
         if not (a.build_samples and a.build_out): print("--build seq-terr-halves needs --build-samples INPUTS.csv and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQth
-        rep = dict(_SQth.terr_half_counts(a.build_samples, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+        rep = dict(_SQth.terr_half_counts(a.build_samples, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(rep, default=str)); return 0
     if a.build == "seq-metaa-inner":   # 2026-11-10 (development, sequencing step 1): the atlas's level without its own molecule-end calls
         if not (a.build_input and a.build_out): print("--build seq-metaa-inner needs --build-input TRIMMED_DONOR_COUNTS.parquet and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQin
-        rep = dict(_SQin.metaa_inner_reference(a.build_input, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+        rep = dict(_SQin.metaa_inner_reference(a.build_input, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         print(json.dumps(rep)); json.dump(rep, open(a.bundle, "w"), indent=1) if a.bundle else None; return 0
     if a.build == "seq-metaa-donors":   # 2026-10-31 (plan 35.30, development): each healthy input's own reads at its cell's Met-A identity sites
         if not (a.build_samples and a.build_out): print("--build seq-metaa-donors needs --build-samples INPUTS.csv and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQdc
-        rep = dict(_SQdc.metaa_donor_counts(a.build_samples, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+        rep = dict(_SQdc.metaa_donor_counts(a.build_samples, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(rep, default=str)); return 0
     if a.build == "seq-metaa-counts":   # 2026-10-30 (plan 35.30, development): each donor half's reads at the Met-A identity sites
         if not (a.build_samples and a.build_out): print("--build seq-metaa-counts needs --build-samples INPUTS.csv and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQc
-        rep = dict(_SQc.metaa_half_counts(a.build_samples, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+        rep = dict(_SQc.metaa_half_counts(a.build_samples, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(rep, default=str)); return 0
     if a.build in ("seq-array-cols", "seq-noise-cols"):   # 2026-10-30 (plan 35.30, development): the sequencing atlas at IAM-Atlas v2.1's sites, in v2.1's layout
         if not (a.build_samples and a.build_out): print("--build seq-array-cols needs --build-samples PIECE_DIR[,PIECE_DIR] and --build-out FOLDER"); return 2
         import stage_seq_atlas as _SQ
         rep = dict(_SQ.array_columns([d for d in a.build_samples.split(",") if d], a.build_out, _SQ.NOISE_FIELDS if a.build == "seq-noise-cols" else _SQ.ARRAY_FIELDS), command=["run_sample.py"] + sys.argv[1:],
-                   label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+                   label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: rep[k] for k in ("cells", "sites", "sites_with_every_cell")})); return 0
     if a.build == "seq-deconv-ref":   # 2026-10-30 (plan 35.30, development): the Deconvolver's reference for sequenced samples, from the sequencing atlas
         if not (a.build_samples and a.build_out): print("--build seq-deconv-ref needs --build-samples PIECE_DIR[,PIECE_DIR] and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQ
         rep = dict(_SQ.deconv_reference([d for d in a.build_samples.split(",") if d], a.build_out, with_mk=bool(getattr(a, "build_with_mk", False))), command=["run_sample.py"] + sys.argv[1:],
-                   label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+                   label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: rep[k] for k in ("cells", "markers", "sites_with_all_cells")})); return 0
     if a.build == "seq-pair":   # 2026-10-29 (plan 35.30, development): how far two samples sit from each other (depth-weighted)
         if not (a.build_input and a.build_samples and a.bundle): print("--build seq-pair needs --build-input A, --build-samples B and --bundle OUT.json"); return 2
         import stage_seq_atlas as _SQ; rep = _SQ.compare_pair(a.build_input, a.build_samples)
-        rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+        rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         json.dump(rep, open(a.bundle, "w"), indent=1, default=str); print(json.dumps({k: rep[k] for k in ("sites", "distance", "weighted")})); return 0
     if a.build == "seq-floor":   # 2026-10-29 (plan 35.30, development): the library floor's sites, where every cell agrees completely
         if not (a.build_samples and a.build_out): print("--build seq-floor needs --build-samples PIECE_DIR[,PIECE_DIR] and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQ; rep = _SQ.floor_sites(a.build_samples.split(","), a.build_out)
-        rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="not yet commissioned (library floor, plan 35.30)")
+        rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (library floor, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(dict(sites=rep["sites"], by_side=rep["by_side"]))); return 0
     if a.build == "seq-pat-lbeta":   # 2026-11-09 (development): a molecule file counted into a per-CpG count file, with --seq-trim-ends N calls left out at each end
@@ -416,7 +416,7 @@ def _build(a):
     if a.build == "ref-compare":   # 2026-11-12 (development): one cell's array reference against the sequencing atlas at its identity sites
         if not (a.build_cell and a.bundle): print("--build ref-compare needs --build-cell CELL[,SEQ_CELL] and --bundle OUT.json"); return 2
         import stage_seq_atlas as _SQ; _c = a.build_cell.split(","); rep = _SQ.ref_compare(_c[0], _c[1] if len(_c) > 1 else None)
-        rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="not yet commissioned")
+        rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open)")
         json.dump(rep, open(a.bundle, "w"), indent=1, default=str); print(json.dumps({k: v for k, v in rep.items() if k != "command"})); return 0
     if a.build == "seq-floor-position":   # 2026-11-09 (development): the library floor split by where each call sits on its molecule
         if not a.build_input and a.pat: a.build_input = a.pat   # 2026-11-10: a GEO sample fetched by --geo-pat
@@ -432,26 +432,26 @@ def _build(a):
     if a.build == "seq-metaa-ref":   # 2026-10-29 (plan 35.30, development): each cell's sequencing atlas values at its Met-A identity sites
         if not (a.build_samples and a.build_out): print("--build seq-metaa-ref needs --build-samples PIECE_DIR[,PIECE_DIR] and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQ; rep = _SQ.metaa_reference(a.build_samples.split(","), a.build_out)
-        rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+        rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(dict(cells=rep["cells"], rows=rep["rows"]))); return 0
     if a.build == "seq-held":   # 2026-10-29 (plan 35.30, development): each reference cell's held error region by region, beside the sequencing atlas
         if not (a.build_samples and a.build_out): print("--build seq-held needs --build-samples CSV (gsm, cell, half, file of tile counts) and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQ; rep = _SQ.held_reference(a.build_samples, a.build_out)
-        rep.update(samples_file=os.path.basename(a.build_samples), command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+        rep.update(samples_file=os.path.basename(a.build_samples), command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(dict(tiles=rep["tiles"], cells=len(rep["cells"])))); return 0
     if a.build == "seq-compare":   # 2026-10-29 (plan 35.30, development): how far one sample sits from every cell of the IAM Sequencing Atlas
         if not (a.build_input and a.build_samples and a.bundle): print("--build seq-compare needs --build-input SAMPLE.lbeta, --build-samples PIECE_DIR[,PIECE_DIR] and --bundle"); return 2
         import stage_seq_atlas as _SQ; rep = _SQ.compare(a.build_input, a.build_samples.split(","))
-        rep.update(input=os.path.basename(a.build_input), command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+        rep.update(input=os.path.basename(a.build_input), command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         json.dump(rep, open(a.bundle, "w"), indent=1, default=str); print(json.dumps(dict(sites=rep["sites"], nearest=rep["ranked"][:5]))); return 0
     if a.build == "seq-lift":   # 2026-10-29 (plan 35.30, development): GRCh38 per-CpG read tables of one donor, pooled and moved to the hg19 numbering
         if not (a.build_samples and a.build_out and a.build_input): print("--build seq-lift needs --build-samples CSV (file), --build-input hg19 CpG.bed.gz and --build-out X.lbeta"); return 2
         import stage_seq_atlas as _SQ; S = _pd.read_csv(a.build_samples, dtype=str)
         print(f"Build: {len(S)} GRCh38 read tables moved to the hg19 numbering", flush=True)
         rep = _SQ.lift_to_hg19(list(S.file), a.build_out, a.build_input); rep.update(samples_file=os.path.basename(a.build_samples), command=[os.path.basename(sys.argv[0])] + sys.argv[1:],
-                                                                                  label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+                                                                                  label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in rep.items() if k != "command"}, default=str)); return 0
     if a.build == "seq-atlas":   # 2026-10-29 (plan 35.30, development): one block of the IAM Sequencing Atlas, counted from healthy donors' reads
@@ -462,7 +462,7 @@ def _build(a):
         print(f"Build: IAM Sequencing Atlas block {s:,}-{e:,} from {len(S)} reference donors, {S.cell.nunique()} cells", flush=True)
         T, summ = _SQ.build_block(S, s, e, a.build_samples); T.to_parquet(a.build_out, compression="zstd", index=False)
         summ.update(output=os.path.basename(a.build_out), samples_file=os.path.basename(a.build_samples), command=[os.path.basename(sys.argv[0])] + sys.argv[1:],
-                    label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)", stats=list(_SQ.STATS), blank=_SQ.BLANK, seed=_SQ.SEED)
+                    label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)", stats=list(_SQ.STATS), blank=_SQ.BLANK, seed=_SQ.SEED)
         if a.bundle: json.dump(summ, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in summ.items() if k not in ("command", "cells")}, default=str)); return 0
     if a.build == "provisional":   # 2026-10-24 (plan 40.18, development): a provisional reference column, kept apart from IAM-Atlas v2.1
@@ -493,7 +493,7 @@ def _build(a):
                                                         clear_methylated_there=_R(clr & (fo == k) & (sgn > 0)), clear_unmethylated_there=_R(clr & (fo == k) & (sgn < 0)))
                                             for k, f in enumerate(IS.FAMILIES)})
         rep.update(atlas=_an, picture=os.path.basename(a.build_out), page_bytes=r["bytes"], sites_by_family={f[0]: int((cf[cell] == k).sum()) for k, f in enumerate(IS.FAMILIES)},
-                   command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="not yet commissioned (DEV-SPHERE-01)")
+                   command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (DEV-SPHERE-01)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in rep.items() if k not in ("command",)}, default=str)[:1800]); return 0
     if a.build == "constructed-draw":   # TESTS ONLY (2026-10-22): a constructed draw with a known answer, built by the chain from spent values
@@ -512,7 +512,7 @@ def _build(a):
         print(f"Build: {spec['id']} globe spec, {sum(len(g['layers']) for g in spec['groups'])} layers -> {a.build_out}"); return 0
     if a.build == "seq-sphere-cols":   # 2026-11-01 (plan 35.30, checklist D4, development): the sky sphere's input from the IAM Sequencing Atlas
         import stage_seq_atlas as _SQs
-        rep = dict(_SQs.sphere_columns(a.build_out or _SQs.SPHERE_DIR, a.build_input, a.build_samples), command=["run_sample.py"] + sys.argv[1:], label="not yet commissioned (IAM Sequencing Atlas, plan 35.30)")
+        rep = dict(_SQs.sphere_columns(a.build_out or _SQs.SPHERE_DIR, a.build_input, a.build_samples), command=["run_sample.py"] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(rep, default=str)); return 0
     if a.build == "seq-atlas-sphere":   # 2026-11-01 (plan 35.30, checklist C1, development): the IAM Sequencing Atlas on the sky sphere
@@ -794,7 +794,7 @@ def _law_sphere(a, cnt, o):
     return rec
 
 def _dev_run(a, o, beta, intake):
-    """Development flags (doors/DEV_FLAGS_01.md): each writes bundle['development'][stage], labelled not yet commissioned.
+    """Development flags (doors/DEV_FLAGS_01.md): each writes bundle['development'][stage], labelled development (commissioning open).
     None of them changes the reading, the gauge or the tare."""
     flags = [k for k in ("selftare_ii", "direction", "trace", "foreign", "brightness", "nilc", "atlas_e", "percell_b", "sky") if getattr(a, "dev_" + k, False)]
     if a.dev_epic_v2: flags.append("epic_v2")
@@ -983,7 +983,7 @@ def main():
                  ("brightness", "DEV-TOOLKIT-ADDED-02 11b interval on Met-A"), ("nilc", "stage 4 array composition, constrained ILC in site space (needs --atlas-v2; decision T33)"), ("atlas-e", "stage 3 atlas_e (needs --atlas-v2)"),
                  ("percell-b", "stage 5 B cells, development floor (needs --atlas-v2)"), ("sky", "stages 11-12 sky with the block-shuffle null (needs --atlas-v2, healpy)"),
                  ("epic-v2", "DEV-EPIC-V2-01: read an EPIC v2 IDAT pair through SeSAMe (needs --sesame-rscript)")):
-        ap.add_argument(f"--dev-{f}", action="store_true", help=f"not yet commissioned: {h}; written under bundle['development'], not part of the reading")
+        ap.add_argument(f"--dev-{f}", action="store_true", help=f"development (commissioning open): {h}; written under bundle['development'], not part of the reading")
     ap.add_argument("--build", default=None, choices=("law-sphere-sweep", "law-sphere-fit", "ref-compare", "info-sphere", "info-globe", "provisional", "explorer-purified", "explorer-noise", "atlas-sphere", "atlas-masks", "constructed-draw", "seq-atlas", "seq-lift", "seq-compare", "seq-held", "seq-metaa-ref", "seq-floor", "seq-floor-position", "seq-pat-lbeta", "seq-pair", "seq-deconv-ref", "seq-array-cols", "seq-metaa-counts", "seq-noise-identity", "seq-beta-vs-pat", "seq-table", "seq-metaa-donors", "seq-metaa-inner", "seq-terr-halves", "seq-sphere-cols", "seq-atlas-sphere", "seq-noise-cols", "seq-noise-sphere", "seq-wg-sphere", "seq-wg-layers", "seq-noise-null", "seq-noise-minkowski", "seq-input-floors", "seq-merge-pieces", "seq-domain-disorder", "seq-bridge", "seq-noise-spectrum"),
                     help="build a reference or a reference picture instead of reading a sample (see the --build-* options)")
     ap.add_argument("--build-about", default=None, help="with --build info-globe: the explanation beside the picture")

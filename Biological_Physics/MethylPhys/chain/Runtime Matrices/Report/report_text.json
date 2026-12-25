@@ -36,7 +36,7 @@
    "compares": "The sample's own expected reference state: IAM-Atlas v2.1 in this person's mix. It is also split by where the sites lie: cell identity sites, islands, loosely held domains, and the rest, so a change can be traced to where it comes from.",
    "physics": "A held mark sits near 0 or 1, where its entropy is low; a mark lost or gained moves toward 0.5, where entropy is highest (1 bit). The ratio measures how much of the order the reference cells hold has been lost, in physical units.",
    "significance": "The most sensitive reading in the report: it moves when anything in the sample departs, including changes outside the cells' identity sites. Measured on reference bloods, reading every site makes a loss easier to see in one person than reading identity sites alone. The per-cell readings below then say which cell moved.",
-   "status": "Development: produced by the same chain and shown for examination; not yet commissioned, so not a finding.",
+   "status": "Development: produced by the same chain and shown for examination; development (commissioning open), so not a finding.",
    "instrument_name": null
   },
   "v4-each": {
@@ -45,7 +45,7 @@
    "compares": "Each cell's own reference profile in the atlas, weighted by its share in this sample.",
    "physics": "Identity sites are where a cell's record is most firmly held, so drift there is the cell losing hold of what it is. Entropy rises from near 0 toward 1 bit as a site drifts toward a coin flip.",
    "significance": "When the whole-sample reading moves, these say where: which cell's identity is slipping. A rare cell needs a larger change to show, because its DNA is a smaller part of the sample.",
-   "status": "Development: produced by the same chain and shown for examination; not yet commissioned, so not a finding.",
+   "status": "Development: produced by the same chain and shown for examination; development (commissioning open), so not a finding.",
    "instrument_name": null
   },
   "v4-meta-c": {
@@ -63,7 +63,7 @@
    "compares": "The sample's own expected reference state at those sites.",
    "physics": "An island no reference cell marks has a single reference state, unmarked; a mark gained there is a departure no reference cell makes. A loosely held domain is where a held mark costs the most to keep and is the first to slip. Both are read as disorder in bits, the same physics as Met-A.",
    "significance": "These are the two places in the genome where early methylation change is best documented, and neither falls among the cells' identity sites. Reading them per person, against physics and the atlas, adds the most sensitive known places to the report without any training on cases.",
-   "status": "Development: produced by the same chain and shown for examination; not yet commissioned, so not a finding.",
+   "status": "Development: produced by the same chain and shown for examination; development (commissioning open), so not a finding.",
    "instrument_name": null
   },
   "v4-cscores": {
@@ -101,7 +101,7 @@
    "physics": "Equal-area pixels, so no part of the genome is stretched; no edges or seams; neighbors share patches, so clustered change shows as patches and scattered noise as speckle.",
    "significance": "A picture of where change sits, drawn by a rule fixed before the sample is read. A slider only fades the unchanged background; it never decides what changed.",
    "sky": "The same sphere and pixelization the Planck and WMAP missions used to map the cosmic microwave background, so the sky's masks and measures apply unchanged.",
-   "status": "Development: produced by the same chain and shown for examination; not yet commissioned, so not a finding.",
+   "status": "Development: produced by the same chain and shown for examination; development (commissioning open), so not a finding.",
    "instrument_name": null
   },
   "v4-sphere": {
@@ -111,7 +111,7 @@
    "physics": "Information is spherical in a strict sense: a site at methylation level b is the point (sqrt b, sqrt(1 - b)) on a circle of radius 1, and the distance between two states is the angle between their points, the Fisher-Rao distance, the local form of relative entropy, the quantity IAM's Law bounds.",
    "significance": "The globe says where on the genome a change is; this sphere says what kind of change it is. A program failing at sites spread over many chromosomes is scattered dots on the globe but one territory here.",
    "sky": "The microwave sky is a sphere because it is the surface of last scattering seen from one place; this sphere is a sphere because probabilities live on one. The same tools (masks, spectra, cross-spectra of two readings) apply to both.",
-   "status": "Development: produced by the same chain and shown for examination; not yet commissioned, so not a finding.",
+   "status": "Development: produced by the same chain and shown for examination; development (commissioning open), so not a finding.",
    "instrument_name": null
   },
   "v4-ceiling": {
@@ -120,7 +120,7 @@
    "compares": "The ceiling the physics sets for this sample's own expectation. The turnover share is the share of sites whose level has crossed 0.5 to the far side of their reference state.",
    "physics": "Past the ceiling the reading turns over: a held mark that keeps being lost moves from 0.5 toward 0 and its entropy falls again, so a badly damaged sample would read lower than its damage warrants. The derivation says a sample should not reach that point; the turnover share is the check.",
    "significance": "It answers how far from the ceiling a sample arrives, with no free parameter, and it guards every reading against the one way the gauge could under-read. It is informative near the ceiling and says little about a sample in the operating range, which is expected to read close to 1.",
-   "status": "Development: produced by the same chain and shown for examination; not yet commissioned, so not a finding.",
+   "status": "Development: produced by the same chain and shown for examination; development (commissioning open), so not a finding.",
    "instrument_name": null
   }
  },

@@ -50,7 +50,7 @@ def _toolkit():
                 mods = re.findall(r"`([^`]+\.py)`", m.group(3))
                 last = l.rstrip().rstrip("|").split("|")[-1].strip()
                 if not last.startswith("**wired"):
-                    status = "toolkit: not yet wired into chain v3"
+                    status = "toolkit: outside the one-button chain"
                 elif "Stage T step 1" in last:        # self-tare II (row 8): part of every reading, not an optional input
                     status = "wired into chain v3: always runs (Stage T step 1); see chain/TOOLKIT.md"
                 else:
@@ -86,7 +86,7 @@ def derive():
                          ("--dev-sky", "sky"), ("--dev-epic-v2", "epicv2_calibrate")):
             if fn in dd and flag in rs:
                 dev.append({"flag": flag, "step": f"stage_toolkit.{fn}", "where": "stage_toolkit.py", "implements": _doc(dd[fn]),
-                            "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"})
+                            "status": "development (commissioning open): runs only with the flag; written under bundle['development']; not part of the reading"})
     return {"engine": "v3", "live_path": live, "not_in_live_path": not_wired, "toolkit": tk, "development_flags": dev,
             "counts": {"live": len(live), "not_wired": len(not_wired), "toolkit_rows": len(tk), "development_flags": len(dev)}}
 
@@ -165,7 +165,7 @@ def write(d):
         for s in d["not_in_live_path"]:
             L.append(f"| `{s['step']}` | {s['implements']} | {s['status']} |")
     if d.get("development_flags"):
-        L += ["", "## Behind development flags (not yet commissioned; never part of a reading)", "",
+        L += ["", "## Behind development flags (development (commissioning open); never part of a reading)", "",
               "| flag | step | implemented in | what it does |", "|---|---|---|---|"]
         for s in d["development_flags"]:
             L.append(f"| `{s['flag']}` | `{s['step']}` | `{s['where']}` | {s['implements']} |")

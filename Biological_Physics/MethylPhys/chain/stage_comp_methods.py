@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stage_comp_methods.py - not yet commissioned. Copied unchanged in method on 2026-10-04 from doors/data/DEV_ATLAS_EPIC_01/code/comp_methods.py
+"""stage_comp_methods.py - development (commissioning open). Copied unchanged in method on 2026-10-04 from doors/data/DEV_ATLAS_EPIC_01/code/comp_methods.py
 (DEV-ATLAS-EPIC-01, 2026-10-03) so the development flags --dev-nilc and --dev-atlas-e (chain/stage_toolkit.py) read it from the chain. Composition methods for EPIC whole blood.
 
   NNLS8      chain v3 Stage A as shipped: NNLS on the 963 markers of blood_composition_EPIC_v1.json (8 groups of purified-cell EPIC arrays, GSE110554 and GSE167998), sum 1.

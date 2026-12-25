@@ -17,7 +17,7 @@ counting - wgbstools .pat lines (chrom, first CpG index, pattern of C/T/., molec
 taken; halves A/B = odd/even molecule ordinal over the file, as in iama_floor.py's repeat check. P (v2) was measured on the whole
 granulocyte .pat.gz files; v1 (first 60,000,000 bytes of each file) is kept as a record.
 
-IAM-A C-score (not yet commissioned; doors/DEV_IAMA_CSCORE_01.md, 2026-10-04): one C per A. Sites in genomic order (chromosome, CpG
+IAM-A C-score (development (commissioning open); doors/DEV_IAMA_CSCORE_01.md, 2026-10-04): one C per A. Sites in genomic order (chromosome, CpG
 index) are cut into blocks of CSCORE_BLOCK_SITES; per block o_b opportunities and k_b isolated errors; with the reading's own eps,
 C = sum (k_b - eps o_b)^2 / sum eps (1 - eps) o_b. Independent errors at one rate give C = 1 within sqrt(2 / n_blocks) (derived, not taken
 from other readings); C > 1 = errors cluster in genomic order. Fewer than CSCORE_MIN_BLOCKS blocks: no C."""
@@ -143,14 +143,14 @@ def read(site_table, cell, pipeline, mask=None, allow_partial=False):
     rec.update(eps=round(eps, 6), errors=int(e["A"] + e["B"]), A=round(A, 4), P=c["P"], E_kT=round(float(np.log((1 - eps) / eps)), 4), halves=halves,
                state=IAMA_BAND_STATE,   # IAM-A has no healthy band of its own; it is built from healthy evidence across laboratories (COM-IAMA-054)
                opportunities=int(o["A"] + o["B"]), n_sites=int(len(D)))
-    rec["cscore"] = {"label": "not yet commissioned", **cscore(D)}   # one C per A (DEV-IAMA-CSCORE-01); band not set
+    rec["cscore"] = {"label": "development (commissioning open)", **cscore(D)}   # one C per A (DEV-IAMA-CSCORE-01); band not set
     return rec
 
 MIN_REFS = 3   # same rule as Met-A's median tare (conductor_v3.stage_t_tare)
 
 
 def tare(rec, refs, sample_id=None):
-    """IAM-A same-run tare (author decision 2026-10-09, option a; not yet commissioned; doors/DEV_IAMA_KIT_01.md).
+    """IAM-A same-run tare (author decision 2026-10-09, option a; development (commissioning open); doors/DEV_IAMA_KIT_01.md).
     A_rel = A / median(A of >= MIN_REFS healthy references of the same cell read the same way: same laboratory, same library kit, same
     pipeline). refs: plain A values, or records {A, id[, pipeline]}; a record whose id equals sample_id is excluded; a record with a different
     pipeline is refused. Removes the laboratory-and-kit offset (Swift vs TruSeq 0.12 on the same cells), as the median tare does for Met-A."""

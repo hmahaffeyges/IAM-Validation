@@ -258,55 +258,55 @@
    "stage": "3",
    "name": "Atlas deconvolution",
    "where": "chain/deconv_v2.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   },
   {
    "stage": "3b",
    "name": "Trace-cell detection",
    "where": "chain/stage_toolkit.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   },
   {
    "stage": "3c",
    "name": "Foreign-cell detection",
    "where": "chain/stage_toolkit.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   },
   {
    "stage": "4",
    "name": "NILC component separation",
    "where": "chain/stage_toolkit.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   },
   {
    "stage": "4",
    "name": "NILC helper: lineage splitter",
    "where": "chain/Lineage_Splitter/lineage_splitter.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   },
   {
    "stage": "10",
    "name": "Directional decomposition",
    "where": "chain/stage_toolkit.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   },
   {
    "stage": "11",
    "name": "Sky map",
    "where": "chain/stage_toolkit.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   },
   {
    "stage": "11b",
    "name": "Surface brightness",
    "where": "chain/stage_toolkit.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   },
   {
    "stage": "12",
    "name": "Sky statistics",
    "where": "chain/sky_statistics.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   },
   {
    "stage": "12b",
@@ -318,7 +318,7 @@
    "stage": "5",
    "name": "Met-A per cell (B cells)",
    "where": "chain/stage_toolkit.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   },
   {
    "stage": "8",
@@ -330,7 +330,7 @@
    "stage": "1",
    "name": "EPIC v2 calibration",
    "where": "chain/stage_toolkit.py",
-   "status": "toolkit: not yet wired into chain v3"
+   "status": "toolkit: outside the one-button chain"
   }
  ],
  "development_flags": [
@@ -339,63 +339,63 @@
    "step": "stage_toolkit.direction_record",
    "where": "stage_toolkit.py",
    "implements": "Signed move toward or away from 0.5 at the neutrophil identity sites against the cell's own reference, tared on same-run references (DEV-DIRECTION-02)",
-   "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"
+   "status": "development (commissioning open): runs only with the flag; written under bundle['development']; not part of the reading"
   },
   {
    "flag": "--dev-trace",
    "step": "stage_toolkit.trace_cell",
    "where": "stage_toolkit.py",
    "implements": "3b: another blood group in an isolated-neutrophil specimen, called above 3 x this array's own standard error (DEV-TOOLKIT-ADDED-02)",
-   "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"
+   "status": "development (commissioning open): runs only with the flag; written under bundle['development']; not part of the reading"
   },
   {
    "flag": "--dev-foreign",
    "step": "stage_toolkit.foreign_cell",
    "where": "stage_toolkit.py",
    "implements": "3c: a non-blood template in whole blood by NNLS with the blood groups, called above 3 x this array's own standard error (DEV-TOOLKIT-ADDED-02)",
-   "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"
+   "status": "development (commissioning open): runs only with the flag; written under bundle['development']; not part of the reading"
   },
   {
    "flag": "--dev-brightness",
    "step": "stage_toolkit.brightness",
    "where": "stage_toolkit.py",
    "implements": "11b: 95 % interval on Met-A from the v3 per-site uncertainty (this array's own fixed-site noise), by Monte Carlo (DEV-TOOLKIT-ADDED-02)",
-   "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"
+   "status": "development (commissioning open): runs only with the flag; written under bundle['development']; not part of the reading"
   },
   {
    "flag": "--dev-nilc",
    "step": "stage_toolkit.nilc_e",
    "where": "stage_toolkit.py",
    "implements": "Stage 4 NILC-e composition on the atlas_e templates (DEV-NILC-01 method), 8-group sums and the noise per fraction",
-   "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"
+   "status": "development (commissioning open): runs only with the flag; written under bundle['development']; not part of the reading"
   },
   {
    "flag": "--dev-atlas-e",
    "step": "stage_toolkit.atlas_e",
    "where": "stage_toolkit.py",
    "implements": "Stage 3 atlas_e composition (12 array-measured circulating atlas v2 cells, DEV-ATLAS-EPIC-02 method), 8-group sums",
-   "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"
+   "status": "development (commissioning open): runs only with the flag; written under bundle['development']; not part of the reading"
   },
   {
    "flag": "--dev-percell-b",
    "step": "stage_toolkit.percell_b",
    "where": "stage_toolkit.py",
    "implements": "Stage 5 B-cell Met-A against the composition-matched expectation on the development B-cell floor (DEV-PERCELL-01 method)",
-   "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"
+   "status": "development (commissioning open): runs only with the flag; written under bundle['development']; not part of the reading"
   },
   {
    "flag": "--dev-sky",
    "step": "stage_toolkit.sky",
    "where": "stage_toolkit.py",
    "implements": "Residual sky with the within-chromosome block-shuffle null and the look-elsewhere statistic by simulation (DEV-SKY-02)",
-   "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"
+   "status": "development (commissioning open): runs only with the flag; written under bundle['development']; not part of the reading"
   },
   {
    "flag": "--dev-epic-v2",
    "step": "stage_toolkit.epicv2_calibrate",
    "where": "stage_toolkit.py",
    "implements": "EPIC v2 IDAT pair -> beta Series on EPIC v1 probe names (replicate v2 probes of one CpG averaged). SeSAMe openSesame(prep), pOOBAH-masked",
-   "status": "not yet commissioned: runs only with the flag; written under bundle['development']; not part of the reading"
+   "status": "development (commissioning open): runs only with the flag; written under bundle['development']; not part of the reading"
   }
  ],
  "counts": {

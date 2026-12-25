@@ -58,7 +58,7 @@ def main():
             if v: setattr(a, f"{h}_{k}", os.path.abspath(v))
     BC, ebc = read_half(a, "buffy", "buffy coat", extra); PL, epl = read_half(a, "plasma", "plasma", extra)
     sb, mb = sources(BC); sp, mp = sources(PL)
-    rec = {"draw": a.id, "flag": "not yet commissioned (to-do step 40): every reading keeps its own flags",
+    rec = {"draw": a.id, "flag": "development (commissioning open) (to-do step 40): every reading keeps its own flags",
            "buffy_coat": {"read": BC is not None, "why_not": ebc, "iam_a": (BC or {}).get("iam_a"),
                           "sources": {c: dict(share=x["share"], interval_95=x.get("interval_95"), met_a=(mb.get(c) or {}).get("A")) for c, x in sb.items()}},
            "plasma": {"read": PL is not None, "why_not": epl, "iam_a": (PL or {}).get("iam_a"),

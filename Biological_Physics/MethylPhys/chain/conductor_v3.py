@@ -298,8 +298,8 @@ def run_neutrophil(beta, specimen="whole blood", ref_A=None, array_type=None, sa
     if m.get("A") is not None and _sp == "isolated neutrophils":   # 2026-11-09: healthy only from the atlases; this first commissioning used references from other samples
         m["commissioning_first"] = METAA_COMMISSIONING; m["development"] = ("being re-commissioned against IAM-Atlas v2.1 alone (first commissioned against reference "
                                                                             "arrays from other samples, Stage T); the per-cell readings (cells_found, met_a_each_cell) are the chain's reading")
-    elif m.get("A") is not None and _sp == "buffy coat": m["development"] = "not yet commissioned: buffy coat (read on the whole-blood path; Met-A is commissioned on isolated neutrophils, the C-Score on whole blood)"
-    elif m.get("A") is not None: m["development"] = ("not yet commissioned: whole blood (composition, bar 7, met only on the reference laboratory's own truth sets; commissioned when met on whole bloods of known composition from an independent laboratory). This person's detection limit at their own neutrophil share is printed with the tare (Stage T).")
+    elif m.get("A") is not None and _sp == "buffy coat": m["development"] = "development (commissioning open): buffy coat (read on the whole-blood path; Met-A is commissioned on isolated neutrophils, the C-Score on whole blood)"
+    elif m.get("A") is not None: m["development"] = ("development (commissioning open): whole blood (composition, bar 7, met only on the reference laboratory's own truth sets; commissioned when met on whole bloods of known composition from an independent laboratory). This person's detection limit at their own neutrophil share is printed with the tare (Stage T).")
     _mc = stage_mc_cscore(z)
     if z is None and _mc.get("C") is None: _mc["reason"] = f"not computed: the C-Score reads Met-A's departure map, and Met-A gave none on this array ({m.get('reason') or m.get('state') or 'no reason recorded'})"
     out["met_a"] = m; out["met_a_cscore"] = stage_t_cscore(_mc, ref_A, sample_id); out["_cscore_z"] = z   # v4 sky; popped before the bundle
