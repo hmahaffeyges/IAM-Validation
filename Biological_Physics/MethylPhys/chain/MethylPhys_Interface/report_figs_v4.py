@@ -32,7 +32,7 @@ def gauge_png(out, name, A, floor, ceiling, band, subject, state="", unit="A", e
     fig = plt.figure(figsize=(7.2, 2.25 if zoom else 1.55), facecolor="white")
     ax = fig.add_axes([0.04, 0.50 if zoom else 0.30, 0.92, 0.22 if zoom else 0.32]); ax.set_xlim(-0.01, 1.01); ax.set_ylim(-0.6, 1.9); ax.axis("off")
     _bar(ax, floor, ceiling, band, A, floor, ceiling)
-    ax.text(0, -0.45, (ends or ("0  floor\nthe least error one coin can buy; no reading falls below it", ""))[0], ha="left", va="top", fontsize=6.8, color=SUB)   # author 2026-10-18: 0, not 1e-7
+    ax.text(0, -0.45, (ends or ("0  floor\nthe least error one ATP can buy; no reading falls below it", ""))[0], ha="left", va="top", fontsize=6.8, color=SUB)   # author 2026-10-18: 0, not 1e-7
     ax.text(1, -0.45, (ends[1].format(ceiling=ceiling) if ends else f"{ceiling:.2f}  saturation\nthe most this scale can register"), ha="right", va="top", fontsize=6.8, color=SUB)
     if (1 - floor) / (ceiling - floor) > 0.22:   # near the floor (IAM-A) the label goes on the magnified strip instead, so the two never collide
         ax.text((1 - floor) / (ceiling - floor), -0.45, ref_text, ha="center", va="top", fontsize=6.8, color="#1f6b43")

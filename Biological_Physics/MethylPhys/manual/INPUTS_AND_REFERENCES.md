@@ -287,7 +287,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
-| cell_gauge_marks_v1.json | 5,100 | `099b1315b8006729` | JSON, keys: book, floor, normal, breach, full_surface, left_region, right_region, direction_entry, normal_by_instrument, reading, misreading, forbidden ... | report_v3.py, report_v4.py |
+| cell_gauge_marks_v1.json | 5,096 | `da3b887ed48ae9ad` | JSON, keys: book, floor, normal, breach, full_surface, left_region, right_region, direction_entry, normal_by_instrument, reading, misreading, forbidden ... | report_v3.py, report_v4.py |
 
 #### IAMCell_v3 (2 files)
 
@@ -300,7 +300,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
-| readings_v1.json | 51,805 | `13914c9213bf33d6` | JSON, keys: version, families, readings, sha256_12 | stage_iamrcell.py, wire_checks.py |
+| readings_v1.json | 51,833 | `867b698f3beced0a` | JSON, keys: version, families, readings, sha256_12 | stage_iamrcell.py, wire_checks.py |
 
 #### IAM_A_Positions: each type's position on the derived line (3 files)
 

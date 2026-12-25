@@ -11,9 +11,9 @@ V01  dyad_triple       U, H, M per CpG pair from double-stranded (hairpin-linked
 V02  restore_balance   by region: the restore balance Q = (1 + lost/held)/3 read from the region's held losses (per-call loss q_obs at held
                        CpGs; site error eps = q / T, the per-site held error with the laboratory term divided out), against the law's Q at the region's own
                        looseness and loose share (EPS_DOMAIN), and the sudden point BALANCE_AT_COIN_FLIP = 2/3 (one restore per loss, the coin flip).
-                       Also the effective push: the X with ODDS_OF_PUSH(X) = the region's held-to-lost odds, in coins (COINS_OF_PUSH); the law
+                       Also the effective push: the X with ODDS_OF_PUSH(X) = the region's held-to-lost odds, in ATP equivalents (COINS_OF_PUSH); the law
                        pays 2M at the reference point. Q above the law's is MORE writing toward the full surface, never 'lost fidelity'.
-V04  coin_by_type      M = DG_ATP(type)/(N_A k_B T) and every law value at that coin, from the law module's law(DG_ATP=...), for a cell type
+V04  coin_by_type      M = DG_ATP(type)/(N_A k_B T) and every law value at that ATP free energy, from the law module's law(DG_ATP=...), for a cell type
                        with a MEASURED in-cell ATP free energy; every other type takes the law's M, flagged. No table is carried: measured
                        values enter through IAM-Web as law-module inputs (attribute DG_ATP_BY_TYPE when present). An input layer, printed
                        beside the readings; no score is moved by it (as a source of each type's own level it was not met alone).
@@ -21,7 +21,7 @@ V03  copy_lag          the restore time tau of the nascent strand at held CpGs f
                        known hours after the copy), by maximum likelihood with the mature level fixed on the law (1 - q per CpG, q the law's
                        per-site loss loss_of_eps(EPS_LAB(EPS_DOMAIN(x, L)))); the late plateau against the law's; with a MEASURED cell-cycle
                        time, the lag's share of held loss in a dividing population (lag_loss). An input layer: no score is moved by it.
-V05  donor_pressure    the methyl donor's own ratio SAM/SAH as a free energy, ln(SAM/SAH) kT, in coins (/M) and as a share of the work per
+V05  donor_pressure    the methyl donor's own ratio SAM/SAH as a free energy, ln(SAM/SAH) kT, in ATP equivalents (/M) and as a share of the work per
                        restore W = 2M. MEASURED by role (an input, not derived); no table is carried (DONOR_RATIO_BY_TISSUE when present).
 """
 import math
@@ -98,29 +98,29 @@ def restore_balance(regions, L, term=None):
 # ---------------------------------------------------------------- V04
 def coin_by_type(cells, table=None):
     """table {cell: dict(dg=J/mol, lo=, hi=, source=)} of MEASURED in-cell ATP free energies; default the law module's DG_ATP_BY_TYPE when
-    IAM-Web carries it, else none. Every law value at each type's own coin from the law module's law()."""
+    IAM-Web carries it, else none. Every law value at each type's own ATP free energy from the law module's law()."""
     import stage_law_constants as LC
     table = table if table is not None else (getattr(LC, "DG_ATP_BY_TYPE", None) or {}); out = {}
     for c in cells:
         t = table.get(c)
         if t is None:
-            out[c] = dict(M=_r(LC.M, 6), E_HOLD=_r(LC.E_HOLD, 6), EPS_LAW=_r(LC.EPS_LAW, 6), flagged="no measured coin for this cell type: the law's M"); continue
+            out[c] = dict(M=_r(LC.M, 6), E_HOLD=_r(LC.E_HOLD, 6), EPS_LAW=_r(LC.EPS_LAW, 6), flagged="no measured ATP for this cell type: the law's M"); continue
         L = LC.law(DG_ATP=float(t["dg"])); band = [LC.law(DG_ATP=float(t[k]))["M"] for k in ("lo", "hi") if t.get(k) is not None]
         out[c] = dict(M=_r(L["M"], 6), M_band=[_r(v, 4) for v in band] or None, E_HOLD=_r(L["E_HOLD"], 6), EPS_LAW=_r(L["EPS_LAW"], 6), dg=float(t["dg"]), source=t.get("source"), flagged=None)
-    return dict(name="coin size by cell type (in-cell ATP free energy per type; input layer, not applied to any score)", status="OK", cells=out,
+    return dict(name="ATP free energy by cell type (in-cell ATP free energy per type; input layer, not applied to any score)", status="OK", cells=out,
                 measured_types=sum(v["flagged"] is None for v in out.values()))
 
 
 # ---------------------------------------------------------------- V05
 def donor_pressure(ratio, ratio_se=None):
-    """The methyl donor's ratio SAM/SAH as a free energy beside the two coins per restore. MEASURED (by role): an input, not derived."""
+    """The methyl donor's ratio SAM/SAH as a free energy beside the two ATP equivalents per restore. MEASURED (by role): an input, not derived."""
     import stage_law_constants as LC
     if ratio is None or ratio <= 0: return dict(status="NOT_AVAILABLE", reason="no measured SAM/SAH ratio for this tissue")
     e = math.log(ratio); se = (ratio_se / ratio) if ratio_se else None
-    w_restore = float(LC.W)   # the paid hold of one restore (two coins), from the law module
+    w_restore = float(LC.W)   # the paid hold of one restore (two ATP equivalents), from the law module
     return dict(name="methyl-donor pressure ln(SAM/SAH) beside the work per restore", status="OK", basis="MEASURED (input)", ratio=float(ratio),
                 kT=_r(e), kT_se=_r(se), coins=_r(LC.COINS_OF_PUSH(e)), share_of_work_per_restore=_r(e / w_restore),
-                rule="ln(SAM/SAH) kT is the donor ratio's own free-energy term; W = 2M kicks per restore (one SAM, two ATP coins); printed beside, not applied")
+                rule="ln(SAM/SAH) kT is the donor ratio's own free-energy term; W = 2M kicks per restore (one SAM, two ATP equivalents); printed beside, not applied")
 
 
 # ---------------------------------------------------------------- V03 (build 2026-12-12, tag WIRE_ROWS)

@@ -596,7 +596,7 @@
    "units": "fraction",
    "reference": "0.1464 (= ln M / M within 1 %)",
    "basis": "DERIVED",
-   "law_link": "IAM's Law, link 3 (the cell's share of each coin)",
+   "law_link": "IAM's Law, link 3 (the cell's share of each ATP)",
    "chain_key": "law_sphere.whole.phi",
    "status": "in chain",
    "platform": "sequencing"
@@ -605,9 +605,9 @@
    "id": "C06",
    "family": "C",
    "field_name": "ATP cost per restore (energy per error correction)",
-   "sphere_name": "Coins per restore",
+   "sphere_name": "ATP equivalents per restore",
    "units": "ATP",
-   "reference": "2 coins",
+   "reference": "2 ATP equivalents",
    "basis": "DERIVED",
    "law_link": "IAM's Law, link 2b (the funding)",
    "chain_key": "law_sphere.whole.coins_per_restore",
@@ -620,7 +620,7 @@
    "field_name": "Drive slope against domain looseness",
    "sphere_name": "Link 2 drive",
    "units": "ATP per e-fold",
-   "reference": "-0.715 coins per e-fold",
+   "reference": "-0.715 ATP equivalents per e-fold",
    "basis": "DERIVED",
    "law_link": "IAM's Law, link 2 (the price) on the domain",
    "chain_key": "bare_side (drive)",
@@ -817,7 +817,7 @@
    "units": "odds",
    "reference": "D ~ 80 at the atlas's central L (field: DNMT1 47-80)",
    "basis": "DERIVED",
-   "law_link": "IAM's Law, links 1 and 2 (one coin budget over the held share)",
+   "law_link": "IAM's Law, links 1 and 2 (one ATP budget over the held share)",
    "chain_key": "bare_side.D",
    "status": "in chain (edits 364, 373); on the branch from the law module's LND_LAW (wiring step 4)",
    "platform": "sequencing"
@@ -1694,5 +1694,5 @@
    "platform": "sequencing"
   }
  ],
- "sha256_12": "f6b196efc6f0"
+ "sha256_12": "983bafde6b2e"
 }

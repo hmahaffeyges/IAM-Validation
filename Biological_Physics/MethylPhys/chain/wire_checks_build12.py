@@ -13,7 +13,7 @@ W_LABSPLIT_BUILD  AT20: two synthetic laboratories: uniform terms recovered, z o
 W_SIMSET          AT21: the simulation-set generator through stage_percell_law.read and the signed-off NNLS: scores and shares recovered.
 W_DYAD            V01: dyad triple on the law and with coupled strands.
 W_SUDDEN          V02: restore balance by region on the law and near the sudden point; the push inverts the slow-write rule.
-W_COIN            V04: coin by cell type: the law's own constants without a measured coin; the law at a measured coin.
+W_COIN            V04: ATP by cell type: the law's own constants without a measured ATP; the law at a measured ATP.
 W_DONOR           V05: methyl-donor pressure arithmetic.
 W_SAFEGUARDS      S02: claim scan, development labels, scope and red flags on planted reports and bundles.
 """

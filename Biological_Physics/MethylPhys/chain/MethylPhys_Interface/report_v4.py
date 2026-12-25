@@ -241,7 +241,7 @@ def _figs(o, base):
     if q.get("maintenance_error_rate") is not None and q.get("operating_range") and q.get("floor") is not None:   # wiring 2026-12-09 (### WIRE-MAINT): the one maintenance reading, from its block
         F["iam_a"] = RF.gauge_png(base + "_gauge_maintenance.png", "maintenance error rate", float(q["maintenance_error_rate"]), float(q["floor"]), float(q["ceiling"]),
                                   (float(q["operating_range"][0]), float(q["operating_range"][1])), "the sample against IAM's Law at its own layout", str(q.get("state") or ""),
-                                  ends=("0  lower fixed point\nthe least error one coin can buy; no reading falls below it", "{ceiling:.2f}  upper fixed point\nevery identity site at a coin flip"),
+                                  ends=("0  lower fixed point\nthe least error one ATP can buy; no reading falls below it", "{ceiling:.2f}  upper fixed point\nevery identity site at a coin flip"),
                                   ref_text="1  reference point (IAM's Law)", band_text="operating range around 1, the reference point from IAM's Law", needle_ha="auto")
     k = o.get("coupling_a") or {}
     if k.get("A") is not None and k.get("ceiling") and (k.get("band") or {}).get("lo") is not None:
@@ -252,7 +252,7 @@ def _figs(o, base):
 
 PHYS_INTRO = ("One law runs under every reading here: a mark held against thermal noise costs energy, and the loss of that hold shows as entropy, "
               "in bits. Each reading is a ratio to its reference point, so the reference point reads 1. Its gauge runs from 0, the floor (the least error one "
-              "coin can buy, the most faithful record; no reading falls below it), to saturation, the most the scale can register (every identity site fully scrambled). Both ends are derived "
+              "ATP can buy, the most faithful record; no reading falls below it), to saturation, the most the scale can register (every identity site fully scrambled). Both ends are derived "
               "from physics, not fitted to data.")
 def _physics(o):
     rows = physics_rows(o)
@@ -285,7 +285,7 @@ def physics_rows(o):
         rows.append(("Met-A", f"&lang;H(&beta;)&rang; over {m.get('n_sites', '')} identity sites of the neutrophil, divided by its reference expectation; "
                      f"<b>{'A_rel' if t.get('A_rel') is not None else 'A'} = {float(a):.3f}</b>.",
                      f"<b>Gauge: 0 &middot; reference point 1 &middot; saturation {float(G['full_surface']['Met-A']):.2f}.</b> " + ref_txt + bits
-                     + "The floor (0 on the gauge) is the least error one coin can buy, the most faithful record; no reading falls below it. Saturation is every identity site fully scrambled."))
+                     + "The floor (0 on the gauge) is the least error one ATP can buy, the most faithful record; no reading falls below it. Saturation is every identity site fully scrambled."))
     if c.get("C") is not None:
         rows.append(("C-Score", f"How the departures of Met-A's identity sites cluster along the genome: the variance of the means of blocks of "
                      f"{c.get('block_sites', 10)} neighboring sites over the variance of single sites, divided by the reference median; "
@@ -503,7 +503,7 @@ LS_BASIS = {"angle_law": ("about the floor", "calculated: measured state against
             "fidelity_law": ("cos^2 of the floor", "calculated"), "power_factor": ("cos of the floor", "calculated; an analogy to the grid's power factor"),
             "angle_law_atlas": ("small", "derived law against the measured atlas (no sample)"), "angle_atlas": ("about the floor", "measured against the measured atlas"),
             "hold_vs_law": ("1", "derived: the held-error counter's exact expectation under the law on the sample's own molecules (F702), on the laboratory's term"),
-            "kicks_held": (f"{LC.E_HOLD:.3f}", f"derived: ln({LC.G_OVER_F:.2f})"), "phi": (f"{LC.PHI:.4f}", f"derived: E_hold/M"), "coins_per_restore": ("2", "derived: two coins per restore (A2), by the slow-write identity"),
+            "kicks_held": (f"{LC.E_HOLD:.3f}", f"derived: ln({LC.G_OVER_F:.2f})"), "phi": (f"{LC.PHI:.4f}", f"derived: E_hold/M"), "coins_per_restore": ("2", "derived: two ATP equivalents per restore (A2), by the slow-write identity"),
             "koide_q": (f"{LC.Q_CELL:.4f}", LC.TAGS["Q_CELL"].lower() + " (the restore balance)"), "halves": ("1", "instrument check (calculated)"), "depth": ("", "measured")}
 def _law_sphere_sec(o):
     """Edit 206: IAM's Law Sphere in the report: every output, whole and per job, beside its reference (law) value and its basis."""

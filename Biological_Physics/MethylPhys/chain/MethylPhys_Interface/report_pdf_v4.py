@@ -103,7 +103,7 @@ def build_pdfs(o, F, out, sid, when):
     res["researcher"] = doc(base + "_researcher.pdf", st)
     # plain
     st = _head(o, sid, when, "Plain") + [P("The readings, in plain words", "h2"),
-          P("Each gauge runs from 0, the floor (the least error one coin can buy; no reading falls below it), through 1, the reference point, "
+          P("Each gauge runs from 0, the floor (the least error one ATP can buy; no reading falls below it), through 1, the reference point, "
             "to saturation, the most the scale can register. A cell working as its reference sits in the green band around 1. Moving right means the marks are being lost.")]
     if sh.get("cells"):
         top = sorted(sh["cells"], key=lambda r: -r["share"])[:4]

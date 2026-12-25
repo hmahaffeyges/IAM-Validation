@@ -1092,7 +1092,7 @@
 {
 "id": "C07",
 "name": "Push lost per e-fold of domain looseness (drive slope)",
-"equation": "d(coins per restore)/d ln l_dom = -Q_cell / (M dE/dw at w = 2M) = -0.715"
+"equation": "d(ATP equivalents per restore)/d ln l_dom = -Q_cell / (M dE/dw at w = 2M) = -0.715"
 },
 {
 "id": "D01",
@@ -1242,7 +1242,7 @@
 {
 "id": "C07",
 "name": "Push lost per e-fold of domain looseness (drive slope)",
-"equation": "d(coins per restore)/d ln l_dom = -Q_cell / (M dE/dw at w = 2M) = -0.715"
+"equation": "d(ATP equivalents per restore)/d ln l_dom = -Q_cell / (M dE/dw at w = 2M) = -0.715"
 },
 {
 "id": "D01",
@@ -1267,7 +1267,7 @@
 {
 "id": "C07",
 "name": "Push lost per e-fold of domain looseness (drive slope)",
-"equation": "d(coins per restore)/d ln l_dom = -Q_cell / (M dE/dw at w = 2M) = -0.715"
+"equation": "d(ATP equivalents per restore)/d ln l_dom = -Q_cell / (M dE/dw at w = 2M) = -0.715"
 },
 {
 "id": "D01",
@@ -5075,7 +5075,7 @@
 "mode": "every run of its route",
 "name": "The Information Sphere",
 "role": "result",
-"description": "The sample read on IAM's Law at every unit of the genome: angle to the law, fidelity, power factor, held-versus-lost balance, hold against the law, kicks held, the efficiency phi and coins per restore, whole and by tissue family (F01-F08).",
+"description": "The sample read on IAM's Law at every unit of the genome: angle to the law, fidelity, power factor, held-versus-lost balance, hold against the law, kicks held, the efficiency phi and ATP equivalents per restore, whole and by tissue family (F01-F08).",
 "rows": [
 {
 "id": "A04",
@@ -5261,7 +5261,7 @@
 "kind": "reading on IAM's Law",
 "routes": "sequencing",
 "mode": "every run of its route",
-"name": "M, the coin in kT",
+"name": "M, one ATP in kT",
 "role": "result",
 "description": "",
 "rows": [],
@@ -5418,9 +5418,9 @@
 "kind": "reading on IAM's Law",
 "routes": "sequencing",
 "mode": "every run of its route",
-"name": "Coins per restore (per unit)",
+"name": "ATP equivalents per restore (per unit)",
 "role": "result",
-"description": "ATP coins the sample's hold implies per restore.",
+"description": "ATP equivalents the sample's hold implies per restore.",
 "rows": [
 {
 "id": "F04",
@@ -5615,7 +5615,7 @@
 "mode": "every run of its route",
 "name": "Efficiency phi (per unit)",
 "role": "result",
-"description": "The share of each coin kept as hold, E/M (0.146 on the law).",
+"description": "The share of each ATP kept as hold, E/M (0.146 on the law).",
 "rows": [
 {
 "id": "F04",
@@ -5699,7 +5699,7 @@
 },
 {
 "id": "C06",
-"name": "ATP cost per restore (coins paid per mark restored)",
+"name": "ATP cost per restore (ATP equivalents paid per mark restored)",
 "equation": "c such that eps(c M) = eps_read (inverse of the slow-write rule)"
 },
 {
@@ -5765,7 +5765,7 @@
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -5795,7 +5795,7 @@
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -5820,7 +5820,7 @@
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -5845,7 +5845,7 @@
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -5858,19 +5858,19 @@
 "kind": "reading on IAM's Law",
 "routes": "sequencing",
 "mode": "every run of its route",
-"name": "Coins per restore",
+"name": "ATP equivalents per restore",
 "role": "result",
 "description": "",
 "rows": [
 {
 "id": "C06",
-"name": "ATP cost per restore (coins paid per mark restored)",
+"name": "ATP cost per restore (ATP equivalents paid per mark restored)",
 "equation": "c such that eps(c M) = eps_read (inverse of the slow-write rule)"
 },
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -5895,7 +5895,7 @@
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -5950,7 +5950,7 @@
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -5975,7 +5975,7 @@
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -6190,7 +6190,7 @@
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -6205,7 +6205,7 @@
 "mode": "every run of its route",
 "name": "Efficiency phi",
 "role": "result",
-"description": "The share of each coin kept as hold.",
+"description": "The share of each ATP kept as hold.",
 "rows": [
 {
 "id": "C05",
@@ -6215,7 +6215,7 @@
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -6240,7 +6240,7 @@
 {
 "id": "K25",
 "name": "Metering uncertainty of every whole-sample reading (counting, and genome-block resampling)",
-"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; coins per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
+"equation": "Counts: SE(h) = sqrt( h (1 - h) / n x phi ), h = losses / chances, n the chances, phi the run's copy overdispersion (the read halves' agreement squared); a reading f(h) built from h by the law's functions carries SE(f) = |df/dh| SE(h) (kicks held: SE / (h (1 - h)); phi: that / M; ATP equivalents per restore: through ODDS_OF_PUSH and COINS_OF_PUSH). Genome-wide sums (angles to the law and to the atlas, alarm, fidelity, power factor, halves): SE = the spread of the reading over 200 resamples of genome blocks (500 contiguous units, about 2-3 Mb), each recomputed from the blocks' own subtotals. The SE is u in the operating range 1 x exp(+/- 2 sqrt(u^2 + W^2))."
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -6810,7 +6810,7 @@
 {
 "id": "C07",
 "name": "Push lost per e-fold of domain looseness (drive slope)",
-"equation": "d(coins per restore)/d ln l_dom = -Q_cell / (M dE/dw at w = 2M) = -0.715"
+"equation": "d(ATP equivalents per restore)/d ln l_dom = -Q_cell / (M dE/dw at w = 2M) = -0.715"
 }
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
@@ -8840,7 +8840,7 @@
 "mode": "every run of its route",
 "name": "Inputs to the Information Sphere",
 "role": "result",
-"description": "The per-type and per-region inputs the Sphere can take: the dyad triple, the copy lag, coin size by cell type, the donor pressure and the loose share (V01-V05, C14).",
+"description": "The per-type and per-region inputs the Sphere can take: the dyad triple, the copy lag, ATP free energy by cell type, the donor pressure and the loose share (V01-V05, C14).",
 "rows": [
 {
 "id": "V01",
@@ -8850,7 +8850,7 @@
 {
 "id": "V05",
 "name": "Methyl-donor pressure (SAM/SAH) by tissue",
-"equation": "SAM/SAH ratio; its free energy beside the two coins per restore"
+"equation": "SAM/SAH ratio; its free energy beside the two ATP equivalents per restore"
 },
 {
 "id": "C14",
@@ -8868,14 +8868,14 @@
 "kind": "reading on IAM's Law",
 "routes": "array,sequencing",
 "mode": "every run of its route",
-"name": "Coin size by cell type",
+"name": "ATP free energy by cell type",
 "role": "result",
 "description": "In-cell ATP free energy per cell type (V04).",
 "rows": [
 {
 "id": "V04",
-"name": "Coin size by cell type (ATP free energy per type)",
-"equation": "M_type = DG_ATP(type) / (R T); every law value at the type's own coin"
+"name": "ATP free energy by cell type (ATP free energy per type)",
+"equation": "M_type = DG_ATP(type) / (R T); every law value at the type's own ATP free energy"
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",
@@ -8915,7 +8915,7 @@
 {
 "id": "V05",
 "name": "Methyl-donor pressure (SAM/SAH) by tissue",
-"equation": "SAM/SAH ratio; its free energy beside the two coins per restore"
+"equation": "SAM/SAH ratio; its free energy beside the two ATP equivalents per restore"
 }
 ],
 "family": "Other readings on IAM's Law (the Sphere's geometry, the law's own values, arrays on the law)",

@@ -35,7 +35,7 @@ def _solve(y, A, S, n, passes=3):
     """The signed-off Deconvolver's weighted NNLS (stage_deconv_v21._solve: weights 1/sqrt(sum f^2 S^2 + counting p(1 - p)/n), refined from
     equal shares), with ONE added row when SUM_ROW: sum f = 1, weighted as heavily as all markers together. Without that row a column of the
     law's levels is not identified: a column at the coin flip with twice the share reads like a held column at its share (W_JOINT_UNKNOWN,
-    first run 2026-12-11: states collapsed to bare and coin, share +0.08). Returns raw shares (they sum to 1 within the row's weight)."""
+    first run 2026-12-11: states collapsed to bare and coin-flip, share +0.08). Returns raw shares (they sum to 1 within the row's weight)."""
     from scipy.optimize import nnls
     if not SUM_ROW:
         import stage_deconv_v21 as D21

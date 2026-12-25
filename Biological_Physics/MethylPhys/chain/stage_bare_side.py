@@ -4,7 +4,7 @@ share L. Every law value comes from stage_law_constants (computed from M; IAM-We
 
 THE CHAIN OF THE BARE SIDE (derived; findings F576, F587-F590, F593; author agreed 2026-12-07):
   link 1  domain law (held side): E_hold(l) = E_law - n_h ln(e l / ...), n_h = Q_CELL (1 - L); intercept l* = L_STAR = 1/e
-  link 2  drive per restore: d(coins per restore)/d ln l = -DRIVE_COEF (1 - L)            [DRIVE_COEF = Q_CELL / (M dE/dx at x = 2M)]
+  link 2  drive per restore: d(ATP equivalents per restore)/d ln l = -DRIVE_COEF (1 - L)            [DRIVE_COEF = Q_CELL / (M dE/dx at x = 2M)]
   link 3  bare response: kappa = n_b / n_h = (1 - e) + t                                  [e eraser share of bare removal, t traffic power]
   level   the writer's selection step read through l*: ln D = a_b - n_b ln(L_STAR)        [bare line E_b(l) = a_b - n_b ln l]
 Readings (each with what it is):
@@ -12,7 +12,7 @@ Readings (each with what it is):
   t                        traffic power: bare strays against nearby held losses at fixed looseness (F578's judge, exact)
   eraser_share             e = 1 + t - kappa (link 3 read backwards: the eraser's share of this sample's bare clean-up)
   D                        the writer's selection step read through l* = 1/e (F593); central healthy value D0 ~ 77.5, types differ (F594, F596)
-  drive_slope / drive_law  within-sample coins per restore on ln l, beside link 2's derived -DRIVE_COEF (1 - L)
+  drive_slope / drive_law  within-sample ATP equivalents per restore on ln l, beside link 2's derived -DRIVE_COEF (1 - L)
 Recipes are the desk-verified ones (jobs/s1l_reach.py reach 60; jobs/bare_meter.py; jobs/traffic_read.py + traffic_judge.py)."""
 import numpy as np
 import stage_law_sphere as LS
@@ -113,7 +113,7 @@ def _wfit(x, y, w):
     A = X.T @ (X * W[:, None]); a, b = np.linalg.solve(A, X.T @ (y * W)); return float(a), float(b)
 
 def _coins(e):
-    """Coins per restore that the slow-write rule needs for held error e: x with ln(g/f)(x) = ln((1-e)/e), divided by M."""
+    """ATP equivalents per restore that the slow-write rule needs for held error e: x with ln(g/f)(x) = ln((1-e)/e), divided by M."""
     target = _E(e); lo, hi = 1e-3, 500.0
     f = lambda w: np.log(LC.ODDS_OF_PUSH(w)) - target   # the law module's slow-write rule (IAM-Web eq:ODDS_OF_PUSH)
     for _ in range(80):

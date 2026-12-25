@@ -182,8 +182,8 @@ LAYERS = [
     ("angle_atlas", "Angle to the atlas's measured level", "rad", "the angle between the sample's level and the atlas's measured level of the same cells (drift toward another job)"),
     ("hold_vs_law", "Hold against the law", "x law", "isolated losses on the pixel's qualifying molecules (keyed to each molecule's first call) over the counter's exact expectation under the law in the sample's own cells (F702), on the laboratory's term"),
     ("kicks_held", "Energy held per mark", "kT", f"ln((1 - h)/h): what each held mark carries, in thermal kicks (law: ln {LC.G_OVER_F:.2f} = {LC.E_HOLD:.3f})"),
-    ("phi", "Share of each coin kept as hold", "phi", f"kicks held over the coin's {LC.M:.2f} (law {LC.PHI:.4f} = E_hold/M)"),
-    ("coins_per_restore", "Implied coins per restore", "coins", "the push the slow-write rule needs to give the measured hold, in coins (law 2)"),
+    ("phi", "Share of each ATP kept as hold", "phi", f"kicks held over one ATP's {LC.M:.2f} (law {LC.PHI:.4f} = E_hold/M)"),
+    ("coins_per_restore", "Implied ATP equivalents per restore", "ATP eq.", "the push the slow-write rule needs to give the measured hold, in ATP equivalents (law 2)"),
     ("held_lost_balance", "Held-versus-lost balance", "Q", "(1 + lost/held)/3 of the pixel's isolated-loss rate over the laboratory term (the counter's exact read, F702): 1/3 fully held, 2/3 a coin-flip write; BALANCE_OF_EPS"),
     ("held_lost_balance_law", "Held-versus-lost balance, the law's", "Q", f"the same balance of the law's expected rate through the counter at the pixel (BALANCE_OF_EPS of the exact expectation; {LC.Q_CELL:.4f} at the reference point)"),
     ("halves", "Halves agreement over its floor", "x floor", "the angle between the levels of the two halves of the file over their counting floor: the instrument's own check"),
@@ -322,7 +322,7 @@ import contextlib
 @contextlib.contextmanager
 def law_input(key, value):
     """One run-time input of the v3 reading set for the duration of one reading and restored after: the law module's calibration input
-    ATLAS_TERM_LAW. Derived constants are never varied (they follow from M); varying the coin or the temperature needs the atlas's law layers rebuilt."""
+    ATLAS_TERM_LAW. Derived constants are never varied (they follow from M); varying one ATP or the temperature needs the atlas's law layers rebuilt."""
     if key != "ATLAS_TERM_LAW": raise ValueError(f"{key!r} is not a run-time law input of the v3 reading; keys: {sorted(SWEEP_KEYS)}")
     old = LC.ATLAS_TERM_LAW; LC.ATLAS_TERM_LAW = float(value)
     try: yield
@@ -531,7 +531,7 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
 def reading_v3(C, X, conv=None):
     """One sample on IAM's Law Sphere against the law's expected point from the atlas v3 (expect_v3). C: the sample's counts on the pixels (to_units).
     Layers per pixel: the angle to the law's point and its alarm over the counting floor; the angle to the atlas's measured point; the maintenance
-    error rate (held error over the law's held error at that pixel, W1); kicks, phi and coins per restore from the observed hold; the halves."""
+    error rate (held error over the law's held error at that pixel, W1); kicks, phi and ATP equivalents per restore from the observed hold; the halves."""
     import stage_info_sphere as IS
     if X is None: return {"status": "NOT_AVAILABLE", "reason": "atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)"}, None
     _KQ = getattr(LC, "BALANCE_OF_EPS", None)   # F07 (decision 2026-12-11): the held-versus-lost balance, a law-module function, read like for like on the exact read
@@ -564,7 +564,7 @@ def reading_v3(C, X, conv=None):
                      alarm_law=round(float(np.sqrt(np.nanmean(t2 ** 2)) / np.sqrt(np.nanmean(f2 ** 2))), 3), fidelity_law=round(float(np.cos(np.sqrt(np.nanmean(t2 ** 2))) ** 2), 5))
             r["power_factor"] = round(float(np.cos(r["angle_law_rms"])), 5)
         mh = m & ~pile & (opp > 0) & np.isfinite(ex)
-        if mh.any():   # the observed hold (the counter's own rate at the pixels' interior CpGs): kicks, phi, coins per restore
+        if mh.any():   # the observed hold (the counter's own rate at the pixels' interior CpGs): kicks, phi, ATP equivalents per restore
             hp = float(err[mh].sum() / max(opp[mh].sum(), 1)); od = (1 - hp) / max(hp, 1e-12)
             r.update(held_err=round(hp, 6), kicks_held=round(float(np.log(od)), 4), phi=round(float(LC.PHI_OF_ODDS(od)), 5),
                      coins_per_restore=round(float(LC.COINS_OF_PUSH(push_for_odds(od))), 4), held_opp=int(opp[mh].sum()))
