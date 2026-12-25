@@ -1,13 +1,15 @@
 """Stage 1 - IDAT calibration to beta (SOP Stage 1, steps 1.1-1.2 + 1.5).
 
 Turns a single patient's raw IDAT pair into calibrated beta values using the
-standard per-sample preprocessing: dye-bias correction + probe-type
-normalization (noob). This is SELF-CONTAINED per sample - it uses only the
+standard per-sample preprocessing of pinned methylprep 1.7.1: channel-switch inference,
+poobah, quality mask, noob background correction and nonlinear dye-bias correction.
+No probe-design normalization is applied here; the self-tare (Stage T) handles the
+Type I / Type II difference later. This is SELF-CONTAINED per sample - it uses only the
 patient's own on-chip control and out-of-band probes. No cohort, no reference
 matrix, no external lookup of any kind enters this step.
 
 Why this exists: the raw decoder (idat_decoder_pure) computes beta = M/(M+U+100)
-with no dye-bias or probe-type normalization, which leaves the methylated peak
+with no background or dye-bias correction, which leaves the methylated peak
 compressed (~0.85 instead of ~0.95) and inflates every downstream reading. Every stage
 after this one reads ALREADY-CALIBRATED beta; this module is that calibration (the
 Chain Decoder, manual/OM_v4_decoder.md, section 4).
@@ -198,7 +200,7 @@ def calibrate_idat_to_beta(grn_path, red_path, array_type=None, verbose=True, ma
         "array_type": at_str,
         "pipeline": f"stage1_noob_{'450K' if at_str=='450k' else at_str.upper()}",   # LESSON-SCALE-01: the tag beta_scale_maps_v1.json is keyed by
         "n_cpgs": int(len(beta)),
-        "calibration": "noob (dye-bias + probe-type normalization), per-sample; probes at background (poobah p > 0.05) removed" if mask_detection else "noob; DETECTION MASK WITHHELD (test only)",
+        "calibration": "noob background and nonlinear dye-bias correction, per-sample (no probe-design normalization at this stage); probes at background (poobah p > 0.05) removed" if mask_detection else "noob; DETECTION MASK WITHHELD (test only)",
         "stage": "SOP Stage 1 steps 1.1-1.2 + 1.5",
         "detection": qc, "controls": ctrl, "snp_noise": snp,
     }
@@ -207,7 +209,7 @@ def calibrate_idat_to_beta(grn_path, red_path, array_type=None, verbose=True, ma
     if return_snp:    # the rs (SNP) probe betas themselves, for the same-donor genotype check (atlas v2.1, 2026-10-13); off by default, beta unchanged
         meta["_rs_beta"] = rs
     if verbose:
-        print(f"      calibrated: {len(beta):,} CpGs (noob, per-sample dye-bias + probe-type norm)")
+        print(f"      calibrated: {len(beta):,} CpGs (noob and nonlinear dye-bias correction, per sample)")
     return beta, meta
 
 

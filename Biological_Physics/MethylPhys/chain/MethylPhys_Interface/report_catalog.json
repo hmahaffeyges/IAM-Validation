@@ -3215,7 +3215,7 @@
 {
 "id": "K22",
 "name": "Array dye bias, background and probe-type normalization",
-"equation": "M_noob = max(M_raw - bg_M(channel), floor_offset); U_noob = max(U_raw - bg_U(channel), floor_offset); dye-bias scaling maps Red/Green channels onto a common reference using the array's own control probes; Type I / Type II probe-design normalization then aligns the two chemistries' intensity distributions; beta_stage1 = M_noob / (M_noob + U_noob + offset)"
+"equation": "methylprep 1.7.1 run_pipeline, its default steps in order: infer_channel_switch (Type I probes read in the channel they actually emit in) -> poobah (detection p-value from out-of-band intensities) -> quality_mask (probes with a known design problem removed) -> noob (each channel's intensity modeled as normal background, estimated from the out-of-band Type I signal, plus exponential signal; the corrected intensity is the expected signal given the observed one) -> nonlinear dye-bias correction (red and green brought onto one scale using the sample's own intensities). beta = M / (M + U + offset). No Type I / Type II probe-design normalization is applied at this stage; the design difference is handled later by the self-tare (Stage T), which maps each design onto the reference scale using this array's own fixed-site anchors."
 }
 ],
 "family": "",
