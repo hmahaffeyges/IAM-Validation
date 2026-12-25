@@ -16,7 +16,7 @@ for step in ("pdflatex", "bibtex", "pdflatex", "pdflatex"):
     print(step, "rc", r.returncode, flush=True)
     if r.returncode == 124: print("a pass did not finish in 20 minutes; stopped", flush=True); break
 _lg = open(os.path.join(B, "main.log"), encoding="latin-1").read() if os.path.exists(os.path.join(B, "main.log")) else ""
-_files = re.findall(r"\(\./([\w/.-]+\.tex)", _lg)
+_files = re.findall(r"\(\./([\w/.-]+\.tex)", _lg.replace("\n", ""))
 open("xout/last_files.txt", "w").write("\n".join(_files[-15:]) + "\n" + _lg[-3000:])
 log = open(os.path.join(B, "main.log"), encoding="latin-1").read() if os.path.exists(os.path.join(B, "main.log")) else ""
 errs = re.findall(r"(?m)^(\./[^:\n]+:\d+: .*|! .*)$", log)
@@ -25,7 +25,7 @@ pages = re.search(r"Output written on main\.pdf \((\d+) pages", log)
 import collections
 byfile = collections.Counter(e.split(":")[0] for e in errs if e.startswith("./"))
 fatal = re.findall(r"(?m)^(! (?:Emergency stop|Fatal error|TeX capacity exceeded|==> Fatal).*)$", log) + re.findall(r"(?m)^(\*\* .*|.*No pages of output.*)$", log)
-s = [f"pdflatex rc {r.returncode}", "last files read: " + ", ".join(_files[-4:]), f"pages {pages.group(1) if pages else 'none'}", f"errors {len(errs)}", "errors by file: " + ", ".join(f"{k} {v}" for k, v in byfile.most_common()), "fatal: " + " | ".join(fatal[:5])] + [e for e in errs if e.startswith("./")][:40] + [e for e in errs if e.startswith("!")][:20] + [f"undefined references {len(undef)}"] + undef[:80]
+s = [f"pdflatex rc {r.returncode}", "last files read: " + ", ".join(_files[-4:]), f"pages {pages.group(1) if pages else 'none'}", f"errors {len(errs)}", "errors by file: " + ", ".join(f"{k} {v}" for k, v in byfile.most_common()), "fatal: " + " | ".join(fatal[:5])] + [e for e in errs if e.startswith("./")][:40] + [e for e in errs if e.startswith("!")][:20] + [f"undefined references {len(undef)}"] + undef[:80] + ["log ends:"] + [ln for ln in log.splitlines()[-45:]]
 open("xout/compile_summary.txt", "w").write("\n".join(s) + "\n"); print("\n".join(s))
 open("xout/main_log_tail.txt", "w").write(log[-20000:])
 if os.path.exists(os.path.join(B, "main.pdf")):
