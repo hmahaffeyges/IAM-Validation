@@ -21,4 +21,11 @@ print("build rc", r.returncode)
 print("\n".join(keys[-40:]))
 print("---- last lines ----")
 print("\n".join(lines[-90:]))
+for lg in ("website/_build/latexml.log", "website/_build/latexmlpost.log"):
+    if os.path.exists(lg):
+        L = open(lg, errors="replace").read().splitlines()
+        hits = [i for i, l in enumerate(L) if l.startswith(("Error", "Fatal")) or "Error:" in l]
+        print("====", lg, "lines", len(L), "error lines", len(hits))
+        for i in hits[:12]: print("\n".join(L[max(0, i - 2): i + 6])); print("--")
+        print("---- tail ----"); print("\n".join(L[-40:]))
 sys.exit(r.returncode)
