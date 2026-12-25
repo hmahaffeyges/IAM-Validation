@@ -2452,6 +2452,37 @@ CHECKS["W_COMPSEP"] = W_COMPSEP   # PERCELL-VISIBILITY part c (2026-12-15)
 CHECKS["W_COMPSEP_LINE"] = W_COMPSEP_LINE   # Planck stage 8: scoring through the instrument line (2026-12-15)
 
 
+def W_COMPSEP_LOOSE():
+    """PERCELL-LOOSE (register plan, 2026-12-25): each cell's loose-side score C from the three-side solve. The W_COMPSEP design (three cells at 0.70,
+    0.20, 0.10; 300,000 CpGs; classes held, bare, loose at 0.6/0.3/0.1; Poisson(8) calls; 40 seeds). Arm 1: C = (1, 1, 1) with A, B at 1. Arm 2:
+    C = (1.0, 0.8, 1.2), A = (1.0, 1.5, 0.8), B = (1.0, 2.0, 1.0). K1 every planted C within 2 SE of its mean reading in both arms; K2 the stated SE
+    matches the seed-to-seed scatter within a factor of 1.5; K3 the two-side A and B are identical with and without the three-side set."""
+    import numpy as np, stage_percell_law as PL, stage_law_constants as LC
+    K, Ns = 3, 300_000; f = np.array([0.70, 0.20, 0.10]); out = {}; ok_all = True; k3 = True
+    for arm, (A, B, Cc) in dict(at_layout=(np.ones(3), np.ones(3), np.ones(3)), planted=(np.array([1.0, 1.5, 0.8]), np.array([1.0, 2.0, 1.0]), np.array([1.0, 0.8, 1.2]))).items():
+        R = []
+        for seed in range(40):
+            rng = np.random.default_rng(1000 + seed)
+            cl = rng.choice([1, 2, 3], size=(Ns, K), p=[0.6, 0.3, 0.1]).astype(np.int8)
+            L = np.where(cl == 1, 1 - LC.EPS_LAW * rng.uniform(0.6, 1.6, (Ns, K)), np.where(cl == 2, rng.uniform(0.005, 0.04, (Ns, K)), rng.uniform(0.3, 0.7, (Ns, K))))
+            mu = np.where(cl == 1, 1 - A * (1 - L), np.where(cl == 2, B * L, np.clip(Cc * L, 0, 1))); pr = np.clip(mu @ f, 0, 1)
+            n = rng.poisson(8, Ns).astype(float); ok = n > 0; y = rng.binomial(n[ok].astype(int), pr[ok]) / n[ok]
+            mk = lambda k: dict(gg=np.zeros((k * K, k * K)), gh=np.zeros((k * K, K)), gy=np.zeros(k * K), hh=np.zeros((K, K)), hy=np.zeros(K), yy=0.0, sites=0, calls=0.0, cells=["a", "b", "c"])
+            S2 = mk(2); S = mk(2); S["loose"] = mk(3)
+            PL._acc_arrays(S2, cl[ok], L[ok], y, n[ok], f); PL._acc_arrays(S, cl[ok], L[ok], y, n[ok], f)
+            o2 = PL.compsep_solve(S2, f, None); o = PL.compsep_solve(S, f, None); o3 = PL.compsep_solve(S["loose"], f, None)
+            k3 &= all(o2["cells"][c][t] == o["cells"][c][t] and o2["cells"][c][t + "_se"] == o["cells"][c][t + "_se"] for c in "abc" for t in ("A", "B"))
+            R.append([[o3["cells"][c]["C"] for c in "abc"], [o3["cells"][c]["C_se"] for c in "abc"]])
+        R = np.array(R, float); mean = R[:, 0].mean(0); sd = R[:, 0].std(0, ddof=1); se = R[:, 1].mean(0); ratio = se / sd
+        okc = bool((np.abs(mean - Cc) <= 2 * se).all() and (ratio > 1 / 1.5).all() and (ratio < 1.5).all()); ok_all &= okc
+        out[arm] = dict(C_planted=Cc.tolist(), C_mean=mean.round(4).tolist(), C_se=se.round(4).tolist(), se_over_scatter=ratio.round(2).tolist(),
+                        pull_of_mean=(np.abs(mean - Cc) / (se / np.sqrt(len(R)))).round(2).tolist(), K1_K2=okc)
+    return bool(ok_all and k3), dict(out, K3_two_side_unchanged=bool(k3))
+
+
+CHECKS["W_COMPSEP_LOOSE"] = W_COMPSEP_LOOSE   # PERCELL-LOOSE (2026-12-25, register plan)
+
+
 def W_COMPSEP_BANANA():
     """The share's uncertainty carried through from the call's banana (Planck's stage 8). Three cells, the third faint: shares (0.78, 0.20, 0.02);
     the banana (the prior on the shares in the joint fit) is 400 draws from a posterior bounded at zero (gamma for the faint share, normal for the others, renormalized). Each of 40 seeds

@@ -518,6 +518,9 @@ def compsep_stats(lines, present, r=None, chroms=CHROMS[:22]):
     ci, mm, nn = _calls_per_cpg(lines)
     if not len(ci): return None
     S = dict(gg=np.zeros((2 * K, 2 * K)), gh=np.zeros((2 * K, K)), gy=np.zeros(2 * K), hh=np.zeros((K, K)), hy=np.zeros(K), yy=0.0, sites=0, calls=0.0, cells=cells)
+    # PERCELL-LOOSE (2026-12-25, register plan): a second set with three sides per cell, held A, unmethylated B and loose C (the cell's level at the CpGs its
+    # layout keeps loose, over its layout level there); it gives C only, the two-side set above still gives A and B
+    S["loose"] = dict(gg=np.zeros((3 * K, 3 * K)), gh=np.zeros((3 * K, K)), gy=np.zeros(3 * K), hh=np.zeros((K, K)), hy=np.zeros(K), yy=0.0, sites=0, calls=0.0, cells=cells)
     return S, (ci, mm, nn), col
 
 
@@ -560,15 +563,17 @@ def _acc_arrays(S, cl, L, y, nsite, f0, line=None, phi=1.0, tvar=None):
     tvar (rows x cells, 2026-12-15, F722): each cell's person-to-person variance at each site from the atlas's two noise maps (sigma2: donor
     halves less the read-half counting noise); with measured templates (compsep_accumulate) the template's own level is the healthy atlas level;
     it enters the noise model as sum_c f_c^2 tvar_c beside counting, as Planck carries foreground-template uncertainty in its noise model."""
+    if isinstance(S.get("loose"), dict): _acc_arrays(S["loose"], cl, L, y, nsite, f0, line=line, phi=phi, tvar=tvar)   # PERCELL-LOOSE: the three-side set, same block
+    ns = S["gg"].shape[0] // len(f0)   # sides per cell: 2 (A, B) or 3 (A, B, loose C)
     Lf = np.where(np.isfinite(L), L, 0.5)
-    held, bare = cl == 1, cl == 2; use = (held | bare).any(1)
+    held, bare, loose = cl == 1, cl == 2, cl == 3; use = (held | bare).any(1) if ns == 2 else (held | bare | loose).any(1)
     if not use.any(): return S
-    held, bare, Lf, y, nsite = held[use], bare[use], Lf[use], y[use], nsite[use]
+    held, bare, loose, Lf, y, nsite = held[use], bare[use], loose[use], Lf[use], y[use], nsite[use]
     tv = None if tvar is None else np.nan_to_num(np.asarray(tvar, float)[use], nan=0.0)
-    g = np.concatenate([np.where(held, -(1 - Lf), 0.0), np.where(bare, Lf, 0.0)], 1)
-    h = np.where(held, 1.0, np.where(bare, 0.0, Lf))
+    g = np.concatenate([np.where(held, -(1 - Lf), 0.0), np.where(bare, Lf, 0.0)] + ([np.where(loose, Lf, 0.0)] if ns == 3 else []), 1)
+    h = np.where(held, 1.0, np.where(bare, 0.0, np.where(loose, 0.0, Lf) if ns == 3 else Lf))
     a_, b_ = (0.0, 1.0) if line is None else (float(line[0]), float(line[1]))
-    mu = h @ f0 + g @ np.concatenate([f0, f0]); p = np.clip(a_ + b_ * mu, 1e-4, 1 - 1e-4); w = nsite * b_ ** 2 / (p * (1 - p) * max(float(phi), 1e-9))
+    mu = h @ f0 + g @ np.concatenate([f0] * ns); p = np.clip(a_ + b_ * mu, 1e-4, 1 - 1e-4); w = nsite * b_ ** 2 / (p * (1 - p) * max(float(phi), 1e-9))
     if tv is not None: w = 1.0 / (1.0 / w + tv @ (f0 ** 2))   # counting plus the found cells' template variance
     y = (y - a_) / b_
     gw = g * w[:, None]; hw = h * w[:, None]
@@ -584,14 +589,14 @@ def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0, share_
     """Each present cell's A (held) and B (unmethylated side) with their SE: the generalized least-squares (minimum-variance, unit-response)
     solution at shares f, its covariance scaled by the data's reduced chi-square when above 1 (the molecules' coherence, F715, and any misfit
     of the law's levels enter here, measured on the sample), and the shares' own uncertainty carried through by redrawing the shares: from the call's banana draws when given, else a normal spread clipped at 0."""
-    K = len(S["cells"]); f = np.asarray(f, float)
+    K = len(S["cells"]); f = np.asarray(f, float); ns = S["gg"].shape[0] // K   # sides per cell (2, or 3 with the loose side)
     def one(fv):
-        F = np.concatenate([fv, fv]); M = S["gg"] * np.outer(F, F); b = F * (S["gy"] - S["gh"] @ fv)
+        F = np.concatenate([fv] * ns); M = S["gg"] * np.outer(F, F); b = F * (S["gy"] - S["gh"] @ fv)
         Mi = np.linalg.pinv(M); th = Mi @ b; rr = S["yy"] - 2 * fv @ S["hy"] + fv @ S["hh"] @ fv
         return th, Mi, max(rr - th @ b, 0.0), M
-    th, Mi, chi2, M = one(f); dof = max(S["sites"] - 2 * K, 1); scale = max(1.0, chi2 / dof)
+    th, Mi, chi2, M = one(f); dof = max(S["sites"] - ns * K, 1); scale = max(1.0, chi2 / dof)
     cov = Mi * scale; info = np.diag(M)
-    sh_sd = np.zeros(2 * K)
+    sh_sd = np.zeros(ns * K)
     if share_draws is not None and len(share_draws) > 3:   # the banana: the call's own posterior draws of the shares, the zero wall kept
         T = []
         for fv in np.asarray(share_draws, float):
@@ -610,7 +615,7 @@ def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0, share_
     out = {}
     for j, c in enumerate(S["cells"]):
         rec = {}
-        for tag, q in (("A", j), ("B", K + j)):
+        for tag, q in (("A", j), ("B", K + j)) + ((("C", 2 * K + j),) if ns == 3 else ()):
             ok = info[q] > 0 and np.isfinite(th[q]) and se_t[q] > 0
             wide = ok and se_t[q] >= COMPSEP_SE_MAX   # 2026-12-25 (F733): a score whose 95 % interval is wider than the law's whole distance to no error is not a reading
             rec[tag] = round(float(th[q]), 5) if ok and not wide else None
@@ -644,6 +649,17 @@ def compsep(lines, shares, share_se=None, r=None, aside=None, line=None, phi=1.0
     if D is not None:   # the banana is available: fit shares and scores jointly (Commander), the fixed-share solve kept beside it
         try: o = dict(compsep_joint(S, D), fixed_shares=o)
         except Exception as e: o["joint"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:160])
+    if isinstance(S.get("loose"), dict):   # PERCELL-LOOSE: the loose side C from the three-side solve; A and B stay the two-side solve's
+        try:
+            o3 = compsep_solve(S["loose"], f0, se, share_draws=D)
+            for c in S["cells"]:
+                r3 = o3["cells"].get(c) or {}; tgt = (o.get("cells") or {}).setdefault(c, {})
+                tgt.update({k: v for k, v in r3.items() if k.startswith("C")}); tgt["C_basis"] = "layout level at the cell's loose CpGs (measured by role)"
+            o["loose_side"] = dict(status="OK", sites=o3["sites"], chi2_per_dof=o3["chi2_per_dof"], scale=o3["scale"],
+                                   A_B_three_side={c: [(o3["cells"].get(c) or {}).get("A"), (o3["cells"].get(c) or {}).get("B")] for c in S["cells"]},
+                                   rule="each cell's loose-side score C: its level at the CpGs its layout keeps loose over its layout level there (1 = the layout), from the "
+                                        "same component separation solved with three sides per cell; A and B printed are the two-side solve's")
+        except Exception as e: o["loose_side"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:160])
     if S.get("noise_map_errors"): o["noise_map_errors"] = S["noise_map_errors"][:5]
     o["status"] = "OK"; o["share_uncertainty"] = "the banana (the call's posterior draws)" if D is not None else ("normal spread clipped at 0" if se is not None else "not carried"); o["shares_used"] = {c: round(float(v), 5) for c, v in zip(S["cells"], f0)}
     o["through"] = dict(line=None if line is None else [round(float(line[0]), 6), round(float(line[1]), 6)], phi=round(float(phi), 4), masks=aside is not None)
