@@ -346,7 +346,7 @@ def W_OWED_C19(n=300000, blocks=300):
 
 
 # ------------------------------------------------------------------------------------------------ F07 the held-versus-lost balance
-def W_OWED_F07(seed=23):
+def _W_OWED_F07_one(seed=23):
     import wire_checks as WC, stage_law_sphere as LS
     KQ = getattr(LC, "BALANCE_OF_EPS", None)
     if KQ is None: return False, dict(B1="BALANCE_OF_EPS not in the law module")
@@ -366,7 +366,7 @@ def W_OWED_F07(seed=23):
     Cc = LS.count_pat_cpg(lines, N); C = LS.to_units(Cc, umap); Mo = LS.held_molecules(lines); X = LS.expect_v3(Cc, umap, sh, r=d, mols=Mo)
     with WC._lab(1.0):
         rec, Lay = LS.reading_v3(C, X)
-        pile = LS.pileup_mask(C["calls_a"] + C["calls_b"]); rx = LS.exact_ratio(X["exact"], ~pile)
+        pile = LS.pileup_mask(C["calls_a"] + C["calls_b"]); rx = LS.exact_ratio(X.get("exact_held") or X["exact"], ~pile)   # 2026-12-13: the record reads held-only molecules (register THE HELD-CALL TERM IS 1)
         q_obs, q_law = float(KQ(LC.A_CONTROL_FREE(rx["rate_obs"], 1.0))), float(KQ(rx["rate_exp"]))
     W = rec["whole"]; dq = lambda r: (1.0 / 3.0) / (1 - r) ** 2
     u2 = dq(rx["rate_obs"]) * rx["rate_obs"] * rx["raw_se"] / rx["raw"]
@@ -380,6 +380,19 @@ def W_OWED_F07(seed=23):
     return bool(b1 and b2 and wired and jobs_ok), dict(B1_identity=b1, Q_CELL=LC.Q_CELL, O2=dict(observed=round(q_obs, 5), law=round(q_law, 5), u=round(u2, 6), met=b2),
                                                         O2b=dict(observed=round(q2b, 5), law=round(q2b_law, 5), u=round(u2b, 6), met=b3), record=rec_keys, wired=wired, every_job=jobs_ok)
 
+
+
+def W_OWED_F07(seeds=40, first=1):
+    """The restore-balance record (F07) judged by the agreed seed test (2026-12-25): the record reads held-only molecules since 2026-12-13
+    (register THE HELD-CALL TERM IS 1), and one seed's 2-SE window is a coin toss at 5 %; over 40 seeds the mean pull of the observed balance
+    from the law's, (observed - law) / u, must sit within 2 standard errors of the mean of 0, every seed must carry the record (wired) and the
+    identity B1 must hold. Single-seed form: _W_OWED_F07_one."""
+    z, wired, b1 = [], [], []
+    for s in range(first, first + seeds):
+        _, inf = _W_OWED_F07_one(seed=s); o = inf["O2"]; z.append((o["observed"] - o["law"]) / o["u"]); wired.append(bool(inf["wired"] and inf["every_job"])); b1.append(bool(inf["B1_identity"]))
+    z = np.array(z); sem = z.std(ddof=1) / np.sqrt(len(z)); ok = abs(z.mean()) <= 2 * sem and all(wired) and all(b1)
+    return bool(ok), dict(seeds=seeds, mean_pull=round(float(z.mean()), 3), sem=round(float(sem), 3), sd_pull=round(float(z.std(ddof=1)), 3),
+                          beyond_2=int((abs(z) > 2).sum()), wired=f"{sum(wired)}/{seeds}", B1_identity=all(b1))
 
 # ------------------------------------------------------------------------------------------------ T13 symmetrical components
 def W_OWED_T13(n=5000):

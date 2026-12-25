@@ -186,17 +186,19 @@ def W3(seed=5):
     import stage_law_constants as _LC, stage_q2_selfref as _Q2
     pile = LS.pileup_mask(C["calls_a"] + C["calls_b"]); mh = (C["opp"] > 0) & np.isfinite(X["eps"]) & ~pile
     hv_old = (C["err"][mh].sum() / C["opp"][mh].sum()) / ((C["opp"][mh] * X["eps"][mh]).sum() / C["opp"][mh].sum()) / _LC.ATLAS_TERM_LAW   # the old per-CpG form, shown
-    qc = np.where(cls == 1, _q_bisect(1 - lvl), 1 - lvl); ob = ex_bf = 0.0                     # each cell's per-call loss, no laboratory term (F702)
+    qc = np.where(cls == 1, _q_bisect(1 - lvl), 1 - lvl); ob = ex_bf = obh = exh = 0.0       # each cell's per-call loss, no laboratory term (F702)
     for k, line in enumerate(lines):
         if k % 2 == 0: continue
         i, pat = int(line.split("\t")[1]), line.split("\t")[2]
         if len(pat) < _Q2.QUAL_MIN_CALLS or pat.count("C") < _Q2.QUAL_MIN_METH * len(pat) or pile[umap[i]]: continue
-        ob += sum(1 for j in range(1, len(pat) - 1) if pat[j] == "T" and pat[j - 1] == "C" and pat[j + 1] == "C")
-        PS = [_walk_dict(qc[c, i - 1:i - 1 + len(pat)].tolist()) for c in range(3)]; ex_bf += (w @ [p_[1] for p_ in PS]) / (w @ [p_[0] for p_ in PS])
-    hv_bf = ob / ex_bf / _LC.ATLAS_TERM_LAW
-    ok_c = abs(W["hold_vs_law"] - hv_bf) <= 1e-4
+        o_ = sum(1 for j in range(1, len(pat) - 1) if pat[j] == "T" and pat[j - 1] == "C" and pat[j + 1] == "C")
+        PS = [_walk_dict(qc[c, i - 1:i - 1 + len(pat)].tolist()) for c in range(3)]; e_ = (w @ [p_[1] for p_ in PS]) / (w @ [p_[0] for p_ in PS])
+        ob += o_; ex_bf += e_
+        if (cls[:, i - 1:i - 1 + len(pat)] == 1).all(): obh += o_; exh += e_   # 2026-12-13 (register THE HELD-CALL TERM IS 1): the headline hold reads held-only molecules, every call held by every cell
+    hv_bf = ob / ex_bf / _LC.ATLAS_TERM_LAW; hv_bfh = obh / exh / _LC.ATLAS_TERM_LAW
+    ok_c = abs(W["hold_vs_law"] - hv_bfh) <= 1e-4 and abs(W["hold_vs_law_all_molecules"] - hv_bf) <= 1e-4
     se = np.sqrt(2.0 / max(int(np.isfinite(Lay["alarm_law"]).sum()), 1)) / 2; ok_d = abs(W["alarm_law"] - 1) <= 2 * se
-    return ok_a and ok_b and ok_c and ok_d, dict(units_equal=ok_a, expect_equal=ok_b, hold_vs_law=W["hold_vs_law"], brute=round(float(hv_bf), 4), old_per_cpg_form=round(float(hv_old), 4),
+    return ok_a and ok_b and ok_c and ok_d, dict(units_equal=ok_a, expect_equal=ok_b, hold_vs_law=W["hold_vs_law"], brute_held_only=round(float(hv_bfh), 4), all_molecules=W.get("hold_vs_law_all_molecules"), brute=round(float(hv_bf), 4), old_per_cpg_form=round(float(hv_old), 4),
                                                    alarm_law=W["alarm_law"], alarm_se=round(float(se), 4), territories=len(rec["jobs"]), unmatched=rec["unmatched_cells"])
 
 
@@ -1203,7 +1205,7 @@ def W_PERCELL_NO_L(seed=7):
     for r_ in range(R):
         a = r_ * per; cls[0, a:a + K] = 1; cls[1, a:a + K] = 2; lo.append(cpg[a]); hi.append(cpg[a + K - 1]); rc.append(0); rk.append(1)
         b = a + K + G; cls[0, b:b + K] = 2; cls[1, b:b + K] = 1; lo.append(cpg[b]); hi.append(cpg[b + K - 1]); rc.append(0); rk.append(2)
-    lvl[cls == 3] = 32767; lvl[1, cls[1] == 1] = 64000
+    lvl[cls == 3] = 32767; lvl[1, cls[1] == 1] = 64000; lvl[1, cls[1] == 2] = round(0.02 * 65534)   # 2026-12-25: Y's measured bare level, the level its molecules are drawn at (missing, it read 0.5 and Y's coin-flip component took X's lossy molecules, so X's held fit sat at 0)
     ref = dict(cells=np.array(["X", "Y"]), cls=cls, x250=(x[:, :n] * 250).astype(np.uint16), lvl=lvl, cpg=cpg, run_lo=np.array(lo), run_hi=np.array(hi),
                run_cell=np.array(rc), run_kind=np.array(rk), allbare=np.arange(n + 1, N + 1, dtype=np.int64))
     par = {"X": dict(L=0.20, kappa=0.70), "Y": dict(kappa=0.90)}
@@ -1219,7 +1221,8 @@ def W_PERCELL_NO_L(seed=7):
     lines = _draw_whole(rng, level, [0.5, 0.5], int(1.0 * N))
     with _lab(1.0): out = S.read(lines, {"X": 0.5, "Y": 0.5}, ref=ref, r=d)
     y = out["cells"]["Y"]; xx = out["cells"]["X"]
-    ok_d = y.get("status") == "NOT_ASSESSABLE" and "no loose share L" in y.get("reason", "") and xx["held"].get("status") == "OK" and xx["bare"].get("status") == "OK"
+    ok_d = y.get("status") == "NOT_ASSESSABLE" and "no loose share L" in y.get("reason", "") and xx["held"].get("status") == "OK" and xx["bare"].get("status") == "OK" \
+        and abs(xx["held"]["A_cell"] - 1) <= 2 * xx["held"]["A_se"]   # 2026-12-25: X's held reading on its known answer, 1 within 2 SE (a status alone passed a fit stuck at 0)
     ok_e = out["island_excess"].get("cells") == ["X"] and out["island_excess"].get("cells_without_L") == ["Y"] and out["meter"].get("meter") == 0.0   # 2026-12-12: island excess read, never subtracted
     info = dict(Y_params=P["Y"], X_params=P["X"], no_typed_L=ok_b, measured_levels_for_Y=ok_c, Y_row=y, X_held=xx["held"].get("A_cell"), X_bare=xx["bare"].get("B_cell"),
                 meter_cells=out["island_excess"].get("cells"), meter_without_L=out["island_excess"].get("cells_without_L"))
