@@ -144,7 +144,7 @@ def _calls_of(ln, sel):
     st = np.cumsum(ln) - ln; return np.repeat(st[sel], ln[sel]) + (np.arange(int(ln[sel].sum())) - np.repeat(np.cumsum(ln[sel]) - ln[sel], ln[sel]))
 
 
-def _exact_read(mols, idx, E, step):
+def _exact_read(mols, idx, E, step, conv=None):
     """The counter's maintenance reading on the molecules idx: their isolated losses over the counter's EXACT expectation (F702;
     stage_law_sphere.exact_sums and exact_ratio, the functions W_EXACT checks), on the atlas laboratory's term (A_CONTROL_FREE), with its counting
     standard error, the operating half-width (OPERATING_HALFWIDTH with SD_PERSON_LN_HELD) and an exceedance beyond it."""
@@ -152,7 +152,7 @@ def _exact_read(mols, idx, E, step):
     idx = np.asarray(idx, np.int64)
     if not len(idx): return dict(status="NOT_ASSESSABLE", reason="no qualifying molecule lies wholly in these CpGs", molecules=0)
     sub = {k: np.asarray(mols[k])[idx] for k in ("w", "iso", "length")}
-    rx = LS.exact_ratio(LS.exact_sums(sub, np.asarray(E, float)[idx], np.zeros(len(idx), np.int64), 1, step=step))
+    rx = LS.exact_ratio(LS.exact_sums(sub, np.asarray(E, float)[idx], np.zeros(len(idx), np.int64), 1, step=step), conv=conv)   # 2026-12-25: measured non-conversion only
     if rx is None: return dict(status="NOT_ASSESSABLE", reason="nothing is expected on these molecules", molecules=float(sub["w"].sum()))
     A = float(LC.A_CONTROL_FREE(rx["rate_obs"], rx["rate_exp"])); se = float(LC.A_CONTROL_FREE(rx["raw_se"], 1.0))
     out = dict(status="OK", maintenance_error_rate=rx["rate_obs"], law_rate_exact=rx["rate_exp"], reading=round(A, 4), reading_se=round(se, 4),
@@ -177,7 +177,7 @@ def _exact_cells(shares, D):
     return f, {c: v / te for c, v in ex.items()}
 
 
-def constitutive_background(Ccpg, r, mk=None, aside=0, shares=None, mols=None):
+def constitutive_background(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=None):
     """Maintenance error rate at the CpGs every classed atlas cell holds (all-held; tier0/percell_ref_v3.npz), read on the counter's EXACT
     expectation (F702; A4, wiring 2026-12-11): the sample's qualifying molecules (stage_law_sphere.held_molecules) lying wholly in the all-held
     CpGs; each call at each present cell's per-call loss q, q = EPS_DOMAIN(x, L) at the CpG's own domain looseness x (atlas v3 x250) and
@@ -209,7 +209,7 @@ def constitutive_background(Ccpg, r, mk=None, aside=0, shares=None, mols=None):
         mol = np.repeat(np.arange(len(ln)), ln); whole = (np.bincount(mol, ~hit, len(ln)) == 0) & (ln > 0); sel = np.nonzero(whole)[0]
         if not len(sel): continue
         ci = _calls_of(ln, sel); E[a + sel] = LS.expect_molecules(ln[sel], q[j[ci]], w, step=step); idx.append(a + sel)
-    out.update(_exact_read(mols, np.concatenate(idx) if idx else [], E, step))
+    out.update(_exact_read(mols, np.concatenate(idx) if idx else [], E, step, conv=conv))
     out.update(cells={c: round(float(x), 5) for c, x in zip(cells, w)}, cells_below_exact_share=sorted(set(f) - set(fx)), looseness_missing=int(miss),
                expectation="exact, on the sample's qualifying molecules lying wholly in the all-held CpGs (F702)")
     return out
@@ -532,7 +532,7 @@ def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=Non
         rec = dict(share=round(float(fx[c]), 5))
         for kind in ("loose", "firm"):
             v = acc[c][kind]; rk = {k: v[k] for k in ("domains", "cpgs_in_domains", "held_cpgs")}
-            if have: rk.update(_exact_read(mols, np.concatenate(v["idx"]) if v["idx"] else [], E, step))
+            if have: rk.update(_exact_read(mols, np.concatenate(v["idx"]) if v["idx"] else [], E, step, conv=conv))
             else: rk.update(status="NOT_RUN", reason="the counter's exact expectation needs the sample's qualifying molecules (stage_law_sphere.held_molecules)")
             rec[kind] = rk
         dom["cells"][c] = rec
@@ -596,7 +596,7 @@ def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_ma
     if shares:
         D = _dictionary(r)["cells"]; by = {str(c).strip().lower(): c for c in D}
         named = sorted({by[str(c).strip().lower()] for c, v in shares.items() if v and str(c).strip().lower() in by}) or None
-    for key, fn in (("constitutive_background", lambda: constitutive_background(Ccpg, r, mk, aside, shares=shares, mols=mols)),
+    for key, fn in (("constitutive_background", lambda: constitutive_background(Ccpg, r, mk, aside, shares=shares, mols=mols, conv=conv)),
                     ("identifier_stack", lambda: identifier_stack(Ccpg, r, mk, aside, shares=shares)),
                     ("person_covariance", lambda: person_covariance(r, named, block)),
                     ("noise_source", lambda: noise_source(r, named)),

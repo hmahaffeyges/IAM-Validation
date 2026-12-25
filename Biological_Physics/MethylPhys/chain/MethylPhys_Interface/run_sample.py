@@ -621,7 +621,7 @@ def _law_sphere(a, cnt, o):
     _X3 = None   # Locator wiring 2026-12-10: the law's expected point per pixel, built once and read by the Law Sphere and the Locator
     if sh:   # wiring edit 2026-12-09 (### WIRE-SPHERE; RULE 0): the law's expected point from the atlas v3 per CpG is THE reading; the 58-type table is gone from the output (git history keeps it)
         _X3 = LS.expect_v3(_Ccpg, umap, sh, mols=_HM) if _Ccpg is not None else None
-        rec, Lay = LS.reading_v3(C, _X3, conv=_qs)
+        rec, Lay = LS.reading_v3(C, _X3, conv=_conv_of(o))   # 2026-12-25: the MEASURED non-conversion (non-CpG, spike-in, plastid), never the retired islands meter
     else: rec, Lay = {"status": "NOT_RUN", "reason": "the law's expected point needs cell shares; neither Stage D21 nor the Deconvolver's tools called a cell"}, None
     rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "none (the sample's islands meter gave none)")); rec["label"] = DV.STATUS_LABEL
     # work_list 1f (2026-12-09): the old hold alarm (bare eps_law with no layout, the fitted self-reference line, measured type positions) is removed;

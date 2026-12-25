@@ -1014,6 +1014,7 @@ def _WDOM_draw(P, seed, n_mol, loose_factor=1.0, bare_factor=1.0, c_f=0.01, w=(0
     return lines, pad(np.where(bare, 1 - level, q_true)), pad(np.where(bare, 1 - level, q_law))
 
 
+_WDOM_CONV = 0.01   # 2026-12-25: the planted conversion false marks c_f = 0.01, given as the measured non-conversion rate the chain removes since 2026-12-12 (stage_percell_law.meter_conversion; nothing removed without it)
 def W_DOMAINS(seeds=10, n_mol=100000, seed0=1):
     """Loose and firm domains of EACH present cell on its own layout (A5), read on the counter's exact expectation (A4), and bare runs with the
     islands meter's excess removed (A8): stage_atlas_layers.domains_and_runs. Bars (a)-(g) in the second results note."""
@@ -1032,14 +1033,14 @@ def W_DOMAINS(seeds=10, n_mol=100000, seed0=1):
             for factor, R in ((1.0, R1), (1.5, R15)):
                 lines, qt, ql = _WDOM_draw(P, 1000 * s + int(10 * factor), n_mol, loose_factor=factor)
                 mols = LS.held_molecules(lines); C = LS.count_pat_cpg(lines, n)
-                dm, rn = AL.domains_and_runs(C, d, shares=sh, mols=mols)
+                dm, rn = AL.domains_and_runs(C, d, shares=sh, mols=mols, conv=_WDOM_CONV)
                 for (c, kind) in sets:
                     rec = dm["cells"][c][kind]; R[(c, kind)].append(rec["reading"]); (ex1 if factor == 1.0 else ex15).append(((c, kind), rec.get("exceedance")))
                     if factor == 1.5: K15[(c, kind)].append(_known_exact(mols, sets[(c, kind)], qt, ql, ww))
                 if factor == 1.0: B1.append(rn["reading"]); B1raw.append(rn["stray_rate"] / rn["law_stray_rate"]); dm1, rn1 = dm, rn
-            lines, _, _ = _WDOM_draw(P, 7000 + s, n_mol, bare_factor=2.0); _, rn2 = AL.domains_and_runs(LS.count_pat_cpg(lines, n), d, shares=sh, mols=LS.held_molecules(lines))   # (e'): planting corrected to the bar as written, new seeds
+            lines, _, _ = _WDOM_draw(P, 7000 + s, n_mol, bare_factor=2.0); _, rn2 = AL.domains_and_runs(LS.count_pat_cpg(lines, n), d, shares=sh, mols=LS.held_molecules(lines), conv=_WDOM_CONV)   # (e'): planting corrected to the bar as written, new seeds
             B2.append(rn2["reading"])
-        dm_none, _ = AL.domains_and_runs(LS.count_pat_cpg(lines, n), d, shares=sh, mols=None)
+        dm_none, _ = AL.domains_and_runs(LS.count_pat_cpg(lines, n), d, shares=sh, mols=None, conv=_WDOM_CONV)
     sem = lambda v: float(np.std(v, ddof=1) / np.sqrt(len(v))); near = lambda v, t: abs(np.mean(v) - t) <= 2 * sem(v)
     cnt = {(c, k): (dm1["cells"][c][k]["domains"], dm1["cells"][c][k]["cpgs_in_domains"]) for (c, k) in sets}
     ok_a = cnt == {("X", "loose"): (3, 9000), ("X", "firm"): (5, 21700), ("Y", "loose"): (2, 10000), ("Y", "firm"): (4, 20700)}

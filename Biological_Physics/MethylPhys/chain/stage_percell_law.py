@@ -353,7 +353,7 @@ def gather_exact(lines, xref, aside=None):
     return out
 
 
-def read_present(lines, xref, shares, params, score_cells, aside=None, r=None):
+def read_present(lines, xref, shares, params, score_cells, aside=None, r=None, conv_kc=1.0):
     """Each scored cell's held score on the present route: roles 1 and 2 fitted, role 3 tagging the origin at the cell's law level; a molecule
     with role-2 calls enters only with a tagging call. The same three-part fit as the unique runs (em_cell), against the law's per-call loss
     over the fitted CpGs, through A_CONTROL_FREE; the person term over the same CpGs."""
@@ -375,6 +375,7 @@ def read_present(lines, xref, shares, params, score_cells, aside=None, r=None):
         if len(mols) < MIN_MOLECULES:
             out[c] = dict(status="NOT_ASSESSABLE", molecules=len(mols), reason=f"fewer than {MIN_MOLECULES} molecules on the present route"); continue
         fit = em_cell(mols, P[j], P[others], w_o, True)
+        if fit is not None and conv_kc != 1.0 and fit.get("rate") is not None: fit = dict(fit, rate=fit["rate"] * conv_kc, se=fit["se"] * conv_kc)   # 2026-12-25: measured non-conversion hides (1 - c) of the losses
         fc = np.concatenate([m[0][m[3]] for m in mols]); fw = np.concatenate([np.full(int(m[3].sum()), m[2]) for m in mols])
         ref_loss = float(np.average(LS.loss_of_eps(EPS[j, fc]), weights=fw)); score = LC.A_CONTROL_FREE(fit["rate"], ref_loss)
         _b = at_bound(fit, ref_loss, True)
@@ -399,6 +400,7 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
     present = [c for c in cells if shares.get(c, 0) > 0]; res = {}
     _det = None if detected is None else {str(x).strip().lower() for x in detected}
     mt = meter_conversion(conv); meter = mt["meter"]   # 2026-12-12: the conversion check only
+    _kc = (1.0 / (1.0 - meter) if mt.get("status") == "OK" and 0.0 <= meter < 0.5 else 1.0)   # 2026-12-25: held losses divided by (1 - c) when c is measured; nothing changes without it
     try: isl = meter_excess(ab, ref, {c: shares[c] for c in present}, params, r=r)   # the islands' excess over the law: a reading, never subtracted
     except Exception as e: isl = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     isl = {("island_excess" if k == "meter" else k): v for k, v in isl.items() if k not in ("what",)}; isl["what"] = ("the sample's mark rate at the CpGs every called cell keeps bare, less the law's strays there: "
@@ -419,6 +421,7 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
             if len(mols) < MIN_MOLECULES:
                 row[tag] = dict(status="NOT_ASSESSABLE", molecules=len(mols), reason=f"fewer than {MIN_MOLECULES} molecules at the cell's unique {tag} runs"); continue
             fit = em_cell(mols, None, P[others], w_o, held)
+            if held and fit is not None and _kc != 1.0 and fit.get("rate") is not None: fit = dict(fit, rate=fit["rate"] * _kc, se=fit["se"] * _kc)   # 2026-12-25: measured non-conversion hides (1 - c) of the losses
             cols = np.concatenate([m[0] for m in mols]); wts = np.concatenate([np.full(len(m[0]), m[2]) for m in mols])
             if held:
                 ref_eps = float(np.average(EPS[j, cols], weights=wts)); ref_loss = float(np.average(LS.loss_of_eps(EPS[j, cols]), weights=wts))   # F702: the law's per-CALL loss, like the fit's
@@ -443,7 +446,7 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
             xref = present_ref(present, ref=ref, r=r)
             if xref is None: present_route = dict(status="NOT_ASSESSABLE", reason="fewer than two present cells with a class layer")
             else:
-                _hp = read_present(lines, xref, {c: shares[c] for c in present}, params, _sc, aside=aside, r=r)
+                _hp = read_present(lines, xref, {c: shares[c] for c in present}, params, _sc, aside=aside, r=r, conv_kc=_kc)
                 for c, v in _hp.items():
                     res[c]["held_present"] = v; res[c]["held"]["route"] = "unique runs"
                     if res[c]["held"].get("status") != "OK" and v.get("status") == "OK":

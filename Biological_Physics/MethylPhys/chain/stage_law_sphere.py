@@ -138,12 +138,15 @@ def exact_sums(mols, E, key, nK, step=1, r=None):
     return dict(step=int(step), obs=B(w * iso, ok), ch=B(w * c, ok), molecules=B(w, ok), chS=B(w * c, s), eS=B(w * Ez, s), moleculesS=B(w, s),
                 oo=B(w * iso * iso, s), oe=B(w * iso * Ez, s), ee=B(w * Ez * Ez, s), e2=B(w * w * Ez * Ez, s), ec2=B(w * w * Ez * c, s), c2=B(w * w * c * c, s))
 
-def exact_ratio(S, m=None):
+def exact_ratio(S, m=None, conv=None):
     """The pooled ratio observed / exact expected over the keys m (all keys when None), with its counting standard error. The observed rate
     is read on every molecule (obs / ch), the expected rate on the molecules carrying the expectation (eS / chS; every molecule when
     step 1). Counting variance: sum w (iso - R E)^2 on the molecules with an expectation, scaled to all. With a step k > 1 the
     expectation's sampling error (the ratio estimator's, (1 - 1/k) sum w^2 (E - r c)^2 / chS^2) is added in quadrature.
-    Returns dict(obs, exp, ch, rate_obs, rate_exp, raw, raw_se, molecules, molecules_with_expectation, step), or None when nothing is expected."""
+    conv: the laboratory's MEASURED non-conversion rate c (non-CpG, spike-in or plastid; never island marks). A lost call reads as held with
+    probability c, so the observed isolated losses are (1 - c) of the true; they are divided by (1 - c) when c is measured (2026-12-25, planted
+    check W_DOMAINS). With no measured c nothing is changed and conv_correction is 1.
+    Returns dict(obs, exp, ch, rate_obs, rate_exp, raw, raw_se, molecules, molecules_with_expectation, step, conv_correction), or None when nothing is expected."""
     g = lambda k: float(np.asarray(S[k])[m].sum()) if m is not None else float(np.asarray(S[k]).sum())
     obs, ch, chS, eS = g("obs"), g("ch"), g("chS"), g("eS")
     if ch <= 0 or chS <= 0 or eS <= 0: return None
@@ -152,8 +155,10 @@ def exact_ratio(S, m=None):
     rel2 = v / obs ** 2 if obs > 0 else 1.0 / xc
     st = int(S.get("step", 1))
     if chS < ch and st > 1: rel2 += (1 - 1 / st) * max(g("e2") - 2 * re * g("ec2") + re * re * g("c2"), 0.0) / chS ** 2 / re ** 2
+    kc = 1.0 / (1.0 - float(conv)) if isinstance(conv, (int, float)) and conv == conv and 0.0 <= conv < 0.5 else 1.0   # measured non-conversion only
+    obs, ro, R = obs * kc, ro * kc, R * kc
     return dict(obs=obs, exp=xc, ch=ch, rate_obs=ro, rate_exp=re, raw=R, raw_se=R * float(np.sqrt(rel2)), molecules=g("molecules"),
-                molecules_with_expectation=g("moleculesS"), step=st)
+                molecules_with_expectation=g("moleculesS"), step=st, conv_correction=kc)
 
 MIN_OPP = 200            # a unit's hold layers are drawn at >= 200 held-error opportunities (as stage_q2_globe)
 PILEUP_X = 10            # edit 218: a unit read deeper than 10 x the sample's median calls per unit is a depth pile-up (repeats), left out of pooled hold
@@ -540,14 +545,15 @@ def reading_v3(C, X, conv=None):
     ma, ca, mb, cb = (np.asarray(C[k], float)[:nU] for k in ("meth_a", "calls_a", "meth_b", "calls_b")); calls = ca + cb
     b = np.where(calls > 0, (ma + mb) / np.maximum(calls, 1), np.nan); okL = (calls >= MIN_CALLS) & np.isfinite(e)
     th = np.where(okL, _theta(b, np.nan_to_num(e, nan=0.5)), np.nan); fl = np.sqrt(np.where(okL, IS.counting_floor(calls, np.nan_to_num(e, nan=0.5)), np.nan))
-    err, opp = (np.asarray(C[k], float)[:nU] for k in ("err", "opp")); okH = (opp >= MIN_OPP) & np.isfinite(ex) & (ex > 0)
+    _kc = 1.0 / (1.0 - float(conv)) if isinstance(conv, (int, float)) and conv == conv and 0.0 <= conv < 0.5 else 1.0   # 2026-12-25: a MEASURED non-conversion rate c hides (1 - c) of the losses; with none, nothing changes
+    err, opp = (np.asarray(C[k], float)[:nU] for k in ("err", "opp")); err = err * _kc; okH = (opp >= MIN_OPP) & np.isfinite(ex) & (ex > 0)
     h = np.where(okH, err / np.maximum(opp, 1), np.nan); odds = np.where(okH & (h > 0), (1 - h) / np.maximum(h, 1e-12), np.nan); kicks = np.log(odds)
     ba = np.where(ca > 0, ma / np.maximum(ca, 1), np.nan); bb = np.where(cb > 0, mb / np.maximum(cb, 1), np.nan)
     okHv = (ca >= MIN_CALLS) & (cb >= MIN_CALLS) & np.isfinite(e); hfl = np.sqrt(np.where(okHv, IS.counting_floor(ca, np.nan_to_num(e, nan=0.5)) + IS.counting_floor(cb, np.nan_to_num(e, nan=0.5)), np.nan))
     XS = X.get("exact")   # F702: per pixel, isolated losses on its qualifying molecules over the counter's exact expectation (MIN_OPP chances)
     if XS is not None:
         okX = (XS["ch"] >= MIN_OPP) & (XS["chS"] > 0) & (XS["eS"] > 0)
-        ro = np.where(okX, XS["obs"] / np.maximum(XS["ch"], 1), np.nan); rex = np.where(okX, XS["eS"] / np.maximum(XS["chS"], 1e-300), np.nan)
+        ro = np.where(okX, _kc * XS["obs"] / np.maximum(XS["ch"], 1), np.nan); rex = np.where(okX, XS["eS"] / np.maximum(XS["chS"], 1e-300), np.nan)
         with np.errstate(invalid="ignore", divide="ignore"): hvr = ro / rex; hv = LC.A_CONTROL_FREE(ro, rex)
     else: hvr = hv = np.full(nU, np.nan)
     Lay = dict(angle_law=th, alarm_law=th / fl, fidelity_law=np.cos(th) ** 2, power_factor=np.cos(th), angle_atlas=np.where(okL & np.isfinite(a), _theta(b, np.nan_to_num(a, nan=0.5)), np.nan),
@@ -568,8 +574,8 @@ def reading_v3(C, X, conv=None):
             hp = float(err[mh].sum() / max(opp[mh].sum(), 1)); od = (1 - hp) / max(hp, 1e-12)
             r.update(held_err=round(hp, 6), kicks_held=round(float(np.log(od)), 4), phi=round(float(LC.PHI_OF_ODDS(od)), 5),
                      coins_per_restore=round(float(LC.COINS_OF_PUSH(push_for_odds(od))), 4), held_opp=int(opp[mh].sum()))
-        rx = exact_ratio(XS, m & ~pile) if XS is not None else None   # F702: the maintenance error rate, observed over the counter's exact expectation
-        XSH = X.get("exact_held"); rxh = exact_ratio(XSH, m & ~pile) if XSH is not None else None   # 2026-12-13: on held-only molecules
+        rx = exact_ratio(XS, m & ~pile, conv=conv) if XS is not None else None   # F702: the maintenance error rate, observed over the counter's exact expectation
+        XSH = X.get("exact_held"); rxh = exact_ratio(XSH, m & ~pile, conv=conv) if XSH is not None else None   # 2026-12-13: on held-only molecules
         if rx is not None:
             r.update(hold_vs_law_all_molecules=round(float(rx["raw"]), 4), hold_vs_law_all_molecules_se=round(float(rx["raw_se"]), 4),
                      hold_vs_law_basis=("held-only molecules (every call held by every cell in the exact expectation), where the law applies per site" if rxh is not None else

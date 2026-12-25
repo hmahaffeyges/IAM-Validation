@@ -175,7 +175,18 @@ def counting_floor(n, e, cap=200):
     m = (n >= 1) & (n <= cap) & np.isfinite(e); nn, ee = n[m].astype(int), e[m]; acc = np.zeros(m.sum())
     for k in range(int(nn.max()) + 1 if len(nn) else 0):
         ok = k <= nn; bb = k / nn[ok]; acc[ok] += binom.pmf(k, nn[ok], ee[ok]) * np.arccos(np.clip(np.sqrt(bb * ee[ok]) + np.sqrt((1 - bb) * (1 - ee[ok])), -1, 1)) ** 2
-    out[m] = acc; out[n < 1] = np.nan; return out
+    out[m] = acc
+    # 2026-12-25 (planted check W_HALVES): above cap the smooth 1/(4n) is a few per cent too small near levels 0 and 1 (2.7 % at e = 0.03,
+    # n = 300); the same exact sum is taken over the binomial's window (mean +- 12 SD, at least 30 outcomes), where all but ~1e-30 of the mass lies
+    m2 = (n > cap) & np.isfinite(e)
+    if m2.any():
+        nn, ee = n[m2].astype(np.int64), e[m2]; sd = np.sqrt(nn * ee * (1 - ee)); lo = np.maximum(0, np.floor(nn * ee - 12 * sd - 15)).astype(np.int64)
+        hi = np.minimum(nn, np.ceil(nn * ee + 12 * sd + 15)).astype(np.int64); acc = np.zeros(len(nn))
+        for j in range(int((hi - lo).max()) + 1):
+            k = lo + j; ok = k <= hi; kk, n_, e_ = k[ok], nn[ok], ee[ok]; bb = kk / n_
+            acc[ok] += binom.pmf(kk, n_, e_) * np.arccos(np.clip(np.sqrt(bb * e_) + np.sqrt((1 - bb) * (1 - e_)), -1, 1)) ** 2
+        out[m2] = acc
+    out[n < 1] = np.nan; return out
 
 def sample_reading(x_by_id, lay, families, b_by_id=None, e_by_id=None, floor_by_id=None):
     """One sample on the information sphere. x_by_id: each site's change from the sample's own expected healthy self, in that site's healthy
