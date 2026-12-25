@@ -4,6 +4,7 @@ _One per day, generated from `CANON/daylogs/` by `CANON/daylog.py`. Each is what
 
 | date | the day |
 |---|---|
+| [2026-12-24](2026-12-24.md) | The Handbook's audit and referee passes complete; the atlas column calibration rebuilt at the held-call term 1; the book's equations of state and long form generated from the one source |
 | [2026-12-23](2026-12-23.md) | The long form made referee-ready; the writer-estimate scripts shipped with it; the work moved to the new chat |
 | [2026-12-14](2026-12-14.md) | The route into each blood cell's own record; every planted cell confirmed on the known answers; the Handbook as a full supplement |
 | [2026-12-13](2026-12-13.md) | The laboratory term placed on held calls; identification rebuilt in Planck's order; every identification tool before any cell's score |

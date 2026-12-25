@@ -1,0 +1,45 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-24",
+ "title": "The Handbook's audit and referee passes complete; the atlas column calibration rebuilt at the held-call term 1; the book's equations of state and long form generated from the one source",
+ "set_out": "Finish the Handbook passes, carry the agreed gauge wording everywhere, rebuild the column calibration at term 1, bring the book up to date from IAM-Web and confirm its web edition",
+ "open_at_turnover": "The web edition's chapter-by-chapter test builds; the rest of the book step; then the Decoder and SOP clean-up, sealed test plans and the first-visit audit",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "Ran, and how each came out",
+   "entries": [
+    {
+     "title": "Atlas column calibration at the held-call term 1",
+     "what": "Atlas column calibration at the held-call term 1",
+     "status": "development",
+     "outcome": "173 libraries over 73 columns, median 0.9916; 20 columns flagged; the retired term 0.9193 gone from every bundle",
+     "reference": "IAM Sequencing Atlas (sequencing atlas v3; the column calibration reads its own libraries)",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-24.md"
+    },
+    {
+     "title": "Handbook audit and referee passes",
+     "what": "Handbook audit and referee passes",
+     "status": "development",
+     "outcome": "honest limits and corrections written into the rows; B05, E04, B03, B27, K21, K22, K24, AT03 corrected against the code",
+     "reference": "none (not a reading against healthy): a documentation audit",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-24.md"
+    },
+    {
+     "title": "The book from the one source",
+     "what": "The book from the one source",
+     "status": "development",
+     "outcome": "the equations of state chapter and the long-form appendix generated from IAM-Web; verify_book.py passes; the web edition's build under test",
+     "reference": "none (not a reading against healthy): a documentation build",
+     "record": "Biological_Physics/MethylPhys/daylogs/2026-12-24.md"
+    }
+   ]
+  }
+ ]
+}
