@@ -497,7 +497,7 @@
 "mode": "every run of its route",
 "name": "Array Globe: where on the genome the sample departs",
 "role": "result",
-"description": "Each site's departure from its expected state in reference widths, oriented as the gauge reads (positive = more writing), laid on the array sky; blocks whose departure exceeds the false-discovery cut are called, with their genes (R09).",
+"description": "Each site's departure from its expected state in reference widths, oriented as the gauge reads (positive = less fidelity), laid on the array sky; blocks whose departure exceeds the false-discovery cut are called, with their genes (R09).",
 "rows": [
 {
 "id": "AV06",
@@ -557,7 +557,7 @@
 "mode": "every run of its route",
 "name": "Array blocks changed, by direction",
 "role": "result",
-"description": "Changed blocks split right of the expected state (more writing) and left.",
+"description": "Changed blocks split right of the expected state (less fidelity) and left.",
 "rows": [
 {
 "id": "AV06",
@@ -1497,7 +1497,7 @@
 "mode": "every run of its route",
 "name": "De novo reading (bare side)",
 "role": "result",
-"description": "The sample's stray writing at unmethylated CpGs over the law's for this sample; 1 on the law, right of 1 more writing (D01).",
+"description": "The sample's stray writing at unmethylated CpGs over the law's for this sample; 1 on the law, right of 1 less fidelity (D01).",
 "rows": [
 {
 "id": "D01",
@@ -3670,7 +3670,7 @@
 "mode": "every run of its route",
 "name": "U/X/M molecule fractions on the law",
 "role": "result",
-"description": "Each molecule's most likely law state: bare, held, or the coin flip of the full surface.",
+"description": "Each molecule's most likely law state: bare, held, or equal odds of the full surface.",
 "rows": [
 {
 "id": "C15",
@@ -3810,7 +3810,7 @@
 "mode": "every run of its route",
 "name": "Blocks changed, by direction",
 "role": "result",
-"description": "Changed blocks split right of the law (more writing) and left (less), by chromosome.",
+"description": "Changed blocks split right of the law (less fidelity) and left (more fidelity), by chromosome.",
 "rows": [
 {
 "id": "R09",
@@ -6255,7 +6255,7 @@
 "mode": "every run of its route",
 "name": "Maintenance error rate (whole sample)",
 "role": "result",
-"description": "Held errors over the law's expectation for this mixture, each cell at its own layout; 1 on the law, right of 1 more writing (C01).",
+"description": "Held errors over the law's expectation for this mixture, each cell at its own layout; 1 on the law, right of 1 less fidelity (C01).",
 "rows": [
 {
 "id": "A05",
@@ -6935,7 +6935,7 @@
 "mode": "every run of its route",
 "name": "Maintenance error rate on IAM's Law",
 "role": "result",
-"description": "Counted held losses over the law's expected losses in the counter's exact expectation; 1 on the law, right of 1 more writing.",
+"description": "Counted held losses over the law's expected losses in the counter's exact expectation; 1 on the law, right of 1 less fidelity.",
 "rows": [
 {
 "id": "C01",

@@ -828,7 +828,7 @@
    "field_name": "De novo score vs the cell type's reference D (sigma)",
    "sphere_name": "Bare-side score",
    "units": "sigma",
-   "reference": "0 (right of 0 = more writing)",
+   "reference": "0 (right of 0 = less fidelity)",
    "basis": "DERIVED",
    "law_link": "IAM's Law, links 1 and 2",
    "chain_key": "bare_side.score",
@@ -1397,7 +1397,7 @@
   {
    "id": "H09",
    "family": "H",
-   "field_name": "Ceiling (coin flip at every identity site)",
+   "field_name": "Ceiling (equal odds at every identity site)",
    "sphere_name": "Ceiling",
    "units": "bits",
    "reference": "the entropy ratio 3.03 (neutrophils); the maintenance error rate 0.5/eps(L)",
@@ -1694,5 +1694,5 @@
    "platform": "sequencing"
   }
  ],
- "sha256_12": "983bafde6b2e"
+ "sha256_12": "b8bf7533a20f"
 }
