@@ -373,7 +373,7 @@ Each file's sha256 is its fingerprint at this build. 'Named in' lists the chain 
 
 | File | Bytes | sha256 (first 16) | What is inside | Named in |
 |---|---|---|---|---|
-| README.md | 625 | `01de8c678d7ce9e9` | - | stage_iamcell_atlas.py, wire_checks.py |
+| README.md | 588 | `af3d71992f4b46d2` | - | stage_iamcell_atlas.py, wire_checks.py |
 | build_healpix_mapping.py | 2,847 | `d48345b2fd2b2011` | - | no chain code |
 | iamatlas_cpg_to_healpix_nside128.npz | 3,525,243 | `df9d0e56e6e74ac1` | arrays: cpg_id (483092,), pixel (483092,), nside (), n_missing (), chr_key (483092,) | stage_4_6_patient_cmb.py, stage_toolkit.py |
 | presence_floors_v1.json | 408 | `8028199c8ffbd981` | JSON, keys: floors | stage_4_6_patient_cmb.py |

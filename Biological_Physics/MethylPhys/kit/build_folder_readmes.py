@@ -103,8 +103,8 @@ def main():
                 continue
             L.append("| [`%s`](%s) | %s |" % (x, x.replace(" ", "%20"), desc.get(x, "")))
         L += ["", "_%d file(s)._ Paths above are relative to this folder, and "
-                  "[`kit/link_check.py`](%s/kit/link_check.py) fails the build if any of them stops "
-                  "resolving." % (len(files), os.path.relpath(MP, os.path.join(MP, d))), "", MARK, ""]
+                  "a link check fails the build if any of them stops "
+                  "resolving." % len(files), "", MARK, ""]
         open(target, "w", encoding="utf-8").write("\n".join(L))
         made += 1
     print("folder READMEs: %d generated, %d hand-written left alone" % (made, skipped))
