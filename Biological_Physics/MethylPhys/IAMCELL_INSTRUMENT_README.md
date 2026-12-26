@@ -4,6 +4,8 @@ This folder is the instrument: the program that reads a DNA methylation sample o
 
 **Contents:** [Folders](#folders) · [What you need](#what-you-need) · [Quick start](#quick-start) · [Inputs](#inputs) · [What a run writes](#what-a-run-writes) · [How a sample travels through the chain](#how-a-sample-travels-through-the-chain) · [Reference files](#reference-files) · [Checking the instrument](#checking-the-instrument) · [Large inputs](#large-inputs) · [Where everything is explained](#where-everything-is-explained)
 
+<a id="folders"></a>
+
 ## Folders
 
 | Folder | What it holds | Files |
@@ -17,11 +19,15 @@ This folder is the instrument: the program that reads a DNA methylation sample o
 | [`doors/data/DEV_ATLAS_V21_01/`](doors/data/DEV_ATLAS_V21_01) | the transfer between the array scale and the sequencing scale | 4 |
 | [`doors/data/DEV_ERASE_01/`](doors/data/DEV_ERASE_01) | alignment of raw reads on GitHub machines, for the raw-reads route | 3 |
 
+<a id="what-you-need"></a>
+
 ## What you need
 
 - **Python 3.11** and the packages in [`chain/requirements.txt`](chain/requirements.txt): `pip install -r IAMCell_Instrument/chain/requirements.txt`.
 - **Arrays** (450K, EPIC v1, EPIC v2) need nothing else to download: IAM-Atlas v2.1, the array atlas, is in [`atlas/v2.1`](atlas/v2.1/README.md). EPIC v2 raw files are calibrated with R and Bioconductor's SeSAMe; 450K and EPIC v1 need only Python.
 - **Sequencing** (whole-genome bisulfite or enzymatic) is read on the sequencing atlas v3, published on Zenodo ([10.5281/zenodo.25001829](https://doi.org/10.5281/zenodo.25001829)): about 26 GB unpacked. Plan on 16 to 32 GB of memory for a whole genome.
+
+<a id="quick-start"></a>
 
 ## Quick start
 
@@ -47,6 +53,8 @@ python3 IAMCell_Instrument/chain/interface/run_sample.py --help
 
 The fetch checks every archive against the record's checksums, unpacks it where the chain looks, and can be started again after a stop: it skips what is already unpacked. The chain will not read a sequenced sample on a partial atlas: it stops and names the archives still missing.
 
+<a id="inputs"></a>
+
 ## Inputs
 
 Each kind of input the one command takes (the full list of options, with what each one does and cannot do, is in the [Handbook, chapter 7](../5_Explanatory_Supplement/handbook/HB_7_running_iamcell.md)):
@@ -70,6 +78,8 @@ Each kind of input the one command takes (the full list of options, with what ea
 | `--alignment-qc` | a JSON from the alignment step with its conversion rate and duplicate fraction, read by intake |
 | `--seq-beta` | a .beta file of per-CpG counts (hg19 CpG numbering), or CALL.bw,COV.bw, a GRCh38 bigWig pair of per-CpG levels and coverage: read as the sample's values at IAM-Atlas v2.1's sites; every reading but those that need molecules (Maintenance reading, the counter); with --seq-values N, sites with fewer than N reads have no value |
 
+<a id="what-a-run-writes"></a>
+
 ## What a run writes
 
 - **The report** (`--out`, HTML), with a researcher PDF and a plain PDF beside it.
@@ -77,6 +87,8 @@ Each kind of input the one command takes (the full list of options, with what ea
 - **A ledger row** (`evidence_ledger.jsonl`): one line per run, so a series of samples can be followed over time.
 
 If a run stops, it still writes a stop bundle that names the reason.
+
+<a id="how-a-sample-travels-through-the-chain"></a>
 
 ## How a sample travels through the chain
 
@@ -86,6 +98,8 @@ If a run stops, it still writes a stop bundle that names the reason.
 4. **Report.** The bundle and report are written, every reading with its interval.
 
 Stage by stage, with the file that runs each: [`chain/README.md`](chain/README.md). How each kind of sample is read: [HOW_EACH_SAMPLE_IS_READ](../5_Explanatory_Supplement/HOW_EACH_SAMPLE_IS_READ.md). Every function, explained: the [Chain Decoder](../5_Explanatory_Supplement/IAMCell_Chain_Decoder.md).
+
+<a id="reference-files"></a>
 
 ## Reference files
 
@@ -123,6 +137,8 @@ Every file the chain reads at run time sits in [`chain/Runtime Matrices`](chain/
 | [`Variant_Mask/`](chain/Runtime%20Matrices/Variant_Mask/README.md) | variant mask | 3 |
 | [`Where/`](chain/Runtime%20Matrices/Where/README.md) | the Locator: per-place rates, nulls, gene relation (promoter genes within 2 kb, CpG-island context; build_where_genes_v2.py) | 30 |
 
+<a id="checking-the-instrument"></a>
+
 ## Checking the instrument
 
 Every part of the chain has a planted check: a sample built with a known answer, run through the chain, and compared with that answer. Run them yourself:
@@ -134,9 +150,13 @@ python3 tools/run_checks.py --names W1,W2 --out xout/checks.txt
 
 Or run all of them on GitHub's machines from the repository's Actions page (the planted-checks workflow, [`planted_checks.yml`](../.github/workflows/planted_checks.yml)), one machine per batch. A check that needs the full sequencing atlas and finds none is written as NEEDS_ATLAS rather than failed.
 
+<a id="large-inputs"></a>
+
 ## Large inputs
 
 Raw reads and big public datasets have their own routes into the one command: raw reads aligned on up to 20 GitHub machines from their run accessions (with [`doors/data/DEV_ERASE_01`](doors/data/DEV_ERASE_01)); published per-CpG tables read one sample per job; GEO molecule files fetched by accession (`--geo-pat`). Each route is described in the [Handbook's annex](../5_Explanatory_Supplement/handbook/HB_A_annexes.md).
+
+<a id="where-everything-is-explained"></a>
 
 ## Where everything is explained
 
