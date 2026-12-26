@@ -82,7 +82,8 @@ def W_SET_ASIDE_BLACKLIST():
     file absent the bit is not named and nothing more is set aside."""
     import gzip, tempfile, stage_atlas_layers as AL, wire_checks as WC
     n = 13000; d, P = WC._WAL_atlas(n); f = os.path.join(tempfile.mkdtemp(), "bl.bed.gz")
-    with gzip.open(f, "wt") as fh: fh.write("chr1\t9000\t18000\tHigh Signal Region\nchr1\t45000\t45900\tLow Mappability\nchr2\t0\t100000\tHigh Signal Region\n")
+    o = WC._WAL_POS0   # the planted regions follow the synthetic atlas wherever it sits (it was moved off the real blacklist region)
+    with gzip.open(f, "wt") as fh: fh.write(f"chr1\t{o + 9000}\t{o + 18000}\tHigh Signal Region\nchr1\t{o + 45000}\t{o + 45900}\tLow Mappability\nchr2\t0\t100000\tHigh Signal Region\n")
     _bl = AL.BLACKLIST
     try:
         AL.BLACKLIST = None; mk0, _ = AL.mask_index(d, n)
