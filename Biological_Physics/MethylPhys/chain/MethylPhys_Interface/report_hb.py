@@ -12,7 +12,7 @@ is the chain's own, read from the bundle.
 import os, json, math, html, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HANDBOOK_URL = "https://github.com/hmahaffeyges/IAMCell/blob/main/IAMCELL_INSTRUMENT_HANDBOOK.md"
+HANDBOOK_URL = "https://github.com/hmahaffeyges/IAMCell/blob/main/IAMCell_Instrument_Handbook.md"
 KIND_TITLE = {"identification": "Identification: which cells are present", "reading on IAM's Law": "Readings on IAM's Law",
               "location": "Location: where on the genome", "fragments": "Fragments",
               "the run's own meters and calibration": "The run's own meters, intake and calibration", "run record": "The run record"}
