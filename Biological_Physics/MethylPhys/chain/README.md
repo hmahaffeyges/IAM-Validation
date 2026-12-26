@@ -16,9 +16,9 @@ Step order **as the code calls it**: [`../doors/CHAIN_SEQUENCE.md`](../doors/CHA
 | 1 calibration | raw IDAT pair to beta (methylprep noob), probes at background removed | [`stage_1_idat_calibration.py`](stage_1_idat_calibration.py) |
 | platform check | EPIC v1 only (array type from Stage 0; more than 700,000 probes; no EPIC v2 names) | [`conductor_v3.py`](conductor_v3.py) `platform_refusal` |
 | 2 composition, blood groups | NNLS over the 963 markers of the 8 purified EPIC blood groups | `conductor_v3.stage_a_composition` |
-| 5 Met-A | neutrophils: isolated cells against their healthy reference; whole blood against the composition-matched healthy expectation | `conductor_v3.stage_m_isolated`, `stage_m_blood`; [`stage_m_met_a.py`](stage_m_met_a.py) |
-| 6 C-score | clustering of the departures in genomic order (no band yet) | `conductor_v3.stage_mc_cscore` |
-| 7 IAM-A | single-molecule reading from a `.pat` file or a per-site table (pipeline required) | [`stage_q_iam_a.py`](stage_q_iam_a.py) |
+| 5 Methylation entropy reading | neutrophils: isolated cells against their healthy reference; whole blood against the composition-matched healthy expectation | `conductor_v3.stage_m_isolated`, `stage_m_blood`; [`stage_m_met_a.py`](stage_m_met_a.py) |
+| 6 Clustering reading | clustering of the departures in genomic order (no band yet) | `conductor_v3.stage_mc_cscore` |
+| 7 Maintenance reading | single-molecule reading from a `.pat` file or a per-site table (pipeline required) | [`stage_q_iam_a.py`](stage_q_iam_a.py) |
 | 8 same-run tare | A_rel against at least 3 same-run healthy references | `conductor_v3.stage_t_tare` |
 | 9 noise gate | noise index N; the gauge state is withheld above N_max when untared | `conductor_v3.noise_index`, `noise_gate` |
 | 13 report | one HTML page and the JSON bundle; one ledger row per run | [`MethylPhys_Interface/report_v3.py`](MethylPhys_Interface/report_v3.py) |
@@ -32,11 +32,11 @@ blood_composition_EPIC_v1.json, noise_sites_EPIC_v1.json, noise_gate_EPIC_v1.jso
 ## Run
 
 ```
-python3 chain/MethylPhys_Interface/run_sample.py --grn S_Grn.idat.gz --red S_Red.idat.gz --specimen "whole blood" \
+python3 chain/Interface/run_sample.py --grn S_Grn.idat.gz --red S_Red.idat.gz --specimen "whole blood" \
   --array-type EPIC_v1 --sex F --age 52 --id S001 --out reports/S001.html
 # --sex and --age are optional (recorded when given; NOT_DECLARED otherwise). Specimens: whole blood or isolated neutrophils.
 # pass 2 of a batch, with the same-run healthy references from pass 1:
-python3 chain/MethylPhys_Interface/run_sample.py ... --slide-ref-table refs.csv
+python3 chain/Interface/run_sample.py ... --slide-ref-table refs.csv
 ```
 
 Every run writes the **report** (`--out`), the **bundle** beside it (`_bundle.json`) and one **ledger row** (`evidence_ledger.jsonl`, or `--ledger`).
@@ -48,5 +48,4 @@ Every run writes the **report** (`--out`), the **bundle** beside it (`_bundle.js
   a constructed whole-blood specimen and a constructed sequencing table, and the manual build. Exit 0 only when every check passes
   ([`../kit/release_check.py`](../kit/release_check.py) runs it).
 - [`build_all.py`](build_all.py) - regenerates the chain sequence, the manual, the repository inventory, the RUNBOOK block and the folder READMEs.
-- [`guarded_push.sh`](guarded_push.sh) - canon check, build_all, release check, then commit and push.
 - Environment: [`requirements.txt`](requirements.txt) (Python 3.11, methylprep 1.7.1, numpy 1.26.4, pandas 1.5.3).

@@ -59,6 +59,7 @@ def head_html(root, theme_default, title, extra=""):
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
+<link rel="icon" type="image/png" href="{root}static/brand/iamcell_icon.png">
 <link rel="stylesheet" href="{root}static/themes.css">
 <link rel="stylesheet" href="{root}static/site.css">
 <script src="{root}static/site.js"></script>
@@ -95,6 +96,7 @@ def front_page(site, parts, sub="read"):
 <div class="iam-banner" style="background-image:url({R}art/web_banner.jpg)" role="img" aria-label="The four skies of the book joined">
 <div class="cap"><h1>{TITLE}</h1><p>{SUBTITLE} &mdash; {SUBSUB}</p></div></div>
 <main class="iam-main iam-front" id="content">
+<p class="iam-logo"><img src="{R}static/brand/iamcell_logo_web.jpg" alt="IAMCell: Physics of Informational Fidelity, Metrology of the Methylome" style="width:100%;max-width:1000px;display:block;margin:0 auto 1.2rem;border-radius:10px"></p>
 <p><b>{AUTHOR}</b></p>
 <p class="iam-claim">One law of physics from the qubit to the genome to the cosmic horizon. Every derivation in the book is checked by one command that anyone can run.</p>
 <div class="iam-runall-front"><p><button class="iam-run iam-btn" type="button" data-part="all">Run every check</button></p>
