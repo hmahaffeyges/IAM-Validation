@@ -26,5 +26,5 @@ for g in (0.25, 0.5, 1.0, 2.0, 4.0):
 # 3. the textbook tables' own inconsistency
 dG0_AK = -30.5 - (-64.8 + 30.5)
 out(f"textbook standard values imply dG0_AK = {dG0_AK:+.1f} kJ/mol (K_AK = {math.exp(-dG0_AK / (R * 298.15)):.2f} at 25 C); measured K_AK is near 1")
-out("measured: pooled healthy intercept 0.04526 (95 % 0.04375-0.04657); canon E_hold 3.084 kT")
+out("measured: pooled healthy intercept 0.04526 (95 % 0.04375-0.04657), against the law's held error at 1.0 x K above")
 open(os.path.join(H, "sam_cost_ak_summary.txt"), "w").write("\n".join(OUT) + "\n")

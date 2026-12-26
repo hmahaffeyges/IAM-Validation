@@ -21,6 +21,11 @@ PAIRS = [("A_cell", "A_se"), ("B_cell", "B_se"), ("hold_vs_law", "hold_vs_law_se
 E = html.escape
 
 
+def _gauge_words(t):
+    """The public gauge words on everything the report prints, bundle text included: left of 1 more fidelity, right of 1 less fidelity, the ceiling equal odds."""
+    import re as _re
+    for a, b in ((r"(?i)\ba c[o]in[- ]flip\b", "equal odds"), (r"(?i)\bc[o]in[- ]flip\b", "equal odds"), (r"\bmore writing\b", "less fidelity"), (r"\bless writing\b", "more fidelity")): t = _re.sub(a, b, t)
+    return t
 def _anch(u): return "res-" + u.lower().replace(".", "-").replace("_", "-")
 
 
@@ -112,7 +117,7 @@ def gauge_svg(v, se, x):
         if t: s.append(f'<line x1="{X(t):.1f}" x2="{X(t):.1f}" y1="12" y2="38" stroke="#333"/><text x="{X(t):.1f}" y="52" font-size="10" text-anchor="middle">{lab} {_fmt(t) if lab != "1" else ""}</text>')
     s.append(f'<circle cx="{X(v):.1f}" cy="25" r="5" fill="#c0392b"/>')
     if se: s.append(f'<line x1="{X(max(v - 2 * se, 1e-30)):.1f}" x2="{X(v + 2 * se):.1f}" y1="25" y2="25" stroke="#c0392b" stroke-width="2"/>')
-    s.append(f'<text x="20" y="72" font-size="11">left: less writing, toward the lower fixed point · right: more writing, toward the full surface · green: operating range (k = 2)</text></svg>')
+    s.append(f'<text x="20" y="72" font-size="11">left: more fidelity, toward the lower fixed point · right: less fidelity, toward the full surface · green: operating range (k = 2)</text></svg>')
     z0, z1 = min(band[0], v - 2 * (se or 0), 0.5) * 0.95, max(band[1], v + 2 * (se or 0), 1.5) * 1.05
     Z = lambda t: 20 + (t - z0) / (z1 - z0) * (W - 40)
     z = [f'<svg width="{W}" height="44" viewBox="0 0 {W} 44" role="img" aria-label="zoom"><line x1="20" x2="{W - 20}" y1="18" y2="18" stroke="#999"/>',
@@ -120,7 +125,7 @@ def gauge_svg(v, se, x):
          f'<line x1="{Z(1):.1f}" x2="{Z(1):.1f}" y1="6" y2="30" stroke="#333"/><text x="{Z(1):.1f}" y="40" font-size="10" text-anchor="middle">1</text>']
     if se: z.append(f'<line x1="{Z(v - 2 * se):.1f}" x2="{Z(v + 2 * se):.1f}" y1="18" y2="18" stroke="#c0392b" stroke-width="3"/>')
     z.append(f'<circle cx="{Z(v):.1f}" cy="18" r="5" fill="#c0392b"/><text x="{Z(v):.1f}" y="40" font-size="10" text-anchor="middle">{_fmt(v)}</text></svg>')
-    flag = "inside the operating range" if band[0] <= v <= band[1] else ("outside the operating range, right of 1 (more writing)" if v > band[1] else "outside the operating range, left of 1 (less writing)")
+    flag = "inside the operating range" if band[0] <= v <= band[1] else ("outside the operating range, right of 1 (less fidelity)" if v > band[1] else "outside the operating range, left of 1 (more fidelity)")
     return "".join(s) + "".join(z) + f'<p class="flag">Operating range {band[0]:.3f} to {band[1]:.3f}; this reading is {flag}. An exceedance is re-checked and monitored, never a diagnosis.</p>'
 
 
@@ -212,7 +217,7 @@ def gauge_block(v, se, unit):
         if t: g.append(f'<line x1="{X(t):.1f}" x2="{X(t):.1f}" y1="10" y2="42" stroke="#222"/><text x="{X(t):.1f}" y="56" font-size="10" text-anchor="middle">{lab}{(" " + _fmt(t)) if lab != "1" else ""}</text>')
     if se: g.append(f'<line x1="{X(max(v - 2 * se, 1e-30)):.1f}" x2="{X(v + 2 * se):.1f}" y1="26" y2="26" stroke="#111" stroke-width="2"/>')
     g.append(f'<circle cx="{X(v):.1f}" cy="26" r="6" fill="#c0392b" stroke="#fff"/>')
-    g.append('<text x="20" y="80" font-size="11">left: less writing (toward the floor) · right: more writing (toward the full surface) · green: operating range against the law (k = 2)</text></svg>')
+    g.append('<text x="20" y="80" font-size="11">left: more fidelity (toward the floor) · right: less fidelity (toward the full surface) · green: operating range against the law (k = 2)</text></svg>')
     z0, z1 = min(a1, a2, v - 2 * (se or 0)) * 0.97, max(b1, b2, v + 2 * (se or 0)) * 1.03
     Z = lambda t: 20 + (t - z0) / (z1 - z0) * (W_ - 40)
     zz = [f'<svg width="{W_}" height="52" viewBox="0 0 {W_} 52" role="img" aria-label="zoom"><line x1="20" x2="{W_ - 20}" y1="20" y2="20" stroke="#999"/>',
@@ -222,7 +227,7 @@ def gauge_block(v, se, unit):
     if se: zz.append(f'<line x1="{Z(v - 2 * se):.1f}" x2="{Z(v + 2 * se):.1f}" y1="20" y2="20" stroke="#111" stroke-width="3"/>')
     zz.append(f'<circle cx="{Z(v):.1f}" cy="20" r="6" fill="#c0392b" stroke="#fff"/><text x="{Z(v):.1f}" y="46" font-size="10" text-anchor="middle">{_fmt(v)}</text></svg>')
     inside = a1 <= v <= b1
-    where = "inside the operating range" if inside else ("an exceedance, right of 1 (more writing)" if v > b1 else "an exceedance, left of 1 (less writing)")
+    where = "inside the operating range" if inside else ("an exceedance, right of 1 (less fidelity)" if v > b1 else "an exceedance, left of 1 (more fidelity)")
     wtxt = (f"person-to-person width W = {W:.3f} in ln ({side} side)" if W else "counting uncertainty only (no person width is set for this reading)")
     txt = (f"<p class='flag'><b>Operating range against the law (GUM, k = 2):</b> {a1:.3f} to {b1:.3f} = 1 × exp(± 2 √(u² + W²)), u = {u:.4f} (this sample's own relative SE), {wtxt}. "
            f"This reading, {_fmt(v)}, is <b>{where}</b>; an exceedance is re-checked and monitored, never a diagnosis.<br>"
@@ -394,7 +399,7 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
     if views: H.append("<h2 id='views'>Appendix: the sample on the Globe and the Information Sphere</h2><p>Drag to turn; choose a layer; the slider hides small departures. "
                        "The same viewers as the IAM webpage, filled from this run's own files.</p>" + views)
     H.append("<h2 id='other'>Results of the other route</h2><p class='flag'>" + E("; ".join(r["name"] or r["unit"] for k in C["kinds"] for r in other[k])) + "</p></body></html>")
-    open(out_html, "w", encoding="utf-8").write("\n".join(H))
+    open(out_html, "w", encoding="utf-8").write(_gauge_words("\n".join(H)))
     n = sum(len(v) for v in secs.values()) + sum(len(v) for v in other.values())
     assert n == len(C["results"]), f"report: {len(C['results']) - n} catalog results have no place"
     return dict(entries=n, shown=shown, not_assessed=notas, other_route=sum(len(v) for v in other.values()), route=route)

@@ -241,7 +241,7 @@ def _figs(o, base):
     if q.get("maintenance_error_rate") is not None and q.get("operating_range") and q.get("floor") is not None:   # wiring 2026-12-09 (### WIRE-MAINT): the one maintenance reading, from its block
         F["iam_a"] = RF.gauge_png(base + "_gauge_maintenance.png", "maintenance error rate", float(q["maintenance_error_rate"]), float(q["floor"]), float(q["ceiling"]),
                                   (float(q["operating_range"][0]), float(q["operating_range"][1])), "the sample against IAM's Law at its own layout", str(q.get("state") or ""),
-                                  ends=("0  lower fixed point\nthe least error one ATP can buy; no reading falls below it", "{ceiling:.2f}  upper fixed point\nevery identity site at a coin flip"),
+                                  ends=("0  lower fixed point\nthe least error one ATP can buy; no reading falls below it", "{ceiling:.2f}  upper fixed point\nevery identity site at equal odds"),
                                   ref_text="1  reference point (IAM's Law)", band_text="operating range around 1, the reference point from IAM's Law", needle_ha="auto")
     k = o.get("coupling_a") or {}
     if k.get("A") is not None and k.get("ceiling") and (k.get("band") or {}).get("lo") is not None:
@@ -272,7 +272,7 @@ def physics_rows(o):
                      f"In bits: H(&epsilon;) = {_H(e):.3f} bits per site. Holding energy E/kT = ln((1&minus;&epsilon;)/&epsilon;) = {float(LC.E_OF_EPS(e)):.2f}. "
                      f"<b>Gauge: lower fixed point {_sci(float(q['floor']))} &middot; reference point 1 &middot; upper fixed point {float(q['ceiling']):.2f}.</b> The reference point is IAM's Law from M = {M:.2f}, never control samples; "
                      f"the operating range {q['operating_range'][0]:.3f} to {q['operating_range'][1]:.3f} is the sample's own counting plus the person-to-person width (k = 2). "
-                     "The upper fixed point: every identity site at a coin flip (the full surface)."))
+                     "The upper fixed point: every identity site at equal odds (the full surface)."))
     if m.get("A") is not None and str(m.get("state", "")).startswith("withheld"):
         rows.append(("Met-A", "No reading: the noise gate withheld the state on this array (" + E(str(m["state"]).split(":", 1)[-1].split("(")[0].strip()) + ").",
                      "A reading is given only when enough of the array's noise sites are measured to show the array is clean enough to read."))
@@ -603,8 +603,8 @@ def build_v4_retired(o, out, sid):   # the retired v4 report: off the button sin
 
 
 # ===== IAMCell one-button report (2026-12-11): the cell's writing on IAM's Law =====
-# The report reads WRITING on the cell's surface. Left end the floor 1/(1 + e^M), the least writing a cell can run on; 1, the law's reference
-# point, in the middle; right of 1 more writing toward the full surface; right end the ceiling, every identity site at a coin flip. Every
+# The report reads WRITING on the cell's surface. Left end the floor 1/(1 + e^M), the lowest error a held mark can have; 1, the law's reference
+# point, in the middle; right of 1 less fidelity toward the full surface; right end the ceiling, every identity site at equal odds. Every
 # fixed point comes from stage_law_constants (LC); every printed number is read from the bundle (its key is printed beside it) or computed
 # from a bundle value by a named law-module function. A reading the bundle lacks is printed as 'not in this bundle', never dropped.
 NIB = "not in this bundle"
@@ -615,6 +615,7 @@ _SWAP = ((r"(?i)needlet internal linear combination \(NILC\)", "constrained inte
          (r"\bC-?[Ss]cores?\b", "clustering of departures"), (r"\bMet-A\b", "methylation entropy"), (r"\bIAM-A\b", "maintenance error rate"),
          (r"\bGroup-A\b", "group shift"), (r",?\s*\b(?:finding |register )?F\d{3,4}\b", ""), (r",?\s*--dev-[\w-]+", ""), (r"\(\s*\)", ""), (r"IAM chain v4", "the chain"), (r"chain v4", "the chain"), (r"\bhealthy\b", "reference"), (r"\bHealthy\b", "Reference"),
          (r"\bHEALTHY\b", "REFERENCE"), (r"\bpercentile\b", "quantile"),
+         (r"(?i)\ba c[o]in[- ]flip\b", "equal odds"), (r"(?i)\bc[o]in[- ]flip\b", "equal odds"), (r"\bmore writing\b", "less fidelity"), (r"\bless writing\b", "more fidelity"),
          (r"(?i)\bKoide's (?:number|balance|relation|Q)\b", "the restore balance"), (r"(?i)\bKoide (?:balance|number|Q)\b", "restore balance"), (r"\bKoide\b", "restore balance"))
 def words(t):
     """Bundle text printed in the report, in the instrument database's names (retired names and 'healthy' replaced)."""
@@ -642,7 +643,7 @@ def _sci_t(v): return NIB if v is None else (f"{v:.3e}" if (v != 0 and abs(v) < 
 CELLNAME = {"cd4 t cells": "CD4 T cells", "cd8 t cells": "CD8 T cells", "nk cells": "NK cells", "b cells": "B cells", "memory b cells": "memory B cells", "naive cd8 t cells": "naive CD8 T cells", "t central memory cd4": "central memory CD4 T cells"}
 def cname(c): return CELLNAME.get(str(c), str(c))
 
-# --- the gauge's ends, each from the reading's own formula evaluated at the law's floor and at a coin flip (LC.FLOOR, LC.CEILING_EPS) ---
+# --- the gauge's ends, each from the reading's own formula evaluated at the law's floor and at equal odds (LC.FLOOR, LC.CEILING_EPS) ---
 _TLAB = [None]
 def lab_term(o):
     """The laboratory term the bundle's readings were made with (iam_a.laboratory_term, else the Law Sphere's lab_term); the law module's when the bundle has none."""
@@ -667,13 +668,13 @@ def _rng(band):
 def state_of(v, band):
     if v is None: return NIB
     if band is None: return "no operating range in this bundle"
-    if v > band[1]: return "exceedance right of 1 (more writing)"
-    if v < band[0]: return "exceedance left of 1 (less writing)"
+    if v > band[1]: return "exceedance right of 1 (less fidelity)"
+    if v < band[0]: return "exceedance left of 1 (more fidelity)"
     return "inside the operating range"
 def position(v, fl, cl):
     """How far along its half of the gauge the reading sits (log scale): + toward the ceiling, - toward the floor."""
     if v is None or v <= 0: return NIB
-    if v > cl: return f"beyond the ceiling ({v / cl:.2f} x the ceiling): the rate is past a coin flip; check the cell's identity at these runs"
+    if v > cl: return f"beyond the ceiling ({v / cl:.2f} x the ceiling): the rate is past equal odds; check the cell's identity at these runs"
     if v < fl: return "below the floor"
     return f"{100 * math.log(v) / math.log(cl):+.1f} % of the way to the ceiling" if v >= 1 else f"{100 * math.log(v) / math.log(fl):.1f} % of the way to the floor"
 
@@ -783,7 +784,7 @@ def law_rows(o, sid=None):
         add(("p", f"{words(ec.get('label'))[:1].upper()}{words(ec.get('label'))[1:]}. Scored: {words(ec.get('scored_only'))}. Maintenance (held side): the cell's maintenance error rate at methylated CpGs over the law's at the cell's own layout, "
                   f"on the laboratory term (LC.A_CONTROL_FREE). De novo (bare side): the cell's stray-writing rate at unmethylated CpGs over the law's stray level; the bundle's value is (q_cell - meter)/q_law, the islands meter taken off first. "
                   f"1 = the law's reference point. Operating range: LC.OPERATING_HALFWIDTH (k = 2) on the cell's own uncertainty and the person-to-person width "
-                  f"({LC.SD_PERSON_LN_HELD} held, {LC.SD_PERSON_LND_BARE} unmethylated; law module). Floor and ceiling: the reading's formula at the law's floor {LC.FLOOR:.3e} and at a coin flip {LC.CEILING_EPS}."))
+                  f"({LC.SD_PERSON_LN_HELD} held, {LC.SD_PERSON_LND_BARE} unmethylated; law module). Floor and ceiling: the reading's formula at the law's floor {LC.FLOOR:.3e} and at equal odds {LC.CEILING_EPS}."))
         order = sorted(ce, key=lambda c: -(ce[c].get("share") or 0)); gh, gb, rows, rows2 = [], [], [], []
         for c in order:
             x = ce[c]; h = x.get("held") or {}; b = x.get("bare") or {}
@@ -863,7 +864,7 @@ def law_rows(o, sid=None):
         try: RF.law_gauge_png(fp, gr, title="Whole-sample readings on the law's gauge"); add(("img", fp, 7.0))
         except Exception as e: add(("note", f"gauge not drawn: {type(e).__name__}: {e}"[:160]))
         add(("table", ["Reading (bundle key)", "Value \u00b1 u", "Operating range", "State", "Floor", "Ceiling", "Gauge position"], rows, [1.9, 0.85, 0.95, 1.2, 0.65, 0.75, 0.95]))
-        add(("note", "Floor and ceiling are each reading's formula evaluated at the law's floor (LC.FLOOR) and at a coin flip (LC.CEILING_EPS): maintenance readings with LC.A_CONTROL_FREE on the "
+        add(("note", "Floor and ceiling are each reading's formula evaluated at the law's floor (LC.FLOOR) and at equal odds (LC.CEILING_EPS): maintenance readings with LC.A_CONTROL_FREE on the "
                      "law's held error at the sample's layout (iam_a.law_expected_held_error, maintenance_in_mixture.law_held_error); the de novo reading D_law/D with bare_side.score.D_law; island and "
                      "background readings over their law level (never_marked_islands.*.level_law, atlas_layers.constitutive_background.law_held_error_as_read); entropy ends as the bundle gives them "
                      "(methylation_entropy.*.ratio_at_floor, .ratio_at_full_surface). '(= bundle)': the bundle's own floor and ceiling agree with the law module's."))
@@ -1006,8 +1007,8 @@ def plain_rows(o, sid=None):
     K = []; ce = bget(o, "each_cell.cells") or {}; sx = o.get("sex_reading") or {}
     K.append(("p", f"Sample {words(sid if sid is not None else o.get('sample_id'))}, {words(o.get('specimen') or '')}; read by chain commit {words(bget(o, 'versions.chain_commit') or NIB)}. Sex read from the DNA: "
                    f"{ {'M': 'male', 'F': 'female'}.get(sx.get('read_sex'), 'not read') }" + (f" (record: {words(sx.get('declared_sex'))})" if sx.get("declared_sex") else " (not declared in the record)") + "."))
-    K.append(("p", "Each reading is placed on IAM's Law: 1 is the law's reference point; to the left is less writing on the cell's DNA, toward the floor (the least writing a cell can run on); "
-                   "to the right is more writing, toward the ceiling (every identity site at a coin flip). The green band is the normal operating range."))
+    K.append(("p", "Each reading is placed on IAM's Law: 1 is the law's reference point; to the left is more fidelity, toward the floor (the lowest error a held mark can have); "
+                   "to the right is less fidelity, toward the ceiling (every identity site at equal odds). The green band is the normal operating range."))
     rows = []
     for c in sorted(ce, key=lambda c: -(ce[c].get("share") or 0)):
         x = ce[c]; h = x.get("held") or {}; b = x.get("bare") or {}
@@ -1033,7 +1034,7 @@ def build(o, out, sid):
     H = (f"<html><head><meta charset='utf-8'><title>IAMCell sample report - {E(words(sid))}</title>{CSS}</head><body>"
          f"<p class='meta'>{E(head)}</p><h1>IAMCell sample report: {E(words(sid))}</h1>"
          "<p class='note'><b>Research use only. Not a diagnostic test.</b> Every reading is placed on IAM's Law: the floor at the left, 1 (the law's reference point) in the middle, "
-         "the ceiling (every identity site at a coin flip) at the right.</p>" + _html_blocks(K) + "<h2>Plain summary</h2>" + _html_blocks(KP) + "</body></html>")
+         "the ceiling (every identity site at equal odds) at the right.</p>" + _html_blocks(K) + "<h2>Plain summary</h2>" + _html_blocks(KP) + "</body></html>")
     hh = re.sub(r"<[^>]+>", " ", re.sub(r"src='data:[^']+'", "", H)); hits = word_scan(hh)
     if hits: raise ValueError("report_v4: the HTML would print words it may not print: " + "; ".join(sorted(set(hits)))[:400])
     open(out, "w", encoding="utf-8").write(H)
