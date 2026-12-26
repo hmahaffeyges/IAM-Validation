@@ -1,4 +1,4 @@
-# Variant_Mask: CpGs that are common single-base variants (edit 289)
+# Variant_Mask: CpGs that are common single-base variants
 
 `variant_cpg_mask_v1.npz` (`cpg_index`): the hg19 CpG indices (the wgbstools numbering) whose C or G is a single-base variant found in at least 1 % of samples in dbSNP 151 (UCSC hg19 table `snp151Common`, class 'single', mapped once). A genetic C>T variant at a CpG reads, through bisulfite, as a lost mark on every molecule that carries it; IAM-A leaves these CpGs out as error sites when read with the variant-mask option, on a sample and on its healthy line alike.
 

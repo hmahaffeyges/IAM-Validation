@@ -5,7 +5,7 @@ metaa_donor_counts_v1, minus the trimmed). The trimmed donor counts are the dono
 --dev-seq-trim-ends 1, then --build seq-metaa-donors. 787 of 905,266 donor-site rows had fewer published than trimmed calls and are left out
 (counted in the build's record). Development (sequencing step 1: each library calibrated on its own calls).
 
-metaa_inner_reference_t3.parquet (2026-11-12; the seventh self-calibration form): the same, with three calls left out at each molecule end
+metaa_inner_reference_t3.parquet (the seventh self-calibration form): the same, with three calls left out at each molecule end
 (the 156 donors counted by atlas_trim_donors.sh TRIMS=3, built by inner_reach_build.sh: run_sample.py --build seq-metaa-donors then
 --build seq-metaa-inner; 285 of 905,266 donor-site rows left out). Used only at sites the read cell holds unmarked, whose end fault reaches
 three calls; site by site its level matches the one-call reference (CD4 unmarked 0.0058 one-call, 0.0055 three-call, at the same sites;
