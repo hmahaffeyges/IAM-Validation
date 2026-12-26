@@ -137,7 +137,7 @@ class _Set:
         return out
 
 
-def read(Ccpg, umap, n_islands, shares, r=None, meter=None, nm=None):
+def read(Ccpg, umap, n_islands, shares, r=None, meter=None, nm=None, mols=None, mx=None):
     """The entropy readings and the stray writing at never-marked islands, on the law, per CpG of the atlas v3.
     Ccpg: the sample's per-CpG counts (stage_law_sphere.count_pat_cpg: meth_a, calls_a, meth_b, calls_b); umap: CpG -> pixel (islands first);
     n_islands: the number of island pixels; shares: the Deconvolver's shares; meter: the sample's islands meter (reported beside, not removed).
@@ -160,6 +160,14 @@ def read(Ccpg, umap, n_islands, shares, r=None, meter=None, nm=None):
         c_ = np.asarray(nm["cpg"], np.int64); nmask[c_[(c_ >= 0) & (c_ < len(calls))]] = True
     SETS = {"identity CpGs": _Set(True), "held identity CpGs": _Set(True), "unmethylated identity CpGs": _Set(True), "CpG islands": _Set(),
             "partially methylated domains (loose)": _Set(), "rest": _Set()}
+    HX = mols is not None and mx is not None and mx.get("E") is not None   # ENTROPY-EXACT: held calls against the counter's exact expectation (F702)
+    if HX:
+        _w = np.asarray(mols["w"], float) * np.clip(np.nan_to_num(np.asarray(mx["r"], float), nan=1.0), 0, 1) if mx.get("r") is not None else np.asarray(mols["w"], float)
+        _c = np.asarray(mols["length"], float) - 2; _E = np.asarray(mx["E"], float); _ok = np.isfinite(_E); _f = np.asarray(mx["first"], np.int64)
+        _f = np.where((_f >= 0) & (_f < len(calls)), _f, 0); NC = len(calls)
+        h_obs = np.bincount(_f, _w * np.asarray(mols["iso"], float), NC); h_ch = np.bincount(_f, _w * _c, NC)
+        h_chS = np.bincount(_f[_ok], (_w * _c)[_ok], NC); h_eS = np.bincount(_f[_ok], (_w * _E)[_ok], NC)
+    BASIS = {"held identity CpGs": [0.0, 0.0]}
     CELL = {c: _Set(True) for c in cols}; NMI = dict(all=[0.0, 0.0, 0.0, 0, []], off_array=[0.0, 0.0, 0.0, 0, []]); arr_col = None
     for ch in _chroms(r):
         Lv = V3.layer("law_level", ch, cols, r=r); K = V3.layer("cls", ch, cols, r=r)
@@ -178,14 +186,25 @@ def read(Ccpg, umap, n_islands, shares, r=None, meter=None, nm=None):
         (E, V), (Emax, _), (Efl, _), (Eloss, _) = expected_h(ni, [e, LC.CEILING_EPS, LC.FLOOR, np.where(held_side, np.clip(e - LOSS_STEP, 0, 1), e)])
         H = h2(k / n)
         args = (u, H, E, V, Emax, Efl, Eloss, k, n, e)
-        for nm_, m in (("identity CpGs", ident), ("held identity CpGs", idh), ("unmethylated identity CpGs", idb), ("CpG islands", isl),
-                       ("partially methylated domains (loose)", loose), ("rest", rest)):
-            SETS[nm_].add(m, *args)
+        if HX:   # held side on the counter's held calls: each molecule keyed to its first call's CpG, as the counter keys it
+            chi, obi = h_ch[i], h_obs[i]; rate = np.where(h_chS[i] > 0, h_eS[i] / np.maximum(h_chS[i], 1e-300), np.nan)
+            mh_ = (chi >= MIN_CALLS) & np.isfinite(rate); nh_ = np.where(mh_, np.rint(chi), MIN_CALLS).astype(np.int64); eh_ = np.where(mh_, 1 - rate, 0.5)
+            (Eh, Vh), (Emh, _), (Efh, _), (Elh, _) = expected_h(nh_, [eh_, LC.CEILING_EPS, LC.FLOOR, np.clip(eh_ - LOSS_STEP, 0, 1)])
+            argh = (u, h2(np.where(mh_, 1 - obi / np.maximum(chi, 1e-300), 0.0)), Eh, Vh, Emh, Efh, Elh, np.where(mh_, chi - obi, 0.0), np.where(mh_, chi, 0.0), eh_)
+            BASIS["held identity CpGs"][0] += n[idh].sum(); BASIS["held identity CpGs"][1] += chi[idh & mh_].sum()
+            SETS["identity CpGs"].add(idh & mh_, *argh); SETS["identity CpGs"].add(idb, *args)
+            SETS["held identity CpGs"].add(idh & mh_, *argh)
+            for nm_, m in (("unmethylated identity CpGs", idb), ("CpG islands", isl), ("partially methylated domains (loose)", loose), ("rest", rest)): SETS[nm_].add(m, *args)
+        else:
+            for nm_, m in (("identity CpGs", ident), ("held identity CpGs", idh), ("unmethylated identity CpGs", idb), ("CpG islands", isl),
+                           ("partially methylated domains (loose)", loose), ("rest", rest)):
+                SETS[nm_].add(m, *args)
         for j, c in enumerate(cols):
             if nC == 1: m = ident
             else:
                 oth = np.delete(cl, j, 1); m = ((cl[:, j] == 1) | (cl[:, j] == 2)) & ((oth == 1) | (oth == 2)).all(1) & (oth != cl[:, [j]]).all(1)
-            CELL[c].add(m, *args)
+            if HX: CELL[c].add(m & (cl[:, j] == 1) & mh_, *argh)   # each found cell at its own held CpGs, on held calls (its bare-side CpGs wait for the stray-side expectation)
+            else: CELL[c].add(m, *args)
         mn = nmask[i]
         if mn.any():
             onarr = np.zeros(len(i), bool)
@@ -212,7 +231,13 @@ def read(Ccpg, umap, n_islands, shares, r=None, meter=None, nm=None):
                      "CpG at a coin flip); left of 1 toward the lower fixed point (ratio_at_floor, identity CpGs); headroom 1 at the law, 0 at the full surface",
                law=dict(CEILING_EPS=LC.CEILING_EPS, FLOOR=LC.FLOOR, laboratory_term=LC.ATLAS_TERM_LAW),
                rules=dict(min_calls=MIN_CALLS, loss_step=LOSS_STEP, loose_majority=MAJORITY, pileups="left out (stage_law_sphere.pileup_mask)"),
-               replaced=REPLACED_BY)
+               replaced=REPLACED_BY,
+               basis=(dict(rule="held identity CpGs and each found cell's own held CpGs read on the counter's held calls (isolated losses over interior "
+                               "calls on its qualifying molecules, each molecule at its first call's CpG) against the law's exact expectation for the same "
+                               "molecules (the Law Sphere's, F702); unmethylated identity CpGs, islands, loose domains and the rest on every call; each "
+                               "cell's unmethylated-side CpGs are not read until the stray side has its exact expectation (ENTROPY-EXACT)",
+                          calls={k_: dict(all_calls=int(v[0]), held_calls_read=int(v[1])) for k_, v in BASIS.items()}) if HX
+                      else dict(rule="every call (no qualifying molecules or exact expectation given)")))
     nmo = dict(reading="stray hypermethylation at never-marked CpG islands (CpG island methylator phenotype; Toyota et al. 1999), against the law's stray level",
                set=(nm or {}).get("rule"), meter_beside=meter,
                note="the islands meter (library false-call floor) is counted on the same islands; it is reported beside, not removed")

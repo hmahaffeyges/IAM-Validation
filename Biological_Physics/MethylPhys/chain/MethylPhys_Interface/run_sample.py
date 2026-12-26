@@ -649,7 +649,8 @@ def _law_sphere(a, cnt, o):
             _nm = _SE.never_marked_islands(ref["isl_first"], ref["isl_last"])
             if sh and _Ccpg is not None:
                 print("Methylation entropy on IAM's Law (atlas v3, per CpG): identity CpGs, compartments, each cell, headroom; stray writing at never-marked islands", flush=True)
-                _me = _SE.read(_Ccpg, umap, len(ref["isl_first"]), sh, meter=_qs, nm=_nm); o["never_marked_islands"] = _me.pop("_never_marked", None)
+                _mx = _X3.pop("_mol_exact", None) if isinstance(_X3, dict) else None   # ENTROPY-EXACT: the Law Sphere's exact expectation per molecule
+                _me = _SE.read(_Ccpg, umap, len(ref["isl_first"]), sh, meter=_qs, nm=_nm, mols=_HM, mx=_mx); o["never_marked_islands"] = _me.pop("_never_marked", None)
             else: _me = dict(status="NOT_RUN", reason="the law's expected entropy needs cell shares and the per-CpG counts")
             _me["retired_from_bundle"] = _gone; o["methylation_entropy"] = _me
         except Exception as e: o["methylation_entropy"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200], retired_from_bundle=_gone)

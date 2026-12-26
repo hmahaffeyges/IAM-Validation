@@ -531,6 +531,7 @@ def expect_v3(Ccpg, umap, shares, r=None, mols=None):
         _r0 = X["origin"].pop("r"); X["exact"] = exact_sums(mols, Eexact, key, nU, step=xstep, r=_r0); X["exact_cells"] = {c: round(s[c], 4) for c in ex_cols}
         _rh = Hall if _r0 is None else np.nan_to_num(np.asarray(_r0, float), nan=1.0) * Hall
         X["exact_held"] = exact_sums(mols, Eexact, key, nU, step=xstep, r=_rh)   # the law per site on held calls: the headline hold (register THE HELD-CALL TERM IS 1)
+        X["_mol_exact"] = dict(first=Mfirst, E=Eexact, r=_r0, step=xstep)   # ENTROPY-EXACT: each molecule's exact expectation for the entropy stage (popped by the one button, never written)
     return X
 
 def reading_v3(C, X, conv=None):
