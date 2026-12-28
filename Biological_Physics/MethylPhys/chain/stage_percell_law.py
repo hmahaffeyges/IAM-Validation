@@ -687,16 +687,17 @@ def _acc_arrays3(S, cl, L, y, nsite, f0, line=None, phi=1.0, tvar=None):
     held, bare, loose = cl == 1, cl == 2, cl == 3; use = (held | bare | loose).any(1)
     if not use.any(): return S
     held, bare, loose, Lf, y, nsite = held[use], bare[use], loose[use], Lf[use], y[use], nsite[use]
-    tv = None if tvar is None else np.nan_to_num(np.asarray(tvar, float)[use], nan=0.0)
+    tv = None if tvar is None else np.clip(np.nan_to_num(np.asarray(tvar, float)[use], nan=0.0), 0.0, None)   # a variance is never below 0 (the noise map's donor-half less counting estimate can be)
     g = np.concatenate([np.where(held, -(1 - Lf), 0.0), np.where(bare, Lf, 0.0), np.where(loose, Lf, 0.0)], 1)
     h = np.where(held, 1.0, 0.0)
     a_, b_ = (0.0, 1.0) if line is None else (float(line[0]), float(line[1]))
     mu = h @ f0 + g @ np.concatenate([f0, f0, f0]); p = np.clip(a_ + b_ * mu, 1e-4, 1 - 1e-4); w = nsite * b_ ** 2 / (p * (1 - p) * max(float(phi), 1e-9))
     if tv is not None: w = 1.0 / (1.0 / w + tv @ (f0 ** 2))
+    w = np.where(np.isfinite(w) & (w > 0), w, 0.0)   # a site with no usable weight adds nothing
     y = (y - a_) / b_
     gw = g * w[:, None]; hw = h * w[:, None]
     S["gg"] += gw.T @ g; S["gh"] += gw.T @ h; S["gy"] += gw.T @ y; S["hh"] += hw.T @ h; S["hy"] += hw.T @ y; S["yy"] += float((w * y * y).sum())
-    S["sites"] += int(use.sum()); S["calls"] += float(nsite.sum())
+    S["sites"] += int((w > 0).sum()); S["calls"] += float(nsite.sum())
     return S
 
 
