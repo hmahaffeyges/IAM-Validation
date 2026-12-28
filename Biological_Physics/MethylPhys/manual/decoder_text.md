@@ -2132,6 +2132,7 @@ Met-A on a purified specimen of one cell type: refuses a cell outside scope, a p
 otherwise A = mean H(β) / H_ref with its state and the held-out precision.
 
 ## 6. Chain v4: the cell shares, IAM-A and the sky: `stage_v4.py`
+## 6. The cell shares, IAM-A and the sky: `stage_v4.py`
 
 **What it is for.** Bringing the instruments commissioned after chain v3 into the one run: Stage D21 (each blood cell's share, from
 the IAM-Deconvolver against the array atlas v2.1), Stage Q2 (IAM-A on sequencing data) and the sky (a picture of the C-Score's departures).
@@ -3060,6 +3061,7 @@ Development (Group-A against the array atlas v2.1 alone): one row per person and
 Development: Group-A per cell found, against the atlas alone. For each cell read in at least 3 people of each group at a share of at least 5 %, the two groups' Met-A means are compared (welch: difference, standard error, t; groups differ when |t| >= 2). Two groups of one series share that series' own array line, so it cancels in their difference and nothing but the atlas is used as healthy. `python3 stage_groupa.py compare-cells CELLS.csv GROUP_COLUMN A B`.
 
 ## 12. The retired position reading, Stage Q: `stage_q_iam_a.py`
+## 12. The earlier position reading, Stage Q (development, kept so earlier records reproduce): `stage_q_iam_a.py`
 
 **Retired.** IAM-A was first read against a frozen position P per cell type, measured on purified granulocytes. That reading was replaced by Stage Q2, each sample against its own reference. The one command runs Stage Q only with `--site-table` or
 `--iama-position`, and labels it development. It is kept so earlier records can be reproduced. Its text still uses the retired term
@@ -6509,7 +6511,7 @@ claim_scan(text, dataset_labels). Every sentence of the rendered report against 
 Walks the bundle's nested records with their paths.
 
 ### stage_report_safeguards.py::development
-development(o, text). Every reading the bundle labels development must carry the word in the paragraph that names it; each unlabelled one is listed.
+development(o, text). Every reading the bundle labels development must carry the word in the paragraph that names it; each unlabeled one is listed.
 
 ### stage_report_safeguards.py::scope
 scope(o, text). The scope lines the report must carry (specimen, platform, research use only, not a diagnostic test, the laboratory term's provenance); missing lines are listed.

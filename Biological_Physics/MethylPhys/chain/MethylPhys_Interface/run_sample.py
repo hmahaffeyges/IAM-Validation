@@ -578,6 +578,38 @@ def _build(a):
     return 2
 
 
+MASK_FLOOR_HALVES = 0.08   # MASK-PERMISSIVE amendment 4: the half-samples check decides a called cell only below this share
+
+
+def _law_sphere_mask(sh, o):
+    """MASK-PERMISSIVE (register plan, amendments 2-4): the cells the Law Sphere's expected point is built from. On sequencing, the sequencing
+    atlas v3 call's called cells (cell_shares_v3), a cell below a 0.08 share kept only when it shows in both half-samples, cells the sample's own
+    lineage groups tie together merged into the group's largest member at the group's summed share, the kept shares rescaled to the incoming total.
+    Every other cell the call found is reported as found, not scored. Where there is no v3 call (arrays) the shares are used as they come.
+    Known answer: with the cells fixed the held reading is 0.9835 at full depth; with every called cell it was 0.915; with this mask the sorted
+    and diluted CD4 copies (0.5x to 10x) and sorted granulocytes, monocytes, NK cells and hepatocytes read exactly as with the cells fixed."""
+    v3 = o.get("cell_shares_v3") if isinstance(o.get("cell_shares_v3"), dict) else None
+    if not sh or not v3 or not v3.get("cells_called"):
+        return sh, dict(rule="the call's shares as they come (no sequencing atlas v3 call to read)", applied=False)
+    called = list(v3.get("cells_called") or [])
+    hv = (((v3.get("confirmation") or {}).get("halves") or {}).get("cells") or {})
+    shr = {r["cell"]: float(r["share"]) for r in (v3.get("cells") or []) if r.get("share") is not None}
+    keep = [c for c in called if (c not in hv) or hv[c].get("shows_in_both") or shr.get(c, 0) >= MASK_FLOOR_HALVES]
+    sv = {c: shr[c] for c in keep if c in shr}
+    for g in (((o.get("deconv_tools") or {}).get("lineages")) or []):
+        mem = [m for m in (g.get("members") or []) if m in sv]
+        if len(mem) > 1:
+            rep = max(mem, key=lambda m: sv[m]); tot = sum(sv[m] for m in mem)
+            for m in mem: sv.pop(m)
+            sv[rep] = tot
+    tin = float(sum(sh.values())); tk = float(sum(sv.values()))
+    if tk <= 0: return sh, dict(rule="the call's shares as they come (the mask kept no cell)", applied=False)
+    new = {c: v * tin / tk for c, v in sv.items()}
+    return new, dict(rule="the sequencing atlas v3 call's called cells (below a 0.08 share, only those that show in both half-samples), merged by "
+                          "the sample's lineage groups, rescaled to the incoming total", applied=True, incoming=sh, v3_called=called,
+                     kept=keep, used=new, found_not_scored=sorted(c for c in set(sh) | set(called) if c not in new))
+
+
 def _law_sphere(a, cnt, o):
     """IAM's Law Sphere on Atlas_IAMCell v3. Each pixel read from the sample's molecules by the held-error counter, per CpG, and set against the
     law's expected point per CpG in the sample's own cell shares (stage_law_sphere.expect_v3, reading_v3). Written under bundle development.law_sphere."""
@@ -613,6 +645,7 @@ def _law_sphere(a, cnt, o):
             print("Set aside from the law readings: " + (", ".join(_sa.get("set_aside_from_readings") or []) + f" ({_sa.get('cpgs_left_out')} CpGs)" if _sa.get("applied") else str(_sa.get("reason"))), flush=True)
         except Exception as e: o["set_aside"] = dict(status="ERROR", applied=False, reason=f"{type(e).__name__}: {e}"[:200])
     # ===== end SET-ASIDE =====
+    sh, _mask = _law_sphere_mask(sh, o)   # MASK-PERMISSIVE: the mask is the cells the sample's own evidence carries; the rest found, not scored
     _src = "the Deconvolver (weighted non-negative least squares on Atlas_IAMCell_v3, the called cells refitted): the one set of shares every law-referenced stage reads"
     # restored 2026-12-11 (audit against main): ONE set of shares feeds every stage. Without Stage D21's shares the share-dependent readings do not run
     # (as on main); the Deconvolver's development tools are never a second source of shares.
@@ -623,7 +656,7 @@ def _law_sphere(a, cnt, o):
         _X3 = LS.expect_v3(_Ccpg, umap, sh, mols=_HM) if _Ccpg is not None else None
         rec, Lay = LS.reading_v3(C, _X3, conv=_conv_of(o))   # 2026-12-25: the MEASURED non-conversion (non-CpG, spike-in, plastid), never the retired islands meter
     else: rec, Lay = {"status": "NOT_RUN", "reason": "the law's expected point needs cell shares; neither Stage D21 nor the Deconvolver's tools called a cell"}, None
-    rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "none (the sample's islands meter gave none)")); rec["label"] = DV.STATUS_LABEL
+    rec["mask"] = _mask; rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "none (the sample's islands meter gave none)")); rec["label"] = DV.STATUS_LABEL
     # work_list 1f (2026-12-09): the old hold alarm (bare eps_law with no layout, the fitted self-reference line, measured type positions) is removed;
     # the maintenance reading on the law is the control-free reading below and the v3 sphere's hold_vs_law.
     if C is not None:   # edit 378: on the counts, whatever the shares (was: the expected-point reading OK). edit 347 (A8 answered, P2): IAM-A with no per-type healthy value, from the sample's own loose territory

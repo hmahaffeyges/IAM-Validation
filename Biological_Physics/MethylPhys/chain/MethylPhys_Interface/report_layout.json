@@ -4296,6 +4296,62 @@
 "label_check.found",
 "label_check.specimen"
 ]
+},
+{
+"ord": "2.2.015",
+"group": "2.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "C01",
+"name": "Maintenance error rate: the signed-off self-reference beside the law",
+"iam_name": "IAM-A (signed off) beside the maintenance error rate on the law (development)",
+"field_term": "maintenance methylation fidelity",
+"beside": "the maintenance error rate on the law (2.2.01)",
+"key": "PAIR:iam_a_selfref.A~iam_a_selfref.counting.A_sd|maintenance.maintenance_error_rate~maintenance.maintenance_error_rate_se",
+"results": []
+},
+{
+"ord": "2.2.075",
+"group": "2.2",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "C18",
+"name": "Whole-sample maintenance in a mixture: the signed-off reading beside the law",
+"iam_name": "IAM-A in the mix (signed off) beside the mixture reading on the law (development)",
+"field_term": "maintenance methylation fidelity in a mixture",
+"beside": "the whole-sample mixture reading (2.2.07)",
+"key": "PAIR:iam_a_mix.A~iam_a_mix.counting_se|maintenance_in_mixture.maintenance_error_rate~maintenance_in_mixture.maintenance_error_rate_se",
+"results": []
+},
+{
+"ord": "2.6.015",
+"group": "2.6",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "E01",
+"name": "Methylation entropy at identity CpGs: the signed-off reading beside the law",
+"iam_name": "Met-A, whole sample (signed off) beside the entropy ratio on the law (development)",
+"field_term": "normalized methylation entropy",
+"beside": "the entropy ratio on the law (2.6.01)",
+"key": "PAIR:met_a_whole.A~met_a_whole.se_over_sites|methylation_entropy.identity.ratio~methylation_entropy.identity.ratio_se",
+"results": []
+},
+{
+"ord": "3.1.035",
+"group": "3.1",
+"tier": "Primary (main report)",
+"page": "main report",
+"kind": "reading",
+"id": "G01",
+"name": "Clustering of departures along the genome: the signed-off reading beside the Globe",
+"iam_name": "C-Score, whole genome (signed off) beside the Globe's departure clustering (development)",
+"field_term": "spatial clustering of methylation changes",
+"beside": "the Globe's departure clustering (3.1.03)",
+"key": "PAIR:cscore_each_cell.whole_genome.C~|globe.clustering.C~",
+"results": []
 }
 ]
 }
