@@ -733,3 +733,24 @@ def compsep_loose(lines, shares, r=None, aside=None, line=None, phi=1.0):
     S2, data, col = st; S = stats3(S2["cells"]); tot = sum(shares[c] for c in S["cells"]); f0 = np.array([shares[c] / tot for c in S["cells"]])
     S = compsep_accumulate(S, data, col, f0, r=r, aside=aside, line=line, phi=phi, acc=_acc_arrays3)
     o = compsep3_solve(S, f0); o["status"] = "OK"; o["role"] = "development: PC01, printed nowhere until its real-data stage passes"; return o
+
+
+# ===== PC02 step 1 (PERCELL-COPY, development; printed nowhere): each molecule's posterior weight on each found cell =====
+def attribute_posterior(Y, Lv, f0, iters=200, tol=1e-9, min_cpgs=3):
+    """Posterior attribution of whole molecules to the found cells (PERCELL-COPY amendment 1: posterior weights, never hard assignment).
+    Y: molecules x CpGs calls (1 methylated, 0 not, NaN no call); Lv: molecules x CpGs x cells, each cell's level at that CpG (the law's level
+    where its class is held or bare, its measured layout level where loose); f0: starting shares. Molecules with fewer than min_cpgs calls are
+    not used. The shares are iterated (EM on the molecule likelihoods) from f0; returns the posterior weights W (molecules x cells), the shares
+    and, for each cell, the share of its weight carried by molecules whose likeliest source is another cell (printed beside any reading)."""
+    Y = np.asarray(Y, float); Lv = np.clip(np.asarray(Lv, float), 1e-6, 1 - 1e-6); f = np.clip(np.asarray(f0, float), 1e-9, None); f = f / f.sum()
+    has = np.isfinite(Y); use = has.sum(1) >= min_cpgs; Y, Lv, has = Y[use], Lv[use], has[use]
+    y = np.where(has, Y, 0.0)[:, :, None]; m = has[:, :, None]
+    ll = (m * (y * np.log(Lv) + (1 - y) * np.log(1 - Lv))).sum(1)   # molecules x cells
+    for _ in range(iters):
+        a = ll + np.log(f)[None, :]; a -= a.max(1, keepdims=True); W = np.exp(a); W /= W.sum(1, keepdims=True)
+        fn = W.mean(0)
+        if np.abs(fn - f).max() < tol: f = fn; break
+        f = np.clip(fn, 1e-12, None)
+    a = ll + np.log(f)[None, :]; a -= a.max(1, keepdims=True); W = np.exp(a); W /= W.sum(1, keepdims=True)
+    best = W.argmax(1); other = np.array([float(W[best != j, j].sum() / max(W[:, j].sum(), 1e-12)) for j in range(W.shape[1])])
+    return dict(W=W, shares=f, used=int(use.sum()), weight_from_other_cells=other)

@@ -7047,6 +7047,12 @@ Empty three-side statistics for the given cells (3K x 3K normal matrix).
 ### wire_checks.py::W_COMPSEP_LOOSE
 Planted check of PC01: three cells, 300,000 CpGs, 40 seeds per arm, C planted at 1 and at (1.0, 0.8, 1.2) with A and B off the law; passes when every planted C lies within 2 SE of its mean reading, the stated SE matches the seed scatter within a factor of 1.5, and the two-side A and B do not change.
 
+### stage_percell_law.py::attribute_posterior
+Development (PC02 step 1, printed nowhere). Each molecule of three or more CpGs gets a posterior weight on each found cell from its calls and each cell's level at those CpGs (the law's level where the cell's class is held or bare, the measured layout level where loose); the shares are iterated from the molecule likelihoods. Never hard assignment. Returns the weights, the shares and each cell's weight carried by molecules whose likeliest source is another cell.
+
+### wire_checks.py::W_ATTRIB_POSTERIOR
+Planted check of PC02 step 1: three cells, weak and strong markers, molecules of 3 and 5 CpGs, shares down to 5 %, 200,000 molecules; passes when every recovered share is within 2 SE (molecule bootstrap) of the truth.
+
 
 ## Instrument walk-throughs: how the code carries out each Handbook row
 

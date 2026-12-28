@@ -442,6 +442,28 @@ def W_COMPSEP_LOOSE(seeds=40):
         rep[f"arm{arm}"] = dict(planted_C=Cl.tolist(), mean_C=mean.round(4).tolist(), se_C=se.round(4).tolist(), se_over_scatter=ratio.round(2).tolist(), K1=k1, K2=k2, K3_no_spill=bool(spill))
     return ok_all, rep
 
+
+def W_ATTRIB_POSTERIOR(n=200_000, boots=40):
+    """PC02 step 1 (PERCELL-COPY K1, synthetic): posterior attribution recovers the planted shares of whole molecules. Cases: marker levels 0.9/0.1
+    and 0.8/0.2 (each cell high at its own markers, low elsewhere), molecules of 3 and 5 CpGs, three cells at shares 0.70 / 0.20 / 0.10 and a
+    fourth case at 0.90 / 0.05 / 0.05; 200,000 molecules each. K1: every share within 2 SE of the truth (SE by molecule bootstrap)."""
+    import numpy as np, stage_percell_law as PL
+    rep = {}; ok_all = True
+    for hi, lo in ((0.9, 0.1), (0.8, 0.2)):
+        for k in (3, 5):
+            for fs in ((0.70, 0.20, 0.10), (0.90, 0.05, 0.05)):
+                rng = np.random.default_rng(int(hi * 100) + k * 7 + int(fs[0] * 100)); K = 3; f = np.array(fs)
+                src = rng.choice(K, size=n, p=f); mk = rng.integers(0, K, size=n)   # each molecule sits at one cell's markers
+                lev = np.full((n, k, K), lo); lev[np.arange(n), :, mk] = hi
+                Y = (rng.random((n, k)) < lev[np.arange(n), :, src]).astype(float)
+                o = PL.attribute_posterior(Y, lev, np.ones(K) / K)
+                B = []
+                for b in range(boots):
+                    ix = rng.integers(0, n, n); B.append(PL.attribute_posterior(Y[ix], lev[ix], o["shares"])["shares"])
+                se = np.std(np.array(B), 0, ddof=1); ok = bool((np.abs(o["shares"] - f) <= 2 * se).all()); ok_all &= ok
+                rep[f"{hi}/{lo} k{k} {fs}"] = dict(shares=o["shares"].round(4).tolist(), se=se.round(4).tolist(), other_weight=np.round(o["weight_from_other_cells"], 3).tolist(), K1=ok)
+    return ok_all, rep
+
 CHECKS = dict(W1=W1, W2=W2, W3=W3, W4=W4, W5=W5, W5U=W5U, W6=W6)
 
 
@@ -2481,7 +2503,8 @@ CHECKS["W_BOUNDARY_FIT"] = W_BOUNDARY_FIT
 
 
 CHECKS["W_COMPSEP"] = W_COMPSEP
-CHECKS["W_COMPSEP_LOOSE"] = W_COMPSEP_LOOSE   # PC01 (PERCELL-LOOSE, development)   # PERCELL-VISIBILITY part c (2026-12-15)
+CHECKS["W_COMPSEP_LOOSE"] = W_COMPSEP_LOOSE
+CHECKS["W_ATTRIB_POSTERIOR"] = W_ATTRIB_POSTERIOR   # PC02 step 1 (PERCELL-COPY, development)   # PC01 (PERCELL-LOOSE, development)   # PERCELL-VISIBILITY part c (2026-12-15)
 CHECKS["W_COMPSEP_LINE"] = W_COMPSEP_LINE   # Planck stage 8: scoring through the instrument line (2026-12-15)
 
 
