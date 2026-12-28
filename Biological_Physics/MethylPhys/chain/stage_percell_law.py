@@ -528,7 +528,7 @@ def _align(D, c, idx):
 
 
 
-def compsep_accumulate(S, data, col, f0, r=None, chroms=CHROMS[:22], aside=None, line=None, phi=1.0, noise_maps=True):
+def compsep_accumulate(S, data, col, f0, r=None, chroms=CHROMS[:22], aside=None, line=None, phi=1.0, noise_maps=True, acc=None):
     """Fills S chromosome by chromosome at the nominal shares f0 (fixing the weights); see compsep_stats."""
     ci, mm, nn = data; cells = S["cells"]; K = len(cells); f0 = np.asarray(f0, float)
     for ch in chroms:
@@ -548,7 +548,7 @@ def compsep_accumulate(S, data, col, f0, r=None, chroms=CHROMS[:22], aside=None,
                 med = np.nanmedian(np.where(np.isfinite(sg), sg, np.nan), 0); sg = np.where(np.isfinite(sg), sg, med[None, :])
                 tv = np.nan_to_num(sg, nan=0.0)
             except Exception as e: S.setdefault("noise_map_errors", []).append(f"{ch}: {type(e).__name__}: {e}"[:120])
-        _acc_arrays(S, cl, L, y, nsite, f0, line=line, phi=phi, tvar=tv)
+        (acc or _acc_arrays)(S, cl, L, y, nsite, f0, line=line, phi=phi, tvar=tv)
     return S
 
 
@@ -676,3 +676,60 @@ def compsep_joint(S, prior_draws, n_mc=4000, seed=0):
     return dict(cells=out, sites=S["sites"], chi2_per_dof=round(chi2 / dof, 4), scale=round(scale, 4),
                 rule="shares and scores fitted jointly (Commander): the model is linear in f, fA and fB; the call's banana is the prior on the shares; "
                      "each cell's held and unmethylated-side scores are ratios read from the joint posterior (median, half the 68 % width)")
+
+
+# ===== PC01 (PERCELL-LOOSE, development; printed nowhere until its real-data stage passes): each found cell's loose-side score C =====
+def _acc_arrays3(S, cl, L, y, nsite, f0, line=None, phi=1.0, tvar=None):
+    """The three-side statistics: as _acc_arrays, with the cell's loose CpGs (class 3) entering as C_c x level (a third column per cell) instead
+    of at the layout's level. y_i = h_i.f + g_i.[f A, f B, f C]; g = (-(1 - L) at held, L at bare, L at loose), h = (1 at held, 0 elsewhere).
+    Weights at the nominal shares and A = B = C = 1, as the two-side solve. S carries gg (3K x 3K), gh (3K x K), gy (3K)."""
+    Lf = np.where(np.isfinite(L), L, 0.5)
+    held, bare, loose = cl == 1, cl == 2, cl == 3; use = (held | bare | loose).any(1)
+    if not use.any(): return S
+    held, bare, loose, Lf, y, nsite = held[use], bare[use], loose[use], Lf[use], y[use], nsite[use]
+    tv = None if tvar is None else np.nan_to_num(np.asarray(tvar, float)[use], nan=0.0)
+    g = np.concatenate([np.where(held, -(1 - Lf), 0.0), np.where(bare, Lf, 0.0), np.where(loose, Lf, 0.0)], 1)
+    h = np.where(held, 1.0, 0.0)
+    a_, b_ = (0.0, 1.0) if line is None else (float(line[0]), float(line[1]))
+    mu = h @ f0 + g @ np.concatenate([f0, f0, f0]); p = np.clip(a_ + b_ * mu, 1e-4, 1 - 1e-4); w = nsite * b_ ** 2 / (p * (1 - p) * max(float(phi), 1e-9))
+    if tv is not None: w = 1.0 / (1.0 / w + tv @ (f0 ** 2))
+    y = (y - a_) / b_
+    gw = g * w[:, None]; hw = h * w[:, None]
+    S["gg"] += gw.T @ g; S["gh"] += gw.T @ h; S["gy"] += gw.T @ y; S["hh"] += hw.T @ h; S["hy"] += hw.T @ y; S["yy"] += float((w * y * y).sum())
+    S["sites"] += int(use.sum()); S["calls"] += float(nsite.sum())
+    return S
+
+
+def stats3(cells):
+    K = len(cells)
+    return dict(gg=np.zeros((3 * K, 3 * K)), gh=np.zeros((3 * K, K)), gy=np.zeros(3 * K), hh=np.zeros((K, K)), hy=np.zeros(K), yy=0.0, sites=0, calls=0.0, cells=list(cells))
+
+
+def compsep3_solve(S, f):
+    """Each present cell's loose-side score C (with the three-side A and B beside it as a check, not printed) by generalized least squares at
+    shares f; covariance scaled by the reduced chi-square when above 1; the not-assessable guard COMPSEP_SE_MAX applies to C."""
+    K = len(S["cells"]); f = np.asarray(f, float); F = np.concatenate([f, f, f])
+    M = S["gg"] * np.outer(F, F); b = F * (S["gy"] - S["gh"] @ f); Mi = np.linalg.pinv(M); th = Mi @ b
+    rr = S["yy"] - 2 * f @ S["hy"] + f @ S["hh"] @ f; chi2 = max(rr - th @ b, 0.0); dof = max(S["sites"] - 3 * K, 1); scale = max(1.0, chi2 / dof)
+    se = np.sqrt(np.clip(np.diag(Mi * scale), 0, None)); info = np.diag(M); out = {}
+    for j, c in enumerate(S["cells"]):
+        rec = {}
+        for tag, q in (("A3", j), ("B3", K + j), ("C", 2 * K + j)):
+            ok = info[q] > 0 and np.isfinite(th[q]) and se[q] > 0; wide = ok and se[q] >= COMPSEP_SE_MAX
+            rec[tag] = round(float(th[q]), 5) if ok and not wide else None; rec[tag + "_se"] = round(float(se[q]), 5) if ok else None
+            rec[tag + "_status"] = "OK" if ok and not wide else "NOT_ASSESSABLE"
+        out[c] = rec
+    return dict(cells=out, sites=S["sites"], chi2_per_dof=round(chi2 / dof, 4), scale=round(scale, 4),
+                rule="the loose side read as a third side: each found cell's level at the CpGs its layout keeps loosely held enters as C x the layout's level "
+                     "(measured by role); C = 1 the cell's loose regions as its layout holds them; generalized least squares beside the two-side A and B")
+
+
+def compsep_loose(lines, shares, r=None, aside=None, line=None, phi=1.0):
+    """PC01, one call (development): the three-side statistics from the sample's molecules and each found cell's C at the given shares. The
+    two-side reading (compsep) is not touched."""
+    present = [c for c, v in shares.items() if v and v > 0]
+    st = compsep_stats(lines, present, r=r)
+    if st is None: return dict(status="NOT_RUN", reason="no present cell in the atlas, or no calls")
+    S2, data, col = st; S = stats3(S2["cells"]); tot = sum(shares[c] for c in S["cells"]); f0 = np.array([shares[c] / tot for c in S["cells"]])
+    S = compsep_accumulate(S, data, col, f0, r=r, aside=aside, line=line, phi=phi, acc=_acc_arrays3)
+    o = compsep3_solve(S, f0); o["status"] = "OK"; o["role"] = "development: PC01, printed nowhere until its real-data stage passes"; return o

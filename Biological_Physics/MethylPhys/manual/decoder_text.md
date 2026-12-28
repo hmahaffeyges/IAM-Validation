@@ -1240,7 +1240,7 @@ Everything else is read by the stages.
 truncated IDAT: each must stop with a named reason, never a traceback. Release checks V1 to V10 run the one command end to end.
 
 ### run_sample.py::_site_counts
-The islands meter on atlas v3's never-marked islands (unchanged) and the epiTOC2 clock CpGs from stage_entropy_law.clock_cpgs, both as CpG numbers; the older atlas's probe key is no longer read.
+The islands meter on atlas v3's never-marked islands, the epiTOC2 clock CpGs from stage_entropy_law.clock_cpgs (both as CpG numbers), and, as signed off, the islands meter on the array-keyed islands territory (`islands_signed`: stage_metaa_atlas.territory_sets keyed to CpG numbers through atlas/v2.1/sites_sequencing_key.parquet). The signed-off laboratory correction reads only `islands_signed`; every law reading keeps the rule that island marks are never taken as non-conversion.
 
 ### run_sample.py::_bio_root
 Finds the `Biological_Physics` folder by walking up from this file until it finds a folder holding `MethylPhys`, rather than by
@@ -2167,7 +2167,8 @@ of them instead of the six blood cells. Development: the Deconvolver is commissi
 panel is flagged.
 
 ### stage_v4.py::signed_call_levels
-The signed-off sequencing call's input, exactly as at sign-off: each level is corrected by the islands meter, o_ref = q_atlas + (o - q_s)(1 - q_atlas)/(1 - q_s), where q_s is the sample's islands meter (marks at islands no reference cell writes) and q_atlas the atlas's own value from conversion_ref_v1.json, unclipped. It is used for the call only (stage_d21 with signed=True); every other reading keeps the rule that island marks are never taken as non-conversion. When the islands meter was not counted the levels pass unchanged and the record says so. Returns the corrected levels and a one-line record of the correction.
+The signed-off sequencing call's input, exactly as at sign-off: each level is corrected by the islands meter, o_ref = q_atlas + (o - q_s)(1 - q_atlas)/(1 - q_s), where q_s is the sample's signed-off islands meter (`islands_signed`: marks over opportunities on the array-keyed islands territory) and q_atlas the atlas laboratory's value (conversion_ref_v1.json), unclipped. Used for the call's input only. The Met-A family reads the sample's own levels against expectations put on the sample's conversion with the same q_s (stage_metaa_atlas.LAB), as signed off.
+
 ### stage_v4.py::stage_d21
 Changed on the sequencing path only (when a v3 reference is passed). The array path, the commissioned v2.1 Deconvolver, is unchanged. With a v3 reference the shares now come from deconvolve_v3 instead of the v2.1 solver (non-negative least squares with weights refit from its own shares and a 200-refit bootstrap). The record names the tool as version 3, states that each interval is share ± 2 standard uncertainties, gives each cell's standard uncertainty, the interval's construction and its coverage factor, and drops the resampled median, which no longer exists on this path. When calls are given it states that the weights are fixed at equal shares and the interval uses each marker's calls.
 
@@ -6137,6 +6138,8 @@ The map is painted before the clustering; the measured monopole and dipole are f
 
 Places: the 300 strongest called pixels in each direction go into the record (globe.places: unit, direction, side, z) for the where table; every called pixel stays in the map file.
 
+**Changed blocks (as signed off).** Each read pixel's score z (the sample's count against the law's expected point, counting with the sample's overdispersion) is standardized by the sample's own spread, z' = (z - median z) / (1.4826 MAD z), and a pixel is called changed when |z'| is beyond the normal family-wise line at 5 % over the pixels read (about 5.2 to 5.3 at 120,000 to 460,000 pixels); right and left are counted apart. Bundle keys `globe.blocks_changed`, `globe.blocks_changed_by`, `globe.block_rule` (median, MAD, line). The count against the law's counting null with one shared person width is kept beside as development (`globe.blocks_changed_law_null_development`): it is not a departure count, because each healthy pixel sits at its own level around the law's point and at depth almost every pixel passes that null. Healthy false-call rate of the signed-off rule: median 97 of about 81,000 blocks (0.12 %), range 5 to 1,391.
+
 ### stage_globe_v3.py::overdispersion
 Reads steady-state maintenance errors and their opportunities per pixel and the law's steady-state maintenance error there. Law piece: `EPS_LAB` (the laboratory's term enters on held molecules). Index of dispersion against the law's point and around the sample's own level, its standard error from the binomial fourth moment, and rho, the between-pixel squared coefficient of variation (0 when losses are independent), also beyond the sample's copy overdispersion. Keys `globe.overdispersion_between_pixels.*`.
 
@@ -7029,6 +7032,21 @@ The body of W_SET_ASIDE: the set-aside CpGs are zeroed in every count array, the
 
 ### wire_checks.py::W_BOUNDARY_FIT
 W_BOUNDARY_FIT(): planted check of at_bound: 7 held calls with no loss read NOT_ASSESSABLE with an upper limit above 1; 4,000 molecules at the law's rate are not at the bound and read 1 within 2 standard errors.
+### stage_percell_law.py::compsep_loose
+Development (PC01, printed nowhere until its real-data stage passes). Each found cell's loose-side score C: the component separation solved a second time with three sides per cell, the cell's loosely held CpGs (atlas v3 class 3) entering as C x the layout's level there (measured by role). C = 1: the cell's loose regions as its layout holds them; below 1 written less, above 1 written more. The two-side reading of A and B is untouched. Planted check W_COMPSEP_LOOSE.
+
+### stage_percell_law.py::_acc_arrays3
+The three-side statistics of compsep_loose: as _acc_arrays, with a third column per cell at its loose CpGs (g = L there) and h = 1 only at held CpGs; weights at the nominal shares with A = B = C = 1.
+
+### stage_percell_law.py::compsep3_solve
+Generalized least squares for each cell's C (with the three-side A and B kept beside as a check, not printed); covariance scaled by the reduced chi-square when above 1; COMPSEP_SE_MAX applies to C.
+
+### stage_percell_law.py::stats3
+Empty three-side statistics for the given cells (3K x 3K normal matrix).
+
+### wire_checks.py::W_COMPSEP_LOOSE
+Planted check of PC01: three cells, 300,000 CpGs, 40 seeds per arm, C planted at 1 and at (1.0, 0.8, 1.2) with A and B off the law; passes when every planted C lies within 2 SE of its mean reading, the stated SE matches the seed scatter within a factor of 1.5, and the two-side A and B do not change.
+
 
 ## Instrument walk-throughs: how the code carries out each Handbook row
 
@@ -8470,7 +8488,7 @@ If the estimation recipe for kappa itself (the bare-line fit, active demethylati
 <a id="walk-g05"></a>
 ### G05. Differentially methylated blocks (genome globe; on X/Y separately)
 
-**How the code carries it out.** Counts the Law Sphere pixels whose departure from the law is called, by direction and by chromosome group. For each pixel read, stage_globe_v3.departures gives a right tail probability (more departing calls than the law's expected point, the Locator's null) and a left one (fewer). stage_globe_v3.read calls pixels by Benjamini-Hochberg at 5 % separately for each direction and each side (held pixels, unmethylated pixels), marks those whose ln reading also lies beyond the operating half-width (OPERATING_HALFWIDTH of the counting error and the person width, k = 2), and counts them on the autosomes, chrX and chrY. Output: globe.blocks (pixels read), blocks_changed, blocks_changed_on_XY, blocks_changed_by (right and left: called, beyond operating limit, p cut, by chromosome). The pixel map can be written to a file. Resolution: pixel (an island or 50 CpGs).
+**How the code carries it out.** Counts the Law Sphere pixels whose departure from the law is called, by direction and by chromosome group. For each pixel read, stage_globe_v3.departures gives a right tail probability (more departing calls than the law's expected point, the Locator's null) and a left one (fewer). stage_globe_v3.read calls pixels by Benjamini-Hochberg at 5 % separately for each direction and each side (held pixels, unmethylated pixels), marks those whose ln reading also lies beyond the operating half-width (OPERATING_HALFWIDTH of the counting error and the person width, k = 2), and counts them on the autosomes, chrX and chrY. Output: globe.blocks (pixels read), blocks_changed, blocks_changed_on_XY, blocks_changed_by (right and left: called, beyond operating limit, p cut, by chromosome). The pixel map can be written to a file. Resolution: pixel (an island or 50 CpGs). Called by the signed-off block rule: each pixel's score against the law's point is standardized by the sample's own median and MAD and called beyond a normal family-wise line at 5 %; a sample with no change calls about 0.1 % of blocks at every depth.
 
 **How the code is tested.** W_GLOBE (wire_checks_sphere_globe.py): a sample drawn on the law gives at most 2 calls; planted right and left departures are found at 80% or more with false calls within 5% plus two standard errors; at least 80% of planted chrX pixels are counted on chrX; the right calls equal the Locator's; the map file matches the count. The check builds a small synthetic input with a known answer (under a minute and under 1 GB), runs the stage function on it, and judges the result against its own counting uncertainty at k = 2, the threshold used. It is listed in wire_checks.py, so the full suite fails if it fails, and it also confirms that no retired word appears in the output.
 

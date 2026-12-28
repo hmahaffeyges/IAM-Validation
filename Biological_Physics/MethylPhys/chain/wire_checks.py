@@ -410,6 +410,38 @@ def W_COMPSEP(line=None):
     return ok, dict(mean_A=mean[0].round(4).tolist(), mean_B=mean[1].round(4).tolist(), se_A=se[0].round(4).tolist(), se_B=se[1].round(4).tolist(),
                     se_over_scatter=ratio.round(2).tolist(), pull_of_mean=pulls.round(2).tolist())
 
+
+def W_COMPSEP_LOOSE(seeds=40):
+    """PC01 (PERCELL-LOOSE plan): the three-side component separation recovers each cell's planted loose-side score C. The W_COMPSEP design
+    (three cells 0.70 / 0.20 / 0.10, 300,000 CpGs, classes held / bare / loose at 0.6 / 0.3 / 0.1, Poisson(8) calls, 40 seeds); arm 1 C = (1, 1, 1),
+    A = B = 1; arm 2 C = (1.0, 0.8, 1.2), A = (1.0, 1.5, 0.8), B = (1.0, 2.0, 1.0). K1 every planted C within 2 SE of its mean reading in both arms;
+    K2 the stated SE of C matches the seed-to-seed scatter within a factor of 1.5; K3 no spill: the two-side A and B on the same data are identical
+    whether or not the three-side solve runs."""
+    import numpy as np, stage_percell_law as PL, stage_law_constants as LC
+    K, Ns = 3, 300_000; f = np.array([0.70, 0.20, 0.10]); arms = {1: (np.ones(3), np.ones(3), np.ones(3)),
+                                                                 2: (np.array([1.0, 1.5, 0.8]), np.array([1.0, 2.0, 1.0]), np.array([1.0, 0.8, 1.2]))}
+    rep = {}; ok_all = True
+    for arm, (A, B, Cl) in arms.items():
+        R = []; spill = True
+        for seed in range(seeds):
+            rng = np.random.default_rng(1000 * arm + seed)
+            cl = rng.choice([1, 2, 3], size=(Ns, K), p=[0.6, 0.3, 0.1]).astype(np.int8)
+            L = np.where(cl == 1, 1 - LC.EPS_LAW * rng.uniform(0.6, 1.6, (Ns, K)), np.where(cl == 2, rng.uniform(0.005, 0.04, (Ns, K)), rng.uniform(0.3, 0.7, (Ns, K))))
+            mu = np.where(cl == 1, 1 - A * (1 - L), np.where(cl == 2, B * L, np.clip(Cl * L, 0, 1))); p = np.clip(mu @ f, 0, 1)
+            n = rng.poisson(8, Ns).astype(float); ok = n > 0; y = rng.binomial(n[ok].astype(int), p[ok]) / n[ok]
+            def two():
+                S2 = dict(gg=np.zeros((2 * K, 2 * K)), gh=np.zeros((2 * K, K)), gy=np.zeros(2 * K), hh=np.zeros((K, K)), hy=np.zeros(K), yy=0.0, sites=0, calls=0.0, cells=["a", "b", "c"])
+                PL._acc_arrays(S2, cl[ok], L[ok], y, n[ok], f); return PL.compsep_solve(S2, f, None)
+            o2a = two() if seed < 3 else None
+            S3 = PL.stats3(["a", "b", "c"]); PL._acc_arrays3(S3, cl[ok], L[ok], y, n[ok], f); o3 = PL.compsep3_solve(S3, f)
+            if seed < 3: spill &= (o2a == two())
+            R.append([o3["cells"][c]["C"] for c in "abc"] + [o3["cells"][c]["C_se"] for c in "abc"])
+        R = np.array(R, float); mean = R[:, :3].mean(0); sd = R[:, :3].std(0, ddof=1); se = R[:, 3:].mean(0); ratio = se / sd
+        k1 = bool((np.abs(mean - Cl) <= 2 * se).all()); k2 = bool(((ratio > 1 / 1.5) & (ratio < 1.5)).all())
+        ok_all &= k1 and k2 and spill
+        rep[f"arm{arm}"] = dict(planted_C=Cl.tolist(), mean_C=mean.round(4).tolist(), se_C=se.round(4).tolist(), se_over_scatter=ratio.round(2).tolist(), K1=k1, K2=k2, K3_no_spill=bool(spill))
+    return ok_all, rep
+
 CHECKS = dict(W1=W1, W2=W2, W3=W3, W4=W4, W5=W5, W5U=W5U, W6=W6)
 
 
@@ -2448,7 +2480,8 @@ def W_BOUNDARY_FIT():
 CHECKS["W_BOUNDARY_FIT"] = W_BOUNDARY_FIT
 
 
-CHECKS["W_COMPSEP"] = W_COMPSEP   # PERCELL-VISIBILITY part c (2026-12-15)
+CHECKS["W_COMPSEP"] = W_COMPSEP
+CHECKS["W_COMPSEP_LOOSE"] = W_COMPSEP_LOOSE   # PC01 (PERCELL-LOOSE, development)   # PERCELL-VISIBILITY part c (2026-12-15)
 CHECKS["W_COMPSEP_LINE"] = W_COMPSEP_LINE   # Planck stage 8: scoring through the instrument line (2026-12-15)
 
 
