@@ -1,0 +1,56 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-26",
+ "title": "The signed-off readings re-wired; the maintenance reading's site selection found at fault",
+ "set_out": "Bring the signed-off readings back into the one button and find why the maintenance reading read high on data that obey the law.",
+ "open_at_turnover": "Met-A on the whole sample still differs from the signed-off chain (0.881 against 0.893); the restore commit waits on it. Depth-held runs continue.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "Ran, and how each came out",
+   "entries": [
+    {
+     "title": "Side-by-side of the signed-off chain, main and the branch (F746)",
+     "what": "Side-by-side of the signed-off chain, main and the branch (F746)",
+     "status": "diagnosis",
+     "outcome": "The signed-off readings had left the bundle between the 8th and 9th; the readings themselves were unchanged where both chains read them.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Re-wiring test on the sign-off test library (F747)",
+     "what": "Re-wiring test on the sign-off test library (F747)",
+     "status": "development",
+     "outcome": "IAM-A, IAM-A in the mixture and the C-Scores restored exactly or within counting error; Met-A and the information sphere needed the sequencing-atlas switch, added and re-run.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Maintenance diagnosis on law copies (F748)",
+     "what": "Maintenance diagnosis on law copies (F748)",
+     "status": "diagnosis",
+     "outcome": "On data that obey the law by construction the maintenance reading read 1.34 to 1.40; on held-only molecules it read 0.99 to 1.03. The reading's firm units include CpGs the cell does not hold.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Person-to-person width on held-only readings (F749)",
+     "what": "Person-to-person width on held-only readings (F749)",
+     "status": "development",
+     "outcome": "Within-type width 0.051 in ln; the person's share 0.26 (0.16 to 0.76), consistent with the derived one sixth.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Depth-held interim (F750)",
+     "what": "Depth-held interim (F750)",
+     "status": "development",
+     "outcome": "With the cells fixed the held reading holds to 0.5x on CD4 copies; as called it falls because stray cells enter the mask. Depth is not the limit; the mask is.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    }
+   ]
+  }
+ ]
+}

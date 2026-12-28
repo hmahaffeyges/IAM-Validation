@@ -8129,3 +8129,9 @@ _Written from the day's record (the findings ledger F566-F651, the register, the
 **Machines:** Google, about thirty machine runs: the one-pass builds, environment maps, completion, dictionary, both noise maps, LAWPRINT, LIMITS-CHAIN, the injection test, dilution, the laboratory split and the simulation set, each saving its parts to the bucket as it went. GitHub runners for edits 373, 373a and 375 to 379.
 
 **Open at turnover:** The atlas package (Atlas_IAMCell v3) and its delivery to Zenodo, GitHub and the author's drive. The single wiring edit with its Decoder and SOP sections. The per-cell law scores B16 to B20. The fair leave-one-out check of the borrowed person noise. The simulation test, then commissioning.
+
+### 2026-12-26 · Day summary
+We brought the signed-off readings back into the one button and found that the maintenance reading counted losses at CpGs the cell does not hold; on held-only molecules it reads the law. Met-A on the whole sample still differs slightly from the signed-off chain.
+
+### 2026-12-27 · Day summary
+We fixed the Law Sphere's mask so it is built from the cells the sample's own evidence carries, and committed it after it read the known answers exactly. The cfDNA depth runs and the showcase data fetches started.

@@ -4,6 +4,8 @@ _One per day, generated from `CANON/daylogs/` by `CANON/daylog.py`. Each is what
 
 | date | the day |
 |---|---|
+| [2026-12-27](2026-12-27.md) | The Law Sphere's mask fixed and committed; cfDNA depth runs launched; showcase data fetching |
+| [2026-12-26](2026-12-26.md) | The signed-off readings re-wired; the maintenance reading's site selection found at fault |
 | [2026-12-08](2026-12-08.md) | D's slope derived and in the chain; the atlas rebuilt at one CpG per pixel for 74 cell types; the counter's bend found; the field named information thermodynamics of the methylome |
 | [2026-12-07](2026-12-07.md) | The bare side derived and in the chain; D's level from M; the healthy width is one number with a person layer; reproducible alignment; the embryo on IAM's surface |
 | [2026-12-06](2026-12-06.md) | The chain's law values computed from M in one place; the Deconvolver's full tool set in the one button; the bare side's curve measured and its first candidate forms tested |

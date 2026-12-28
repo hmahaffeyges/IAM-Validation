@@ -1,0 +1,56 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-27",
+ "title": "The Law Sphere's mask fixed and committed; cfDNA depth runs launched; showcase data fetching",
+ "set_out": "Finish the mask fix, measure the per-cell offset, launch the cfDNA depth and every-tool runs, and start the showcase data.",
+ "open_at_turnover": "Judge the depth reruns; commit the restore fixes after the Met-A gap is traced; colorectal plasma and SC-1/SC-3 fetches running on AWS.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "Ran, and how each came out",
+   "entries": [
+    {
+     "title": "Mask run 1, arms R and V (F753)",
+     "what": "Mask run 1, arms R and V (F753)",
+     "status": "development",
+     "outcome": "Neither arm met every bar; wrong cells in the mask pulled the held reading 0.07 to 0.20 low. A combined rule was chosen.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Per-cell offset (F754)",
+     "what": "Per-cell offset (F754)",
+     "status": "development",
+     "outcome": "Six pure cells read inside their operating range on the maintenance reading; the eraser share read negative on all six, carried to the every-tool step.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Final mask rule on the known answers",
+     "what": "Final mask rule on the known answers",
+     "status": "development",
+     "outcome": "CD4 copies at 0.5x, 1x and 10x and sorted granulocytes read exactly as with the cells fixed; the 5 % colon cell in a mixture is not detected and is reported as found, not scored. Committed through the gate as 68f216bba.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Depth and every-tool runs, first pass",
+     "what": "Depth and every-tool runs, first pass",
+     "status": "development",
+     "outcome": "23 runs on plasma-like mixtures and a deep plasma; 13 re-run where the final mask changed the cells.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Showcase data",
+     "what": "Showcase data",
+     "status": "in progress",
+     "outcome": "Colorectal plasma (PRJNA952575) and the SC-1/SC-3 samples aligning on AWS spot machines; chapters SC-0 to SC-6 approved, the colorectal prediction sealed before any read.",
+     "reference": "none (not a reading against healthy): data fetch"
+    }
+   ]
+  }
+ ]
+}
