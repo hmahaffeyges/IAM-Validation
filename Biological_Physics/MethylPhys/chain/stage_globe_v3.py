@@ -57,7 +57,7 @@ FDR = 0.05
 K_COVER = 2                 # coverage factor (the k inside the law module's OPERATING_HALFWIDTH)
 SEED = 20261210
 STAGE = "The Globe on Atlas_IAMCell v3 (pixels by genome address; readings against IAM's Law)"
-OLD_KEYS = ("info_sphere", "cscore_sky", "cscore_each_cell", "_globe_html", "_globe_prose")   # replaced on sequencing samples by this Globe
+OLD_KEYS = ("_globe_html", "_globe_prose")   # SIGNOFF-RESTORE (2026-12-26, F746): the signed-off C-Score (each cell, sky) and the information sphere stay beside this Globe   # replaced on sequencing samples by this Globe
 OLD_DEV_KEYS = ("genome_globe", "sky")
 
 
@@ -360,13 +360,26 @@ def read(C, X, umap, rec=None, phi=None, prior=None, nside=NSIDE, seed=SEED, map
     if not t.any(): out.update(status="NOT_RUN", drawn=False, reason="no pixel read at the Law Sphere's minimum calls"); return out
     idx = np.flatnonzero(t); auto = ~np.isin(chrom_of, ("chrX", "chrY")); bc = {}
     grp = lambda m: dict(autosomes=int((m & auto).sum()), chrX=int((m & (chrom_of == "chrX")).sum()), chrY=int((m & (chrom_of == "chrY")).sum()))
-    for dname, pk in (("right", "p_right"), ("left", "p_left")):   # Benjamini-Hochberg per direction and per side, as the Locator calls each side
-        call = np.zeros(nU, bool); cuts = {}
-        for code, sd in ((1, "held"), (2, "unmethylated")):
+    # SIGNOFF-RESTORE (GLOBE-BLOCK-RULE, LOCATION-FIX amendment 2): changed blocks are called by the signed-off rule, each pixel's score
+    # against the sample's own spread (median and MAD of the read pixels' scores) with a normal family-wise line at 5 % over the pixels read.
+    # The law's point stays the reference of every score; only the spread a pixel is judged against is the sample's own, as signed off (the
+    # signed-off healthy false-call rate: median 97 of about 81,000 blocks). The law-null count (each pixel against counting and one shared person width) is kept
+    # beside as development: it calls healthy samples changed everywhere at depth.
+    zt = D["z"][idx]; med = float(np.median(zt)); mad = float(1.4826 * np.median(np.abs(zt - med))) or 1.0
+    line = float(norm.isf(0.05 / (2 * max(len(idx), 1)))); zs = np.full(nU, np.nan); zs[idx] = (zt - med) / mad
+    for dname, sgn in (("right", 1.0), ("left", -1.0)):
+        call = np.zeros(nU, bool); call[idx] = sgn * zs[idx] > line
+        bc[dname] = dict(called=int(call.sum()), beyond_operating_limit=int((call & (np.abs(D["rd"]) > D["hw"])).sum()), by_chromosome=grp(call), _call=call)
+    out["block_rule"] = dict(rule="as signed off: each pixel's score standardized by the sample's own median and MAD, normal family-wise line at 5 % over the pixels read",
+                             median=round(med, 4), mad=round(mad, 4), line=round(line, 3), healthy_false_call_rate="median 97 of about 81,000 blocks (0.12 %), range 5 to 1,391, on 34 independent healthy libraries")
+    _dev = {}
+    for dname, pk in (("right", "p_right"), ("left", "p_left")):   # development beside: Benjamini-Hochberg against the law's counting null
+        n_ = 0
+        for code in (1, 2):
             ix = np.flatnonzero(t & (D["side"] == code))
-            if not len(ix): continue
-            keep, qv, cut = LW.bh(D[pk][ix], FDR); call[ix[keep]] = True; cuts[sd] = float(cut)
-        bc[dname] = dict(called=int(call.sum()), beyond_operating_limit=int((call & (np.abs(D["rd"]) > D["hw"])).sum()), p_cut=cuts, by_chromosome=grp(call), _call=call)
+            if len(ix): keep, qv, cut = LW.bh(D[pk][ix], FDR); n_ += int(np.sum(keep))
+        _dev[dname] = n_
+    out["blocks_changed_law_null_development"] = dict(_dev, note="each pixel against counting and one shared person width; not a departure count")
     out["blocks"] = int(t.sum()); out["blocks_changed"] = int(bc["right"]["called"] + bc["left"]["called"])
     out["blocks_changed_on_XY"] = int(sum(bc[d]["by_chromosome"]["chrX"] + bc[d]["by_chromosome"]["chrY"] for d in bc))
     out["blocks_changed_by"] = {d: {k: v for k, v in bc[d].items() if not k.startswith("_")} for d in bc}

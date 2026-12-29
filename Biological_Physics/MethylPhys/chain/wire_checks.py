@@ -520,10 +520,10 @@ def W_LOCATOR(seed=17, n_plant=100, phi_true=1.6, half_depth=4, excess_over_limi
         return dict(meth_a=out["a"], calls_a=ca.copy(), meth_b=out["b"], calls_b=cb.copy(), opp=ca + cb)
     e_person, (d_h, d_b) = person(); Cc0 = draw(e_person); X = LS.expect_v3(Cc0, umap, sh, r=d)
     fe = np.isfinite(X["e"]); ok_e = bool(fe.sum() >= 0.99 * nU and np.allclose(X["e"][fe], e_law[fe], atol=1e-9))   # the stage's expected point is the law's
-    C0 = LS.to_units(Cc0, umap); r0 = SW.run(C0, X, phi=DT.measure_phi(C0)); q = SW.FDR
+    C0 = LS.to_units(Cc0, umap); r0 = SW.run_law(C0, X, phi=DT.measure_phi(C0)); q = SW.FDR
     any_call, p05 = [], {"loss": [], "gain": []}
     for k_ in range(copies):
-        Ck = C0 if k_ == 0 else LS.to_units(draw(person()[0]), umap); phk = DT.measure_phi(Ck); rk = r0 if k_ == 0 else SW.run(Ck, X, phi=phk); Pk = SW.pixel_sides(Ck, X)
+        Ck = C0 if k_ == 0 else LS.to_units(draw(person()[0]), umap); phk = DT.measure_phi(Ck); rk = r0 if k_ == 0 else SW.run_law(Ck, X, phi=phk); Pk = SW.pixel_sides(Ck, X)
         for side in ("loss", "gain"):
             any_call.append(rk[side]["called"] > 0); S_ = Pk[side]; m_ = S_["mask"]
             pk = SW.null_p(S_["x"][m_], Pk["n"][m_], S_["s"][m_], phk["phi"] or 1.0, S_["width"], side); p05[side].append(float((pk <= 0.05).mean()))
@@ -534,7 +534,7 @@ def W_LOCATOR(seed=17, n_plant=100, phi_true=1.6, half_depth=4, excess_over_limi
     for side in ("loss", "gain"):
         T = r0[side]["detection_limit"]["times_expected"]; F = 1 + excess_over_limit * (T - 1); pick = rng.choice(np.where(P0[side]["mask"])[0], n_plant, replace=False)
         level[pick] = (1 - F * (1 - e_law[pick])) if side == "loss" else F * e_law[pick]; planted[side] = dict(F=round(float(F), 3), T=T, pixels=set(int(i) for i in pick))
-    C1 = LS.to_units(draw(level), umap); PH1 = DT.measure_phi(C1); r1 = SW.run(C1, X, phi=PH1)
+    C1 = LS.to_units(draw(level), umap); PH1 = DT.measure_phi(C1); r1 = SW.run_law(C1, X, phi=PH1)
     named = {s: sum(int(p["unit"]) in planted[s]["pixels"] for p in r1[s]["places"]) for s in planted}
     called = r1["loss"]["called"] + r1["gain"]["called"]; Np = 2 * n_plant; frac = (named["loss"] + named["gain"]) / Np; se_f = np.sqrt(max(frac * (1 - frac), 1 / Np) / Np)
     ok_b = frac - 0.8 >= -2 * se_f

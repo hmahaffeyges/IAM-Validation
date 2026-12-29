@@ -75,6 +75,7 @@ def _maintenance_block(o):
     import stage_law_expect as _LE
     if not isinstance(o.get("iam_a"), dict): return
     cf = (o.get("law_sphere") or {}).get("control_free") or {}
+    import copy as _cpy; o["iam_a_selfref"] = _cpy.deepcopy(o["iam_a"])   # SIGNOFF-RESTORE (2026-12-26, F746): the signed-off IAM-A (self-reference, commissioned 2026-10-17) kept whole beside the law block
     o["iam_a"] = _LE.maintenance_block(o["iam_a"], cf, whole=(o.get("law_sphere") or {}).get("whole"))
 
 
@@ -661,7 +662,7 @@ def _law_sphere(a, cnt, o):
     # the maintenance reading on the law is the control-free reading below and the v3 sphere's hold_vs_law.
     if C is not None:   # edit 378: on the counts, whatever the shares (was: the expected-point reading OK). edit 347 (A8 answered, P2): IAM-A with no per-type healthy value, from the sample's own loose territory
         try:
-            import stage_law_expect as _LE; _ls = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share")); rec["control_free"] = _LE.read(C, ref, _ls, mols=_HM, umap=umap)
+            import stage_law_expect as _LE; _ls = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share")); rec["control_free"] = _LE.read(C, ref, _ls, mols=_HM, umap=umap, held_mol=(((_X3 or {}).get("_mol_exact") or {}).get("held") if isinstance(_X3, dict) else None))   # MAINT-HELD-ONLY (F748)
             if isinstance(o.get("iam_a"), dict) and rec["control_free"].get("status") == "OK": o["iam_a"]["A_control_free"] = rec["control_free"]["A_control_free"]
         except Exception as e: rec["control_free"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     if C is not None:   # edit 378: on the counts, whatever the shares. edit 364 (author 2026-12-07: links 2 and 3 derived, 'If it meets its bars and we agree that it fucking works ... that is derived'): IAM's Law on the bare side
@@ -906,6 +907,11 @@ def _site_counts(pat):
     except Exception as _em: _isl = ([], f"not counted: {type(_em).__name__}: {str(_em)[:120]}")
     sets = {"islands": _isl,
             "epitoc2": __import__("stage_entropy_law").clock_cpgs()}   # decision D15: (CpG numbers, what), keyed by CpG number
+    try:   # SIGNOFF-RESTORE (METALAB): the islands meter exactly as signed off (main, before the 12-10 wiring): the array-keyed islands territory, keyed to CpG numbers
+        _Ks = _pqs.read_table(os.path.join(here, "..", "..", "atlas", "v2.1", "sites_sequencing_key.parquet")).to_pandas()
+        sets["islands_signed"] = (_Ks[_Ks.probe.isin(set(_SAi.territory_sets()["islands"]))].loyfer_cpg_index.dropna().astype(int).tolist(),
+                                  "the islands territory as signed off (stage_metaa_atlas.territory_sets, IAM-Atlas v2.1, keyed to CpG numbers): the signed-off laboratory correction's meter")
+    except Exception as _es: sets["islands_signed"] = ([], f"not counted: {type(_es).__name__}: {str(_es)[:120]}")
     out = {}
     for name, (probes, what) in sets.items():
         try:
@@ -1639,7 +1645,7 @@ def main():
                 if _sgn is not None:
                     _bs_in = _pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"); _lab_in = "the levels as corrected above"
                     if V4.SIGNED_CALL_ISLANDS and not (o.get("lab_correction") or {}).get("applied") and getattr(a, "_site_counts", None) is not None:
-                        _bs_in, _lab_in = V4.signed_call_levels(_bs_in, a._site_counts)   # the call's input only, corrected as at sign-off
+                        _bs_in, _lab_in = V4.signed_call_levels(_bs_in, {"islands": (a._site_counts or {}).get("islands_signed") or {}})   # the call's input only, corrected as at sign-off
                     o["cell_shares_v3"] = dict(o["cell_shares"], role="development: the sequencing atlas v3 call, read beside the signed-off call for comparison; it feeds no reading")
                     o["cell_shares"] = V4.stage_d21(_bs_in, _panel(), sequencing=True, seqref=_sgn, signed=True)
                     if isinstance(o["cell_shares"], dict) and o["cell_shares"].get("cells"):
@@ -1683,6 +1689,58 @@ def main():
                 except Exception as e: o["cscore_each_cell"] = {"reason": f"{type(e).__name__}: {e}"[:200]}
                 print("Each found cell on the array: " + "; ".join(f"{r['cell']} {r['A']:.3f}" for r in o["met_a_each_cell"].get("cells", []) if r.get("A") is not None), flush=True)
             except Exception as e: o["met_a_each_cell"] = {"status": "ERROR", "reason": f"{type(e).__name__}: {e}"[:200]}
+        if getattr(a, "_seqv", None) and _atlas_spec and (o.get("cell_shares") or {}).get("cells"):
+            # SIGNOFF-RESTORE (2026-12-26, F746, decision restore-signedoff-1226): the signed-off sequencing readings, called again exactly as at
+            # sign-off (main 9251e61, run_sample.py lines 1578-1631): Met-A for each found cell and for the whole sample, the territories, C-Score
+            # for each cell and the whole genome, and the C-Score sky, against the IAM Sequencing Atlas in the sample's own signed-off cell shares.
+            # They were left uncalled by the 2026-12-09 wiring; their code in stage_metaa_atlas.py was kept.
+            try:
+                import stage_metaa_atlas as SA, stage_v4 as _V4s, stage_seq_atlas as _SQr
+                _keep_seq = SA.SEQ_ATLAS   # as at sign-off (main run_sample.py 1471, --dev-seq-ref auto): the in-mix readings against the IAM Sequencing Atlas's counted levels
+                if os.path.exists(os.path.join(_SQr.ARRAY_COLS, "mu_part1.parquet")): SA.SEQ_ATLAS = _SQr.ARRAY_COLS
+                o["sequencing_ruler"] = dict(in_mix_levels="IAM Sequencing Atlas" if SA.SEQ_ATLAS else "IAM-Atlas v2.1 in sequencing units", metaa_sites="chosen on IAM-Atlas v2.1 (one instrument, one set of sites)", restored="SIGNOFF-RESTORE")
+                _shr_d = {r["cell"]: r["share"] for r in o["cell_shares"]["cells"] if r.get("share")}
+                _tare_on = bool(_S0spec.is_isolated(a.specimen))   # edit 236 as signed off (LABEL-NEVER-STEERS lists this use of the label)
+                if _tare_on: _shr_d, o["met_a_tare"] = SA.tare_shares(_shr_d, declared=_S0spec.atlas_cell_of(a.specimen), support={r["cell"]: (r.get("interval_95") or [0, 0])[0] for r in o["cell_shares"]["cells"]})
+                _vals = _pd.Series(beta if _beta_raw is None else _beta_raw, dtype="float64")
+                o["sequencing_ruler"]["levels"] = "as signed off: the sample's own levels against the atlas expectations, no conversion shift (the signed-off chain carried none; island marks are never taken as non-conversion)"
+                o["met_a_each_cell"] = SA.read_in_mix(_vals, _shr_d, counts=getattr(a, "_seqc", None))
+                o["met_a_each_cell"]["values"] = "sequencing values (stage_seq_values); the self-tare is for arrays only"
+                _shr = {r["cell"]: r["share"] for r in (o.get("cell_shares") or {}).get("cells") or [] if r.get("share")}
+                if _tare_on: _shr = _shr_d
+                if (_S0spec.atlas_cell_of(a.specimen) or _S0spec.is_isolated(a.specimen) or _neu_iso): o["whole_sample_reference"] = "the atlas in the cell shares the Deconvolver measured in this sample, not the declared cell"
+                a._cell_dep = {r["cell"]: SA.departure_in_mix(_vals, _shr, r["cell"]) for r in o["met_a_each_cell"].get("cells", []) if r.get("A") is not None}
+                try: o["cscore_each_cell"] = SA.cscore_limits(SA.cscore_in_mix(_vals, _shr, a._cell_dep), o.get("array_type"))
+                except Exception as e: o["cscore_each_cell"] = {"flag": "development", "reason": f"{type(e).__name__}: {e}"[:200]}
+                o["atlas_ruler"] = {"reason": "sequencing values are not mapped"}
+                try: o["met_a_whole"] = SA.read_whole(_vals, _shr, counts=getattr(a, "_seqc", None), raw=None); o["met_a_whole"]["state"] = "untared"
+                except Exception as e: o["met_a_whole"] = {"flag": "development", "reason": f"{type(e).__name__}: {e}"[:200]}
+                try: o["territories"] = SA.territory_reading(_vals, _shr, counts=getattr(a, "_seqc", None)); o["territories"]["state"] = (o.get("met_a_whole") or {}).get("state")
+                except Exception as e: o["territories"] = {"flag": "development", "reason": f"{type(e).__name__}: {e}"[:200]}
+                o["reference_changed"] = SA.sequencing_reference(o)
+                try:
+                    _zseq = SA.cscore_whole_departures(_vals, _shr) if (o["cscore_each_cell"].get("whole_genome") or {}).get("C") is not None else None
+                    o["cscore_sky"] = _V4s.cscore_sky(_zseq, os.path.splitext(os.path.abspath(a.out))[0] + "_cscore_sky.png", title=f"{sid}: C-Score departures on the sphere (sequencing, whole genome, against the atlas in this sample's shares)", readings="")
+                except Exception as e: o["cscore_sky"] = {"drawn": False, "reason": f"{type(e).__name__}: {e}"[:200]}
+                try:   # the information sphere as signed off (main run_sample.py 1642-1674): the sequencing globe's site changes placed on the sphere
+                    import report_globe_v4 as RG, stage_info_sphere as IS, info_sphere_viewer as ISV
+                    RG.use_atlas(_SQr.SPHERE_DIR, "IAM Sequencing Atlas (development)")
+                    _gs = RG.build(_vals, a.specimen, _shr, z=None, fractions=None, sex=(intake or {}).get("declared_sex") or (intake or {}).get("predicted_sex"),
+                                   out_html=os.path.splitext(os.path.abspath(a.out))[0] + "_seqglobe.html", cell_departures=getattr(a, "_cell_dep", None), counts=getattr(a, "_seqc", None))
+                    _sites = _gs.pop("_sites", None); _sfloor = _gs.pop("_sites_floor", None)
+                    if _sites is None: o["info_sphere"] = {"reason": "the sequencing globe was not drawn: " + str(_gs.get("reason") or "")[:160]}
+                    else:
+                        _lay = IS.load_layout(); _id, _zg, _sm, _rf = _sites
+                        _r, _x, _lit, _sg = IS.sample_reading(_pd.Series(_zg, index=_id), _lay, IS.FAMILIES, _pd.Series(_sm, index=_id), _pd.Series(_rf, index=_id), floor_by_id=(_pd.Series(_sfloor, index=_id) if _sfloor is not None else None))
+                        _ip = os.path.splitext(os.path.abspath(a.out))[0] + "_info_sphere.html"
+                        ISV.write(_ip, _lay["X"].astype(float), _lay["cell"].astype(int), _lay["sgn"].astype(int), _lay["size"].astype(float), _lay["margin"].astype(float),
+                                  [str(c) for c in _lay["cells"]], _lay["cell_family"].astype(int), IS.FAMILIES, "This sample on the information sphere", _ISV_ABOUT,
+                                  sample=dict(x=_x, lit=_lit, sign=_sg, fixed=f"Changed: {_r['territories_changed']} of {_r['territories_read']} territories."))
+                        _r["html"] = os.path.basename(_ip); _r["label"] = "DEVELOPMENT - not commissioned (DEV-SPHERE-01)"; o["info_sphere"] = _r
+                except Exception as e: o["info_sphere"] = {"drawn": False, "reason": f"{type(e).__name__}: {e}"[:200]}
+                SA.SEQ_ATLAS = _keep_seq
+            except Exception as e:
+                o["met_a_each_cell"] = {"flag": "development", "reason": f"{type(e).__name__}: {e}"[:200]}; __import__("stage_metaa_atlas").SEQ_ATLAS = None   # never left switched for later stages
         _m, _c, _t = o.get("met_a") or {}, o.get("met_a_cscore") or {}, o.get("tare") or {}
         _rd = "    ".join(x for x in (("" if str(_m.get("state", "")).startswith("withheld") else f"Met-A {_t['A_rel']:.3f} (tared)" if _t.get("A_rel") is not None else (f"Met-A {_m['A']:.3f}" if _m.get("A") is not None else "")),
                                      (f"C-score {_c['C_rel']:.2f} (tared)" if _c.get("C_rel") is not None else (f"C-score {_c['C']:.2f}" if _c.get("C") is not None else ""))) if x)
@@ -1830,6 +1888,13 @@ def main():
                     _cs_all[_one_set] = dict(o["iam_a_count_only"]["count_sites"])
                 a.count_sites = ",".join(_sets_all)
                 o["iam_a_count_only"]["count_sites_all"] = _cs_all; o["iam_a_count_only"]["count_sites"] = _cs_all[_first_set]
+        if a.pat and (o.get("cell_shares") or {}).get("cells"):   # SIGNOFF-RESTORE (2026-12-26, F746): IAM-A in the sample's own mix, as signed off (main 9251e61, lines 1767-1773)
+            try:
+                import gzip as _gzm, stage_q2_selfref as _Q2m, stage_seq_atlas as _SQm
+                print("Stage Q2: IAM-A in the sample's mix, against the IAM Sequencing Atlas's held-error reference (signed-off reading restored)", flush=True)
+                with (_gzm.open if str(a.pat).endswith(".gz") else open)(a.pat, "rt") as _fh: _Tm = _Q2m.count_pat_tile_errors(_fh)
+                o["iam_a_mix"] = _SQm.iama_in_mix(_Tm, {r["cell"]: r["share"] for r in o["cell_shares"]["cells"]}, half=None)
+            except Exception as e: o["iam_a_mix"] = {"reading": "IAM-A in the sample's mix", "flag": "development", "reason": f"{type(e).__name__}: {e}"[:200]}
         _mixed = _S0spec.is_plasma(a.specimen) or _S0spec.is_tissue(a.specimen) or str(a.specimen).lower() in ("whole blood", "buffy coat")
         if a.count_only and a.bam:   # 2026-11-14 (PHY-091): Stage Q2's count on an aligned BAM, any assembly the reference FASTA carries; it also
             # records the meter's own false marks (bisulfite conversion failure at non-CpG cytosines, conv_fail) and A/T substitutions (sub_err)

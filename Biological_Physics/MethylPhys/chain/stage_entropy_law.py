@@ -26,8 +26,9 @@ LOSS_STEP = 0.01       # E04: the sensitivity is quoted per 1 % methylation loss
 MAJORITY = 0.5         # a CpG belongs to a loose domain when cells holding more than half the sample's share class it loose (a chain rule)
 CHUNK = 4_000_000      # largest probability table built at once (memory guard)
 LABEL = "normalized methylation entropy on IAM's Law (atlas v3, per CpG, at the sample's own depth)"
-RETIRED = ("met_a_whole", "territories", "met_a_each_cell", "met_a_each_cell_allsites", "met_a_each_cell_specific", "met_a_each_cell_selftare",
-           "met_a_tare", "iam_a_mix",
+# SIGNOFF-RESTORE (2026-12-26, F746): the signed-off Met-A (each cell, whole sample), territories and IAM-A in the mix are kept beside the
+# law readings that were to replace them, until those readings meet the signed-off known answers; only development variants leave.
+RETIRED = ("met_a_each_cell_allsites", "met_a_each_cell_specific", "met_a_each_cell_selftare",
            # FIN-B8 (2026-12-12): sequencing sections with no instrument row; the shares on Atlas_IAMCell_v3 (74 types, megakaryocytes included) replace them
            "cell_shares_v21", "cell_shares_v21_unconverted", "v21_levels", "megakaryocyte_stand_in", "cell_shares_provisional")
 REPLACED_BY = dict(met_a_whole="methylation_entropy.identity", territories="methylation_entropy.by_compartment",

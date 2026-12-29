@@ -99,10 +99,39 @@ def _lawval():
 LAWVAL = _lawval()
 
 
+def _pair_line(B, row):
+    """RS81 (2026-12-26, SIGNOFF-RESTORE): a signed-off reading and its law-derived version on one line, with whether they agree at k = 2.
+    The plan row's key reads PAIR:<signed value>~<its SE>|<law value>~<its SE> (an SE path may be empty)."""
+    import math as _m
+    def one(spec):
+        vk, _, sk = spec.partition("~"); v = RH.resolve(B, vk); se = RH.resolve(B, sk) if sk else None
+        v = v if isinstance(v, (int, float)) and not isinstance(v, bool) else None; se = se if isinstance(se, (int, float)) and not isinstance(se, bool) else None
+        return v, se
+    a, b = row["key"][5:].split("|", 1); (va, sa), (vb, sb) = one(a), one(b)
+    def lim(spec):   # a reading judged by its own limit (C-Score): the sibling keys limit and within beside the value
+        vk = spec.partition("~")[0]; par = vk.rpartition(".")[0]
+        l, w = (RH.resolve(B, par + ".limit"), RH.resolve(B, par + ".within")) if par else (None, None)
+        return (l if isinstance(l, (int, float)) and not isinstance(l, bool) else None), (w if isinstance(w, bool) else None)
+    (la, wa), (lb, wb) = lim(a), lim(b)
+    def txt(v, s, l, w):
+        if v is None: return "not read in this run"
+        t = _f(v) + (f" &plusmn; {_f(s)}" if s is not None else "")
+        return t + (f" (limit {_f(l)}, {'within' if w else 'beyond'})" if l is not None and w is not None else "")
+    if va is None or vb is None: verdict = "one of the pair was not read"
+    elif sa is not None and sb is not None and (sa or sb):
+        z = abs(va - vb) / _m.sqrt(sa * sa + sb * sb); verdict = "agree (k = 2)" if z <= 2 else f"DIFFER: {z:.1f} combined SE apart"
+    elif wa is not None and wb is not None:   # each read against its own limit (the two are on different scales, so their values are not differenced)
+        verdict = ("agree: both within their limits" if wa and wb else "agree: both beyond their limits" if not (wa or wb)
+                   else f"DIFFER: signed off {'within' if wa else 'beyond'} its limit, law-derived {'within' if wb else 'beyond'} its limit")
+    else: verdict = f"difference {_f(va - vb)} (no SE to judge it)"
+    return [_link(row), E(row.get("iam_name") or ""), "signed off: " + txt(va, sa, la, wa), "", "law-derived: " + txt(vb, sb, lb, wb), "", f"<b class='{'in' if verdict.startswith('agree') else 'out'}'>{E(verdict)}</b>", E(row.get("field_term") or "")]
+
+
 def law_table(B, rows):
     """One row per reading: the field's name, IAM's name, value, SE, the operating range against the law, where it sits, the field's term."""
     out = []
     for row in rows:
+        if str(row.get("key") or "").startswith("PAIR:"): out.append(_pair_line(B, row)); continue   # RS81: a signed-off reading beside its law-derived version
         r = reading(B, units_of(row))
         lawv = LAWVAL.get(row.get("id"))
         if r["v"] is None and r.get("record"):
@@ -197,8 +226,15 @@ def per_cell(B):
     ec = (B.get("each_cell") or {}).get("cells") or {}
     sh, called, W = _cells(B)
     rows = []
-    for c in [x for x in called if x in ec] + [x for x in ec if x not in called]:
-        v = ec[c] or {}; h = v.get("held") or {}; b = v.get("bare") or {}
+    MA = {r.get("cell"): r for r in ((B.get("met_a_each_cell") or {}).get("cells") or []) if isinstance(r, dict)}   # RS81: the signed-off Met-A of each cell
+    CS = {r.get("cell"): r for r in ((B.get("cscore_each_cell") or {}).get("cells") or []) if isinstance(r, dict)}   # RS81: the signed-off C-Score of each cell
+    def signed(c):
+        m, k = MA.get(c) or {}, CS.get(c) or {}
+        mt = (f"{_f(m['A'])} ± {_f(m.get('se_over_sites'), 2)}" if isinstance(m.get("A"), (int, float)) else "–")
+        ct = (f"{_f(k['C'])} <small>(limit {_f(k.get('limit'), 3)}{'' if k.get('within', True) else ', OUTSIDE'})</small>" if isinstance(k.get("C"), (int, float)) else "–")
+        return mt, ct
+    for c in [x for x in called if x in ec] + [x for x in ec if x not in called] + [x for x in called if x not in ec and x in MA]:
+        v = ec.get(c) or {}; h = v.get("held") or {}; b = v.get("bare") or {}
         def cell_reading(x, key, sek, W_):
             if x.get("status") != "OK" or x.get(key) is None: return f"<span class='na'>{E((x.get('reason') or x.get('status') or 'not read')[:90])}</span>", ""
             val, se = float(x[key]), float(x.get(sek) or 0)
@@ -210,10 +246,11 @@ def per_cell(B):
         sp = (((B.get("each_cell") or {}).get("separated") or {}).get("cells") or {}).get(c) or {}
         sv, svd = cell_reading(sp, "A_sep", "A_se", L.SD_PERSON_LN_HELD)   # the same cell's maintenance by component separation (every CpG all called cells hold)
         out = [x for x in (hvd, bvd, svd) if x and x != "inside"]
-        rows.append([E(c), _f((sh.get(c) or {}).get("share") or v.get("share")), hv, sv, bv, _f((v.get("entropy") or {}).get("reading") if isinstance(v.get("entropy"), dict) else v.get("entropy")),
+        _mt, _ct = signed(c)
+        rows.append([E(c), _f((sh.get(c) or {}).get("share") or v.get("share")), hv, sv, _mt, bv, _ct, _f((v.get("entropy") or {}).get("reading") if isinstance(v.get("entropy"), dict) else v.get("entropy")),
                      ("<b class='out'>" + E(", ".join(sorted(set(out)))) + "</b>") if out else ("<b class='in'>inside</b>" if (hvd or bvd or svd) else "–")])
-    return (_tbl(["Cell", "Share", "Maintenance at its own held runs (A) ± SE (range)", "Maintenance by separation (A) ± SE (range)", "De novo writing (unmethylated side, B) ± SE (range)", "Entropy", "Where it sits"], rows)
-            + "<p class='note'>Maintenance is read two ways, side by side: at the cell's own held runs (molecules only it keeps marked; few for blood cells, whose identity sits on the unmethylated side), and by separating the whole sample's losses at every CpG all called cells hold into each cell's part (every cell, the shares' errors carried). Where both read, they should agree.</p>"
+    return (_tbl(["Cell", "Share", "Maintenance at its own held runs (A) ± SE (range)", "Maintenance by separation (A) ± SE (range)", "Met-A, signed off ± SE", "De novo writing (unmethylated side, B) ± SE (range)", "C-Score, signed off (limit)", "Entropy", "Where it sits"], rows)
+            + "<p class='note'>Beside the law readings, each cell carries its signed-off readings: Met-A (the cell's methylation entropy against the atlas in the sample's own shares; band 0.95 to 1.05) and C-Score (clustering of its departures; its derived limit). Until the law readings meet the signed-off known answers, both are shown and compared.</p><p class='note'>Maintenance is read two ways, side by side: at the cell's own held runs (molecules only it keeps marked; few for blood cells, whose identity sits on the unmethylated side), and by separating the whole sample's losses at every CpG all called cells hold into each cell's part (every cell, the shares' errors carried). Where both read, they should agree.</p>"
             + "<p class='note'>Each cell's readings on the law's scale: 1 is the law's point for that cell type; the range is its operating range against the law (k = 2), "
               "the cell's own counting error with the person-to-person width. Right of 1 is more writing (toward the full surface), left is less (toward the floor). "
               "An exceedance is re-checked and monitored, never a diagnosis.</p>")

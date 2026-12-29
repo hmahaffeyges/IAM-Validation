@@ -257,8 +257,12 @@ def name_cpgs(cpgs, r=None, near_bp=10000):
 
 def run(C, X, phi=None, places_csv=None):
     """The Locator in the one button: read, name, write the full place list beside the report (places_csv), keep the top places in the bundle."""
-    out = read(C, X, phi)
+    if X is None or X.get("status") != "OK": return read(C, X, phi)   # no shares: the same NOT_RUN reasons as before
+    _dev = read(C, X, phi)   # development beside: the law-null count (not a departure count, F756)
+    out = read_measured(C, X.get("shares_used") or {})
     if out.get("status") != "OK": return out
+    out["law_null_development"] = dict(note="each place against the law's point with one shared person width; calls healthy inputs changed (F756); not a departure count",
+                                       **{k: (_dev.get(k) or {}).get("called") for k in ("loss", "gain")})
     out = name(out)
     if places_csv:
         import pandas as pd
@@ -266,9 +270,9 @@ def run(C, X, phi=None, places_csv=None):
         pd.DataFrame(rows).to_csv(places_csv, index=False); out["places_file"] = os.path.basename(places_csv)
     for nm in ("loss", "gain"):
         if len(out[nm]["places"]) > TOP_IN_BUNDLE: out[nm]["places"] = out[nm]["places"][:TOP_IN_BUNDLE]; out[nm]["places_in_bundle"] = TOP_IN_BUNDLE
-    out["reference"] = dict(expected="the law's expected point per pixel on Atlas_IAMCell v3 in the sample's own cell shares (stage_law_sphere.expect_v3)",
-                            null="counting at each pixel's own calls with the sample's own overdispersion, mixed over the law module's person-to-person width",
-                            positions=POSITIONS, atlas="Atlas_IAMCell v3 (10.5281/zenodo.25001829)")
+    out["reference"] = dict(expected="healthy relative rates per place in the sample's own cell shares, times the sample's own rate over the reference's places",
+                            null="measured on the atlas's healthy libraries, each read leave-one-out (where_null_v1); 5 % false discovery rate",
+                            rates=M_RATES, positions=POSITIONS, signed_off="F298; restored LOCATION-FIX amendment 3 (F773)")
     return out
 
 # ---- edit 277 (finding F304): a genetic variant at a CpG reads, through bisulfite, as a lost mark on every molecule that carries it ----
@@ -318,3 +322,83 @@ def variant_check(pat_path, out, isl_first, isl_last, block, min_calls=4, min_me
         if o: o["probable_variants"] = nv; o["called_changes"] = int(o.get("called") or 0) - nv
     out["variant_check"] = dict(rule=f"top one or two CpGs carry at least {VARIANT_TOP:.0%} of the place's changed calls, each changed on at least {VARIANT_T_MIN:.0%} of the molecules covering it", source="the sample's own molecules, named places only")
     return out
+
+
+# ===== SIGNOFF-RESTORE (LOCATION-FIX amendment 3, F771-F773): the signed-off Locator, read against its MEASURED healthy reference =====
+# The signed-off Locator (main 24007f835, rate fix 31af5f4b1; F298) read each place against healthy relative rates and a null MEASURED on the
+# atlas's healthy libraries, each read leave-one-out. On 12-10 it was moved to the law's point with one shared person width (read() above), which
+# calls hundreds to thousands of places on healthy inputs (F756, F771). Restored on the known answers: 0 places on 17 healthy inputs and the
+# unplanted test library; the same 8 readable planted loss blocks as the sign-off run and 9 planted gain islands, none outside (F772, F773).
+# read() is kept beside as development only; it is not a departure count.
+import json
+M_RATES = "where_rates_v1_part{}.npz"; M_RATE_PARTS = 3; M_NULL = "where_null_v1.json"
+EB = np.array([0, 0.5, 1, 2, 4, 8, 16, 32, 64, 1e12])   # the measured null's bins of expected count (as signed off)
+_MREF = {}
+def m_load_ref():
+    """The healthy relative rates, the measured null and the positions table (read once)."""
+    if not _MREF:
+        # the rates are split by groups of cell types (19 per part) so each file stays under the repository's upload limit; every part holds every unit
+        P = [np.load(os.path.join(REF_DIR, M_RATES.format(k)), allow_pickle=False) for k in range(1, M_RATE_PARTS + 1)]
+        assert all(np.array_equal(p["unit"], P[0]["unit"]) for p in P), "rate parts disagree on their units"
+        _MREF.update(unit=P[0]["unit"], types=[str(t) for p in P for t in p["types"]], loss=np.concatenate([p["loss"] for p in P]), gain=np.concatenate([p["gain"] for p in P]),
+                    null=json.load(open(os.path.join(REF_DIR, M_NULL), encoding="utf-8")))
+    return _MREF
+
+def m_pval(obs, E, bins):
+    """Upper-tail p of an observed count: negative binomial with mean E and variance phi x E, phi measured on the healthy leave-one-out null of
+    the same expected-count bin (phi <= 1: Poisson). P(X >= obs)."""
+    from scipy.stats import nbinom, poisson
+    p = np.ones(len(obs)); b = np.digitize(E, EB) - 1
+    for k, B in enumerate(bins):
+        m = b == k
+        if not m.any(): continue
+        phi = B.get("phi") or 1.0
+        if phi <= 1.0001: p[m] = poisson.sf(obs[m] - 1, E[m])
+        else: r = E[m] / (phi - 1); p[m] = nbinom.sf(obs[m] - 1, r, r / (r + E[m]))
+    return np.clip(p, 1e-300, 1)
+
+def m_bh(p, q=FDR):
+    """Benjamini and Hochberg (1995): which p-values pass at false discovery rate q, the q-value of each, and the p cut used."""
+    n = len(p); o = np.argsort(p); k = np.nonzero(p[o] <= q * np.arange(1, n + 1) / n)[0]
+    keep = np.zeros(n, bool); cut = q * ((k[-1] + 1) if len(k) else 1) / max(n, 1)
+    if len(k): keep[o[:k[-1] + 1]] = True
+    qv = np.empty(n); qv[o] = np.minimum.accumulate((p[o] * n / np.arange(1, n + 1))[::-1])[::-1]
+    return keep, np.minimum(qv, 1), cut
+
+def m_detection_limit(E, bins, cut):
+    """At the median expected count of the tested units: the smallest count whose p passes the cut, and that count over the expected count."""
+    em = float(np.median(E)) if len(E) else 0.0
+    if em <= 0: return dict(median_expected=em, count_needed=None, times_expected=None)
+    hi = int(max(10, em * 200)); xs = np.arange(0, hi + 1, dtype=float)
+    ok = np.nonzero(m_pval(xs, np.full(len(xs), em), bins) <= cut)[0]
+    if not len(ok): return dict(median_expected=round(em, 3), count_needed=None, times_expected=None)
+    return dict(median_expected=round(em, 3), count_needed=int(xs[ok[0]]), times_expected=round(float(xs[ok[0]] / em), 2))
+
+def read_measured(C, shares):
+    """C: the Law Sphere's counts by unit index (err, opp, gerr, gopp); shares: {cell type: share} from the Deconvolver.
+    Returns, per side, the units tested, the places called (unit, observed, expected, z, q, p), the p cut and the detection limit."""
+    R = m_load_ref(); u = R["unit"]; n = len(C["err"])
+    w = np.array([float(shares.get(t, 0.0)) for t in R["types"]]); used = w.sum()
+    if used <= 0: return dict(status="NOT_RUN", reason="no Deconvolver share falls on a cell type with a healthy reference")
+    w = w / used
+    inr = u < n; out = dict(status="OK", fdr=FDR, share_with_reference=round(float(used / max(sum(shares.values()), 1e-12)), 4))
+    for nm, e, o in (("loss", "err", "opp"), ("gain", "gerr", "gopp")):
+        obs = np.zeros(len(u)); opp = np.zeros(len(u)); obs[inr] = np.asarray(C[e])[u[inr]]; opp[inr] = np.asarray(C[o])[u[inr]]
+        Rt = R[nm].astype(np.float64); W = np.where(np.isfinite(Rt), w[:, None], 0.0); r = np.nansum(np.nan_to_num(Rt) * W, 0) / np.maximum(W.sum(0), 1e-12)
+        # the sample's own rate over the reference's units only, as the reference and its measured null were built (edit 266; edit 259 took it
+        # over every unit the Law Sphere counts, about 592,000, which lowered the gain side's rate and the expected counts)
+        ref_u = inr & (W.sum(0) > 0); s = float(obs[ref_u].sum() / max(opp[ref_u].sum(), 1)); E = opp * s * r; m = ref_u & (E > 0)
+        bins = R["null"]["bins"][nm]; p = np.ones(len(u)); p[m] = m_pval(obs[m], E[m], bins)
+        keep, qv, cut = m_bh(p[m]); idx = np.where(m)[0]; P = idx[keep]
+        z = (obs[P] - E[P]) / np.sqrt(E[P]); order = np.argsort(-z); qm = dict(zip(idx, qv))
+        out[nm] = dict(tested=int(m.sum()), called=int(len(P)), counted=SIDES[nm]["counted"], meaning=SIDES[nm]["meaning"], p_cut=float(cut), sample_rate=s, detection_limit=m_detection_limit(E[m], bins, cut),
+                       places=[dict(unit=int(u[i]), calls=int(opp[i]), observed=int(obs[i]), expected=round(float(E[i]), 3), times_expected=round(float(obs[i] / E[i]), 2),
+                                    z=round(float(zz), 2), q=float(qm[i]), p=float(p[i])) for i, zz in zip(P[order], z[order])])
+    return out
+
+
+def run_law(C, X, phi=None):
+    """Development beside the one button: the law-null reading (read) with its places named. The one button's Locator is run(), which reads
+    against the measured healthy reference; this path is kept so its planted check (W_LOCATOR) still guards the law-null reader."""
+    out = read(C, X, phi)
+    return name(out) if out.get("status") == "OK" else out

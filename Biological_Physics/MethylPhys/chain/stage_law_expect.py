@@ -19,7 +19,7 @@ FIRM_LEVEL = 0.85
 LABEL = "Maintenance error rate at methylated CpGs on IAM's Law, derived from M (control-free)"
 
 
-def read(C, ref, loose_share, mols=None, umap=None):
+def read(C, ref, loose_share, mols=None, umap=None, held_mol=None):
     """A_control_free = the firm units' isolated losses on qualifying molecules over the counter's exact expectation under the law at the sample's
     own loose territory (F702), divided by the laboratory's term. mols: stage_law_sphere.held_molecules of the sample; umap: CpG index -> unit."""
     if loose_share is None or not (0 < float(loose_share) < 1):
@@ -46,10 +46,22 @@ def read(C, ref, loose_share, mols=None, umap=None):
         bins.append(dict(bin=f"{b0}-{min(b1, 1)}", units=int(m.sum()), x_mean=round(xm, 6), held_err=float(e[m].sum() / ob), expected=round(float(pb), 6), opp=ob))
         w_ += ob; pred_ += ob * pb
     der = derived_level(bins, L)
+    # MAINT-HELD-ONLY (F748): the law's held error describes CpGs the cell holds. A firm unit also contains CpGs the cell does not hold, whose
+    # losses are not the held error (A ~ 1 + f (r/eps - 1)); read as built, a law copy (tools/plant_law_copy.py) read 1.40 and 1.34. The reading
+    # counts only held-only molecules (every call at a CpG each called cell holds, the Law Sphere's own selection): 1.03 and 0.99 on the law copies.
+    hinfo = None
+    if held_mol is not None and mols is not None:   # held_mol, not held: 'held' below is the units' held counts (the first run lost the flags to that name)
+        hm = np.asarray(held_mol, float) > 0; w0 = np.asarray(mols["w"], float)
+        if len(hm) != len(w0): hinfo = dict(rule="held-only molecules", status="NOT_APPLIED", reason=f"{len(hm)} flags for {len(w0)} molecules")
+        else:
+            mols = dict(mols); mols["w"] = np.where(hm, w0, 0.0)
+            hinfo = dict(rule="held-only molecules: every call at a CpG each called cell holds (the Law Sphere's selection)", share=round(float((w0 * hm).sum() / max(w0.sum(), 1e-12)), 4))
     law = law_read(u, x, o, e, L, mols=mols, umap=umap)
+    if hinfo is not None and law.get("status") == "OK" and (law.get("A_law_errors") or 0) < MIN_HELD_ERRORS:
+        return dict(status="NOT_RUN", label=LABEL, held_only=hinfo, reason=f"too few held-only molecules: {law.get('A_law_errors') or 0:.0f} isolated losses counted (at least {MIN_HELD_ERRORS} needed); the sample's molecules mostly touch CpGs its cells do not hold")
     if law.get("status") != "OK" or not law.get("A_law"): return dict(status="NOT_RUN", label=LABEL, reason=law.get("reason") or "no qualifying molecules wholly in firm units of the derivation's looseness range")
     A = LC.A_CONTROL_FREE(law["A_law_errors"] / law["A_law_chances"], law["A_law_expected_count"] / law["A_law_chances"])   # IAM-Web eq:A_CONTROL_FREE: observed rate, exact expected rate (F702)
-    return dict(status="OK", label=LABEL, A_control_free=round(A, 4), A_raw=law["A_law"], atlas_term_law=LC.ATLAS_TERM_LAW, law=law, derived_level=der,
+    return dict(status="OK", label=LABEL, held_only=hinfo, A_control_free=round(A, 4), A_raw=law["A_law"], atlas_term_law=LC.ATLAS_TERM_LAW, law=law, derived_level=der,
                 loose_share=L, reach=REACH, firm_units=int(len(u)), bins=bins, dilution=dict(reliability_lambda=round(lam, 4), x_counted_mean=round(float(np.mean(x_counted)), 6), note="K14: counted looseness regression-calibrated for depth (Part M)"),
                 note="read against the atlas laboratory's term; a sample from another laboratory carries its own term")
 
@@ -116,6 +128,7 @@ def law_read(u, x, o, e, L, mols=None, umap=None):
 # ---- the maintenance block (wiring 2026-12-09, ### WIRE-MAINT): ONE maintenance reading in the bundle's maintenance block, the control-free
 # maintenance error rate read above, with its counting standard error and the operating range; the old fitted line's fields are dropped.
 import math as _math
+MIN_HELD_ERRORS = 200   # MAINT-HELD-ONLY: fewest isolated losses on held-only molecules for a reading (counting error about 7 %; a counting rule, not physics)
 READING = "maintenance error rate"
 STATES = ("inside the operating range", "exceedance above", "exceedance below")
 KEEP = ("stage", "cell", "chemistry", "input", "count", "count_note", "held_err", "loose_share", "sites", "mixture", "per_cell", "refusal_code",

@@ -18,7 +18,7 @@ import re, json, html as _html
 
 CLAIM = r"\b(cancer|tumou?r|leuka?emia|lymphoma|carcinoma|malignan\w*|diagnos(?!tic test)\w*|disease|cohort|population|percentile|age-matched|risk|prognos\w*|patient)\b"
 WORDS = dict(healthy=r"\bhealthy\b", retired_name=r"\b(IAM-A|Met-A|C-Score|C-score|Cscore)\b", koide=r"\bKoide\b",
-             internal_id=r"\b(F\d{3,4}|W_[A-Z0-9_]{2,}|edit \d{2,4}|[A-Z]{1,3}\d{2}[a-z]?(?=\s*[:(]))\b",
+             internal_id=r"\b(F\d{3,4}|W_[A-Z0-9_]{2,}|edit \d{2,4}|[A-Z]{1,3}\d{2}[a-z]?(?=\s*[:(])(?!\s*\((?:gene|promoter|upstream|downstream|exon|intron|intergenic|first exon|TSS|5'|3')))\b",   # a gene name in the where table, such as PRR25 (gene body), is not an internal id
              assistance=r"\b(AI|artificial intelligence|language model|chatbot|assistant[- ]generated)\b")
 SCOPE_LINES = dict(specimen=r"\bspecimen\b", platform=r"\bplatform\b", research_use=r"research use only", not_diagnostic=r"not a diagnostic test",
                    laboratory_term=r"laboratory(?:'s)? (?:calibration )?term")
