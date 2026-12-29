@@ -1,0 +1,77 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-28",
+ "title": "Depth runs judged; the location tools found to fail their null; the Globe's signed-off rule restored; per-cell trials parked",
+ "set_out": "Judge the cfDNA depth reruns under the committed mask, find why the location tools call places on healthy inputs, trace the Met-A gap between the restore and the sign-off chain, and try the per-cell readings on real data.",
+ "open_at_turnover": "Score the Locator on the planted test library (R2); commit the restore with the conversion shift removed; per-cell scoring of found cells in plasma (the colorectal showcase) still to be built in the planned order; showcase alignment machines running.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "Ran, and how each came out",
+   "entries": [
+    {
+     "title": "Depth reruns under the committed mask (F755)",
+     "what": "Depth reruns under the committed mask (F755)",
+     "status": "development",
+     "outcome": "The held reading stayed on the law on the planted mixtures down to about 1x; the deep plasma read low.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Location tools on healthy inputs (F756)",
+     "what": "Location tools on healthy inputs (F756)",
+     "status": "failed",
+     "outcome": "The Globe and the Locator called hundreds to thousands of places on healthy pure, sorted and mixed inputs, rising with depth: they fail their null.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "The Globe's block rule (F757, F765)",
+     "what": "The Globe's block rule (F757, F765)",
+     "status": "development",
+     "outcome": "The signed-off rule had been replaced on 12-10 without a failing known answer. Restored on the stored pixel files, it calls 0.07 to 0.21 % of pixels on all 17 healthy inputs, falling with depth: its healthy-input bar is met.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Deep plasma pd01 (F758, F761)",
+     "what": "Deep plasma pd01 (F758, F761)",
+     "status": "diagnosis",
+     "outcome": "The low held reading is not caused by the monocyte split; the cause stays open and nothing is concluded about this plasma.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Per-cell loose share and copy noise (F759, F760, F762, F763)",
+     "what": "Per-cell loose share and copy noise (F759, F760, F762, F763)",
+     "status": "development",
+     "outcome": "The planted checks pass, but in real mixtures the loose share drifts by cell and copy noise cannot be told apart from library noise; both parked.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Fragment channel per cell (F768)",
+     "what": "Fragment channel per cell (F768)",
+     "status": "failed",
+     "outcome": "The footprint share did not follow the Deconvolver's share for granulocytes; parked.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Met-A gap between the restore and the sign-off chain (F764)",
+     "what": "Met-A gap between the restore and the sign-off chain (F764)",
+     "status": "diagnosis",
+     "outcome": "Traced site by site to two differences in the expectation; the conversion shift, never signed off, comes out of the restore.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Density standardization of the held reading (F766, F767)",
+     "what": "Density standardization of the held reading (F766, F767)",
+     "status": "failed",
+     "outcome": "The bar was not met and the bin-by-bin tally is flat: density is not the cause.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    }
+   ]
+  }
+ ]
+}
