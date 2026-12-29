@@ -148,7 +148,7 @@ def maintenance_block(q, cf, whole=None):
     held error over IAM's Law's held error at the sample's own domain looseness and loose share, on the atlas laboratory's term), with
       - its counting standard error: the law's expectation is fixed, so the reading's relative error is that of the held-error count,
         se(ln rate) = 1 / sqrt(held errors counted in the law's looseness range) (Poisson counting on the sample's own counts);
-      - the operating half-width in ln around the reference point 1: the law module's OPERATING_HALFWIDTH(se, SD_PERSON_LN_HELD) (k = 2);
+      - the operating half-width in ln around the reference point 1: the law module's OPERATING_HALFWIDTH(se, SD_PERSON_LN_HELD_ONLY) (k = 2);
       - state: 'inside the operating range', 'exceedance above' (more held errors than the law gives) or 'exceedance below';
       - the gauge's ends on the same scale: the lower fixed point FLOOR and the upper fixed point CEILING_EPS read through A_CONTROL_FREE at
         the law's expected held error.
@@ -175,7 +175,7 @@ def maintenance_block(q, cf, whole=None):
         out["refusal"] = out.get("refusal") or f"maintenance error rate not read: {_words(why)}"
         return out
     A = float(cf["A_control_free"]); n_err = float(law["A_law_errors"]); se_ln = 1.0 / _math.sqrt(n_err)
-    hw = float(LC.OPERATING_HALFWIDTH(se_ln, LC.SD_PERSON_LN_HELD)); lnA = _math.log(A); ep = float(law["A_law_expected"])
+    hw = float(LC.OPERATING_HALFWIDTH(se_ln, LC.SD_PERSON_LN_HELD_ONLY)); lnA = _math.log(A); ep = float(law["A_law_expected"])
     state = STATES[0] if abs(lnA) <= hw else (STATES[1] if lnA > 0 else STATES[2])
     mixed = code == "MIXED_SAMPLE" or str(q.get("cell") or "").startswith(("mixed specimen", "mixture"))
     out.pop("refusal", None)
@@ -187,10 +187,10 @@ def maintenance_block(q, cf, whole=None):
         if not A_m > 0:   # a mixture whose held calls carry no counted loss (a thin plasma chunk): no reading, stated, never a crash
             out["refusal"] = "maintenance error rate not read: the mixture's held calls carry no counted loss at this depth (the Information Sphere's whole-sample reading is 0)"
             return out
-        se_m = float(w_["hold_vs_law_se"]) / max(A_m, 1e-12); hw_m = float(LC.OPERATING_HALFWIDTH(se_m, LC.SD_PERSON_LN_HELD))
+        se_m = float(w_["hold_vs_law_se"]) / max(A_m, 1e-12); hw_m = float(LC.OPERATING_HALFWIDTH(se_m, LC.SD_PERSON_LN_HELD_ONLY))
         st_m = STATES[0] if abs(_math.log(A_m)) <= hw_m else (STATES[1] if A_m > 1 else STATES[2])
         out.update(maintenance_error_rate=round(A_m, 4), maintenance_error_rate_se=round(A_m * se_m, 4), state=st_m, se_ln=round(se_m, 5),
-                   person_width_ln=float(LC.SD_PERSON_LN_HELD), operating_halfwidth_ln=round(hw_m, 5), operating_range=[round(_math.exp(-hw_m), 4), round(_math.exp(hw_m), 4)],
+                   person_width_ln=float(LC.SD_PERSON_LN_HELD_ONLY), operating_halfwidth_ln=round(hw_m, 5), operating_range=[round(_math.exp(-hw_m), 4), round(_math.exp(hw_m), 4)],
                    laboratory_term=float(LC.ATLAS_TERM_LAW), floor=float(LC.A_CONTROL_FREE(LC.FLOOR, ep)), ceiling=float(LC.A_CONTROL_FREE(LC.CEILING_EPS, ep)),
                    scope="the whole sample: a summary line (a mixture); each cell's own score on the law is the answer",
                    source="development.law_sphere.whole (each called cell at its own atlas layout, in its Deconvolver share)",
@@ -198,7 +198,7 @@ def maintenance_block(q, cf, whole=None):
                    what="1 = IAM's Law for this mixture of cells, each at its own layout; right of 1 = more held errors than the law gives; a reading beyond the operating range is an exceedance to monitor and re-check")
         return out
     out.update(maintenance_error_rate=round(A, 4), maintenance_error_rate_se=round(A * se_ln, 4), state=state, se_ln=round(se_ln, 5),
-               person_width_ln=float(LC.SD_PERSON_LN_HELD), operating_halfwidth_ln=round(hw, 5),
+               person_width_ln=float(LC.SD_PERSON_LN_HELD_ONLY), operating_halfwidth_ln=round(hw, 5),
                operating_range=[round(_math.exp(-hw), 4), round(_math.exp(hw), 4)],
                measured_held_error=law.get("A_law_measured"), law_expected_held_error=law.get("A_law_expected"),
                held_errors_counted=int(round(n_err)), held_chances_counted=law.get("A_law_chances"), firm_units=law.get("A_law_units"),
