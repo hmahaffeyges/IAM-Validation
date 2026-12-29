@@ -41,6 +41,8 @@ def reading(B, units):
     """The first reading among a plan row's results: dict(v, se, ci, unit, status, reason)."""
     last = None
     for u in units:
+        _wh = RH.withheld_unit(B, u)   # E1, D5: a pooled reading on a mixture, an open problem, or a reading below its depth floor
+        if _wh: last = dict(v=None, se=None, ci=None, unit=u, status="NOT PRINTED", reason=_wh); continue
         x = RH.resolve(B, u)
         if x is None: continue
         st, why = RH._status(x)
@@ -131,7 +133,10 @@ def law_table(B, rows):
     """One row per reading: the field's name, IAM's name, value, SE, the operating range against the law, where it sits, the field's term."""
     out = []
     for row in rows:
-        if str(row.get("key") or "").startswith("PAIR:"): out.append(_pair_line(B, row)); continue   # RS81: a signed-off reading beside its law-derived version
+        if RH.other_route(B, units_of(row)): continue   # OW-REPORT-GLANCE: the other route's readings are listed at the end of the appendix, not here
+        if str(row.get("key") or "").startswith("PAIR:"):   # RS81: a signed-off reading beside its law-derived version
+            _whp = next((w for w in (RH.withheld_unit(B, s_.partition("~")[0]) for s_ in row["key"][5:].split("|", 1)) if w), None)   # E1, D5
+            out.append([_link(row), E(row.get("iam_name") or ""), f"<span class='na'>{E(_whp)}</span>", "", "", "", "", E(row.get("field_term") or "")] if _whp else _pair_line(B, row)); continue
         r = reading(B, units_of(row))
         lawv = LAWVAL.get(row.get("id"))
         if r["v"] is None and r.get("record"):
@@ -139,7 +144,7 @@ def law_table(B, rows):
         if r["v"] is None and r["status"] == "NOT_WRITTEN" and (ABSENT.get(row.get("id")) or ABSENT.get(row.get("key"))):
             out.append([_link(row), E(row.get("iam_name") or ""), E(ABSENT.get(row.get("id")) or ABSENT.get(row.get("key"))), "", lawv or "", "", "", E(row.get("field_term") or "")]); continue
         if r["v"] is None:
-            out.append([_link(row), E(row.get("iam_name") or ""), f"<span class='na'>not assessed: {E(r['reason'] or r['status'])}</span>", "", lawv or "", "", "", E(row.get("field_term") or "")]); continue
+            out.append([_link(row), E(row.get("iam_name") or ""), f"<span class='na'>{E(r['reason']) if r['status'] == 'NOT PRINTED' else 'not assessed: ' + E(r['reason'] or r['status'])}</span>", "", lawv or "", "", "", E(row.get("field_term") or "")]); continue
         rng, vd = range_of(B, r)
         val = _f(r["v"]) + (f" <small>(95 % {_f(r['ci'][0])} to {_f(r['ci'][1])})</small>" if r.get("ci") else "")
         out.append([_link(row), E(row.get("iam_name") or ""), val, _f(r["se"]), lawv or ("1" if rng else ""), rng, f"<b class='{'out' if vd and vd != 'inside' else 'in'}'>{E(vd)}</b>" if vd else "",
@@ -245,6 +250,8 @@ def per_cell(B):
         hv, hvd = cell_reading(h, "A_cell", "A_se", L.SD_PERSON_LN_HELD); bv, bvd = cell_reading(b, "B_cell", "B_se", L.SD_PERSON_LND_BARE)
         sp = (((B.get("each_cell") or {}).get("separated") or {}).get("cells") or {}).get(c) or {}
         sv, svd = cell_reading(sp, "A_sep", "A_se", L.SD_PERSON_LN_HELD)   # the same cell's maintenance by component separation (every CpG all called cells hold)
+        if (B.get("mixture_check") or {}).get("mixed"):   # E1: each cell's score on the law inside a mixture is an open problem; its signed-off readings stay
+            hv = sv = bv = "<span class='na'>open problem (not in the frozen chain)</span>"; hvd = bvd = svd = ""
         out = [x for x in (hvd, bvd, svd) if x and x != "inside"]
         _mt, _ct = signed(c)
         rows.append([E(c), _f((sh.get(c) or {}).get("share") or v.get("share")), hv, sv, _mt, bv, _ct, _f((v.get("entropy") or {}).get("reading") if isinstance(v.get("entropy"), dict) else v.get("entropy")),

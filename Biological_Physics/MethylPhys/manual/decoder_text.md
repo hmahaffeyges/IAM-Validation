@@ -4038,8 +4038,7 @@ Each cell's Met-A divided by its own healthy prediction, as the whole-sample rea
 The state of one cell's Met-A against that cell's healthy width measured on the array atlas v2.1's own donors read by the one command (`Runtime Matrices/Met_A_Widths/donor_widths_v1.json`): Normal within 1 plus or minus k widths, k = t(0.975, n - 1) x sqrt(1 + 1/n) for its n donors (the prediction interval for one new reading), else above or below Normal, with the distance from 1 in widths. 1 is the middle; a cell whose donors read their middle more than 2 widths from 1 carries that note and is not commissioned. Given only at a share the cell held among its donors (share_min); below it the row says the width is not measured there. Arrays only. Its synthetic: the third new-people test, met.
 
 ### stage_metaa_atlas.py::_sorted_route
-
-True when the specimen's words choose the sorted-sample route (isolated, sorted or purified cells, of a named cell or none). The words choose only the route; which cell is read comes from the IAM-Deconvolver.
+The commissioning gate's test for a sorted sample: one cell type by the sample's own evidence (stage_0_intake.mixture_check on the call's found cells), never by its label. It takes the bundle; a bare specimen string is not enough to decide and returns False.
 
 ### stage_metaa_atlas.py::metaa_status
 
@@ -7052,6 +7051,9 @@ Development, kept as a tool (printed nowhere); the per-cell copy-noise reading i
 ### wire_checks.py::W_ATTRIB_POSTERIOR
 Planted check of the molecule attribution (development). three cells, weak and strong markers, molecules of 3 and 5 CpGs, shares down to 5 %, 200,000 molecules; passes when every recovered share is within 2 SE (molecule bootstrap) of the truth.
 
+### MethylPhys_Interface/run_sample.py::_one_cell_type
+Whether the sample is one cell type, decided by the sample's own evidence only: the Deconvolver's found cells pooled by lineage (stage_0_intake.mixture_check), one cell type unless a second lineage group holds more than 0.12. The specimen's words never decide it. It gates the sorted-cell Met-A choice, the Met-A tare and its declared cell (the cell found most of), the whole-sample reference note, the array per-cell gate and the whole-sample maintenance count's mixture stop. The specimen type (plasma, tissue, blood) is still taken as stated for the panel, because a molecule file cannot show it.
+
 
 ## Instrument walk-throughs: how the code carries out each Handbook row
 
@@ -8891,4 +8893,13 @@ On planted data with a platform line, the jackknife alone came out about 6% low 
 **How the code is tested.** Planted check W_REPORT_PLACES: every one of the 396 results placed; a reading planted at 1 reads inside its range; one at 1.30 reads as an exceedance right of 1; the same-person band for two samples is wider than the band against the law; per-cell fields resolve under every cell's name. Read on the real plasma pd01 (268 results read) and the synthetic full mix.
 
 **How to change or replicate it.** CLAIM_SCAN and red_flags in report_v3.py; the v4 checks in report_v4.py; the rebuilt report's builder (private). Re-run release_check_v4.py. The list of forbidden words is one regular expression shared by the v3 and v4 builders, so a change made there applies to both. The scope statement and the red flags must be rebuilt in the report generated from the report specification, each with a planted claim that must be caught; release_check_v4.py is then re-run (V4 and V11 check the report's sections and explained stops).
+
+<a id="walk-s04"></a>
+### S04. Depth readability: each reading against its measured depth floor
+
+**How the code carries it out.** stage_depth_readability.read in the one button before the report: each reading on the table that the bundle carries, its floor, readable yes/no; cells under 30 molecules listed NOT ASSESSABLE.
+
+**How the code is tested.** On the 24 stored depth-ladder bundles the marks agree with the depths where all four libraries stayed in range (clock sites, mixture check, Met-A whole and territories domains by their recorded rules); on the current known answers no value changes and every mark is listed.
+
+**How to change or replicate it.** change a floor in the readability table (depth_floors.json) with its new measured depth ladder
 

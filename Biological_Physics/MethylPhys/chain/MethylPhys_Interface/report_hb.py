@@ -36,7 +36,21 @@ def _merge(B):
     return B
 
 
+_ALIAS = (("cell_shares.", "cell_shares_v3."), ("intake", "sequencing_intake"))   # E1: the identification tools sit under the v3 call; a sequencing run's intake under sequencing_intake
+
+
 def resolve(B, unit):
+    """A catalog unit's node, or None; a unit absent under its own name is read under its alias (_ALIAS) when the bundle carries that."""
+    x = _resolve(B, unit)
+    if x is not None: return x
+    for a, b in _ALIAS:
+        if unit == a.rstrip(".") or unit.startswith(a if a.endswith(".") else a + "."):
+            y = _resolve(B, b + unit[len(a):] if a.endswith(".") else b + unit[len(a):])
+            if y is not None: return y
+    return None
+
+
+def _resolve(B, unit):
     """The bundle's node for a catalog unit (a.b.c), or None. Under a per-cell table (each_cell.cells.<cell>.held) the unit names the field
     without the cell: the result is then {cell: value} over every cell. law_sphere.layers.<layer> is read from the run's layers file
     (B['_layers'], loaded beside the bundle): a per-unit map, summarized by its units read, median and 5-95 % range."""
@@ -54,7 +68,7 @@ def resolve(B, unit):
         if isinstance(x, dict) and p in x: x = x[p]; continue
         if isinstance(x, dict) and x and all(isinstance(v, dict) for v in x.values()) and any(p in v for v in x.values()):
             rest = ".".join(parts[i:])
-            out = {c: resolve(v, rest) for c, v in x.items()}
+            out = {c: _resolve(v, rest) for c, v in x.items()}
             out = {c: v for c, v in out.items() if v is not None}
             return out or None
         return None
@@ -75,6 +89,9 @@ def _num(v):
 
 
 def _fmt(v):
+    if v is None: return "not recorded"
+    if isinstance(v, float) and not math.isfinite(v): return "not measured"
+    if isinstance(v, str) and v.strip().lower() in ("nan", "none", "null", ""): return "not measured" if v.strip().lower() == "nan" else "not recorded"
     f = _num(v)
     if f is None: return E(str(v))[:160]
     if f == 0: return "0"
@@ -146,13 +163,36 @@ def shares_svg(rows):
     return "".join(s) + "</svg><p class='flag'>Grey: called but not confirmed (its score is withheld). Bars: share; lines: 95 % interval.</p>"
 
 
+_SHARE_KEYS = ("share", "share_all", "resampled_median", "deconvolver", "called")
+def _zero_cell(v):
+    """OW-REPORT-ZEROS: a cell with nothing read: every share-like number 0 (or absent) and no 95 % interval above 0."""
+    if not isinstance(v, dict): return False
+    s = [v.get(k) for k in _SHARE_KEYS if k in v]
+    iv = v.get("interval_95") or []
+    iv = iv if isinstance(iv, (list, tuple)) else [iv]
+    return bool(s) and all(q in (0, None) for q in s) and not any(isinstance(q, (int, float)) and q for q in iv)
+def _zero_line(names):
+    return f"<p class='flag'>{len(names)} cells read 0 (share and interval): {E(', '.join(str(n) for n in names))}.</p>"
+
+
 def table(x, maxrows=40):
     """A compact table for a node: list of dicts, dict of dicts, or flat dict."""
     if isinstance(x, list) and x and all(isinstance(r, dict) for r in x[:5]):
         cols = [k for k in x[0].keys() if not isinstance(x[0][k], (dict, list))][:9]
+        zeros = ""
+        if "cell" in cols:   # OW-REPORT-ZEROS
+            z = [r for r in x if _zero_cell(r)]
+            if z and len(z) < len(x): x = [r for r in x if not _zero_cell(r)]; zeros = _zero_line([r.get("cell") for r in z])
         body = "".join("<tr>" + "".join(f"<td>{_fmt(r.get(k))}</td>" for k in cols) + "</tr>" for r in x[:maxrows])
         more = f"<p class='flag'>{len(x) - maxrows} more rows in the bundle.</p>" if len(x) > maxrows else ""
-        return f"<table><tr>{''.join(f'<th>{E(k)}</th>' for k in cols)}</tr>{body}</table>{more}"
+        return f"<table><tr>{''.join(f'<th>{E(str(k).replace("_", " "))}</th>' for k in cols)}</tr>{body}</table>{more}{zeros}"
+    if isinstance(x, dict) and len(x) > 10 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in x.values()):   # cell -> share
+        z = [k for k, v in x.items() if v == 0]
+        if z and len(z) < len(x): return table({k: v for k, v in x.items() if v != 0}, maxrows) + _zero_line(z)
+    zeros = ""
+    if isinstance(x, dict) and len(x) > 10 and all(isinstance(v, dict) for v in x.values()):   # cell -> its record
+        z = [k for k, v in x.items() if _zero_cell(v)]
+        if z and len(z) < len(x): x = {k: v for k, v in x.items() if not _zero_cell(v)}; zeros = _zero_line(z)
     if isinstance(x, dict) and x and all(isinstance(v, dict) for v in list(x.values())[:5]) and len(x) > 1:
         keys = list(x.keys())[:maxrows]; cols = []
         for k in keys:
@@ -160,13 +200,13 @@ def table(x, maxrows=40):
                 if not isinstance(v, (dict, list)) and c not in cols: cols.append(c)
         cols = cols[:9]
         body = "".join(f"<tr><td>{E(str(k))}</td>" + "".join(f"<td>{_fmt(x[k].get(c)) if c in x[k] else ''}</td>" for c in cols) + "</tr>" for k in keys)
-        return f"<table><tr><th></th>{''.join(f'<th>{E(c)}</th>' for c in cols)}</tr>{body}</table>"
+        return f"<table><tr><th></th>{''.join(f'<th>{E(str(c).replace("_", " "))}</th>' for c in cols)}</tr>{body}</table>{zeros}"
     if isinstance(x, dict):
         items = [(k, v) for k, v in x.items() if not isinstance(v, (dict, list))][:24]
         subs = [k for k, v in x.items() if isinstance(v, (dict, list))]
-        t = "<table>" + "".join(f"<tr><th>{E(str(k))}</th><td>{_fmt(v)}</td></tr>" for k, v in items) + "</table>" if items else ""
+        t = "<table>" + "".join(f"<tr><th>{E(str(k).replace('_', ' '))}</th><td>{_fmt(v)}</td></tr>" for k, v in items) + "</table>" if items else ""
         return t + (f"<p class='flag'>Also in the bundle: {E(', '.join(subs[:12]))}.</p>" if subs else "")
-    if isinstance(x, list): return f"<p>{E(', '.join(str(v) for v in x[:40]))}</p>"
+    if isinstance(x, list): return f"<p>{E(', '.join(_fmt(v) for v in x[:40]))}</p>"
     return f"<p><b>{_fmt(x)}</b></p>"
 
 
@@ -255,9 +295,49 @@ def _empty_reason(B, unit):
         else: return "not written by this run"
     why = ""
     if isinstance(par, dict):
-        st, rs = str(par.get("status") or ""), str(par.get("reason") or par.get("note") or "")
+        st, rs = str(par.get("status") or ""), str(par.get("reason") or par.get("note") or par.get("corrected") or "")
         if st and st.upper() not in ("OK", "DONE", "PASS") or rs: why = f": {st}{' ' if st and rs else ''}{rs}"[:200]
     return "written without a value on this run" + why
+
+
+def _withheld(B, r, u):
+    """Why a result is not printed on this sample, or None (freeze plan E1 and D5). Decided by the sample's own evidence, never its label:
+    a mixture is what the mixture check calls one (a second lineage group above its floor); on a mixture a pooled reading is not printed
+    (only each found cell's own scores), and a per-cell score on the law inside a mixture is an open problem; a reading whose measured depth
+    floor lies above this sample's own depth is not readable at this depth."""
+    mc = B.get("mixture_check") if isinstance(B.get("mixture_check"), dict) else {}
+    mixed = bool(mc.get("mixed"))
+    m = r.get("mixture") or ""
+    if mixed and m == "single-cell only":
+        return "not printed: this sample is a mixture of cell types, so a reading that pools every cell's molecules is not printed; each found cell's own scores are"
+    if mixed and m == "open problem in mixtures":
+        return "not printed: scoring each cell on the law inside a mixture is an open problem, outside the frozen chain"
+    dr = B.get("depth_readability") if isinstance(B.get("depth_readability"), dict) else {}
+    for q in dr.get("readings") or []:
+        p = str(q.get("path") or "").replace("/", ".")
+        if q.get("readable") is False and p and (u == p or u.startswith(p + ".") or p.startswith(u + ".")):
+            return f"not readable at this depth (floor {q.get('floor')} calls per CpG; this sample {dr.get('depth')})"
+    return None
+
+
+_CAT = None
+def withheld_unit(B, u):
+    """_withheld for a bundle key alone: the catalog result that is the key or its nearest enclosing result decides (the front pages)."""
+    global _CAT
+    if _CAT is None:
+        _CAT = {r["unit"]: r for r in json.load(open(os.path.join(HERE, "report_catalog.json")))["results"]}
+    parts = str(u).split(".")
+    for n in range(len(parts), 0, -1):
+        r = _CAT.get(".".join(parts[:n]))
+        if r: return _withheld(B, r, u)
+    return _withheld(B, {}, u)
+
+
+def other_route(B, units):
+    """OW-REPORT-GLANCE: True when every catalog result among these units belongs to the other route (an array reading on a sequencing run)."""
+    withheld_unit(B, "")   # loads the catalog
+    rt = route_of(B); rs = [_CAT[u].get("routes") or "" for u in units if u in _CAT]
+    return bool(rs) and all(rt not in r for r in rs)
 
 
 def _status(x):
@@ -265,6 +345,12 @@ def _status(x):
         st = str(x.get("status") or "")
         if st and st.upper() not in ("OK", "DONE", "PASS", "MANIFEST_COMPLETE", "MET", "CONSISTENT"): return st, str(x.get("reason") or x.get("refusal") or "")   # 2026-12-15: intake's success word
     return None, None
+
+
+_CODE = re.compile(r"\s*\((?:F\d{3,4}(?:[,;]\s*|\s+and\s+)?)+\)|,\s*F\d{3,4}\b|\bF\d{3,4}\b[,;]?\s?")
+def _no_codes(page):
+    """Finding codes are private record numbers: stripped from every visible text run of the page (tags and styles untouched)."""
+    return re.sub(r">([^<]+)<", lambda m: ">" + _CODE.sub("", m.group(1)).replace(" )", ")") + "<", page)
 
 
 def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
@@ -284,7 +370,11 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
         rows = "".join(f"<li><a href='{handbook_url}#row-{rw['id'].lower()}'>{E(rw['name'])}</a>" + (f": <code>{E(rw['equation'])}</code>" if rw.get("equation") else "") + "</li>" for rw in r.get("rows") or [])
         head = (f"<div class='entry' id='{_anch(u)}'><h4>{E(r['name'] or u)} <span class='key'>{E(u)}</span></h4><p>{E(r['description'])}</p>"
                 + (f"<ul class='rows'>{rows}</ul>" if rows else "") + f"<p class='hb'><a href='{handbook_url}#{_anch(u)}'>Handbook entry</a></p>")
-        if x is None:
+        _wh = _withheld(B, r, u)
+        if _wh:
+            notas += 1; body = f"<div class='this na'><b>This sample:</b> {E(_wh)}.</div>"
+            GL.append((k, r.get("family") or "", u, r["name"] or u, "", "", "", _wh))
+        elif x is None:
             _why = _empty_reason(B, u)
             notas += 1; body = f"<div class='this na'><b>This sample:</b> not assessed ({'an option of the extras runner, not run' if 'option' in (r.get('mode') or '') else E(_why)}).</div>"
             GL.append((k, r.get("family") or "", u, r["name"] or u, "", "", "", "not assessed: " + ("an option, not run" if "option" in (r.get("mode") or "") else _why)))
@@ -399,7 +489,7 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
     if views: H.append("<h2 id='views'>Appendix: the sample on the Globe and the Information Sphere</h2><p>Drag to turn; choose a layer; the slider hides small departures. "
                        "The same viewers as the IAM webpage, filled from this run's own files.</p>" + views)
     H.append("<h2 id='other'>Results of the other route</h2><p class='flag'>" + E("; ".join(r["name"] or r["unit"] for k in C["kinds"] for r in other[k])) + "</p></body></html>")
-    open(out_html, "w", encoding="utf-8").write(_gauge_words("\n".join(H)))
+    open(out_html, "w", encoding="utf-8").write(_no_codes(_gauge_words("\n".join(H))))
     n = sum(len(v) for v in secs.values()) + sum(len(v) for v in other.values())
     assert n == len(C["results"]), f"report: {len(C['results']) - n} catalog results have no place"
     return dict(entries=n, shown=shown, not_assessed=notas, other_route=sum(len(v) for v in other.values()), route=route)

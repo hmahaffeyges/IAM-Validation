@@ -1,0 +1,273 @@
+{
+ "unit": "calls per hg19 CpG (all calls / 28,217,448), the unit of the thinning ladder",
+ "n_cpg": 28217448,
+ "measured_on": "four sorted healthy libraries (monocytes, NK, B, CD4 T) cut to cfDNA length and thinned to 10, 5, 2, 1, 0.5 calls per CpG",
+ "per_cell_molecule_floor": 30,
+ "rule": "a reading is printed only when the sample's own depth is at or above its floor; otherwise 'not readable at this depth'. The value stays in the bundle.",
+ "floors": [
+  {
+   "reading": "IAM-A",
+   "instrument": "IAM-A",
+   "paths": [
+    "iam_a_selfref/A",
+    "iam_a/A"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "IAM-A derived line",
+   "instrument": "IAM-A",
+   "paths": [
+    "iam_a_selfref/A_derived",
+    "iam_a/A_derived"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "IAM-A in the mix",
+   "instrument": "IAM-A",
+   "paths": [
+    "iam_a_mix/A"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Coupling-A",
+   "instrument": "Coupling-A",
+   "paths": [
+    "coupling_a/A"
+   ],
+   "floor": 2.0,
+   "note": ""
+  },
+  {
+   "reading": "Run lengths: excess of 2-runs",
+   "instrument": "Run lengths",
+   "paths": [
+    "iam_a_selfref/count/loss_run_excess_2",
+    "iam_a/count/loss_run_excess_2"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Run lengths: excess of 3-runs",
+   "instrument": "Run lengths",
+   "paths": [
+    "iam_a_selfref/count/loss_run_excess_3",
+    "iam_a/count/loss_run_excess_3"
+   ],
+   "floor": 5.0,
+   "note": ""
+  },
+  {
+   "reading": "Loss dispersion",
+   "instrument": "Run lengths",
+   "paths": [
+    "iam_a_selfref/count/loss_dispersion",
+    "iam_a/count/loss_dispersion"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Islands meter (false-mark rate)",
+   "instrument": "Islands meter",
+   "paths": [
+    "iam_a_selfref/sites/islands/gain_err",
+    "iam_a/sites/islands/gain_err"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Clock sites: gain rate",
+   "instrument": "Clock sites",
+   "paths": [
+    "iam_a_selfref/sites/epitoc2/gain_err",
+    "iam_a/sites/epitoc2/gain_err"
+   ],
+   "floor": 1.0,
+   "note": "counting-limited: readable to about 1 call per CpG (F413)"
+  },
+  {
+   "reading": "Clock sites: held error",
+   "instrument": "Clock sites",
+   "paths": [
+    "iam_a_selfref/sites/epitoc2/held_err",
+    "iam_a/sites/epitoc2/held_err"
+   ],
+   "floor": 10.0,
+   "note": "counting-limited: not readable as a single-sample value below about 10 calls per CpG (F413)"
+  },
+  {
+   "reading": "Copy timing: late over early",
+   "instrument": "Copy timing",
+   "paths": [
+    "iam_a_selfref/sites/timing/late/held_err",
+    "iam_a/sites/timing/late/held_err"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Line locality: firm-tile held error",
+   "instrument": "Line locality",
+   "paths": [
+    "iam_a_selfref/count/held_err_firm_tiles",
+    "iam_a/count/held_err_firm_tiles"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Line locality: loose-tile held error",
+   "instrument": "Line locality",
+   "paths": [
+    "iam_a_selfref/count/held_err_loose_tiles",
+    "iam_a/count/held_err_loose_tiles"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "IAM-A C-Score (globe)",
+   "instrument": "IAM-A C-Score",
+   "paths": [
+    "globe/iama_cscore/C",
+    "development/genome_globe/iama_cscore/C"
+   ],
+   "floor": 1.0,
+   "note": ""
+  },
+  {
+   "reading": "Law Sphere: hold vs law",
+   "instrument": "IAM's Law Sphere",
+   "paths": [
+    "law_sphere/whole/hold_vs_law",
+    "development/law_sphere/whole/hold_vs_law"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Law Sphere: hold vs own line",
+   "instrument": "IAM's Law Sphere",
+   "paths": [
+    "law_sphere/whole/hold_vs_self",
+    "development/law_sphere/whole/hold_vs_self"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Law Sphere: angle to the law (rms)",
+   "instrument": "IAM's Law Sphere",
+   "paths": [
+    "law_sphere/whole/angle_law_rms",
+    "development/law_sphere/whole/angle_law_rms"
+   ],
+   "floor": 1.0,
+   "note": ""
+  },
+  {
+   "reading": "Law Sphere: writes vs law",
+   "instrument": "IAM's Law Sphere",
+   "paths": [
+    "law_sphere/whole/write_vs_law",
+    "development/law_sphere/whole/write_vs_law"
+   ],
+   "floor": 10.0,
+   "note": ""
+  },
+  {
+   "reading": "Law Sphere: halves",
+   "instrument": "IAM's Law Sphere",
+   "paths": [
+    "law_sphere/whole/halves",
+    "development/law_sphere/whole/halves"
+   ],
+   "floor": 10.0,
+   "note": ""
+  },
+  {
+   "reading": "Hold alarm: ratio to type position",
+   "instrument": "IAM's Law Sphere",
+   "paths": [
+    "law_sphere/hold_alarm/refs/type_position/ratio",
+    "development/law_sphere/hold_alarm/refs/type_position/ratio"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Unused islands off the array: stray vs atlas",
+   "instrument": "Unused islands",
+   "paths": [
+    "never_marked_islands/off_array/ratio",
+    "law_sphere/unused_islands/off_array/atlas/ratio",
+    "development/law_sphere/unused_islands/off_array/atlas/ratio"
+   ],
+   "floor": 1.0,
+   "note": ""
+  },
+  {
+   "reading": "Shape: lowest tenth of tiles",
+   "instrument": "IAM-A shape check",
+   "paths": [
+    "iam_a_selfref/count/tile_p10",
+    "iam_a/count/tile_p10"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Mixture: second lineage group share",
+   "instrument": "Mixture check",
+   "paths": [
+    "mixture_check/groups"
+   ],
+   "floor": 0.5,
+   "note": "the call is right at every depth; the second group's share rises as depth falls (stays below its 0.12 floor to 0.5)"
+  },
+  {
+   "reading": "Met-A whole sample",
+   "instrument": "Met-A",
+   "paths": [
+    "met_a_whole/A"
+   ],
+   "floor": 1.0,
+   "note": ""
+  },
+  {
+   "reading": "Met-A C-Score",
+   "instrument": "Met-A C-Score",
+   "paths": [
+    "cscore_each_cell/whole_genome/C"
+   ],
+   "floor": 2.0,
+   "note": ""
+  },
+  {
+   "reading": "Territories: islands",
+   "instrument": "Territories",
+   "paths": [
+    "territories/sets/islands/A"
+   ],
+   "floor": 0.5,
+   "note": ""
+  },
+  {
+   "reading": "Territories: domains",
+   "instrument": "Territories",
+   "paths": [
+    "territories/sets/domains/A"
+   ],
+   "floor": 1.0,
+   "note": ""
+  }
+ ]
+}

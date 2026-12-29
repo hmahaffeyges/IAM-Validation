@@ -1352,16 +1352,19 @@ CSCORE_ATLAS_COMMISSIONED = dict(record="COMMISSION-MONO450-01 (doors/COMMISSION
 # 2026-11-09: Met-A against IAM-Atlas v2.1 alone, commissioned for the cell the IAM-Deconvolver finds most of in a sorted sample, on these
 # (cell, platform) pairs only; every other row stays development and says so.
 
-def _sorted_route(specimen):
-    """The route a sorted sample takes (the label picks the route, never the cell): isolated, sorted or purified cells."""
+def _sorted_route(o):
+    """LABEL-NEVER-STEERS: a sorted sample is one cell type by its own evidence (stage_0_intake.mixture_check on the call's found cells), never by
+    its label. Takes the bundle (o); a bare specimen string (older callers) is not enough to decide and returns False."""
     import stage_0_intake as _S0
-    s = _S0.normalise_specimen(specimen or "")
-    return bool(_S0.is_isolated(specimen) or (s.split(" ")[0] in ("isolated", "sorted", "purified") and s.endswith(" neutrophils")))
+    if not isinstance(o, dict): return False
+    cs = o.get("cell_shares")
+    if not (cs or {}).get("cells") or not _S0.cells_found(cs): return False
+    return not _S0.mixture_check(cs).get("mixed")
 
 def metaa_status(o, row, is_top):
     """'commissioned (record)' when this row is in METAA_ATLAS_COMMISSIONED's scope (a sorted sample, the top cell found, that cell on that
     platform, a state measured against the cell's width); else 'development'."""
-    ok = (is_top and row.get("met_a_state") in ("Normal", "above Normal", "below Normal") and _sorted_route(o.get("specimen"))
+    ok = (is_top and row.get("met_a_state") in ("Normal", "above Normal", "below Normal") and _sorted_route(o)
           and (row.get("cell"), o.get("array_type")) in METAA_ATLAS_COMMISSIONED["scope"])
     if not ok: return "development"
     rec = (METAA_ATLAS_COMMISSIONED.get("records") or {}).get((row.get("cell"), o.get("array_type")), METAA_ATLAS_COMMISSIONED["record"])
@@ -1370,7 +1373,7 @@ def metaa_status(o, row, is_top):
 def cscore_status(o, row, is_top):
     """'commissioned (record)' when this row's C-Score is in CSCORE_ATLAS_COMMISSIONED's scope (a sorted sample, the top cell found, that cell
     on that platform, a limit scaled by the cell's factor measured on the atlas's donors); else 'development'."""
-    ok = (is_top and row.get("c_within") is not None and "factor measured" in str(row.get("c_limit_rule") or "") and _sorted_route(o.get("specimen"))
+    ok = (is_top and row.get("c_within") is not None and "factor measured" in str(row.get("c_limit_rule") or "") and _sorted_route(o)
           and (row.get("cell"), o.get("array_type")) in CSCORE_ATLAS_COMMISSIONED["scope"])
     return f"commissioned ({CSCORE_ATLAS_COMMISSIONED['record']})" if ok else "development"
 

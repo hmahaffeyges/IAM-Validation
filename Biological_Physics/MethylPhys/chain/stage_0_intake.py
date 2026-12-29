@@ -104,8 +104,9 @@ def atlas_cell_of(specimen):
 # The rule, enforced here and by CANON/chain_gate.py rule 23b-h: a specimen's words choose the ROUTE only (array or sequencing; blood, plasma,
 # tissue, or a sorted / isolated cell); WHICH cells are in the sample, and which atlas reference each is read against, come only from the
 # IAM-Deconvolver's measured shares (Stage D21). A label the Deconvolver disagrees with is recorded (label_check), never obeyed.
-LABEL_RULE = ("A specimen's words choose the route only; which cells are in the sample, and the atlas reference each is read against, come only "
-              "from the IAM-Deconvolver's measured shares (Stage D21). A label the Deconvolver disagrees with is recorded, never obeyed.")
+LABEL_RULE = ("A specimen's words choose nothing: the route (one cell type or a mixture, by the mixture check), which cells are in the sample and the "
+              "atlas reference each is read against all come from the sample's own evidence, the IAM-Deconvolver's measured shares (Stage D21). "
+              "The label is recorded and compared with what was found, never obeyed.")
 CELL_FLOOR = 0.01   # a cell below 1 % of the sample is not read as present (the presence gate, SOP section 3.2)
 
 def cells_found(cell_shares, floor=CELL_FLOOR):
