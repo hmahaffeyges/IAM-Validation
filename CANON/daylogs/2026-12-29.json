@@ -3,7 +3,7 @@
  "date": "2026-12-29",
  "title": "The Locator's signed-off null restored; held-only maintenance through the gate; the label no longer steers; per-cell scoring in mixtures named an open problem",
  "set_out": "Finish the location fix and the restore, judge the held-only maintenance reading and the label rule on stored runs, build the depth abstain rule and the report gates, try the faint-cell test, and seal the showcase plans.",
- "open_at_turnover": "G1, the final known-answer run on the head to be frozen; the showcase folders await approval before sealing; the plasma and SC-1/SC-3 alignment continues; the daily backup and the midnight report.",
+ "open_at_turnover": "G1 (FINAL-KA), the final known-answer run on the head to be frozen; the SC2-SURVIVOR runs; the showcase folders await approval before sealing; the plasma (SHOWCASE-PLASMA-FETCH) and SC-1/SC-3 alignment continues; the daily backup and the midnight report.",
  "check_completeness": false,
  "off_page_rows": [],
  "compute": {
@@ -111,6 +111,13 @@
      "what": "Showcase data alignment",
      "status": "in progress",
      "outcome": "The SC-1 and SC-3 samples and the non-cancer plasmas continued aligning on spot machines; the colorectal plasma alignment was stopped with 60 of 232 chunks stored, unread and reserved.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Known-break showcase survivor test (SC2-SURVIVOR)",
+     "what": "Known-break showcase survivor test (SC2-SURVIVOR)",
+     "status": "in progress",
+     "outcome": "Law copies of the sorted cells at maintenance turned down by 1, 1.5, 2 and 3 launched on spot machines; judged the next day.",
      "reference": "none (not a reading against healthy): read against IAM's Law"
     }
    ]
