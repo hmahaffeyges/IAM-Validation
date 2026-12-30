@@ -709,6 +709,8 @@ def _array_cells(o, add):
               "(against the cell's derived limit). The maintenance and de novo scores need molecules and are read on sequencing."))
     add(("table", ["Cell", "Share", "Methylation entropy at identity sites ± u", "Clustering of departures (limit)", "Identity sites read", "Sites clustered"], rows, [1.5, 0.6, 1.6, 1.6, 0.8, 0.8]))
     add(("note", "Keys: met_a_each_cell.cells[].A, .se_over_sites, .n_sites; cscore_each_cell.cells[].C, .limit, .within, .n_sites."))
+    _ni = (o.get("cell_shares") or {}).get("not_identifiable_on_arrays") or {}
+    if _ni.get("cells"): add(("p", "<b>Known limit.</b> " + _ni.get("reason", "") + " (" + ", ".join(_ni["cells"]) + "; key cell_shares.not_identifiable_on_arrays)."))
 
 def _array_whole(o, add):
     rows = []

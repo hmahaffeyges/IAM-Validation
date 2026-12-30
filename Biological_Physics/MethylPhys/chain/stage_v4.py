@@ -26,10 +26,21 @@ def _ex(check, outcome, measured, limit, source, means, todo, provisional=False)
 
 
 # ---------------------------------------------------------------- D21: cell shares
-def atlas_panel():
-    """Every cell type of IAM-Atlas v2.1 (its best-value columns), for --cell-panel atlas (development, 2026-10-22)."""
+# ARRAY-PROGENITOR (F795, 2026-12-30): the six bone-marrow progenitor columns cannot be identified on arrays. At the array markers each is
+# close to a mix of mature blood columns (monocytes, naive B, basophils, NK, neutrophils); on 36 known answers they read up to 0.24 where none
+# is present (16 of 36 above 0.02), and planted HSC at 0.05 and 0.10 in whole blood read 0. Read without them, the same known answers lose no
+# true cell and the family share error falls from 0.069 to 0.055. Arrays are therefore read without these columns; the record says so.
+ARRAY_NOT_IDENTIFIABLE = ("HSC (bone marrow)", "MPP (bone marrow)", "L-MPP (bone marrow)", "CMP (bone marrow)", "GMP (bone marrow)", "MEP (bone marrow)")
+ARRAY_NOT_IDENTIFIABLE_WHY = ("bone-marrow progenitors cannot be identified on arrays: at the array markers each progenitor column is close to a mix of "
+                              "mature blood columns; on known answers they read up to 0.24 where none is present and planted HSC at 0.05 and 0.10 read 0. "
+                              "Arrays are read without these six columns")
+
+def atlas_panel(arrays=True):
+    """Every cell type of IAM-Atlas v2.1 (its best-value columns), for --cell-panel atlas (development, 2026-10-22); on arrays without the
+    columns ARRAY_NOT_IDENTIFIABLE (F795)."""
     import pyarrow.parquet as pq
-    return [n for k in (1, 2, 3) for n in pq.ParquetFile(os.path.join(D21.ATLAS, f"mu_part{k}.parquet")).schema_arrow.names if n not in ("cpg", "__index_level_0__")]
+    cols = [n for k in (1, 2, 3) for n in pq.ParquetFile(os.path.join(D21.ATLAS, f"mu_part{k}.parquet")).schema_arrow.names if n not in ("cpg", "__index_level_0__")]
+    return [c for c in cols if not (arrays and c in ARRAY_NOT_IDENTIFIABLE)]
 
 ARRAY_PLANCK_ORDER = True   # 2026-12-14: arrays through identification in Planck's order (stage_array_identify)
 

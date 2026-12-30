@@ -1542,7 +1542,7 @@ def main():
         p = (a.cell_panel or "blood").strip()
         if p == "blood": return None
         if p == "atlas": return _V4c.atlas_panel()
-        cells = [c.strip() for c in p.split(",") if c.strip()]; have = set(_V4c.atlas_panel()); bad = [c for c in cells if c not in have]
+        cells = [c.strip() for c in p.split(",") if c.strip()]; have = set(_V4c.atlas_panel(arrays=False)); bad = [c for c in cells if c not in have]
         if bad: sys.exit(f"--cell-panel: not IAM-Atlas v2.1 cell names: {bad}")
         return cells
     if a.plant and beta is not None:   # 2026-10-22: a constructed loss planted by the chain itself, so a test is the one command end to end
@@ -1649,6 +1649,8 @@ def main():
             except Exception as _e2: _lawref = dict(reference="measured levels", reason=f"law reference not built: {type(_e2).__name__}: {str(_e2)[:160]}")
         _d21_call = lambda _sr: V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_sr, counts=(_nv3 if (_dsr_id is not None and _bv3 is not None) else None))   # main's weighting: the calls enter the site weights only with --seq-noise-weight (restored 2026-12-11)
         o["cell_shares"] = _d21_call(_dsr_id)
+        if not getattr(a, "_seqv", None) and isinstance(o.get("cell_shares"), dict) and (a.cell_panel or "") == "atlas":   # F795: what an array cannot identify, said beside its call
+            o["cell_shares"]["not_identifiable_on_arrays"] = dict(cells=list(V4.ARRAY_NOT_IDENTIFIABLE), reason=V4.ARRAY_NOT_IDENTIFIABLE_WHY)
         if _lawref is not None and isinstance(o.get("cell_shares"), dict): o["cell_shares"]["reference_levels"] = _lawref
         if a._seqv and _dsr is not None and V4.SIGNED_SEQ_CALL:   # CALL-RESTORE (signed-off register; broke record deconv_v3_switch, id_confirm_strict):
             # the sequencing call is the signed-off one (commit e9c47ea): the sample's own levels at the signed-off reference's sites, the IAM-Deconvolver
