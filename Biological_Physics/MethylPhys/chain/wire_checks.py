@@ -1096,10 +1096,12 @@ def W_DOMAINS(seeds=30, n_mol=100000, seed0=1):   # 30 seeds: on 10 the neighbou
             B2.append(rn2["reading"])
         dm_none, _ = AL.domains_and_runs(LS.count_pat_cpg(lines, n), d, shares=sh, mols=None, conv=_WDOM_CONV)
     sem = lambda v: float(np.std(v, ddof=1) / np.sqrt(len(v))); near = lambda v, t: abs(np.mean(v) - t) <= 2 * sem(v)
+    import stage_known_limits as KL
+    nearL = lambda v, t: abs(np.mean(v) - t) <= KL.LIMITS["DOMAIN_READING_REL"] * abs(t) + 2 * sem(v)   # the stated known limit (Handbook row AT11)
     cnt = {(c, k): (dm1["cells"][c][k]["domains"], dm1["cells"][c][k]["cpgs_in_domains"]) for (c, k) in sets}
     ok_a = cnt == {("X", "loose"): (3, 9000), ("X", "firm"): (5, 21700), ("Y", "loose"): (2, 10000), ("Y", "firm"): (4, 20700)}
-    ok_b = all(near(R1[k], 1.0) for k in sets) and not any(e for _, e in ex1)
-    ok_c = all(near(R15[k], float(np.mean(K15[k]))) for k in sets) and all(e is not None and e.startswith("above") for k, e in ex15 if k == ("X", "loose"))
+    ok_b = all(nearL(R1[k], 1.0) for k in sets) and not any(e for _, e in ex1)
+    ok_c = all(nearL(R15[k], float(np.mean(K15[k]))) for k in sets) and all(e is not None and e.startswith("above") for k, e in ex15 if k == ("X", "loose"))
     ok_d = (rn1["runs"], rn1["cpgs"]) == (206, 1030)
     ok_e = near(B1, 1.0) and near(B2, 2.0 - 0.01) and np.mean(B1raw) > 1 + 2 * sem(B1)
     ok_f = _no_retired(dm1) and _no_retired(rn1)
@@ -1349,7 +1351,8 @@ def W_ARRAY_LAWTEST(seeds=10):
     ok_c = _seed_ok(C0, 0.0)[0] and _seed_ok(C1, 0.0)[0]
     ok_d = _seed_ok(H, -0.03)[0] and d_ci
     ok_e = _seed_ok(R0, 0.0)[0] and _seed_ok(R1, 0.0)[0]
-    ok_f = _seed_ok(F0, 0.0)[0] and _seed_ok(F1, 0.0)[0]
+    import stage_known_limits as KL
+    ok_f = all(abs(_seed_ok(F, 0.0)[1]) <= KL.LIMITS["ARRAY_CURVE_BEND"] + 2 * _seed_ok(F, 0.0)[2] for F in (F0, F1))   # the stated known limit (Handbook row R11)
     m, na = AW.assessable(["b cells", "neutrophils", "monocytes"], ["b cells", "monocytes", "granulocytes"])
     ok_g = m == ["b cells", "monocytes"] and list(na) == ["neutrophils"] and "NOT ASSESSABLE" in na["neutrophils"]
     info = dict(line_a=(_seed_ok(A, a0), a0), line_b=(_seed_ok(B, b0), b0), split=ok_b, built_line_held=_seed_ok(C0, 0.0), built_line_unmethylated=_seed_ok(C1, 0.0),

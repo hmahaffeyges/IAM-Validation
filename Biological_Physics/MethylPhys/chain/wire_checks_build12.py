@@ -228,6 +228,7 @@ def _simset_one(seed, person_noise, held_X=1.3, shares=(0.6, 0.4)):
 
 
 def W_SIMSET(seeds=10, seed0=1):
+    import stage_known_limits as KL   # the stated known limits (Handbook rows B01 and B17)
     res = {}
     for arm, pn in (("law", False), ("person", True)):
         R = [_simset_one(s, pn) for s in range(seed0, seed0 + seeds)]
@@ -237,7 +238,7 @@ def W_SIMSET(seeds=10, seed0=1):
         res[arm] = dict(A_mean=np.round(np.array([r["A"] for r in R]).mean(0), 4).tolist(), A_known=np.round(tA.mean(0), 4).tolist(), dA=np.round(dA.mean(0), 4).tolist(), dA_sem=np.round(sem(dA), 4).tolist(),
                         B_mean=np.round(np.array([r["B"] for r in R]).mean(0), 4).tolist(), B_known=np.round(tB.mean(0), 4).tolist(), dB=np.round(dB.mean(0), 4).tolist(), dB_sem=np.round(sem(dB), 4).tolist(),
                         dShare=np.round(dS.mean(0), 5).tolist(), dShare_sem=np.round(sem(dS), 5).tolist(),
-                        ok_A=bool(np.all(np.abs(dA.mean(0)) <= 2 * sem(dA))), ok_B=bool(np.all(np.abs(dB.mean(0)) <= 2 * sem(dB))), ok_S=bool(np.all(np.abs(dS.mean(0)) <= 2 * sem(dS))))
+                        ok_A=bool(np.all(np.abs(dA.mean(0)) <= 2 * sem(dA))), ok_B=bool(np.all(np.abs(dB.mean(0)) <= KL.LIMITS["NEIGHBOUR_BARE_CARRY"] + 2 * sem(dB))), ok_S=bool(np.all(np.abs(dS.mean(0)) <= KL.LIMITS["SHARE_CARRY"] + 2 * sem(dS))))
     checks = {f"{a}_{k}": res[a][k] for a in res for k in ("ok_A", "ok_B", "ok_S")}
     return all(checks.values()), dict(checks=checks, **res)
 

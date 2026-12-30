@@ -12,7 +12,25 @@ is the chain's own, read from the bundle.
 import os, json, math, html, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HANDBOOK_URL = "https://github.com/hmahaffeyges/IAMCell/blob/main/IAMCell_Instrument_Handbook.md"
+HANDBOOK_URL = "https://github.com/hmahaffeyges/IAMCell/blob/main/5_Explanatory_Supplement/"   # the folder; each link names the part file that holds its anchor
+HB_FRONT = "IAMCell_Instrument_Handbook.md"
+DECODER_FRONT = "IAMCell_Chain_Decoder.md"
+
+
+def _hbref(base, part, anchor, front=HB_FRONT):
+    """A link into the public Handbook (or Decoder): the part file that holds the anchor, from the catalog; the front file otherwise."""
+    base = base if base.endswith("/") else base.rsplit("/", 1)[0] + "/"
+    return f"{base}{part or front}#{anchor}"
+
+
+def _limits_html(r, base):
+    out = []
+    for lm in r.get("limits") or []:
+        rid = (lm.get("row") or "").lower()
+        out.append(f"<p class='limit' style='border-left:3px solid #b58900;padding-left:6px'><b>Known limit.</b> {E(lm['text'])} "
+                   f"<a href='{_hbref(base, lm.get('hb'), 'row-' + rid)}'>Handbook row</a> · "
+                   f"<a href='{_hbref(base, lm.get('dc'), 'walk-' + rid, DECODER_FRONT)}'>how the check enforces it</a></p>")
+    return "".join(out)
 KIND_TITLE = {"identification": "Identification: which cells are present", "reading on IAM's Law": "Readings on IAM's Law",
               "location": "Location: where on the genome", "fragments": "Fragments",
               "the run's own meters and calibration": "The run's own meters, intake and calibration", "run record": "The run record"}
@@ -391,9 +409,9 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
         if route not in (r.get("routes") or ""):
             other[k].append(r); continue
         x = resolve(B, u)
-        rows = "".join(f"<li><a href='{handbook_url}#row-{rw['id'].lower()}'>{E(rw['name'])}</a>" + (f": <code>{E(rw['equation'])}</code>" if rw.get("equation") else "") + "</li>" for rw in r.get("rows") or [])
+        rows = "".join(f"<li><a href='{_hbref(handbook_url, rw.get('hb'), 'row-' + rw['id'].lower())}'>{E(rw['name'])}</a>" + (f": <code>{E(rw['equation'])}</code>" if rw.get("equation") else "") + "</li>" for rw in r.get("rows") or [])
         head = (f"<div class='entry' id='{_anch(u)}'><h4>{E(r['name'] or u)} <span class='key'>{E(u)}</span></h4><p>{E(r['description'])}</p>"
-                + (f"<ul class='rows'>{rows}</ul>" if rows else "") + f"<p class='hb'><a href='{handbook_url}#{_anch(u)}'>Handbook entry</a></p>")
+                + (f"<ul class='rows'>{rows}</ul>" if rows else "") + _limits_html(r, handbook_url) + f"<p class='hb'><a href='{_hbref(handbook_url, r.get('hb'), _anch(u))}'>Handbook entry</a></p>")
         _wh = _withheld(B, r, u)
         if _wh:
             notas += 1; body = f"<div class='this na'><b>This sample:</b> {E(_wh)}.</div>"
