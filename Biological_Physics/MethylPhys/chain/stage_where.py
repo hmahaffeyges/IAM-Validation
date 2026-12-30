@@ -249,10 +249,10 @@ def name_cpgs(cpgs, r=None, near_bp=10000):
         P = np.load(pf)["pos"]
         for c in cp:
             if c not in loc and 0 < c <= len(P): loc[c] = (None, int(P[c - 1]))
-    if len(loc) < len(cp):   # ARRAY-PLACES: the array atlas's own key (every array site: CpG number, hg19 chromosome and position), shipped in the repository
+    if any(c not in loc or loc[c][0] is None for c in cp):   # ARRAY-PLACES: the array atlas's own key (every array site: CpG number, hg19 chromosome and position), shipped in the repository; also where the positions file gave a position without its chromosome
         kf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "atlas", "v2.1", "sites_sequencing_key.parquet")
         if os.path.exists(kf):
-            want = [c for c in cp if c not in loc]
+            want = [c for c in cp if c not in loc or loc[c][0] is None]
             K = pq.read_table(kf, columns=["loyfer_cpg_index", "chrom_hg19", "pos_hg19"], filters=[("loyfer_cpg_index", "in", want)]).to_pandas()
             for c, ch_, p_ in zip(K["loyfer_cpg_index"], K["chrom_hg19"], K["pos_hg19"]): loc[int(c)] = (str(ch_), int(p_))
     out = {c: dict(chr=loc[c][0], pos=loc[c][1]) if c in loc else dict(reason="not placed: no atlas CpG table or positions file covers it") for c in cp}

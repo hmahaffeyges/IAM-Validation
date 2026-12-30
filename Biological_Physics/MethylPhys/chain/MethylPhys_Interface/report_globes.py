@@ -113,13 +113,13 @@ def _figure(F, norm, cbar_label, title, out_png, labels=None, cmap=None, note=""
     return out_png
 
 
-def globe_png(blocks_npz, out_png, layer="sky_nested_tilt_removed", title="The Globe: where along the genome the sample departs from the law's point", lim=3.0):
+def globe_png(blocks_npz, out_png, layer="sky_nested_tilt_removed", title="The Globe: where along the genome the sample departs from the law's point", lim=3.0, note=None, label=None):
     z = np.load(blocks_npz, allow_pickle=True)
     m = np.asarray(z[layer if layer in z.files else "sky_nested"], float); nside = int(round(math.sqrt(len(m) / 12)))
     X = _xyz_nest(nside); pix_deg = math.degrees(math.sqrt(4 * math.pi / len(m)))
     norm = TwoSlopeNorm(vcenter=0.0, vmin=-lim, vmax=lim)
-    note = "Gray: no reading. chrX, chrY, chrM and unplaced CpGs are set aside before every reading; elsewhere gray is genome without reads in this sample."
-    return _figure(_lookup(X, m, 1.5 * pix_deg), norm, "departure from the law's expected point, in standard errors (red: more writing, right of 1; blue: less writing, left of 1)",
+    note = note or "Gray: no reading. chrX, chrY, chrM and unplaced CpGs are set aside before every reading; elsewhere gray is genome without reads in this sample."
+    return _figure(_lookup(X, m, 1.5 * pix_deg), norm, label or "departure from the law's expected point, in standard errors (red: more writing, right of 1; blue: less writing, left of 1)",
                    title + f" (HEALPix NSIDE {nside})", out_png, note=note)
 
 

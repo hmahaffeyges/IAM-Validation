@@ -213,8 +213,11 @@ def sex_first(o):
     given in the sample record, and whether they agree. Read before anything else is reported; the sex chromosomes and allelic sites then leave
     every per-CpG law reading on every sample (a 1/2 there is X inactivation or an allele, not a coin flip). Returns a new dict, same keys after it."""
     r = o.get("sex_reading") or {}
+    ix = o.get("intake") or {}
+    if not r.get("read_sex") and ix.get("predicted_sex") in ("F", "M"):   # arrays: the sex read by the array's own X and Y probes at intake (ROUTE-PRINT: an array printed 'not read')
+        r = dict(read_sex=ix["predicted_sex"], declared_sex=ix.get("declared_sex"), check={"NOT_DECLARED": "NOT_DECLARED", "PASS": "PASS", "MATCH": "PASS", "MISMATCH": "MISMATCH"}.get(str(ix.get("sex_check")), "UNCLEAR"), _array=True)
     chk = r.get("check")
-    block = dict(read=r.get("read_sex"), read_from=(dict(chrX_over_autosomes=r.get("x_ratio"), chrY_over_autosomes=r.get("y_ratio"), rule=SEX_RULE) if r.get("read_sex") else None),
+    block = dict(read=r.get("read_sex"), read_from=(dict(array_probes="the array's X- and Y-chromosome probes, read at intake") if r.get("_array") else dict(chrX_over_autosomes=r.get("x_ratio"), chrY_over_autosomes=r.get("y_ratio"), rule=SEX_RULE) if r.get("read_sex") else None),
                  given_in_record=r.get("declared_sex"),
                  agreement={"PASS": "AGREES", "MISMATCH": "DISAGREES", "NOT_DECLARED": "NO SEX GIVEN", "UNCLEAR": "READ UNCLEAR", "NOT_READ": "NOT READ"}.get(chk, "NOT READ"),
                  reason=r.get("reason"),

@@ -1388,6 +1388,7 @@ def cells_found(o):
     M = [c for c in ((o.get("met_a_each_cell") or {}).get("cells") or []) if not c.get("not_found_flag")]
     C = {c["cell"]: c for c in ((o.get("cscore_each_cell") or {}).get("cells") or [])}
     q = o.get("iam_a") or {}
+    _iv = {x.get("cell"): x.get("interval_95") for x in ((o.get("cell_shares") or {}).get("cells") or []) if isinstance(x, dict)}   # F794: the call's own 95 % interval
     rows = []
     for m in sorted(M, key=lambda x: -(x.get("share") or 0)):
         c = C.get(m["cell"]) or {}
@@ -1396,6 +1397,11 @@ def cells_found(o):
                  own_fraction=m.get("share"),
                  reads=("the cell itself (it is nearly all the sample)" if (m.get("share") or 0) >= 0.9 else
                         f"the sample at this cell's identity sites: of a change here, about {100 * (m.get('share') or 0):.0f} % would be this cell's own"))
+        _i = _iv.get(m["cell"])
+        if isinstance(_i, (list, tuple)) and len(_i) == 2 and _i[0] is not None:
+            r["share_interval_95"] = _i; r["distinguished_from_zero"] = bool(_i[0] > 0)
+            if not r["distinguished_from_zero"]:
+                r["zero_note"] = "the share's 95 % interval reaches 0: this cell is not distinguished from absent; its readings are shown for completeness, not as a finding"
         if q.get("maintenance_error_rate") is not None and q.get("cell") == m["cell"]: r.update(maintenance_error_rate=q.get("maintenance_error_rate"), maintenance_error_rate_se=q.get("maintenance_error_rate_se"), maintenance_state=q.get("state"))
         _ws = width_state(m["cell"], r.get("met_a"), r.get("share")) if not (o.get("sequencing_values") or o.get("sequencing_ruler")) else {}   # arrays: the widths are measured on arrays
         if _ws: r.update(met_a_state=_ws.pop("state"), met_a_gauge=_ws)

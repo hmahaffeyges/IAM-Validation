@@ -470,9 +470,14 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
             t = _tf.NamedTemporaryFile(suffix=".png", delete=False).name; fn(*args, t); d = _b64.b64encode(open(t, "rb").read()).decode(); os.remove(t)
             return f"<img alt='' style='width:100%;max-width:980px' src='data:image/png;base64,{d}'>"
         if os.path.exists(bl): views += "<h3>The Globe</h3>" + _png(lambda b_, o_: _RG.globe_png(b_, o_), bl)
+        elif os.path.exists(stem + "_array_globe.npz"):   # an array: its own address map against IAM-Atlas v2.1 in the sample's shares (bundle key array_globe)
+            views += ("<h3>The array's Globe</h3><p class='flag'>Each pixel is a block of array sites in the atlas's genome order, against the array's expected state "
+                      "(IAM-Atlas v2.1 in this sample's cell shares). Gray: genome the array does not measure (array-blind) or sites set aside.</p>"
+                      + _png(lambda b_, o_: _RG.globe_png(b_, o_, layer="sky_nested", title="The array's Globe: where along the genome the array departs from its expected state",
+                                                          label="departure from the array's expected state (IAM-Atlas v2.1 in the sample's shares), in standard errors (red: more writing; blue: less)", note="Gray: genome the array does not measure (array-blind), or chrX, chrY and chrM set aside."), stem + "_array_globe.npz"))
         if os.path.exists(sp): views += "<h3>The Information Sphere</h3>" + _png(lambda s_, o_: _RG.sphere_png(s_, o_, "angle_law"), sp)
         if views: views += "<h3>Turn them yourself</h3>"
-        if os.path.exists(bl):
+        if os.path.exists(bl) and "chrom" in _np.load(bl, allow_pickle=True).files:
             zb = _np.load(bl, allow_pickle=True); chs = sorted({str(x) for x, v in zip(zb["chrom"], zb["z"]) if _np.isfinite(v)}, key=lambda c: (len(c), c))
             views += "<h4>The Globe</h4>" + _RG.viewer_frame(_RG.globe_spec(bl, sid, chs if len(chs) < 22 else None), "The Globe: " + sid)
         if os.path.exists(sp): views += "<h4>The Information Sphere</h4>" + _RG.viewer_frame(_RG.sphere_spec(B, sp, sid), "The Information Sphere: " + sid)
@@ -532,7 +537,9 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
                 if part: H.append((f"<h3>{E(f)}</h3>" if f else "") + "".join(part))
     if views: H.append("<h2 id='views'>Appendix: the sample on the Globe and the Information Sphere</h2><p>Drag to turn; choose a layer; the slider hides small departures. "
                        "The same viewers as the IAM webpage, filled from this run's own files.</p>" + views)
-    H.append("<h2 id='other'>Results of the other route</h2><p class='flag'>" + E("; ".join(r["name"] or r["unit"] for k in C["kinds"] for r in other[k])) + "</p></body></html>")
+    _oth = "".join(f"<h4>{E(k[:1].upper() + k[1:])}</h4><ul style='columns:2;font-size:12px'>" + "".join(f"<li>{E(r['name'] or r['unit'])}</li>" for r in other[k]) + "</ul>"
+                   for k in C["kinds"] if other[k])
+    H.append("<h2 id='other'>Results of the other route</h2><p class='flag'>Read on the other route (sequencing for an array, arrays for a sequencing sample); listed so the reader knows they exist.</p>" + _oth + "</body></html>")
     open(out_html, "w", encoding="utf-8").write(_no_codes(_gauge_words("\n".join(H))))
     n = sum(len(v) for v in secs.values()) + sum(len(v) for v in other.values())
     assert n == len(C["results"]), f"report: {len(C['results']) - n} catalog results have no place"

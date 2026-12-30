@@ -1210,6 +1210,10 @@ def main():
     if sum(bool(x) for x in (a.pat, a.bam)) > 1: ap.error("give one of --pat or --bam")
     if a.out and os.path.isdir(a.out): ap.error(f"--out {a.out} is a folder; give the report's file name, e.g. --out {os.path.join(a.out, 'report.html')} (the bundle and PDFs are written beside it)")
     if a.bam and not a.ref_fasta: ap.error("--bam needs --ref-fasta: the reference it was aligned to")
+    if a.bam and not a.pat and not getattr(a, "count_only", False):   # F794 (ROUTE-PRINT, 2026-12-30): --bam alone read fragments only and printed a report with no cell, share or law reading
+        ap.error("--bam alone gives the fragment family only: which cells are present, their shares and every reading on IAM's Law need the sample's molecules. "
+                 "Give --pat (the molecule file made from this BAM, for example by wgbstools bam2pat or the split_align route) with --fragment-bam pointing to this BAM; "
+                 "--bam with --count-only reads IAM-A's count only")
     if a.pat and not a.bam and not getattr(a, "no_prefetch", False):   # edit 320: the molecule passes side by side (stage_prefetch)
         _pfs = __import__("stage_prefetch").start(a.pat, a.genome_region); print(f"Molecule passes side by side: {_pfs.get('status')}" + (f" ({_pfs.get('reason')})" if _pfs.get("reason") else ""), flush=True)
     intake = None; bead_ok = None; platform_stop = None; specimen_stop = None
@@ -1769,7 +1773,7 @@ def main():
         if planted_rec: o["planted"] = planted_rec
         if not getattr(a, "_seqv", None) and not (getattr(a, "pat", None) or getattr(a, "bam", None)):   # decision D17 (2026-12-10): arrays after sequencing
             for _k, _what in (("globe", "the Globe"), ("methylation_entropy", "methylation entropy and its headroom (the E rows)")):
-                o[_k] = dict(status="WITHHELD", reason=f"{_what} on arrays waits for the array chunk (arrays after sequencing, decision D17)")
+                o[_k] = dict(status="WITHHELD", reason=f"{_what} is read on sequencing; an array is read by its own address map, entropy and clustering (array_globe, array_entropy, array_clustering)")
             # ID-CONFIRM-STRICT on arrays: each called cell's share read at the probes where only it is unmethylated, on the array's own fixed-probe
             # line; the verdict is recorded beside each cell and never removes a cell from the call (ARRAY-NEEDED-RECORD, as on sequencing)
             if beta is not None and (o.get("cell_shares") or {}).get("cells_called"):

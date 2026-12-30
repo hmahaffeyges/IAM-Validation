@@ -67,7 +67,7 @@ def glance_rows(o):
     rows = []
     cfr = (o.get("cells_found") or {}).get("cells") or []   # 2026-11-07 (author): the result is each cell found, first
     if cfr: rows.append(("Each cell found", "Each cell the IAM-Deconvolver found, read against its own reference profile in the atlas (Met-A; the table 'Each cell found')",
-                         ", ".join(f"{cellname(x['cell'])} {x['met_a']:.3f}" for x in cfr if x.get("met_a") is not None)[:300] or "no cell readable at its identity sites",
+                         ", ".join(f"{cellname(x['cell'])} {x['met_a']:.3f}" + (" (not distinguished from absent)" if x.get("distinguished_from_zero") is False else "") for x in cfr if x.get("met_a") is not None)[:600] or "no cell readable at its identity sites",
                          "; ".join(f"{cellname(x['cell'])}: {x['met_a_state']}" for x in cfr if x.get("met_a_state"))[:300],
                          ("commissioned for " + cellname(cfr[0]["cell"]) + " (sorted sample, this platform); every other row development") if str(cfr[0].get("met_a_status", "")).startswith("commissioned") else "development, not commissioned"))
     if sh.get("cells"):
@@ -354,7 +354,7 @@ def detail_tables(o):
               [[cellname(x["cell"]), f"{100*(x.get('share') or 0):.1f} %", _f(x.get("met_a")) or "-",
                 ((str(x.get("met_a_state")) + (f" ({_f((x.get('met_a_gauge') or {}).get('normal', [None, None])[0], 3)} to {_f((x.get('met_a_gauge') or {}).get('normal', [None, None])[1], 3)}; {(x.get('met_a_gauge') or {}).get('donors')} donors)" if (x.get('met_a_gauge') or {}).get('normal') else "")
                   + (" " + (x.get("met_a_gauge") or {}).get("middle_note", "") if (x.get("met_a_gauge") or {}).get("middle_note") else "")) if x.get("met_a_state") else "-"), ("commissioned" if str(x.get("met_a_status", "")).startswith("commissioned") else "development"), (f"{_f(x.get('c_score'), 3)} ({_f(x.get('c_limit'), 3)})" if x.get("c_score") is not None else "-"), ("commissioned" if str(x.get("c_status", "")).startswith("commissioned") else "development"),
-                _f(x.get("maintenance_error_rate")) or "-", str(x.get("met_a_note") or x.get("reads") or "")[:110]] for x in cfr],
+                _f(x.get("maintenance_error_rate")) or "-", (("Not distinguished from absent (share interval reaches 0). " if x.get("distinguished_from_zero") is False else "") + str(x.get("met_a_note") or x.get("reads") or ""))[:170]] for x in cfr],
               (DEV + ". Measured: a cell's reading inside a mixed sample moves with a change in that cell and a change in the cells around it in proportion to the DNA each holds at its sites; each row says how much of a change would be the cell's own.") if cfr else "Not assembled: " + str(cf.get("reason") or "no cells found") + "."))
     T.append(("v4-atlas", "IAM-Atlas v2.1 and the ruler",
               "Every atlas reading compares this sample with IAM-Atlas v2.1: 79 cell types, 813,951 sites, built once from reference donors. The ruler puts the array on the atlas's scale first, one straight line per probe design through sites every cell type holds unmarked and marked (islands and their shores are never anchors). The shift is shown, never hidden.",
@@ -684,11 +684,73 @@ def _gitrev():
         return subprocess.run(["git", "-C", HERE, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10).stdout.strip() or "not recorded"
     except Exception: return "not recorded"
 
+def _is_array(o):
+    """An array sample: its platform is an array (the intake names it), whatever the specimen says."""
+    return bool(o.get("array_type") or bget(o, "intake.array_type")) and not bget(o, "sequencing_values.source")
+
+def _array_cell_rows(o):
+    """Each called cell on an array: methylation entropy at its identity sites (met_a_each_cell; band 0.95 to 1.05) and the clustering of its departures
+    (cscore_each_cell, against its derived limit), both against IAM-Atlas v2.1 in the sample's own shares."""
+    me = {c["cell"]: c for c in (bget(o, "met_a_each_cell.cells") or []) if isinstance(c, dict)}
+    cs = {c["cell"]: c for c in (bget(o, "cscore_each_cell.cells") or []) if isinstance(c, dict)}
+    rows = []
+    for c in sorted(set(me) | set(cs), key=lambda c: -((me.get(c) or cs.get(c) or {}).get("share") or 0)):
+        m, s = me.get(c) or {}, cs.get(c) or {}
+        mv = (f"{_pm(m['A'], m.get('se_over_sites'))}: " + ("inside 0.95 to 1.05" if 0.95 <= m["A"] <= 1.05 else ("right of 1.05" if m["A"] > 1.05 else "left of 0.95"))) if m.get("A") is not None else NIB
+        sv = (f"{_n(s['C'], 4)}: " + ("within its limit " if s.get("within") else "beyond its limit ") + _n(s.get("limit"), 4)) if s.get("C") is not None else NIB
+        rows.append([cname(c), f"{100 * ((m or s).get('share') or 0):.1f} %", mv, sv, _n(m.get("n_sites")), _n(s.get("n_sites"))])
+    return rows
+
+def _array_cells(o, add):
+    rows = _array_cell_rows(o)
+    if not rows: return
+    add(("p", "<b>On an array</b> each called cell is read against IAM-Atlas v2.1 (measured on purified cells; the reference by role on arrays) mixed in this sample's own cell shares: "
+              "methylation entropy at the cell's identity sites (1 = the atlas's order; operating band 0.95 to 1.05) and the clustering of its departures along the genome "
+              "(against the cell's derived limit). The maintenance and de novo scores need molecules and are read on sequencing."))
+    add(("table", ["Cell", "Share", "Methylation entropy at identity sites ± u", "Clustering of departures (limit)", "Identity sites read", "Sites clustered"], rows, [1.5, 0.6, 1.6, 1.6, 0.8, 0.8]))
+    add(("note", "Keys: met_a_each_cell.cells[].A, .se_over_sites, .n_sites; cscore_each_cell.cells[].C, .limit, .within, .n_sites."))
+
+def _array_whole(o, add):
+    rows = []
+    for nm_, key, f_ in (("Methylation entropy, whole array (sample over expected)", "array_entropy", lambda x: (x.get("ratio"), x.get("ratio_se"), "1")),
+                         ("Fisher-Rao angle from the expected state (rms over reference rms)", "array_distance", lambda x: ((x.get("whole") or {}).get("ratio"), (x.get("whole") or {}).get("ratio_se"), "1")),
+                         ("Clustering of departures along the genome", "array_clustering", lambda x: (x.get("C"), None, f"limit {_n(x.get('limit'), 4)}"))):
+        x = o.get(key) or {}
+        if x.get("status") == "OK":
+            v, u, ref = f_(x); rows.append([nm_, _pm(v, u), ref, key])
+    if rows:
+        ex = bget(o, "array_entropy.expected_state.what") or "IAM-Atlas v2.1 mixed in the sample's own cell shares"
+        add(("p", f"<b>Whole-array readings</b> against the array's expected state: {words(ex)}."))
+        add(("table", ["Reading", "Value ± u", "Reference", "Bundle key"], rows, [2.6, 1.0, 1.1, 1.4]))
+    else: add(("p", f"Whole-sample readings: {NIB}."))
+
+def _array_where(o, add, base):
+    wc = o.get("where_compare") or {}; pl = wc.get("places") or []
+    if pl:
+        rows = [[f"{p.get('chr')}:{_n(p.get('start') or p.get('pos'))}", words(p.get("kind") or p.get("side") or ""), words(p.get("nearest_gene_refseq") or p.get("gene") or NIB),
+                 words(p.get("cpg_context") or ""), words(p.get("source") or "")] for p in pl[:12]]
+        add(("p", f"<b>Locator places on this array</b> (where_compare): {len(pl)} places named; the twelve first are shown."))
+        add(("table", ["Place (hg19)", "Side", "Nearest gene", "CpG context", "Read by"], rows, [1.5, 0.7, 1.6, 1.0, 1.4]))
+    else:
+        un = len(wc.get("unplaced") or [])
+        add(("p", "Locator places on this array: none named" + (f" ({un} flagged CpGs could not be placed)" if un else "") + "."))
+    mf = base + "_array_globe.npz"
+    if os.path.exists(mf):
+        try:
+            import report_globes as RG
+            fp = base + "_array_globe.png"
+            RG.globe_png(mf, fp, layer="sky_nested", title="The array's Globe: where along the genome the array departs from its expected state",
+                         label="departure from the array's expected state (IAM-Atlas v2.1 in the sample's shares), in standard errors (red: more writing; blue: less)", note="Each pixel is a block of array sites in the atlas's genome order. Gray: genome the array does not measure (array-blind) or sites set aside (chrX, chrY, chrM).")
+            add(("img", fp, 6.8))
+            add(("note", "Map: array_globe (the array address map, IAM-Atlas v2.1 sites on the HEALPix sky), drawn from the run's own map file; red: departure toward more writing, blue: toward less."))
+        except Exception as e: add(("note", f"the array's Globe was not drawn: {type(e).__name__}: {e}"[:200]))
+
 def law_rows(o, sid=None):
     """Section 1-7 blocks of the report. Each block: ('h2', text) ('p', text) ('note', text) ('flag', text) ('table', header, rows, widths) ('img', path, width_in)."""
     K = []; add = K.append; SC = []   # SC: every score on the gauge, kept for the researcher report's first page (o["_law_scores"])
     _TLAB[0], tkey = lab_term(o)
     base = o.get("_fig_base") or "report"
+    _arr = _is_array(o)
     # ---- 1. sample and sex ----
     v = o.get("versions") or {}
     add(("h2", "1. The sample and its sex"))
@@ -698,8 +760,8 @@ def law_rows(o, sid=None):
         ["Read at", words(v.get("run_timestamp_utc") or NIB), "versions.run_timestamp_utc"],
         ["Specimen", words(o.get("specimen") or NIB), "specimen"],
         ["Platform", words(bget(o, "iamrcell.platform") or o.get("array_type") or NIB), "iamrcell.platform"],
-        ["Molecule file", words(bget(o, "sequencing_values.source") or NIB), "sequencing_values.source"],
-        ["Molecule lines counted", _n(bget(o, "sequencing_values.lines_counted")), "sequencing_values.lines_counted"],
+        *([] if _arr else [["Molecule file", words(bget(o, "sequencing_values.source") or NIB), "sequencing_values.source"],
+                           ["Molecule lines counted", _n(bget(o, "sequencing_values.lines_counted")), "sequencing_values.lines_counted"]]),
         ["Cell shares read on", words(str(bget(o, "cell_shares.reference") or NIB).replace("Atlas_IAMCell_v3", "Atlas_IAMCell v3")), "cell_shares.reference"],
         ["Report module", f"commit {_gitrev()}", "(the report's own repository state)"],
         ["Laboratory term the readings used", f"{_TLAB[0]:g}", tkey], ["Laboratory term in the law module now", f"{LC.ATLAS_TERM_LAW:g}", "stage_law_constants.ATLAS_TERM_LAW"]], [1.6, 3.4, 2.1]))
@@ -716,6 +778,11 @@ def law_rows(o, sid=None):
             ["Rule", words(json.dumps(sx.get("rule", {}).get("male"))) + " male; " + words(json.dumps(sx.get("rule", {}).get("female"))) + " female; " + words(sx.get("rule", {}).get("measured_on")), "sex_reading.rule"]], [1.6, 3.4, 2.1]))
         if dec and str(dec)[:1].upper() != str(sx["read_sex"])[:1].upper():
             add(("flag", f"FLAG: the sex read from the molecules ({rs}) disagrees with the record ({words(dec)})."))
+    elif (o.get("sample_sex") or {}).get("read"):
+        ss = o["sample_sex"]; rs = {"M": "male", "F": "female"}.get(ss["read"], ss["read"]); fr = ss.get("read_from") or {}
+        add(("p", f"<b>Sex:</b> {rs}, read from {words(fr.get('array_probes') or 'the sample') if isinstance(fr, dict) else words(fr)} (sample_sex.read); declared in the record: "
+                  f"{words(ss.get('given_in_record')) if ss.get('given_in_record') else 'not declared'}; {words(ss.get('agreement') or '').lower()}."))
+        if ss.get("agreement") == "DISAGREES": add(("flag", f"FLAG: the sex read from the sample ({rs}) disagrees with the record ({words(ss.get('given_in_record'))})."))
     else: add(("p", "<b>Sex:</b> not read (no sex reading in this bundle)."))
     lc = o.get("label_check") or {}
     add(("p", f"<b>Label check</b> (label_check): specimen '{words(lc.get('specimen') or NIB)}'; cell named by the record: {words(lc.get('claimed_cell') or 'none')}; "
@@ -727,9 +794,11 @@ def law_rows(o, sid=None):
     cells = cs.get("cells") or []
     if not cells: add(("p", f"Cell shares: {NIB}."))
     else:
+        _cm = cs.get("commissioning") or {}
+        _iv = (f" Interval: {words(cs.get('interval'))}" + (f"; coverage factor k = {_n(cs.get('coverage_factor'))}" if cs.get("coverage_factor") is not None else "") + ".") if cs.get("interval") else ""
         add(("p", f"Tool: {words(cs.get('tool'))}. Read on {words(str(cs.get('reference')).replace('Atlas_IAMCell_v3', 'Atlas_IAMCell v3'))} "
-                  f"({_n(cs.get('markers_measured'))} of {_n(cs.get('markers'))} markers read; cell_shares.markers_measured). Interval: {words(cs.get('interval'))}; coverage factor k = {_n(cs.get('coverage_factor'))}. "
-                  f"Status: {words((cs.get('commissioning') or {}).get('status', NIB)).lower()}; {words((cs.get('commissioning') or {}).get('note', ''))}."))
+                  f"({_n(cs.get('markers_measured'))} of {_n(cs.get('markers'))} markers read; cell_shares.markers_measured).{_iv}"
+                  + (f" Status: {words(_cm.get('status')).lower()}" + (f"; {words(_cm.get('note'))}" if _cm.get("note") else "") + "." if _cm.get("status") else "")))
         # 2026-12-12: the headline shares are the Deconvolver's own record: main's weighted non-negative fit, the cells called present (cell_shares.cells_called),
         # the called cells refitted, intervals from bootstrapping the whole procedure. No share is negative by construction.
         called = set(cs.get("cells_called") or [])
@@ -779,7 +848,7 @@ def law_rows(o, sid=None):
     ec = o.get("each_cell") or {}
     add(("h2", "3. Each cell on IAM's Law"))
     ce = ec.get("cells") or {}
-    if not ce: add(("p", f"Per-cell maintenance and de novo scores: {NIB}" + (f" ({words(ec.get('reason'))})" if ec.get("reason") else "") + "."))
+    if not ce and not _arr: add(("p", f"Per-cell maintenance and de novo scores: {NIB}" + (f" ({words(ec.get('reason'))})" if ec.get("reason") else "") + "."))
     else:
         add(("p", f"{words(ec.get('label'))[:1].upper()}{words(ec.get('label'))[1:]}. Scored: {words(ec.get('scored_only'))}. Maintenance (held side): the cell's maintenance error rate at methylated CpGs over the law's at the cell's own layout, "
                   f"on the laboratory term (LC.A_CONTROL_FREE). De novo (bare side): the cell's stray-writing rate at unmethylated CpGs over the law's stray level; the bundle's value is (q_cell - meter)/q_law, the islands meter taken off first. "
@@ -823,7 +892,8 @@ def law_rows(o, sid=None):
             add(("p", "<b>Methylation entropy at each cell's own identity CpGs</b> (normalized methylation entropy over the law's, at the sample's depth; methylation_entropy.each_cell). Operating range: " + NIB + "."))
             add(("table", ["Cell", "Share used by this stage", "Entropy over the law's \u00b1 u", "Floor", "Ceiling (full surface)", "CpGs"], r3, [1.6, 0.7, 1.4, 1.0, 1.3, 0.9]))
         if ec.get("not_detected"): add(("p", "<b>Not scored</b> (each_cell.not_detected): " + ", ".join(cname(c) for c in ec["not_detected"]) + "."))
-    add(("p", f"<b>Within-person readings</b> (each cell against the same person's other cells): {NIB}. <b>Shared offset</b> (the cells moving together): {NIB}."))
+    if not _arr: add(("p", f"<b>Within-person readings</b> (each cell against the same person's other cells): {NIB}. <b>Shared offset</b> (the cells moving together): {NIB}."))
+    if _arr and not ce: _array_cells(o, add)
     # ---- 4. whole-sample readings ----
     add(("h2", "4. Whole-sample readings on the gauge"))
     add(("p", "A whole-sample score is a summary line; each cell's own reading (section 3) is the answer."))
@@ -868,6 +938,7 @@ def law_rows(o, sid=None):
                      "law's held error at the sample's layout (iam_a.law_expected_held_error, maintenance_in_mixture.law_held_error); the de novo reading D_law/D with bare_side.score.D_law; island and "
                      "background readings over their law level (never_marked_islands.*.level_law, atlas_layers.constitutive_background.law_held_error_as_read); entropy ends as the bundle gives them "
                      "(methylation_entropy.*.ratio_at_floor, .ratio_at_full_surface). '(= bundle)': the bundle's own floor and ceiling agree with the law module's."))
+    elif _arr: _array_whole(o, add)
     else: add(("p", f"Whole-sample readings: {NIB}."))
     ws = bget(o, "where_shape.whole") or {}
     if ws:
@@ -883,7 +954,7 @@ def law_rows(o, sid=None):
           ["Bhattacharyya coefficient (power factor)", _n(lw.get("power_factor")), "1", "law_sphere.whole.power_factor"],
           ["Angle to the law (rms, rad)", _n(lw.get("angle_law_rms")), f"counting floor {_n(lw.get('floor_rms'))}", "law_sphere.whole.angle_law_rms"],
           ["Restore balance of the unmethylated record, (1 + 1/D)/3 at l* = 1/e", _n(rb.get("restore_balance")), f"{_n(rb.get('restore_balance_law'))} (bundle's law value); pump ceiling {LC.PUMP_CEILING:.4f}", "bare_side.score.restore_balance"]]
-    add(("p", "<b>The law's fixed marks beside this sample</b>:")); add(("table", ["Reading", "This sample", "The law", "Bundle key"], lr, [2.4, 0.9, 1.9, 1.9]))
+    if not _arr: add(("p", "<b>The law's fixed marks beside this sample</b>:")); add(("table", ["Reading", "This sample", "The law", "Bundle key"], lr, [2.4, 0.9, 1.9, 1.9]))
     # ---- 5. where ----
     add(("h2", "5. Where: Locator places and the Globe"))
     wh = o.get("where") or {}
@@ -906,6 +977,7 @@ def law_rows(o, sid=None):
                             words(p.get("cpg_context")), "no" if p.get("array_visible") is False else "yes", _n(p.get("times_expected")), f"{p.get('q', float('nan')):.1e}"])
         add(("table", ["Side", "Place (hg19)", "Unit", "Nearest gene", "CpG context", "Array sees it", "x expected", "q"], top, [0.45, 1.6, 0.95, 1.4, 0.7, 0.55, 0.6, 0.6]))
         add(("note", "Keys: where.loss.places[] and where.gain.places[] (chr, start, end, kind, cpgs, nearest_gene_refseq, relation_refseq, cpg_context, array_visible, times_expected, q); the eight lowest q per side. The full list is the bundle's places file (where.places_file)."))
+    elif _arr: _array_where(o, add, base)
     else: add(("p", f"Locator places: {NIB}."))
     wj = o.get("where_judged") or {}
     if wj.get("readers"):
@@ -922,49 +994,59 @@ def law_rows(o, sid=None):
                   f"right {_n(el.get('right'))}, left {_n(el.get('left'))}, against the law's null of at most {_n(el.get('law_null_each_direction_at_most'))} each way. Large-scale tilt: monopole {_n(tl.get('monopole'))} "
                   f"(null sd {_n(tl.get('monopole_null_sd'))}), dipole {_n(tl.get('dipole_amplitude'))} (null max {_n(tl.get('dipole_null_max'))}). Overdispersion {_n((g.get('overdispersion') or {}).get('phi'))} (globe.overdispersion.phi)."))
         add(("p", f"<b>Globe picture:</b> {NIB} (the block map is the separate file {words(g.get('map_file'))})."))
-    else: add(("p", f"The Globe: {NIB}" + (f" ({words(g.get('reason'))})" if g.get("reason") else "") + "."))
+    elif not _arr: add(("p", f"The Globe: {NIB}" + (f" ({words(g.get('reason'))})" if g.get("reason") else "") + "."))
     # ---- 6. quality and uncertainty ----
     add(("h2", "6. Quality and uncertainty"))
-    sv = o.get("sequencing_values") or {}; lc2 = o.get("lab_correction") or {}; cnt = bget(o, "iam_a.count") or {}
-    ab = bget(o, "iamrcell.gauge.atp_band") or {}; abv = ab.get("values") or {}; ra = bget(o, "reference.atlas_v3") or {}
-    q = [["Sites read / atlas sites", f"{_n(sv.get('sites_with_value'))} / {_n(sv.get('atlas_sites'))}", "sequencing_values.sites_with_value, .atlas_sites"],
-         ["Calls per site (median; p10)", f"{_n(sv.get('calls_per_site_median'))}; {_n(sv.get('calls_per_site_p10'))}", "sequencing_values.calls_per_site_median, _p10"],
-         ["Genome coverage (median chromosome share)", _n((sv.get("genome_coverage") or {}).get("median_share")), "sequencing_values.genome_coverage.median_share"],
-         ["Laboratory correction (non-conversion)", (f"applied: sample {_n(lc2.get('q_sample'))} \u00b1 {_n(lc2.get('q_sample_se'), 2)}, atlas {_n(lc2.get('q_atlas'))} ({_n(lc2.get('q_atlas_libraries'))} libraries), shift {_n(lc2.get('shift'))}" if lc2.get("applied") else NIB), "lab_correction.*"],
-         ["Laboratory term (calibration to the law)", f"{_n(ia.get('laboratory_term'))} (law module {LC.ATLAS_TERM_LAW}, measured by role)", "iam_a.laboratory_term"],
-         ["Islands meter (false calls at never-marked islands)", _n(nmi.get("meter_beside")), "never_marked_islands.meter_beside"],
-         ["Read-end damage", _n(cnt.get("end_damage")), "iam_a.count.end_damage"],
-         ["Copies (mean; false-call rate)", f"{_n(bget(o, 'copies.mean_copies'))}; {_n(bget(o, 'copies.false_call_rate'))}", "copies"],
-         ["Split-half reproducibility", _n(lw.get("halves")), "law_sphere.whole.halves"],
-         ["Overdispersion between read halves", _n((g.get("overdispersion") or {}).get("phi")), "globe.overdispersion.phi"],
-         ["ATP band: M", f"{_n((abv.get('M') or [None, None])[0])} to {_n((abv.get('M') or [None, None])[1])} (law module M = {LC.M:.4f})", "iamrcell.gauge.atp_band.values.M"],
-         ["ATP band: floor", f"{_sci_t((abv.get('FLOOR') or [None, None])[0])} to {_sci_t((abv.get('FLOOR') or [None, None])[1])} (law module {LC.FLOOR:.3e})", "iamrcell.gauge.atp_band.values.FLOOR"],
-         ["Reference files checked", f"{_n(bget(o, 'reference.files_checked'))}; refused {len(bget(o, 'reference.refused') or [])}", "reference.files_checked, .refused"],
-         ["Atlas copy at read time", f"{words(ra.get('state') or NIB)}: {_n(ra.get('files'))} files, {_n(ra.get('missing'))} missing", "reference.atlas_v3"]]
-    add(("table", ["Quantity", "This sample", "Bundle key"], q, [2.3, 2.9, 1.9]))
-    if ra.get("missing"): add(("flag", f"The atlas copy the chain read was a {words(ra.get('state'))} ({_n(ra.get('missing'))} files missing; reference.atlas_v3): readings that need a missing file did not run (see section 7)."))
-    add(("p", "<b>Uncertainty (GUM).</b> Each reading's standard uncertainty u is its counting uncertainty from the sample's own calls, as the bundle gives it. The normal operating range "
-              f"around 1 combines u (as ln) with the person-to-person width measured once (held side {LC.SD_PERSON_LN_HELD}, unmethylated side {LC.SD_PERSON_LND_BARE}; law module) at coverage "
-              "factor k = 2 (LC.OPERATING_HALFWIDTH). The gauge's ends carry the ATP band above (the measured in-cell range of the free energy of ATP). A reading beyond an operating limit is an "
-              "exceedance to monitor and re-check, not a medical finding."))
-    fr = o.get("fragment_channel") or {}
-    if fr: add(("note", f"Fragment channel: {words(fr.get('status')).lower()}: {words(fr.get('reason'))}"))
-    for f in o.get("red_flags") or []: add(("note", f"{words(f.get('level'))} {words(f.get('code'))}: {words(f.get('text'))}"))
-    for s in o.get("safeguards") or []:
-        d = words(s.get("detail")); d = "" if re.search(CLAIM_SCAN, d, re.I) else f" ({d})"   # the claim scan's own detail names the words it scans for
-        add(("note", f"Safeguard, {words(s.get('check'))}: {words(s.get('result'))}{d}"))
+    if _arr:
+        s1 = dict((o.get("stage1") or {}).get("detection") or {}, **{k_: v_ for k_, v_ in (o.get("stage1") or {}).items() if not isinstance(v_, dict)}); ix = o.get("intake") or {}; av = o.get("array_visibility") or {}
+        q_ = [["Platform and slide position", f"{words(ix.get('array_type') or o.get('array_type'))}; {words(ix.get('sentrix_id') or NIB)}", "intake.array_type, .sentrix_id"],
+              ["Intake verdict", words(ix.get("status") or NIB), "intake.status"],
+              ["Probes detected (detection p at most 0.01)", f"{_n(s1.get('n_detected'))} of {_n(s1.get('n_probes'))} ({_n(s1.get('pct_detected'))})", "stage1.detection.n_detected, .n_probes, .pct_detected"],
+              ["Probes masked after intake", _n(s1.get("n_masked")), "stage1.detection.n_masked"],
+              ["CpGs this array reads (keyed to the CpG numbering)", f"{_n(av.get('n_cpgs'))} of {_n(av.get('probes_with_value'))} probes with a value", "array_visibility.n_cpgs, .probes_with_value"],
+              ["Reference files checked", f"{_n(bget(o, 'reference.files_checked'))}; refused {len(bget(o, 'reference.refused') or []) if isinstance(bget(o, 'reference.refused'), list) else _n(bget(o, 'reference.refused'))}", "reference.files_checked, .refused"]]
+        add(("table", ["Quantity", "This sample", "Bundle key"], q_, [2.4, 2.2, 2.1]))
+    if not _arr:
+        sv = o.get("sequencing_values") or {}; lc2 = o.get("lab_correction") or {}; cnt = bget(o, "iam_a.count") or {}
+        ab = bget(o, "iamrcell.gauge.atp_band") or {}; abv = ab.get("values") or {}; ra = bget(o, "reference.atlas_v3") or {}
+        q = [["Sites read / atlas sites", f"{_n(sv.get('sites_with_value'))} / {_n(sv.get('atlas_sites'))}", "sequencing_values.sites_with_value, .atlas_sites"],
+             ["Calls per site (median; p10)", f"{_n(sv.get('calls_per_site_median'))}; {_n(sv.get('calls_per_site_p10'))}", "sequencing_values.calls_per_site_median, _p10"],
+             ["Genome coverage (median chromosome share)", _n((sv.get("genome_coverage") or {}).get("median_share")), "sequencing_values.genome_coverage.median_share"],
+             ["Laboratory correction (non-conversion)", (f"applied: sample {_n(lc2.get('q_sample'))} \u00b1 {_n(lc2.get('q_sample_se'), 2)}, atlas {_n(lc2.get('q_atlas'))} ({_n(lc2.get('q_atlas_libraries'))} libraries), shift {_n(lc2.get('shift'))}" if lc2.get("applied") else NIB), "lab_correction.*"],
+             ["Laboratory term (calibration to the law)", f"{_n(ia.get('laboratory_term'))} (law module {LC.ATLAS_TERM_LAW}, measured by role)", "iam_a.laboratory_term"],
+             ["Islands meter (false calls at never-marked islands)", _n(nmi.get("meter_beside")), "never_marked_islands.meter_beside"],
+             ["Read-end damage", _n(cnt.get("end_damage")), "iam_a.count.end_damage"],
+             ["Copies (mean; false-call rate)", f"{_n(bget(o, 'copies.mean_copies'))}; {_n(bget(o, 'copies.false_call_rate'))}", "copies"],
+             ["Split-half reproducibility", _n(lw.get("halves")), "law_sphere.whole.halves"],
+             ["Overdispersion between read halves", _n((g.get("overdispersion") or {}).get("phi")), "globe.overdispersion.phi"],
+             ["ATP band: M", f"{_n((abv.get('M') or [None, None])[0])} to {_n((abv.get('M') or [None, None])[1])} (law module M = {LC.M:.4f})", "iamrcell.gauge.atp_band.values.M"],
+             ["ATP band: floor", f"{_sci_t((abv.get('FLOOR') or [None, None])[0])} to {_sci_t((abv.get('FLOOR') or [None, None])[1])} (law module {LC.FLOOR:.3e})", "iamrcell.gauge.atp_band.values.FLOOR"],
+             ["Reference files checked", f"{_n(bget(o, 'reference.files_checked'))}; refused {len(bget(o, 'reference.refused') or [])}", "reference.files_checked, .refused"],
+             ["Atlas copy at read time", f"{words(ra.get('state') or NIB)}: {_n(ra.get('files'))} files, {_n(ra.get('missing'))} missing", "reference.atlas_v3"]]
+        add(("table", ["Quantity", "This sample", "Bundle key"], q, [2.3, 2.9, 1.9]))
+        if ra.get("missing"): add(("flag", f"The atlas copy the chain read was a {words(ra.get('state'))} ({_n(ra.get('missing'))} files missing; reference.atlas_v3): readings that need a missing file did not run (see section 7)."))
+        add(("p", "<b>Uncertainty (GUM).</b> Each reading's standard uncertainty u is its counting uncertainty from the sample's own calls, as the bundle gives it. The normal operating range "
+                  f"around 1 combines u (as ln) with the person-to-person width measured once (held side {LC.SD_PERSON_LN_HELD}, unmethylated side {LC.SD_PERSON_LND_BARE}; law module) at coverage "
+                  "factor k = 2 (LC.OPERATING_HALFWIDTH). The gauge's ends carry the ATP band above (the measured in-cell range of the free energy of ATP). A reading beyond an operating limit is an "
+                  "exceedance to monitor and re-check, not a medical finding."))
+        fr = o.get("fragment_channel") or {}
+        if fr: add(("note", f"Fragment channel: {words(fr.get('status')).lower()}: {words(fr.get('reason'))}"))
+        for f in o.get("red_flags") or []: add(("note", f"{words(f.get('level'))} {words(f.get('code'))}: {words(f.get('text'))}"))
+        for s in o.get("safeguards") or []:
+            d = words(s.get("detail")); d = "" if re.search(CLAIM_SCAN, d, re.I) else f" ({d})"   # the claim scan's own detail names the words it scans for
+            add(("note", f"Safeguard, {words(s.get('check'))}: {words(s.get('result'))}{d}"))
     # ---- 7. what was not assessed ----
-    add(("h2", "7. What was not assessed"))
+    add(("h2", "7. What was not assessed, and the standing of each reading"))
     fam = bget(o, "iamrcell.families") or {}
     na = [[words(f), words(r.get("reading")), words(r.get("status"))] for f, lst in fam.items() for r in lst if r.get("status")]
-    if na: add(("table", ["Family", "Reading", "Status"], na, [1.8, 3.9, 1.4])); add(("note", f"From iamrcell.families (readings {words(bget(o, 'iamrcell.readings_version'))}): every reading with a status; {_n(bget(o, 'iamrcell.not_gathered'))} not gathered for this sample."))
+    if na: add(("p", "Each reading of the instrument with its standing (commissioned, development, or study level and still to build), from the readings index; a reading printed above was read on this sample whatever its standing.")); add(("table", ["Family", "Reading", "Standing"], na, [1.8, 3.9, 1.4])); add(("note", f"From iamrcell.families (readings {words(bget(o, 'iamrcell.readings_version'))}): every reading with a status; {_n(bget(o, 'iamrcell.not_gathered'))} not gathered for this sample."))
     else: add(("p", f"The readings index (iamrcell): {NIB}."))
     st = []
     for k, x in o.items():
         if isinstance(x, dict) and str(x.get("status", "")).upper() in ("NOT_RUN", "NOT_READ", "ERROR", "REFUSED", "SKIPPED"):
             st.append([k, words(x.get("status")).lower(), words(x.get("reason") or x.get("refusal") or "")[:400]])
     if st: add(("table", ["Stage (bundle key)", "Status", "Reason"], st, [1.8, 0.8, 4.5]))
-    add(("p", f"Printed above as '{NIB}': birth marks covered, within-person readings, shared offset, the bounded posterior interval of the shares, the Globe picture" + ("" if ce else ", per-cell scores") + "."))
+    add(("p", f"Printed above as '{NIB}': birth marks covered, within-person readings, shared offset, the bounded posterior interval of the shares" + ("" if _arr else ", the Globe picture") + ("" if (ce or _arr) else ", per-cell scores") + "."))
     add(("note", "Research use only; not a diagnostic test. The operating range is an observation from limited reference data, like a laboratory's reference interval."))
     o["_law_scores"] = SC
     return K
@@ -1005,6 +1087,7 @@ def _html_blocks(K):
 def plain_rows(o, sid=None):
     """The one-page plain summary: the sample, its sex, the detected cells and where each sits on the law's gauge."""
     K = []; ce = bget(o, "each_cell.cells") or {}; sx = o.get("sex_reading") or {}
+    if not sx.get("read_sex") and (o.get("sample_sex") or {}).get("read"): sx = dict(read_sex=o["sample_sex"]["read"], declared_sex=o["sample_sex"].get("given_in_record"))
     K.append(("p", f"Sample {words(sid if sid is not None else o.get('sample_id'))}, {words(o.get('specimen') or '')}; read by chain commit {words(bget(o, 'versions.chain_commit') or NIB)}. Sex read from the DNA: "
                    f"{ {'M': 'male', 'F': 'female'}.get(sx.get('read_sex'), 'not read') }" + (f" (record: {words(sx.get('declared_sex'))})" if sx.get("declared_sex") else " (not declared in the record)") + "."))
     K.append(("p", "Each reading is placed on IAM's Law: 1 is the law's reference point; to the left is more fidelity, toward the floor (the lowest error a held mark can have); "
@@ -1018,6 +1101,10 @@ def plain_rows(o, sid=None):
             return f"{_n(v, 3)}: {state_of(v, band)}"
         rows.append([cname(c), f"{100 * (x.get('share') or 0):.1f} %", one(h.get("A_cell"), bh, h), one(b.get("B_cell"), bb, b)])
     if rows: K.append(("table", ["Cell found", "Share", "Maintenance (keeping marks)", "De novo (new marks)"], rows, [1.7, 0.7, 2.35, 2.35]))
+    elif _is_array(o) and _array_cell_rows(o):
+        K.append(("p", "On an array each cell is read against IAM-Atlas v2.1 (measured on purified cells) in this sample's own cell shares: the order of its marks at its identity sites, "
+                       "and whether its changes cluster along the genome."))
+        K.append(("table", ["Cell found", "Share", "Methylation entropy at identity sites", "Clustering of departures"], [r[:4] for r in _array_cell_rows(o)], [1.7, 0.7, 2.35, 2.35]))
     else: K.append(("p", f"Per-cell readings: {NIB}."))
     return K
 

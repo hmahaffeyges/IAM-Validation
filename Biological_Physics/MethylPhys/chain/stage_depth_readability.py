@@ -29,6 +29,7 @@ def _get(o, path):
 def sample_depth(o):
     """Calls per hg19 CpG from the sample's own intake count; None when the bundle carries no count."""
     c = _get(o, "sequencing_intake/measured/calls")
+    if not isinstance(c, (int, float)): c = _get(o, "iam_a_intake/measured/calls")   # F794 (2026-12-30): the rule runs before the bundle's sections take their public names; it never found the count, so no reading ever abstained
     if not isinstance(c, (int, float)) or c <= 0: return None
     return float(c) / table()["n_cpg"]
 

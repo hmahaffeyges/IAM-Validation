@@ -149,6 +149,7 @@ def law_table(B, rows):
         val = _f(r["v"]) + (f" <small>(95 % {_f(r['ci'][0])} to {_f(r['ci'][1])})</small>" if r.get("ci") else "")
         out.append([_link(row), E(row.get("iam_name") or ""), val, _f(r["se"]), lawv or ("1" if rng else ""), rng, f"<b class='{'out' if vd and vd != 'inside' else 'in'}'>{E(vd)}</b>" if vd else "",
                     E(row.get("field_term") or "")])
+    if not out: return "<p class='na'>No reading of this group is made on this route; the group's readings are listed under 'Results of the other route' at the end.</p>"
     return _tbl(["Reading", "IAM name", "Value", "SE", "The law's value", "Operating range (k = 2)", "Where it sits", "Field's term"], out)
 
 
