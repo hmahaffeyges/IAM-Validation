@@ -216,6 +216,9 @@ def sex_first(o):
     ix = o.get("intake") or {}
     if not r.get("read_sex") and ix.get("predicted_sex") in ("F", "M"):   # arrays: the sex read by the array's own X and Y probes at intake (ROUTE-PRINT: an array printed 'not read')
         r = dict(read_sex=ix["predicted_sex"], declared_sex=ix.get("declared_sex"), check={"NOT_DECLARED": "NOT_DECLARED", "PASS": "PASS", "MATCH": "PASS", "MISMATCH": "MISMATCH"}.get(str(ix.get("sex_check")), "UNCLEAR"), _array=True)
+    _v2 = (ix.get("epic_v2_calibration") or {}).get("inferred_sex") if isinstance(ix.get("epic_v2_calibration"), dict) else None
+    if not r.get("read_sex") and _v2 in ("F", "M"):   # EPIC v2 (ROUTE-PRINT 2026-12-30): SeSAMe's inferSex on the array's X and Y probes
+        _d = ix.get("declared_sex"); r = dict(read_sex=_v2, declared_sex=_d, check=("NOT_DECLARED" if not _d else ("PASS" if str(_d)[:1].upper() == _v2 else "MISMATCH")), _array=True)
     chk = r.get("check")
     block = dict(read=r.get("read_sex"), read_from=(dict(array_probes="the array's X- and Y-chromosome probes, read at intake") if r.get("_array") else dict(chrX_over_autosomes=r.get("x_ratio"), chrY_over_autosomes=r.get("y_ratio"), rule=SEX_RULE) if r.get("read_sex") else None),
                  given_in_record=r.get("declared_sex"),

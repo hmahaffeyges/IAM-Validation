@@ -392,7 +392,9 @@ def epicv2_calibrate(grn, red, rscript, prep="QCDPB"):
         if os.path.exists(out + ".counts"):   # the intake's detection fraction, over the probes the quality mask kept
             n0, nq, np_ = [int(x) for x in open(out + ".counts").read().split("\n")[1].split(",")]
             det = dict(probes=n0, quality_masked=nq, failed_detection=np_ - nq, detected_fraction=round(1 - (np_ - nq) / max(n0 - nq, 1), 5))
-        return b, {"calibrator": f"SeSAMe: {used}", "n_v2_probes_detected": n_v2, "n_cpg_v1_names": int(len(b)),
+        sx = open(out + ".sex").read().strip().upper() if os.path.exists(out + ".sex") else None
+        sx = {"MALE": "M", "FEMALE": "F"}.get(sx, None)
+        return b, {"calibrator": f"SeSAMe: {used}", "n_v2_probes_detected": n_v2, "inferred_sex": sx, "n_cpg_v1_names": int(len(b)),
                    "collapse": "replicate EPIC v2 probes of one CpG averaged into the EPIC v1 name", "detection": det}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

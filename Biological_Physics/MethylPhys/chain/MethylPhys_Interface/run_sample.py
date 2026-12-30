@@ -1685,6 +1685,17 @@ def main():
         if not a._seqv and (a.cell_panel or "blood") != "blood":   # 2026-11-09: the commissioned six-cell reading beside the atlas panel's
             try: o["cell_shares_blood6"] = dict(V4.stage_d21(_pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"), None), note="the six blood cells the IAM-Deconvolver is commissioned on, beside the atlas panel the chain reads with")
             except Exception as e: o["cell_shares_blood6"] = {"reason": f"{type(e).__name__}: {str(e)[:160]}"}
+            try:   # BLOOD-HEADLINE (F796, author 12-30): when every cell the all-cell call finds is a blood cell or a marrow progenitor (not identifiable on arrays, F795) (the sample's own evidence, never its label),
+                # the headline shares are the commissioned six-cell tool's (share error 0.016 on 200 outside-laboratory mixtures); the all-cell call stays beside
+                _fm = R3._fam_of(); _all = [x for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("share") or 0) >= 0.01]
+                _b6 = o.get("cell_shares_blood6") or {}
+                if _all and _b6.get("cells") and all(_fm.get(x["cell"]) in R3.BLOOD_FAMILIES + ("Bone marrow progenitors",) for x in _all):
+                    _b6 = dict(_b6); _b6["cells_called"] = [x["cell"] for x in _b6["cells"] if (x.get("share") or 0) >= 0.01]
+                    _b6["headline_rule"] = ("every cell the all-cell call found is a blood cell, so the headline shares are the commissioned six-cell tool's; "
+                                            "the all-cell call is kept beside as cell_shares_all_cell (development)")
+                    o["cell_shares_all_cell"] = o["cell_shares"]; o["cell_shares"] = _b6
+                    print("Stage D21: every found cell is a blood cell; the headline shares are the commissioned six-cell tool's (the all-cell call kept beside)", flush=True)
+            except Exception as _e_bh: o["blood_headline"] = dict(status="ERROR", reason=f"{type(_e_bh).__name__}: {_e_bh}"[:200])
         import stage_0_intake as _S0L   # 2026-11-07 (the Deconvolver decides): the specimen's claim checked against what Stage D21 found, recorded
         o["label_check"] = _S0L.label_check(a.specimen, o["cell_shares"])
         if not a.metaa_atlas and _one_cell_type(o):   # LABEL-NEVER-STEERS: one cell type by the sample's own evidence (mixture check): its single-cell Met-A reads the cell found most of
