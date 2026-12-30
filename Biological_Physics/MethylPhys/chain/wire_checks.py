@@ -1062,7 +1062,7 @@ def _WDOM_draw(P, seed, n_mol, loose_factor=1.0, bare_factor=1.0, c_f=0.01, w=(0
     q_law, q_true = _q_of_eps(eps), _q_of_eps(planted)
     bare = P["cls"] == 2; s = np.vstack([np.asarray(LC.STRAY_DOMAIN(P["x"][j], P["Ls"][j], P["ks"][j]), float) for j in range(2)])
     s = np.where(bare & ~P["allbare"][None, :], bare_factor * s, s)   # the stray level raised at the bare runs only; the meter's all-bare CpGs stay at the law's
-    level = np.where(bare, s + c_f * (1 - s), 1 - q_true)
+    level = np.where(bare, s + c_f * (1 - s), 1 - q_true * (1 - c_f))   # non-conversion acts on every unmarked call: a lost mark at a held CpG reads as held with probability c_f (the chain removes it by 1/(1 - c) when c is measured)
     lines = _draw_whole(np.random.default_rng(seed), level, list(w), n_mol, dot=0.0)
     pad = lambda q: np.hstack([np.full((2, 1), np.nan), q, np.full((2, 1), np.nan)])
     return lines, pad(np.where(bare, 1 - level, q_true)), pad(np.where(bare, 1 - level, q_law))
