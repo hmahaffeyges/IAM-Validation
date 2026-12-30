@@ -1,0 +1,119 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-29",
+ "title": "The Locator's signed-off null restored; held-only maintenance through the gate; the label no longer steers; per-cell scoring in mixtures named an open problem",
+ "set_out": "Finish the location fix and the restore, judge the held-only maintenance reading and the label rule on stored runs, build the depth abstain rule and the report gates, try the faint-cell test, and seal the showcase plans.",
+ "open_at_turnover": "G1, the final known-answer run on the head to be frozen; the showcase folders await approval before sealing; the plasma and SC-1/SC-3 alignment continues; the daily backup and the midnight report.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "Ran, and how each came out",
+   "entries": [
+    {
+     "title": "Depth tools, cfDNA-length cut on ten atlas libraries",
+     "what": "Depth tools, cfDNA-length cut on ten atlas libraries",
+     "status": "development",
+     "outcome": "Cutting each library to cfDNA length moved the held reading by 0.6 to 8 % depending on the cell, the same direction in every cell; recorded as the measured length effect.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Pure atlas libraries read against the record",
+     "what": "Pure atlas libraries read against the record",
+     "status": "diagnosis",
+     "outcome": "Five pure libraries read inside the operating range; colon, pancreatic acinar, neurons and hepatocyte read below it, each traced to its own record before any claim.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Location fix on the planted test library",
+     "what": "Location fix on the planted test library",
+     "status": "development",
+     "outcome": "Under the restored Globe rule 0.20 % of pixels were called, inside the sign-off's range; place-finding was left to the Locator.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "The Locator's signed-off code and measured null, restored",
+     "what": "The Locator's signed-off code and measured null, restored",
+     "status": "development",
+     "outcome": "On the stored counts of 17 unchanged inputs the restored Locator called no place; on the planted library it found the same eight readable loss blocks as the sign-off run (the ninth sits in a blacklisted region) and 9 gain islands.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Held-only maintenance reading through the gate",
+     "what": "Held-only maintenance reading through the gate",
+     "status": "development",
+     "outcome": "Law copies read inside their operating ranges (granulocytes 1.054, monocytes 1.023); real inputs equal the diagnostic values within counting error; other readings unchanged; NK refused with its reason.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Call restore confirmation on eight depth-ladder mixtures",
+     "what": "Call restore confirmation on eight depth-ladder mixtures",
+     "status": "development",
+     "outcome": "Planted cells kept and absent cells kept in equal numbers under the restored call; the patch adds records only, the signed-off shares identical with and without it.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "The label no longer steers",
+     "what": "The label no longer steers",
+     "status": "development",
+     "outcome": "Under the label 'whole blood' the sign-off test library and the five sorted cells now take the one-cell route by the sample's own mixture check; every remaining difference lies downstream of that route's tare.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Plasma identification on the signed-off call",
+     "what": "Plasma identification on the signed-off call",
+     "status": "development",
+     "outcome": "The test library's call on the current head equals the signed-off call within 0.001 in every cell.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Depth abstain rule",
+     "what": "Depth abstain rule",
+     "status": "development",
+     "outcome": "Each reading now abstains below its measured depth floor (27 readings, one table generated from IAM-Web); committed.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Faint-cell test through the one button",
+     "what": "Faint-cell test through the one button",
+     "status": "failed",
+     "outcome": "Colon tumor or normal colon planted at 0.5 to 10 % in a deep plasma was not found by either call at any share; per-cell scoring of a faint cell in plasma is named an open problem.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Report gates",
+     "what": "Report gates",
+     "status": "development",
+     "outcome": "Pooled results are printed only for a one-cell sample, from the sample's own evidence; report codes, empty values and NaN cleaned; committed.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Identification tools on the reported call",
+     "what": "Identification tools on the reported call",
+     "status": "development",
+     "outcome": "Every identification tool is written on the call the chain reports, for every called cell, on all eight mixtures.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Array route on 44 whole-blood arrays",
+     "what": "Array route on 44 whole-blood arrays",
+     "status": "development",
+     "outcome": "Two faults found and fixed: the needed-share test removed neutrophils from 28 arrays (now recorded beside each cell, never removed), and the Locator placed no CpG on arrays without the sequencing atlas (now placed from the array atlas's own key).",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Showcase data alignment",
+     "what": "Showcase data alignment",
+     "status": "in progress",
+     "outcome": "The SC-1 and SC-3 samples and the non-cancer plasmas continued aligning on spot machines; the colorectal plasma alignment was stopped with 60 of 232 chunks stored, unread and reserved.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    }
+   ]
+  }
+ ]
+}
