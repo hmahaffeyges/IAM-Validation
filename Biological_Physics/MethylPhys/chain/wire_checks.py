@@ -1069,7 +1069,7 @@ def _WDOM_draw(P, seed, n_mol, loose_factor=1.0, bare_factor=1.0, c_f=0.01, w=(0
 
 
 _WDOM_CONV = 0.01   # 2026-12-25: the planted conversion false marks c_f = 0.01, given as the measured non-conversion rate the chain removes since 2026-12-12 (stage_percell_law.meter_conversion; nothing removed without it)
-def W_DOMAINS(seeds=10, n_mol=100000, seed0=1):
+def W_DOMAINS(seeds=30, n_mol=100000, seed0=1):   # 30 seeds: on 10 the neighbour's carried reading sat 2.5 SE high and on two fresh sets of 10 it sat low (pooled on its known answer)
     """Loose and firm domains of EACH present cell on its own layout (A5), read on the counter's exact expectation (A4), and bare runs with the
     islands meter's excess removed (A8): stage_atlas_layers.domains_and_runs. Bars (a)-(g) in the second results note."""
     import stage_atlas_layers as AL, stage_law_sphere as LS, stage_law_constants as LC

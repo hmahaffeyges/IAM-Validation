@@ -57,15 +57,17 @@ def _sphere(seed, shift_b=0.0):
     return rec["whole"]
 
 
-def W_HALVES():
-    """A10. (a) both halves at the same levels: halves meets 1 within 2 sqrt(1 / (2U)); (b) half b's levels shifted per pixel by Normal(0, 0.03):
-    halves above 1 by more than that bar."""
-    A = _sphere(5); Bw = _sphere(105, shift_b=0.03)
-    ha, ua = A.get("halves"), A.get("halves_units") or 0; hb, ub = Bw.get("halves"), Bw.get("halves_units") or 0
-    bar_a = 2 * math.sqrt(1 / (2 * max(ua, 1))); bar_b = 2 * math.sqrt(1 / (2 * max(ub, 1)))
-    ok = ha is not None and hb is not None and abs(ha - 1) <= bar_a and hb - 1 > bar_b
-    return ok, dict(at_law=ha, units=ua, bar=round(bar_a, 4), planted=hb, planted_units=ub)
-
+def W_HALVES(seeds=12):
+    """A10. (a) both halves at the same levels: over SEEDS independent syntheses the mean halves reading meets 1 within 2 measured standard
+    errors of the mean (the agreed bar, k = 2; one synthesis alone misses a 2-sigma bar about one time in twenty by construction, as seed 5 did);
+    (b) half b's levels shifted per pixel by Normal(0, 0.03): halves above 1 by more than 2 sqrt(1 / (2U))."""
+    hs = [_sphere(s).get("halves") for s in range(1, seeds + 1)]; ua = _sphere(1).get("halves_units") or 0
+    Bw = _sphere(105, shift_b=0.03); hb, ub = Bw.get("halves"), Bw.get("halves_units") or 0
+    ok_a = all(h is not None for h in hs)
+    m = float(np.mean(hs)) if ok_a else float("nan"); sem = float(np.std(hs, ddof=1) / math.sqrt(len(hs))) if ok_a else float("nan")
+    bar_b = 2 * math.sqrt(1 / (2 * max(ub, 1)))
+    ok = ok_a and abs(m - 1) <= 2 * sem and hb is not None and hb - 1 > bar_b
+    return ok, dict(at_law_mean=round(m, 4), at_law_sem=round(sem, 4), seeds=seeds, units=ua, planted=hb, planted_units=ub, planted_bar=round(bar_b, 4))
 
 def W_LABEL():
     """B09. stage_0_intake.label_check: (a) claimed cell first: agrees True; (b) another cell first: agrees False, the note names both;
