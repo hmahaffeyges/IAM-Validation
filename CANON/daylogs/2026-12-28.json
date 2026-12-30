@@ -76,7 +76,7 @@
      "what": "Showcase data fetch and alignment (SHOWCASE-SC13-FETCH)",
      "status": "in progress",
      "outcome": "The sorted normal cells and the cancers chosen for the first two showcases were fetched from the public archives and aligned on cloud machines, chunk by chunk, each machine saving as it went; the last chunks continued the next day.",
-     "reference": "none: data preparation, no reading"
+     "reference": "none (not a reading against healthy): alignment only, no sample read"
     }
    ]
   }
