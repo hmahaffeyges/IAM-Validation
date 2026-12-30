@@ -88,6 +88,11 @@ def _num(v):
     except (TypeError, ValueError): return None
 
 
+def _lab(k):
+    """A bundle key as a heading: underscores read as spaces."""
+    return E(str(k).replace("_", " "))
+
+
 def _fmt(v):
     if v is None: return "not recorded"
     if isinstance(v, float) and not math.isfinite(v): return "not measured"
@@ -185,7 +190,7 @@ def table(x, maxrows=40):
             if z and len(z) < len(x): x = [r for r in x if not _zero_cell(r)]; zeros = _zero_line([r.get("cell") for r in z])
         body = "".join("<tr>" + "".join(f"<td>{_fmt(r.get(k))}</td>" for k in cols) + "</tr>" for r in x[:maxrows])
         more = f"<p class='flag'>{len(x) - maxrows} more rows in the bundle.</p>" if len(x) > maxrows else ""
-        return f"<table><tr>{''.join(f'<th>{E(str(k).replace("_", " "))}</th>' for k in cols)}</tr>{body}</table>{more}{zeros}"
+        return f"<table><tr>{''.join(f'<th>{_lab(k)}</th>' for k in cols)}</tr>{body}</table>{more}{zeros}"
     if isinstance(x, dict) and len(x) > 10 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in x.values()):   # cell -> share
         z = [k for k, v in x.items() if v == 0]
         if z and len(z) < len(x): return table({k: v for k, v in x.items() if v != 0}, maxrows) + _zero_line(z)
@@ -200,11 +205,11 @@ def table(x, maxrows=40):
                 if not isinstance(v, (dict, list)) and c not in cols: cols.append(c)
         cols = cols[:9]
         body = "".join(f"<tr><td>{E(str(k))}</td>" + "".join(f"<td>{_fmt(x[k].get(c)) if c in x[k] else ''}</td>" for c in cols) + "</tr>" for k in keys)
-        return f"<table><tr><th></th>{''.join(f'<th>{E(str(c).replace("_", " "))}</th>' for c in cols)}</tr>{body}</table>{zeros}"
+        return f"<table><tr><th></th>{''.join(f'<th>{_lab(c)}</th>' for c in cols)}</tr>{body}</table>{zeros}"
     if isinstance(x, dict):
         items = [(k, v) for k, v in x.items() if not isinstance(v, (dict, list))][:24]
         subs = [k for k, v in x.items() if isinstance(v, (dict, list))]
-        t = "<table>" + "".join(f"<tr><th>{E(str(k).replace('_', ' '))}</th><td>{_fmt(v)}</td></tr>" for k, v in items) + "</table>" if items else ""
+        t = "<table>" + "".join(f"<tr><th>{_lab(k)}</th><td>{_fmt(v)}</td></tr>" for k, v in items) + "</table>" if items else ""
         return t + (f"<p class='flag'>Also in the bundle: {E(', '.join(subs[:12]))}.</p>" if subs else "")
     if isinstance(x, list): return f"<p>{E(', '.join(_fmt(v) for v in x[:40]))}</p>"
     return f"<p><b>{_fmt(x)}</b></p>"
@@ -353,6 +358,24 @@ def _no_codes(page):
     return re.sub(r">([^<]+)<", lambda m: ">" + _CODE.sub("", m.group(1)).replace(" )", ")") + "<", page)
 
 
+_PLACES = {}
+def _write_places(B, out_html):
+    """Every place the Locator named (where_compare.places), as a table file beside the report: position, kind, nearest genes and the readings
+    that flagged it. The report prints the first rows; the file holds them all."""
+    pl = ((B.get("where_compare") or {}).get("places")) if isinstance(B.get("where_compare"), dict) else None
+    if not isinstance(pl, list) or not pl: return {}
+    import csv
+    fn = os.path.splitext(os.path.basename(out_html))[0] + "_places.csv"
+    cols = ["chr", "start", "end", "kind", "nearest_gene_refseq", "relation_refseq", "nearest_gene_known", "cpg_context", "readings"]
+    with open(os.path.join(os.path.dirname(os.path.abspath(out_html)), fn), "w", newline="") as fh:
+        w = csv.writer(fh); w.writerow([c.replace("_", " ") for c in cols] + ["flagged by"])
+        for p in pl:
+            if not isinstance(p, dict): continue
+            fb = p.get("flagged_by") or {}
+            w.writerow([p.get(c, "") for c in cols] + ["; ".join(f"{k} (z {v.get('z')})" if isinstance(v, dict) and v.get("z") is not None else str(k) for k, v in fb.items())])
+    return {"n": len(pl), "file": fn}
+
+
 def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
     B = _merge(json.load(open(bundle)) if isinstance(bundle, str) else bundle)
     if isinstance(bundle, str):
@@ -361,6 +384,7 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
             import numpy as _n; _z = _n.load(_lf, allow_pickle=True); B["_layers"] = {k: _z[k] for k in _z.files if k != "unit"}
     C = json.load(open(catalog or os.path.join(HERE, "report_catalog.json")))
     route = route_of(B); sid = str(B.get("sample_id") or B.get("run_id") or "sample")
+    _PLACES.clear(); _PLACES.update(_write_places(B, out_html))
     secs = {k: [] for k in C["kinds"]}; other = {k: [] for k in C["kinds"]}; shown = notas = 0; GL = []
     for r in C["results"]:
         u = r["unit"]; k = r["kind"] if r["kind"] in secs else C["kinds"][-1]
@@ -408,6 +432,8 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
                 elif isinstance(x, (str, bool)): verdict = str(x)[:90]
                 GL.append((k, r.get("family") or "", u, r["name"] or u, _fmt(v) if v is not None else "", _fmt(se) if se else "", rng, verdict))
                 if isinstance(x, (dict, list)): parts.append(table(x))
+                if u in ("where_compare", "where_compare.places") and _PLACES.get("n"):   # every named place, not only the rows shown
+                    parts.append(f"<p class='flag'>All {_PLACES['n']:,} places the Locator named, each with its nearest gene, are in <a href='{E(_PLACES['file'])}'>{E(_PLACES['file'])}</a> beside this report (most readings agreeing first).</p>")
                 if isinstance(x, dict) and isinstance(x.get("cells"), dict) and any(isinstance(cv, dict) and ("held" in cv or "bare" in cv) for cv in x["cells"].values()):
                     parts.append(percell_gauges(x["cells"]))
                 body = "<div class='this'><b>This sample:</b>" + "".join(parts) + "</div>"

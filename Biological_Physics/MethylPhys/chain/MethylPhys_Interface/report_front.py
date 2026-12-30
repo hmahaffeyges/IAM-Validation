@@ -140,7 +140,7 @@ def law_table(B, rows):
         r = reading(B, units_of(row))
         lawv = LAWVAL.get(row.get("id"))
         if r["v"] is None and r.get("record"):
-            out.append([_link(row), E(row.get("iam_name") or ""), "<small>" + "; ".join(f"{E(k)} {_f(v) if not isinstance(v, str) else E(v)}" for k, v in r["record"]) + "</small>", "", lawv or "", "", "", E(row.get("field_term") or "")]); continue
+            out.append([_link(row), E(row.get("iam_name") or ""), "<small>" + "; ".join(f"{RH._lab(k)} {_f(v) if not isinstance(v, str) else E(v)}" for k, v in r["record"]) + "</small>", "", lawv or "", "", "", E(row.get("field_term") or "")]); continue
         if r["v"] is None and r["status"] == "NOT_WRITTEN" and (ABSENT.get(row.get("id")) or ABSENT.get(row.get("key"))):
             out.append([_link(row), E(row.get("iam_name") or ""), E(ABSENT.get(row.get("id")) or ABSENT.get(row.get("key"))), "", lawv or "", "", "", E(row.get("field_term") or "")]); continue
         if r["v"] is None:
