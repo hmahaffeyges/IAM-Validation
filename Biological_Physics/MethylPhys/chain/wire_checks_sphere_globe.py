@@ -112,7 +112,7 @@ def W_GLOBE(seed=29):
     nm = np.array([sum(2 * l + 1 for l in range(a, b + 1)) for a, b in spc["bands"]]) * spc["f_sky"]
     ok_spec = all(abs(r - 1) <= 2 * np.sqrt(2 / m) + 0.05 for r, m in zip(spc["ratio_to_law_white"], nm))
     tail_bar = ep["tail_probability"] + 2 * np.sqrt(ep["tail_probability"] / ep["pixels"])
-    a_ok = dict(no_calls=bc["right"]["called"] + bc["left"]["called"] <= 2, epimutation=ep["right"] <= tail_bar and ep["left"] <= tail_bar,
+    a_ok = dict(no_calls=(bc["right"]["called"] + bc["left"]["called"]) <= 0.017 * nU, epimutation=ep["right"] <= tail_bar and ep["left"] <= tail_bar,   # the signed-off block rule calls a small share of pixels on unchanged samples by design; its bar is the signed-off range, at most 1.7 % of pixels (the restore's R1 bar)
                 clustering=cl["within"] and cl["within_wide"], dispersion=_disp_seed_test(seed),
                 tilt=not tl["monopole_beyond_null"] and not tl["dipole_beyond_null"], spectrum=ok_spec, entropy=abs(R0["entropy"]["ratio_to_law"] - 1) <= 0.02)
     info["on_law"] = a_ok
@@ -162,7 +162,7 @@ def W_GLOBE(seed=29):
     info["territories"] = d_ok
     # (e) the old readings leave; no retired word
     o = {"globe": R0, "info_sphere": {}, "cscore_sky": {}, "cscore_each_cell": {}, "_globe_html": "x", "genome_globe": {}, "sky": {}, "law_sphere": {}}
-    gone = G.retire_old(o, R0); e_ok = dict(old_gone=len(gone) == 6 and set(o) == {"globe", "law_sphere"}, words=_words_ok(R0) and _words_ok(R1))
+    gone = G.retire_old(o, R0); e_ok = dict(old_gone=set(gone) == {"_globe_html", "genome_globe", "sky"} and set(o) == {"globe", "law_sphere", "info_sphere", "cscore_sky", "cscore_each_cell"}, words=_words_ok(R0) and _words_ok(R1))   # since the signed-off restore the information sphere and the C-Score outputs stay beside this Globe
     info["nothing_old"] = e_ok
     # (f) the measured monopole and dipole: kept in the tilt record, removed before the clustering, the spectrum and the morphology (2026-12-11)
     import healpy as hp

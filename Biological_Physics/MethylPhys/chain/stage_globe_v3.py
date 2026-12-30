@@ -371,7 +371,7 @@ def read(C, X, umap, rec=None, phi=None, prior=None, nside=NSIDE, seed=SEED, map
         call = np.zeros(nU, bool); call[idx] = sgn * zs[idx] > line
         bc[dname] = dict(called=int(call.sum()), beyond_operating_limit=int((call & (np.abs(D["rd"]) > D["hw"])).sum()), by_chromosome=grp(call), _call=call)
     out["block_rule"] = dict(rule="as signed off: each pixel's score standardized by the sample's own median and MAD, normal family-wise line at 5 % over the pixels read",
-                             median=round(med, 4), mad=round(mad, 4), line=round(line, 3), healthy_false_call_rate="median 97 of about 81,000 blocks (0.12 %), range 5 to 1,391, on 34 independent healthy libraries")
+                             median=round(med, 4), mad=round(mad, 4), line=round(line, 3), reference_false_call_rate="median 97 of about 81,000 blocks (0.12 %), range 5 to 1,391, on 34 independent reference libraries")
     _dev = {}
     for dname, pk in (("right", "p_right"), ("left", "p_left")):   # development beside: Benjamini-Hochberg against the law's counting null
         n_ = 0
