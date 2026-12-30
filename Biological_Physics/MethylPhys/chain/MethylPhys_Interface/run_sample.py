@@ -1770,8 +1770,8 @@ def main():
         if not getattr(a, "_seqv", None) and not (getattr(a, "pat", None) or getattr(a, "bam", None)):   # decision D17 (2026-12-10): arrays after sequencing
             for _k, _what in (("globe", "the Globe"), ("methylation_entropy", "methylation entropy and its headroom (the E rows)")):
                 o[_k] = dict(status="WITHHELD", reason=f"{_what} on arrays waits for the array chunk (arrays after sequencing, decision D17)")
-            # ID-CONFIRM-STRICT on arrays (2026-12-14): each called cell's share read at the probes where only it is unmethylated, on the array's own
-            # fixed-probe line; a cell that is not needed leaves the panel and the call is refitted once, before every reading that uses the shares
+            # ID-CONFIRM-STRICT on arrays: each called cell's share read at the probes where only it is unmethylated, on the array's own fixed-probe
+            # line; the verdict is recorded beside each cell and never removes a cell from the call (ARRAY-NEEDED-RECORD, as on sequencing)
             if beta is not None and (o.get("cell_shares") or {}).get("cells_called"):
                 try:
                     import stage_array_identify as _AIDn
@@ -1780,11 +1780,11 @@ def main():
                     o["array_needed"] = _AIDn.array_needed(_pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"), _shn, list(_csn.get("panel") or _shn), intervals=_ivn)
                     _vta = o["array_needed"].get("refit_without") or []
                     if not _vta: o["cell_shares"]["refit"] = dict(without=[], rule=o["array_needed"].get("rule"), note="every called cell was needed: no refit")   # 2026-12-15
-                    if _vta:
-                        print(f"Identification: refitting without {', '.join(_vta)} (not needed at their own unmethylated probes)", flush=True)
-                        _first_a = dict(cells_called=_csn.get("cells_called"), unknown_cell=_csn.get("unknown_cell"))
-                        o["cell_shares"] = V4.stage_d21(_pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"), [c for c in (_csn.get("panel") or []) if c not in _vta])
-                        o["cell_shares"]["refit"] = dict(without=_vta, rule=o["array_needed"]["rule"], first_call=_first_a)
+                    if _vta:   # ARRAY-NEEDED-RECORD (as CALL-RESTORE on sequencing): recorded beside each cell, never removes a cell from the call;
+                        # on 28 of 44 whole-blood EPIC arrays the removal took out neutrophils (commissioned call median share 0.63) and monocytes took their share
+                        o["cell_shares"]["refit"] = dict(without=[], rule=o["array_needed"]["rule"], note="no refit: the needed-share test is recorded, not applied")
+                        o["cell_shares"]["needed_check"] = dict(would_have_removed=_vta, rule=o["array_needed"].get("rule"),
+                                                                note="recorded beside each cell; it never removes a cell from the call (broke record array_needed_removal)")
                 except Exception as _e_an: o["array_needed"] = dict(status="ERROR", reason=f"{type(_e_an).__name__}: {_e_an}"[:240])
             # ===== ARRAY-LAW (array wiring 2026-12-11): the array address map (R09, bundle key array_globe) and the Fisher-Rao angle from the
             # expected state (R10, bundle key array_distance), both against IAM-Atlas v2.1 in the sample's own cell shares (stage_array_law) =====
