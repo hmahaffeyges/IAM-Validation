@@ -139,7 +139,7 @@ def W_GLOBE(seed=29):
     ent_ok = abs(R1["entropy"]["entropy_bits"] - float(np.sum(nn * Hb(fm)) / nn.sum())) <= 1e-5 and abs(R1["entropy"]["law_expected_bits"] - float(np.sum(nn * (Hb(X2["e"][tested]) - 1 / (2 * nn * np.log(2)))) / nn.sum())) <= 1e-5
     xr_t = (pr & tested & (X["chrom"] == 1)).sum()
     b_ok = dict(right_found=found_r >= 0.8 and false_r <= G.FDR + 2 * se_r, left_found=found_l >= 0.8 and false_l <= G.FDR + 2 * se_l,
-                same_as_locator=R1["blocks_changed_by"]["right"]["called"] == loc,
+                locator_reads=loc > 0,   # Since the signed-off restore (commit 106900801) the Globe calls blocks by its signed-off rule R (the sample's own median and MAD) and the one button's Locator is the signed-off v1 on its measured reference; the law-null reader read here is kept only for comparison, so equal counts are no longer expected. Each is judged on its own planted finds (W_LOCATOR for the Locator)
                 chrX=R1["blocks_changed_by"]["right"]["by_chromosome"]["chrX"] >= 0.8 * xr_t,
                 clustering=not R1["clustering"]["within_wide"], dispersion=R1["overdispersion_between_pixels"]["index_of_dispersion_law"] > 1 + 2 * R1["overdispersion_between_pixels"]["index_of_dispersion_se"],
                 tilt=R1["tilt"]["monopole_beyond_null"] or R1["tilt"]["dipole_beyond_null"], entropy=ent_ok,

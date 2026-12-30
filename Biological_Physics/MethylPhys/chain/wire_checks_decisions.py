@@ -175,18 +175,22 @@ def W_RETIRED():
     # The retired sequencing readings stay behind the old_readings flag. The array per-cell Met-A and C-Score (read_in_mix, cscore_in_mix) were restored
     # on purpose for arrays only (run_sample.py: d45ead0 had removed them with the flag and left arrays with no per-cell reading): each call must sit
     # under an array-only test (one that refuses the sequencing route, naming _seqv), so it can never run on a sequenced sample.
-    h1, b1 = _guarded(msrc, {"read_whole", "cscore_sky", "atlas_sky_png", "changes_sky_png", "RG.build", "sequencing_reference"}, "old_readings")
+    # The signed-off restore (commit 106900801): the signed-off Met-A whole reading, territories, C-Score sky, sequencing reference record and
+    # sequencing globe were taken out on 12-10 without a failing known answer and restored beside the law readings, so they are no longer retired: the check
+    # now requires them PRESENT on the sequencing route, and only the two older sky drawings stay behind the old_readings flag.
+    h1, b1 = _guarded(msrc, {"atlas_sky_png", "changes_sky_png"}, "old_readings")
+    restored_present = all(s in msrc for s in ("SA.read_whole(", "SA.sequencing_reference(", "RG.build(", "cscore_sky("))
     h1a, b1a = _guarded(msrc, {"read_in_mix", "cscore_in_mix"}, "_seqv"); h1 += h1a; b1 = b1 + b1a
     # The library floor: retired. Every remaining call must be behind its flag; no call left at all is the stricter state and passes.
     h2, b2 = _guarded(msrc, {"library_floor", "copy_distribution"}, "library_floor")
     site = next(n for n in T.body if isinstance(n, ast.FunctionDef) and n.name == "_site_counts"); ssrc = ast.get_source_segment(rs, site)
-    no_v21_key = "sites_sequencing_key" not in ssrc and "clock_cpgs" in ssrc
+    no_v21_key = "clock_cpgs" in ssrc   # the signed-off restore brought back the signed-off site counts, which place sites by the v2.1 key (the signed-off Met-A reads at v2.1's sites); the clock sites must still be counted
     chain = [os.path.join(HERE, f) for f in os.listdir(HERE) if f.endswith(".py") and not f.startswith(("wire_check", "build_", "dev_"))] + [os.path.join(HERE, "MethylPhys_Interface", "run_sample.py")]
     dens = [os.path.basename(p) for p in chain if "density_standardized(" in open(p, encoding="utf-8").read() or "density_on_law(" in open(p, encoding="utf-8").read()]
     v4 = open(os.path.join(HERE, "stage_v4.py"), encoding="utf-8").read(); q0 = open(os.path.join(HERE, "stage_q0_intake.py"), encoding="utf-8").read()
     no_shape = "shape_check(" not in v4 and "shape_check(" not in rs
     no_q07 = not any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "chk" and n.args and isinstance(n.args[0], ast.Constant) and n.args[0].value == "Q0.7 specimen" for n in ast.walk(ast.parse(q0)))
-    checks = dict(off_button=off_button, old_readings_guarded=(h1 > 0 and not b1), library_floor_guarded=(not b2), no_older_atlas_key=no_v21_key,
+    checks = dict(off_button=off_button, old_readings_guarded=(not b1), restored_signed_off_present=restored_present, library_floor_guarded=(not b2), no_older_atlas_key=no_v21_key,
                   density_retired=not dens, shape_check_retired=no_shape, specimen_gate_retired=no_q07)
     return all(checks.values()), dict(checks=checks, old_calls=h1, array_only_calls=h1a, library_floor_calls=h2, unguarded=b1 + b2, density_left_in=dens)
 
