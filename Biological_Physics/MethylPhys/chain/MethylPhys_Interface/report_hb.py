@@ -200,6 +200,7 @@ def _zero_line(names):
 
 def table(x, maxrows=40):
     """A compact table for a node: list of dicts, dict of dicts, or flat dict."""
+    if isinstance(x, (dict, list)) and not x: return "<p>not printed: nothing of this kind was recorded for this sample (an empty result).</p>"
     if isinstance(x, list) and x and all(isinstance(r, dict) for r in x[:5]):
         cols = [k for k in x[0].keys() if not isinstance(x[0][k], (dict, list))][:9]
         zeros = ""
@@ -216,7 +217,7 @@ def table(x, maxrows=40):
     if isinstance(x, dict) and len(x) > 10 and all(isinstance(v, dict) for v in x.values()):   # cell -> its record
         z = [k for k, v in x.items() if _zero_cell(v)]
         if z and len(z) < len(x): x = {k: v for k, v in x.items() if not _zero_cell(v)}; zeros = _zero_line(z)
-    if isinstance(x, dict) and x and all(isinstance(v, dict) for v in list(x.values())[:5]) and len(x) > 1:
+    if isinstance(x, dict) and x and all(isinstance(v, dict) for v in list(x.values())[:5]):   # one entry too (a single called cell gets its row)
         keys = list(x.keys())[:maxrows]; cols = []
         for k in keys:
             for c, v in x[k].items():
