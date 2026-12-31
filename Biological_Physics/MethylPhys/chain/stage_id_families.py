@@ -1,12 +1,12 @@
-"""stage_id_families.py: agreement counted across independent families of evidence (2026-12-14).
+"""stage_id_families.py: agreement counted across independent families of evidence.
 
 Planck used two kinds of agreement: different methods on the same maps (Commander, NILC, SEVEM, SMICA) and different data (half-missions,
 detector sets, frequencies). A cell's presence is judged the same way, in three families:
-  family 1  the same markers, different assumptions: the Deconvolver's call, the second method (inverse-variance), the matched filter (ILC),
+  family 1 the same markers, different assumptions: the Deconvolver's call, the second method (inverse-variance), the matched filter (ILC),
             the tools' stack. Agreement here shows the answer does not hinge on one method; it is not new evidence.
-  family 2  different CpGs: the call on two disjoint halves of the markers, the birthmarks stacked genome-wide, the cell's own unique runs
+  family 2 different CpGs: the call on two disjoint halves of the markers, the birthmarks stacked genome-wide, the cell's own unique runs
             (held and unmethylated), its own valleys, sibling markers.
-  family 3  different physics: the law fingerprint (the cell's rates on IAM's Law name its type), the restore balance on the cell's own
+  family 3 different physics: the law fingerprint (the cell's rates on IAM's Law name its type), the restore balance on the cell's own
             molecules, the Information Sphere's angle with and without the cell, molecules read by origin, fragments assigned, the nucleosome footprint at the cell's own unmethylated runs.
 A cell is CONFIRMED when family 1 holds (called, and the bounded posterior detects it) and family 2 or family 3 backs it, with no more
 independent witnesses (families 2 and 3) against it than for it. Otherwise its scores are withheld, with the reason."""

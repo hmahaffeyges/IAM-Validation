@@ -1,6 +1,6 @@
 """'Where it changed' for coupling (adjacent loss pairs along a held molecule) and run lengths (maximal runs of r consecutive losses: r = 2, 3, and
 4 or more), by window of consecutive Law Sphere pixels along one chromosome (WINDOWS: 2,000 and 10,000 pixels), read against IAM's Law.
-Wiring edit 2026-12-10 (the author's decision): the law holds each methylated CpG by its own paid restore at its own held error eps(x, L); nothing in
+Wiring edit the law holds each methylated CpG by its own paid restore at its own held error eps(x, L); nothing in
 the derivation couples one site to its neighbour, so the law's expected point is INDEPENDENCE at each site's own held error. Replaces the window
 ratios and spreads measured on atlas libraries (where_shape_ref_v1), which are no longer read.
 
@@ -228,7 +228,7 @@ def read_all(lines, shares, A=None, phi=None, q=None, um=None, windows=None, atl
         m = win >= 0; res = {}
         for kd in KINDS:
             res[kd] = read_window(np.bincount(win[m], O[kd][m], nW), np.bincount(win[m], E[kd][m], nW), ph, width)
-        if pos is not None:   # 2026-12-11: windows are pixels; the kilobases each covers, on the genome and on the sample
+        if pos is not None:   # windows are pixels; the kilobases each covers, on the genome and on the sample
             gk, rk = window_spans(win, nW, um, pos, A["held_b"])
             span = dict(genome=_span_summary(gk), on_sample=_span_summary(rk), basis="hg19 positions of the atlas v3; on the sample: the window's pixels with held molecules")
             for kd in KINDS:

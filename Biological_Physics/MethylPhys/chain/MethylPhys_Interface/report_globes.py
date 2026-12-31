@@ -1,4 +1,4 @@
-"""report_globes.py: the Globe and the Information Sphere drawn as globes for the per-sample report (2026-12-14).
+"""report_globes.py: the Globe and the Information Sphere drawn as globes for the per-sample report.
 
 The chain works on the flat HEALPix arrays; the pictures show them the way the cosmic microwave background is shown to the public: a filled
 orthographic view of the sphere, both hemispheres side by side, limb-darkened, on a dark ground. Nothing is computed here: every value is
@@ -7,8 +7,8 @@ the run's own (the Globe's map file <run>.blocks.npz, the Sphere's layers file <
 The picture averages the units onto fixed half-degree cells first, so its size does not grow with the number of units (28.2 million CpGs or
 fewer); the Sphere and the Globe themselves are untouched.
 
-    globe_png(blocks_npz, out_png, layer="sky_nested_tilt_removed")   departures from the law's point, in SE (right of 1 red, left blue)
-    sphere_png(sphere_npz, out_png, layer="hold_vs_law")              a Sphere layer on its units (reading over the law, centered at 1)
+    globe_png(blocks_npz, out_png, layer="sky_nested_tilt_removed") departures from the law's point, in SE (right of 1 red, left blue)
+    sphere_png(sphere_npz, out_png, layer="hold_vs_law") a Sphere layer on its units (reading over the law, centered at 1)
 """
 import os, json, math
 import numpy as np

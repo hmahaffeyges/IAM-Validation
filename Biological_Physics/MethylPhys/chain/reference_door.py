@@ -1,4 +1,4 @@
-"""The reference door (2026-11-07, lock 1 of the anti-drift locks; author: "healthy for comparisons MUST always come from the atlas's ... never tare
+"""The reference door (lock 1 of the anti-drift locks; s... never tare
 our instruments with anything other than what we can be certain is healthy"; "we need to make sure this doesnt happen again").
 
 The chain's reference samples are the published atlases only: IAM-Atlas v2.1 (atlas/v2.1, its compact_manifest.json) and the IAM Sequencing
@@ -7,15 +7,15 @@ Every run of the one command checks those files against their checksums before a
 and every tare a reading applied (record). A file that does not match its checksum stops the run (REFERENCE_REFUSED): a reading against an
 altered reference is not a reading against the atlas.
 
-Usage: python3 reference_door.py build   (writes reference_manifest.json; re-run when a Seq_Atlas file is rebuilt)
-       python3 reference_door.py check   (prints the check; exit 1 if any file differs)"""
+Usage: python3 reference_door.py build (writes reference_manifest.json; re-run when a Seq_Atlas file is rebuilt)
+       python3 reference_door.py check (prints the check; exit 1 if any file differs)"""
 import os, sys, json, hashlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 V21 = os.path.join(HERE, "..", "atlas", "v2.1")
 SEQ = os.path.join(HERE, "Runtime Matrices", "Seq_Atlas")
 MANIFEST = os.path.join(HERE, "reference_manifest.json")
-V3REF = os.path.join(HERE, "Runtime Matrices", "IAMCell_v3")   # WIRE-DECONV 2026-12-09: references the chain builds from Atlas_IAMCell_v3 (the Deconvolver's)
+V3REF = os.path.join(HERE, "Runtime Matrices", "IAMCell_v3")   # WIRE-DECONV references the chain builds from Atlas_IAMCell_v3 (the Deconvolver's)
 _done = {}
 
 def _sha(p):
@@ -67,7 +67,7 @@ def check():
         n += 1
         if os.path.getsize(p) != v["bytes"] or _sha(p) != v["sha256"]: refused.append("IAMCell_v3 reference/" + f)
     refused += ["not in the reference manifest: IAMCell_v3/" + f for f in _v3_files() if f not in S3]
-    try:   # wiring edit 2026-12-09: the IAMCell atlas v3 (IAMCELL_ATLAS), sizes here, sha256 as each file is read (stage_iamcell_atlas.checked)
+    try:   # wiring edit the IAMCell atlas v3 (IAMCELL_ATLAS), sizes here, sha256 as each file is read (stage_iamcell_atlas.checked)
         import stage_iamcell_atlas as _V3; v3 = _V3.door()
     except Exception as e: v3 = dict(ok=False, atlas="Atlas_IAMCell v3", state="refused: " + str(e)[:200])
     if v3.get("ok") is False: refused += ["Atlas_IAMCell v3/" + f for f in (v3.get("wrong_size") or [v3.get("state", "")])]
@@ -76,14 +76,14 @@ def check():
 
 def record(o):
     """The bundle's reference block: the atlases checked and every tare a reading in this bundle applied (a tare divides by other samples; the
-    same-run reference tare of the array instruments commissioned before 2026-11-07 is named as such, until their re-commissioning on the atlas)."""
+    same-run reference tare of the array instruments commissioned before is named as such, until their re-commissioning on the atlas)."""
     tares = []
     t = (o or {}).get("tare") or {}
     if t.get("A_rel") is not None: tares.append(dict(reading="Met-A (neutrophils)", tare=t.get("state", "tared"), on="same-run reference arrays (commissioned before the atlas-only rule; being re-commissioned)"))
     for k in ("met_a_whole", "metaa_atlas"):
         x = (o or {}).get(k) or {}
         if isinstance(x, dict) and x.get("A_rel") is not None: tares.append(dict(reading=k, tare=x.get("state", "tared"), on="the reference samples given with --refs"))
-    cal = []   # 2026-11-07: a limit term calibrated on outside healthy samples is named too (the 450K C-Score platform term)
+    cal = []   # a limit term calibrated on outside healthy samples is named too (the 450K C-Score platform term)
     for k in ("met_a_cscore", "cscore_each_cell"):
         w = (((o or {}).get(k) or {}).get("whole_genome") or {}) if isinstance((o or {}).get(k), dict) else {}
         if "calibrated" in str(w.get("limit_rule", "")): cal.append(dict(reading=k + " whole genome", term=w["limit_rule"], on="spent reference 450K bloods (DEV_CSCORE_LIMIT_01); being replaced by a term from the atlases"))

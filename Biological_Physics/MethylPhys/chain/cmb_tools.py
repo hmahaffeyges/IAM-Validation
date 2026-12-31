@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check.  (SOP v3 section 2b, stage 12 (registry of the cosmology tools); chain/TOOLKIT.md)
+# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check. (SOP v3 section 2b, stage 12 (registry of the cosmology tools); chain/TOOLKIT.md)
 """Every tool this chain borrowed from cosmology, and whether it worked on THIS run.
 
-The author's instruction, 2026-09-25: "We should have every one of the CMB tools we employed listed and it
+
 should contain a pass or fail next to it and if it fails it sends the info to the red flags report for the AI
 to read. We are going to eventually have a LOT more of them as time goes on."
 
@@ -15,11 +15,11 @@ Adding a tool: append one TOOL entry with a check that takes the bundle and retu
 Nothing else needs changing - the table, the counts and the red flags all follow.
 
 Status vocabulary, deliberately narrow:
-  PASS            the tool ran on this specimen and its own internal condition held
-  FAIL            the tool ran and its condition did NOT hold - this is a red flag
-  NOT_RUN         the tool is implemented and wired, but this specimen did not reach it
-  NOT_APPLICABLE  the tool cannot apply to this specimen (wrong substrate, no laboratory zero)
-  NOT_BUILT       borrowed in principle, not implemented - the roadmap, kept visible on purpose
+  PASS the tool ran on this specimen and its own internal condition held
+  FAIL the tool ran and its condition did NOT hold - this is a red flag
+  NOT_RUN the tool is implemented and wired, but this specimen did not reach it
+  NOT_APPLICABLE the tool cannot apply to this specimen (wrong substrate, no laboratory zero)
+  NOT_BUILT borrowed in principle, not implemented - the roadmap, kept visible on purpose
 """
 
 # Each tool: (id, name, borrowed_from, what_it_does_here, where, check)
@@ -33,7 +33,7 @@ def _sky(o):
 
 
 def _chk_detection(o):
-    """Stage 2d - inverse-variance foreign-cell detection (PROC-MF-01/02/03; adopted by the author 2026-09-26, scoped to
+    """Stage 2d - inverse-variance foreign-cell detection (PROC-MF-01/02/03; adopted by the project scoped to
     commissioned laboratories). PASS when the stage ran and its status is one the report can act on; NOT_RUN when the
     bundle has no stage-2d record; NOT_APPLICABLE when the laboratory has no panel; FAIL when it ran but returned no
     per-cell rows (the stage promised a table and did not deliver one)."""
@@ -53,7 +53,7 @@ def _chk_healpix(o):
     n = ((s.get("all") or {}).get("n"))
     if not n:
         return ("NOT_RUN", "sky present but no address count recorded")
-    # NSIDE 128 -> 196,608 pixels; the projection is genomically local (measured 2026-09-22:
+    # NSIDE 128 -> 196,608 pixels; the projection is genomically local (measured 
     # 196,608/196,608 pixels genomically contiguous, one chromosome each, median span 511 bp)
     return ("PASS", "%s addresses placed on the NSIDE-128 sphere in genomic order" % format(n, ","))
 

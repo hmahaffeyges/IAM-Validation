@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """run_sample.py - one command: IDAT pair (or a beta table, or single-molecule reads) to a MethylPhys report.
 
-Chain v4. Commissioned: Met-A on isolated neutrophils (2026-10-09), the C-Score on whole blood (2026-10-15), IAM-Atlas v2.1 (2026-10-16), the
-IAM-Deconvolver's shares of neutrophils, monocytes, CD4 T and CD8 T cells (2026-10-17), IAM-A on donor blood CD8 T cells by whole-genome
-bisulfite (2026-10-17) and Group-A (2026-10-20, chain/stage_groupa.py). A reading outside an instrument's commissioned scope is printed and
+Chain v4. Commissioned: Met-A on isolated neutrophils, the C-Score on whole blood, IAM-Atlas v2.1, the
+IAM-Deconvolver's shares of neutrophils, monocytes, CD4 T and CD8 T cells, IAM-A on donor blood CD8 T cells by whole-genome
+bisulfite and Group-A (chain/stage_groupa.py). A reading outside an instrument's commissioned scope is printed and
 labeled preliminary. The order: Stage 0 intake -> Stage 1 IDAT calibration -> conductor_v3 (platform check, Stage T step 1, Stage A, Stage M,
 the noise gate, Stage T step 2, Stage MC) -> Stage D21 cell shares and the sky (stage_v4) -> report_v4, plus Stage Q2 IAM-A when sequencing
 input is given. Every stage, gate and function is explained in the Chain Decoder, manual/OM_v4_decoder.md.
@@ -15,17 +15,17 @@ input is given. Every stage, gate and function is explained in the Chain Decoder
     # blood cells (test material). Any other specimen is refused at intake with the reason.
     # identifiers: the bundle and the ledger carry the sha256 hash of --id (and of --patient-id); the printed report keeps the typed id.
     # options that add stages (each written as its own section of the bundle):
-    #   to bundle["selftare_ii"], so recorded commands still run
+    # to bundle["selftare_ii"], so recorded commands still run
 
     # pass 2 of a batch: the same, with the same-run reference samples from pass 1
 
     # a beta table already calibrated by this chain's Stage 1: two-column CSV cpg_id,beta (Stage 0 does not run)
     python3 run_sample.py --betas S.csv --id S001 --out S001.html
 
-    # IAM-A from a wgbstools .pat file (pipeline loyfer_pat_v1), or from a per-site table with its pipeline named
+    # IAM-A from a wgbstools.pat file (pipeline loyfer_pat_v1), or from a per-site table with its pipeline named
     python3 run_sample.py --pat S.pat.gz --id S001 --out S001.html
 
-The class-floor engine (v2) was retired on 2026-10-03 and is archived privately; chain v3 is the only engine.
+The class-floor engine (v2) was retired on and is archived privately; chain v3 is the only engine.
 """
 import re, os, sys, argparse, pickle, json
 
@@ -33,7 +33,7 @@ def _bio_root(start=None):
     """The directory that CONTAINS MethylPhys/ - i.e. Biological_Physics.
 
     Derived by ascending from this file until a directory holding 'MethylPhys' is found, rather than by counting
-    dirname() calls. The 2026-09-22 move (CPG_Engine -> MethylPhys/chain, Testing_and_Code -> Record) changed the
+    dirname calls. The move (CPG_Engine -> MethylPhys/chain, Testing_and_Code -> Record) changed the
     depth of every script by one; a counted chain resolved to MethylPhys and silently stopped finding Record/.
     """
     import os as _os
@@ -50,7 +50,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); ENG=os.path.dirname(HERE); BIO=
 for d in (ENG, HERE): sys.path.insert(0,d)
 
 def _bg_line(o):
-    """Stage 7 (ID-TOOLBOX, 2026-12-13): the unmethylated admixture the calibration line measured (1 - b, when at least 2 standard errors
+    """Stage 7 (ID-TOOLBOX): the unmethylated admixture the calibration line measured (1 - b, when at least 2 standard errors
     above 0) and its level (the bare axis's law level), for the separated score's known parts; (None, None) otherwise."""
     ln = ((o.get("identification_prep") or {}).get("line") or {})
     u, se = ln.get("unmethylated_admixture_or_gain"), ln.get("unmethylated_admixture_or_gain_se")
@@ -60,7 +60,7 @@ def _bg_line(o):
 
 def _conv_of(o):
     """The bisulfite non-conversion rate measured where no cell writes, when this input carries it: non-CpG cytosines, else the lambda spike-in,
-    else the plastid (2026-12-12; the false-mark meter's only source). None on a .pat file."""
+    else the plastid (the false-mark meter's only source). None on a.pat file."""
     c = ((o.get("iam_a") or o.get("maintenance") or {}).get("count") or {})
     for v in (c.get("conv_fail"), c.get("conv_fail_lambda"), (o.get("temperature") or {}).get("conv_fail")):
         if isinstance(v, (int, float)) and v == v: return float(v)
@@ -68,23 +68,23 @@ def _conv_of(o):
 
 
 def _maintenance_block(o):
-    """Wiring 2026-12-09 (### WIRE-MAINT): the maintenance block o['iam_a'] carries ONE maintenance reading, the control-free maintenance error rate
+    """Wiring (### WIRE-MAINT): the maintenance block o['iam_a'] carries ONE maintenance reading, the control-free maintenance error rate
     on IAM's Law (stage_law_expect.read, stored by the Law Sphere at development.law_sphere.control_free), with its counting standard error and the
     operating range (law module OPERATING_HALFWIDTH, SD_PERSON_LN_HELD). The old fitted self-reference line's A, band, state, prediction and the
     derived-line fields are dropped; the raw counts stay. Built once, after every stage that writes the block and before the report reads it."""
     import stage_law_expect as _LE
     if not isinstance(o.get("iam_a"), dict): return
     cf = (o.get("law_sphere") or {}).get("control_free") or {}
-    import copy as _cpy; o["iam_a_selfref"] = _cpy.deepcopy(o["iam_a"])   # SIGNOFF-RESTORE (2026-12-26, F746): the signed-off IAM-A (self-reference, commissioned 2026-10-17) kept whole beside the law block
+    import copy as _cpy; o["iam_a_selfref"] = _cpy.deepcopy(o["iam_a"])   # SIGNOFF-RESTORE (F746): the signed-off IAM-A (self-reference, commissioned) kept whole beside the law block
     o["iam_a"] = _LE.maintenance_block(o["iam_a"], cf, whole=(o.get("law_sphere") or {}).get("whole"))
 
 
-PUBLIC_NAMES = (("iam_a_intake", "sequencing_intake"), ("iam_a", "maintenance"), ("met_a", "entropy_ratio_array"), ("met_a_cscore", "departure_clustering_array"))   # FIN-B8 (2026-12-12): the bundle's sections by what they read
-# (IAM-Web readings families: A intake, C maintenance methylation); inside the run the older working names stay, the bundle file carries these.
+PUBLIC_NAMES = (("iam_a_intake", "sequencing_intake"), ("iam_a", "maintenance"), ("met_a", "entropy_ratio_array"), ("met_a_cscore", "departure_clustering_array"))   # FIN-B8 : the bundle's sections by what they read
+# (the project's records readings families: A intake, C maintenance methylation); inside the run the older working names stay, the bundle file carries these.
 
 
 def _public_names(o):
-    """FIN-B8 (2026-12-12): every bundle section under the name of what it reads. Renames the top-level sections in PUBLIC_NAMES, keeping their
+    """FIN-B8 : every bundle section under the name of what it reads. Renames the top-level sections in PUBLIC_NAMES, keeping their
     order; run once, after the report is built from the run's record and before the readings are gathered (the readings table's chain keys use
     the public names). Returns the renames made."""
     done = []
@@ -96,7 +96,7 @@ def _public_names(o):
 
 
 def _summary_line(o, sid, seq):
-    """Wiring 2026-12-09 (### WIRE-MAINT): the run's one summary line. Sequencing: the main cell, the maintenance error rate with its standard error
+    """Wiring (### WIRE-MAINT): the run's one summary line. Sequencing: the main cell, the maintenance error rate with its standard error
     and state, the Locator's places. Arrays: the array stage's numbers by what they read, then the maintenance error rate when a sequencing block exists."""
     import stage_law_expect as _LE
     q_ = o.get("iam_a") or {}
@@ -115,7 +115,7 @@ def _assign_run_id(ledger_path):
     A run is not a test: it makes no claim and passes no bar, so it is not a VAL and not a PROC. It is one
     execution of the chain on one specimen, and it needs an identifier so a reading can be pointed at a year
     from now. Assigned here, at the moment of the run, and written into the bundle, the ledger row and the
-    report header (author's question, 2026-09-25).
+    report header.
     """
     import datetime
     day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
@@ -195,7 +195,7 @@ def _versions(chain_dir):
                 "stage_1_idat_calibration.py", "MethylPhys_Interface/report_v3.py", "MethylPhys_Interface/run_sample.py"):
         for p in _glob.glob(os.path.join(chain_dir, pat), recursive=True):
             files[os.path.relpath(p, chain_dir)] = {"sha256_12": _sha12(p), "bytes": os.path.getsize(p)}
-    # 2026-10-20 (Chain Decoder finding F2): the list above predates chain v4. Also every chain module this run actually loaded, every file
+    # (Chain Decoder finding F2): the list above predates chain v4. Also every chain module this run actually loaded, every file
     # in Runtime Matrices, the lab-spread file the Deconvolver reads, and IAM-Atlas v2.1 by its manifest (which holds each part's hash; the
     # 408 MB of parts are checked by size, not re-hashed on every run).
     import sys as _sys
@@ -221,7 +221,7 @@ _STOP = dict(rec=None)
 
 
 def _stop_bundle(code):
-    """2026-12-12: a run that stops (exit 2: the sample stopped at intake or later; exit 3: the machine) writes a bundle with the stop and every
+    """a run that stops (exit 2: the sample stopped at intake or later; exit 3: the machine) writes a bundle with the stop and every
     reason, unless a bundle was already written. Before this, a Stage 0 quarantine left only its printed reasons. The bundle holds: status
     STOPPED, the exit code, the intake record (every check and its value), the reasons (stage0_explained), the command and the chain commit."""
     import json as _j, subprocess as _sp, datetime as _dt
@@ -240,11 +240,11 @@ def _stop_bundle(code):
 
 
 def _why(rec, check, outcome, measured, limit, source, means, todo, provisional=False):
-    """Every stop explained (author rule 2026-10-20; Chain Decoder finding F4): the same five parts Stage 0's gates print - what was measured,
+    """Every stop explained (Chain Decoder finding F4): the same five parts Stage 0's gates print - what was measured,
     the limit, where the limit comes from, what it means, what to do - printed and kept in the record (stage0_explained)."""
     x = dict(check=check, outcome=outcome, measured=measured, limit=limit, limit_source=source, provisional=provisional, means=means, what_to_do=todo)
     if isinstance(rec, dict): rec.setdefault("stage0_explained", []).append(x)
-    if isinstance(rec, dict): _STOP["rec"] = rec   # 2026-12-12: the record a stop bundle is written from
+    if isinstance(rec, dict): _STOP["rec"] = rec   # the record a stop bundle is written from
     print(f"\n  WHY: {check} - {outcome}\n    measured on this sample: {measured}\n    limit: {limit}\n    limit comes from: {source}"
           f"{' (PROVISIONAL)' if provisional else ''}\n    what it means: {means}\n    what to do: {todo}", flush=True)
     return x
@@ -258,7 +258,7 @@ def _hash_id(x):
 
 
 def _id_collides(sid):
-    """2026-10-24 (provisional reference test 1: the id 'megakaryocytes' erased the cell's name in the bundle): True when the typed sample id
+    """(provisional reference test 1: the id 'megakaryocytes' erased the cell's name in the bundle): True when the typed sample id
     is, ignoring case, the name of an IAM-Atlas v2.1 cell type or of a provisional column, the words the bundle must keep."""
     try:
         import pyarrow.parquet as _pq
@@ -287,7 +287,7 @@ def _metaa_atlas(a, b):
     """--metaa-atlas (DEV-METAA-ATLAS-01): Met-A against IAM-Atlas v2.1 on the values Stage T step 1 maps (stage_t_selftare.selftare_map, the map the
     commissioned Met-A reads), then the same-run tare when >= 3 references are given. Development; the reading, gauge and tare are untouched."""
     import stage_toolkit as DV, stage_metaa_atlas as SA
-    if getattr(a, "_seqv", None):   # 2026-12-12 (P10-2 group E): Met-A reads arrays; a sequenced cell is scored by IAM-A against the law
+    if getattr(a, "_seqv", None):   # (P10-2 group E): Met-A reads arrays; a sequenced cell is scored by IAM-A against the law
         return {"status": "NOT_RUN", "reason": "a sequenced sample's cell is scored by IAM-A against the law on Atlas_IAMCell_v3 (section each_cell); "
                 "Met-A reads arrays against IAM-Atlas v2.1, its own platform"}
     import stage_t_selftare as _ST; bs, info = _ST.selftare_map(b)   # Stage T step 1 (F23: stage_t_selftare)
@@ -303,7 +303,7 @@ def _metaa_atlas(a, b):
 
 _ISV_ABOUT = '<h2>What you are looking at</h2>\n<p>Every point of light is one site on the human genome, one of 191,458 that IAM-Atlas v2.1 measured in all 79 of its reference cell types and that vary between them. The address globes place each site by <i>where it sits on the DNA</i>. This sphere places each site by <i>how it behaves</i>: its methylation in the 79 cell types. Sites that behave alike land near each other, wherever they sit in the genome.</p>\n<h2>Nobody placed these sites. The math did.</h2>\n<p>No person and no program chose where any site, cell or tissue goes. Each site\'s position is computed from its 79 measured levels alone, in four fixed steps, and the same steps are applied to every site:</p>\n<ol>\n<li><b>Each site becomes a point on a sphere.</b> A site\'s level in a cell type is a probability b (methylated or not). Taking the square roots of b and 1&minus;b in every cell type gives a vector whose length is always exactly one, because b + (1&minus;b) = 1. Every site therefore lies on the surface of a sphere. The sphere is not a drawing choice; it is where probabilities naturally live.</li>\n<li><b>The site\'s own level is taken out.</b> Without this step, a site\'s average level would decide where it lands, and mostly-methylated sites would simply crowd together. With it, a site is placed only by <i>how it departs from its own level</i> across the cells: which cells it is higher in, and which lower.</li>\n<li><b>The three directions along which sites differ most are kept.</b> They hold 39 % of the differences between sites; the rest are not drawn.</li>\n<li><b>The positions are fixed.</b> Every sample is later read on this same sphere.</li>\n</ol>\n<p><b>Only then are the colors added.</b> Each site is labeled with the cell type where it departs most from its own level, and the 79 cell types are grouped into 15 families by tissue and lineage. That labeling is ours; the positions are not. The labels were laid on top of positions already computed, and nothing in the computation knew which cells are related.</p>\n<p><b>So what the picture shows is a finding, not a design.</b> The blood lineages ended up side by side: bone-marrow progenitors, B and NK cells, T cells and myeloid cells. Gut, pancreas, lung and airway, kidney, brain and muscle each hold their own region. The methylation alone put cells that share a developmental origin, and so share regulatory programs, next to each other. A further pattern the geometry produced on its own: each cell\'s methylated sites and its unmethylated sites gather on <i>opposite</i> sides of the sphere (for T cells, each side tightly at 0.88 and 0.86 on a scale where 1 is all in one place), because taking each site\'s level out turns "higher in this cell" and "lower in this cell" into opposite directions.</p>\n<h2>How to read it</h2>\n<ul>\n<li><b>Territories</b> (the colored glow) are where one family\'s identity sites are over-represented: its share of the sites there divided by its share of all identity sites, so a large family does not color the sphere by size alone. The <b>dark lanes</b> are where two families are nearly equal. Point at the sphere to read whose territory you are over and by how much.</li>\n<li><b>Colored points</b> are sites that stand apart in one cell type clearly, by at least 0.10 more than in any other: 41,241 of the 191,458. The rest carry no clear single-cell identity and are drawn as faint dust when "Every site" is on.</li>\n<li><b>The dark sky</b> (45 % of the sphere) holds no sites. It is masked, as cosmologists mask our galaxy on the microwave sky, rather than stretched to fill the sphere, because stretching would falsify the distances.</li>\n</ul>\n<h2>Why this geometry</h2>\n<p>The angle between two sites on this sphere is the Fisher&ndash;Rao distance of information geometry. For nearby states it is, up to a constant, the relative entropy between them: the same quantity IAM measures as disorder against a physical floor. The instruments and this sphere measure in one currency. The square-root geometry itself is decades-old mathematics, used for distances between probability distributions and between populations. What is new here is treating it as a sky: a masked spherical map of a whole methylome, read with the microwave-sky tools, with one individual compared against itself.</p>\n<h2>The two spheres</h2>\n<table><tr><th></th><th>Address globe</th><th>Information sphere</th></tr>\n<tr><td>A site\'s place is set by</td><td>where it sits on the DNA</td><td>how it behaves across the 79 cell types</td></tr>\n<tr><td>Neighbors are</td><td>sites next to each other on a chromosome</td><td>sites that act alike, wherever they are</td></tr>\n<tr><td>It answers</td><td>where on the genome a change is</td><td>what kind of change it is, and in which cell\'s program</td></tr>\n<tr><td>It cannot tell</td><td>that distant sites belong to one program</td><td>where on a chromosome a change is</td></tr></table>\n<p>A loss along one stretch of chromosome 2 is one patch on the address globe and scattered points here. A cell\'s whole program failing at sites spread over every chromosome is scattered dots on the address globe and one territory here. The two are kept together because each sees what the other cannot.</p>\n<h2>Reading one sample</h2>\n<p>A sample is read against its own expected reference state: the atlas mixed at the cell shares the IAM-Deconvolver found in that sample, with no other person\'s sample involved. Each site\'s change is measured in that site\'s healthy width and in the sample\'s own spread, exactly as the address globe reads it. A territory has <b>changed</b> when its mean change stands beyond the line pure chance crosses less than once in 20 samples, judged against the sample\'s own other territories. The number of changed territories is fixed by the measurement; the slider only fades everything else to dark so the change stands alone. The sample\'s distance from its own expected reference state is given as a Fisher&ndash;Rao angle.</p>\n<h2>Status</h2>\n<p>Development, not commissioned. On the atlas\'s real healthy cells, 11 of 12 groups of cell-marking sites land together beyond what their methylation level alone would give, and look-alike groups with the same levels do not (0 of 100). The sample reading is next tested on planted changes, then on healthy bloods, which should stay dark.</p>\n'   # the information sphere picture's explanation (DEV-SPHERE-01)
 
-CONTROL_SITES = ("cg05575921", "cg03636183", "cg16867657")   # 2026-10-23: AHRR and F2RL3 (lowered in smokers' blood), ELOVL2 (rises with age)
+CONTROL_SITES = ("cg05575921", "cg03636183", "cg16867657")   # AHRR and F2RL3 (lowered in smokers' blood), ELOVL2 (rises with age)
 CONTROL_SITES_ABOUT = {"cg05575921": "AHRR: lower in current smokers' blood", "cg03636183": "F2RL3: lower in current smokers' blood",
                        "cg16867657": "ELOVL2: rises with age in blood"}
 
@@ -323,13 +323,13 @@ def _build(a):
                    command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (DEV-SPHERE-01)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in rep.items() if k not in ("command",)}, default=str)[:1500]); return 0
-    if a.build == "seq-table":   # 2026-10-30 (plan 35.30, development): a published per-CpG table (hg19 or hg38) written as .lbeta on the hg19 numbering
+    if a.build == "seq-table":   # (plan 35.30, development): a published per-CpG table (hg19 or hg38) written as.lbeta on the hg19 numbering
         if not (a.build_input and a.build_out and a.build_samples): print("--build seq-table needs --build-input TABLE, --build-out OUT.lbeta and --build-samples FORMAT:GENOME:CPG_BED"); return 2
         import stage_seq_atlas as _SQt; _fm, _gn, _bed = a.build_samples.split(":", 2)
         rep = dict(_SQt.table_to_lbeta(a.build_input, a.build_out, _bed, _fm, _gn), command=["run_sample.py"] + sys.argv[1:], label="(plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in rep.items() if k != "command"}, default=str)); return 0
-    if a.build in ("law-sphere-sweep", "law-sphere-fit"):   # F08 (2026-12-11): one run-time input of the v3 Law Sphere reading over a range, on the sample's own molecules
+    if a.build in ("law-sphere-sweep", "law-sphere-fit"):   # F08 : one run-time input of the v3 Law Sphere reading over a range, on the sample's own molecules
         import stage_law_sphere as LS, gzip as _gz
         if not (a.pat and a.law_counts and a.law_vary): print(f"--build {a.build} needs --pat FILE (the molecules), --law-counts FILE (the run's saved counts: its shares) and --law-vary KEY=LO:HI:N, KEY one of {sorted(LS.SWEEP_KEYS)} (share with --law-vary-cell CELL)"); return 2
         ref = LS.load_ref(); _, meta = LS.load_counts(a.law_counts, ref); k, rng_ = a.law_vary.split("=", 1); lo, hi, n = rng_.split(":")
@@ -344,13 +344,13 @@ def _build(a):
         rep = dict(rep, sample=meta.get("sample"), label="DEVELOPMENT: IAM's Law Sphere on the atlas v3, one run-time input varied on the sample's own molecules", command=["run_sample.py"] + sys.argv[1:])
         if a.build_out: json.dump(rep, open(a.build_out, "w"), indent=1, default=float)
         print(json.dumps({x: rep.get(x) for x in ("key", "cell", "whole") if x in rep}, default=float)); return 0
-    if a.build == "seq-beta-vs-pat":   # 2026-10-30 (plan 35.30, development): a healthy input's published .beta counts against its own .pat
+    if a.build == "seq-beta-vs-pat":   # (plan 35.30, development): a healthy input's published.beta counts against its own.pat
         if not (a.build_input and a.pat and a.build_cell): print("--build seq-beta-vs-pat needs --build-input BETA (path or URL), --pat PAT and --build-cell CELL"); return 2
         import stage_seq_atlas as _SQb
         rep = dict(_SQb.beta_vs_pat(a.build_input, a.pat, a.build_cell), command=["run_sample.py"] + sys.argv[1:], label="a check of the atlas's inputs (plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in rep.items() if k != "command"}, default=str)); return 0
-    if a.build == "seq-noise-identity":   # 2026-10-30 (plan 35.30, development): noise maps 1 and 2 at the Met-A identity sites, by cell and side
+    if a.build == "seq-noise-identity":   # (plan 35.30, development): noise maps 1 and 2 at the Met-A identity sites, by cell and side
         import stage_seq_atlas as _SQn
         rows = _SQn.noise_at_identity(); rep = dict(rows=rows, command=["run_sample.py"] + sys.argv[1:], label="a measurement of the IAM Sequencing Atlas (plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
@@ -361,93 +361,93 @@ def _build(a):
                 if len(_x): _L.append(f"{_sd}: map 1 over counting, median {_x.median():.3f} of {len(_x)} cells, {_x.min():.3f} to {_x.max():.3f}; below 0.5 in {int((_x < 0.5).sum())}")
             open(a.build_out.rsplit(".", 1)[0] + "_summary.txt", "w").write("\n".join(_L) + "\n")
         print(len(rows), "cell-side rows"); return 0
-    if a.build == "seq-terr-halves":   # 2026-11-01 (plan 35.30, development): each cell's reads at every island site, per sealed donor half
+    if a.build == "seq-terr-halves":   # (plan 35.30, development): each cell's reads at every island site, per sealed donor half
         if not (a.build_samples and a.build_out): print("--build seq-terr-halves needs --build-samples INPUTS.csv and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQth
         rep = dict(_SQth.terr_half_counts(a.build_samples, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(rep, default=str)); return 0
-    if a.build == "seq-metaa-inner":   # 2026-11-10 (development, sequencing step 1): the atlas's level without its own molecule-end calls
+    if a.build == "seq-metaa-inner":   # (development, sequencing step 1): the atlas's level without its own molecule-end calls
         if not (a.build_input and a.build_out): print("--build seq-metaa-inner needs --build-input TRIMMED_DONOR_COUNTS.parquet and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQin
         rep = dict(_SQin.metaa_inner_reference(a.build_input, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         print(json.dumps(rep)); json.dump(rep, open(a.bundle, "w"), indent=1) if a.bundle else None; return 0
-    if a.build == "seq-metaa-donors":   # 2026-10-31 (plan 35.30, development): each healthy input's own reads at its cell's Met-A identity sites
+    if a.build == "seq-metaa-donors":   # (plan 35.30, development): each healthy input's own reads at its cell's Met-A identity sites
         if not (a.build_samples and a.build_out): print("--build seq-metaa-donors needs --build-samples INPUTS.csv and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQdc
         rep = dict(_SQdc.metaa_donor_counts(a.build_samples, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(rep, default=str)); return 0
-    if a.build == "seq-metaa-counts":   # 2026-10-30 (plan 35.30, development): each donor half's reads at the Met-A identity sites
+    if a.build == "seq-metaa-counts":   # (plan 35.30, development): each donor half's reads at the Met-A identity sites
         if not (a.build_samples and a.build_out): print("--build seq-metaa-counts needs --build-samples INPUTS.csv and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQc
         rep = dict(_SQc.metaa_half_counts(a.build_samples, a.build_out), command=["run_sample.py"] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(rep, default=str)); return 0
-    if a.build in ("seq-array-cols", "seq-noise-cols"):   # 2026-10-30 (plan 35.30, development): the sequencing atlas at IAM-Atlas v2.1's sites, in v2.1's layout
+    if a.build in ("seq-array-cols", "seq-noise-cols"):   # (plan 35.30, development): the sequencing atlas at IAM-Atlas v2.1's sites, in v2.1's layout
         if not (a.build_samples and a.build_out): print("--build seq-array-cols needs --build-samples PIECE_DIR[,PIECE_DIR] and --build-out FOLDER"); return 2
         import stage_seq_atlas as _SQ
         rep = dict(_SQ.array_columns([d for d in a.build_samples.split(",") if d], a.build_out, _SQ.NOISE_FIELDS if a.build == "seq-noise-cols" else _SQ.ARRAY_FIELDS), command=["run_sample.py"] + sys.argv[1:],
                    label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: rep[k] for k in ("cells", "sites", "sites_with_every_cell")})); return 0
-    if a.build == "seq-deconv-ref":   # 2026-10-30 (plan 35.30, development): the Deconvolver's reference for sequenced samples, from the sequencing atlas
+    if a.build == "seq-deconv-ref":   # (plan 35.30, development): the Deconvolver's reference for sequenced samples, from the sequencing atlas
         if not (a.build_samples and a.build_out): print("--build seq-deconv-ref needs --build-samples PIECE_DIR[,PIECE_DIR] and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQ
         rep = dict(_SQ.deconv_reference([d for d in a.build_samples.split(",") if d], a.build_out, with_mk=bool(getattr(a, "build_with_mk", False))), command=["run_sample.py"] + sys.argv[1:],
                    label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: rep[k] for k in ("cells", "markers", "sites_with_all_cells")})); return 0
-    if a.build == "seq-pair":   # 2026-10-29 (plan 35.30, development): how far two samples sit from each other (depth-weighted)
+    if a.build == "seq-pair":   # (plan 35.30, development): how far two samples sit from each other (depth-weighted)
         if not (a.build_input and a.build_samples and a.bundle): print("--build seq-pair needs --build-input A, --build-samples B and --bundle OUT.json"); return 2
         import stage_seq_atlas as _SQ; rep = _SQ.compare_pair(a.build_input, a.build_samples)
         rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         json.dump(rep, open(a.bundle, "w"), indent=1, default=str); print(json.dumps({k: rep[k] for k in ("sites", "distance", "weighted")})); return 0
-    if a.build == "seq-floor":   # 2026-10-29 (plan 35.30, development): the library floor's sites, where every cell agrees completely
+    if a.build == "seq-floor":   # (plan 35.30, development): the library floor's sites, where every cell agrees completely
         if not (a.build_samples and a.build_out): print("--build seq-floor needs --build-samples PIECE_DIR[,PIECE_DIR] and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQ; rep = _SQ.floor_sites(a.build_samples.split(","), a.build_out)
         rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (library floor, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(dict(sites=rep["sites"], by_side=rep["by_side"]))); return 0
-    if a.build == "seq-pat-lbeta":   # 2026-11-09 (development): a molecule file counted into a per-CpG count file, with --seq-trim-ends N calls left out at each end
+    if a.build == "seq-pat-lbeta":   # (development): a molecule file counted into a per-CpG count file, with --seq-trim-ends N calls left out at each end
         if not (a.pat and a.build_out): print("--build seq-pat-lbeta needs --pat FILE and --build-out OUT.lbeta"); return 2
         import stage_seq_values as _SVl; _, rep = _SVl.pat_to_lbeta(a.pat, a.build_out, 0); rep.update(trim_each_end=int(getattr(a, "seq_trim_ends", None) or 0), trimmed=getattr(a, "_trim", None), command=["run_sample.py"] + sys.argv[1:])   # a.pat is already trimmed by then (one trim, trim_pat)
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: rep[k] for k in ("trim_each_end", "molecules", "calls_kept", "cpgs_with_calls")})); return 0
-    if a.build == "ref-compare":   # 2026-11-12 (development): one cell's array reference against the sequencing atlas at its identity sites
+    if a.build == "ref-compare":   # (development): one cell's array reference against the sequencing atlas at its identity sites
         if not (a.build_cell and a.bundle): print("--build ref-compare needs --build-cell CELL[,SEQ_CELL] and --bundle OUT.json"); return 2
         import stage_seq_atlas as _SQ; _c = a.build_cell.split(","); rep = _SQ.ref_compare(_c[0], _c[1] if len(_c) > 1 else None)
         rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open)")
         json.dump(rep, open(a.bundle, "w"), indent=1, default=str); print(json.dumps({k: v for k, v in rep.items() if k != "command"})); return 0
-    if a.build == "seq-floor-position":   # 2026-11-09 (development): the library floor split by where each call sits on its molecule
-        if not a.build_input and a.pat: a.build_input = a.pat   # 2026-11-10: a GEO sample fetched by --geo-pat
+    if a.build == "seq-floor-position":   # (development): the library floor split by where each call sits on its molecule
+        if not a.build_input and a.pat: a.build_input = a.pat   # a GEO sample fetched by --geo-pat
         if not a.build_input: print("--build seq-floor-position needs --build-input PAT (or --geo-pat GSM) and --bundle OUT.json"); return 2
         import stage_seq_atlas as _SQfp
-        if a.build_cell:   # 2026-11-09 (development): at the identity sites of the cell the IAM-Deconvolver found, not the floor
+        if a.build_cell:   # (development): at the identity sites of the cell the IAM-Deconvolver found, not the floor
             _sp = (a.bundle or "fp") + ".sites.parquet"; _n = _SQfp.identity_side_table(a.build_cell, _sp); rep = _SQfp.floor_by_position(a.build_input, path=_sp)
             rep.update(sites="identity", cell=a.build_cell, held_identity_sites=_n); os.remove(_sp)
         else: rep = _SQfp.floor_by_position(a.build_input); rep.update(sites="floor")
         rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], input=os.path.basename(a.build_input))
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(dict(molecules=rep["molecules"], end_over_interior=rep["end_over_interior"]))); return 0
-    if a.build == "seq-metaa-ref":   # 2026-10-29 (plan 35.30, development): each cell's sequencing atlas values at its Met-A identity sites
+    if a.build == "seq-metaa-ref":   # (plan 35.30, development): each cell's sequencing atlas values at its Met-A identity sites
         if not (a.build_samples and a.build_out): print("--build seq-metaa-ref needs --build-samples PIECE_DIR[,PIECE_DIR] and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQ; rep = _SQ.metaa_reference(a.build_samples.split(","), a.build_out)
         rep.update(command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(dict(cells=rep["cells"], rows=rep["rows"]))); return 0
-    if a.build == "seq-held":   # 2026-10-29 (plan 35.30, development): each reference cell's held error region by region, beside the sequencing atlas
+    if a.build == "seq-held":   # (plan 35.30, development): each reference cell's held error region by region, beside the sequencing atlas
         if not (a.build_samples and a.build_out): print("--build seq-held needs --build-samples CSV (gsm, cell, half, file of tile counts) and --build-out PARQUET"); return 2
         import stage_seq_atlas as _SQ; rep = _SQ.held_reference(a.build_samples, a.build_out)
         rep.update(samples_file=os.path.basename(a.build_samples), command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(dict(tiles=rep["tiles"], cells=len(rep["cells"])))); return 0
-    if a.build == "seq-compare":   # 2026-10-29 (plan 35.30, development): how far one sample sits from every cell of the IAM Sequencing Atlas
+    if a.build == "seq-compare":   # (plan 35.30, development): how far one sample sits from every cell of the IAM Sequencing Atlas
         if not (a.build_input and a.build_samples and a.bundle): print("--build seq-compare needs --build-input SAMPLE.lbeta, --build-samples PIECE_DIR[,PIECE_DIR] and --bundle"); return 2
         import stage_seq_atlas as _SQ; rep = _SQ.compare(a.build_input, a.build_samples.split(","))
         rep.update(input=os.path.basename(a.build_input), command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         json.dump(rep, open(a.bundle, "w"), indent=1, default=str); print(json.dumps(dict(sites=rep["sites"], nearest=rep["ranked"][:5]))); return 0
-    if a.build == "seq-lift":   # 2026-10-29 (plan 35.30, development): GRCh38 per-CpG read tables of one donor, pooled and moved to the hg19 numbering
+    if a.build == "seq-lift":   # (plan 35.30, development): GRCh38 per-CpG read tables of one donor, pooled and moved to the hg19 numbering
         if not (a.build_samples and a.build_out and a.build_input): print("--build seq-lift needs --build-samples CSV (file), --build-input hg19 CpG.bed.gz and --build-out X.lbeta"); return 2
         import stage_seq_atlas as _SQ; S = _pd.read_csv(a.build_samples, dtype=str)
         print(f"Build: {len(S)} GRCh38 read tables moved to the hg19 numbering", flush=True)
@@ -455,7 +455,7 @@ def _build(a):
                                                                                   label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in rep.items() if k != "command"}, default=str)); return 0
-    if a.build == "seq-atlas":   # 2026-10-29 (plan 35.30, development): one block of the IAM Sequencing Atlas, counted from healthy donors' reads
+    if a.build == "seq-atlas":   # (plan 35.30, development): one block of the IAM Sequencing Atlas, counted from healthy donors' reads
         if not (a.build_samples and a.build_out and a.build_block): print("--build seq-atlas needs --build-samples CSV (gsm, cell, half, file), --build-block START:END and --build-out"); return 2
         import stage_seq_atlas as _SQ, warnings as _w; _w.filterwarnings("ignore", category=RuntimeWarning)
         s, e = (int(x) for x in a.build_block.split(":")); S = _pd.read_csv(a.build_samples, dtype=str)
@@ -466,14 +466,14 @@ def _build(a):
                     label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)", stats=list(_SQ.STATS), blank=_SQ.BLANK, seed=_SQ.SEED)
         if a.bundle: json.dump(summ, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in summ.items() if k not in ("command", "cells")}, default=str)); return 0
-    if a.build == "provisional":   # 2026-10-24 (plan 40.18, development): a provisional reference column, kept apart from IAM-Atlas v2.1
+    if a.build == "provisional":   # (plan 40.18, development): a provisional reference column, kept apart from IAM-Atlas v2.1
         if not (a.build_samples and a.build_cell): print("--build provisional needs --build-samples CSV and --build-cell NAME"); return 2
         import stage_provisional as _PV; m = _PV.build(a.build_cell, a.build_samples, os.path.join(os.path.dirname(a.build_out or ".") or ".", "_pool_work"), a.build_out)
         print(json.dumps(m, indent=1)); return 0
-    if a.build == "info-globe":   # 2026-10-23 (DEV-SPHERE-01, development): the information sphere as a picture, from IAM-Atlas v2.1
+    if a.build == "info-globe":   # (DEV-SPHERE-01, development): the information sphere as a picture, from IAM-Atlas v2.1
         if not a.build_out: print("--build info-globe needs --build-out PAGE.html"); return 2
         import pyarrow.parquet as _pq, info_sphere_viewer as _ISV
-        AT = a.build_input or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "atlas", "v2.1"); parts, cells = [], []   # 2026-11-01: --build-input, another atlas in v2.1's layout
+        AT = a.build_input or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "atlas", "v2.1"); parts, cells = [], []   # --build-input, another atlas in v2.1's layout
         _v21 = os.path.realpath(AT) == os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "atlas", "v2.1")); _an = "IAM-Atlas v2.1" if _v21 else (a.build_name or os.path.basename(os.path.normpath(AT)))
         for n in (1, 2, 3):   # read part by part as stored (uint16, 65535 = no value), so memory stays near the atlas's own size
             t = _pq.read_table(os.path.join(AT, f"mu_part{n}.parquet")); cells += t.column_names
@@ -497,7 +497,7 @@ def _build(a):
                    command=[os.path.basename(sys.argv[0])] + sys.argv[1:], label="development (commissioning open) (DEV-SPHERE-01)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps({k: v for k, v in rep.items() if k not in ("command",)}, default=str)[:1800]); return 0
-    if a.build == "constructed-draw":   # TESTS ONLY (2026-10-22): a constructed draw with a known answer, built by the chain from spent values
+    if a.build == "constructed-draw":   # TESTS ONLY : a constructed draw with a known answer, built by the chain from spent values
         if not (a.build_input and a.build_out and a.build_mix is not None): print("--build constructed-draw needs --build-input (blood values), --build-mix TISSUE:SHARE,... ('' for none) and --build-out DIR"); return 2
         import stage_seq_values as _SVc
         bl = _pd.read_csv(a.build_input, index_col=0).iloc[:, 0]; add = {x.rsplit(":", 1)[0].strip(): float(x.rsplit(":", 1)[1]) for x in a.build_mix.split(",") if x.strip()}
@@ -511,62 +511,62 @@ def _build(a):
         if a.build == "explorer-noise" and not a.build_input: print("--build explorer-noise needs --build-input (the noise maps folder)"); return 2
         spec = RG.purified() if a.build == "explorer-purified" else RG.noise(a.build_input); json.dump(spec, open(a.build_out, "w"))
         print(f"Build: {spec['id']} globe spec, {sum(len(g['layers']) for g in spec['groups'])} layers -> {a.build_out}"); return 0
-    if a.build == "seq-sphere-cols":   # 2026-11-01 (plan 35.30, checklist D4, development): the sky sphere's input from the IAM Sequencing Atlas
+    if a.build == "seq-sphere-cols":   # (plan 35.30, checklist D4, development): the sky sphere's input from the IAM Sequencing Atlas
         import stage_seq_atlas as _SQs
         rep = dict(_SQs.sphere_columns(a.build_out or _SQs.SPHERE_DIR, a.build_input, a.build_samples), command=["run_sample.py"] + sys.argv[1:], label="development (commissioning open) (IAM Sequencing Atlas, plan 35.30)")
         if a.bundle: json.dump(rep, open(a.bundle, "w"), indent=1, default=str)
         print(json.dumps(rep, default=str)); return 0
-    if a.build == "seq-atlas-sphere":   # 2026-11-01 (plan 35.30, checklist C1, development): the IAM Sequencing Atlas on the sky sphere
+    if a.build == "seq-atlas-sphere":   # (plan 35.30, checklist C1, development): the IAM Sequencing Atlas on the sky sphere
         import stage_seq_atlas as _SQs; import reference_globes as RG
         RG.atlas_sphere(a.build_out, a.build_input or _SQs.SPHERE_DIR, RG.manifests(), name="IAM Sequencing Atlas (development)", pages=False); return 0
-    if a.build == "seq-wg-layers":   # 2026-11-08: the Globe Viewer layers of the Sequencing Atlas Globe: slider codes, noise maps, the null, the mask
+    if a.build == "seq-wg-layers":   # the Globe Viewer layers of the Sequencing Atlas Globe: slider codes, noise maps, the null, the mask
         import reference_globes as RG
         if not (a.build_input and a.build_samples and a.build_out): print("--build seq-wg-layers needs --build-input TEXTURES.npz[,MORE], --build-samples NOISE_MAPS.npz[,MORE] and --build-out DIR"); return 2
         RG.wg_layers(a.build_out, [x for x in a.build_input.split(",") if x], [x for x in a.build_samples.split(",") if x]); return 0
-    if a.build == "seq-wg-sphere":   # 2026-11-07: the Globe Viewer pictures of the Sequencing Atlas Globe at every CpG, from the published textures
+    if a.build == "seq-wg-sphere":   # the Globe Viewer pictures of the Sequencing Atlas Globe at every CpG, from the published textures
         import reference_globes as RG
         if not (a.build_input and a.build_out): print("--build seq-wg-sphere needs --build-input TEXTURES.npz[,MORE.npz] and --build-out DIR"); return 2
         RG.wg_sphere(a.build_out, [x for x in a.build_input.split(",") if x]); return 0
-    if a.build == "seq-noise-sphere":   # 2026-11-01 (plan 35.30, checklist C3, development): the sequencing atlas's two noise maps on the sky sphere
+    if a.build == "seq-noise-sphere":   # (plan 35.30, checklist C3, development): the sequencing atlas's two noise maps on the sky sphere
         import stage_seq_atlas as _SQn2; import reference_globes as RG
         rep = RG.noise_sphere(a.build_out, a.build_input or _SQn2.NOISE_DIR, RG.manifests())
         if a.bundle: json.dump(dict(rep, command=["run_sample.py"] + sys.argv[1:]), open(a.bundle, "w"), indent=1, default=str)
         return 0
-    if a.build == "seq-noise-null":   # 2026-11-01 (plan 35.30, checklist D5, D6, D10, development): each noise map against its shuffled null on the sphere
+    if a.build == "seq-noise-null":   # (plan 35.30, checklist D5, D6, D10, development): each noise map against its shuffled null on the sphere
         import stage_seq_atlas as _SQnn; import reference_globes as RG
         rows = _SQnn.noise_null(a.build_input or _SQnn.NOISE_DIR, RG.manifests())
         if a.build_out: import pandas as _pdnn; _pdnn.DataFrame(rows).to_csv(a.build_out, index=False)
         if a.bundle: json.dump(dict(rows=rows, command=["run_sample.py"] + sys.argv[1:], label="(plan 35.30)"), open(a.bundle, "w"), indent=1, default=str)
         return 0
-    if a.build == "seq-domain-disorder":   # 2026-11-03 (development): each cell's expected disorder at the domains (stage_seq_atlas.domain_disorder)
+    if a.build == "seq-domain-disorder":   # (development): each cell's expected disorder at the domains (stage_seq_atlas.domain_disorder)
         import stage_seq_atlas as _SQdd; import pandas as _pddd
         rows = _SQdd.domain_disorder()
         if a.build_out: _pddd.DataFrame(rows).to_csv(a.build_out, index=False)
         if a.bundle: json.dump(dict(rows=rows, command=["run_sample.py"] + sys.argv[1:], label="(IAM Sequencing Atlas)"), open(a.bundle, "w"), indent=1)
         print(len(rows), "cells"); return 0
-    if a.build == "seq-merge-pieces":   # 2026-11-02 (development): piece folders joined block by block (stage_seq_atlas.merge_pieces)
+    if a.build == "seq-merge-pieces":   # (development): piece folders joined block by block (stage_seq_atlas.merge_pieces)
         import stage_seq_atlas as _SQmp
         rep = _SQmp.merge_pieces([d for d in a.build_samples.split(",") if d], a.build_out)
         if a.bundle: json.dump(dict(rep, command=["run_sample.py"] + sys.argv[1:], label="(IAM Sequencing Atlas, 57 cells)"), open(a.bundle, "w"), indent=1, default=str)
         print(rep["pieces"], "pieces,", rep["cells"], "cells"); return 0
-    if a.build == "seq-input-floors":   # 2026-11-02 (development): every atlas input's library floor, from its own .beta
+    if a.build == "seq-input-floors":   # (development): every atlas input's library floor, from its own.beta
         import stage_seq_atlas as _SQif
         rep = _SQif.input_floors(a.build_samples, a.build_out or _SQif.INPUT_FLOORS)
         if a.bundle: json.dump(dict(rep, command=["run_sample.py"] + sys.argv[1:], label="(the laboratory floor)"), open(a.bundle, "w"), indent=1, default=str)
         return 0
-    if a.build == "seq-noise-minkowski":   # 2026-11-02 (checklist D13, development): Minkowski functionals of each noise map against shuffles of its pixels
+    if a.build == "seq-noise-minkowski":   # (checklist D13, development): Minkowski functionals of each noise map against shuffles of its pixels
         import stage_seq_atlas as _SQmk; import reference_globes as RG
         rows = _SQmk.noise_minkowski(a.build_input or _SQmk.NOISE_DIR, RG.manifests())
         if a.build_out: import pandas as _pdmk; _pdmk.DataFrame(rows).to_csv(a.build_out, index=False)
         if a.bundle: json.dump(dict(rows=rows, command=["run_sample.py"] + sys.argv[1:], label="(plan 35.30)"), open(a.bundle, "w"), indent=1, default=str)
         return 0
-    if a.build == "seq-bridge":   # 2026-11-01 (plan 35.30, checklist C4, D11, development): the sequencing atlas against IAM-Atlas v2.1, cell by cell
+    if a.build == "seq-bridge":   # (plan 35.30, checklist C4, D11, development): the sequencing atlas against IAM-Atlas v2.1, cell by cell
         import stage_seq_atlas as _SQb, pandas as _pdb
         rows = _SQb.bridge(a.build_input or _SQb.SPHERE_DIR)
         if a.build_out: _pdb.DataFrame(rows).to_csv(a.build_out, index=False)
         if a.bundle: json.dump(dict(rows=rows, command=["run_sample.py"] + sys.argv[1:], label="(plan 35.30)"), open(a.bundle, "w"), indent=1, default=str)
         print(len(rows), "cells"); return 0
-    if a.build == "seq-noise-spectrum":   # 2026-11-01 (plan 35.30, checklist D6, development): each noise map's correlation by genome distance
+    if a.build == "seq-noise-spectrum":   # (plan 35.30, checklist D6, development): each noise map's correlation by genome distance
         import stage_seq_atlas as _SQgs, pandas as _pdgs
         rows = _SQgs.noise_spectrum(a.build_input or _SQgs.NOISE_DIR)
         if a.build_out: _pdgs.DataFrame(rows).to_csv(a.build_out, index=False)
@@ -621,9 +621,9 @@ def _law_sphere(a, cnt, o):
     print("Development: IAM's Law Sphere (pixels of the atlas v3, the held-error counter's molecule rule, the law's expected point)", flush=True)
     ref = LS.load_ref(); umap = LS.unit_map(ref["isl_first"], ref["isl_last"], ref["block"], ref["n"])
     C = __import__("stage_prefetch").get("law_sphere", lambda: (lambda _c: dict(LS.to_units(_c, umap), _cpg=_c))(LS.count_pat_cpg(op(a.pat), ref["n"]))); _Ccpg = C.pop("_cpg", None); _qs = (((getattr(a, "_site_counts", None) or {}).get("islands") or {}).get("gain_err")); _wc = (LS.writes_conversion((lambda: op(a.pat)), umap, ref["table"]["unit"].to_numpy(), C, _qs, __import__("stage_conv_corr").load_ref()["q_ref"]) if _qs is not None else None)
-    # edit 378 (2026-12-08; author: 'It makes absolutely no sense to run any dataset ... UNTIL you have the entire chain wired in and functioning'): the units are counted
+    # edit 378 : the units are counted
     # from the molecules alone, so the Deconvolver's tools, IAM-A control-free and the bare side run on every sequencing sample; Stage D21's withheld shares no longer stop them.
-    # ===== IDENT-TOOLS (identification family wiring 2026-12-10): the Deconvolver's development tools on Atlas_IAMCell_v3 =====
+    # ===== IDENT-TOOLS (identification family wiring): the Deconvolver's development tools on Atlas_IAMCell_v3 =====
     # read at the Deconvolver's v3 marker CpGs from the chain's own per-CpG counts (_Ccpg, the same counts Stage D21 and the Law Sphere read);
     # the unknown cell takes the sample's own loose share; read-level origin streams the molecule file once (memory: markers x cells only)
     try:
@@ -635,7 +635,7 @@ def _law_sphere(a, cnt, o):
         with op(a.pat) as _fhdt: o["deconv_tools"] = _DT.read(_Ccpg, route=_rt, C_units=C, loose_share=_lsdt, lines=_fhdt, site_counts=(getattr(a, "_site_counts", None) if (o.get("lab_correction") or {}).get("applied") else None))   # decision D3: one correction
     except Exception as e: o["deconv_tools"] = dict(status="ERROR", label="development (the Deconvolver's tools on Atlas_IAMCell_v3)", reason=f"{type(e).__name__}: {e}"[:200])
     # ===== end IDENT-TOOLS =====
-    # ===== SET-ASIDE (decision D8, 2026-12-10): the sex chromosomes, chrM and allelic candidates leave every per-CpG law reading (Law Sphere,
+    # ===== SET-ASIDE (decision D8): the sex chromosomes, chrM and allelic candidates leave every per-CpG law reading (Law Sphere,
     # Locator, Globe, entropy, bare side); identification by address above has read them; their calls are recorded first =====
     _sa = None
     if _Ccpg is not None:
@@ -648,32 +648,32 @@ def _law_sphere(a, cnt, o):
     # ===== end SET-ASIDE =====
     sh, _mask = _law_sphere_mask(sh, o)   # MASK-PERMISSIVE: the mask is the cells the sample's own evidence carries; the rest found, not scored
     _src = "the Deconvolver (weighted non-negative least squares on Atlas_IAMCell_v3, the called cells refitted): the one set of shares every law-referenced stage reads"
-    # restored 2026-12-11 (audit against main): ONE set of shares feeds every stage. Without Stage D21's shares the share-dependent readings do not run
+    # restored (audit against main): ONE set of shares feeds every stage. Without Stage D21's shares the share-dependent readings do not run
     # (as on main); the Deconvolver's development tools are never a second source of shares.
     try: _HM = __import__("stage_prefetch").get("held_molecules", lambda: LS.held_molecules(op(a.pat)))   # F702: the counter's qualifying molecules, for its exact expectation
     except Exception as e: _HM = None; print(f"the counter's qualifying molecules not read ({type(e).__name__}: {e})"[:200], flush=True)
-    _X3 = None   # Locator wiring 2026-12-10: the law's expected point per pixel, built once and read by the Law Sphere and the Locator
-    if sh:   # wiring edit 2026-12-09 (### WIRE-SPHERE; RULE 0): the law's expected point from the atlas v3 per CpG is THE reading; the 58-type table is gone from the output (git history keeps it)
+    _X3 = None   # Locator wiring the law's expected point per pixel, built once and read by the Law Sphere and the Locator
+    if sh:   # wiring edit (### WIRE-SPHERE; RULE 0): the law's expected point from the atlas v3 per CpG is THE reading; the 58-type table is gone from the output (git history keeps it)
         _X3 = LS.expect_v3(_Ccpg, umap, sh, mols=_HM) if _Ccpg is not None else None
-        rec, Lay = LS.reading_v3(C, _X3, conv=_conv_of(o))   # 2026-12-25: the MEASURED non-conversion (non-CpG, spike-in, plastid), never the retired islands meter
+        rec, Lay = LS.reading_v3(C, _X3, conv=_conv_of(o))   # the MEASURED non-conversion (non-CpG, spike-in, plastid), never the retired islands meter
     else: rec, Lay = {"status": "NOT_RUN", "reason": "the law's expected point needs cell shares; neither Stage D21 nor the Deconvolver's tools called a cell"}, None
     rec["mask"] = _mask; rec["shares_source"] = _src; rec["writes_conversion"] = _wc; rec["conversion_used"] = dict(sample=_qs, source=("the sample's islands meter (edit 246)" if _qs is not None else "none (the sample's islands meter gave none)")); rec["label"] = DV.STATUS_LABEL
-    # work_list 1f (2026-12-09): the old hold alarm (bare eps_law with no layout, the fitted self-reference line, measured type positions) is removed;
+    # work_list 1f : the old hold alarm (bare eps_law with no layout, the fitted self-reference line, measured type positions) is removed;
     # the maintenance reading on the law is the control-free reading below and the v3 sphere's hold_vs_law.
     if C is not None:   # edit 378: on the counts, whatever the shares (was: the expected-point reading OK). edit 347 (A8 answered, P2): IAM-A with no per-type healthy value, from the sample's own loose territory
         try:
             import stage_law_expect as _LE; _ls = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share")); rec["control_free"] = _LE.read(C, ref, _ls, mols=_HM, umap=umap, held_mol=(((_X3 or {}).get("_mol_exact") or {}).get("held") if isinstance(_X3, dict) else None))   # MAINT-HELD-ONLY (F748)
             if isinstance(o.get("iam_a"), dict) and rec["control_free"].get("status") == "OK": o["iam_a"]["A_control_free"] = rec["control_free"]["A_control_free"]
         except Exception as e: rec["control_free"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    if C is not None:   # edit 378: on the counts, whatever the shares. edit 364 (author 2026-12-07: links 2 and 3 derived, 'If it meets its bars and we agree that it fucking works ... that is derived'): IAM's Law on the bare side
+    if C is not None:   # edit 378: on the counts, whatever the shares. edit 364 ('If it meets its bars and we agree that it fucking works... that is derived'): IAM's Law on the bare side
         try:
             import stage_bare_side as _BS; _ls3 = ((o.get("iam_a") or {}).get("count") or {}).get("loose_share", cnt.get("loose_share"))
-            _uu3 = __import__("stage_entropy_law").meter_units(ref["isl_first"], ref["isl_last"])   # HELD-BARE-ENTROPY wiring 2026-12-10: the meter islands from the atlas v3 classes (was the older sequencing atlas's unused_islands_v1.json)
+            _uu3 = __import__("stage_entropy_law").meter_units(ref["isl_first"], ref["isl_last"])   # HELD-BARE-ENTROPY wiring the meter islands from the atlas v3 classes (was the older sequencing atlas's unused_islands_v1.json)
             print("IAM's Law on the bare side: kappa, traffic power, eraser share, the drive (link 2) and the writer's selection step read through l* = 1/e", flush=True)
             _X3e = _X3 if "_X3" in dir() else None; _b3 = _BS.read(C, ref, _ls3, _uu3, LS.pileup_mask, eps_unit=(_X3e.get("eps") if isinstance(_X3e, dict) and _X3e.get("status") == "OK" else None)); _cc3 = (o.get("label_check") or {}).get("chain_cell") or (o.get("iam_a") or {}).get("cell")
-            _b3["score"] = _BS.score(_b3, _cc3); rec["bare_side"] = _b3; o["bare_side"] = _b3   # a main reading (top-level bundle bare_side); every bin kept (author 2026-12-06: all data stays)
+            _b3["score"] = _BS.score(_b3, _cc3); rec["bare_side"] = _b3; o["bare_side"] = _b3   # a main reading (top-level bundle bare_side); every bin kept 
         except Exception as e: rec["bare_side"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    # ==== HELD-BARE-ENTROPY wiring (2026-12-10; begin): methylation entropy and stray writing at never-marked islands on the atlas v3, the whole-sample
+    # ==== HELD-BARE-ENTROPY wiring (begin): methylation entropy and stray writing at never-marked islands on the atlas v3, the whole-sample
     # maintenance error rate in a mixture, the restore balance of the unmethylated record, the retention energy map. The readings these replace leave the bundle.
     try:
         import stage_entropy_law as _SE; _gone = _SE.retire_old(o)
@@ -702,7 +702,7 @@ def _law_sphere(a, cnt, o):
         except Exception as e: rec["retention_energy"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # ==== HELD-BARE-ENTROPY wiring (end) ====
     if rec.get("status") == "OK" and not getattr(a, "no_locator", False):   # edit 259: the Locator, from the same counts
-        try:   # Locator wiring 2026-12-10: the sample's own copy overdispersion from its two read halves, shared by the Locator's readers
+        try:   # Locator wiring the sample's own copy overdispersion from its two read halves, shared by the Locator's readers
             import stage_deconv_tools as _DTL; _phiL = _DTL.measure_phi(C)
         except Exception as e: _phiL = dict(phi=None, measured=False, note=f"not measured ({type(e).__name__}: {e})"[:200])
         try:
@@ -720,18 +720,18 @@ def _law_sphere(a, cnt, o):
             import stage_where_groups as _WG; print("The Locator by region: copy-timing domains, clock sites and islands against the law's expected point", flush=True)
             o["where_regions"] = _WG.read_all(C, _X3, phi=_phiL)
         except Exception as e: o["where_regions"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-        try:   # window wiring 2026-12-10 (the author's decision): coupling and run lengths by window against the law's independence at each CpG's own held error
+        try:   # window wiring coupling and run lengths by window against the law's independence at each CpG's own held error
             if getattr(a, "pat", None):
                 import stage_where_shape as _WSH; print("The Locator by window: coupling and run lengths against independent sites at each CpG's own held error (atlas v3)", flush=True)
                 o["where_shape"] = _WSH.read_all(op(a.pat), sh, A=__import__("stage_prefetch").get("where_shape", lambda: None), phi=_phiL)
             else: o["where_shape"] = dict(status="NOT_RUN", reason="needs --pat (the windows are read from molecules)")
         except Exception as e: o["where_shape"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-        try:   # Locator wiring 2026-12-10: each where reader labelled by its own Benjamini-Hochberg control (no allowance file)
+        try:   # Locator wiring each where reader labelled by its own Benjamini-Hochberg control (no allowance file)
             import stage_where_judge as _WJ; o["where_judged"] = _WJ.judge(o, (o.get("label_check") or {}).get("chain_cell"))
             print("Where it changed (each reader at its 5 % false discovery rate): " + (", ".join(o["where_judged"]["changed"]) or "no reader called a place"), flush=True)
         except Exception as e: o["where_judged"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     elif getattr(a, "no_locator", False): o["where"] = dict(status="NOT_RUN", reason="switched off (--no-locator)")
-    # ===== ATLAS-LAYERS (wiring edit 2026-12-10, family: the atlas layers; register ### WIRE-ATLAS-LAYERS): one stage call, stage_atlas_layers.read =====
+    # ===== ATLAS-LAYERS (wiring edit, family: the atlas layers; register ### WIRE-ATLAS-LAYERS): one stage call, stage_atlas_layers.read =====
     # the maintenance error rate at the constitutively methylated background, each cell's identifiers stacked with brilliance weights, person covariance
     # and noise source, the sample's calls on the set-aside mask bits, and the laboratory-split map with the Locator's places; bundle key atlas_layers
     if _Ccpg is not None:
@@ -742,17 +742,17 @@ def _law_sphere(a, cnt, o):
         except Exception as e: o["atlas_layers"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     else: o["atlas_layers"] = dict(status="NOT_RUN", reason="needs the sample's per-CpG counts (--pat)")
     # ===== end ATLAS-LAYERS =====
-    # ===== EACH CELL ON IAM'S LAW (moved 2026-12-13, PERCELL-VISIBILITY): scored AFTER every identification tool (Stage D21's shares, the Deconvolver's
+    # ===== EACH CELL ON IAM'S LAW (moved, PERCELL-VISIBILITY): scored AFTER every identification tool (Stage D21's shares, the Deconvolver's
     # tools, the atlas-layer tools), so the tools that let us see each cell come before it is read =====
-    if sh and getattr(a, "pat", None):   # work_list 2a (2026-12-09): each cell found, scored on IAM's Law at its unique runs on atlas v3
+    if sh and getattr(a, "pat", None):   # work_list 2a : each cell found, scored on IAM's Law at its unique runs on atlas v3
         try:
             import stage_percell_law as _PL
             print("Each cell on IAM's Law: maintenance error rate and de novo rate at each cell's unique runs (atlas v3)", flush=True)
-            _det = [x["cell"] for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("interval_95") or [0])[0] > 0]   # restored 2026-12-11: only cells the Deconvolver detects (95 % interval above 0); none detected = none scored
-            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det, conv=_conv_of(o), aside=(_sa or {}).get("_aside"))   # 2026-12-12: the meter is the conversion check only
+            _det = [x["cell"] for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("interval_95") or [0])[0] > 0]   # restored only cells the Deconvolver detects (95 % interval above 0); none detected = none scored
+            with op(a.pat) as _fh: _pc = _PL.read(_fh, sh, detected=_det, conv=_conv_of(o), aside=(_sa or {}).get("_aside"))   # the meter is the conversion check only
             o["each_cell"] = _pc; rec["each_cell_status"] = _pc.get("status")
         except Exception as e: o["each_cell"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-        try:   # PERCELL-VISIBILITY part c (2026-12-15): component separation over every CpG a found cell holds or keeps bare, with the shares' SE carried through
+        try:   # PERCELL-VISIBILITY part c : component separation over every CpG a found cell holds or keeps bare, with the shares' SE carried through
             _shd = {x["cell"]: x.get("share") for x in ((o.get("cell_shares") or {}).get("cells") or []) if x["cell"] in _det and x.get("share")}
             _sse = {x["cell"]: (x.get("se") or (((x.get("interval_95") or [0, 0])[1] - (x.get("interval_95") or [0, 0])[0]) / 3.92)) for x in ((o.get("cell_shares") or {}).get("cells") or []) if x["cell"] in _shd}
             if len(_shd) >= 1:
@@ -765,7 +765,7 @@ def _law_sphere(a, cnt, o):
                 else: o["each_cell"] = dict(status="ERROR", compsep=_cs)
         except Exception as e:
             if isinstance(o.get("each_cell"), dict): o["each_cell"]["compsep"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    # >>> FINGERPRINTS (wiring 2026-12-10): the law fingerprint of each found cell against its atlas type's (cell-type consistency check) >>>
+    # >>> FINGERPRINTS (wiring): the law fingerprint of each found cell against its atlas type's (cell-type consistency check) >>>
     if isinstance(o.get("each_cell"), dict) and o["each_cell"].get("status") == "OK":
         try:
             import stage_lawprint as _LPR
@@ -773,7 +773,7 @@ def _law_sphere(a, cnt, o):
             _LPR.attach(o["each_cell"])
         except Exception as e: o["each_cell"]["law_fingerprint_reference"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # <<< FINGERPRINTS <<<
-    # >>> WITHIN-PERSON (P7, 2026-12-10): each cell against the person's own other cells, and the shared-offset check (the derived person share 1/6) >>>
+    # >>> WITHIN-PERSON (P7): each cell against the person's own other cells, and the shared-offset check (the derived person share 1/6) >>>
     if isinstance(o.get("each_cell"), dict) and o["each_cell"].get("status") == "OK":
         try:
             import stage_within_person as _WP
@@ -781,7 +781,7 @@ def _law_sphere(a, cnt, o):
             o["each_cell"]["within_person"] = _WP.within_sample(o["each_cell"])
         except Exception as e: o["each_cell"]["within_person"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     # <<< WITHIN-PERSON <<<
-    if sh and _Ccpg is not None:   # PERCELL-VISIBILITY (2026-12-13): each cell by component separation at every CpG all called cells hold, after every tool
+    if sh and _Ccpg is not None:   # PERCELL-VISIBILITY : each cell by component separation at every CpG all called cells hold, after every tool
         try:
             import stage_percell_sep as _PSEP
             print("Each cell on IAM's Law by component separation (every CpG all called cells hold; the shares' errors carried)", flush=True)
@@ -792,17 +792,17 @@ def _law_sphere(a, cnt, o):
             else: o["each_cell"] = dict(status="NOT_RUN", separated=_sep)
         except Exception as e:
             if isinstance(o.get("each_cell"), dict): o["each_cell"]["separated"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    try:   # stage 6, the candidates' independent witnesses (ID-TOOLBOX, 2026-12-13), before any cell's score is reported
+    try:   # stage 6, the candidates' independent witnesses (ID-TOOLBOX), before any cell's score is reported
         import stage_witnesses as _WIT; _WIT.witnesses(o, _Ccpg, C=C, X=_X3, umap=umap)
-        try: import stage_compare as _CMP; o["identification_compare"] = _CMP.table(o)   # every tool's finding per candidate, side by side (2026-12-14)
+        try: import stage_compare as _CMP; o["identification_compare"] = _CMP.table(o)   # every tool's finding per candidate, side by side 
         except Exception as _e_cmp: o["identification_compare"] = dict(status="ERROR", reason=f"{type(_e_cmp).__name__}: {_e_cmp}"[:200])
-        try: o["where_compare"] = _CMP.where_table(o)   # every flagged place, named with its genes, with the readings that flagged it (2026-12-14)
+        try: o["where_compare"] = _CMP.where_table(o)   # every flagged place, named with its genes, with the readings that flagged it 
         except Exception as _e_wc: o["where_compare"] = dict(status="ERROR", reason=f"{type(_e_wc).__name__}: {_e_wc}"[:200])
     except Exception as e: o["candidate_witnesses"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    if _SE is not None:   # the whole-sample maintenance error rate in a mixture, from the Law Sphere and each cell's score (moved here 2026-12-13)
+    if _SE is not None:   # the whole-sample maintenance error rate in a mixture, from the Law Sphere and each cell's score (moved here)
         try: o["maintenance_in_mixture"] = _SE.mixture_maintenance(rec.get("whole") if rec.get("status") == "OK" else None, o.get("each_cell"))
         except Exception as e: o["maintenance_in_mixture"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    # ===== BEGIN SPHERE-GLOBE WIRING (2026-12-10): the Globe on Atlas_IAMCell v3 pixels (stage_globe_v3); identify by the address =====
+    # ===== BEGIN SPHERE-GLOBE WIRING : the Globe on Atlas_IAMCell v3 pixels (stage_globe_v3); identify by the address =====
     if C is not None:
         try:
             import stage_globe_v3 as _GL
@@ -840,7 +840,7 @@ def _dev_run(a, o, beta, intake):
     if getattr(a, "metaa_atlas", None): flags.append("metaa_atlas")
     if not flags: return
     import pandas as _pd, stage_toolkit as DV, traceback as _tb
-    dev = o   # 2026-12-12 (P10-2 wave 1): each stage is its own section of the bundle
+    dev = o   # (P10-2 wave 1): each stage is its own section of the bundle
     if "epic_v2" in flags:
         if not (a.grn and a.red): dev["epic_v2"] = {"label": DV.STATUS_LABEL, "status": "NOT_RUN", "reason": "needs an IDAT pair"}
         elif not a.sesame_rscript: dev["epic_v2"] = {"label": DV.STATUS_LABEL, "status": "NOT_RUN", "reason": "--sesame-rscript not given"}
@@ -860,7 +860,7 @@ def _dev_run(a, o, beta, intake):
         return
     b = _pd.Series(beta, dtype="float64") if not isinstance(beta, _pd.Series) else beta
     b.index = b.index.astype(str); comp = o.get("composition") or {}; fr = comp.get("fractions"); sp = a.specimen
-    # 2026-12-06 (test everything): on sequencing there is no array composition (Stage A), so direction, brightness and the per-cell B reading
+    # (test everything): on sequencing there is no array composition (Stage A), so direction, brightness and the per-cell B reading
     # skipped every sample ('no composition'). They now take the Deconvolver's own shares, mapped to the eight blood groups and renormalized over
     # the blood share, which is recorded (eosinophils and basophils: no column in the sequencing atlas, 0).
     if not fr and (o.get("cell_shares") or {}).get("cells"):
@@ -897,11 +897,11 @@ def _dev_run(a, o, beta, intake):
 def _site_counts(pat):
     """Register T1 and C3 (PHY-093, PHY-094), in every sequencing reading: the held and absent sides counted by Stage Q2's own rules
     (count_pat_sites) at the islands territory (each library's own meter) and at the epiTOC2 clock CpGs with 25 CpGs either side.
-    Recorded beside IAM-A; it never changes a reading. Returns {set: count} or {set: {"error": ...}}."""
+    Recorded beside IAM-A; it never changes a reading. Returns {set: count} or {set: {"error":...}}."""
     import gzip as _gz, pyarrow.parquet as _pqs, pandas as _pdc, stage_q2_selfref as _Q2s, stage_metaa_atlas as _SAi
     here = os.path.dirname(os.path.abspath(__file__))
-    # decision D15 (2026-12-10): no older atlas key is read here; the clock CpGs come keyed by CpG number (stage_entropy_law.clock_cpgs)
-    # ==== HELD-BARE-ENTROPY wiring (2026-12-10; begin): the islands meter (library false-call floor) on the islands unmethylated in every atlas v3
+    # decision D15 : no older atlas key is read here; the clock CpGs come keyed by CpG number (stage_entropy_law.clock_cpgs)
+    # ==== HELD-BARE-ENTROPY wiring (begin): the islands meter (library false-call floor) on the islands unmethylated in every atlas v3
     # cell type (stage_entropy_law.never_marked_islands, the atlas's classes, CpG indices directly); was the older array-keyed islands territory.
     try:
         import numpy as _npm, stage_law_sphere as _LSm, stage_entropy_law as _SEm
@@ -927,13 +927,13 @@ def _site_counts(pat):
             out[name] = dict(sites=what, n_probes=len(probes), n_with_cpg_index=len(idx), **c)
         except Exception as e:
             out[name] = dict(error=f"{type(e).__name__}: {str(e)[:160]}")
-    try:   # 2026-11-18 (register A8L2): held error by replication-timing third (Runtime Matrices/Replication_Timing), beside IAM-A
+    try:   # (register A8L2): held error by replication-timing third (Runtime Matrices/Replication_Timing), beside IAM-A
         _st, _lb, _cuts = _Q2s.timing_runs()
         with (_gz.open if str(pat).endswith(".gz") else open)(pat, "rt") as fh: _tc = _Q2s.count_pat_timing(fh, _st, _lb)
         out["timing"] = dict(sites="replication-timing thirds of each molecule's first CpG (15 ENCODE UW Repli-seq tracks; register A8L2)", cuts=_cuts, **_tc)
     except Exception as e:
         out["timing"] = dict(error=f"{type(e).__name__}: {str(e)[:160]}")
-    try:   # 2026-11-18 (register A8, A8L2T EXPLORATION): the same counts by each family's own timing lines (blood, endothelial, epithelial)
+    try:   # (register A8, A8L2T EXPLORATION): the same counts by each family's own timing lines (blood, endothelial, epithelial)
         _D = os.path.join(os.path.dirname(os.path.abspath(_Q2s.__file__)), "Runtime Matrices", "Replication_Timing")
         _sets = {}
         for _f in ("blood", "endothelial", "epithelial"):
@@ -967,7 +967,7 @@ def _one_cell_type(o):
 
 
 def main():
-    _old = [x.split("=")[0] for x in sys.argv[1:] if x.startswith("--dev-")]   # 2026-12-12: the development names are retired
+    _old = [x.split("=")[0] for x in sys.argv[1:] if x.startswith("--dev-")]   # the development names are retired
     if _old:
         sys.exit("these options were renamed (the chain has no development options): " + ", ".join(f"{x} -> --{x[6:]}" for x in _old))
     ap=argparse.ArgumentParser(description="IDAT pair or beta table -> MethylPhys report")
@@ -978,7 +978,7 @@ def main():
                     help="with --pat: also make a value at each IAM-Atlas v2.1 site from the molecules (methylated calls over calls, sites with at least MIN_CALLS calls; stage_seq_values.py), so the readings that take values read the same run the molecule readings read; the one button sets 1 for a molecule file")
     ap.add_argument("--thin", default=None, type=float, metavar="FRACTION",
                     help="for tests: read a seeded thinned copy of --pat, each molecule kept with this probability (stage_seq_values.thin_pat), so a deep sample stands in for a shallow one; every reading reads the thinned copy; recorded and shown in the banner")
-    ap.add_argument("--cell-panel", default=None, metavar="PANEL",   # 2026-11-09: None = the default chain's choice (every atlas cell; with --commissioned-only, the six blood cells)
+    ap.add_argument("--cell-panel", default=None, metavar="PANEL",   # None = the default chain's choice (every atlas cell; with --commissioned-only, the six blood cells)
                     help="the cells the Deconvolver splits the sample into: 'atlas' (every cell type of the reference atlas: Atlas_IAMCell v3 for sequencing, IAM-Atlas v2.1 for arrays) or 'blood' (the six blood cells)")
     ap.add_argument("--build-construction", default=None, choices=("v1", "v5"), help="with --build info-sphere: the construction used")
     ap.add_argument("--build-mix", default=None, metavar="TISSUE:SHARE,...", help="with --build constructed-draw: atlas tissues added and their shares (test material only)")
@@ -1013,7 +1013,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4, help="processes used to count --bam")
     ap.add_argument("--lambda-bam", default=None, help="the same reads aligned to the lambda spike-in genome alone, for the conversion meter on lambda")
     ap.add_argument("--lambda-fasta", default=None, help="the lambda genome FASTA (NC_001416.1) for --lambda-bam")
-    # ===== BEGIN FRAGMENT FAMILY ARGUMENT (wiring 2026-12-10; stage_fragments) =====
+    # ===== BEGIN FRAGMENT FAMILY ARGUMENT (wiring; stage_fragments) =====
     ap.add_argument("--coverage", default=None, help="a per-CpG methylation file: Bismark coverage (.cov), a CpG table (chrom, position, methylated, all reads) or a bedGraph of levels")
     ap.add_argument("--coverage-format", default="auto", choices=["auto", "bismark-cov", "cpg-table", "level-bedgraph"], help="the --coverage file's format: auto (read from its first line), bismark-cov, cpg-table or level-bedgraph")
     ap.add_argument("--genome", default="hg19", choices=["hg19", "hg38"], help="the genome build of --coverage positions: hg19, or hg38 (moved to hg19 with the UCSC chain)")
@@ -1069,7 +1069,7 @@ def main():
     ap.add_argument("--plant-ends", default=None, metavar="END_CT,END_TC,ALL_CT", help="for known-answer tests: on a .pat input, at each molecule's outermost call a C read as T with probability END_CT and a T read as C with END_TC, and at every call a C read as T with ALL_CT (stage_seq_values.plant_ends); the banner says PLANTED")
     ap.add_argument("--seq-trim-ends", type=int, default=None, metavar="N", help="on a .pat input: leave out the N outermost CpG calls at each end of every molecule before any reading (library chemistry at read ends; stage_seq_values.trim_pat); recorded")
     ap.add_argument("--sesame-rscript", default=os.environ.get("METHYLPHYS_SESAME_RSCRIPT"), help="the Rscript of an environment with Bioconductor sesame, for EPIC v2 arrays (default: Rscript on the PATH, or METHYLPHYS_SESAME_RSCRIPT)")
-    # >>> WIRE_ROWS (2026-12-12): inputs of the Law Sphere's input layers (V01 dyad triple, V03 copy-timing lag, V05 methyl-donor pressure);
+    # >>> WIRE_ROWS : inputs of the Law Sphere's input layers (V01 dyad triple, V03 copy-timing lag, V05 methyl-donor pressure);
     # each is a measured input of the sample, read beside the readings; no score is moved by them
     ap.add_argument("--hairpin-pairs", default=None, metavar="CSV", help="double-stranded (hairpin-linked) pairs at held CpGs: columns nM, nH, nU (both, one, no strand marked) and optional x (looseness); without it the dyad triple is not available")
     ap.add_argument("--nascent", default=None, metavar="CSV", help="a pulse-labeled nascent-strand time course at held CpGs: columns hours, meth, calls, x; without it the copy-timing lag is not available")
@@ -1081,15 +1081,15 @@ def main():
     a=ap.parse_args()
     if getattr(a, "q2_counts_out", None): os.environ["IAM_Q2_COUNTS_OUT"] = os.path.abspath(a.q2_counts_out)   # edit 332: set before the side-by-side passes fork
     if getattr(a, "q2_positions", None): os.environ["IAM_Q2_POSITIONS"] = os.path.abspath(a.q2_positions)
-    import stage_metaa_atlas as _SAlw0; _SAlw0.LINE_WIDE = True; _SAlw0.LINE_CENSORED = True; _SAlw0.PRED_RAW = True   # 2026-11-08: every route
+    import stage_metaa_atlas as _SAlw0; _SAlw0.LINE_WIDE = True; _SAlw0.LINE_CENSORED = True; _SAlw0.PRED_RAW = True   # every route
     # the array line: measured over the full width, censored at the bounds, the prediction on raw values (set with LINE_WIDE above)
-    if not getattr(a, "build", None):   # 2026-11-07, lock 1 (reference_door.py): the atlases checked against their checksums before any reading
+    if not getattr(a, "build", None):   # lock 1 (reference_door.py): the atlases checked against their checksums before any reading
         import reference_door as _RD; _rdc = _RD.check()
         if not _rdc["ok"]:
             print("  REFERENCE_REFUSED - an atlas file does not match its published checksum: " + "; ".join(_rdc["refused"][:5]), flush=True)
             if a.bundle: json.dump({"status": "REFERENCE_REFUSED", "id": a.id, "reference": _rdc, "command": ["run_sample.py"] + sys.argv[1:]}, open(a.bundle, "w"), indent=1, default=str)
             sys.exit(7)
-    if not getattr(a, "build", None) and any(getattr(a, _k, None) for _k in ("pat", "geo_pat", "bam", "site_table", "seq_beta")):   # FIN-A2 (2026-12-12): a sequenced sample needs the whole Atlas_IAMCell v3
+    if not getattr(a, "build", None) and any(getattr(a, _k, None) for _k in ("pat", "geo_pat", "bam", "site_table", "seq_beta")):   # FIN-A2 : a sequenced sample needs the whole Atlas_IAMCell v3
         _v3d = (_rdc.get("atlas_v3") or {})
         if _v3d.get("state") != "checked":
             _atlas_why = ("IAMCELL_ATLAS is not set to an unpacked Atlas_IAMCell v3" if _v3d.get("ok") is None else
@@ -1099,29 +1099,29 @@ def main():
             if a.bundle: json.dump({"status": "ATLAS_INCOMPLETE", "id": a.id, "atlas_v3": _v3d, "command": ["run_sample.py"] + sys.argv[1:]}, open(a.bundle, "w"), indent=1, default=str)
             sys.exit(8)
     a._full_chain = None
-    a.full_chain = True   # 2026-12-12: one run mode; every reading that applies to the input runs
-    if a.full_chain:   # 2026-10-29 (author): every development reading that applies to the input is run beside the commissioned ones, each flagged;
+    a.full_chain = True   # one run mode; every reading that applies to the input runs
+    if a.full_chain:   # every development reading that applies to the input is run beside the commissioned ones, each flagged;
         # a reading that cannot run here is recorded with its reason (bundle["full_chain"]), never left out silently
         on, skip = [], {}
-        if a.cell_panel is None: a.cell_panel = "atlas"; on.append("atlas panel")   # 2026-11-09 (author: the Deconvolver decides what is in a sample, every cell found is scored)
-        for f in ("foreign",): setattr(a, f, True); on.append(f)   # decision 2026-12-11: direction (J01), trace cell (J02) and brightness (J04) retired from the button
-        for f in ("nilc", "atlas_e", "percell_b"): setattr(a, f, True); on.append(f)   # 2026-10-30: on the active atlas (v2.1, or the sequencing atlas)
-        # 2026-11-07 (author: one working chain): the two fixes whose synthetics were met are part of the full chain, not flags to remember:
+        if a.cell_panel is None: a.cell_panel = "atlas"; on.append("atlas panel")   # (every cell found is scored)
+        for f in ("foreign",): setattr(a, f, True); on.append(f)   # decision direction (J01), trace cell (J02) and brightness (J04) retired from the button
+        for f in ("nilc", "atlas_e", "percell_b"): setattr(a, f, True); on.append(f)   # on the active atlas (v2.1, or the sequencing atlas)
+        # the two fixes whose synthetics were met are part of the full chain, not flags to remember:
         # the healthy line measured with censored anchors (DEV-METAA-HEALTHY-01 test 5) and the whole-sample prediction on the array's own values,
         # not the ruler's (the capture after test 6; test 7)
         import stage_metaa_atlas as _SAfc1; _SAfc1.LINE_CENSORED = True; _SAfc1.PRED_RAW = True   # the module values are read before this block, so set here too
-        # decision D18 (2026-12-10): the territories and the information sphere on the older atlas are off the button (--territories, --info-sphere)
-        # 2026-11-08 (author: nothing built that has not failed its own test sits switched off; each runs, flagged development):
-        # 2026-12-12 (P10-2 group E): no older sequencing reference on the button: a sequenced cell is scored by IAM-A against the law on Atlas_IAMCell_v3 (each_cell)
-        # FIN-B8 (2026-12-12): a sequenced sample is identified on Atlas_IAMCell_v3 (74 types, megakaryocytes included)
+        # decision D18 : the territories and the information sphere on the older atlas are off the button (--territories, --info-sphere)
+        # (each runs, flagged development):
+        # (P10-2 group E): no older sequencing reference on the button: a sequenced cell is scored by IAM-A against the law on Atlas_IAMCell_v3 (each_cell)
+        # FIN-B8 : a sequenced sample is identified on Atlas_IAMCell_v3 (74 types, megakaryocytes included)
         on += ["sequencing: identified on Atlas_IAMCell_v3 (74 cell types), the counted island expectation (sequencing input only)"]
         # stay off: the common and class library floors (failed their own tests), the measured middle (held until its spent test), --curve-cal (until its synthetic)
-        # FIN-B8 (2026-12-12): the provisional megakaryocyte column is off the button; Atlas_IAMCell_v3 holds megakaryocytes
-        # decision D18: the whole-genome region globe is off the button (--genome-globe); the Globe on Atlas_IAMCell v3 replaces it   # edit 209: a --geo-pat file is fetched after this check
+        # FIN-B8 : the provisional megakaryocyte column is off the button; Atlas_IAMCell_v3 holds megakaryocytes
+        # decision D18: the whole-genome region globe is off the button (--genome-globe); the Globe on Atlas_IAMCell v3 replaces it # edit 209: a --geo-pat file is fetched after this check
         if a.pat or getattr(a, "geo_pat", None): a.law_sphere = True; on.append("law_sphere")   # edits 205, 209
         if not a.sesame_rscript: skip["epic_v2"] = "EPIC v2 arrays only; needs --sesame-rscript"
         a._full_chain = dict(on=on, not_run=skip)
-    if a.geo_pat or a.prior_geo_pat:   # 2026-10-22 (lesson C34): the chain fetches sequencing files from GEO itself, always on the build it reads
+    if a.geo_pat or a.prior_geo_pat:   # (lesson C34): the chain fetches sequencing files from GEO itself, always on the build it reads
         import stage_q0_intake as _Q0g, tempfile as _tf
         _gd = a.geo_dir or _tf.mkdtemp(prefix="geo_pat_"); os.makedirs(_gd, exist_ok=True); _geo = {}
         for _attr, _g in (("pat", a.geo_pat), ("prior_pat", a.prior_geo_pat)):
@@ -1130,7 +1130,7 @@ def main():
             print(f"Fetching {_g}'s {_Q0g.GEO_BUILD} .pat file from GEO", flush=True); _r = _Q0g.geo_pat(_g, _gd); setattr(a, _attr, _r["path"]); _geo[_attr] = dict(_r, gsm=_g)
             print(f"  {_r['name']} ({_r['size']:,} bytes; also on GEO: {', '.join(_r['other_files']) or 'nothing else'})", flush=True)
         a._geo_fetch = _geo
-    if a.pat and str(a.pat).endswith(".gz") and not getattr(a, "build", None):   # edit 230 (relay test set): read a .gz molecule file to its end first
+    if a.pat and str(a.pat).endswith(".gz") and not getattr(a, "build", None):   # edit 230 (relay test set): read a.gz molecule file to its end first
         import gzip as _gzc
         try:
             with _gzc.open(a.pat, "rb") as _fhc:
@@ -1141,34 +1141,34 @@ def main():
             if a.bundle: json.dump({"status": "INTAKE_REFUSED", "id": a.id, "reason": _dmg, "file": os.path.basename(a.pat), "command": ["run_sample.py"] + sys.argv[1:]}, open(a.bundle, "w"), indent=1)
             sys.exit(3)
     seq = bool(a.pat or a.bam)
-    # 2026-11-07 (the Deconvolver decides what is in a sample; stage_0_intake.LABEL_RULE): a cell set by the operator is recorded as such, and on a
+    # (the Deconvolver decides what is in a sample; stage_0_intake.LABEL_RULE): a cell set by the operator is recorded as such, and on a
     # sequencing file the values are always made so the Deconvolver runs first; no reading takes its cell from the specimen's words
     a._operator_cell = {k: v for k, v in (("metaa_atlas", a.metaa_atlas), ("seq_cell", a.seq_cell)) if v}
-    if a.pat and a.seq_values is None and not (a.betas or a.grn or a.seq_beta) and a.build != "seq-pat-lbeta":   # 2026-11-09: the counter route reads no sample values
+    if a.pat and a.seq_values is None and not (a.betas or a.grn or a.seq_beta) and a.build != "seq-pat-lbeta":   # the counter route reads no sample values
         a.seq_values = 1; print("The Deconvolver runs first: values made from the sequencing file (at least 1 call a site)", flush=True)
     a._seqv = None; a._thin = None; a._seqc = None
     a._trim = None
-    if getattr(a, "plant_ends", None):   # 2026-11-10 TESTS ONLY (the self-calibration synthetic): known end errors and a uniform change planted; 2026-11-12: applied before any trim, so a planted end error sits on the library's real outermost call
+    if getattr(a, "plant_ends", None):   # TESTS ONLY (the self-calibration synthetic): known end errors and a uniform change planted; applied before any trim, so a planted end error sits on the library's real outermost call
         if not a.pat: ap.error("--plant-ends needs --pat")
         import stage_seq_values as _SVpe, tempfile as _tfpe
         _ect, _etc, _act = [float(x) for x in a.plant_ends.split(",")]
         a.pat, _pe = _SVpe.plant_ends(a.pat, _ect, _etc, _act, os.path.join(_tfpe.mkdtemp(), "planted_" + os.path.basename(a.pat).replace(".gz", "") + ".gz"))
         a.banner = (a.banner + " | " if a.banner else "") + f"PLANTED (constructed for a test): end C->T {_ect:g}, end T->C {_etc:g}, every call C->T {_act:g}"
         print(a.banner, flush=True)
-    if getattr(a, "seq_trim_ends", None):   # 2026-11-09 (development): the molecules' outer calls left out (the floor by molecule position)
+    if getattr(a, "seq_trim_ends", None):   # (development): the molecules' outer calls left out (the floor by molecule position)
         if not a.pat: ap.error("--seq-trim-ends needs --pat")
         import stage_seq_values as _SVtr, tempfile as _tftr
         _tp2, a._trim = _SVtr.trim_pat(a.pat, a.seq_trim_ends, os.path.join(_tftr.mkdtemp(), "trimmed_" + os.path.basename(a.pat).replace(".gz", "") + ".gz"))
         a._trim["source"] = os.path.basename(a.pat); a._trim["flag"] = "(DEV-ATLAS-V21-01)"; a.pat = _tp2
         print(f"The molecules' {a.seq_trim_ends} outer calls at each end left out: {a._trim['calls_kept']} of {a._trim['calls_in']} calls kept", flush=True)
-    if a.thin is not None:   # 2026-10-22 (step 40): a deep sample thinned by the chain itself
+    if a.thin is not None:   # (step 40): a deep sample thinned by the chain itself
         if not a.pat: ap.error("--thin needs --pat (or --geo-pat)")
         import stage_seq_values as _SVt, tempfile as _tft
         _tp, a._thin = _SVt.thin_pat(a.pat, a.thin, os.path.join(_tft.mkdtemp(), "thinned_" + os.path.basename(a.pat).replace(".gz", "") + ".gz"))
         a._thin["source"] = os.path.basename(a.pat); a.pat = _tp
         a.banner = (a.banner + " | " if a.banner else "") + f"THINNED (constructed for a test): {a.thin:g} of the molecules kept ({a._thin['molecules_kept']:,} of {a._thin['molecules_in']:,})"
         print(a.banner, flush=True)
-    if a.coverage:   # 2026-12-12: a per-CpG methylation file read through the chain's own converter, then as per-CpG sequencing values
+    if a.coverage:   # a per-CpG methylation file read through the chain's own converter, then as per-CpG sequencing values
         if a.betas or a.grn or a.pat or a.bam or a.seq_beta: ap.error("--coverage is one input; do not also give --betas, IDATs, --pat, --bam or --seq-beta")
         if not a.cpg_bed or not os.path.exists(a.cpg_bed): ap.error("--coverage needs the hg19 CpG dictionary: --cpg-bed CpG.bed.gz (or IAM_CPG_BED), from the aligner index release")
         import stage_seq_atlas as _SQc, tempfile as _tfc
@@ -1176,17 +1176,17 @@ def main():
         _lb = os.path.join(_tfc.mkdtemp(), "coverage.lbeta"); a._coverage = dict(_SQc.table_to_lbeta(a.coverage, _lb, a.cpg_bed, fm, a.genome), file=os.path.basename(a.coverage))
         print(f"Coverage file {os.path.basename(a.coverage)} ({fm}, {a.genome}): {a._coverage.get('cpgs_with_reads', 0):,} CpGs with reads", flush=True)
         a.seq_beta = _lb; a.seq_values = a.seq_values or 1
-    if a.seq_beta:   # 2026-10-22 (40.10): a .beta file of per-CpG counts; values at the atlas sites, no molecules (IAM-A not read)
+    if a.seq_beta:   # (40.10): a.beta file of per-CpG counts; values at the atlas sites, no molecules (IAM-A not read)
         if a.betas or a.grn or a.pat: ap.error("--seq-beta makes the values itself; do not also give --betas, IDATs or --pat")
         import stage_seq_values as _SV, tempfile as _tf
-        if a.seq_beta.count(",") == 1 and all(x.strip().lower().endswith((".bw", ".bigwig")) for x in a.seq_beta.split(",")):   # 2026-10-24: CALL.bw,COV.bw (GRCh38)
+        if a.seq_beta.count(",") == 1 and all(x.strip().lower().endswith((".bw", ".bigwig")) for x in a.seq_beta.split(",")):   # CALL.bw,COV.bw (GRCh38)
             _vb, _vc, a._seqv = _SV.values_from_bigwig(*[x.strip() for x in a.seq_beta.split(",")], a.seq_values or 1)
         else:
             _vb, _vc, a._seqv = _SV.values_from_beta(a.seq_beta, a.seq_values or 1)
         a._seqc = _vc
         a.betas = os.path.join(_tf.mkdtemp(), "sequencing_values.csv"); _vb.rename("beta").to_frame().to_csv(a.betas)
         print(f"Sequencing values from {os.path.basename(a.seq_beta)}: {a._seqv['sites_with_value']:,} of {a._seqv['atlas_sites']:,} sites; median {a._seqv['calls_per_site_median']:.0f} calls", flush=True)
-    elif a.seq_values is not None:   # 2026-10-22 (step 40): the same molecules give a value at each atlas site
+    elif a.seq_values is not None:   # (step 40): the same molecules give a value at each atlas site
         if not a.pat: ap.error("--seq-values needs --pat (or --geo-pat)")
         if a.betas or a.grn: ap.error("--seq-values makes the values from --pat; do not also give --betas or IDATs")
         import stage_seq_values as _SV, tempfile as _tf
@@ -1194,11 +1194,11 @@ def main():
         _vb, _vc, a._seqv = _SV.values_from_pat(a.pat, a.seq_values); a._seqc = _vc   # read counts per site, for Met-A's k-of-n expectation (40.3)
         a.betas = os.path.join(_tf.mkdtemp(), "sequencing_values.csv"); _vb.rename("beta").to_frame().to_csv(a.betas)
         print(f"  {a._seqv['sites_with_value']:,} of {a._seqv['atlas_sites']:,} sites with a value; median {a._seqv['calls_per_site_median']:.0f} calls per site", flush=True)
-    if a._seqv is not None and not getattr(a, "allow_partial_genome", False):   # 2026-11-04: the genome-coverage intake check, before any reading
+    if a._seqv is not None and not getattr(a, "allow_partial_genome", False):   # the genome-coverage intake check, before any reading
         _gc = _SV.genome_coverage(_vb); a._seqv["genome_coverage"] = _gc
         if _gc["status"] != "OK":
             print("  GENOME_COVERAGE_REFUSED - " + _gc["reason"], flush=True)
-            _gcrec = {}   # 2026-11-12 (release check V11): this stop gives the same five parts as every other stop
+            _gcrec = {}   # (release check V11): this stop gives the same five parts as every other stop
             _why(_gcrec, "genome coverage (sequencing intake)", "refused",
                  f"autosomes under the limit: {', '.join(_gc.get('short') or []) or 'all'}; median autosome share of sites with a value {_gc.get('median_share')}",
                  f"each autosome's share at least {_gc.get('min_ratio')} of the median autosome's", "stage_seq_values.GENOME_COVERAGE_RULE (2026-11-04)",
@@ -1214,7 +1214,7 @@ def main():
     if sum(bool(x) for x in (a.pat, a.bam)) > 1: ap.error("give one of --pat or --bam")
     if a.out and os.path.isdir(a.out): ap.error(f"--out {a.out} is a folder; give the report's file name, e.g. --out {os.path.join(a.out, 'report.html')} (the bundle and PDFs are written beside it)")
     if a.bam and not a.ref_fasta: ap.error("--bam needs --ref-fasta: the reference it was aligned to")
-    if a.bam and not a.pat and not getattr(a, "count_only", False):   # F794 (ROUTE-PRINT, 2026-12-30): --bam alone read fragments only and printed a report with no cell, share or law reading
+    if a.bam and not a.pat and not getattr(a, "count_only", False):   # F794 (ROUTE-PRINT): --bam alone read fragments only and printed a report with no cell, share or law reading
         ap.error("--bam alone gives the fragment family only: which cells are present, their shares and every reading on IAM's Law need the sample's molecules. "
                  "Give --pat (the molecule file made from this BAM, for example by wgbstools bam2pat or the split_align route) with --fragment-bam pointing to this BAM; "
                  "--bam with --count-only reads IAM-A's count only")
@@ -1226,7 +1226,7 @@ def main():
     except ImportError:
         sys.path.insert(0, os.path.join(BIO, "MethylPhys/chain")); import stage_0_intake as _S0spec
     if not seq or a.betas or (a.grn and a.red):
-        specimen_stop = _S0spec.specimen_refusal(a.specimen)   # 2026-12-06: no specimen is refused for its type (always None); kept as the stop check before anything is read
+        specimen_stop = _S0spec.specimen_refusal(a.specimen)   # no specimen is refused for its type (always None); kept as the stop check before anything is read
         if specimen_stop:
             print("  SPECIMEN_REFUSED - " + specimen_stop, flush=True)
             intake = {"status": "SPECIMEN_REFUSED", "stage0_verdict": "REFUSED_SPECIMEN", "substrate": a.specimen,
@@ -1266,7 +1266,7 @@ def main():
 
         def _stopped(r):
             """A quarantine ends intake. Without this the next step overwrites the status and the verdict
-            names a downstream symptom instead of the cause (seen 2026-09-23: an array-type mismatch was
+            names a downstream symptom instead of the cause (seen an array-type mismatch was
             reported as a detection failure because step 0.2 had already written MANIFEST_COMPLETE)."""
             return str(r.get("status") or "").startswith("QUARANTINE")
 
@@ -1292,7 +1292,7 @@ def main():
                   "Stage 0 rejected the specimen before calibration.", flush=True)
             sys.exit(2)
         if (rec.get("array_type_detected") or declared) == "EPIC_v2":
-            # 2026-12-12: EPIC v2 is read. Its pair is calibrated by SeSAMe (quality mask, type I channel, dye bias, pOOBAH, noob; the steps used are
+            # EPIC v2 is read. Its pair is calibrated by SeSAMe (quality mask, type I channel, dye bias, pOOBAH, noob; the steps used are
             # recorded); replicate v2 probes of one CpG are averaged onto the EPIC v1 name, and every reading runs on the CpGs both arrays carry.
             import stage_toolkit as _DS, shutil as _sh
             _rs = getattr(a, "sesame_rscript", None) or _sh.which("Rscript")
@@ -1328,7 +1328,7 @@ def main():
             print(f"  EPIC v2: calibrated by {_m2.get('calibrator')}; {len(_b2):,} CpGs on EPIC v1 names (replicate probes averaged)", flush=True)
             intake = rec
         if platform_stop is None and getattr(a, "_epic_v2", None):
-            # 2026-12-12: EPIC v2 control probes. The control addresses are shared by EPIC v1 and v2, so methylprep's control decode reads them (on the
+            # EPIC v2 control probes. The control addresses are shared by EPIC v1 and v2, so methylprep's control decode reads them (on the
             # GSE286313 pairs: bisulfite conversion 0.846 on EPIC v2 against 0.850 on the same DNA's EPIC v1). The same Stage 0 rules and limits as EPIC v1
             # grade them (bisulfite conversion, hybridization, extension); detection is SeSAMe's pOOBAH above; then Stage 0's decision gate.
             try:
@@ -1350,7 +1350,7 @@ def main():
             except ImportError:
                 decode_qc_inputs = None
             if decode_qc_inputs is not None:
-                # the machine, not the array: the array-type manifest must load before the IDATs are judged (2026-10-03). A failure here
+                # the machine, not the array: the array-type manifest must load before the IDATs are judged. A failure here
                 # is an environment failure with its own status and exit code 3, never QUARANTINE_CORRUPT_IDAT.
                 try:
                     _qc_manifest(rec.get("array_type_detected") or declared)
@@ -1387,7 +1387,7 @@ def main():
             except Exception as e:
                 # the decoder reached the file and failed on it. That is a property of the specimen's files, so it
                 # is a quarantine, not a deferral - a corrupt IDAT must not reach Stage 1 with its QC "deferred".
-                # (2026-09-23: one array in a 732-pair local copy was truncated at the gzip level while passing the
+                # (one array in a 732-pair local copy was truncated at the gzip level while passing the
                 # 1 MB size floor, and the earlier wiring would have let it through with six gates unmeasured.)
                 rec["status"] = "QUARANTINE_CORRUPT_IDAT"
                 rec.setdefault("flags", []).append(f"IDAT_DECODE_FAILED:{type(e).__name__}")
@@ -1409,7 +1409,7 @@ def main():
             _STOP["rec"] = rec
             if rec.get("stage0_verdict") == "QUARANTINE":
                 print(f"Stage 0 verdict: QUARANTINE  hard failures: {rec.get('stage0_hard_fail')}", flush=True)
-                for _x in rec.get("stage0_explained") or []:   # every stop explained (author rule 2026-10-20)
+                for _x in rec.get("stage0_explained") or []:   # every stop explained 
                     print(f"\n  WHY: {_x['check']} - {_x['outcome']}\n    measured on this array: {_x['measured']}\n    limit: {_x['limit']}\n"
                           f"    limit comes from: {_x['limit_source']}{' (PROVISIONAL)' if _x['provisional'] else ''}\n    what it means: {_x['means']}\n    what to do: {_x['what_to_do']}", flush=True)
                 print("\nQUARANTINE - the chain stops here and nothing is scored. "
@@ -1471,7 +1471,7 @@ def main():
             # 0.6 bead counts, 0.7 call rate on both). Stage 1 adds: control medians, poobah (p <= 0.05) detection, and a call rate
             # on poobah AND the extracted bead mask. Recorded, not gated.
             import stage_0_intake as S0, numpy as _np
-            # 2026-10-21 (Chain Decoder finding F16): Stage 1's two "bisulfite" medians are of two different control sets (all BS Conversion I
+            # (Chain Decoder finding F16): Stage 1's two "bisulfite" medians are of two different control sets (all BS Conversion I
             # probes in green, all BS Conversion II in red), not a matched-pair conversion efficiency, so they are recorded and not graded here;
             # the conversion efficiency is Stage 0's, from each matched pair in its own channel (stage_0_1_qc_handoff).
             _c1 = {k: v for k, v in (meta.get("controls") or {}).items() if not k.startswith("bisulfite_conversion_")}
@@ -1518,7 +1518,7 @@ def main():
         intake = S0.step_0_9_decision_gate(intake, a.intake_log)
         v = intake.get("stage0_verdict")
         if v == "QUARANTINE" and list(intake.get("stage0_hard_fail") or []) == ["hm450_coverage"]:
-            # 2026-10-23 (author: read it and flag it; the EPIC-Italy smoke run): on a 450K array the coverage gate protects the commissioned
+            # (the EPIC-Italy smoke run): on a 450K array the coverage gate protects the commissioned
             # Met-A and C-Score, whose EPIC references a 450K chip only half covers; those readers refuse 450K themselves (conductor_v3,
             # PLATFORM_REFUSED), so the array goes on to the atlas readers, flagged, each with its own coverage. The gate's FAIL stays in the record.
             intake["stage0_verdict"] = "ADVANCE_FLAGGED_450K"; intake["stage0_hard_fail"] = []
@@ -1529,7 +1529,7 @@ def main():
               + (f"  hard failures: {intake.get('stage0_hard_fail')}" if intake.get("stage0_hard_fail") else "")
               + (f"  deferred: {intake.get('stage0_deferred_qc')}" if intake.get("stage0_deferred_qc") else ""), flush=True)
         if v == "QUARANTINE":
-            for _x in intake.get("stage0_explained") or []:   # every stop explained (author rule 2026-10-20; Decoder finding F4)
+            for _x in intake.get("stage0_explained") or []:   # every stop explained (Decoder finding F4)
                 print(f"\n  WHY: {_x['check']} - {_x['outcome']}\n    measured on this array: {_x['measured']}\n    limit: {_x['limit']}\n"
                       f"    limit comes from: {_x['limit_source']}{' (PROVISIONAL)' if _x['provisional'] else ''}\n    what it means: {_x['means']}\n    what to do: {_x['what_to_do']}", flush=True)
             if not intake.get("stage0_explained"):
@@ -1541,7 +1541,7 @@ def main():
 
     import pandas as _pd, json as _json, datetime as _dt, conductor_v3 as C3, report_v4 as R3
     planted_rec = None
-    def _panel():   # --cell-panel (2026-10-22): the six blood cells (commissioned), every atlas cell, or a named list (development)
+    def _panel():   # --cell-panel : the six blood cells (commissioned), every atlas cell, or a named list (development)
         import stage_v4 as _V4c
         p = (a.cell_panel or "blood").strip()
         if p == "blood": return None
@@ -1549,7 +1549,7 @@ def main():
         cells = [c.strip() for c in p.split(",") if c.strip()]; have = set(_V4c.atlas_panel(arrays=False)); bad = [c for c in cells if c not in have]
         if bad: sys.exit(f"--cell-panel: not IAM-Atlas v2.1 cell names: {bad}")
         return cells
-    if a.plant and beta is not None:   # 2026-10-22: a constructed loss planted by the chain itself, so a test is the one command end to end
+    if a.plant and beta is not None:   # a constructed loss planted by the chain itself, so a test is the one command end to end
         import stage_metaa_atlas as _SAp, stage_v4 as _V4p
         _pc, _, _pl = a.plant.partition(":"); _pl, _, _scope = _pl.partition(":"); _pl = float(_pl or 0.01); _scope = _scope or "identity"; _b0 = _pd.Series(beta, dtype="float64")
         _d21p = _V4p.stage_d21(_b0, _panel()); import stage_0_intake as _S0p   # LABEL-NEVER-STEERS: the planted cell's share from the sample's own call, a mixture by the mixture check
@@ -1562,7 +1562,7 @@ def main():
                            rule="x + loss (0.5 - mu) at " + {"all": "every atlas site the cell has a value (stage_metaa_atlas.plant_all)", "runs": "10 runs of 30 neighboring identity sites in genome order (stage_metaa_atlas.plant_runs)"}.get(_scope, "the cell's identity sites (stage_metaa_atlas.plant)"))
         a.banner = (a.banner + " | " if a.banner else "") + f"PLANTED (constructed for a test): a {_pl:.0%} loss of the {_pc} pattern" + (f" at its share {_f:.4f}" if _mix else "") + f", {_n} sites"
         print(f"PLANTED: {a.banner}", flush=True)
-    refs = None   # 2026-12-12: no same-run control tare; the gauge is fixed by the law
+    refs = None   # no same-run control tare; the gauge is fixed by the law
     it = intake or {}
     array_type = it.get("array_type_detected") or it.get("array_type") or a.array_type   # header first, then declared
     if specimen_stop:
@@ -1571,39 +1571,39 @@ def main():
     elif platform_stop:
         o = {"build": C3.BUILD, "specimen": a.specimen, "scope": "Met-A and the C-Score read the neutrophils; the cell shares cover six blood cells", "platform": "EPIC_v2" if "EPIC v2" in platform_stop else None,
              "array_type": array_type, "refusal": platform_stop}
-    elif beta is not None and _S0spec.is_plasma(a.specimen):   # 2026-10-22 (steps 39-40): plasma cell-free DNA, read on the full atlas panel, flagged
+    elif beta is not None and _S0spec.is_plasma(a.specimen):   # (steps 39-40): plasma cell-free DNA, read on the full atlas panel, flagged
         o = {"build": C3.BUILD, "specimen": a.specimen, "array_type": array_type if not a._seqv else "sequencing values (development)",
              "scope": "plasma cell-free DNA (development): the IAM-Deconvolver splits it on IAM-Atlas v2.1's full panel and Met-A reads each source it "
                       "finds against the atlas in this sample's own shares; the commissioned Met-A and C-Score read whole blood and are not applied"}
         if a._seqv: o["sequencing_values"] = a._seqv
         if (a.cell_panel or "blood") == "blood": a.cell_panel = "atlas"
-    elif beta is not None and _S0spec.is_tissue(a.specimen):   # 2026-10-23: solid tissue, tumor, or a specimen not named (blind runs), on the full atlas, flagged
+    elif beta is not None and _S0spec.is_tissue(a.specimen):   # solid tissue, tumor, or a specimen not named (blind runs), on the full atlas, flagged
         o = {"build": C3.BUILD, "specimen": a.specimen, "array_type": array_type if not a._seqv else "sequencing values (development)",
              "scope": "tissue or an unnamed specimen (development): the IAM-Deconvolver splits it on IAM-Atlas v2.1's full panel, so the reading says what "
                       "the sample is made of, and Met-A reads each cell it finds against the atlas in this sample's own shares; the commissioned Met-A and "
                       "C-Score read whole blood and are not applied"}
         if a._seqv: o["sequencing_values"] = a._seqv
         if (a.cell_panel or "blood") == "blood": a.cell_panel = "atlas"
-    elif beta is not None and a._seqv:   # 2026-10-22 (step 40): sequencing values; the commissioned array readings are not applied
+    elif beta is not None and a._seqv:   # (step 40): sequencing values; the commissioned array readings are not applied
         o = {"build": C3.BUILD, "specimen": a.specimen, "array_type": "sequencing values (development)", "sequencing_values": a._seqv,
              "scope": "values made from sequencing molecules at IAM-Atlas v2.1's sites (development): the cell shares, Met-A for each cell and the globe read "
                       "them; the commissioned Met-A and C-Score read EPIC v1 arrays and are not applied"}
-        # 2026-11-07: the sorted-cell Met-A's cell is set after Stage D21 from the Deconvolver's shares, never from the specimen's words
-    elif beta is not None and (_S0spec.atlas_cell_of(a.specimen) or _S0spec.is_isolated(a.specimen)):   # 2026-10-22: an isolated IAM-Atlas v2.1 cell other than neutrophils; 2026-11-07: or any isolated sample ('sorted cells')
+        # the sorted-cell Met-A's cell is set after Stage D21 from the Deconvolver's shares, never from the specimen's words
+    elif beta is not None and (_S0spec.atlas_cell_of(a.specimen) or _S0spec.is_isolated(a.specimen)):   # an isolated IAM-Atlas v2.1 cell other than neutrophils; or any isolated sample ('sorted cells')
         o = {"build": C3.BUILD, "specimen": a.specimen, "array_type": array_type, "atlas_cell": _S0spec.atlas_cell_of(a.specimen),
              "scope": "an isolated " + (_S0spec.atlas_cell_of(a.specimen) or "cell") + " specimen: read by Met-A against IAM-Atlas v2.1 (development.metaa_atlas, not commissioned); "
                       "the commissioned Met-A and C-Score read neutrophils and whole blood and are not applied; the cell shares cover six blood cells"}
-        # 2026-11-07: o['atlas_cell'] is the specimen's claim only; the cell read is the Deconvolver's (set after Stage D21)
+        # o['atlas_cell'] is the specimen's claim only; the cell read is the Deconvolver's (set after Stage D21)
     elif beta is not None:
         o = C3.run_neutrophil(_pd.Series(beta, dtype="float64"), specimen=a.specimen, ref_A=refs, array_type=array_type, sample_id=sid)
     else:
         o = {"build": C3.BUILD, "specimen": a.specimen, "scope": "Met-A and the C-Score read the neutrophils; the cell shares cover six blood cells", "note": "sequencing input only: no array reading"}
     _z = o.pop("_cscore_z", None)
-    if getattr(a, "_thin", None): o["thinned"] = a._thin; o["banner"] = a.banner   # 2026-10-22: a thinned test copy is always recorded
-    if getattr(a, "_trim", None): o["trimmed"] = a._trim   # 2026-11-09: the molecules' outer calls left out (development)
+    if getattr(a, "_thin", None): o["thinned"] = a._thin; o["banner"] = a.banner   # a thinned test copy is always recorded
+    if getattr(a, "_trim", None): o["trimmed"] = a._trim   # the molecules' outer calls left out (development)
     _plat = ("EPIC v2" if (getattr(a, "_epic_v2", None) or str(array_type) == "EPIC_v2") else ("450K" if (o.get("platform") == "450K" or str(array_type) in ("HM450K", "HM450")) else None))
     _450 = bool(beta is not None and o.get("refusal_code") == "PLATFORM_REFUSED" and _plat)
-    if _450:   # 2026-12-12: the platform check guarded only the earlier chain's EPIC v1 neutrophil reading (retired on this chain); every array reading
+    if _450:   # the platform check guarded only the earlier chain's EPIC v1 neutrophil reading (retired on this chain); every array reading
         # here reads IAM-Atlas v2.1 by site name, so a 450K or EPIC v2 array is read on the sites it carries (coverage recorded), and is not refused
         o["platform_coverage"] = f"{_plat} array: read on the IAM-Atlas v2.1 sites it carries ({len(beta):,} values)"
         o.pop("refusal", None); o.pop("refusal_code", None)
@@ -1612,7 +1612,7 @@ def main():
         import stage_v4 as V4
         _dsr = None
         _bv3 = _nv3 = _bv3_fit = None; _prep = None
-        if a._seqv and a.pat:   # WIRE-DECONV (2026-12-09; author: 'no old atlas, no old anything'): every sequencing sample identified on Atlas_IAMCell_v3,
+        if a._seqv and a.pat:   # WIRE-DECONV : every sequencing sample identified on Atlas_IAMCell_v3,
             import stage_seq_atlas as _SQv3, stage_law_sphere as _LSv3   # its levels from the chain's own per-CpG counts (the same counts the Law Sphere reads)
             _dsr = _SQv3.deconv_reference_v3()
             if _dsr is not None:
@@ -1621,9 +1621,9 @@ def main():
                     _cc = _LSv3.count_pat_cpg(_gz.open(a.pat, "rt") if a.pat.endswith(".gz") else open(a.pat), _r["n"]); _C = _LSv3.to_units(_cc, _um); _C["_cpg"] = _cc; return _C
                 _Cv3 = __import__("stage_prefetch").share("law_sphere", _cnt_v3)
                 _bv3, _nv3 = _SQv3.levels_at(_dsr[1], _Cv3["_cpg"])
-                try:   # ID-TOOLBOX (2026-12-13), Planck's order: masks, the calibration line on the axis CpGs, the sample's own noise, before the call
+                try:   # ID-TOOLBOX, Planck's order: masks, the calibration line on the axis CpGs, the sample's own noise, before the call
                     _prep = _SQv3.prepare_v3(_Cv3["_cpg"], _dsr[1], cells=[str(c) for c in _dsr[0]["cells"]]); _bv3, _nv3 = _prep["levels"], _prep["counts"]; _dsr = (_dsr[0], _prep["markers"])
-                    o["identification_prep"] = _prep["record"]; o["identification_prep"]["marker_ids"] = [int(float(x)) for x in _prep["markers"]]   # the call's markers, kept out of the Sphere witness (2026-12-14)
+                    o["identification_prep"] = _prep["record"]; o["identification_prep"]["marker_ids"] = [int(float(x)) for x in _prep["markers"]]   # the call's markers, kept out of the Sphere witness 
                 except Exception as _e_pr: _prep = None; o["identification_prep"] = dict(status="ERROR", reason=f"{type(_e_pr).__name__}: {_e_pr}"[:200])
             o["sequencing_ruler"] = dict(deconvolver="Atlas_IAMCell_v3 (74 cell types)" if _dsr is not None else "NOT AVAILABLE: Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing",
                                          markers=(len(_dsr[1]) if _dsr is not None else 0), markers_read=(len(_bv3) if _bv3 else 0))
@@ -1651,7 +1651,7 @@ def main():
                 import stage_deconv_tools as _DTm
                 if _DTm.LAW_REFERENCE_MAIN: _dsr_id, _lawref = _DTm.law_reference_v3(_dsr)
             except Exception as _e2: _lawref = dict(reference="measured levels", reason=f"law reference not built: {type(_e2).__name__}: {str(_e2)[:160]}")
-        _d21_call = lambda _sr: V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_sr, counts=(_nv3 if (_dsr_id is not None and _bv3 is not None) else None))   # main's weighting: the calls enter the site weights only with --seq-noise-weight (restored 2026-12-11)
+        _d21_call = lambda _sr: V4.stage_d21(_pd.Series(_bv3_fit if _bv3_fit is not None else (beta if _beta_fit is None else _beta_fit), dtype="float64"), _panel(), sequencing=bool(a._seqv), seqref=_sr, counts=(_nv3 if (_dsr_id is not None and _bv3 is not None) else None))   # main's weighting: the calls enter the site weights only with --seq-noise-weight (restored)
         o["cell_shares"] = _d21_call(_dsr_id)
         if not getattr(a, "_seqv", None) and isinstance(o.get("cell_shares"), dict) and (a.cell_panel or "") == "atlas":   # F795: what an array cannot identify, said beside its call
             o["cell_shares"]["not_identifiable_on_arrays"] = dict(cells=list(V4.ARRAY_NOT_IDENTIFIABLE), reason=V4.ARRAY_NOT_IDENTIFIABLE_WHY)
@@ -1686,10 +1686,10 @@ def main():
             except Exception as _e_sg: o["cell_shares_signed"] = dict(status="ERROR", reason=f"{type(_e_sg).__name__}: {_e_sg}"[:240])
         if a._seqv and _dsr is not None:   # edit 280: the IAM Sequencing Atlas only
             o["cell_shares_v21"] = dict(status="NOT_RUN", reason="sequenced samples are read against the IAM Sequencing Atlas only; IAM-Atlas v2.1 is the array atlas (on sequenced blood it misreads monocytes and NK as tissue macrophages, presence test its levels are not a healthy ruler for sequencing, F301); development option --v21-presence")
-        if not a._seqv and (a.cell_panel or "blood") != "blood":   # 2026-11-09: the commissioned six-cell reading beside the atlas panel's
+        if not a._seqv and (a.cell_panel or "blood") != "blood":   # the commissioned six-cell reading beside the atlas panel's
             try: o["cell_shares_blood6"] = dict(V4.stage_d21(_pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"), None), note="the six blood cells the IAM-Deconvolver is commissioned on, beside the atlas panel the chain reads with")
             except Exception as e: o["cell_shares_blood6"] = {"reason": f"{type(e).__name__}: {str(e)[:160]}"}
-            try:   # BLOOD-HEADLINE (F796, author 12-30): when every cell the all-cell call finds is a blood cell or a marrow progenitor (not identifiable on arrays, F795) (the sample's own evidence, never its label),
+            try:   # BLOOD-HEADLINE (F796): when every cell the all-cell call finds is a blood cell or a marrow progenitor (not identifiable on arrays, F795) (the sample's own evidence, never its label),
                 # the headline shares are the commissioned six-cell tool's (share error 0.016 on 200 outside-laboratory mixtures); the all-cell call stays beside
                 _fm = R3._fam_of(); _all = [x for x in ((o.get("cell_shares") or {}).get("cells") or []) if (x.get("share") or 0) >= 0.01]
                 _b6 = o.get("cell_shares_blood6") or {}
@@ -1700,22 +1700,22 @@ def main():
                     o["cell_shares_all_cell"] = o["cell_shares"]; o["cell_shares"] = _b6
                     print("Stage D21: every found cell is a blood cell; the headline shares are the commissioned six-cell tool's (the all-cell call kept beside)", flush=True)
             except Exception as _e_bh: o["blood_headline"] = dict(status="ERROR", reason=f"{type(_e_bh).__name__}: {_e_bh}"[:200])
-        import stage_0_intake as _S0L   # 2026-11-07 (the Deconvolver decides): the specimen's claim checked against what Stage D21 found, recorded
+        import stage_0_intake as _S0L   # (the Deconvolver decides): the specimen's claim checked against what Stage D21 found, recorded
         o["label_check"] = _S0L.label_check(a.specimen, o["cell_shares"])
         if not a.metaa_atlas and _one_cell_type(o):   # LABEL-NEVER-STEERS: one cell type by the sample's own evidence (mixture check): its single-cell Met-A reads the cell found most of
             a.metaa_atlas = _S0L.chain_cell(o["cell_shares"])
             if a.metaa_atlas: print(f"Sorted-cell Met-A reads {a.metaa_atlas}, the cell the Deconvolver found most of ({o['label_check'].get('note')})", flush=True)
         if a._operator_cell: o["operator_cell"] = dict(a._operator_cell, flag="set by the operator, not by the Deconvolver: not a chain reading of what is in the sample")
-        if _S0spec.is_plasma(a.specimen):   # 2026-11-02 (DEV-ONE-DRAW-01 absorption test 1): the megakaryocyte stand-in, read against the person's own level
+        if _S0spec.is_plasma(a.specimen):   # (DEV-ONE-DRAW-01 absorption test 1): the megakaryocyte stand-in, read against the person's own level
             _SI = ("lung interstitial macrophages", "erythrocyte progenitors", "MEP (bone marrow)", "eosinophils"); _sh = {x["cell"]: x["share"] for x in ((o["cell_shares"] or {}).get("cells") or [])}
             if _dsr: o["megakaryocyte_stand_in"] = dict(status="NOT_READ", reason="measured on IAM-Atlas v2.1; the IAM Sequencing Atlas lacks " + ", ".join(c for c in _SI if c not in _dsr[0]["cells"]))
             else: o["megakaryocyte_stand_in"] = dict(share=round(float(sum(_sh.get(c, 0.0) for c in _SI)), 4), cells={c: round(float(_sh.get(c, 0.0)), 4) for c in _SI},
                                                       flag="DEVELOPMENT: the summed shares of the four atlas cells pure megakaryocyte DNA lands on (absorption test 1); it also holds real erythroid and macrophage DNA; read against the person's own level")
-        _neu_iso = _S0spec.ACCEPTED_SPECIMENS.get(_S0spec.normalise_specimen(a.specimen)) == "isolated neutrophils"   # 2026-11-09: sorted neutrophils get the atlas readings too (the first commissioning's branch still runs)
+        _neu_iso = _S0spec.ACCEPTED_SPECIMENS.get(_S0spec.normalise_specimen(a.specimen)) == "isolated neutrophils"   # sorted neutrophils get the atlas readings too (the first commissioning's branch still runs)
         _atlas_spec = (str(a.specimen).lower() in ("whole blood", "buffy coat") or _S0spec.is_plasma(a.specimen) or _S0spec.is_tissue(a.specimen) or _one_cell_type(o) or _neu_iso)   # LABEL-NEVER-STEERS: a one-cell sample by its own evidence, not by its label
         if not getattr(a, "_seqv", None) and not (getattr(a, "pat", None) or getattr(a, "bam", None)) and _atlas_spec and (o.get("cell_shares") or {}).get("cells"):
-            # ARRAY-PERCELL-ALL (2026-12-15): every cell the Deconvolver finds on an array is scored, each against its own IAM-Atlas v2.1 reference
-            # (restored; d45ead0 of 2026-12-12 removed it with the --old-readings option by mistake, leaving arrays with no per-cell reading)
+            # ARRAY-PERCELL-ALL : every cell the Deconvolver finds on an array is scored, each against its own IAM-Atlas v2.1 reference
+            # (restored; d45ead0 of removed it with the --old-readings option by mistake, leaving arrays with no per-cell reading)
             try:
                 import stage_metaa_atlas as _SAx, stage_t_selftare as _STx
                 _bsx, _infx = _STx.selftare_map(_pd.Series(beta, dtype="float64"))
@@ -1732,10 +1732,10 @@ def main():
                 print("Each found cell on the array: " + "; ".join(f"{r['cell']} {r['A']:.3f}" for r in o["met_a_each_cell"].get("cells", []) if r.get("A") is not None), flush=True)
             except Exception as e: o["met_a_each_cell"] = {"status": "ERROR", "reason": f"{type(e).__name__}: {e}"[:200]}
         if getattr(a, "_seqv", None) and _atlas_spec and (o.get("cell_shares") or {}).get("cells"):
-            # SIGNOFF-RESTORE (2026-12-26, F746, decision restore-signedoff-1226): the signed-off sequencing readings, called again exactly as at
+            # SIGNOFF-RESTORE (F746, decision restore-signedoff-1226): the signed-off sequencing readings, called again exactly as at
             # sign-off (main 9251e61, run_sample.py lines 1578-1631): Met-A for each found cell and for the whole sample, the territories, C-Score
             # for each cell and the whole genome, and the C-Score sky, against the IAM Sequencing Atlas in the sample's own signed-off cell shares.
-            # They were left uncalled by the 2026-12-09 wiring; their code in stage_metaa_atlas.py was kept.
+            # They were left uncalled by the wiring; their code in stage_metaa_atlas.py was kept.
             try:
                 import stage_metaa_atlas as SA, stage_v4 as _V4s, stage_seq_atlas as _SQr
                 _keep_seq = SA.SEQ_ATLAS   # as at sign-off (main run_sample.py 1471, --dev-seq-ref auto): the in-mix readings against the IAM Sequencing Atlas's counted levels
@@ -1788,7 +1788,7 @@ def main():
                                      (f"C-score {_c['C_rel']:.2f} (tared)" if _c.get("C_rel") is not None else (f"C-score {_c['C']:.2f}" if _c.get("C") is not None else ""))) if x)
         o["banner"] = a.banner
         if planted_rec: o["planted"] = planted_rec
-        if not getattr(a, "_seqv", None) and not (getattr(a, "pat", None) or getattr(a, "bam", None)):   # decision D17 (2026-12-10): arrays after sequencing
+        if not getattr(a, "_seqv", None) and not (getattr(a, "pat", None) or getattr(a, "bam", None)):   # decision D17 : arrays after sequencing
             for _k, _what in (("globe", "the Globe"), ("methylation_entropy", "methylation entropy and its headroom (the E rows)")):
                 o[_k] = dict(status="WITHHELD", reason=f"{_what} is read on sequencing; an array is read by its own address map, entropy and clustering (array_globe, array_entropy, array_clustering)")
             # ID-CONFIRM-STRICT on arrays: each called cell's share read at the probes where only it is unmethylated, on the array's own fixed-probe
@@ -1800,14 +1800,14 @@ def main():
                     _ivn = {r["cell"]: r.get("interval_95") for r in (_csn.get("cells") or []) if r.get("interval_95")}
                     o["array_needed"] = _AIDn.array_needed(_pd.Series(beta if _beta_fit is None else _beta_fit, dtype="float64"), _shn, list(_csn.get("panel") or _shn), intervals=_ivn)
                     _vta = o["array_needed"].get("refit_without") or []
-                    if not _vta: o["cell_shares"]["refit"] = dict(without=[], rule=o["array_needed"].get("rule"), note="every called cell was needed: no refit")   # 2026-12-15
+                    if not _vta: o["cell_shares"]["refit"] = dict(without=[], rule=o["array_needed"].get("rule"), note="every called cell was needed: no refit")   #
                     if _vta:   # ARRAY-NEEDED-RECORD (as CALL-RESTORE on sequencing): recorded beside each cell, never removes a cell from the call;
                         # on 28 of 44 whole-blood EPIC arrays the removal took out neutrophils (commissioned call median share 0.63) and monocytes took their share
                         o["cell_shares"]["refit"] = dict(without=[], rule=o["array_needed"]["rule"], note="no refit: the needed-share test is recorded, not applied")
                         o["cell_shares"]["needed_check"] = dict(would_have_removed=_vta, rule=o["array_needed"].get("rule"),
                                                                 note="recorded beside each cell; it never removes a cell from the call (broke record array_needed_removal)")
                 except Exception as _e_an: o["array_needed"] = dict(status="ERROR", reason=f"{type(_e_an).__name__}: {_e_an}"[:240])
-            # ===== ARRAY-LAW (array wiring 2026-12-11): the array address map (R09, bundle key array_globe) and the Fisher-Rao angle from the
+            # ===== ARRAY-LAW (array wiring): the array address map (R09, bundle key array_globe) and the Fisher-Rao angle from the
             # expected state (R10, bundle key array_distance), both against IAM-Atlas v2.1 in the sample's own cell shares (stage_array_law) =====
             _shA = {r["cell"]: r["share"] for r in ((o.get("cell_shares") or {}).get("cells") or []) if r.get("share")}
             if beta is not None and _shA:
@@ -1819,7 +1819,7 @@ def main():
                 except Exception as e: o["array_globe"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
                 try: o["array_distance"] = _AW.array_distance(_bA, _shA, platform=_plA)
                 except Exception as e: o["array_distance"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-                try:   # AT14 (decision 2026-12-11): what this array can see, from its own probes (the count; the CpG list stays in memory)
+                try:   # AT14 (decision): what this array can see, from its own probes (the count; the CpG list stays in memory)
                     _rv = _AW.readable_cpgs(_bA); o["array_visibility"] = {k_: v_ for k_, v_ in _rv.items() if k_ != "cpgs"}
                 except Exception as e: o["array_visibility"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
                 print("Arrays on the law where the ARRAY-LAW verdict allows: entropy (R06), clustering (R07), angle to the law (R11), derived physics (R12)", flush=True)
@@ -1831,7 +1831,7 @@ def main():
                 for _k in ("array_globe", "array_distance", "array_entropy", "array_clustering", "array_law_projection", "array_derived"):
                     o[_k] = dict(status="NOT_RUN", reason="needs the array's values and the Deconvolver's cell shares")
             # ===== end ARRAY-LAW =====
-            if beta is not None and _shA and (o.get("cell_shares") or {}).get("cells_called") is not None:   # 2026-12-14: arrays' witnesses and the side-by-side tables
+            if beta is not None and _shA and (o.get("cell_shares") or {}).get("cells_called") is not None:   # arrays' witnesses and the side-by-side tables
                 import stage_array_identify as _AID, stage_witnesses as _WITa, stage_compare as _CMPa
                 _bA2 = _pd.Series(beta, dtype="float64")
                 try: o["array_identifier_stack"] = _AID.array_stack(_bA2, _shA)
@@ -1844,17 +1844,17 @@ def main():
                 except Exception as e: o["identification_compare"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
                 try: o["where_compare"] = _CMPa.where_table(o)
                 except Exception as e: o["where_compare"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    if seq and (a.pat or a.bam):   # chain v4 Stage Q2 - IAM-A against the sample's own reference (commissioned 2026-10-17)
+    if seq and (a.pat or a.bam):   # chain v4 Stage Q2 - IAM-A against the sample's own reference (commissioned)
         import stage_v4 as V4, stage_q2_selfref as _Q2
         cells = set(_Q2.shape_reference()["cells"])
         _noq2 = None; _noq2c = "NO_CHAIN_CELL"; _auto = a.seq_cell is None
-        if a.seq_cell is None:   # 2026-11-07: the cell the Deconvolver found most of among those IAM-A holds a reference for; never the specimen's words
+        if a.seq_cell is None:   # the cell the Deconvolver found most of among those IAM-A holds a reference for; never the specimen's words
             import stage_0_intake as _S0; _fq = [c for c, _ in _S0.cells_found(o.get("cell_shares"))]
             a.seq_cell = next((c for c in _fq if c in cells), None)
             if a.seq_cell: print(f"Stage Q2: the sequenced cell is {a.seq_cell} (the Deconvolver's; found: {', '.join(_fq[:4])})", flush=True)
             else: _noq2 = ("the Deconvolver found no cell in this sample that IAM-A holds a reference for (found: " + (", ".join(_fq[:4]) or "none")
                            + "); no cell is read from the specimen's words")
-        if _auto and not _noq2:   # 2026-11-18 overhaul E2b: a mixture is not read as its largest cell
+        if _auto and not _noq2:   # overhaul E2b: a mixture is not read as its largest cell
             import stage_0_intake as _S0m; _mx = _S0m.mixture_check(o.get("cell_shares")); o["mixture_check"] = _mx
             if _mx.get("mixed"): _noq2 = _mx["refusal"]; _noq2c = "MIXED_SAMPLE"; print("Stage Q2: " + _noq2, flush=True)
         src = {"pat": os.path.abspath(a.pat)} if a.pat else {"bam": os.path.abspath(a.bam), "ref_fasta": a.ref_fasta, "assembly": a.assembly}
@@ -1877,39 +1877,39 @@ def main():
             _sxr = Q0.sex_reading(((o.get("iam_a_intake") or {}).get("measured") or {}).get("per_chrom_molecules"), a.sex, a.age); o["sex_reading"] = _sxr   # edit 265
             print(f"Stage Q0: sex read from the molecules: {_sxr.get('read_sex')} (chrX {_sxr.get('x_ratio')}, chrY {_sxr.get('y_ratio')} of the autosomes); declared {a.sex or 'not declared'}: {_sxr.get('check')}", flush=True)
             if _sxr.get("check") == "MISMATCH": o.setdefault("flags", []).append("SEX_MISMATCH"); print("  SEX_MISMATCH: the declared sex disagrees with the molecules (a sample swap, a wrong manifest, or loss of chrY); the reading continues and the report flags it", flush=True)
-        else:   # 2026-10-20 (Chain Decoder finding F3): say that Stage Q0 did not run and why, instead of leaving no intake record
+        else:   # (Chain Decoder finding F3): say that Stage Q0 did not run and why, instead of leaving no intake record
             o["iam_a_intake"] = {"stage": "Q0", "status": "not run", "reason": "Stage Q0's file checks are written for the .pat format; on an aligned BAM, "
                                  "Stage Q2's counter records the bisulfite conversion failure (non-CpG calls) and the substitution rate (A and T); the "
                                  "rest of the chain reads the molecules"}
             print("Stage Q0: not run on a BAM (its checks are for .pat files); Stage Q2 records conversion and substitution rates", flush=True)
         qi = o.get("iam_a_intake") or {}
-        if a.count_only and a.pat:   # 2026-10-22 (to-do 14; read and flag): Stage Q2's count recorded even where intake refuses a reading
+        if a.count_only and a.pat:   # (to-do 14; read and flag): Stage Q2's count recorded even where intake refuses a reading
             print("Stage Q2: counting only (development, --count-only): held error and its opportunities, flagged", flush=True)
             _c0 = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat))
             o["iam_a_count_only"] = dict(stage="Q2 count (development)", flag="DEVELOPMENT, NOT COMMISSIONED: Stage Q2's count only; no IAM-A reading",
                                          genome=a.count_genome, intake_decision=qi.get("decision"), intake_refusal=qi.get("refusal"),
                                          count={k: _c0.get(k) for k in ("held_err", "held_opp", "loose_share", "tiles", "gain_err", "gain_opp", "mol_n", "mol_low_share", "mol_mid_share", "held_err_length", "held_e_call", "held_by_length", "held_by_distance", "end_damage", "meter", "tc_err", "conv_fail", "conv_fail_lambda", "loss_dispersion", "loss_dispersion_molecules", "coupling", "coupling_err_share", "coupling_pair_share", "coupling_pairs", "loss_runs", "loss_run_ratio", "loss_run_excess_2", "loss_run_excess_3", "held_err_firm_tiles", "held_err_loose_tiles", "tile_line_n", "held_err_by_tile_call")},
                                          note=(None if a.count_genome == "hg19" else "the loose share uses hg19 tiles and has no meaning on " + a.count_genome + "; the held error does not depend on the genome"))
-            if a.count_tiles:   # 2026-10-25 (DEV-ERASE-01 graded maintenance test): the held error tile by tile, two independent halves
+            if a.count_tiles:   # (DEV-ERASE-01 graded maintenance test): the held error tile by tile, two independent halves
                 import gzip as _gzt, stage_q2_selfref as _Q2t
                 with (_gzt.open if str(a.pat).endswith(".gz") else open)(a.pat, "rt") as _fh: _T = _Q2t.count_pat_tile_errors(_fh)
-                with (_gzt.open if str(a.pat).endswith(".gz") else open)(a.pat, "rt") as _fh: _C = _Q2t.count_pat_tile_calls(_fh)   # 2026-11-14: each tile's mean call
+                with (_gzt.open if str(a.pat).endswith(".gz") else open)(a.pat, "rt") as _fh: _C = _Q2t.count_pat_tile_calls(_fh)   # each tile's mean call
                 with (_gzt.open if str(a.count_tiles).endswith(".gz") else open)(a.count_tiles, "wt") as _fo:
                     _fo.write("chrom,tile,iso_a,opp_a,iso_b,opp_b,calls,mean_call\n")
                     for (c, j), v in sorted(_T.items()):
                         _cc = _C.get((c, j), [0, 0]); _fo.write(f"{c},{j},{v[0]},{v[1]},{v[2]},{v[3]},{_cc[0]}," + (f"{_cc[1] / _cc[0]:.5f}" if _cc[0] else "") + "\n")
                 o["iam_a_count_only"]["count_tiles"] = dict(file=os.path.basename(a.count_tiles), tiles=len(_T), tile_cpgs=_Q2t.TILE, halves="even and odd lines of the .pat (no shared molecule)")
                 print(f"Stage Q2 held error by tile: {len(_T)} tiles written to {a.count_tiles}", flush=True)
-            if a.count_sites:   # 2026-10-24 (step 3 version 2): the same count at Met-A's identity sites only
-                _sets_all = [x.strip() for x in str(a.count_sites).split(",") if x.strip()]; _first_set = _sets_all[0]; _cs_all = {}   # 2026-11-16: a comma list, one pass per set of the same file
+            if a.count_sites:   # (step 3 version 2): the same count at Met-A's identity sites only
+                _sets_all = [x.strip() for x in str(a.count_sites).split(",") if x.strip()]; _first_set = _sets_all[0]; _cs_all = {}   # a comma list, one pass per set of the same file
                 for _one_set in _sets_all:
                     a.count_sites = _one_set
                     import gzip as _gz, pyarrow.parquet as _pqs, stage_q2_selfref as _Q2s
                     _K = _pqs.read_table(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "atlas", "v2.1", "sites_sequencing_key.parquet")).to_pandas()
-                    if a.count_sites == "islands":   # 2026-11-15 (register T1): the islands territory, sites every cell type keeps unmarked
+                    if a.count_sites == "islands":   # (register T1): the islands territory, sites every cell type keeps unmarked
                         import stage_metaa_atlas as _SAi
                         _MF = {"sites": list(_SAi.territory_sets()["islands"])}; _what = "the islands territory (stage_metaa_atlas.territory_sets, IAM-Atlas v2.1)"
-                    elif a.count_sites == "epitoc2":   # 2026-11-15 (register C3): the mitotic clock's 163 CpGs and 25 CpGs either side in genome order (their islands)
+                    elif a.count_sites == "epitoc2":   # (register C3): the mitotic clock's 163 CpGs and 25 CpGs either side in genome order (their islands)
                         _MF = {"sites": _pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Runtime Matrices", "Clock_Sites", "epitoc2_sites.csv"), comment="#").probe.tolist()}
                         _what = "the epiTOC2 mitotic-clock sites (Teschendorff 2020) with 25 CpGs either side (Runtime Matrices/Clock_Sites/epitoc2_sites.csv)"
                     else:
@@ -1919,7 +1919,7 @@ def main():
                     if a.count_sites == "epitoc2": _idx = sorted({i + d for i in _idx for d in range(-25, 26) if i + d >= 1})   # each clock CpG's neighborhood (its island)
                     with (_gz.open if str(a.pat).endswith(".gz") else open)(a.pat, "rt") as _fh: _cs = _Q2s.count_pat_sites(_fh, _idx)
                     o["iam_a_count_only"]["count_sites"] = dict(cell=a.count_sites, sites=_what, n_probes=len(_MF["sites"]), n_with_cpg_index=len(_idx), **_cs)
-                    # 2026-10-24 (step 3 version 3): every call at those sites by molecule class, the sites split by the atlas's level in the cell (>= 0.5 held)
+                    # (step 3 version 3): every call at those sites by molecule class, the sites split by the atlas's level in the cell (>= 0.5 held)
                     if a.count_sites not in ("islands", "epitoc2"):
                         _AT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "atlas", "v2.1"); _ids = _pqs.read_table(os.path.join(_AT, "sites.parquet")).column("cpg").to_pylist()
                         _u = next(_pqs.read_table(os.path.join(_AT, f"mu_part{_n}.parquet"), columns=[a.count_sites]).column(0).to_numpy() for _n in (1, 2, 3) if a.count_sites in _pqs.ParquetFile(os.path.join(_AT, f"mu_part{_n}.parquet")).schema.names)
@@ -1930,7 +1930,7 @@ def main():
                     _cs_all[_one_set] = dict(o["iam_a_count_only"]["count_sites"])
                 a.count_sites = ",".join(_sets_all)
                 o["iam_a_count_only"]["count_sites_all"] = _cs_all; o["iam_a_count_only"]["count_sites"] = _cs_all[_first_set]
-        if a.pat and (o.get("cell_shares") or {}).get("cells"):   # SIGNOFF-RESTORE (2026-12-26, F746): IAM-A in the sample's own mix, as signed off (main 9251e61, lines 1767-1773)
+        if a.pat and (o.get("cell_shares") or {}).get("cells"):   # SIGNOFF-RESTORE (F746): IAM-A in the sample's own mix, as signed off (main 9251e61, lines 1767-1773)
             try:
                 import gzip as _gzm, stage_q2_selfref as _Q2m, stage_seq_atlas as _SQm
                 print("Stage Q2: IAM-A in the sample's mix, against the IAM Sequencing Atlas's held-error reference (signed-off reading restored)", flush=True)
@@ -1938,9 +1938,9 @@ def main():
                 o["iam_a_mix"] = _SQm.iama_in_mix(_Tm, {r["cell"]: r["share"] for r in o["cell_shares"]["cells"]}, half=None)
             except Exception as e: o["iam_a_mix"] = {"reading": "IAM-A in the sample's mix", "flag": "development", "reason": f"{type(e).__name__}: {e}"[:200]}
         _mixed = (not _one_cell_type(o)) if (o.get("cell_shares") or {}).get("cells") else (_S0spec.is_plasma(a.specimen) or _S0spec.is_tissue(a.specimen) or str(a.specimen).lower() in ("whole blood", "buffy coat"))   # LABEL-NEVER-STEERS: a mixture by the mixture check; the stated type only when no cell was called
-        if a.count_only and a.bam:   # 2026-11-14 (PHY-091): Stage Q2's count on an aligned BAM, any assembly the reference FASTA carries; it also
+        if a.count_only and a.bam:   # (PHY-091): Stage Q2's count on an aligned BAM, any assembly the reference FASTA carries; it also
             # records the meter's own false marks (bisulfite conversion failure at non-CpG cytosines, conv_fail) and A/T substitutions (sub_err)
-            # and, from 2026-11-15 (amendment 2), tc_err: T read as C (top) / A read as G (bottom) at quality >= 20, the substitution that can fake a mark
+            # and, from (amendment 2), tc_err: T read as C (top) / A read as G (bottom) at quality >= 20, the substitution that can fake a mark
             import pysam as _psb
             _ch = [c for c in _Q2.AUTOSOMES if c in set(_psb.FastaFile(a.ref_fasta).references)]
             print(f"Stage Q2: counting only on {os.path.basename(a.bam)} ({a.assembly}, {len(_ch)} autosomes), with conversion failure", flush=True)
@@ -1949,14 +1949,14 @@ def main():
                                          genome=a.assembly, chromosomes=len(_ch), count={k: _cb.get(k) for k in ("held_err", "held_opp", "gain_err", "gain_opp", "loose_share", "tiles",
                                          "conv_fail", "sub_err", "tc_err", "reads", "molecules", "qualifying")})
             print("Stage Q2 count on the BAM:", o["iam_a_count_only"]["count"], flush=True)
-            _lm = _Q2.lambda_meter(a.lambda_bam or a.bam, a.lambda_fasta or a.ref_fasta)   # 2026-11-15 (PHY-091 amendment 3): the meter on the lambda spike-in, when the library has one
+            _lm = _Q2.lambda_meter(a.lambda_bam or a.bam, a.lambda_fasta or a.ref_fasta)   # (PHY-091 amendment 3): the meter on the lambda spike-in, when the library has one
             o["iam_a_count_only"]["lambda_meter"] = _lm
             print("Stage Q2 lambda meter:", _lm if _lm else "no lambda contig or no lambda reads", flush=True)
-        # 2026-12-06 (author: 'there are old guards that will stop things from running and that goes against our test everything policy'): a sample
+        # a sample
         # the Deconvolver finds to be a mixture (MIXED_SAMPLE) is READ here too, on the cell-independent self-reference line and the law at the
         # sample's own loose share (A8, control-free), flagged; before, IAM-A counted its molecules and read nothing, and the Law Sphere was skipped.
         # A failed file check still stops the reading.
-        elif (qi.get("refusal_code") == "MIXED_SAMPLE" and (a.pat or a.bam) and not qi.get("file_checks_failed")):   # 2026-10-23 (read and flag): a mixed specimen has no single cell's healthy shape, so
+        elif (qi.get("refusal_code") == "MIXED_SAMPLE" and (a.pat or a.bam) and not qi.get("file_checks_failed")):   # (read and flag): a mixed specimen has no single cell's healthy shape, so
             # IAM-A is read on its cell-independent part, the self-reference line (the held error against the one predicted from the sample's own
             # loose share), with the shape check not applied, and flagged; every other intake rule still stops the file
             print("Stage Q2: a mixed specimen: molecules counted; the maintenance error rate is read on IAM's Law at the sample's own loose share, as a whole-sample summary line", flush=True)
@@ -1968,16 +1968,16 @@ def main():
             if _r is not None:
                 _A = float(_r["A"]); o["iam_a"].update(A=round(_A, 4), predicted=round(_r["predicted"], 6), held_err=round(_r["held_err"], 6), loose_share=round(_r["loose_share"], 4),
                                                        state="Normal" if _B["lo"] <= _A <= _B["hi"] else ("above Normal" if _A > _B["hi"] else "below Normal"))
-                o["iam_a"].update({k: (round(float(x), 6) if isinstance(x, float) else x) for k, x in _Q2.derived_reading(_cnt).items()})   # 2026-11-16: the derived line beside
+                o["iam_a"].update({k: (round(float(x), 6) if isinstance(x, float) else x) for k, x in _Q2.derived_reading(_cnt).items()})   # the derived line beside
                 o["iam_a"]["counting"] = V4.counting_error(_cnt, _A, _B)
-                # decision D15 (2026-12-10): the CpG-density standardization (control-built weights) is retired
+                # decision D15 : the CpG-density standardization (control-built weights) is retired
             else: o["iam_a"]["refusal"] = "no qualifying molecules or tiles in this file: the maintenance error rate is not read"
             if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites, in every reading
-            if qi.get("refusal_code") == "MIXED_SAMPLE":   # 2026-12-06: the mixture's own record beside the reading; per-cell scores are the open part
+            if qi.get("refusal_code") == "MIXED_SAMPLE":   # the mixture's own record beside the reading; per-cell scores are the open part
                 o["iam_a"].update(mixture=o.get("mixture_check"), cell="mixture (" + ", ".join(f"{g['group']} {g['share']:.0%}" for g in (o.get("mixture_check") or {}).get("groups", [])[:4]) + ")",
                                   per_cell="each found cell's own score on the law is not yet reliable in a mixture (unmixing held error between cells is biased; molecule-level assignment owed); "
                                            "this is the WHOLE-SAMPLE reading against the law at the sample's own loose share, a summary line")
-            if getattr(a, "law_sphere", False) and (a.pat or a.bam):   # 2026-12-06: IAM's Law Sphere (A8's control-free reading) on mixtures and mixed specimens too
+            if getattr(a, "law_sphere", False) and (a.pat or a.bam):   # IAM's Law Sphere (A8's control-free reading) on mixtures and mixed specimens too
                 try: o["law_sphere"] = _law_sphere(a, _cnt, o)
                 except Exception as _e: o["law_sphere"] = {"status": "NOT_RUN", "reason": f"{type(_e).__name__}: {_e}"[:240]}
         elif qi.get("refusal_code"):
@@ -1991,18 +1991,18 @@ def main():
             print(f"Stage Q2: counting {os.path.basename(a.pat or a.bam)} (held error and loose share, one pass)", flush=True)
             _cnt = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)) if a.pat and not a.bam else V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
             o["iam_a"] = V4.stage_q2(_cnt, a.seq_cell, chemistry=a.seq_chemistry, source=src)
-            import stage_coupling as _CP; o["coupling_a"] = _CP.read(o["iam_a"], a.seq_cell)   # 2026-10-28: coupling-A, in development (plan 49.5)
+            import stage_coupling as _CP; o["coupling_a"] = _CP.read(o["iam_a"], a.seq_cell)   # coupling-A, in development (plan 49.5)
             if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites, in every reading
             if getattr(a, "law_sphere", False):   # edit 205: IAM's Law Sphere (development)
                 o["law_sphere"] = _law_sphere(a, _cnt, o)
     if getattr(a, "law_sphere", False) and a.pat and "law_sphere" not in o:   # edit 210: samples IAM-A does not read (mixtures)
         try: o["law_sphere"] = _law_sphere(a, {}, o)
         except Exception as e: o["law_sphere"] = {"status": "FAILED", "reason": f"{type(e).__name__}: {e}"[:200]}
-    # ID-CONFIRM-STRICT (2026-12-14): a called cell whose own unmethylated runs do not carry its share is not needed; the call is refitted without it
+    # ID-CONFIRM-STRICT : a called cell whose own unmethylated runs do not carry its share is not needed; the call is refitted without it
     # (the unknown-cell column takes its share) and every reading that uses the shares is read again, once
     _veto = list(((o.get("candidate_witnesses") or {}).get("refit_without") or []))
     if not _veto and isinstance(o.get("cell_shares"), dict) and "refit" not in o["cell_shares"] and isinstance(o.get("candidate_witnesses"), dict):
-        o["cell_shares"]["refit"] = dict(without=[], rule=o["candidate_witnesses"].get("needed_rule"), note="every called cell was needed: no refit")   # 2026-12-15: recorded on every run
+        o["cell_shares"]["refit"] = dict(without=[], rule=o["candidate_witnesses"].get("needed_rule"), note="every called cell was needed: no refit")   # recorded on every run
     if _veto and isinstance(o.get("cell_shares"), dict) and str(o["cell_shares"].get("call", "")).startswith("the signed-off"):   # CALL-RESTORE: recorded, never removes a cell
         o["cell_shares"]["needed_check"] = dict(would_have_removed=_veto, rule=(o.get("candidate_witnesses") or {}).get("needed_rule"),
                                                 note="recorded beside each cell; it never removes a cell from the signed-off call (broke record id_confirm_strict)")
@@ -2040,7 +2040,7 @@ def main():
             o["difference_map"] = {"stage": "12b", "status": "OK", "same_person": why.replace("patient", "person identifier"), "prior_run_id": pb.get("run_id"), **summ,
                                    "note": "per-address beta difference on the addresses both draws measured; no expectation, no sigma; the difference drawn as a sky is not built"}
     _dev_run(a, o, beta, intake)
-    # ===== BEGIN SPHERE-GLOBE WIRING (2026-12-10): where the v3 Globe was read, the residual sky on the older atlas leaves the output =====
+    # ===== BEGIN SPHERE-GLOBE WIRING : where the v3 Globe was read, the residual sky on the older atlas leaves the output =====
     if str((o.get("globe") or {}).get("stage", "")).startswith("The Globe on Atlas_IAMCell v3"): o.pop("sky", None)
     # ===== END SPHERE-GLOBE WIRING =====
     if a.save_betas and beta is not None:   # operator option: the calibrated vector this reading was made from, for re-reading without re-calibrating
@@ -2049,10 +2049,10 @@ def main():
         (_bs.to_frame().to_parquet(a.save_betas) if a.save_betas.endswith(".parquet") else _bs.to_frame().to_csv(a.save_betas))
         o["betas_saved"] = os.path.abspath(a.save_betas)
     o["command"] = [os.path.basename(sys.argv[0])] + sys.argv[1:]
-    if getattr(a, "_geo_fetch", None): o["geo_fetch"] = a._geo_fetch   # which file the chain took from GEO, its build and checksum   # for the report's 'run it yourself' section
+    if getattr(a, "_geo_fetch", None): o["geo_fetch"] = a._geo_fetch   # which file the chain took from GEO, its build and checksum # for the report's 'run it yourself' section
     cov = _covariates(a)
     o["intake"] = intake; o["intake_skipped"] = bool(a.no_intake); o["sample_id"] = sid; o["covariates"] = cov
-    if beta is not None:   # 2026-10-23 (DEV-REPLICATE-01 R2, R3): the calibrated value at a few sites known from the literature, recorded so a replay
+    if beta is not None:   # (DEV-REPLICATE-01 R2, R3): the calibrated value at a few sites known from the literature, recorded so a replay
         # can check the chain's intake and calibration against a known effect; nothing is scored from them and no reading uses them
         o["control_sites"] = {"flag": "recorded only: calibrated values at known control sites, not a reading",
                               "values": {c: (round(float(beta[c]), 4) if c in beta and beta[c] == beta[c] else None) for c in CONTROL_SITES},
@@ -2060,25 +2060,25 @@ def main():
     if intake is not None: intake.setdefault("covariates", {}).update(cov)
     if stage1_meta: o["stage1"] = {k: stage1_meta.get(k) for k in ("detection", "n_cpgs", "pipeline")}
     led = a.ledger or os.path.join(os.path.dirname(os.path.abspath(a.out)) or ".", "evidence_ledger.jsonl")
-    # ===== BEGIN FRAGMENT FAMILY (wiring 2026-12-10; stage_fragments.channel; instrument database AT15 AT17 AT28 B12 B14 B22 B23 B24 B25 B28 C15 K15 K21) =====
+    # ===== BEGIN FRAGMENT FAMILY (wiring; stage_fragments.channel; instrument database AT15 AT17 AT28 B12 B14 B22 B23 B24 B25 B28 C15 K15 K21) =====
     if getattr(a, "pat", None) or getattr(a, "bam", None):   # every sequencing run with molecules or fragments; written to the bundle at fragment_channel
         try:
             import stage_fragments as _SF
             print("The fragment family: fragment ends and lengths (an aligned paired-end BAM) and each molecule's readings on IAM's Law (.pat)", flush=True)
             o["fragment_channel"] = _SF.channel(a, o, locals().get("_cnt"))
         except Exception as _e_sf: o["fragment_channel"] = dict(stage="fragments", status="ERROR", reason=f"{type(_e_sf).__name__}: {_e_sf}"[:300])
-        try:   # 2026-12-14: the nucleosome footprint as a family-3 witness, then both side-by-side tables with the fragment places
+        try:   # the nucleosome footprint as a family-3 witness, then both side-by-side tables with the fragment places
             import stage_witnesses as _WITf, stage_compare as _CMPf; _WITf.add_footprint(o)
             o["identification_compare"] = _CMPf.table(o); o["where_compare"] = _CMPf.where_table(o)
         except Exception as _e_fw: o.setdefault("candidate_witnesses", {})["footprint"] = dict(status="ERROR", reason=f"{type(_e_fw).__name__}: {_e_fw}"[:200])
-    try:   # the plasma background (AT17) read two ways (2026-12-13): the separated per-cell reading's unexplained loss at all-held CpGs, and the fragment channel's background at all-bare CpGs
+    try:   # the plasma background (AT17) read two ways : the separated per-cell reading's unexplained loss at all-held CpGs, and the fragment channel's background at all-bare CpGs
         _sp = ((o.get("each_cell") or {}).get("separated") or {}); _bg = ((o.get("fragment_channel") or {}).get("background") or {})
         if _sp.get("status") == "OK": _sp["background_cross_check"] = dict(held_side_unexplained_loss=_sp.get("unexplained_loss"), held_side_se=_sp.get("unexplained_loss_se"),
             bare_side_written_per_million=_bg.get("written_calls_per_million"), bare_side_status=_bg.get("status"),
             what="a fully unmethylated background adds the same loss at every all-held CpG (its share) and is seen as excess writing at none of the all-bare CpGs; a methylated foreign source shows on the bare side instead")
     except Exception: pass
     # ===== END FRAGMENT FAMILY =====
-    # >>> WIRE_ROWS (2026-12-12): the Law Sphere's input layers on every sample (stage_sphere_inputs; rows V01, V03, V04, V05), under
+    # >>> WIRE_ROWS : the Law Sphere's input layers on every sample (stage_sphere_inputs; rows V01, V03, V04, V05), under
     # bundle sphere_inputs; an input layer is printed beside the readings and moves no score; a layer without its measured input is written
     # NOT_AVAILABLE with its reason, never left out. (V02, the restore balance by region, waits on the per-site held-error decision.)
     try:
@@ -2107,26 +2107,26 @@ def main():
     o["versions"] = _versions(ENG)   # every frozen input and chain module, with a short hash, so runs months apart are poolable
     typed = sid; hid = _hash_id(sid)
     _rtyped = typed
-    if _id_collides(typed):   # 2026-10-24: the redaction below replaces every whole-word match of the id; an id that is a cell name would erase that name
+    if _id_collides(typed):   # the redaction below replaces every whole-word match of the id; an id that is a cell name would erase that name
         _rtyped = None; o.setdefault("safeguards", []).append("the sample id equals a cell name the chain uses; it is hashed in the id field only, and the text is not searched for it")
     try: import stage_depth_readability as _SDR; o["depth_readability"] = _SDR.read(o)   # DEPTH-ABSTAIN: each reading against its measured depth floor
     except Exception as _e: o["depth_readability"] = dict(status="ERROR", reason=f"{type(_e).__name__}: {_e}"[:200])
-    _maintenance_block(o)   # wiring 2026-12-09 (### WIRE-MAINT): ONE maintenance reading in the block, before the report reads it
-    import public_wording as _PW, stage_q0_intake as _Q0e   # PUBLIC-WORDING (2026-12-31): no status labels; the sex on the sample page on every route
+    _maintenance_block(o)   # wiring (### WIRE-MAINT): ONE maintenance reading in the block, before the report reads it
+    import public_wording as _PW, stage_q0_intake as _Q0e   # PUBLIC-WORDING : no status labels; the sex on the sample page on every route
     if not (o.get("sex_reading") or {}).get("read_sex") and not (o.get("sample_sex") or {}).get("read"):
         try: o["sample_sex"] = _Q0e.sex_first(o)["sample_sex"]
         except Exception: pass
-    r = R3.build(_PW.scrub_obj(o, keys=False), a.out, typed)    # the printed report keeps the operator's typed id (author decision B, 2026-10-04)
-    try:   # build 2026-12-11 (row S02): the report safeguards on the rendered report (claim scan, development labels, scope, red flags), into the bundle
+    r = R3.build(_PW.scrub_obj(o, keys=False), a.out, typed)    # the printed report keeps the operator's typed id 
+    try:   # build (row S02): the report safeguards on the rendered report (claim scan, development labels, scope, red flags), into the bundle
         import stage_report_safeguards as _RSG
         o["report_safeguards"] = _RSG.read(o, open(a.out, encoding="utf-8").read()) if a.out and os.path.exists(a.out) else dict(status="NOT_RUN", reason="no rendered report")
     except Exception as _e: o["report_safeguards"] = dict(status="ERROR", reason=repr(_e)[:300])
-    _gf = o.pop("geo_fetch", None)   # 2026-10-22: a public GEO accession is the file's source address, not a person's id; kept as fetched so it can be re-fetched and checked
+    _gf = o.pop("geo_fetch", None)   # a public GEO accession is the file's source address, not a person's id; kept as fetched so it can be re-fetched and checked
     o = _redact(o, _rtyped, hid); o["sample_id"] = hid; o["sample_id_hashed"] = True   # bundle and ledger carry the hash only
     if _gf: o["geo_fetch"] = _gf
     m = o.get("met_a") or {}; t = o.get("tare") or {}; q_ = o.get("iam_a") or {}
-    print(_summary_line(o, sid, bool(getattr(a, "pat", None) or getattr(a, "counts", None) or o.get("sequencing_values"))))   # wiring 2026-12-09 (### WIRE-MAINT): the summary line prints the maintenance error rate
-    # >>> WIRE_ARRAY_ATLAS (2026-12-12): the array address map, the Fisher-Rao angle from the expected state and the angle to the law's predicted
+    print(_summary_line(o, sid, bool(getattr(a, "pat", None) or getattr(a, "counts", None) or o.get("sequencing_values"))))   # wiring (### WIRE-MAINT): the summary line prints the maintenance error rate
+    # >>> WIRE_ARRAY_ATLAS : the array address map, the Fisher-Rao angle from the expected state and the angle to the law's predicted
     # state (array route, stage_array_law), and the library purity rule, the loose and firm domains and the bare runs (atlas layers, sequencing
     # route, stage_atlas_layers.read) write their bundle keys on every sample; a reading that cannot run on this sample is written NOT_RUN with
     # its reason and listed under full_chain, never left out silently (each module's ensure_keys; keys the stages wrote are kept as written)
@@ -2144,16 +2144,16 @@ def main():
     # <<< WIRE_ARRAY_ATLAS
     if a._full_chain: o["full_chain"] = a._full_chain
     if getattr(a, "_copies", None): o["copies"] = a._copies
-    try: import stage_metaa_atlas as _SAcf; o["cells_found"] = _SAcf.cells_found(o)   # 2026-11-07: the result, cell by cell (author)
+    try: import stage_metaa_atlas as _SAcf; o["cells_found"] = _SAcf.cells_found(o)   # the result, cell by cell 
     except Exception as _e: o["cells_found"] = dict(status="NOT_ASSEMBLED", reason=f"{type(_e).__name__}: {str(_e)[:160]}")
-    try: import reference_door as _RD2; o["reference"] = _RD2.record(o)   # 2026-11-07, lock 1: the atlases read and every tare applied
+    try: import reference_door as _RD2; o["reference"] = _RD2.record(o)   # lock 1: the atlases read and every tare applied
     except Exception as _e: o["reference"] = dict(status="NOT_RECORDED", reason=f"{type(_e).__name__}: {str(_e)[:160]}")
     o["pipeline_prefetch"] = __import__("stage_prefetch").state()   # edit 320
     if not a.no_bundle:
-        try:   # edit 354 (2026-12-06): each atlas column's calibration to IAM's Law beside EVERY reading that names an atlas cell (author: 'make sure it works
+        try:   # edit 354 : each atlas column's calibration to IAM's Law beside EVERY reading that names an atlas cell (
             # for anything that uses the atlas regardless of instrument'): Met-A, the C-Score, territories, the Deconvolver, the Law Sphere, IAM-A per cell,
             # whichever order a cell reaches its score in. Attached as a short record (on the law, the two residuals); the full record once in reference.
-            _LC = __import__("stage_atlas_layers").column_calibration()   # decision K17 (2026-12-11): atlas v3 file when built, else v1 labelled as the earlier atlas
+            _LC = __import__("stage_atlas_layers").column_calibration()   # decision K17 : atlas v3 file when built, else v1 labelled as the earlier atlas
             _cal = {k.lower(): v for k, v in _LC["columns"].items()}; _seen = set()
             def _short(v): return dict(on_the_law=v["on_the_law"], held=(v.get("held") or {}).get("residual"), level=(v.get("level_held_places") or {}).get("residual"))
             def _walk(x, depth=0):
@@ -2170,17 +2170,17 @@ def main():
                                   columns_read_in_this_sample={c: _cal[c] for c in sorted(_seen)}, flagged_in_this_sample=sorted(c for c in _seen if not _cal[c]["on_the_law"])))
         except Exception as _e: o["reference"] = dict(o.get("reference") or {}, law_calibration=dict(status="NOT_RUN", reason=f"{type(_e).__name__}: {_e}"[:200]))
         _public_names(o)   # FIN-B8: the sections under the names of what they read, before the readings are gathered
-        try: import stage_iamrcell as _IR; o["iamrcell"] = _IR.assemble(o)   # edit 375: every reading in the field's words, gathered from IAM-Web's readings table
+        try: import stage_iamrcell as _IR; o["iamrcell"] = _IR.assemble(o)   # edit 375: every reading in the field's words, gathered from the project's records readings table
         except Exception as _e: o["iamrcell"] = dict(status="NOT_RUN", reason=f"{type(_e).__name__}: {str(_e)[:160]}")
         try: import stage_se_fill as _SEF; _SEF.fill(o)   # SE-FOR-ALL: each measured reading's uncertainty from its own stored counts (no value changes)
         except Exception as _e_sef: o["se_fill"] = dict(status="NOT_RUN", reason=f"{type(_e_sef).__name__}: {str(_e_sef)[:160]}")
-        # >>> SAMPLE_SEX_FIRST (2026-12-11): the sample's sex, read from its own molecules, is the first block of every bundle
+        # >>> SAMPLE_SEX_FIRST : the sample's sex, read from its own molecules, is the first block of every bundle
         import stage_q0_intake as _Q0s
         o = _Q0s.sex_first(o)
         # <<< SAMPLE_SEX_FIRST
         bundle_path = a.bundle or (os.path.splitext(a.out)[0] + "_bundle.json")
         _json.dump(o, open(bundle_path, "w"), default=str)
-        try:   # REPORT-SAMPLE-MODE (2026-12-14): the per-sample report, every result of report_catalog.json in its place, read from this bundle
+        try:   # REPORT-SAMPLE-MODE : the per-sample report, every result of report_catalog.json in its place, read from this bundle
             import report_hb as _RHB
             _rr = _RHB.render(bundle_path, os.path.splitext(bundle_path)[0].replace("_bundle", "") + "_results.html")
             print(f"results report: {_rr['shown']} results read, {_rr['not_assessed']} not assessed (each with its reason), {_rr['other_route']} of the other route", flush=True)
@@ -2200,7 +2200,7 @@ def main():
         row = _redact(row, typed, hid)
         with open(led, "a", encoding="utf-8") as fh: fh.write(_json.dumps(row, default=str) + "\n")
         print(f"report: {r['out']} | bundle: {bundle_path} | evidence ledger: {led} (one row appended)")
-        try:   # PUBLIC-WORDING (2026-12-31): every page and table this run wrote, and the bundle, pass the wording filter last
+        try:   # PUBLIC-WORDING : every page and table this run wrote, and the bundle, pass the wording filter last
             import glob as _gpw; _stem = os.path.splitext(os.path.abspath(a.out))[0]; _left = 0
             for _pf in sorted(set(_gpw.glob(_stem + '*.html') + _gpw.glob(_stem + '*.csv') + _gpw.glob(os.path.splitext(bundle_path)[0].replace('_bundle', '') + '*.html'))): _left += _PW.scrub_file(_pf)
             _ob = _json.load(open(bundle_path)); _ob = _PW.scrub_obj(_ob); _ob['public_wording'] = dict(rule='no status labels and no barred words on any page or in the bundle', leftover=_left)

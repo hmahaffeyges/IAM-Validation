@@ -1,48 +1,48 @@
-"""The atlas layers read as readings (wiring edit 2026-12-10, family: the atlas layers; register ### WIRE-ATLAS-LAYERS).
+"""The atlas layers read as readings (wiring edit, family: the atlas layers; register ### WIRE-ATLAS-LAYERS).
 
 Every layer is read from Atlas_IAMCell_v3 through stage_iamcell_atlas (manifest size and sha256 checked before any read; no fallback to an
 older atlas). Every law number comes from the law module (stage_law_constants) through its own functions; nothing here is fitted and no
-control samples enter. One stage call, read(), writes the bundle key atlas_layers:
+control samples enter. One stage call, read, writes the bundle key atlas_layers:
 
-  constitutive_background  maintenance error rate at the constitutively methylated background: the CpGs every classed atlas cell holds
-                           (tier0/percell_ref_v3.npz, array allheld; at least 50 classed cells, none bare or loose). Since 2026-12-11 (A4) the
+  constitutive_background maintenance error rate at the constitutively methylated background: the CpGs every classed atlas cell holds
+                           (tier0/percell_ref_v3.npz, array allheld; at least 50 classed cells, none bare or loose). Since (A4) the
                            sample's qualifying molecules lying wholly there, read on the counter's EXACT expectation (F702: each call at each
                            present cell's per-call loss from EPS_DOMAIN at the CpG's own looseness and the cell's L, mixed by share x P(qualify)),
                            on the atlas laboratory's term, A_CONTROL_FREE(observed rate, exact expected rate); its counting standard
                            error; the operating half-width OPERATING_HALFWIDTH(se of ln reading, SD_PERSON_LN_HELD); an exceedance when the
                            reading lies beyond it. It reads whatever DNA is present without naming its cell.
-  identifier_stack         per atlas cell, signal stacking over its stable identifiers (tier0/identifiers_stable.parquet: identifiers that
+  identifier_stack per atlas cell, signal stacking over its stable identifiers (tier0/identifiers_stable.parquet: identifiers that
                            are stable across persons with brilliance at 30 calls of at least 1): the matched filter
                                f = sum_i w_i sgn(l_i - o_i) (k_i - n_i o_i) / sum_i w_i n_i |l_i - o_i|
                            with w_i = brill10 (the atlas's stacking weight), l_i the law's level for the cell (law_level), o_i the other
                            cells' mean (others_mean, measured layout), k_i of n_i the sample's methylated calls; the counting error of f;
                            S_X = sum_i w_i k_i (the weighted written calls) beside its value with none of the cell's DNA, sum_i w_i n_i o_i.
-  person_covariance        each cell's correlation of person differences at lags 1, 2, 5, 10, 25, 50, 100 CpGs (tier0/dictionary.json,
+  person_covariance each cell's correlation of person differences at lags 1, 2, 5, 10, 25, 50, 100 CpGs (tier0/dictionary.json,
                            person_covariance_by_lag; measured by role, from noise map 1 with the counting part removed on the diagonal), and
                            the factor by which a sum over n consecutive CpGs carries person variance, 1 + 2 sum_{k<n} (1 - k/n) rho(k), at
                            the chain's pixel size (rho between measured lags held at the nearer measured lag below; beyond 100 CpGs at the
                            value at 100).
-  noise_source             each cell's person variance (tier1 sigma2): its own donor halves, or borrowed from the cells with halves in the
+  noise_source each cell's person variance (tier1 sigma2): its own donor halves, or borrowed from the cells with halves in the
                            same (class, level decile, territory) (tier0/libraries.csv: a cell's used libraries carry both halves A and B).
-  set_aside                the sample's calls on each mask bit of tier1 sites (bits named in tier0/dictionary.json mask_bits); the readings
+  set_aside the sample's calls on each mask bit of tier1 sites (bits named in tier0/dictionary.json mask_bits); the readings
                            above leave out chrX, chrY, chrM and allelic candidates (sex chromosomes are read on their own tracks; an allelic
                            half is a fact of the genome, not the upper fixed point).
-  lab_split                the laboratory-split map (tier0/labsplit; the atlas laboratory against a second laboratory, GSE173787, on the same
+  lab_split the laboratory-split map (tier0/labsplit; the atlas laboratory against a second laboratory, GSE173787, on the same
                            cell types): per cell type the mean z^2 per side, the share of units with |z| > 3 and the held-side ln ratio, and
                            the Locator's called places annotated with each cell type's z at their unit (z = d / sqrt(counting + person
                            variance), per unit of the Law Sphere). It calibrates the laboratory term: a uniform shift is the laboratory's
                            term; places where z is large are where a regional calibration would apply.
-  purity_rule              rule K18 (F663): coefficients read across a type's atlas libraries use only libraries at purity >= PURITY_MIN
-                           (tier0/libraries.csv); the libraries left out are named (wiring 2026-12-11). Applied in noise_source here and in
+  purity_rule rule K18 (F663): coefficients read across a type's atlas libraries use only libraries at purity >= PURITY_MIN
+                           (tier0/libraries.csv); the libraries left out are named (wiring). Applied in noise_source here and in
                            stage_lawprint.type_points; the dictionary's per-cell numbers (L, kappa, covariance) were built by the atlas v3 from
                            libraries at purity >= 0.85 (its README).
-  loose_firm_domains       AT11 (wiring 2026-12-11; A4, A5): EACH present cell on its own layout: its loose domains x_c > L_STAR = 1/e and firm
+  loose_firm_domains AT11 (wiring; A4, A5): EACH present cell on its own layout: its loose domains x_c > L_STAR = 1/e and firm
                            domains x_c < L_STAR, each spanning >= DOMAIN_MIN_BP; at the CpGs the cell holds inside each kind, the sample's
                            qualifying molecules lying wholly there read on the counter's exact expectation (every present cell at its own share
                            and atlas law level), A_CONTROL_FREE, with its counting error and operating half-width.
-  bare_runs                AT12 (wiring 2026-12-11; A8): runs of >= RUN_MIN_CPGS CpGs bare in every present cell; the sample's stray writing
+  bare_runs AT12 (wiring; A8): runs of >= RUN_MIN_CPGS CpGs bare in every present cell; the sample's stray writing
                            there, less the islands meter's excess (stage_percell_law.meter_excess), against the atlas's law level mixed in the shares.
-  published_tables         A6 (2026-12-11): the columns and row counts of the published tier0 loose_domains, runs and dict_runs tables (for the
+  published_tables A6 : the columns and row counts of the published tier0 loose_domains, runs and dict_runs tables (for the
                            comparison with the chain-formed domains and runs, on Google).
 """
 import os, json
@@ -51,9 +51,9 @@ import stage_law_constants as LC
 import stage_iamcell_atlas as V3
 
 BLACKLIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Mappability_Blacklist", "hg19-blacklist.v2.bed.gz")
-BLACKLIST_BIT, BLACKLIST_NAME = 64, "ENCODE Blacklist v2 (problematic regions)"   # 2026-12-14: regions where reads pile up or cannot be placed uniquely
+BLACKLIST_BIT, BLACKLIST_NAME = 64, "ENCODE Blacklist v2 (problematic regions)"   # regions where reads pile up or cannot be placed uniquely
 SET_ASIDE_NAMES = ("chrX", "chrY", "chrM", "allelic candidate", BLACKLIST_NAME)   # names of the mask bits set aside from autosomal readings
-PURITY_MIN = 0.85   # rule K18 (F663, 2026-12-08): a coefficient read across a type's atlas libraries uses only libraries at this purity or above (a rule, not a law value)
+PURITY_MIN = 0.85   # rule K18 (F663): a coefficient read across a type's atlas libraries uses only libraries at this purity or above (a rule, not a law value)
 
 
 def _dictionary(r):
@@ -152,7 +152,7 @@ def _exact_read(mols, idx, E, step, conv=None):
     idx = np.asarray(idx, np.int64)
     if not len(idx): return dict(status="NOT_ASSESSABLE", reason="no qualifying molecule lies wholly in these CpGs", molecules=0)
     sub = {k: np.asarray(mols[k])[idx] for k in ("w", "iso", "length")}
-    rx = LS.exact_ratio(LS.exact_sums(sub, np.asarray(E, float)[idx], np.zeros(len(idx), np.int64), 1, step=step), conv=conv)   # 2026-12-25: measured non-conversion only
+    rx = LS.exact_ratio(LS.exact_sums(sub, np.asarray(E, float)[idx], np.zeros(len(idx), np.int64), 1, step=step), conv=conv)   # measured non-conversion only
     if rx is None: return dict(status="NOT_ASSESSABLE", reason="nothing is expected on these molecules", molecules=float(sub["w"].sum()))
     A = float(LC.A_CONTROL_FREE(rx["rate_obs"], rx["rate_exp"])); se = float(LC.A_CONTROL_FREE(rx["raw_se"], 1.0))
     out = dict(status="OK", maintenance_error_rate=rx["rate_obs"], law_rate_exact=rx["rate_exp"], reading=round(A, 4), reading_se=round(se, 4),
@@ -179,7 +179,7 @@ def _exact_cells(shares, D):
 
 def constitutive_background(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=None):
     """Maintenance error rate at the CpGs every classed atlas cell holds (all-held; tier0/percell_ref_v3.npz), read on the counter's EXACT
-    expectation (F702; A4, wiring 2026-12-11): the sample's qualifying molecules (stage_law_sphere.held_molecules) lying wholly in the all-held
+    expectation (F702; A4, wiring): the sample's qualifying molecules (stage_law_sphere.held_molecules) lying wholly in the all-held
     CpGs; each call at each present cell's per-call loss q, q = EPS_DOMAIN(x, L) at the CpG's own domain looseness x (atlas v3 x250) and
     the cell's own loose share L (tier0 dictionary), mixed over cells by share x P(qualify) (stage_law_sphere.expect_molecules); observed isolated
     losses over that expectation, on the atlas laboratory's term (A_CONTROL_FREE). Cell types differ by layout only; no control samples. The
@@ -246,7 +246,7 @@ def identifier_stack(Ccpg, r, mk=None, aside=0, cells=None, table=None, shares=N
     if cells is not None:
         want = {str(c).strip().lower() for c in cells}; ok &= np.array([str(c).strip().lower() in want for c in cell])
     i, l, o, w, cell = i[ok], l[ok], o[ok], w[ok], cell[ok]
-    # FIN-B7 (2026-12-12): the background at each identifier is what THIS sample's other cells give there: the share-weighted law level of the
+    # FIN-B7 : the background at each identifier is what THIS sample's other cells give there: the share-weighted law level of the
     # present cells other than the identifier's own cell (the Deconvolver's shares, renormalised without that cell), as stack_z (B19) reads
     # against the sample without the cell. The atlas's others_mean (an unweighted mean over every other cell type) is used only where that
     # cannot be formed (no shares, no law_level layer, or no other present cell with a law level there), and the record says how many.
@@ -330,7 +330,7 @@ def correlated_chi2_var(cpg, S, f, v, rho):
 
 
 def apply_set_aside(Ccpg, r=None):
-    """Decision D8 (2026-12-10): the sex chromosomes, chrM and allelic candidates leave every per-CpG law reading (Law Sphere, Locator, each
+    """Decision D8 : the sex chromosomes, chrM and allelic candidates leave every per-CpG law reading (Law Sphere, Locator, each
     cell), as the atlas-layer readings already do: a 1/2 from an allele is not the coin flip. The sample's calls on each mask bit are recorded
     first (set_aside_calls), then every count array of the per-CpG counter is set to 0 at the set-aside CpGs, in place (the identification by
     address has already read them). Returns the record; key '_mask' carries the per-CpG mask bits for the atlas-layer readings."""
@@ -377,7 +377,7 @@ def person_covariance(r, cells=None, block=None):
 
 def noise_source(r, cells=None):
     import pandas as pd
-    L, prule = purity_rule(r)   # rule K18 (wiring 2026-12-11): the person variance's source is read from the libraries at purity >= PURITY_MIN
+    L, prule = purity_rule(r)   # rule K18 (wiring): the person variance's source is read from the libraries at purity >= PURITY_MIN
     halves = L.groupby("cell")["half"].apply(lambda s: set(str(x) for x in s.dropna()))
     out = {}
     for c, s in halves.items():
@@ -451,7 +451,7 @@ def bare_runs_of(cls_row, min_cpgs=RUN_MIN_CPGS):
 
 
 def run_places(RP, meter=0.0, top=300, fdr=0.05):
-    """Each unmethylated run as a place (2026-12-14): stray marks observed against the law's stray level mixed in the shares (plus the
+    """Each unmethylated run as a place : stray marks observed against the law's stray level mixed in the shares (plus the
     conversion meter), counting z with a binomial variance, Benjamini-Hochberg at fdr on the gain side; the top runs by z, with chromosome and
     hg19 span, for the where table. Counting only: the person-to-person width and overdispersion are not in this z (marked)."""
     from scipy.stats import norm
@@ -468,7 +468,7 @@ def run_places(RP, meter=0.0, top=300, fdr=0.05):
 
 def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=None):
     """AT11 and AT12 on the sample, from the atlas v3 layout of its present cells (tier1 x250, cls, law_level; tier0 percell_ref_v3.npz).
-    loose_firm_domains  EACH present cell on its OWN layout (A5, wiring 2026-12-11): the cell's loose domains are stretches where its own domain
+    loose_firm_domains EACH present cell on its OWN layout (A5, wiring): the cell's loose domains are stretches where its own domain
                         looseness x_c > L_STAR = 1/e spanning >= DOMAIN_MIN_BP, its firm domains x_c < L_STAR likewise; in each kind, at the
                         CpGs the cell holds (cls 1), the sample's qualifying molecules lying wholly there are read on the counter's EXACT
                         expectation (F702; A4): each call at each present cell's per-call level from the atlas law level (held: q with
@@ -476,7 +476,7 @@ def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=Non
                         (stage_law_sphere.expect_molecules); reading = A_CONTROL_FREE(observed rate, exact expected rate), its counting
                         error, operating half-width and exceedance. The cell is read at its own share: the expectation mixes every present
                         cell at its share; the law expects looser domains to hold less, so both kinds read 1 at the reference point.
-    bare_runs           runs of >= RUN_MIN_CPGS CpGs bare in every present cell (unclassed bridged): the sample's methylated calls over calls
+    bare_runs runs of >= RUN_MIN_CPGS CpGs bare in every present cell (unclassed bridged): the sample's methylated calls over calls
                         there, LESS the islands meter's excess (A8: stage_percell_law.meter_excess at the all-bare CpGs of percell_ref_v3, the
                         laboratory's false marks), over the law's stray level (the atlas law level, STRAY_DOMAIN at each cell's layout) mixed in
                         the shares; 1 = the law's stray writing, right of 1 more writing. Runs unique to one cell are read per cell (each_cell).
@@ -489,7 +489,7 @@ def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=Non
     meth = np.asarray(Ccpg["meth_a"], float) + np.asarray(Ccpg["meth_b"], float); calls = np.asarray(Ccpg["calls_a"], float) + np.asarray(Ccpg["calls_b"], float)
     n = len(calls) - 2
     acc = {c: {k: dict(domains=0, cpgs_in_domains=0, held_cpgs=0, idx=[]) for k in ("loose", "firm")} for c in sorted(fx)}
-    R = dict(runs=0, cpgs=0, M=0.0, N=0.0, MN=0.0); RP = []   # RP: each run as a place (2026-12-14)
+    R = dict(runs=0, cpgs=0, M=0.0, N=0.0, MN=0.0); RP = []   # RP: each run as a place 
     have = mols is not None and len(mols["length"]) > 0
     if have: n_mol = len(mols["length"]); E = np.full(n_mol, np.nan); step = LS.exact_step(n_mol)
     chroms = sorted(f_.split("/")[-1][len("x250_"):-len(".parquet")] for f_ in V3.manifest(r) if f_.startswith("tier1/x250/"))
@@ -544,7 +544,7 @@ def domains_and_runs(Ccpg, r, mk=None, aside=0, shares=None, mols=None, conv=Non
         ab = np.sort(np.asarray(np.load(V3.tier0("percell_ref_v3.npz", r=r))["allbare"], np.int64)); ab = ab[(ab >= 1) & (ab <= n)]
         isl = PL.meter_excess(dict(site_calls=calls[ab], site_meth=meth[ab]), dict(allbare=ab), f, PL.cell_params(cells, r=r), r=r)
         runs["island_excess"] = {("island_excess" if k == "meter" else k): v for k, v in isl.items() if k != "what"}   # a reading, never subtracted
-        mt = PL.meter_conversion(conv)   # 2026-12-12: only the conversion check is removed
+        mt = PL.meter_conversion(conv)   # only the conversion check is removed
     except Exception as e: mt = dict(meter=0.0, status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     runs["meter"] = mt
     runs.update(run_places(RP, float(mt.get("meter") or 0.0)))
@@ -559,7 +559,7 @@ PUBLISHED_TABLES = ("loose_domains.parquet", "runs.parquet", "dict_runs.parquet"
 
 
 def published_tables(r=None, tables=PUBLISHED_TABLES, rows=False):
-    """A6 (wiring 2026-12-11): the atlas v3's published tier0 tables of loose domains and of held and bare runs, read through the manifest
+    """A6 (wiring): the atlas v3's published tier0 tables of loose domains and of held and bare runs, read through the manifest
     (stage_iamcell_atlas.tier0: size and sha256), reported by their columns (name and type) and row count from the Parquet metadata, nothing
     loaded. With rows=True also returns the tables as DataFrames, for the comparison with the chain-formed domains and runs (domains_and_runs),
     which runs on Google; the chain keeps its own domains and runs until that comparison is read. Returns the record (and the frames)."""
@@ -579,7 +579,7 @@ def published_tables(r=None, tables=PUBLISHED_TABLES, rows=False):
 
 def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_mask=None, set_aside=None, mols=None, conv=None):
     """The atlas-layers readings for one sample (bundle key atlas_layers). Ccpg: the per-CpG counts (stage_law_sphere.count_pat_cpg); mols: the
-    counter's qualifying molecules (stage_law_sphere.held_molecules) for the readings on the counter's exact expectation (A4, 2026-12-11)."""
+    counter's qualifying molecules (stage_law_sphere.held_molecules) for the readings on the counter's exact expectation (A4)."""
     r = V3.root(r)
     if r is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)")
     out = dict(status="OK", atlas="Atlas_IAMCell v3")
@@ -601,16 +601,16 @@ def read(Ccpg, r=None, shares=None, where=None, block=None, n_units=None, cpg_ma
                     ("person_covariance", lambda: person_covariance(r, named, block)),
                     ("noise_source", lambda: noise_source(r, named)),
                     ("lab_split", lambda: lab_split(r, where, n_units)),
-                    ("purity_rule", lambda: purity_rule(r)[1]),   # rule K18 (wiring 2026-12-11)
-                    ("published_tables", lambda: published_tables(r))):   # A6 (2026-12-11): columns of the published domain and run tables
+                    ("purity_rule", lambda: purity_rule(r)[1]),   # rule K18 (wiring)
+                    ("published_tables", lambda: published_tables(r))):   # A6 : columns of the published domain and run tables
         try: out[key] = fn()
         except Exception as e: out[key] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
-    try: out["loose_firm_domains"], out["bare_runs"] = domains_and_runs(Ccpg, r, mk, aside, shares=shares, mols=mols, conv=conv)   # AT11, AT12 (wiring 2026-12-11; A4, A5, A8)
+    try: out["loose_firm_domains"], out["bare_runs"] = domains_and_runs(Ccpg, r, mk, aside, shares=shares, mols=mols, conv=conv)   # AT11, AT12 (wiring; A4, A5, A8)
     except Exception as e: out["loose_firm_domains"] = out["bare_runs"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     return out
 
 
-# ===== WIRE_ARRAY_ATLAS (2026-12-12): the atlas-layer rows' bundle keys on every sample =====
+# ===== WIRE_ARRAY_ATLAS : the atlas-layer rows' bundle keys on every sample =====
 ROW_KEYS = (("purity_rule", "library purity rule for coefficients"),
             ("loose_firm_domains", "loose and firm domains at l* = 1/e"),
             ("bare_runs", "bare runs shared by every present cell"))
@@ -618,8 +618,8 @@ ROW_KEYS = (("purity_rule", "library purity rule for coefficients"),
 
 def ensure_keys(o, why):
     """The library purity rule, the loose and firm domains and the bare runs write their keys under the bundle key atlas_layers on every
-    sample. Keys read() wrote are kept exactly as written. When atlas_layers is absent (an array sample, a sample without its molecules as
-    a .pat file) it is written status NOT_RUN with the reason `why`, and each of the three keys NOT_RUN with the same reason; when
+    sample. Keys read wrote are kept exactly as written. When atlas_layers is absent (an array sample, a sample without its molecules as
+    a.pat file) it is written status NOT_RUN with the reason `why`, and each of the three keys NOT_RUN with the same reason; when
     atlas_layers is present but did not reach a key (the atlas not available, or a stage error), that key is written NOT_RUN with the
     stage's own status and reason. Returns {"atlas_layers.<key>": reason} for the keys written here."""
     al = o.get("atlas_layers"); done = {}
@@ -633,7 +633,7 @@ def ensure_keys(o, why):
     return done
 
 
-# ===== K17 (decision 2026-12-11): the atlas column calibration on Atlas_IAMCell_v3, the law module's one laboratory term, the k = 2 rule =====
+# ===== K17 (decision): the atlas column calibration on Atlas_IAMCell_v3, the law module's one laboratory term, the k = 2 rule =====
 CAL_V1 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Atlas_Law_Calibration", "atlas_law_calibration_v1.json")
 CAL_V3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Atlas_Law_Calibration", "atlas_law_calibration_v3.json")
 
@@ -642,7 +642,7 @@ def _u_median(n, width, draws=200000, seed=20261211):
     rng = np.random.default_rng(seed); return float(np.std(np.median(rng.normal(0.0, width, (draws, int(n))), 1)))
 
 def column_calibration_build(per_library, out=CAL_V3):
-    """K17 (decision 2026-12-11; planted test W_OWED_K17: false flags 0.0447 against 0.0455, detection 0.984 against the analytic 0.983).
+    """K17 (decision; planted test W_OWED_K17: false flags 0.0447 against 0.0455, detection 0.984 against the analytic 0.983).
     per_library: rows with gsm, cell and reading, each atlas v3 library's maintenance reading on the law (observed isolated-loss rate over the
     counter's exact expectation, divided by the law module's ATLAS_TERM_LAW; 1 on the law). Per column: the median reading, its standard
     uncertainty u (ln scale) from the number of libraries and the measured person width SD_PERSON_LN_HELD, and the flag: off the law when
@@ -668,7 +668,7 @@ def column_calibration(path=None):
     return rec
 
 def valley_witness(Ccpg, called, held_read, stray=0.013, r=None):
-    """A witness for each called cell (ID-TOOLBOX stage 6, 2026-12-13): the sample's level over the cell's own unique bare valleys (runs.parquet:
+    """A witness for each called cell (ID-TOOLBOX stage 6): the sample's level over the cell's own unique bare valleys (runs.parquet:
     kind bare, size valley (>= 5 kb), unique), where every other cell holds. Present at share f, the cell lowers that level from the held axis's
     read toward the stray level by about f (held - stray). drop = held_read - level; z = drop / its binomial SE; the witness supports the
     cell when z >= 2. held_read: the calibration line's held-axis read in this sample (it carries any background), so the drop is the cell's own."""

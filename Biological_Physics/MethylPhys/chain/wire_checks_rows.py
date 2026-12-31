@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wire_checks_rows.py - planted checks of the rows round (build 2026-12-12, tag WIRE_ROWS): V03, D09, J03, T10.
+"""wire_checks_rows.py - planted checks of the rows round (build, tag WIRE_ROWS): V03, D09, J03, T10.
 Each check's question, options and bars are written in its docstring BEFORE its first run; a failure is a cause to find in the code, never a
 bar to move. Verdicts use the agreed comparisons at k = 2 (compare, differs_from_zero, a rate within 2 binomial standard errors of its
 expected value). Every law value comes from stage_law_constants; synthetic data only.
@@ -32,14 +32,14 @@ def W_LAG(seeds=40, n_cpg=3000, depth=10, tau=0.8, L=0.16, cycle=24.0):
     EPS_LAB(EPS_DOMAIN(x, L))); time points 0.25, 0.5, 1, 2, 4, 8, 16 h; calls per CpG and time Poisson(10); marked calls binomial at
     (1 - q_i)(1 - exp(-t / tau)), tau planted 0.8 h (a test value, no physical claim); 40 seeds.
     BARS (written before the first run):
-      a1  mean read tau over seeds compare 0.8 within 2 sem.
-      a2  share of seeds with |tau_read - 0.8| <= 2 se_read compare P_IN (0.9545) within 2 binomial se.
-      b1  law arm: mean late-plateau loss ratio compare 1 within 2 sem.
-      b2  mature loss planted at 1.3 x each CpG's law loss: mean (ratio - known) compare 0 within 2 sem, known = each seed's planted expected
+      a1 mean read tau over seeds compare 0.8 within 2 sem.
+      a2 share of seeds with |tau_read - 0.8| <= 2 se_read compare P_IN (0.9545) within 2 binomial se.
+      b1 law arm: mean late-plateau loss ratio compare 1 within 2 sem.
+      b2 mature loss planted at 1.3 x each CpG's law loss: mean (ratio - known) compare 0 within 2 sem, known = each seed's planted expected
           late losses over the layer's own expected late losses at its read tau; and the mean ratio exceeds 1 by more than 2 sem.
-      c   lag_loss at the read tau and a 24 h cycle equals (1/2)(1/T_c) of the numerical integral of P exp(-t / tau) over one cycle to a
+      c lag_loss at the read tau and a 24 h cycle equals (1/2)(1/T_c) of the numerical integral of P exp(-t / tau) over one cycle to a
           relative 1e-8; without a cycle time the share reads NOT_READ and lag_loss is 0.
-      d   no time course: NOT_AVAILABLE; no retired name or 'healthy' in any record.
+      d no time course: NOT_AVAILABLE; no retired name or 'healthy' in any record.
     Choice rule: O2 if every bar is met (main has nothing: not wired); else not wired and the failure reported."""
     import stage_sphere_inputs as SI, stage_law_constants as LC, stage_law_sphere as LS
     from scipy.integrate import quad
@@ -97,12 +97,12 @@ def W_D09(seeds=8, L=0.16, kappa=0.8, meter=0.003):
     meter, x each unit's counted reach-60 looseness; departure arm: the law's stray level x (1 + 0.7 exp(-d / 3.4)) + meter, d the units to
     the nearest held unit. 8 seeds per arm; bootstrap 200 over 200 unit blocks.
     BARS (written before the first run):
-      B1  law arm: mean over seeds of the difference in b (observed minus law) compare 0 within 2 sem.
-      B2  law arm: per seed, Pearson chi-square of the observed per-distance strays against the law's expected (d = 1..30, distances with
+      B1 law arm: mean over seeds of the difference in b (observed minus law) compare 0 within 2 sem.
+      B2 law arm: per seed, Pearson chi-square of the observed per-distance strays against the law's expected (d = 1..30, distances with
           calls); its mean over seeds compare the mean number of distances with calls (its expectation) within 2 sem.
-      B3  departure arm: every seed's difference in b differs from zero at k = 2 by its own bootstrap uncertainty (8/8), and is positive.
-      B4  law arm: sd over seeds of the difference in b over the mean bootstrap uncertainty lies in 1 +/- 2/sqrt(2 (8 - 1)).
-      B5  no retired name or 'healthy' in any record.
+      B3 departure arm: every seed's difference in b differs from zero at k = 2 by its own bootstrap uncertainty (8/8), and is positive.
+      B4 law arm: sd over seeds of the difference in b over the mean bootstrap uncertainty lies in 1 +/- 2/sqrt(2 (8 - 1)).
+      B5 no retired name or 'healthy' in any record.
     Choice rule: the machinery is accepted if B1-B5 are met; the row's option stays O1 (as on main, not on the button) until the job reads
     the atlas libraries; met there: O2 (retired as a separate reading); not met: O1 stays research."""
     import stage_neighbor_protection as NP
@@ -138,9 +138,9 @@ def W_J03(n=200):
     blood shares Dirichlet(1) over the groups, foreign share 0, 0.02, 0.05 (200 arrays each); per-site noise normal at the fit's own s_i
     (s_for at the template level with the per-site uncertainties SU), not clipped, so the planted answer is exact.
     BARS (written before the first run):
-      B1  false calls at share 0 compare each line's one-sided normal rate (O1 1 - Phi(3), O2 1 - Phi(2)) within 2 binomial se.
-      B2  at share 0.05, coverage of f +/- 2 se compare P_IN within 2 binomial se (the fit's own uncertainty; the same for both lines).
-      B3  detection at 0.02 and 0.05 reported; one line is better only if its detection differs from the other's at k = 2.
+      B1 false calls at share 0 compare each line's one-sided normal rate (O1 1 - Phi(3), O2 1 - Phi(2)) within 2 binomial se.
+      B2 at share 0.05, coverage of f +/- 2 se compare P_IN within 2 binomial se (the fit's own uncertainty; the same for both lines).
+      B3 detection at 0.02 and 0.05 reported; one line is better only if its detection differs from the other's at k = 2.
     Choice rule: lines meeting B1 and B2; main (O1) wins ties; O2 only if O1 fails B1 or O2 is better by B3. Development flag either way."""
     import pandas as pd, stage_toolkit as DS
     T = DS._json("dev_foreign_placenta_EPIC_v1.json"); B = DS._bc(); sites = pd.Index(T["sites"])
@@ -195,11 +195,11 @@ def W_T10(R=200, boot=500):
     (ln normal at the law module's person width) and a cell-type offset (ln normal 0.05), shared by both routes; route a 200,000 and route b
     100,000 opportunities, losses binomial at the laboratory's level; readings A_CONTROL_FREE; null arm bias 0, bias arm ln 1.04 on route b.
     BARS (written before the first run):
-      B1  null arm: share of series whose bias is consistent with 0 at k = 2 compare P_IN within 2 binomial se.
-      B2  bias arm: mean bias over series compare ln 1.04 within 2 sem.
-      B3  null arm: 60 new libraries per series; mean share inside that series' limits compare the exact expected coverage of limits estimated
+      B1 null arm: share of series whose bias is consistent with 0 at k = 2 compare P_IN within 2 binomial se.
+      B2 bias arm: mean bias over series compare ln 1.04 within 2 sem.
+      B3 null arm: 60 new libraries per series; mean share inside that series' limits compare the exact expected coverage of limits estimated
           from 60 normal differences (independent quadrature) within 2 sem.
-      B4  no retired name or 'healthy' in the record; the command line writes the same record from a table.
+      B4 no retired name or 'healthy' in the record; the command line writes the same record from a table.
     Choice rule: O2 machinery accepted if B1-B4 are met; the commissioning record itself is written by the row's job on the stored atlas bundles
     (bias consistent with 0: the record; else the bias is stated and the routes stay development)."""
     import stage_cross_calibration as XC, tempfile, pandas as pd
@@ -236,12 +236,12 @@ def W_ROWS_WIRED():
     """The one button's WIRE_ROWS block (run_sample.py) runs the Law Sphere's input layers V01, V03, V04, V05 into bundle sphere_inputs. The
     block's own source is executed on a stand-in run record (o) and arguments (a); nothing is copied into the check.
     BARS (written before the first run):
-      a  no inputs given: sphere_inputs carries dyad_triple NOT_AVAILABLE, copy_lag NOT_AVAILABLE, donor_pressure NOT_AVAILABLE, each with a
+      a no inputs given: sphere_inputs carries dyad_triple NOT_AVAILABLE, copy_lag NOT_AVAILABLE, donor_pressure NOT_AVAILABLE, each with a
          reason; coin_by_type NOT_RUN when the Deconvolver detected no cell.
-      b  planted inputs: a nascent-strand table (the W_LAG world, seed 0) and a hairpin table on the law; copy_lag and dyad_triple read OK and
+      b planted inputs: a nascent-strand table (the W_LAG world, seed 0) and a hairpin table on the law; copy_lag and dyad_triple read OK and
          equal, number for number, a direct call of the stage function on the same pooled inputs.
-      c  coin_by_type lists exactly the cells whose 95 % interval lies above 0; donor_pressure OK with a given ratio.
-      d  no retired name or 'healthy' in sphere_inputs."""
+      c coin_by_type lists exactly the cells whose 95 % interval lies above 0; donor_pressure OK with a given ratio.
+      d no retired name or 'healthy' in sphere_inputs."""
     import types, tempfile, pandas as pd, stage_sphere_inputs as SI, stage_law_constants as LC, stage_law_sphere as LS
     code = _wired_block()
     if "sphere_inputs" not in code: return False, dict(reason="the WIRE_ROWS bundle block is not in run_sample.py")

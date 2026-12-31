@@ -1,4 +1,4 @@
-"""Atlas v2.1 use test U1 (reference profiles), scored ONCE by the sealed and amended bar (chain Stage A21), written 2026-10-16 before any
+"""Atlas v2.1 use test U1 (reference profiles), scored ONCE by the sealed and amended bar (chain Stage A21), written before any
 held-out array is read. The instrument's job: a healthy cell from any laboratory reads inside the atlas's range for that cell.
  1. For each atlas cell named in heldout_cell_map_v21.json: the 90 % posterior predictive interval at every site, from the fit's 100 saved draws
     of the cell's mean and donor spread, plus the measured laboratory spread (Stage A21 predictive_interval, kind 'array').
@@ -6,11 +6,11 @@ held-out array is read. The instrument's job: a healthy cell from any laboratory
     sites inside its cell's interval (Stage A21 u1_coverage).
  3. Per cell and platform family (450K, EPIC), all laboratories pooled: Stage A21 u1_verdict (>= 95 % of samples with coverage 0.80-0.97).
     Arrays whose cell is not in v2.1, and arrays with no calibrated file that passed Stage 1 and the identity check, are listed, not scored.
-Usage: python score_u1_v21.py <blocks dir> <shards dir> <out dir> [workers]   |   functions are reused by planted_u1_v21.py"""
-# Chain copy (2026-10-16) of doors/data/DEV_ATLAS_V21_01/score_u1_v21.py: the logic is unchanged; only where it finds its data folder.
+Usage: python score_u1_v21.py <blocks dir> <shards dir> <out dir> [workers] | functions are reused by planted_u1_v21.py"""
+# Chain copy of doors/data/DEV_ATLAS_V21_01/score_u1_v21.py: the logic is unchanged; only where it finds its data folder.
 import os, sys, json, glob, numpy as np, pandas as pd
 from multiprocessing import Pool
-HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(os.path.join(HERE, "../../..")); H = os.path.join(R, "Biological_Physics/MethylPhys/doors/data/DEV_ATLAS_V21_01")   # moved into the chain 2026-10-16 (rule 23b-e); data stay in the test folder
+HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(os.path.join(HERE, "../../..")); H = os.path.join(R, "Biological_Physics/MethylPhys/doors/data/DEV_ATLAS_V21_01")   # moved into the chain (rule 23b-e); data stay in the test folder
 sys.path.insert(0, HERE); import stage_atlas_commission as A21; import stage_q2_selfref as Q2
 def family(p): return "EPIC" if "EPIC" in str(p) else "450K"
 def _block(args):
@@ -41,7 +41,7 @@ def score(samples, cmap, IV, shards):
 if __name__ == "__main__":
     blocks, shards, out = sys.argv[1:4]; w = int(sys.argv[4]) if len(sys.argv) > 4 else 8; os.makedirs(out, exist_ok=True)
     S = pd.read_csv(os.path.join(H, "atlas_v21_heldout_samples.csv")); S = S[S.role.str.startswith("held-out")]
-    # each sample's calibrated array file, as recorded by the identity check (2026-10-14): base = shard name; status ok = passed Stage 1 and identity
+    # each sample's calibrated array file, as recorded by the identity check : base = shard name; status ok = passed Stage 1 and identity
     I = pd.read_csv(os.path.join(H, "identity_v21_arrays.csv")); I = I[(I.set != "build") & (I.status == "ok")][["sample", "series", "base"]]
     S = S.merge(I, on=["sample", "series"], how="left")   # run 1 looked for <sample>.parquet and found none; nothing was scored
     cmap = json.load(open(os.path.join(H, "heldout_cell_map_v21.json")))["map"]

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""wire_checks_defects.py - planted checks of the chain-defect patch (2026-12-11). Registered in wire_checks.py; also runs alone:
-python3 wire_checks_defects.py [NAME ...]. Synthetic inputs with KNOWN answers, small (well under a minute each, < 1 GB). Bars written before the
+"""wire_checks_defects.py - planted checks of the chain-defect patch. Registered in wire_checks.py; also runs alone:
+python3 wire_checks_defects.py [NAME...]. Synthetic inputs with KNOWN answers, small (well under a minute each, < 1 GB). Bars written before the
 first run (results note of the patch).
-W_SPHERE_TOOLS  the older Law Sphere path is retired (no card, no self-reference line, no typed stray or conversion values); sweep_v3 at the law
+W_SPHERE_TOOLS the older Law Sphere path is retired (no card, no self-reference line, no typed stray or conversion values); sweep_v3 at the law
                 module's own laboratory term equals reading_v3; the maintenance error rate x T is constant over a swept laboratory term (a pure
                 divisor); the law module's input is restored; a key that is not a run-time input is refused; fit_v3 returns its own curve's minimum.
-W_WINDOW_SPAN   the window reader counts windows in Law Sphere pixels and prints the kilobases each covers, on the genome and on the sample,
+W_WINDOW_SPAN the window reader counts windows in Law Sphere pixels and prints the kilobases each covers, on the genome and on the sample,
                 equal to brute force on a planted layout of irregular CpG spacing.
-W_WHERE_NAMES   the naming step adds both gene relations of the gene library (RefSeq and UCSC known genes) to every called place; array-blind
+W_WHERE_NAMES the naming step adds both gene relations of the gene library (RefSeq and UCSC known genes) to every called place; array-blind
                 count; without the library it says so and leaves the places unchanged.
-W_WHERE_GROUPS  the region families: per-group sums equal brute force; a planted group is called; groups on the law are not called beyond the
+W_WHERE_GROUPS the region families: per-group sums equal brute force; a planted group is called; groups on the law are not called beyond the
                 false discovery bound.
-W_WHERE_JUDGE   the judge lists exactly the readers that ran, with the false-discovery bound q x called, and 'changed' exactly where called > 0.
-W_FRAG_REF      the fragment family's sibling-marker count and level floor are read from the Deconvolver reference's record, not typed.
-W_PLANT_TOOL    the planted-copy generator (tools/plant_law_copy.py) keeps every molecule's layout and draws held calls at the law's per-call level."""
+W_WHERE_JUDGE the judge lists exactly the readers that ran, with the false-discovery bound q x called, and 'changed' exactly where called > 0.
+W_FRAG_REF the fragment family's sibling-marker count and level floor are read from the Deconvolver reference's record, not typed.
+W_PLANT_TOOL the planted-copy generator (tools/plant_law_copy.py) keeps every molecule's layout and draws held calls at the law's per-call level."""
 import os, sys, json, gzip, shutil, tempfile, subprocess
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -54,7 +54,7 @@ def W_SPHERE_TOOLS(seed=23):
     ok_b = json.dumps(S0[0]["whole"], sort_keys=True, default=str) == json.dumps(rec["whole"], sort_keys=True, default=str) and \
         json.dumps(S0[0]["jobs"], sort_keys=True, default=str) == json.dumps(rec["jobs"], sort_keys=True, default=str)
     Ts = [0.8, 1.0, 1.2]; S = LS.sweep_v3(Cc, umap, sh, "ATLAS_TERM_LAW", Ts, mols=HM, r=d, C=C)
-    # 2026-12-13 (register THE LABORATORY TERM ACTS ON HELD CALLS): T sits in the expectation on held calls, so the reading is never divided by T
+    # (register THE LABORATORY TERM ACTS ON HELD CALLS): T sits in the expectation on held calls, so the reading is never divided by T
     # (hold_vs_law equals hold_vs_law_raw at every T) and a larger T raises the expected losses, so the reading falls as T rises
     rel = [abs(x["whole"]["hold_vs_law"] / x["whole"]["hold_vs_law_raw"] - 1) for x in S]; hv = [x["whole"]["hold_vs_law"] for x in S]
     ok_c = all(r_ <= 1e-3 for r_ in rel) and all(hv[i] > hv[i + 1] for i in range(len(hv) - 1))

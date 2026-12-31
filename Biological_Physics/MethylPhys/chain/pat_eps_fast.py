@@ -1,4 +1,4 @@
-"""Whole-file copy error of a wgbstools .pat(.gz) by Stage Q's rule (stage_q_iam_a.pat_site_table), streamed: '.' calls dropped,
+"""Whole-file copy error of a wgbstools.pat(.gz) by Stage Q's rule (stage_q_iam_a.pat_site_table), streamed: '.' calls dropped,
 molecules with >= 6 calls and >= 80 % methylated qualify, interior call = opportunity, unmethylated interior call with both neighbouring
 calls methylated = isolated error; each line weighted by its molecule count. Usage: pat_eps.py FILE [label] -> one JSON line."""
 import sys, gzip, json

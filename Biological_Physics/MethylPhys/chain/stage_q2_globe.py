@@ -1,15 +1,15 @@
-"""The IAM-A globe (DEVELOPMENT, 2026-10-22; to-do step 29; not commissioned by our standards). IAM-A read region by region on the atlas's
+"""The IAM-A globe (DEVELOPMENT; to-do step 29; not commissioned by our standards). IAM-A read region by region on the atlas's
 globe, with no other person in the reading.
-  1. Counting: chain Stage Q2's own rule (stage_q2_selfref.count_pat), unchanged, but kept per place: on the .pat route the held error is
+  1. Counting: chain Stage Q2's own rule (stage_q2_selfref.count_pat), unchanged, but kept per place: on the.pat route the held error is
      counted on odd lines (molecules of at least 6 calls and at least 80 % methylated; an interior call that is unmethylated between two
      methylated calls is an isolated error), the methylation calls on even lines, exactly as count_pat splits them. Every CpG of the genome
-     belongs to its nearest IAM-Atlas v2.1 site along the genome (sites_sequencing_key.parquet, the sites' CpG index in the .pat files),
+     belongs to its nearest IAM-Atlas v2.1 site along the genome (sites_sequencing_key.parquet, the sites' CpG index in the.pat files),
      so every molecule counts and every count sits on the globe's own layout. The per-site sums add up to count_pat's genome totals exactly.
   2. The sample's own healthy value: the held error its own loose share predicts on the self-reference line (stage_q2_selfref.predict).
   3. The departure: blocks of 10 neighboring sites in the globe's order (the other globes' blocks); in each block, the errors counted against
      the errors predicted, in the block's own counting noise, z = (E - O p) / sqrt(O p (1 - p)); a block has changed beyond the 5 %
      family-wise line (report_globe_v4.FW_LINE), the other globes' rule.
-Functions: site_owner(), count_pat_sites(lines), departures(err, opp, p)."""
+Functions: site_owner, count_pat_sites(lines), departures(err, opp, p)."""
 import os, sys, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "MethylPhys_Interface")]
 import stage_q2_selfref as Q2
@@ -57,8 +57,8 @@ def departures(err, opp, p):
     z = (Eb - Ob * p) / np.sqrt(np.maximum(Ob * p * (1 - p), 1e-12)); line = FW_LINE(nb)
     return dict(order=order, measured=mi, blocks=nb, z=z, line=line, changed=np.abs(z) > line, opp_per_block=float(np.median(Ob)) if nb else 0.0, flag=FLAG)
 
-# ---------------------------------------------------------------- the full-genome globe (2026-10-22; author: the IAM-A globe's home)
-# Layout: hg19's autosomal CpGs in the .pat files' own index order (chr1..chr22, Stage Q2's HG19_CPGS; the X and Y are left off, as IAM-A's
+# ---------------------------------------------------------------- the full-genome globe 
+# Layout: hg19's autosomal CpGs in the.pat files' own index order (chr1..chr22, Stage Q2's HG19_CPGS; the X and Y are left off, as IAM-A's
 # loose share leaves them off, so a difference of sex is never drawn as a change), cut into regions of REGION
 # consecutive CpGs; region i of n at NESTED pixel floor(i * NPIX / n), NSIDE 256: the atlas globe's rule (sky_order_v21), applied to every
 # CpG instead of the array sites. Nothing is fitted; the layout needs no manifest.
@@ -101,14 +101,14 @@ def _z_pair(A, B):
 def _own_spread(z, ok):
     """The sample's (or pair's) own spread of region departures: MAD x 1.4826 over every drawn region, never below 1 (counting noise is the
     floor). Healthy regions differ from one another by nature as well as by counting; this measures both from the sample itself, as the
-    array globes scale by the sample's own spread (2026-10-22, step 2: counting noise alone lit 337 regions of a healthy sample)."""
+    array globes scale by the sample's own spread (step 2: counting noise alone lit 337 regions of a healthy sample)."""
     x = z[ok]; return max(1.0, float(1.4826 * np.median(np.abs(x - np.median(x))))) if len(x) else 1.0
 def _page_layers(z, ok, err_rate, meth, p, change_name, about_ref, scale=True):
     from report_globe_v4 import FW_LINE, _to_sky, _to_sky_extreme, _lookup, _png_b64, _jpg_b64, _vmask, key_css, HT, W
     from matplotlib.colors import ListedColormap
     nside = 256; npix = 12 * nside * nside; look = _lookup(nside); nb = int(ok.sum()); line = FW_LINE(nb)
     sp = _own_spread(z, ok) if scale else 1.0; z = z / sp; ch = ok & (np.abs(z) > line)
-    up_ = lambda v: v[(np.arange(npix, dtype=np.int64) * len(v)) // npix]   # every pixel of a region's span carries it (2026-10-22: step 4 drew one pixel per region, a sparse field of dots)
+    up_ = lambda v: v[(np.arange(npix, dtype=np.int64) * len(v)) // npix]   # every pixel of a region's span carries it (step 4 drew one pixel per region, a sparse field of dots)
     ex = np.where(ok, np.where(ch, z, 0.0), np.nan); dv = _to_sky_extreme(up_(ex), npix)[look].reshape(HT, W)
     a = np.clip(np.abs(dv) / 20, 0, 1); c = np.where(np.isfinite(dv), np.where(dv != 0, 128 + np.sign(dv) * np.round(48 + 79 * a), 128), 0)
     code = np.repeat(np.clip(c, 0, 255).astype(np.uint8)[..., None], 3, -1)

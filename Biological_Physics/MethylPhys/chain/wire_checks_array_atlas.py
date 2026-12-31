@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wire_checks_array_atlas.py - the planted check of WIRE_ARRAY_ATLAS (2026-12-12): the six array and atlas-layer rows on the one button.
+"""wire_checks_array_atlas.py - the planted check of WIRE_ARRAY_ATLAS : the six array and atlas-layer rows on the one button.
 Run alone: python3 wire_checks_array_atlas.py (or python3 wire_checks.py W_WIRE_ARRAY_ATLAS). Synthetic inputs only; no atlas file is read."""
 import os, sys, ast, json, copy, tempfile, types
 import numpy as np
@@ -18,7 +18,7 @@ def _block_source(path=RUN_SAMPLE, tag=TAG):
 
 
 def _run_block(src, o, args, seq, beta):
-    """Execute the marked block from run_sample.py on a planted bundle o, inside a function so locals() behaves as in main()."""
+    """Execute the marked block from run_sample.py on a planted bundle o, inside a function so locals behaves as in main."""
     code = "def _blk(a, o, seq, beta):\n" + "\n".join("    " + s for s in src.splitlines()) + "\n    return o\n"
     ns = {}; exec(compile(code, "run_sample.py:" + TAG, "exec"), ns); return ns["_blk"](args, o, seq, beta)
 
@@ -26,13 +26,13 @@ def _run_block(src, o, args, seq, beta):
 def W_WIRE_ARRAY_ATLAS():
     """The array address map, the Fisher-Rao angle from the expected state and the angle to the law's predicted state (array route), and the
     library purity rule, the loose and firm domains and the bare runs (atlas layers, sequencing route) on the one button. Bars, written
-    2026-12-12 before the first run (every bar must hold; no tolerance is involved except where stated):
+    before the first run (every bar must hold; no tolerance is involved except where stated):
     (a) wiring read from the source: run_sample.py calls array_globe and array_distance of stage_array_law and names array_law_projection
         in its array loop; it calls stage_atlas_layers.read; stage_atlas_layers.read writes the keys purity_rule, loose_firm_domains and
         bare_runs; the WIRE_ARRAY_ATLAS block appears exactly once (one opening, one closing marker, in that order) and calls ensure_keys of
         both modules.
     (b) the marked block itself, executed from run_sample.py's own text on planted bundles:
-        (b1) a .pat sample whose atlas layers ran (the read() record of (c)): the three array keys are written status NOT_RUN with the reason
+        (b1) a.pat sample whose atlas layers ran (the read record of (c)): the three array keys are written status NOT_RUN with the reason
              'an array reading: this sample was read by sequencing'; atlas_layers equals (deep) its record before; full_chain not_run gains
              exactly the three array keys;
         (b2) an array sample whose array route wrote its three records: those records are the same objects, unchanged (deep); atlas_layers
@@ -40,11 +40,11 @@ def W_WIRE_ARRAY_ATLAS():
              three atlas_layers.<key> entries;
         (b3) an array refused before its cell shares (refusal set, refusal_code PLATFORM_REFUSED): the three array keys NOT_RUN with a
              reason naming PLATFORM_REFUSED;
-        (b4) a .pat sample whose atlas_layers is status NOT_AVAILABLE with a reason: the three keys NOT_RUN, each reason naming NOT_AVAILABLE
+        (b4) a.pat sample whose atlas_layers is status NOT_AVAILABLE with a reason: the three keys NOT_RUN, each reason naming NOT_AVAILABLE
              and carrying the stage's reason;
         (b5) the block run a second time on (b1)-(b4) writes nothing new (the bundles deep-equal after the first run); nothing written
              carries a retired name or retired word (wire_checks._no_retired).
-    (c) read() on a planted atlas v3 (W_DOMAINS's synthetic atlas, plus a libraries.csv of four used libraries at purity 0.95, 0.95, 0.90
+    (c) read on a planted atlas v3 (W_DOMAINS's synthetic atlas, plus a libraries.csv of four used libraries at purity 0.95, 0.95, 0.90
         and 0.60) with one planted draw on the law: purity_rule status OK, 3 libraries kept, 1 left out (the one at 0.60); loose_firm_domains
         status OK with (domains, CpGs in domains) X loose (3, 9000), X firm (5, 21700), Y loose (2, 10000), Y firm (4, 20700); bare_runs
         status OK with (runs, CpGs) = (206, 1030): the layout W_DOMAINS plants.
@@ -70,7 +70,7 @@ def W_WIRE_ARRAY_ATLAS():
             and "_AWk.ensure_keys" in blk and "_ALk.ensure_keys" in blk)
     info["a"] = dict(array_calls={"array_globe", "array_distance"} <= attr_calls, projection_named="array_law_projection" in attrs,
                      atlas_layers_read=al_read, keys_in_read=keys_in_read, markers=marks)
-    # (c) read() on a planted atlas v3
+    # (c) read on a planted atlas v3
     d, P = WC._WDOM_atlas()
     pd.DataFrame(dict(gsm=["g1", "g2", "g3", "g4"], cell=["X", "X", "Y", "Y"], half=["A", "B", "A", "B"], purity=[0.95, 0.95, 0.90, 0.60],
                       condition=[""] * 4, use=[1, 1, 1, 1], flag=[""] * 4)).to_csv(f"{d}/tier0/libraries.csv", index=False)

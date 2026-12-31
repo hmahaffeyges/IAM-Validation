@@ -1,14 +1,14 @@
-"""stage_array_identify.py: identification in Planck's order on arrays (450K, EPIC v1, EPIC v2), with the evidence families (2026-12-14).
+"""stage_array_identify.py: identification in Planck's order on arrays (450K, EPIC v1, EPIC v2), with the evidence families.
 
 Arrays carry one level per probe and no molecules, so the sequence keeps what an array can support:
-  stage 1  masks: probes on chrX, chrY or unplaced leave the call (site_chromosomes, from the atlas's probe-to-CpG key)
-  stage 2  the calibration line is NOT applied: the array transfer curve is not solved, so arrays stay on IAM-Atlas v2.1 (measured on purified
+  stage 1 masks: probes on chrX, chrY or unplaced leave the call (site_chromosomes, from the atlas's probe-to-CpG key)
+  stage 2 the calibration line is NOT applied: the array transfer curve is not solved, so arrays stay on IAM-Atlas v2.1 (measured on purified
            cells); the record says so
-  stage 3  noise: each probe weighted by the reference's spread and the laboratory term (no reads, so no read halves)
-  stage 5  the call (stage_seq_atlas.deconvolve_called) on IAM-Atlas v2.1 with the unknown-cell column, the called-cell refit, the confirmation
+  stage 3 noise: each probe weighted by the reference's spread and the laboratory term (no reads, so no read halves)
+  stage 5 the call (stage_seq_atlas.deconvolve_called) on IAM-Atlas v2.1 with the unknown-cell column, the called-cell refit, the confirmation
            by each cell's own stacked contrast, the bounded posterior, lineages, the second method, reliability by injection, the confidence map,
            and the two marker halves (probes numbered by their CpG through the atlas's key)
-  stage 6  witnesses: the marker halves and the birthmark stack on the probes that carry a cell's stable identifiers (family 2); the Information
+  stage 6 witnesses: the marker halves and the birthmark stack on the probes that carry a cell's stable identifiers (family 2); the Information
            Sphere's with-and-without angle on the probes outside the call's markers (family 3). No molecule witnesses exist on arrays.
 An array's probe value is taken as an effective ARRAY_NEFF calls (a counting SD of 0.05 at a level of one half) where a count is needed."""
 import os, numpy as np, pandas as pd
@@ -40,7 +40,7 @@ def identify(beta, R, M, boot=200, seed=2026):
     except Exception: num = {m: None for m in keep}
     U = unknown_levels(R, keep)
     line = dict(status="NOT_APPLIED", reason="fewer than 50 fixed probes of either kind on this array")
-    try:   # stage 2 before the call (2026-12-14), as on sequencing: the array's level scale read on its own fixed probes, the probes every atlas
+    try:   # stage 2 before the call, as on sequencing: the array's level scale read on its own fixed probes, the probes every atlas
         # cell holds (all >= 0.85) or keeps unmethylated (all <= 0.10); their levels are not a cell's, so a platform offset or gain there is
         # the instrument's. The call reads a + g x beta. Without it, a platform offset is absorbed by cells whose levels sit mid-range.
         import stage_metaa_atlas as SA
@@ -102,9 +102,9 @@ NEEDED_LOW, NEEDED_HIGH, NEEDED_MIN_PROBES = 0.2, 0.7, 20
 
 
 def own_probe_line(b, E, mu_all):
-    """The array's level scale read on its own fixed probes (2026-12-14): probes every atlas cell holds (all >= 0.85) and probes every atlas cell keeps
+    """The array's level scale read on its own fixed probes : probes every atlas cell holds (all >= 0.85) and probes every atlas cell keeps
     unmethylated (all <= 0.10); the straight line that puts the array's medians there on the expected levels' medians. Returns (a, g, n_low, n_high)
-    with calibrated = a + g * level; (0, 1, ...) when either set has fewer than 50 probes."""
+    with calibrated = a + g * level; (0, 1,...) when either set has fewer than 50 probes."""
     hi = (mu_all >= 0.85).all(1); lo = (mu_all <= 0.10).all(1)
     if hi.sum() < 50 or lo.sum() < 50: return 0.0, 1.0, int(lo.sum()), int(hi.sum())
     yl, yh = float(np.median(b[lo])), float(np.median(b[hi])); el, eh = float(np.median(E[lo])), float(np.median(E[hi]))
@@ -112,10 +112,10 @@ def own_probe_line(b, E, mu_all):
     return el - g * yl, g, int(lo.sum()), int(hi.sum())
 
 
-NEEDED_CONTRAST = 0.3   # least difference between a cell's atlas level and the other called cells' level at a contrast probe (2026-12-14)
+NEEDED_CONTRAST = 0.3   # least difference between a cell's atlas level and the other called cells' level at a contrast probe 
 
 def array_needed(beta, shares, panel, intervals=None, min_probes=NEEDED_MIN_PROBES):
-    """The needed-share test on an array (ID-CONFIRM-STRICT, 2026-12-14). For each called cell c, the probes where c is unmethylated (atlas level
+    """The needed-share test on an array (ID-CONFIRM-STRICT). For each called cell c, the probes where c is unmethylated (atlas level
     <= 0.2) and every other atlas cell holds (>= 0.7): only c, or a tissue the atlas does not hold, lowers the level there. Where fewer than
     min_probes such probes exist (close relatives in the atlas), the probes where c's atlas level differs from the other called cells'
     share-weighted level by at least NEEDED_CONTRAST (0.3), either way: there the level moves with c's share alone among the called cells,
@@ -136,7 +136,7 @@ def array_needed(beta, shares, panel, intervals=None, min_probes=NEEDED_MIN_PROB
     for c, s in called.items():
         others = [k for k in MU.columns if k != c]
         U = (MU[c] <= NEEDED_LOW) & (MU[others] >= NEEDED_HIGH).all(1); basis = "every other atlas cell holds"
-        if int(U.sum()) < min_probes:   # 2026-12-14: with close relatives in the atlas few probes are this cell's alone; the question is whether
+        if int(U.sum()) < min_probes:   # with close relatives in the atlas few probes are this cell's alone; the question is whether
             oc_ = [k for k in called if k != c]   # it is needed beyond the OTHER CELLS CALLED in this sample, so contrast with them
             if oc_:   # probes where c differs from the other called cells' share-weighted level by at least NEEDED_HIGH - NEEDED_LOW, either way
                 _w = {k: called[k] for k in oc_}; _t = sum(_w.values()) or 1.0; _h = sum(MU[k] * (v / _t) for k, v in _w.items())

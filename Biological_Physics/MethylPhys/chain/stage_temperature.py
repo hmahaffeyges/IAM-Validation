@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Chain stage TL: the temperature law on single molecules (PRED-TEMPERATURE-01, PHY-057). Written 2026-10-17, before any read is opened.
+"""Chain stage TL: the temperature law on single molecules (PRED-TEMPERATURE-01, PHY-057). Written before any read is opened.
 
 The instrument's job: a plant grown colder reads a lower held error, by the amount the law fixes from the two temperatures alone.
-  law          ln[(1 - eps)/eps] = E/kT with E fixed  ->  log-odds(cold) / log-odds(warm) = T_warm / T_cold   (nothing fitted)
-  count        the chain's own counter (stage_q2_selfref.count_bam_region, Bismark XM), on the nuclear chromosomes only
-  meter        a site reads lost if it was lost and converted (eps(1 - c), c = conversion failure, read on the chloroplast) or held and misread
+  law ln[(1 - eps)/eps] = E/kT with E fixed -> log-odds(cold) / log-odds(warm) = T_warm / T_cold (nothing fitted)
+  count the chain's own counter (stage_q2_selfref.count_bam_region, Bismark XM), on the nuclear chromosomes only
+  meter a site reads lost if it was lost and converted (eps(1 - c), c = conversion failure, read on the chloroplast) or held and misread
                (s(1 - eps), s = the sequencer's own error on A/T bases), independently: p = eps(1 - c) + s(1 - eps).
                The counter's statistic is a known function g(p) of that per-site rate, set by the sample's own mix of calls per molecule
-               (n_hist); p = g^-1(held_err) is read through that response curve, then eps = (p - s)/(1 - c - s). (T2 synthetic run 1, 2026-10-17:
+               (n_hist); p = g^-1(held_err) is read through that response curve, then eps = (p - s)/(1 - c - s). (T2 synthetic run 1, 
                the plain subtraction held_err - s used for the tumor pairs over-corrects by about 9 % here, more than the effect sought.)
-  conversion   read on the chloroplast, which carries no methylation: the share of its CpG calls read methylated is the conversion failure
+  conversion read on the chloroplast, which carries no methylation: the share of its CpG calls read methylated is the conversion failure
                (in plants the non-CpG contexts are methylated, so the human non-CpG check does not apply)
-  pairs        one ratio per accession grown at both temperatures; the reading is the paired median with a bootstrap 95 % interval
+  pairs one ratio per accession grown at both temperatures; the reading is the paired median with a bootstrap 95 % interval
 Nothing here is fitted; the predicted ratio comes from the two temperatures."""
 import os, sys, collections, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -32,7 +32,7 @@ GRID = np.round(np.arange(0.002, 0.1201, 0.002), 4)
 def response(nh, grid=GRID, m=None, seed=None):
     """The counter's held-error statistic g(p) for qualifying molecules with this sample's calls-per-molecule mix nh (counts of QUALIFYING
     molecules by number of calls), each call lost with probability p, by the counter's own rule (Q2: at least QUAL_MIN_CALLS calls, at least
-    QUAL_MIN_METH of them held; isolated losses over interior calls). Exact (2026-10-18, LESSONS C23): with k losses among n calls placed at
+    QUAL_MIN_METH of them held; isolated losses over interior calls). Exact (LESSONS C23): with k losses among n calls placed at
     random, an interior call is an isolated loss with probability k(n-k)(n-k-1) / (n(n-1)(n-2)); summed over the qualifying k by the binomial.
     (m and seed are kept for callers of the earlier simulated curve and are not used.)"""
     from math import comb
@@ -98,7 +98,7 @@ def count_plant(bam, fa, workers=4, chroms=None, span=10_000_000):
     return out
 
 def score(pairs, t_cold_c, t_warm_c, boot=10_000, seed=1, tol=0.25):
-    """pairs: [(eps_corr_cold, eps_corr_warm), ...], one per accession grown at both. Bars (KISS, the instrument's job):
+    """pairs: [(eps_corr_cold, eps_corr_warm),...], one per accession grown at both. Bars (KISS, the instrument's job):
       B1 the paired median ratio lands within a quarter of the law's shift: 1 + (pred - 1) * [1 - tol, 1 + tol]
       B2 its 95 % bootstrap interval excludes 1: the colder plants read a lower held error, not the same."""
     R = np.array([logodds(c) / logodds(w) for c, w in pairs]); rng = np.random.default_rng(seed)

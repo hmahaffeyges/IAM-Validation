@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Stage M - Met-A. COMMISSIONED 2026-10-09 on isolated neutrophils, EPIC v1 (doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md).
+"""Stage M - Met-A. COMMISSIONED on isolated neutrophils, EPIC v1 (doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md).
 
 Met-A reads ONE cell type in ONE specimen against that cell type's own healthy reference on the SAME platform:
 
-    Met-A = mean over the cell's identity sites of H(beta)  /  H_ref,     H(b) = -b log2 b - (1-b) log2(1-b)
+    Met-A = mean over the cell's identity sites of H(beta) / H_ref, H(b) = -b log2 b - (1-b) log2(1-b)
 
-SCOPE: neutrophils on EPIC v1 (author ruling 2026-10-01). Identity sites and the healthy reference H_ref (key 'floor', a name older than the
+SCOPE: neutrophils on EPIC v1. Identity sites and the healthy reference H_ref (key 'floor', a name older than the
 gauge's marks; it is the healthy middle mark, not the floor) are frozen in
 Runtime Matrices/Met_A_Floors/metA_floors_v1_3.json (EPIC neutrophils; 6 purified healthy arrays, each physical array counted once,
 calibrated by this chain's own Stage 1). Healthy references of other cell types and of 450K are kept for development only in
@@ -23,7 +23,7 @@ FLOORS = os.path.join(HERE, "Runtime Matrices", "Met_A_Floors", "metA_floors_v1_
 LOO = os.path.join(HERE, "Runtime Matrices", "Met_A_Floors", "metA_floors_v1_3_loo.csv")
 NORMAL = (0.95, 1.05)
 SITE_COVERAGE_MIN = 0.9    # a reading needs >= 90 % of the identity sites measured (isolated and whole blood alike)
-CELLS_IN_SCOPE = ("neutrophils",)   # author ruling 2026-10-01: neutrophils only until commissioned; add one cell type at a time
+CELLS_IN_SCOPE = ("neutrophils",)   # the project ruling neutrophils only until commissioned; add one cell type at a time
 _F = None
 
 def _floors():
@@ -56,7 +56,7 @@ def precision(platform, cell):
                 sd=round(float(a.std()), 4), min=round(float(a.min()), 3), max=round(float(a.max()), 3))
 
 def read(beta, cell, platform=None, specimen="purified"):
-    """beta: pandas Series (probe -> beta) from Stage 1 of a purified / sorted specimen of one cell type. cell: floor name (see available()).
+    """beta: pandas Series (probe -> beta) from Stage 1 of a purified / sorted specimen of one cell type. cell: floor name (see available).
     Returns the Met-A record; A is None (with a reason) when the reading is not permitted."""
     platform = platform or platform_of(beta)
     F = _floors()["platforms"].get(platform, {})
@@ -80,12 +80,12 @@ if __name__ == "__main__":
     b = pd.read_csv(sys.argv[1], index_col=0).iloc[:, 0]; print(json.dumps(read(b, sys.argv[2]), indent=1))   # two-column CSV: cpg_id,beta
 
 
-# ---- the derived baseline (DEVELOPMENT, DEV-METAA-HEALTHY-01 step 3; 2026-10-24) ---------------------------------------------------------
+# ---- the derived baseline (DEVELOPMENT, DEV-METAA-HEALTHY-01 step 3) ---------------------------------------------------------
 # Met-A's healthy mark computed from the cell's own held errors instead of measured on reference arrays. Layer 1 found each healthy cell's
 # level at the sites it holds to be 1 - eps_loss where the mark is held and eps_gain where it is held absent (sequencing scale). At each
 # identity site that level is put on the array scale through IAM-Atlas v2.1's measured transfer (inverse of g, PCHIP through its knots), and
 # the mark is the mean entropy over the sites. Nothing is fitted. Not included: the array's own measurement blur (it can only raise H).
-TRANSFER = os.path.join(HERE, "..", "doors", "data", "DEV_ATLAS_V21_01", "transfer_v21_smooth.json")   # 2026-10-24: the curve the atlas was built with (run_v21_block.py), not the 42-knot table
+TRANSFER = os.path.join(HERE, "..", "doors", "data", "DEV_ATLAS_V21_01", "transfer_v21_smooth.json")   # the curve the atlas was built with (run_v21_block.py), not the 42-knot table
 def derived_baseline(held, eps_loss, eps_gain):
     """held: per identity site, True where the cell holds the mark (array level >= 0.5), False where it is held absent.
     Returns dict(H=mean bits, n_held, n_absent, level_held, level_absent) on the array scale."""
@@ -93,7 +93,7 @@ def derived_baseline(held, eps_loss, eps_gain):
     from scipy.interpolate import PchipInterpolator as _P
     # sequencing scale -> array scale exactly as the atlas converted its sequencing readings (atlas_block_v21.py, mode v21inv): g the PCHIP
     # through the smooth curve's knots, inverted on a grid of 200,001 points with a 1e-12 tie-breaker, so g's flat ends invert to a definite
-    # value (2026-10-24: the first version inverted the 42-knot table directly, which fails where g is flat; disclosed)
+    # value (the first version inverted the 42-knot table directly, which fails where g is flat; disclosed)
     T = _j.load(open(TRANSFER)); _g = _P(T["knots_x"], T["knots_y"]); _gx = _n.linspace(0, 1, 200001); _gv = _g(_gx) + 1e-12 * _gx
     ginv = lambda y: _n.interp(y, _gv, _gx)
     H = lambda b: float(-(b * _n.log2(b) + (1 - b) * _n.log2(1 - b)))

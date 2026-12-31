@@ -1,4 +1,4 @@
-"""info_sphere_viewer.py - the information sphere as a picture (DEVELOPMENT, DEV-SPHERE-01; written 2026-10-23).
+"""info_sphere_viewer.py - the information sphere as a picture (DEVELOPMENT, DEV-SPHERE-01; written).
 
 The address globes (globe_viewer.py) paint a map: every pixel of the sky is a stretch of the genome, colored by a value. The information sphere
 is not a map of the genome. Each site is a point placed by how it behaves across IAM-Atlas v2.1's cell types (stage_info_sphere, construction
@@ -6,7 +6,7 @@ v5, the level taken out), so the picture is a field of light: points glow where 
 masked sky does. Each point is colored by the cell its sites carry the identity of (stage_info_sphere.roles), the thing that put them together.
 A faint wire sphere and its graticule turn with the points so the depth reads. Written by the one command:
   run_sample.py --build info-globe --build-out PAGE.html [--bundle B.json]
-write(path, X, ...) builds a single self-contained HTML page (no outside files, no network)."""
+write(path, X,...) builds a single self-contained HTML page (no outside files, no network)."""
 import base64, json, numpy as np
 
 CLEAR = 0.10   # a site carries one cell's identity when it departs from its own level in that cell by at least 0.10 more than in any other (stated)
@@ -72,7 +72,7 @@ def write(path, X, cell, sgn, size, margin, cells, cell_family, families, title,
     D["peaks"] = territory_peaks(E, ttop)
     D.update(tex=_b64(tex), ttop=_b64(ttop), ten=_b64(ten), th=TEX_H, tw=TEX_W, sigma=SIGMA_DEG)
     D["ctr"] = ctr; D["clear"] = CLEAR; D["ccounts"] = np.bincount(fam_of[clear], minlength=len(families)).tolist()
-    if sample is not None:   # 2026-10-23 (plan 35.2): one sample against its own expected healthy self (stage_info_sphere.sample_reading)
+    if sample is not None:   # (plan 35.2): one sample against its own expected healthy self (stage_info_sphere.sample_reading)
         x = np.asarray(sample["x"], float); lit = np.asarray(sample["lit"], bool); sg = np.asarray(sample["sign"], int)
         D["smp"] = _b64(np.where(np.isfinite(x), np.clip(np.round(x * 127 / 4.0), -127, 127), -128).astype("i1"))
         D["lit"] = _b64(np.where(lit, np.where(sg > 0, 1, 2), 0).astype("u1")); D["smpfix"] = sample["fixed"]

@@ -1,4 +1,4 @@
-# Stage 12b (SOP v3 section 2b): check_same_person and delta_sky WIRED into run_sample.py (--prior-betas / --prior-bundle) on 2026-10-03 after DEV-TOOLKIT-ADDED-01 passed; delta_cells, trajectory and snp_noise_floor_A read class-era fields and are not called (toolkit).
+# Stage 12b (SOP v3 section 2b): check_same_person and delta_sky WIRED into run_sample.py (--prior-betas / --prior-bundle) on after DEV-TOOLKIT-ADDED-01 passed; delta_cells, trajectory and snp_noise_floor_A read class-era fields and are not called (toolkit).
 """serial_mode.py - one person, two or more draws (PROC-SERIAL-01). Pure functions over bundles and beta vectors; the chain's
 stages are untouched. run_sample.py calls check_same_person and delta_sky for stage 12b; the rest is toolkit."""
 import json, hashlib
@@ -14,7 +14,7 @@ def check_same_person(now: dict, prior: dict):
     return True, "same person, same array type, same pipeline"
 
 def delta_cells(now: dict, prior: dict, floor: dict | None = None):
-    """RETIRED LAYOUT (Chain Decoder finding F29, 2026-10-20): reads the per-cell bundle of the class-floor engine (cells_all / loci), which chain v4
+    """RETIRED LAYOUT (Chain Decoder finding F29): reads the per-cell bundle of the class-floor engine (cells_all / loci), which chain v4
     bundles do not carry; on a v4 bundle it returns nothing. Kept for the earlier records. Per-cell dA for cells present in both draws; appeared / disappeared listed, not differenced."""
     cn, cp = now.get("cells_all") or {}, prior.get("cells_all") or {}
     rows, appeared, gone = [], [], []
@@ -40,7 +40,7 @@ def delta_sky(beta_now: pd.Series, beta_prior: pd.Series, floor_beta: float | No
     return d, out
 
 def snp_noise_floor_A(pci_entry: dict, beta_now: pd.Series, beta_prior: pd.Series, snp_now: dict | None, snp_prior: dict | None, hmin: float):
-    """RETIRED LAYOUT (Chain Decoder finding F29, 2026-10-20): reads the per-cell bundle of the class-floor engine (cells_all / loci), which chain v4
+    """RETIRED LAYOUT (Chain Decoder finding F29): reads the per-cell bundle of the class-floor engine (cells_all / loci), which chain v4
     bundles do not carry; on a v4 bundle it returns nothing. Kept for the earlier records. F2: the SNP-probe noise of the two arrays propagated to A over the cell's identity loci - a LOWER BOUND on the change floor.
     var(mean beta) = sum(a + b*beta(1-beta)) / n^2 per array; dA ~ |dH/dbeta| * sqrt(var_now + var_prior) / H_min at the mean."""
     if not snp_now or not snp_prior: return None
@@ -54,7 +54,7 @@ def snp_noise_floor_A(pci_entry: dict, beta_now: pd.Series, beta_prior: pd.Serie
     return float(2.576 * dH * np.sqrt(vn + vp) / hmin)   # 99 % two-sided
 
 def trajectory(bundles: list[dict]):
-    """RETIRED LAYOUT (Chain Decoder finding F29, 2026-10-20): reads the per-cell bundle of the class-floor engine (cells_all / loci), which chain v4
+    """RETIRED LAYOUT (Chain Decoder finding F29): reads the per-cell bundle of the class-floor engine (cells_all / loci), which chain v4
     bundles do not carry; on a v4 bundle it returns nothing. Kept for the earlier records. Bundles in draw order; per-cell A_1..A_N with dates. Numbers in order - no fit, no slope."""
     cells = sorted({c for b in bundles for c, v in (b.get("cells_all") or {}).items() if v.get("present") and v.get("A") is not None})
     dates = [((b.get("context") or {}).get("intake_date") or b.get("run_id")) for b in bundles]

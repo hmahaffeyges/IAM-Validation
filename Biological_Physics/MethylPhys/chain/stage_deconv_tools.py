@@ -1,23 +1,23 @@
-"""IAM-Deconvolver, development tools on Atlas_IAMCell_v3 (identification family wiring 2026-12-10; first written as edit 358, author
-2026-12-06: 'get them wired in so we can let them work and learn via EVERY dataset that runs through the chain'). Runs on every sequenced
+"""IAM-Deconvolver, development tools on Atlas_IAMCell_v3 (identification family wiring first written as edit 358, the project
+'get them wired in so we can let them work and learn via EVERY dataset that runs through the chain'). Runs on every sequenced
 sample after the chain has counted it per CpG (tissue, whole blood, sorted cells, plasma and other cell-free DNA): which cells are present
 and how sure, from the sample's own counts at the Deconvolver's v3 marker CpGs (Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet,
 74 cell types including the megakaryocyte column; the same reference Stage D21 reads). Identify by the address; the cells found are then
 scored on IAM's Law by the Law Sphere and each-cell stages. Tools (each documented in the Decoder):
-  fit_v3          shares (fixed weights, unbiased, sum f = 1) together with the platform calibration line (a + b x level)
-  jackknife_v3    block jackknife over contiguous marker blocks: share errors carrying person mismatch and genomic correlation
-  lineages_v3     cells the reference cannot separate at this sample's counts (weak Fisher directions), with summed share and error
-  sample_simplex  the posterior near the zero boundary (the banana): median and 5-95 % interval of a small share
-  ilc_v3          matched filter per cell (constrained ILC; Remazeilles et al. 2011): unit response to one cell, zero to its siblings and
+  fit_v3 shares (fixed weights, unbiased, sum f = 1) together with the platform calibration line (a + b x level)
+  jackknife_v3 block jackknife over contiguous marker blocks: share errors carrying person mismatch and genomic correlation
+  lineages_v3 cells the reference cannot separate at this sample's counts (weak Fisher directions), with summed share and error
+  sample_simplex the posterior near the zero boundary (the banana): median and 5-95 % interval of a small share
+  ilc_v3 matched filter per cell (constrained ILC; Remazeilles et al. 2011): unit response to one cell, zero to its siblings and
                   the offset, weighted by the cell's brilliance (atlas brill10)
-  stack_z         stacked per-cell signal over every marker, brilliance-weighted
-  look_elsewhere  false-discovery control (Benjamini-Hochberg) over every cell searched
-  gof_v3          goodness of fit, split into what the atlas cells could explain and what none explains
-  catch_all       the unknown cell: one more column, its level at each marker IAM's Law's level of the majority state, in the sample's
+  stack_z stacked per-cell signal over every marker, brilliance-weighted
+  look_elsewhere false-discovery control (Benjamini-Hochberg) over every cell searched
+  gof_v3 goodness of fit, split into what the atlas cells could explain and what none explains
+  catch_all the unknown cell: one more column, its level at each marker IAM's Law's level of the majority state, in the sample's
                   own loose share
-  law_reference   physics-based reference channels: held and bare levels from IAM's Law at each cell's own looseness and loose share
-  read_origin     read-level cell of origin, and molecules unlike any atlas cell (closer to the full surface)
-  read            all of the above for one sample
+  law_reference physics-based reference channels: held and bare levels from IAM's Law at each cell's own looseness and loose share
+  read_origin read-level cell of origin, and molecules unlike any atlas cell (closer to the full surface)
+  read all of the above for one sample
 Development, not commissioned: every reading is labelled development in the bundle and the report."""
 import os, json, time, numpy as np
 from scipy.optimize import nnls
@@ -29,7 +29,7 @@ PHI_B = PHI   # the same, in the zero-boundary sampler
 NB = 50; STATUS_LABEL = "development (the Deconvolver's tools on Atlas_IAMCell_v3; not commissioned)"
 
 
-# ===== IDENT-V3 (identification family wiring, 2026-12-10): the Deconvolver's development tools on Atlas_IAMCell_v3 =====
+# ===== IDENT-V3 (identification family wiring): the Deconvolver's development tools on Atlas_IAMCell_v3 =====
 # The reference is the Deconvolver's v3 reference (Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet: 74 cell types, 6,646 marker
 # CpGs, each cell's level mu and person spread sd per marker), the same one Stage D21 reads. The sample enters as the chain's own per-CpG
 # counts (stage_law_sphere.count_pat_cpg), indexed at the marker CpGs only. Memory: every array is markers x cells (6,646 x 74, about 4 MB);
@@ -43,9 +43,9 @@ LINEAGE_RHO = -0.5   # reporting convention: two cells share a lineage when the 
 READ_MIN_CPG = 3     # a molecule judged against the full surface (coin flip) needs at least this many marker CpGs
 READ_GUARD = 1e-4    # numerical guard only: a molecule's likelihood under a cell is never exactly 0
 NB_V3 = 50           # contiguous blocks of marker CpGs (genomic order) in the block jackknife
-LINE_APPLIED = False   # decision D3 (2026-12-10): ONE correction on the levels, the chain's laboratory correction (stage_conv_corr), made before
+LINE_APPLIED = False   # decision D3 : ONE correction on the levels, the chain's laboratory correction (stage_conv_corr), made before
                        # the fit; the platform line (a + b x level) is a meter printed beside it (platform_meter), never applied a second time
-LAW_REFERENCE_MAIN = True   # decision D2 (2026-12-10): the law-level reference is the main Deconvolver's identification reference (law_reference_v3),
+LAW_REFERENCE_MAIN = True   # decision D2 : the law-level reference is the main Deconvolver's identification reference (law_reference_v3),
                             # set by the planted check W_LAWREF (wire_checks_lawref.py), met against the measured-level reference
 _LAYOUT = {}         # the atlas layout at the marker CpGs (cls, x, brilliance), read once per process
 
@@ -86,7 +86,7 @@ def _gls_op(A, w):
 
 
 def fit_v3(y, n, A, S, phi, w=None, iters=15, cov=True, line=None):
-    """Shares by the signed-off fit on main (stage_deconv_tools.fit_all, level rows; restored 2026-12-11 by the audit against main): weighted
+    """Shares by the signed-off fit on main (stage_deconv_tools.fit_all, level rows; restored by the audit against main): weighted
     NON-NEGATIVE least squares with the sum-to-one row (weight 300), the shares normalised to sum 1, each marker's weight 1 / sqrt(V) refined
     from the current shares on every pass, V = phi p(1 - p)/n + b^2 sum_k f_k^2 S_k^2 + 1e-6 with p = a + b (A f) kept inside 0.005-0.995;
     up to `iters` passes (main: 15) until no share moves by 1e-6. Share covariance: main's Fisher information on the simplex,
@@ -120,7 +120,7 @@ def fit_v3(y, n, A, S, phi, w=None, iters=15, cov=True, line=None):
 
 
 def platform_meter(y, n, A, S, phi, fit, nb=NB_V3):
-    """Decision D3 (2026-12-10): the platform calibration line read as a METER beside the laboratory correction, never applied. With the shares
+    """Decision D3 : the platform calibration line read as a METER beside the laboratory correction, never applied. With the shares
     fixed at the fit (made on the laboratory-corrected levels), the levels are regressed on the mixture's reference level, level = a + b x (A f),
     with the fit's own fixed weights. Its uncertainty is the larger of the joint model (sandwich at the fitted point) and the block jackknife
     over contiguous marker blocks (GUM: the larger of Type A and Type B when they measure the same thing, as decision D4). On the atlas's
@@ -344,7 +344,7 @@ def law_reference(A, lay):
 
 
 def law_reference_v3(dsr, layout=None):
-    """Decision D2 (W_LAWREF met, 2026-12-10): the main Deconvolver's identification reference on IAM's Law. dsr: the v3 reference as Stage D21
+    """Decision D2 (W_LAWREF met): the main Deconvolver's identification reference on IAM's Law. dsr: the v3 reference as Stage D21
     reads it (stage_seq_atlas.deconv_reference_v3: R with the mu and sd tables, and the marker ids). Each cell's level at a marker becomes the
     law's level where the atlas layout classes it held or unmethylated (law_reference: the held level of EPS_DOMAIN at the marker's looseness
     and the cell's loose share, the stray level STRAY_DOMAIN), its measured level where loose or unclassed (layout, measured by role); the
@@ -421,7 +421,7 @@ def _peak_rss_mb():
 
 
 def measure_phi(C, units=None, min_calls=10):
-    """P6 (NOISEKIT, 2026-12-08): the sample's own overdispersion from its two read halves, replacing the fixed PHI. Per unit with >= min_calls
+    """P6 (NOISEKIT): the sample's own overdispersion from its two read halves, replacing the fixed PHI. Per unit with >= min_calls
     calls in each half: (p_a - p_b)^2 against its binomial expectation p(1-p)(1/n_a + 1/n_b) at the pooled level; phi = their summed ratio.
     It is the same unit-level overdispersion the share fit's variance needs (copies, within-unit heterogeneity, the meter's extra noise).
     The split is the counter's own random halves, so the person and the cell mix cancel (CMB half-mission noise map). Never below 1."""
@@ -489,7 +489,7 @@ def read(Ccpg, route="cellular mixture", C_units=None, loose_share=None, lines=N
         e_f, s_f = ilc_v3(k, sib, fit["z"], A, fm["f"], v, b, wk if wk is not None else np.ones(len(y)), fit["L"])
         lsh = float(f[sib].sum()); lse = float(np.sqrt(max(Cj[np.ix_(sib, sib)].sum(), 0.0)))
         sz = stack_z(k, y, nn, A, S, ph, fit["w"], v, wk); Sk = Son[:, sup.index(k)] if (Son is not None and k in sup) else Sm[:, k]
-        _rf = Son is not None and k in sup   # restored 2026-12-11 (main, EDIT358 safeguard): a CALLED cell's headline share from the refit on the called cells only;
+        _rf = Son is not None and k in sup   # restored (main, EDIT358 safeguard): a CALLED cell's headline share from the refit on the called cells only;
         # the non-negative all-cell fit puts noise mass on absent cells and the sum-to-one scaling shaves it off the real ones; the all-cell share is kept as share_all
         cells.append(dict(cell=t, share=round(float(fo["f"][sup.index(k)] if _rf else f[k]), 5), share_all=round(float(f[k]), 5),
                           share_basis=("refit on called cells" if _rf else "all-cell fit"), se=round(float(se[k]), 5), se_jackknife=round(float(se_j[k]), 5), se_model=round(float(se_m[k]), 5),

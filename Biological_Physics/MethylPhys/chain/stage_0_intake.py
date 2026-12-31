@@ -7,7 +7,7 @@ section 2. The steps:
   Step 0.5 (SOP §15) — Detection p-value QC per probe (detected-fraction gate).
   Step 0.6 (SOP §16) — Bead count QC (>= 3 beads/probe, warn-only gate).
   Step 0.7 (SOP §17) — Sample-level call rate (detection AND bead; 0.98 / 0.93 lines from intake_thresholds_v2.json).
-  Step 0.7b           — HM450 >= 80% reference-CpG coverage gate + platform tag (VAL-091).
+  Step 0.7b — HM450 >= 80% reference-CpG coverage gate + platform tag (VAL-091).
   Step 0.8 (SOP §18) — Sex check vs metadata (the minfi getSex rule; mismatch -> quarantine).
   Step 0.9 (SOP §19) — Stage 0 decision gate (PROCEED / PROCEED_WITH_PENALTY / QUARANTINE).
 
@@ -30,15 +30,15 @@ import struct
 import uuid
 from datetime import datetime, timezone, timedelta
 
-# 2026-09-27 PROC-INTAKE-01: thresholds are runtime constants (Runtime Matrices/Intake/intake_thresholds_v2.json since 2026-10-21; v1 kept as
-# the record, its detection, bead and call-rate lines unchanged in v2), not numbers in code. The QUARANTINE line is the author's 0.93 - see the file's _meta for the 48-array measurement behind it.
+# PROC-INTAKE-01: thresholds are runtime constants (Runtime Matrices/Intake/intake_thresholds_v2.json since v1 kept as
+# the record, its detection, bead and call-rate lines unchanged in v2), not numbers in code. The QUARANTINE line is the project's 0.93 - see the file's _meta for the 48-array measurement behind it.
 def _intake_thresholds():
     import json as _j, os as _o
     here=_o.path.dirname(_o.path.abspath(__file__))
     for root in (here, _o.path.join(here,"Runtime Matrices","Intake")):
         for dp,_,fs in _o.walk(root):
             if "RETIRED" in dp: continue
-            if "intake_thresholds_v2.json" in fs: return _j.load(open(_o.path.join(dp,"intake_thresholds_v2.json")))   # v2 2026-10-21 (PROC-STAGE0-04); v1 kept as the record
+            if "intake_thresholds_v2.json" in fs: return _j.load(open(_o.path.join(dp,"intake_thresholds_v2.json")))   # v2 (PROC-STAGE0-04); v1 kept as the record
     raise FileNotFoundError("intake_thresholds_v2.json (Runtime Matrices/Intake) - the intake gate has no thresholds without it")
 _TH=_intake_thresholds()
 
@@ -51,20 +51,20 @@ REQUIRED_MANIFEST_FIELDS = (
     "intake_date",
     "substrate",
 )
-# Optional (author decision F, 2026-10-04, DEV-INTAKE-02): recorded when given, never required. No v3 stage reads age; sex is checked
+# Optional (DEV-INTAKE-02): recorded when given, never required. No v3 stage reads age; sex is checked
 # against the array only when it is declared.
 OPTIONAL_MANIFEST_FIELDS = ("declared_sex", "declared_chronological_age")
 
-# Specimens intake accepts (author decision L, 2026-10-04, DEV-INTAKE-02): the specimens chain v3 has a reference for. Every other
+# Specimens intake accepts (DEV-INTAKE-02): the specimens chain v3 has a reference for. Every other
 # specimen is refused at intake with a report and no reading, until it has its own reference.
 ACCEPTED_SPECIMENS = {
     "whole blood": "whole blood", "blood": "whole blood", "peripheral blood": "whole blood", "venous blood": "whole blood",
     "isolated neutrophils": "isolated neutrophils", "sorted neutrophils": "isolated neutrophils",
     "purified neutrophils": "isolated neutrophils", "neutrophils": "isolated neutrophils",
     "constructed dna mixture": "constructed DNA mixture",   # test material: DNA of purified blood cells mixed in known amounts; read as whole blood
-    "buffy coat": "buffy coat",   # 2026-10-18: the white-cell layer of whole blood; read on the whole-blood path, labeled as its own specimen (not commissioned)
+    "buffy coat": "buffy coat",   # the white-cell layer of whole blood; read on the whole-blood path, labeled as its own specimen (not commissioned)
 }
-# 2026-12-12: no specimen is refused for its type (the 2026-12-06 three-route rule); the earlier refusal reasons are removed.
+# no specimen is refused for its type (the three-route rule); the earlier refusal reasons are removed.
 
 
 
@@ -83,20 +83,20 @@ def atlas_cells():
     return _atlas_cells
 
 def atlas_cell_of(specimen):
-    """2026-10-22 (author: read and flag): an isolated, sorted or purified cell of any IAM-Atlas v2.1 type other than neutrophils is accepted
+    """an isolated, sorted or purified cell of any IAM-Atlas v2.1 type other than neutrophils is accepted
     and read by Met-A against the atlas (development, not commissioned). Returns that atlas cell's name, else None."""
     s = normalise_specimen(specimen)
     for w in ATLAS_CELL_WORDS:
         c = {x.lower(): x for x in atlas_cells()}.get(s[len(w):])
         if s.startswith(w) and c and c != "neutrophils": return c
-        if s.startswith(w) and s[len(w):] in SEQ_ATLAS_ONLY_CELLS: return s[len(w):]   # 2026-11-02: a cell the IAM Sequencing Atlas holds and v2.1 does not
+        if s.startswith(w) and s[len(w):] in SEQ_ATLAS_ONLY_CELLS: return s[len(w):]   # a cell the IAM Sequencing Atlas holds and v2.1 does not
     return None
 
-# ---- 2026-11-07: THE DECONVOLVER DECIDES WHAT IS IN A SAMPLE (the lesson of 2026-11-07) ----------------------------------------------------------------
-# Author: "the decovolver is ALWAYS the first things we use to determine what is in the sample and then each one of them is scored using their
-# appropriate cell references from the atlas's ... I dont care what the label says, if we find 20 different cells in the sample ... then we score
+# ---- THE DECONVOLVER DECIDES WHAT IS IN A SAMPLE (the lesson of) ----------------------------------------------------------------
+#
+# appropriate cell references from the atlas's... I dont care what the label says, if we find 20 different cells in the sample... then we score
 # all of them if they are able to be scored. We dont ever make assumptions, the chain does the talking."
-# How it broke (found 2026-11-07): from 2026-10-22 to 10-28 three paths in run_sample.py took a cell from the specimen's words: the development
+# How it broke (found): from to 10-28 three paths in run_sample.py took a cell from the specimen's words: the development
 # Met-A ('sorted X' read against X), IAM-A and coupling-A (Stage Q2's cell), and an override that set a 'sorted X' sample's mix to 100 % X for the
 # whole-sample reference, the departures and the C-Score; run_series.py let a sample list's atlas_cell column do the same. Every cross-
 # laboratory test then scored samples by their labels: one Johns Hopkins 'CD4' sample the Deconvolver read as 64 % monocytes was scored as CD4,
@@ -110,12 +110,12 @@ LABEL_RULE = ("A specimen's words choose nothing: the route (one cell type or a 
 CELL_FLOOR = 0.01   # a cell below 1 % of the sample is not read as present (the presence gate, SOP section 3.2)
 
 def cells_found(cell_shares, floor=CELL_FLOOR):
-    """The cells the Deconvolver found, largest share first: [(cell, share), ...] at or above the floor. cell_shares: the bundle's
+    """The cells the Deconvolver found, largest share first: [(cell, share),...] at or above the floor. cell_shares: the bundle's
     'cell_shares' record (Stage D21). Empty when the Deconvolver did not run."""
     rows = (cell_shares or {}).get("cells") or [] if isinstance(cell_shares, dict) else []
     return sorted(((r["cell"], float(r["share"])) for r in rows if r.get("share") is not None and float(r["share"]) >= floor), key=lambda x: -x[1])
 
-LINEAGE = {   # 2026-11-18 (overhaul E2b): sibling types pooled before the mixture test (the purity check's largest second shares were siblings)
+LINEAGE = {   # (overhaul E2b): sibling types pooled before the mixture test (the purity check's largest second shares were siblings)
     "T cells": ("cd4 t cells", "cd8 t cells", "naive cd4 t cells", "naive cd8 t cells", "effector memory cd8 t cells", "t central memory cd4",
                 "t effector cell cd8", "t effector memory cd4"),
     "B cells": ("b cells", "memory b cells", "cord blood b cells"),   # edit 290: the cord blood B column is B lineage
@@ -128,7 +128,7 @@ LINEAGE = {   # 2026-11-18 (overhaul E2b): sibling types pooled before the mixtu
     "breast epithelium": ("breast basal epithelium", "breast luminal epithelium"),
     "tonsil epithelium": ("tonsil palatine epithelium", "tonsil pharyngeal epithelium"),
 }
-# decision B26 (2026-12-11): every Atlas_IAMCell_v3 cell in a group. Blood cells by lineage (siblings that share a progenitor pooled); NK cells
+# decision B26 : every Atlas_IAMCell_v3 cell in a group. Blood cells by lineage (siblings that share a progenitor pooled); NK cells
 # and granulocytes each their own lineage; liver macrophages with the macrophages; cerebellar neurons with the neural cells.
 LINEAGE["monocytes and macrophages"] = LINEAGE["monocytes and macrophages"] + ("liver macrophages",)
 LINEAGE["neural"] = LINEAGE["neural"] + ("cerebellar neurons",)
@@ -136,13 +136,13 @@ LINEAGE["erythroid and megakaryocyte"] = ("erythrocyte progenitors", "megakaryoc
 LINEAGE["granulocytes"] = ("granulocytes",)
 LINEAGE["NK cells"] = ("nk cells",)
 LINEAGE_OF = {c: g for g, cs in LINEAGE.items() for c in cs}
-FAMILY = {   # 2026-11-19 (overhaul E2c): non-blood atlas cells pooled by tissue family (the atlas's own family column); blood keeps LINEAGE
+FAMILY = {   # (overhaul E2c): non-blood atlas cells pooled by tissue family (the atlas's own family column); blood keeps LINEAGE
     'endothelial': ('aorta endothelium', 'kidney glomerular endothelium', 'kidney tubular endothelium', 'lung alveolar endothelium', 'pancreas endothelium', 'vascular saphenous endothelium'),
     'epithelial': ('bladder epithelium', 'breast basal epithelium', 'breast luminal epithelium', 'colon enteroendocrine', 'colon epithelium', 'endometrium epithelium', 'fallopien tubes epithelium', 'gastric antrum epithelium', 'gastric body epithelium', 'gastric fundus epithelium', 'hepatocyte', 'kidney glomerular epithelium', 'kidney tubular epithelium', 'lung alveolar epithelium', 'lung bronchus epithelium', 'pancreatic acinar', 'pancreatic alpha', 'pancreatic beta', 'pancreatic delta', 'pancreatic duct', 'prostate epithelium', 'small intestine epithelium', 'thyroid epithelium', 'tongue epithelium', 'tonsil palatine epithelium', 'tonsil pharyngeal epithelium'),
     'neural': ('cortical neurons', 'oligodendrocytes', 'cerebellar neurons'),
     'stromal': ('adipocytes', 'cardiomyocyte', 'colon fibroblasts', 'heart fibroblasts', 'smooth muscle', 'striated muscle'),
 }
-# decision B26 (2026-12-11): the Atlas_IAMCell_v3 cells that had no family, by the tissue each column comes from
+# decision B26 : the Atlas_IAMCell_v3 cells that had no family, by the tissue each column comes from
 FAMILY['epithelial'] = FAMILY['epithelial'] + ('epidermal keratinocytes', 'esophagus epithelium', 'gallbladder epithelium', 'gastric antrum endocrine',
                                                 'larynx epithelium', 'ovary epithelium', 'pharynx epithelium', 'small intestine endocrine')
 FAMILY['endothelial'] = FAMILY['endothelial'] + ('liver endothelium',)
@@ -185,11 +185,11 @@ def label_check(specimen, cell_shares):
                          f"the Deconvolver finds {f[0][0]} first ({f[0][1]:.1%}); the claimed {claimed} is {sh.get(claimed, 0.0):.1%}: the sample is read as found"))
     return rec
 
-SEQ_ATLAS_ONLY_CELLS = ("granulocytes",)   # 2026-11-02: read against the IAM Sequencing Atlas (Met-A at v2.1's neutrophil sites, stage_metaa_atlas.IDENTITY_OF)
+SEQ_ATLAS_ONLY_CELLS = ("granulocytes",)   # read against the IAM Sequencing Atlas (Met-A at v2.1's neutrophil sites, stage_metaa_atlas.IDENTITY_OF)
 
 PLASMA_WORDS = ("plasma", "cfdna", "cell-free dna", "cell free dna", "plasma cfdna", "plasma cell-free dna", "serum cfdna")
 import re as _re_spec
-# 2026-12-06 (author: 'make sure the intake works for plasma too, so it recognizes and does what it needs to regardless of the sample type'; the
+# (; the
 # test-everything policy): THREE ROUTES, NO REFUSAL FOR SAMPLE TYPE. (1) cell-free DNA: plasma, serum, cfDNA, liquid biopsy, urine or CSF cell-free
 # DNA; (2) a cellular mixture: blood, buffy coat, PBMC, tissue, tumor, marrow, stool, urine sediment, ductal fluid, saliva, cultured cells, or a
 # specimen not named; (3) a named cell type, with or without 'sorted'. The Deconvolver says what is in every sample. A sample is stopped only for a
@@ -203,18 +203,18 @@ def is_plasma(specimen):
 
 TISSUE_WORDS = ("tissue", "solid tissue", "tumor", "tumor tissue", "biopsy", "unknown", "unknown specimen", "not stated")
 def is_tissue(specimen):
-    """2026-10-23 (author: read it and flag it; blind runs: 'we dont even know what the chips are from'): a solid tissue, a tumor, or a specimen
+    """(blind runs: 'we dont even know what the chips are from'): a solid tissue, a tumor, or a specimen
     not named. Read on IAM-Atlas v2.1's full panel, flagged, as plasma is: the IAM-Deconvolver says what the sample is made of, and Met-A reads
     each cell it finds against the atlas in the sample's own shares. The commissioned readers read blood and are not applied."""
     s = normalise_specimen(specimen)
-    # 2026-10-24 (author: read and flag): bone marrow, marrow aspirate and blood-and-marrow mixes are read on this route, the full atlas panel
+    # bone marrow, marrow aspirate and blood-and-marrow mixes are read on this route, the full atlas panel
     # with the marrow progenitors kept in the mix; it was refused at intake before ("no reference"), against the read-and-flag rule.
     if "marrow" in s: return True
-    # 2026-10-25 (author: read and flag; the leukemia study's Reh line): a cell line or cultured cells are read on this route too, flagged; they
+    # (the leukemia study's Reh line): a cell line or cultured cells are read on this route too, flagged; they
     # were refused at intake ("no reference"), against the read-and-flag rule. The Deconvolver says what the cells resemble.
     if any(w in s for w in ("cell line", "cultured", "culture")): return True
-    if is_plasma(specimen): return False   # 2026-12-06: cell-free DNA keeps its own route ('liquid biopsy' was read as tissue)
-    # 2026-12-06: every other cellular specimen is a mixture on this route (no refusal for type): PBMC, stool, urine sediment, ductal fluid, saliva,
+    if is_plasma(specimen): return False   # cell-free DNA keeps its own route ('liquid biopsy' was read as tissue)
+    # every other cellular specimen is a mixture on this route (no refusal for type): PBMC, stool, urine sediment, ductal fluid, saliva,
     # sputum, lavage, swabs, placenta, organoids; anything not named.
     if any(w in s for w in ("pbmc", "mononuclear", "stool", "feces", "faeces", "fecal", "faecal", "urine", "urinary", "sediment", "ductal", "nipple",
                             "breast fluid", "saliva", "buccal", "sputum", "lavage", "swab", "brushing", "placenta", "organoid", "aspirate", "smear", "effusion", "ascites")): return True
@@ -222,19 +222,19 @@ def is_tissue(specimen):
             or not (s in ACCEPTED_SPECIMENS or is_isolated(specimen)))
 
 def is_isolated(specimen):
-    """2026-11-07 (the label picks the route, never the cell): a sample of isolated, sorted or purified cells, of any named cell or none
+    """(the label picks the route, never the cell): a sample of isolated, sorted or purified cells, of any named cell or none
     ('sorted cells'). Routed to the atlas readings like whole blood: the IAM-Deconvolver decides which cells it holds, and each cell found is
     read against its own atlas reference. Found when the width synthetic's 'sorted cells' arrays got no atlas readings at all."""
     s = normalise_specimen(specimen)
     if ACCEPTED_SPECIMENS.get(s, s) == "isolated neutrophils" or s.endswith(" neutrophils"): return False   # the commissioned neutrophil route keeps its own branch
     if any(s.startswith(w) for w in ATLAS_CELL_WORDS) or s in ("isolated cells", "sorted cells", "purified cells"): return True
-    # 2026-12-06: a named cell type without 'sorted' ('B cells', 'CD4 T cells', 'monocytes', 'hepatocytes') is route 3; the Deconvolver checks the label
+    # a named cell type without 'sorted' ('B cells', 'CD4 T cells', 'monocytes', 'hepatocytes') is route 3; the Deconvolver checks the label
     if is_plasma(specimen) or any(w in s for w in ("cell line", "cultured", "culture", "pbmc", "mononuclear", "tissue", "tumor", "marrow", "blood", "buffy")): return False
     return bool(_re_spec.search(r"\b(cells?|cytes?|phages?|phils?|blasts?|cd[0-9]+|t cells?|b cells?|nk|neurons?|epithelium|endothelium|fibroblasts?|adipocytes?|"
                                 r"monocytes?|macrophages?|granulocytes?|erythro\w*|megakaryocytes?|hepatocytes?|cardiomyocytes?|oligodendrocytes?|muscle)\b", s))
 
 def specimen_refusal(specimen):
-    """Always None: no specimen is refused for its type (2026-12-06). Every specimen lands on a route (whole blood, buffy coat, isolated cells,
+    """Always None: no specimen is refused for its type. Every specimen lands on a route (whole blood, buffy coat, isolated cells,
     cell-free DNA, or the cellular-mixture route that takes every other word, an unnamed specimen included); the Deconvolver says what is in
     the sample. A sample is stopped only for a defect in its data (Stage Q0). Kept so the callers' stop check reads the same."""
     return None
@@ -424,16 +424,16 @@ def _is_duplicate_within_24h(intake_log_path: str | None, sentrix_id: str) -> bo
 # a covariate block parsed from the patient intake questionnaire v1.0.
 #
 # Design choices flagged for review:
-#   - The covariate block lives INSIDE patient_manifest.json (the questionnaire says
-#     covariates ride with the sample; §12's minimal structure didn't show them).
-#   - The digital questionnaire submits answers keyed by the engine-use field names
-#     the questionnaire itself defines (e.g. "known_autoimmune_condition").
-#   - One immutable file per sample_run_id; re-intakes get a new run id (per §12).
+# - The covariate block lives INSIDE patient_manifest.json (the questionnaire says
+# covariates ride with the sample; §12's minimal structure didn't show them).
+# - The digital questionnaire submits answers keyed by the engine-use field names
+# the questionnaire itself defines (e.g. "known_autoimmune_condition").
+# - One immutable file per sample_run_id; re-intakes get a new run id (per §12).
 # ============================================================================
 
 # Canonical covariate field -> consuming stage (from the questionnaire's own tags).
-# 2026-10-20 (Chain Decoder finding F7): the stage names below (Stage 7 stratification and context modes, Stage 8, Stage 9) are the
-# questionnaire's tags for the class-floor engine retired 2026-10-03. No chain v4 stage reads these answers: they are recorded with the run
+# (Chain Decoder finding F7): the stage names below (Stage 7 stratification and context modes, Stage 8, Stage 9) are the
+# questionnaire's tags for the class-floor engine retired. No chain v4 stage reads these answers: they are recorded with the run
 # (patient_manifest.json) and change no reading. Only the field names are used, as the set of answers to keep.
 COVARIATE_FIELDS = {
     "sex_at_birth": "Stage 7 stratification",
@@ -570,7 +570,7 @@ def step_0_2_manifest_creation(step_0_1_result: dict,
         _write_manifest(manifest_dir, record)
         return record
     core = ("sample_run_id", "sentrix_id", "array_type", "substrate", "patient_id",
-            "intake_timestamp")   # declared sex and age are optional (decision F, 2026-10-04): recorded when given
+            "intake_timestamp")   # declared sex and age are optional (decision F): recorded when given
     missing = [k for k in core if record.get(k) in (None, "")]
     if missing:
         flags.append("MANIFEST_INVALID:" + ",".join(missing))
@@ -627,9 +627,9 @@ def step_0_3_integrity_hash(record: dict, grn_path: str, red_path: str,
     register in the integrity log, stamp integrity_status, gate to 0.4.
 
     Decision (per §13):
-      - no prior record           -> INTEGRITY_OK, advance
-      - identical hashes to prior  -> RE_TRANSMISSION_DETECTED, HOLD for operator
-      - same Sentrix, diff hashes  -> LIKELY_RE_RUN_FRESH_ARRAY, advance (new run id)
+      - no prior record -> INTEGRITY_OK, advance
+      - identical hashes to prior -> RE_TRANSMISSION_DETECTED, HOLD for operator
+      - same Sentrix, diff hashes -> LIKELY_RE_RUN_FRESH_ARRAY, advance (new run id)
     """
     flags = record.setdefault("flags", [])
     grn_sha = _sha256_file(grn_path)
@@ -668,15 +668,15 @@ def step_0_3_integrity_hash(record: dict, grn_path: str, red_path: str,
 # summary and no decoder are available, the step marks CTRL_QC DEFERRED and
 # advances (honest gap marker) instead of fabricating a pass.
 #
-# Thresholds (intake_thresholds_v2.json, calibrated 2026-10-21, PROC-STAGE0-04, on 337 healthy whole-blood arrays of three
-# laboratories): bisulfite conversion at least 0.80 (the author's choice: the 2.5th percentile with each laboratory counted
+# Thresholds (intake_thresholds_v2.json, calibrated PROC-STAGE0-04, on 337 healthy whole-blood arrays of three
+# laboratories): bisulfite conversion at least 0.80 (the project's choice: the 2.5th percentile with each laboratory counted
 # equally); hybridization spread at least 2.0 and extension balance 0.2 to 5.0 (no healthy array outside either).
 # ============================================================================
 
-BS_CONVERSION_MIN = float(_TH["bisulfite_conversion"]["min"])   # intake_thresholds_v2.json: 0.80, calibrated 2026-10-21 on 337 healthy arrays of 3 laboratories
-BS_THRESHOLD_CALIBRATED = str(_TH["bisulfite_conversion"].get("status", "")).startswith("CALIBRATED")   # True since 2026-10-21 (PROC-STAGE0-04)
-HYB_HIGH_LOW_MIN_RATIO = float(_TH["hybridization"]["min_spread"])   # 2.0, calibrated 2026-10-21: the spread between the high and low hybridization controls
-EXTENSION_BALANCE_RANGE = tuple(_TH["extension"]["range"])   # (0.2, 5.0), calibrated 2026-10-21: green (C, G) over red (A, T); the record keys say meth/unmeth, which they are not
+BS_CONVERSION_MIN = float(_TH["bisulfite_conversion"]["min"])   # intake_thresholds_v2.json: 0.80, calibrated on 337 healthy arrays of 3 laboratories
+BS_THRESHOLD_CALIBRATED = str(_TH["bisulfite_conversion"].get("status", "")).startswith("CALIBRATED")   # True since (PROC-STAGE0-04)
+HYB_HIGH_LOW_MIN_RATIO = float(_TH["hybridization"]["min_spread"])   # 2.0, calibrated the spread between the high and low hybridization controls
+EXTENSION_BALANCE_RANGE = tuple(_TH["extension"]["range"])   # (0.2, 5.0), calibrated green (C, G) over red (A, T); the record keys say meth/unmeth, which they are not
 
 
 def extract_control_probes(grn_path, red_path, array_type):
@@ -698,7 +698,7 @@ def validate_control_probes(control_summary: dict) -> dict:
     if bs1 is not None and bs2 is not None and (bs1 + bs2) > 0:
         bs_eff = bs1 / (bs1 + bs2)
         metrics["bisulfite_conversion_efficiency"] = round(bs_eff, 4)
-        if control_summary.get("bisulfite_pairs"): metrics["bisulfite_pairs"] = control_summary["bisulfite_pairs"]   # each pair's channel (2026-10-20, F8)
+        if control_summary.get("bisulfite_pairs"): metrics["bisulfite_pairs"] = control_summary["bisulfite_pairs"]   # each pair's channel (F8)
         if bs_eff < BS_CONVERSION_MIN:
             flags.append("BS_CONVERSION_LOW")
 
@@ -708,7 +708,7 @@ def validate_control_probes(control_summary: dict) -> dict:
         metrics["hyb_signal"] = round(hh - hl, 2)
         metrics["hyb_high_median"] = round(float(hh), 1); metrics["hyb_low_median"] = round(float(hl), 1)
         metrics["hyb_high_low_ratio"] = round(float(hh) / float(hl), 3) if hl > 0 else None
-        # 2026-10-20 (PROC-STAGE0-04 exploration, 24 arrays of GSE184269): on two whole slides High and Low trade values exactly (21,304 <-> 20,040;
+        # (PROC-STAGE0-04 exploration, 24 arrays of GSE184269): on two whole slides High and Low trade values exactly (21,304 <-> 20,040;
         # 6,514 <-> 6,845) while Medium is unchanged (12,822 vs 12,834). A failed hybridization squeezes all three together; a swap keeps the
         # spread. The gate tests the spread (larger over smaller, with Medium between them); a swapped order is recorded, not a stop.
         hm = control_summary.get("hyb_medium_median")
@@ -827,7 +827,7 @@ def step_0_5_detection_pvalue_qc(record, probe_intensities=None,
     if probe_intensities is None or neg_control_stats is None:
         record["detection_qc"] = "DEFERRED_PENDING_STAGE1_DECODER"
         flags.append("DETECTION_QC_DEFERRED:no_probe_intensities")
-        record["advance"] = False   # 2026-09-27: deferred never advances
+        record["advance"] = False   # deferred never advances
         return record
     dp = compute_detection_p(probe_intensities,
                              neg_control_stats["mu_bg"], neg_control_stats["sigma_bg"])
@@ -878,7 +878,7 @@ def step_0_6_bead_count_qc(record, bead_counts=None) -> dict:
 
 # ============================================================================
 # Step 0.7 (SOP §17) — Sample-level call rate = fraction passing BOTH detection
-# and bead thresholds. >=0.98 proceed; 0.93-0.98 borderline (penalty); <0.93 QUARANTINE (author, 2026-09-27).
+# and bead thresholds. >=0.98 proceed; 0.93-0.98 borderline (penalty); <0.93 QUARANTINE.
 # ============================================================================
 CALL_RATE_PASS = float(_TH["call_rate"]["proceed_at_or_above"])
 CALL_RATE_BORDERLINE = float(_TH["call_rate"]["quarantine_below"])
@@ -901,7 +901,7 @@ def step_0_7_call_rate(record, detection_pass_mask=None, bead_pass_mask=None) ->
         record["call_rate"] = None
         record["call_rate_status"] = "DEFERRED_PENDING_STAGE1_DECODER"
         flags.append("CALL_RATE_DEFERRED:no_probe_masks")
-        # 2026-09-27: a deferred check is never a pass (FINDING_GSE125105_LOW_SIGNAL.md - Munich's 0.875 call rate walked
+        # a deferred check is never a pass (FINDING_GSE125105_LOW_SIGNAL.md - Munich's 0.875 call rate walked
         # through on this line for a week). An IDAT input that reaches here without masks is refused.
         record["advance"] = False
         return record
@@ -933,7 +933,7 @@ def step_0_7b_platform_coverage(record, reference_cpg_coverage=None) -> dict:
     record["platform_tag"] = platform
     if platform != "450K":
         record["hm450_coverage_gate"] = "NA_EPIC"
-        if reference_cpg_coverage is not None:   # 2026-10-20 (Decoder finding F9): recorded, not gated; Stage M withholds Met-A below 90 % of its sites
+        if reference_cpg_coverage is not None:   # (Decoder finding F9): recorded, not gated; Stage M withholds Met-A below 90 % of its sites
             record["epic_identity_site_coverage"] = round(reference_cpg_coverage, 4)
         record["advance"] = True
         return record
@@ -967,7 +967,7 @@ def predict_sex(log2_x_median, log2_y_median, cutoff=SEX_GETSEX_CUTOFF) -> str:
 def validate_sex(log2_x_median, log2_y_median, declared_sex) -> dict:
     pred = predict_sex(log2_x_median, log2_y_median)
     declared = (declared_sex or "").strip().upper()[:1]
-    if declared not in ("F", "M"):   # sex not declared (optional since 2026-10-04, decision F): the array's sex is recorded, nothing is compared
+    if declared not in ("F", "M"):   # sex not declared (optional since, decision F): the array's sex is recorded, nothing is compared
         return {"predicted_sex": pred, "sex_check": "NOT_DECLARED", "advance": True}
     match = pred == declared
     return {"predicted_sex": pred, "sex_check": "PASS" if match else "MISMATCH", "advance": match}
@@ -997,7 +997,7 @@ def step_0_8_sex_check(record, sex_intensities=None) -> dict:
 # ============================================================================
 
 # ============================================================================
-# Every decision Stage 0 makes, explained (author rule, 2026-10-20: a gate that blocks must say exactly what flagged it). For each check
+# Every decision Stage 0 makes, explained (: a gate that blocks must say exactly what flagged it). For each check
 # that stopped, penalized or deferred the array: what was measured on THIS array, the limit, where the limit comes from and whether it is
 # provisional, what it means, and what the user can do. release_check_v4.py (V9) fails if any Stage 0 stop has no entry here.
 # ============================================================================
@@ -1070,7 +1070,7 @@ def step_0_9_decision_gate(record, verdict_log_path=None) -> dict:
     flags = record.setdefault("flags", [])
     hard_fail, borderline, deferred = [], [], []
 
-    # Step 0.1 / 0.2 quarantines are hard failures. (Added 2026-09-19, PROC-STAGE0-01: before this
+    # Step 0.1 / 0.2 quarantines are hard failures. (Added PROC-STAGE0-01: before this
     # guard a QUARANTINE_INCOMPLETE_MANIFEST or QUARANTINE_MISSING_CHANNEL sample fell through to PROCEED.)
     if str(record.get("status") or "").startswith("QUARANTINE"):
         hard_fail.append("intake_" + record["status"].lower())
@@ -1120,10 +1120,10 @@ def step_0_9_decision_gate(record, verdict_log_path=None) -> dict:
     elif sc.startswith("DEFERRED"):
         deferred.append("sex")
 
-    # 2026-09-27 PROC-INTAKE-01 B5: a DEFERRED detection or call-rate check is not a pass. The gate had recorded 'deferred'
+    # PROC-INTAKE-01 B5: a DEFERRED detection or call-rate check is not a pass. The gate had recorded 'deferred'
     # and advanced for months, which is how a low-signal laboratory was read (FINDING_GSE125105_LOW_SIGNAL.md). Now a
     # deferred detection or call rate quarantines the specimen (QUARANTINE_INTAKE_DEFERRED). Bead count (not extracted by
-    # Stage 1) remains recorded-deferred, as the SOP states for it. The bisulfite threshold is calibrated since 2026-10-21 (PROC-STAGE0-04).
+    # Stage 1) remains recorded-deferred, as the SOP states for it. The bisulfite threshold is calibrated since (PROC-STAGE0-04).
     if "detection" in deferred or "call_rate" in deferred:
         hard_fail.append("intake_deferred:" + "+".join(x for x in ("detection", "call_rate") if x in deferred))
     if hard_fail:
@@ -1255,7 +1255,7 @@ if __name__ == "__main__":
     assert v_fail["detection_qc"] == "FAIL_LOW_DETECTION" and not v_fail["advance"], v_fail
 
     r5 = step_0_5_detection_pvalue_qc({"flags": []})   # deferred path
-    assert r5["detection_qc"] == "DEFERRED_PENDING_STAGE1_DECODER" and not r5["advance"]   # a deferred detection never advances (2026-09-27)
+    assert r5["detection_qc"] == "DEFERRED_PENDING_STAGE1_DECODER" and not r5["advance"]   # a deferred detection never advances 
 
     print("Step 0.5 self-test: PASS (detection-p PASS/BORDERLINE/FAIL gates + deferred marker)")
 
@@ -1294,7 +1294,7 @@ if __name__ == "__main__":
     deferred = {"integrity_status": "INTEGRITY_OK", "ctrl_qc": "DEFERRED_PENDING_STAGE1_DECODER",
                 "detection_qc": "DEFERRED_PENDING_STAGE1_DECODER", "flags": []}
     gd = step_0_9_decision_gate(deferred)
-    # a deferred detection (or call rate) quarantines (PROC-INTAKE-01 B5, 2026-09-27); deferred controls alone are recorded
+    # a deferred detection (or call rate) quarantines (PROC-INTAKE-01 B5); deferred controls alone are recorded
     assert gd["stage0_verdict"] == "QUARANTINE" and set(gd["stage0_deferred_qc"]) >= {"ctrl_qc", "detection"} \
         and "intake_deferred:detection" in gd["stage0_hard_fail"], gd
 
@@ -1304,7 +1304,7 @@ if __name__ == "__main__":
 
 
 def specimen_route(specimen):
-    """2026-12-06: the route a specimen's words choose (never the cells): 'cell-free DNA', 'cellular mixture', 'named cell', or the commissioned
+    """the route a specimen's words choose (never the cells): 'cell-free DNA', 'cellular mixture', 'named cell', or the commissioned
     'whole blood' / 'isolated neutrophils' / 'constructed DNA mixture' routes. Recorded in the bundle; the Deconvolver decides what is present."""
     s = normalise_specimen(specimen)
     if s in ACCEPTED_SPECIMENS: return ACCEPTED_SPECIMENS[s]

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""wire_checks_fragments.py - the planted checks of the fragment family (wiring 2026-12-10), registered in wire_checks.CHECKS.
+"""wire_checks_fragments.py - the planted checks of the fragment family (wiring), registered in wire_checks.CHECKS.
 Each builds a small synthetic input with a KNOWN answer, runs stage_fragments on it, and compares by its own counting uncertainty (k = 2).
-W_FRAG_WINDOWS  fragment-length windows (+-83 bp) against brute force, and marker windows.
-W_FRAG_BAM      a planted paired-end BAM through the BAM reader (junk reads skipped, counted exactly); a tiny atlas v3 folder (x250, percell runs)
-                through the atlas loader; size profile, footprint, sharpness and the discordance against planted values; .pat-only, single-end and
+W_FRAG_WINDOWS fragment-length windows (+-83 bp) against brute force, and marker windows.
+W_FRAG_BAM a planted paired-end BAM through the BAM reader (junk reads skipped, counted exactly); a tiny atlas v3 folder (x250, percell runs)
+                through the atlas loader; size profile, footprint, sharpness and the discordance against planted values;.pat-only, single-end and
                 hg38 inputs return NOT_AVAILABLE with their reason and no number.
-W_FRAG_PAT      planted molecules (.pat lines) from three cells at their shares, on a tiny atlas v3 folder: per-molecule assignment and sibling classes
+W_FRAG_PAT planted molecules (.pat lines) from three cells at their shares, on a tiny atlas v3 folder: per-molecule assignment and sibling classes
                 recover the planted shares; unwritten runs at all-held CpGs planted at the law's per-call loss read 1, at 1.6 x the loss exceed; the
                 all-bare background planted at a known rate is recovered over the law's stray level; the law U/X/M shares recover planted states;
                 the old cut-off U/X/M keys leave the bundle.
@@ -114,7 +114,7 @@ def W_FRAG_BAM(seed=11, lam=0.08):
     e_firm = _expected_circ_sd(sig_firm, phase, ks, 100, 146); e_loose = _expected_circ_sd(sig_loose, phase, ks, 100, 146)
     ok3 = _within(F3["domains"]["firm"]["phase_sd_bp"], e_firm, F3["domains"]["firm"]["phase_sd_se_bp"]) and _within(F3["domains"]["loose"]["phase_sd_bp"], e_loose, F3["domains"]["loose"]["phase_sd_se_bp"])
     ok4 = all(_within(F4["cells"][c]["delta"], share[i] - dv[i]["share"], F4["cells"][c]["delta_se"]) for i, c in enumerate(cells))
-    # wiring: .pat only, single-end, hg38
+    # wiring:.pat only, single-end, hg38
     o = {"cell_shares": {"cells": dv}}
     c_pat = SF.channel(types.SimpleNamespace(pat=None, bam=None, fragment_bam=None, assembly="hg19"), o)
     c_se = SF.channel(types.SimpleNamespace(pat=None, bam=se_bam, fragment_bam=None, assembly="hg19"), o)
@@ -173,7 +173,7 @@ def W_FRAG_PAT(seed=23, n_held=60000, n_bare=40000, n_mark=6000, bg_rate=0.003, 
         sh = {c: float(v) for c, v in zip(cells, share)}
         lines1, nfull1, mc1 = draw(1.0); out1 = SF.pat_pass(lines1, sh, T, dref, L=0.2)
         lines2, _, _ = draw(loss_factor); out2 = SF.pat_pass(lines2, sh, T, dref, L=0.2)
-        # the chain's call on a .pat file: per-molecule readings through the atlas loader; F1-F4 not available; the old cut-off keys removed
+        # the chain's call on a.pat file: per-molecule readings through the atlas loader; F1-F4 not available; the old cut-off keys removed
         d = tempfile.mkdtemp(); pat = f"{d}/s.pat"; open(pat, "w").write("\n".join(lines1[:3000] + lines1[n_held:n_held + 3000]) + "\n")
         o = {"cell_shares": {"cells": [dict(cell=c, share=float(v)) for c, v in zip(cells, share)]}, "iam_a": {"count": {"loose_share": 0.2, "mol_low_share": 0.3, "mol_mid_share": 0.1}}}
         ch = SF.channel(types.SimpleNamespace(pat=pat, bam=None, fragment_bam=None, assembly="hg19"), o)
@@ -193,7 +193,7 @@ def W_FRAG_PAT(seed=23, n_held=60000, n_bare=40000, n_mark=6000, bg_rate=0.003, 
     L = 0.2; ql = float(qbis(np.array([LC.EPS_LAB(LC.EPS_DOMAIN(LC.L_STAR, L))]))[0]); lev = dict(held=1 - ql, bare=float(LC.STRAY_DOMAIN(LC.L_STAR, L, LC.KAPPA_POOLED)), coin=0.5)
     st = rng.choice(["held", "bare", "coin"], 20000, p=[0.5, 0.3, 0.2]); ul = [f"chr1\t{N + 10}\t{''.join('C' if u < lev[z] else 'T' for u in rng.random(10))}\t1" for z in st]
     U = SF.pat_pass(ul, {}, None, None, L=L)["uxm"]; tru = {k: float(np.mean(st == v)) for k, v in (("U", "bare"), ("M", "held"), ("X", "coin"))}
-    # known answer (register GLOBE AND FRAGMENT CHECKS, 2026-12-11): the classifier's exact expected output, not the state labels
+    # known answer (register GLOBE AND FRAGMENT CHECKS): the classifier's exact expected output, not the state labels
     Ac = SF.class_given_state(10, U["law_levels"]); fr = np.array([tru["U"], tru["M"], tru["X"]]); exp_c = fr @ Ac
     tru_c = dict(U=float(exp_c[0]), M=float(exp_c[1]), X=float(exp_c[2]))
     okU = all(_within(U[k], tru_c[k], U[k + "_se"]) for k in ("U", "M", "X")) and all(_within(U["state_shares"][k], tru[k], U["state_shares"][k + "_se"]) for k in ("U", "M", "X"))

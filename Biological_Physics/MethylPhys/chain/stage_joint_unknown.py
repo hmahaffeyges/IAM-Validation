@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Series stage: THE JOINT UNKNOWN COMPONENT (build 2026-12-11, information-sphere branch). Instrument database row B10.
+"""Series stage: THE JOINT UNKNOWN COMPONENT (build, information-sphere branch). Instrument database row B10.
 
 Across many plasmas, the atlas cell types fixed (the Deconvolver's v3 reference, 74 types), ONE extra column u is solved jointly:
-    beta_s = sum_g f_sg mu_g + f_su u_s,   u_s,i = the law's level, in plasma s, of the state z_i of marker i,
+    beta_s = sum_g f_sg mu_g + f_su u_s, u_s,i = the law's level, in plasma s, of the state z_i of marker i,
 and each marker's state z_i is one of IAM's Law's three states, shared by every plasma: held (1 - q, q = T eps(x, L)), bare (the stray
 level 1/(1 + D)) or the coin flip (the full surface). The profile is therefore not a free level per marker: it is a choice among three levels
 the law fixes, so the series learns only which state the missing cell keeps at each marker. Levels from stage_deconv_tools.unknown_states
@@ -35,7 +35,7 @@ def _solve(y, A, S, n, passes=3):
     """The signed-off Deconvolver's weighted NNLS (stage_deconv_v21._solve: weights 1/sqrt(sum f^2 S^2 + counting p(1 - p)/n), refined from
     equal shares), with ONE added row when SUM_ROW: sum f = 1, weighted as heavily as all markers together. Without that row a column of the
     law's levels is not identified: a column at the coin flip with twice the share reads like a held column at its share (W_JOINT_UNKNOWN,
-    first run 2026-12-11: states collapsed to bare and coin-flip, share +0.08). Returns raw shares (they sum to 1 within the row's weight)."""
+    first run states collapsed to bare and coin-flip, share +0.08). Returns raw shares (they sum to 1 within the row's weight)."""
     from scipy.optimize import nnls
     if not SUM_ROW:
         import stage_deconv_v21 as D21

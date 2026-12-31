@@ -1,4 +1,4 @@
-"""Read once, step 2 (edit 320, 2026-12-01; finding F382; owed OW-READ-ONCE): the one button's five largest molecule passes started side by
+"""Read once, step 2 (edit 320; finding F382; owed OW-READ-ONCE): the one button's five largest molecule passes started side by
 side at the beginning of a --pat read, each in its own process, each called exactly as its stage calls it; each stage then takes its own pass's
 result from here (get), or runs the pass itself when it was not started (BAM route, --no-prefetch, too little free memory, or a failed worker).
 Shown on the known-answer library: every result identical to the pass run alone, the passes' time halved on a 4-CPU machine (F382)."""
@@ -13,7 +13,7 @@ def _q2(pat, region):
     import stage_v4 as V4; return V4.count_sequencing(pat=pat)
 def _law_sphere(pat, region):
     import stage_law_sphere as LS; ref = LS.load_ref(); um = LS.unit_map(ref["isl_first"], ref["isl_last"], ref["block"], ref["n"])
-    Cc = LS.count_pat_cpg(_open(pat), ref["n"]); C = LS.to_units(Cc, um); C["_cpg"] = Cc   # wiring edit 2026-12-09: per CpG, the pixels its exact sum
+    Cc = LS.count_pat_cpg(_open(pat), ref["n"]); C = LS.to_units(Cc, um); C["_cpg"] = Cc   # wiring edit per CpG, the pixels its exact sum
     return C
 def _globe(pat, region):
     import stage_q2_globe as S; S.REGION = region; return S.count_pat_regions(_open(pat))
@@ -34,7 +34,7 @@ def free_gb():
     return None
 
 def start(pat, region, names=None):
-    """Starts the passes (all of PASSES, or names) for one .pat file; returns the state recorded in the bundle (pipeline_prefetch)."""
+    """Starts the passes (all of PASSES, or names) for one.pat file; returns the state recorded in the bundle (pipeline_prefetch)."""
     _STATE["pat"] = pat; _KEY[0] = None
     d = os.environ.get(CACHE_ENV)
     if d:   # passes already stored are not started again
@@ -50,7 +50,7 @@ def start(pat, region, names=None):
     except Exception as e: _STATE.update(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     return dict(_STATE)
 
-CACHE_ENV = "IAM_PASS_CACHE"   # 2026-12-12: a folder where each finished pass is stored, so a restarted run (a reclaimed machine) reuses it
+CACHE_ENV = "IAM_PASS_CACHE"   # a folder where each finished pass is stored, so a restarted run (a reclaimed machine) reuses it
 _KEY = [None]
 
 
@@ -92,7 +92,7 @@ def _cached(name, compute):
 
 def get(name, fallback):
     """The pass's result: from the cache when a stored result of the same file and code exists; otherwise from the side-by-side worker if
-    started, or the stage's own call, fallback(); stored to the cache when one is set."""
+    started, or the stage's own call, fallback; stored to the cache when one is set."""
     if name in _SHARED: return _SHARED.pop(name)   # WIRE-DECONV: the shared pass, handed to its second stage
     def compute():
         r = _P.pop(name, None)
@@ -103,7 +103,7 @@ def get(name, fallback):
 
 _SHARED = {}
 def share(name, fallback):
-    """WIRE-DECONV (2026-12-09): a pass two stages take (the Deconvolver's v3 levels and the Law Sphere both read the per-CpG counts):
+    """WIRE-DECONV : a pass two stages take (the Deconvolver's v3 levels and the Law Sphere both read the per-CpG counts):
     the first call takes it (get), the second receives the same object; counted once."""
     if name not in _SHARED: _SHARED[name] = get(name, fallback)
     return _SHARED[name]

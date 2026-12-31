@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Stage: BLOCKS ON ONE MOLECULE, THEN ORIGIN (build 2026-12-11, information-sphere branch). Instrument database rows B18 and B15.
+"""Stage: BLOCKS ON ONE MOLECULE, THEN ORIGIN (build, information-sphere branch). Instrument database rows B18 and B15.
 
-B18  Sporadic de novo errors versus coordinated blocks. At a CpG every atlas cell keeps unmethylated (all-bare), each call is written with the
+B18 Sporadic de novo errors versus coordinated blocks. At a CpG every atlas cell keeps unmethylated (all-bare), each call is written with the
      law's stray level 1/(1 + D) (STRAY_DOMAIN at the CpG's looseness in the cell's own loose share), plus the sample's own measured background
      (the fragment channel's all-bare excess per call, carried as its own term, owned by no atlas cell). Strays are independent per call, so the
      number of written calls j among a molecule's k all-bare calls follows a Poisson-binomial law: the capacity-outage form (each call a unit
@@ -9,7 +9,7 @@ B18  Sporadic de novo errors versus coordinated blocks. At a CpG every atlas cel
      mixed over the present cells by the Deconvolver's shares, is a coordinated written block. The same at all-held CpGs for losses (the law's
      per-call loss q, q = T eps(x, L)): an unwritten block. Each count is read against its EXACT law expectation, the sum over molecules
      of the tail probability at the molecule's own cut, so the zero comes from the law, not from a control sample.
-B15  Score first, identify after. Stage 1 flags the molecules B18 calls blocks in either direction (the same rule, so its false-flag rate is the
+B15 Score first, identify after. Stage 1 flags the molecules B18 calls blocks in either direction (the same rule, so its false-flag rate is the
      law's exact expectation); stage 2 names the flagged molecules' cell from their marker calls with the Deconvolver's v3 levels (the same
      atlas layout the Deconvolver uses), each molecule's posterior over the present cells, prior the shares.
 

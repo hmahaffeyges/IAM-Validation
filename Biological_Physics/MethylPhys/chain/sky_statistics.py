@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check.  (SOP v3 section 2b, stage 12; chain/TOOLKIT.md)
+# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check. (SOP v3 section 2b, stage 12; chain/TOOLKIT.md)
 """sky_statistics.py - stage 12, statistics of a residual sky: the masked pseudo angular power spectrum, band powers, and the
 spatially shuffled null.
 
-Copied on 2026-10-03 from the class-era procedure script PROC-CLS-01 (kit/PROC_CLS_01_measure.py, archived privately with the
+Copied on from the class-era procedure script PROC-CLS-01 (kit/PROC_CLS_01_measure.py, archived privately with the
 v2 chain; outcome doors/PROC_CLS_01_OUTCOME.md), without its cohort loop and without the retired conductor it read skies from.
-The sky is a HEALPix map (NSIDE 128, RING) such as stage_4_6_patient_cmb.patient_sky_sigma() returns; masked pixels are NaN.
+The sky is a HEALPix map (NSIDE 128, RING) such as stage_4_6_patient_cmb.patient_sky_sigma returns; masked pixels are NaN.
 
 THE NULL IS THE POINT. Shuffling the pixel values among the unmasked pixels keeps the mask, the pixel count and the one-point
 distribution exactly, and destroys only the spatial arrangement, so a difference between a sky's spectrum and its own null is
 spatial structure. Look-elsewhere: CPG_Null_Runner/cpg_null_runner.py (null N8); the by-simulation correction SOP 2b names for
 stage 12 is not built yet (chain/TOOLKIT.md).
 
-TWO MASKS (2026-10-04, boxruns/run1/JOBS.md job D). mask="hard" (the default, unchanged) zeroes the masked pixels and returns the raw
+TWO MASKS (boxruns/run1/JOBS.md job D). mask="hard" (the default, unchanged) zeroes the masked pixels and returns the raw
 pseudo-C_l of the cut sky. mask="apodised" keeps the same footprint but multiplies the map by a weight that rises smoothly from 0 at the
 footprint edge to 1 at a distance apod_deg inside it (apodised_mask), so the sharp edge no longer spreads power from one multipole into
 its neighbours, and divides the pseudo-C_l by w2 = mean(weight^2). The hard mask's equivalent normalisation is f_sky (w2 of a 0/1
 mask); it is not applied, so that every existing hard-mask number reproduces. Ratios to a null cancel either normalisation.
 """
 import os as _os, tempfile as _tf
-for _k in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "ASTROPY_CONFIG_DIR", "ASTROPY_CACHE_DIR"):   # 2026-12-10: the sky-map library's settings go to a temporary folder,
+for _k in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "ASTROPY_CONFIG_DIR", "ASTROPY_CACHE_DIR"):   # the sky-map library's settings go to a temporary folder,
     _os.environ.setdefault(_k, _os.path.join(_tf.gettempdir(), "iamcell_" + _k.lower()))   # never the user's home (refused on locked-down machines)
     _os.makedirs(_os.environ[_k], exist_ok=True)
 import numpy as np
@@ -40,7 +40,7 @@ def apodised_mask(good, apod_deg=APOD_DEG, taper=APOD_TAPER):
     """Weight in [0, 1] per pixel: 0 outside the footprint `good` (bool HEALPix RING array), rising to 1 at an angular distance
     apod_deg inside it. theta is the distance from a footprint pixel centre to the centre of the nearest masked pixel that touches
     the footprint; x = sqrt((1 - cos theta) / (1 - cos apod_deg)) (= theta / apod_deg at small angles). Tapers (Grain et al. 2009):
-    "C1"  w = x - sin(2 pi x) / (2 pi);  "C2"  w = (1 - cos(pi x)) / 2;  w = 1 for x >= 1.
+    "C1" w = x - sin(2 pi x) / (2 pi); "C2" w = (1 - cos(pi x)) / 2; w = 1 for x >= 1.
     A footprint with no masked pixel returns all ones."""
     import healpy as hp
     from scipy.spatial import cKDTree
@@ -68,7 +68,7 @@ def _weights(good, apod_deg, taper):
 def masked_spectrum(pix, lmax=LMAX, mask="hard", apod_deg=APOD_DEG, taper=APOD_TAPER):
     """(C_l, f_sky, good-pixel mask) of a HEALPix map whose masked pixels are NaN; masked pixels are set to 0 (healpy.anafast).
     mask="hard" (default): the raw pseudo-C_l of the cut map, as before. mask="apodised": the map times apodised_mask(good, apod_deg,
-    taper), pseudo-C_l divided by w2 = mean(weight^2). f_sky is the footprint fraction (good.mean()) in both cases."""
+    taper), pseudo-C_l divided by w2 = mean(weight^2). f_sky is the footprint fraction (good.mean) in both cases."""
     import healpy as hp
     if mask not in MASKS: raise ValueError("mask must be one of %s, got %r" % (MASKS, mask))
     pix = np.asarray(pix, dtype=float)

@@ -1,13 +1,13 @@
 """Atlas v2.1 U2a, blind sites of the four sealed tissue tests (sealed_commission_v21.json U2; bar B2 of amendment_v21b.json; chain Stage A21
-u2_share / u2_verdict). Written 2026-10-16 before any U2 reading. For each tissue: its exact sealed blind sites (sites_methylated +
+u2_share / u2_verdict). Written before any U2 reading. For each tissue: its exact sealed blind sites (sites_methylated +
 sites_unmethylated); its panel, copied from its committed rule file (breast null_normals.py, colon colon_synthetic.py, liver liver_synthetic.py,
 lung lung_synthetic.py); its anchor and tolerance from the sealed file. A panel cell is assessed when held-out arrays of its atlas cells
 (heldout_cell_map_v21.json) number at least 3; its set mean at each blind site (all its held-out arrays pooled) is compared with the v2.1
 atlas anchor value; share = fraction of blind sites within the tolerance. A tissue passes when an epithelial panel cell is assessed and >= 95 %
 of its assessed panel cells reach 0.90. Panel cells with no held-out set are listed. Usage: python score_u2_v21.py <summary> <shards> <out> | planted <summary> <out>"""
-# Chain copy (2026-10-16) of doors/data/DEV_ATLAS_V21_01/score_u2_v21.py: the logic is unchanged; only where it finds its data folder.
+# Chain copy of doors/data/DEV_ATLAS_V21_01/score_u2_v21.py: the logic is unchanged; only where it finds its data folder.
 import os, sys, json, numpy as np, pandas as pd, pyarrow.parquet as pq
-HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(os.path.join(HERE, "../../..")); H = os.path.join(R, "Biological_Physics/MethylPhys/doors/data/DEV_ATLAS_V21_01")   # moved into the chain 2026-10-16 (rule 23b-e); data stay in the test folder; CH = HERE; sys.path.insert(0, CH)
+HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(os.path.join(HERE, "../../..")); H = os.path.join(R, "Biological_Physics/MethylPhys/doors/data/DEV_ATLAS_V21_01")   # moved into the chain (rule 23b-e); data stay in the test folder; CH = HERE; sys.path.insert(0, CH)
 import stage_atlas_commission as A21, stage_q2_selfref as Q2
 FIB = ["colon fibroblasts", "heart fibroblasts"]; TB = dict(T=["cd4 t cells", "cd8 t cells"], B=["b cells"])
 PANEL = {

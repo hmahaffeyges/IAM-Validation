@@ -1,24 +1,24 @@
 """Stage: THE LAW FINGERPRINT OF EACH FOUND CELL (IAMCell readings: law fingerprint per library, and the cell-type consistency check;
-wiring 2026-12-10, family Fingerprints; evidence F683). Identify by the address, score by the performance: the Deconvolver names each
+wiring family Fingerprints; evidence F683). Identify by the address, score by the performance: the Deconvolver names each
 cell; stage_percell_law scores it on IAM's Law at its unique runs; this stage asks whether the cell's own law numbers sit where its
 atlas cell type's law numbers sit.
 
 THE TYPE'S POINT (measured by role: identity). Every atlas v3 library was read on the law by the chain's own stage functions
 (tier0/lawprint_libraries.csv: per library the held reading on the law, ln D read through l* = 1/e, n_h, n_b, kappa, L). A type's
 point is the median over its libraries that the atlas uses (use = 1 in tier0/libraries.csv) at purity >= 0.85 (rule K18, F663; libraries
-below it, or without a purity, are left out and named; wiring 2026-12-11). Both files are read through the atlas
+below it, or without a purity, are left out and named; wiring). Both files are read through the atlas
 manifest (stage_iamcell_atlas.tier0); nothing is read from an older table.
 
 THE CELL'S FOUR LAW NUMBERS, from its scores at its unique runs (every piece from the law module, stage_law_constants):
-  held error at l*      eps* = A x EPS_DOMAIN(L_STAR, L)      (the cell's held score carried to l* = 1/e, laboratory term removed)
-  E_hold read (kT)      E_OF_EPS(eps*)                        (the reference point reads E_HOLD)
-  phi read              PHI_OF_ODDS((1 - eps*)/eps*)          (the reference point reads PHI)
-  l* read               LSTAR_OF_E0(E_hold read - N_HELD(L), L) (the reference point reads L_STAR)
-  ln D read at l*       LND_DOMAIN(L_STAR, L, kappa) + [E_OF_EPS(q - meter) - E_OF_EPS(q_law)]  (two-state odds of the stray level)
+  held error at l* eps* = A x EPS_DOMAIN(L_STAR, L) (the cell's held score carried to l* = 1/e, laboratory term removed)
+  E_hold read (kT) E_OF_EPS(eps*) (the reference point reads E_HOLD)
+  phi read PHI_OF_ODDS((1 - eps*)/eps*) (the reference point reads PHI)
+  l* read LSTAR_OF_E0(E_hold read - N_HELD(L), L) (the reference point reads L_STAR)
+  ln D read at l* LND_DOMAIN(L_STAR, L, kappa) + [E_OF_EPS(q - meter) - E_OF_EPS(q_law)] (two-state odds of the stray level)
   The library side uses the same functions on its own A_control_free and its own ln D (already read through l*). E_hold, phi and l*
   are one held number shown three ways; the check uses two independent axes, ln A (held) and ln D (bare).
 THE CHECK (per axis, positive = right of the type's point = more writing):
-  held  h = ln A_cell - ln A_type;   bare  b = lnD_type - lnD_cell
+  held h = ln A_cell - ln A_type; bare b = lnD_type - lnD_cell
   half-width = OPERATING_HALFWIDTH(se, W) (k = 2), se = the cell's metering error combined with the type point's counting error,
   W = the law module's person-to-person width (SD_PERSON_LN_HELD, SD_PERSON_LND_BARE; measured by role, one number for every type).
   distance = departure / half-width; inside the type's operating range when |distance| <= 1; beyond it, an exceedance (re-check, never a
@@ -46,12 +46,12 @@ def _f(v):
 def _held_numbers(A, L):
     """E_hold read, phi read and l* read from a held score A (reading / the law) at loose share L; every piece a law-module function."""
     if A is None or A <= 0 or L is None or not (0 <= L < 1): return None
-    e_star = float(LC.EPS_DOMAIN(LC.L_STAR, L))          # the law's held error at l* (IAM-Web eq:EPS_DOMAIN)
+    e_star = float(LC.EPS_DOMAIN(LC.L_STAR, L))          # the law's held error at l* (eq:EPS_DOMAIN)
     eps = A * e_star
     if not (0 < eps < 1): return None
-    E = float(LC.E_OF_EPS(eps))                          # IAM-Web eq:E_OF_EPS
-    phi = float(LC.PHI_OF_ODDS((1 - eps) / eps))         # IAM-Web eq:PHI_OF_ODDS
-    lstar = float(LC.LSTAR_OF_E0(E - float(LC.N_HELD(L)), L))   # IAM-Web eq:LSTAR_OF_E0, eq:N_HELD
+    E = float(LC.E_OF_EPS(eps))                          # eq:E_OF_EPS
+    phi = float(LC.PHI_OF_ODDS((1 - eps) / eps))         # eq:PHI_OF_ODDS
+    lstar = float(LC.LSTAR_OF_E0(E - float(LC.N_HELD(L)), L))   # eq:LSTAR_OF_E0, eq:N_HELD
     return dict(eps_at_lstar=eps, E_hold_read_kT=E, phi_read=phi, l_star_read=lstar)
 
 
@@ -64,7 +64,7 @@ def type_points(r=None, table=TABLE):
     lnD_counting_se, L, kappa) read at another site set can be named instead. Returns {status, types: {cell: point}, source}."""
     if V3.root(r) is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)")
     p_lp = V3.tier0(table, r=r); p_lb = V3.tier0("libraries.csv", r=r)
-    import pandas as pd, stage_atlas_layers as AL   # rule K18 (F663; wiring 2026-12-11): a type's point is a coefficient read across its libraries
+    import pandas as pd, stage_atlas_layers as AL   # rule K18 (F663; wiring): a type's point is a coefficient read across its libraries
     kept, purity = AL.purity_rule(r, table=pd.read_csv(p_lb, dtype={"gsm": str}))
     use = {str(g): True for g in kept["gsm"]}
     by = {}; dropped = []
@@ -106,7 +106,7 @@ def cell_numbers(row):
         q = _f(b.get("q_cell")); m = _f(b.get("meter")) or 0.0; ql = _f(b.get("q_law")); se = _f(b.get("se"))
         if q is not None and ql is not None and 0 < q - m < 1 and 0 < ql < 1:
             qq = q - m
-            base = float(LC.LND_DOMAIN(LC.L_STAR, L, k))                     # the law's ln D at l* for this layout (IAM-Web eq:LND_DOMAIN)
+            base = float(LC.LND_DOMAIN(LC.L_STAR, L, k))                     # the law's ln D at l* for this layout (eq:LND_DOMAIN)
             shift = float(LC.E_OF_EPS(qq)) - float(LC.E_OF_EPS(ql))           # two-state odds of the read stray level against the law's
             out.update(lnD_at_lstar=base + shift, lnD_law_at_lstar=base, se_lnD=(se / (qq * (1 - qq)) if se is not None else None))
     return out
@@ -114,7 +114,7 @@ def cell_numbers(row):
 
 def _axis(dep, se_cell, se_type, width):
     if dep is None or se_cell is None: return None
-    se = float(np.sqrt(se_cell ** 2 + (se_type or 0.0) ** 2)); hw = float(LC.OPERATING_HALFWIDTH(se, width))   # IAM-Web eq:OPERATING_HALFWIDTH
+    se = float(np.sqrt(se_cell ** 2 + (se_type or 0.0) ** 2)); hw = float(LC.OPERATING_HALFWIDTH(se, width))   # eq:OPERATING_HALFWIDTH
     d = dep / hw
     return dict(departure_ln=round(dep, 5), halfwidth_ln=round(hw, 5), distance=round(d, 4), se_ln=round(se, 5),
                 state="inside the type's operating range" if abs(d) <= 1 else ("exceedance right of the type's point (more writing)" if d > 0 else "exceedance left of the type's point (less writing)"))

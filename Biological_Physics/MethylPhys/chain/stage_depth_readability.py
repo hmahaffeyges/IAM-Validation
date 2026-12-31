@@ -1,6 +1,6 @@
 """Depth readability: each reading's measured depth floor, applied to the sample's own depth.
 
-The floors come from the readability table (depth_floors.json, generated from IAM-Web): four sorted healthy libraries, cut to cfDNA length and
+The floors come from the readability table (depth_floors.json, generated from the project's records): four sorted healthy libraries, cut to cfDNA length and
 thinned to 10, 5, 2, 1 and 0.5 calls per CpG, each reading judged against its healthy operating range at every depth. A reading whose floor lies
 above this sample's depth is marked 'not readable at this depth'; its value stays in the bundle and the report does not print it as a result.
 The sample's depth is its own measured calls over the CpGs of hg19 (the unit of the ladder). The specimen's label plays no part.
@@ -29,7 +29,7 @@ def _get(o, path):
 def sample_depth(o):
     """Calls per hg19 CpG from the sample's own intake count; None when the bundle carries no count."""
     c = _get(o, "sequencing_intake/measured/calls")
-    if not isinstance(c, (int, float)): c = _get(o, "iam_a_intake/measured/calls")   # F794 (2026-12-30): the rule runs before the bundle's sections take their public names; it never found the count, so no reading ever abstained
+    if not isinstance(c, (int, float)): c = _get(o, "iam_a_intake/measured/calls")   # F794 : the rule runs before the bundle's sections take their public names; it never found the count, so no reading ever abstained
     if not isinstance(c, (int, float)) or c <= 0: return None
     return float(c) / table()["n_cpg"]
 

@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
-"""wire_checks.py - the planted checks of the wiring edit (2026-12-09; register ### WEAVE plan, step (5) of every stage).
+"""wire_checks.py - the planted checks of the wiring edit (register ### WEAVE plan, step (5) of every stage).
 Each check builds a small synthetic input with a KNOWN answer, runs the wired stage function on it, and compares the result with the
 answer by its own counting uncertainty (k = 2, as the agreed bar). Exit 0 only when every check passes. Runs on a GitHub or Google machine.
-    python3 wire_checks.py            all checks
-    python3 wire_checks.py W2         one check
-W1  stage_iamcell_atlas: a synthetic atlas folder is read through its manifest; a slice returns the planted rows; a one-bit change is refused.
-W3  stage_law_sphere on the atlas v3: per-CpG counts summed into pixels; expected point and held error against brute force; the maintenance
+    python3 wire_checks.py all checks
+    python3 wire_checks.py W2 one check
+W1 stage_iamcell_atlas: a synthetic atlas folder is read through its manifest; a slice returns the planted rows; a one-bit change is refused.
+W3 stage_law_sphere on the atlas v3: per-CpG counts summed into pixels; expected point and held error against brute force; the maintenance
     error rate against a dictionary-walk brute force of the counter's exact expectation (F702); alarm at its floor.
-W2  stage_percell_law: two cells X, Y (shares 1/2); molecules drawn WHOLE (F702) across unique runs, loose CpGs and all-bare CpGs, each from
+W2 stage_percell_law: two cells X, Y (shares 1/2); molecules drawn WHOLE (F702) across unique runs, loose CpGs and all-bare CpGs, each from
     one cell at its per-call level everywhere (laboratory of term 1); X's held score A (per-call loss against the law's per-call loss) and bare
     score B (meter = the excess over the law at the all-bare CpGs) read 1: 10-seed means against their standard errors (k = 2).
-W4  stage_bare_side.score: planted at the law's own D (n_b from the cell's own kappa) reads 1; a layout without kappa takes KAPPA_POOLED, flagged.
-W6  the maintenance block and the bare side on IAM's Law: molecules drawn whole on the law in firm units read the maintenance error rate 1 on
+W4 stage_bare_side.score: planted at the law's own D (n_b from the cell's own kappa) reads 1; a layout without kappa takes KAPPA_POOLED, flagged.
+W6 the maintenance block and the bare side on IAM's Law: molecules drawn whole on the law in firm units read the maintenance error rate 1 on
     the counter's exact expectation (F702) and the bare score 1, within 2 standard errors; per-call losses at 1.3 x the law's held error read
     their known answer (the exact expectations' ratio, molecule by molecule), exceedance above; the block carries no retired key; the run
     summary line carries no retired word.
-W_EXACT  F702: molecules drawn whole on the law read 1 on the Law Sphere and on the control-free reading (10-seed means), the old per-CpG
+W_EXACT F702: molecules drawn whole on the law read 1 on the Law Sphere and on the control-free reading (10-seed means), the old per-CpG
     form reads off 1 on the same molecules, and the atlas laboratory's term is a pure divisor.
 W_PUBLISHED, W_PERCELL_NO_L and the new forms of W_DOMAINS (exact expectation, each cell's own domains, meter removed), W_ARRAY_GLOBE
-    (one Benjamini-Hochberg family, new seeds) and W_ATLAS_LAYERS (a) (exact expectation): second array-atlas patch 2026-12-11, bars in its results note.
-W_ARRAY_LAWTEST, W_ARRAY_SWITCH, W_ARRAY_LAWROUTE, W_ARRAY_ENTROPY, W_ARRAY_CLUSTERING (ARRAY-LAW round 3, 2026-12-11): the ARRAY-LAW test's
+    (one Benjamini-Hochberg family, new seeds) and W_ATLAS_LAYERS (a) (exact expectation): second array-atlas patch bars in its results note.
+W_ARRAY_LAWTEST, W_ARRAY_SWITCH, W_ARRAY_LAWROUTE, W_ARRAY_ENTROPY, W_ARRAY_CLUSTERING (ARRAY-LAW round 3): the ARRAY-LAW test's
     machinery, its switch, the array readings on the law route (R09-R12), R06 and R07 on arrays; bars in ARRAY_LAW_BARS_2026-12-11.md, written first.
-W_SPHERE_TOOLS, W_WINDOW_SPAN, W_WHERE_NAMES, W_WHERE_GROUPS, W_WHERE_JUDGE, W_FRAG_REF, W_PLANT_TOOL (chain-defect patch 2026-12-11,
+W_SPHERE_TOOLS, W_WINDOW_SPAN, W_WHERE_NAMES, W_WHERE_GROUPS, W_WHERE_JUDGE, W_FRAG_REF, W_PLANT_TOOL (chain-defect patch 
     wire_checks_defects.py): the older Law Sphere path retired and the sweep and fit on the v3 reading; window spans in kilobases; both gene
     relations in the names; region families; the judge; the fragment family's reference values read from their record; the planted-copy tool.
-W_PURITY, W_DOMAINS, W_ARRAY_GLOBE, W_ARRAY_DISTANCE, W_ARRAY_TRANSFER (array-atlas wiring 2026-12-11): rule K18 (library purity), loose and
+W_PURITY, W_DOMAINS, W_ARRAY_GLOBE, W_ARRAY_DISTANCE, W_ARRAY_TRANSFER (array-atlas wiring): rule K18 (library purity), loose and
     firm domains at l* = 1/e and bare runs on the sample, the array address map, the Fisher-Rao angle from the expected state on arrays, and
     the law's levels carried onto the array scale (built, not yet a reading); bars in the results note, written before the first run.
 """
@@ -194,7 +194,7 @@ def W3(seed=5):
         o_ = sum(1 for j in range(1, len(pat) - 1) if pat[j] == "T" and pat[j - 1] == "C" and pat[j + 1] == "C")
         PS = [_walk_dict(qc[c, i - 1:i - 1 + len(pat)].tolist()) for c in range(3)]; e_ = (w @ [p_[1] for p_ in PS]) / (w @ [p_[0] for p_ in PS])
         ob += o_; ex_bf += e_
-        if (cls[:, i - 1:i - 1 + len(pat)] == 1).all(): obh += o_; exh += e_   # 2026-12-13 (register THE HELD-CALL TERM IS 1): the headline hold reads held-only molecules, every call held by every cell
+        if (cls[:, i - 1:i - 1 + len(pat)] == 1).all(): obh += o_; exh += e_   # (register THE HELD-CALL TERM IS 1): the headline hold reads held-only molecules, every call held by every cell
     hv_bf = ob / ex_bf / _LC.ATLAS_TERM_LAW; hv_bfh = obh / exh / _LC.ATLAS_TERM_LAW
     ok_c = abs(W["hold_vs_law"] - hv_bfh) <= 1e-4 and abs(W["hold_vs_law_all_molecules"] - hv_bf) <= 1e-4
     se = np.sqrt(2.0 / max(int(np.isfinite(Lay["alarm_law"]).sum()), 1)) / 2; ok_d = abs(W["alarm_law"] - 1) <= 2 * se
@@ -225,7 +225,7 @@ def W5(seed=11, n_mix=40, depth=10):
     ref = SQ.deconv_reference_v3()
     if ref is None: return False, dict(reason="Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet missing")
     R, M = ref; mu = R["mu"].clip(0.0, 1.0); cells = list(R["cells"]); rng = np.random.default_rng(seed)
-    def read(level):   # WIRE-DECONV 2026-12-10: the calls go with the levels, as levels_at gives them to the chain
+    def read(level):   # WIRE-DECONV the calls go with the levels, as levels_at gives them to the chain
         level = np.clip(level, 0.0, 1.0); n = rng.poisson(depth, len(level)); keep = n > 0; ix = np.asarray(M)[keep]
         return pd.Series(rng.binomial(n[keep], level[keep]) / n[keep], index=ix), pd.Series(n[keep].astype(float), index=ix)
     pure = {}
@@ -262,7 +262,7 @@ def W2(seeds=10):
 
 
 def W5U(seeds=20, n_mix=40, depth=10):
-    """WIRE-DECONV (2026-12-10): the Deconvolver on Atlas_IAMCell_v3, unbiased shares and intervals at their stated rate, over `seeds` seeds.
+    """WIRE-DECONV : the Deconvolver on Atlas_IAMCell_v3, unbiased shares and intervals at their stated rate, over `seeds` seeds.
     Each mixture: 2 to 6 cell types at shares from a Dirichlet, clipped 0.01-0.6 and renormalised; levels A f at the markers; each person's
     own cells drawn from the reference's person spread (normal, sd sqrt(sum f_k^2 S_k^2) per site); calls Poisson(depth); methylated calls
     binomial. Two arms: the chain's path (calls given) and the path without calls (interval from the residuals).
@@ -471,7 +471,7 @@ def W_COMPSEP_LINE():
     return W_COMPSEP(line=(0.028, 0.967))
 
 def W_LOCATOR(seed=17, n_plant=100, phi_true=1.6, half_depth=4, excess_over_limit=1.5, copies=20):
-    """The Locator on the law (Locator wiring 2026-12-10). A synthetic atlas v3 of 3 cells on 240,000 CpGs (4,800 pixels of 50 CpGs): per pixel and
+    """The Locator on the law (Locator wiring). A synthetic atlas v3 of 3 cells on 240,000 CpGs (4,800 pixels of 50 CpGs): per pixel and
     cell a class, held (p 0.6) or unmethylated, with the law module's levels at a domain looseness x drawn per pixel and cell (held 1 - EPS_DOMAIN(x, L),
     unmethylated STRAY_DOMAIN(x, L, KAPPA_POOLED), L = 0.2). The sample: shares 0.2 / 0.3 / 0.5; per CpG and read half Poisson(half_depth) calls; per
     pixel and half the methylated calls beta-binomial at the law's per-call level (held CpGs at 1 - q, q = T eps per site),
@@ -553,7 +553,7 @@ def W_LOCATOR(seed=17, n_plant=100, phi_true=1.6, half_depth=4, excess_over_limi
 CHECKS["W_LOCATOR"] = W_LOCATOR
 
 def W_WINDOW(seed=23, n_windows=60, pix_per_window=20, n_plant=10, mols_per_window=3000, cluster=1.5, copies=5):
-    """The window reader on the law (Locator wiring 2026-12-10, as decided: independence at each site's own held error). A synthetic atlas
+    """The window reader on the law (Locator wiring, as decided: independence at each site's own held error). A synthetic atlas
     v3 of 2 cells (shares 0.4 / 0.6) on 60,000 CpGs (1,200 pixels of 50; 60 windows of 20 pixels), every CpG held in both cells at the law module's
     level 1 - EPS_DOMAIN(x, L) with its own domain looseness x per cell (log-uniform 0.02 to 5, L = 0.2), so the held error differs from site to
     site and from cell to cell. Molecules: 3,000 per window, each from one cell by the shares, 10 to 30 consecutive CpGs with about 8 % uncalled,
@@ -616,7 +616,7 @@ def W_WINDOW(seed=23, n_windows=60, pix_per_window=20, n_plant=10, mols_per_wind
 
 CHECKS["W_WINDOW"] = W_WINDOW
 
-# ===== BEGIN FRAGMENT FAMILY CHECKS (wiring 2026-12-10; wire_checks_fragments.py) =====
+# ===== BEGIN FRAGMENT FAMILY CHECKS (wiring; wire_checks_fragments.py) =====
 from wire_checks_fragments import W_FRAG_WINDOWS, W_FRAG_BAM, W_FRAG_PAT
 CHECKS["W_FRAG_WINDOWS"] = W_FRAG_WINDOWS
 CHECKS["W_FRAG_BAM"] = W_FRAG_BAM
@@ -624,7 +624,7 @@ CHECKS["W_FRAG_PAT"] = W_FRAG_PAT
 # ===== END FRAGMENT FAMILY CHECKS =====
 
 def W_LAWPRINT(seed=23):
-    """Fingerprints family (wiring 2026-12-10; readings: law fingerprint per library, cell-type consistency check). A synthetic atlas v3
+    """Fingerprints family (wiring; readings: law fingerprint per library, cell-type consistency check). A synthetic atlas v3
     folder (manifest-checked tier0: dictionary.json, libraries.csv, lawprint_libraries.csv) and a two-cell mixture read by stage_percell_law.
     Cell X is planted OFF the law's reference point (held score A_true, stray level B_true x the law's) and its type's libraries carry the
     same point, so the known answers are: (a) at A = 1 the held numbers return the law module's E_HOLD, PHI and L_STAR exactly; (b) X is
@@ -696,7 +696,7 @@ def W_LAWPRINT(seed=23):
 CHECKS["W_LAWPRINT"] = W_LAWPRINT
 
 
-# ===== IDENT checks (identification family wiring 2026-12-10): the Deconvolver's development tools on Atlas_IAMCell_v3 (wire_checks_ident.py) =====
+# ===== IDENT checks (identification family wiring): the Deconvolver's development tools on Atlas_IAMCell_v3 (wire_checks_ident.py) =====
 from wire_checks_ident import W_IDENT_SHARES, W_IDENT_READ, W_IDENT_UNKNOWN, W_IDENT_ORIGIN, W_IDENT_MEMORY, W_IDENT_LAYOUT
 CHECKS["W_IDENT_SHARES"] = W_IDENT_SHARES
 CHECKS["W_IDENT_READ"] = W_IDENT_READ
@@ -706,7 +706,7 @@ CHECKS["W_IDENT_MEMORY"] = W_IDENT_MEMORY
 CHECKS["W_IDENT_LAYOUT"] = W_IDENT_LAYOUT
 
 
-# ===== W_ATLAS_LAYERS (wiring edit 2026-12-10, family: the atlas layers; register ### WIRE-ATLAS-LAYERS) =====
+# ===== W_ATLAS_LAYERS (wiring edit, family: the atlas layers; register ### WIRE-ATLAS-LAYERS) =====
 _WAL_POS0 = 2_100_000   # the synthetic CpGs sit in chr1:2.10-2.22 Mb, clear of the ENCODE Blacklist v2 (hg19 chr1:0-750,100 is blacklisted, and the set-aside marks blacklisted CpGs by position)
 def _WAL_atlas(n):
     """A synthetic atlas v3 folder for stage_atlas_layers, with its manifest: two cells X (donor halves, measured covariance) and Y (one half)."""
@@ -766,7 +766,7 @@ def _WAL_sample(n, P, seed, held_factor=1.0, fX=0.05):
 
 
 def _WAL_mols(P, seed, held_factor=1.0, n_mol=60000, w=(5 / 6, 1 / 6)):
-    """A4 (2026-12-11): molecules drawn WHOLE over CpGs 1-6000 of the W_ATLAS_LAYERS atlas from X or Y by the read's shares (0.05 : 0.01), each
+    """A4 : molecules drawn WHOLE over CpGs 1-6000 of the W_ATLAS_LAYERS atlas from X or Y by the read's shares (0.05 : 0.01), each
     call at its cell's per-call loss q, q = held_factor x EPS_DOMAIN(x_c, L_c) per site (_q_of_eps); the allelic-candidate CpGs
     5001-6000 at a coin flip (must be left out). Returns (qualifying molecules, the known answer over the molecules lying wholly in CpGs 1-5000)."""
     import stage_law_constants as LC, stage_law_sphere as LS
@@ -778,9 +778,9 @@ def _WAL_mols(P, seed, held_factor=1.0, n_mol=60000, w=(5 / 6, 1 / 6)):
     return mols, _known_exact(mols, member, pad(q_true), pad(q_law), np.asarray(w))
 
 
-def W_ATLAS_LAYERS(seeds=40, first=101):   # register ATLAS-LAYERS BACKGROUND (2026-12-11): 40 fresh seeds 101-140; the 10-seed bar on 1-10 stays NOT MET on record
+def W_ATLAS_LAYERS(seeds=40, first=101):   # register ATLAS-LAYERS BACKGROUND : 40 fresh seeds 101-140; the 10-seed bar on 1-10 stays NOT MET on record
     """The atlas layers (stage_atlas_layers) on a synthetic atlas v3 with known answers, judged by the agreed seed test (mean over seeds against
-    the planted value with its standard error of the mean, k = 2): (a) the constitutive background on the counter's exact expectation (A4, 2026-12-11), molecules drawn whole on the law, reads 1, and
+    the planted value with its standard error of the mean, k = 2): (a) the constitutive background on the counter's exact expectation (A4), molecules drawn whole on the law, reads 1, and
     at 1.3 x the held error reads its known answer (sum E_planted / sum E_law) with an exceedance above in every seed; the allelic-candidate CpGs (planted all errors) are left out; (b) X's identifiers
     stacked with brilliance weights recover the planted share 0.05, Y's (absent) recover 0; the chrX identifiers (planted all written) are left
     out; (c) the covariance sum factor equals the brute-force sum of the correlation matrix (to 1e-9), and 1 + 0.2 (n - 1) at constant 0.2;
@@ -791,7 +791,7 @@ def W_ATLAS_LAYERS(seeds=40, first=101):   # register ATLAS-LAYERS BACKGROUND (2
     where = {"loss": {"places": [{"unit": 5}, {"unit": 37}]}, "gain": {"places": [{"unit": 99}]}}
     for s in range(first, first + seeds):
         m1, _ = _WAL_mols(P, s, 1.0); m13, k13 = _WAL_mols(P, 1000 + s, 1.3); K13.append(k13)
-        with _lab(1.0):   # A4 (2026-12-11): the constitutive background on the counter's exact expectation, molecules drawn whole on the law
+        with _lab(1.0):   # A4 : the constitutive background on the counter's exact expectation, molecules drawn whole on the law
             o1 = AL.read(_WAL_sample(n, P, s), r=d, shares={"X": 0.05, "Y": 0.01}, where=where, block=50, n_units=100, mols=m1)
             o13 = AL.read(_WAL_sample(n, P, 1000 + s, held_factor=1.3), r=d, shares={"X": 0.05, "Y": 0.01}, where=where, block=50, n_units=100, mols=m13)
         cb = o1["constitutive_background"]; A1.append(cb["reading"]); aside.append(cb["cpgs_set_aside"])
@@ -820,17 +820,17 @@ def W_ATLAS_LAYERS(seeds=40, first=101):   # register ATLAS-LAYERS BACKGROUND (2
 CHECKS["W_ATLAS_LAYERS"] = W_ATLAS_LAYERS
 
 
-from wire_check_entropy import W_ENTROPY   # held-bare-entropy wiring 2026-12-10: the planted check lives in its own file (run alone: python3 wire_check_entropy.py)
+from wire_check_entropy import W_ENTROPY   # held-bare-entropy wiring the planted check lives in its own file (run alone: python3 wire_check_entropy.py)
 CHECKS["W_ENTROPY"] = W_ENTROPY
 
 
-# ===== Sphere-Globe family (2026-12-10): planted checks in wire_checks_sphere_globe.py =====
+# ===== Sphere-Globe family : planted checks in wire_checks_sphere_globe.py =====
 from wire_checks_sphere_globe import W_SPHERE, W_GLOBE
 CHECKS["W_SPHERE"] = W_SPHERE
 CHECKS["W_GLOBE"] = W_GLOBE
 
 
-# ===== BEGIN EXACT-EXPECTATION CHECK (F702, 2026-12-10) =====
+# ===== BEGIN EXACT-EXPECTATION CHECK (F702) =====
 def _W_EXACT_one(seed=23):
     """One seed of W_EXACT. F702: a sample drawn exactly on IAM's Law reads 1 on the held-error counter's exact expectation, on the Law Sphere AND on the control-free
     reading; the old per-CpG form reads off 1 on the same molecules. Laboratory of term 1 (_lab); a last leg restores the atlas term and checks it
@@ -844,7 +844,7 @@ def _W_EXACT_one(seed=23):
         CpGs) between a bare and a loose unit, loose share 0.20; molecules of 6-14 calls drawn whole along the CpGs (firm calls at the law's per-call
         loss at the unit's x, bare at the stray level, loose at 0.6), so many cross into bare or loose units and are left out by design. The
         maintenance error rate within 2 SE of 1; the old per-CpG form (the counter's rate at the firm units over the law's eps) shown beside it.
-    (c) with the atlas laboratory's term restored (2026-12-13): the term sits in the exact expectation on held calls, so the reading is not divided
+    (c) with the atlas laboratory's term restored : the term sits in the exact expectation on held calls, so the reading is not divided
         (hold_vs_law equals hold_vs_law_raw) and a laboratory of term 1 read with T < 1 reads above 1."""
     import pandas as pd, stage_law_constants as LC, stage_law_sphere as LS, stage_law_expect as LE
     rng = np.random.default_rng(seed)
@@ -864,13 +864,13 @@ def _W_EXACT_one(seed=23):
     lines = _draw_whole(rng, per, [sh[c] for c in cells], 60000)
     umap = LS.unit_map(np.zeros(0, np.int64), np.zeros(0, np.int64), B, N)
     Cc = LS.count_pat_cpg(lines, N); C = LS.to_units(Cc, umap); M = LS.held_molecules(lines)
-    with _lab(1.0): X = LS.expect_v3(Cc, umap, sh, r=d, mols=M); rec, Lay = LS.reading_v3(C, X)   # 2026-12-13: T sits in the expectation, so the term-1 laboratory builds it at T = 1
+    with _lab(1.0): X = LS.expect_v3(Cc, umap, sh, r=d, mols=M); rec, Lay = LS.reading_v3(C, X)   # T sits in the expectation, so the term-1 laboratory builds it at T = 1
     W = rec["whole"]; ok_a = W.get("hold_vs_law") is not None and abs(W["hold_vs_law"] - 1) <= 2 * W["hold_vs_law_se"]
     pile = LS.pileup_mask(C["calls_a"] + C["calls_b"]); mh = (C["opp"] > 0) & np.isfinite(X["eps"]) & ~pile
     old_a = float((C["err"][mh].sum() / C["opp"][mh].sum()) / ((C["opp"][mh] * X["eps"][mh]).sum() / C["opp"][mh].sum()))
     # ---- (c) the atlas laboratory's term restored: a pure divisor
     Xt = LS.expect_v3(Cc, umap, sh, r=d, mols=M); rec_t, _ = LS.reading_v3(C, Xt); Wt = rec_t["whole"]   # the atlas term restored: in the expectation
-    ok_c = abs(Wt["hold_vs_law"] - Wt["hold_vs_law_raw"]) <= 2e-4 and (LC.ATLAS_TERM_LAW == 1.0 or Wt["hold_vs_law"] > W["hold_vs_law"])   # 2026-12-13: T sits in the expectation on held calls (no division); a laboratory of term 1 read with T < 1 reads above 1
+    ok_c = abs(Wt["hold_vs_law"] - Wt["hold_vs_law_raw"]) <= 2e-4 and (LC.ATLAS_TERM_LAW == 1.0 or Wt["hold_vs_law"] > W["hold_vs_law"])   # T sits in the expectation on held calls (no division); a laboratory of term 1 read with T < 1 reads above 1
     # ---- (b) the control-free reading
     F = (0.08, 0.15, 0.25); U, BU, EDGE, NM, Lsam = 800, 10, 61, 1000, 0.20
     f = np.repeat(F, U); pos = np.tile(np.arange(U), len(F)); n = len(f); inner = (pos >= EDGE) & (pos < U - EDGE)
@@ -914,7 +914,7 @@ def W_EXACT(seeds=10):
 
 CHECKS["W_EXACT"] = W_EXACT
 
-# ===== family-decisions wiring (2026-12-10, decisions D2-D20): planted checks in wire_checks_lawref.py and wire_checks_decisions.py =====
+# ===== family-decisions wiring (decisions D2-D20): planted checks in wire_checks_lawref.py and wire_checks_decisions.py =====
 from wire_checks_lawref import W_LAWREF
 CHECKS["W_LAWREF"] = W_LAWREF
 from wire_checks_decisions import W_PLATFORM_METER, W_SET_ASIDE, W_SET_ASIDE_BLACKLIST, W_GOF_COV, W_RETIRED, W_FRAG_PUBLISHED, W_CLOCK_V3, W_LAWREF_MAIN
@@ -926,14 +926,14 @@ CHECKS["W_RETIRED"] = W_RETIRED
 CHECKS["W_FRAG_PUBLISHED"] = W_FRAG_PUBLISHED
 CHECKS["W_CLOCK_V3"] = W_CLOCK_V3
 CHECKS["W_LAWREF_MAIN"] = W_LAWREF_MAIN
-# ===== the 26 owed decisions (2026-12-11): planted checks in wire_checks_owed.py, bars written first (OWED_DECISIONS_BARS_2026-12-11.json) =====
+# ===== the 26 owed decisions : planted checks in wire_checks_owed.py, bars written first (OWED_DECISIONS_BARS_2026-12-11.json) =====
 import wire_checks_owed as _WCO
 for _k in ("W_OWED_A01", "W_OWED_B26", "W_OWED_C16", "W_OWED_F07", "W_OWED_I02", "W_OWED_K13_O4", "W_OWED_T23", "W_OWED_AT14", "W_OWED_K17", "W_OWED_K17_BUILD", "W_OWED_J01"):
     CHECKS[_k] = _WCO.CHECKS[_k]
 
 
 def W_PERSON():
-    """P7 (2026-12-10): the within-person readings on synthetic persons. Bars written before the run (register ### P7 plan):
+    """P7 : the within-person readings on synthetic persons. Bars written before the run (register ### P7 plan):
     each person: a person offset ~ N(0, PERSON_SHARE W^2) shared by K = 4 cells, each cell its own N(0, (1 - PERSON_SHARE) W^2) and metering
     N(0, se^2) with se = 0.011 (held side, W = SD_PERSON_LN_HELD). 4,000 persons, seed 7.
     (a) false 'departs' calls, cell against own cells, no plant: between 0.02 and 0.08 (nominal two-sided k = 2: 0.0455);
@@ -964,7 +964,7 @@ CHECKS["W_PERSON"] = W_PERSON
 
 
 
-# ===== ARRAY-ATLAS WIRING (2026-12-11): rule K18 (purity), loose and firm domains (AT11), bare runs (AT12), the array address map (R09), the
+# ===== ARRAY-ATLAS WIRING : rule K18 (purity), loose and firm domains (AT11), bare runs (AT12), the array address map (R09), the
 # Fisher-Rao angle from the expected state on arrays (R10), the law's levels on the array scale (R11/R12, built, not yet a reading).
 # Bars written in the results note before the first run. =====
 def _manifest_dir(d):
@@ -1068,7 +1068,7 @@ def _WDOM_draw(P, seed, n_mol, loose_factor=1.0, bare_factor=1.0, c_f=0.01, w=(0
     return lines, pad(np.where(bare, 1 - level, q_true)), pad(np.where(bare, 1 - level, q_law))
 
 
-_WDOM_CONV = 0.01   # 2026-12-25: the planted conversion false marks c_f = 0.01, given as the measured non-conversion rate the chain removes since 2026-12-12 (stage_percell_law.meter_conversion; nothing removed without it)
+_WDOM_CONV = 0.01   # the planted conversion false marks c_f = 0.01, given as the measured non-conversion rate the chain removes since (stage_percell_law.meter_conversion; nothing removed without it)
 def W_DOMAINS(seeds=30, n_mol=100000, seed0=1):   # 30 seeds: on 10 the neighbour's carried reading sat 2.5 SE high and on two fresh sets of 10 it sat low (pooled on its known answer)
     """Loose and firm domains of EACH present cell on its own layout (A5), read on the counter's exact expectation (A4), and bare runs with the
     islands meter's excess removed (A8): stage_atlas_layers.domains_and_runs. Bars (a)-(g) in the second results note."""
@@ -1262,7 +1262,7 @@ def W_PERCELL_NO_L(seed=7):
     for r_ in range(R):
         a = r_ * per; cls[0, a:a + K] = 1; cls[1, a:a + K] = 2; lo.append(cpg[a]); hi.append(cpg[a + K - 1]); rc.append(0); rk.append(1)
         b = a + K + G; cls[0, b:b + K] = 2; cls[1, b:b + K] = 1; lo.append(cpg[b]); hi.append(cpg[b + K - 1]); rc.append(0); rk.append(2)
-    lvl[cls == 3] = 32767; lvl[1, cls[1] == 1] = 64000; lvl[1, cls[1] == 2] = round(0.02 * 65534)   # 2026-12-25: Y's measured bare level, the level its molecules are drawn at (missing, it read 0.5 and Y's coin-flip component took X's lossy molecules, so X's held fit sat at 0)
+    lvl[cls == 3] = 32767; lvl[1, cls[1] == 1] = 64000; lvl[1, cls[1] == 2] = round(0.02 * 65534)   # Y's measured bare level, the level its molecules are drawn at (missing, it read 0.5 and Y's coin-flip component took X's lossy molecules, so X's held fit sat at 0)
     ref = dict(cells=np.array(["X", "Y"]), cls=cls, x250=(x[:, :n] * 250).astype(np.uint16), lvl=lvl, cpg=cpg, run_lo=np.array(lo), run_hi=np.array(hi),
                run_cell=np.array(rc), run_kind=np.array(rk), allbare=np.arange(n + 1, N + 1, dtype=np.int64))
     par = {"X": dict(L=0.20, kappa=0.70), "Y": dict(kappa=0.90)}
@@ -1279,8 +1279,8 @@ def W_PERCELL_NO_L(seed=7):
     with _lab(1.0): out = S.read(lines, {"X": 0.5, "Y": 0.5}, ref=ref, r=d)
     y = out["cells"]["Y"]; xx = out["cells"]["X"]
     ok_d = y.get("status") == "NOT_ASSESSABLE" and "no loose share L" in y.get("reason", "") and xx["held"].get("status") == "OK" and xx["bare"].get("status") == "OK" \
-        and abs(xx["held"]["A_cell"] - 1) <= 2 * xx["held"]["A_se"]   # 2026-12-25: X's held reading on its known answer, 1 within 2 SE (a status alone passed a fit stuck at 0)
-    ok_e = out["island_excess"].get("cells") == ["X"] and out["island_excess"].get("cells_without_L") == ["Y"] and out["meter"].get("meter") == 0.0   # 2026-12-12: island excess read, never subtracted
+        and abs(xx["held"]["A_cell"] - 1) <= 2 * xx["held"]["A_se"]   # X's held reading on its known answer, 1 within 2 SE (a status alone passed a fit stuck at 0)
+    ok_e = out["island_excess"].get("cells") == ["X"] and out["island_excess"].get("cells_without_L") == ["Y"] and out["meter"].get("meter") == 0.0   # island excess read, never subtracted
     info = dict(Y_params=P["Y"], X_params=P["X"], no_typed_L=ok_b, measured_levels_for_Y=ok_c, Y_row=y, X_held=xx["held"].get("A_cell"), X_bare=xx["bare"].get("B_cell"),
                 meter_cells=out["island_excess"].get("cells"), meter_without_L=out["island_excess"].get("cells_without_L"))
     return ok_a and ok_b and ok_c and ok_d and ok_e, info
@@ -1290,12 +1290,12 @@ CHECKS["W_PUBLISHED"] = W_PUBLISHED
 CHECKS["W_PERCELL_NO_L"] = W_PERCELL_NO_L
 # ===== end ARRAY-ATLAS WIRING checks =====
 
-# ===== chain-defect patch 2026-12-11 (wire_checks_defects.py; bars in its results note, written before the first run) =====
+# ===== chain-defect patch (wire_checks_defects.py; bars in its results note, written before the first run) =====
 from wire_checks_defects import CHECKS as _DEFECT_CHECKS
 CHECKS.update(_DEFECT_CHECKS)
 
 
-# ===== ARRAY-LAW round 3 (2026-12-11): the ARRAY-LAW test's machinery, its switch, the law route of the array readings, R06 and R07 on
+# ===== ARRAY-LAW round 3 : the ARRAY-LAW test's machinery, its switch, the law route of the array readings, R06 and R07 on
 # arrays. Bars (a)-(g) per check in ARRAY_LAW_BARS_2026-12-11.md, written before the first run; judged by the agreed seed test.
 def _seed_ok(vals, target):
     """The agreed seed test: the mean over seeds within 2 standard errors of the mean of the planted value."""
@@ -1408,7 +1408,7 @@ def W_ARRAY_LAWROUTE():
     p_off = os.path.join(tempfile.mkdtemp(), "absent.json"); kw = dict(platform="EPIC", layout=lay, result_path=p_on)
     D, _, r = AW.expected_state(pd.Series(0.5, index=idx), sh, **kw); rng = np.random.default_rng(12)
     _m = np.clip(D.e.to_numpy(float), 1e-4, 1 - 1e-4); _v = np.minimum(D.w.to_numpy(float) ** 2, 0.9 * _m * (1 - _m)); _k = _m * (1 - _m) / _v - 1
-    b = pd.Series(rng.beta(_m * _k, (1 - _m) * _k), index=D.index)   # register CHECK FIXES 2026-12-11: a bounded draw whose mean IS the law's level (clipping a normal moved the mean)
+    b = pd.Series(rng.beta(_m * _k, (1 - _m) * _k), index=D.index)   # register CHECK FIXES a bounded draw whose mean IS the law's level (clipping a normal moved the mean)
     g = AW.array_globe(b, sh, **kw); n = g["sites_placed"]; m, sd = g["site_z"]["mean"], g["site_z"]["sd"]; v = sd ** 2
     ok_a = abs(m) <= 2 * np.sqrt(v / n) and abs(v - 1) <= 2 * np.sqrt(2 / (n - 1)) and g["expected_state"]["sites_on_law"] > 0
     import stage_law_sphere as _LS   # register ARRAYS ROUND 3 decision: the known answer is the plant's EXACT ratio (the first-order reference angle is exact only for small angles)
@@ -1483,19 +1483,19 @@ CHECKS["W_ARRAY_ENTROPY"] = W_ARRAY_ENTROPY
 CHECKS["W_ARRAY_CLUSTERING"] = W_ARRAY_CLUSTERING
 
 
-# ===== BUILD12 checks (build 2026-12-11: rows B18, B15, B10, AT20, AT21, V01, V02, V04, V05, S02; wire_checks_build12.py) =====
+# ===== BUILD12 checks (build : rows B18, B15, B10, AT20, AT21, V01, V02, V04, V05, S02; wire_checks_build12.py) =====
 from wire_checks_build12 import BUILD12_CHECKS
 CHECKS.update(BUILD12_CHECKS)
 # ===== end BUILD12 checks =====
 
-# >>> WIRE_ARRAY_ATLAS (2026-12-12): the six array and atlas-layer rows on the one button (wire_checks_array_atlas.py)
+# >>> WIRE_ARRAY_ATLAS : the six array and atlas-layer rows on the one button (wire_checks_array_atlas.py)
 from wire_checks_array_atlas import W_WIRE_ARRAY_ATLAS
 CHECKS["W_WIRE_ARRAY_ATLAS"] = W_WIRE_ARRAY_ATLAS
 # <<< WIRE_ARRAY_ATLAS
 
 
 def W_SEX():
-    """Sample sex first (2026-12-11). Bars written before the run: (a) synthetic per-chromosome molecule counts of a male (chrX 0.5, chrY 0.25 of the
+    """Sample sex first. Bars written before the run: (a) synthetic per-chromosome molecule counts of a male (chrX 0.5, chrY 0.25 of the
     autosomes' density, Poisson at 30 molecules per 1,000 CpG positions) read M and a female (chrX 1.0, chrY 0.02) read F, in 200 of 200 draws each;
     (b) a male declared F reads DISAGREES; (c) no record sex reads NO SEX GIVEN; (d) 'sample_sex' is the first key of the bundle and 'sex_reading' is gone."""
     import stage_q0_intake as Q0
@@ -1537,7 +1537,7 @@ def _meters_bam(d, p_nc, e_tc, p_lam, seed):
     pysam.sort("-o", bam, raw); pysam.index(bam); return bam, fa
 
 def W_METERS():
-    """Planted checks of the bisulfite non-conversion meter (CpH; lambda spike-in) and the T>C miscall meter (CK1, 2026-12-11), through the counter's
+    """Planted checks of the bisulfite non-conversion meter (CpH; lambda spike-in) and the T>C miscall meter (CK1), through the counter's
     own aligned-read path (count_bam_region, combine_bam, lambda_meter). Bars written before the run: (a) planted non-conversion 0.005, T>C 0.002 and
     lambda 0.004 each read within 2 binomial SE of the planted rate (SE from the meter's own denominators); (b) with nothing planted each reads 0 within
     2 SE (here exactly 0: no other source of a C)."""
@@ -1555,13 +1555,13 @@ def W_METERS():
     return ok, out
 CHECKS["W_METERS"] = W_METERS
 
-# >>> WIRE_ROWS (2026-12-12): rows V03, D09, J03, T10 and the one button's input layers (wire_checks_rows.py; bars in each docstring)
+# >>> WIRE_ROWS : rows V03, D09, J03, T10 and the one button's input layers (wire_checks_rows.py; bars in each docstring)
 from wire_checks_rows import ROWS_CHECKS
 CHECKS.update(ROWS_CHECKS)
 # <<< WIRE_ROWS
 
 def W_ATLAS_DOOR():
-    """FIN-A2 (2026-12-12): the atlas door on planted copies. Bars written before the run: (a) a complete copy reads 'checked' with no missing
+    """FIN-A2 : the atlas door on planted copies. Bars written before the run: (a) a complete copy reads 'checked' with no missing
     archive; (b) one tier-1 layer removed reads 'partial copy' and names exactly that archive, with the fetch command; (c) build markers
     (chrdone/) absent do not make a copy partial; (d) a file of the wrong size reads 'refused' (ok False)."""
     import tempfile, csv, shutil, stage_iamcell_atlas as V3
@@ -1589,7 +1589,7 @@ CHECKS["W_ATLAS_DOOR"] = W_ATLAS_DOOR
 
 
 def W_STACK_MIX(seeds=20, first=301):
-    """FIN-B7 (2026-12-12): the identifier stack in a real mixture. A synthetic atlas of three cells, B (the sample's background, share 0.95),
+    """FIN-B7 : the identifier stack in a real mixture. A synthetic atlas of three cells, B (the sample's background, share 0.95),
     X (present, 0.05) and Y (absent), 600 identifiers each for X and Y, with others_mean set to the unweighted mean of a wider panel and so NOT
     the sample's background (as in a real atlas of 74 types). The sample is drawn from the true mixture: each identifier's level is
     sum over cells of share x law level, 30 calls. Bars written before the run (seed test, k = 2 on the mean over 20 seeds): (a) X's stacked share
@@ -1635,7 +1635,7 @@ CHECKS["W_STACK_MIX"] = W_STACK_MIX
 
 
 def W_PUBLIC_NAMES():
-    """FIN-B8 (2026-12-12): the public names. Bars written before the run: (a) a record holding iam_a and iam_a_intake is written with maintenance and
+    """FIN-B8 : the public names. Bars written before the run: (a) a record holding iam_a and iam_a_intake is written with maintenance and
     sequencing_intake in the same places, contents unchanged; (b) no top-level key of the record carries a retired name afterwards; (c) a second
     pass changes nothing; (d) every chain key in the IAMRCell readings file names a section by a public name (no iam_a, met_a, cscore or group_a)."""
     import importlib.util, json as _j, re
@@ -1654,18 +1654,18 @@ CHECKS["W_PUBLIC_NAMES"] = W_PUBLIC_NAMES
 
 
 
-from wire_checks_counter import W_END_DAMAGE, W_DISPERSION, W_COUPLING, W_TILE_LINE   # rows A08, C10, C11, C13 (2026-12-12; register 'COUNTER ROW CHECKS plan')
+from wire_checks_counter import W_END_DAMAGE, W_DISPERSION, W_COUPLING, W_TILE_LINE   # rows A08, C10, C11, C13 (register 'COUNTER ROW CHECKS plan')
 for _k, _f in (("W_END_DAMAGE", W_END_DAMAGE), ("W_DISPERSION", W_DISPERSION), ("W_COUPLING", W_COUPLING), ("W_TILE_LINE", W_TILE_LINE)): CHECKS[_k] = _f
 
 
-from wire_checks_rows2 import W_COVERAGE, W_HALVES, W_LABEL, W_TIMING, W_NAMES_BLIND   # rows A03, A10, B09, C17, G08, G09 (2026-12-12; register 'ROW CHECKS 2 plan')
+from wire_checks_rows2 import W_COVERAGE, W_HALVES, W_LABEL, W_TIMING, W_NAMES_BLIND   # rows A03, A10, B09, C17, G08, G09 (register 'ROW CHECKS 2 plan')
 for _k, _f in (("W_COVERAGE", W_COVERAGE), ("W_HALVES", W_HALVES), ("W_LABEL", W_LABEL), ("W_TIMING", W_TIMING), ("W_NAMES_BLIND", W_NAMES_BLIND)): CHECKS[_k] = _f
 
 
 
 
 def W_PERCELL_ORIGIN(seed=11, reps=40):
-    """Read by origin (2026-12-12): a cell X (share 0.15) at its unique held runs (others bare), with an unnamed cell (share 0.05) whose molecules
+    """Read by origin : a cell X (share 0.15) at its unique held runs (others bare), with an unnamed cell (share 0.05) whose molecules
     are loose (level 1/2), held or bare in equal parts. The cell's loss rate must come back at its planted value with the full-surface component
     (mean within 2 SE over the replicates; each replicate's 2-SE interval covering the truth at >= 0.85), and the plain two-component fit is shown
     beside it. Without an unnamed cell the full-surface fit must equal the plain fit's reading (no bias added)."""
@@ -1698,7 +1698,7 @@ CHECKS["W_PERCELL_ORIGIN"] = W_PERCELL_ORIGIN
 
 
 def W_PASS_CACHE(seed=3):
-    """2026-12-12: a molecule pass stored in the cache (IAM_PASS_CACHE) and read back is identical to the pass run fresh; a different molecule
+    """a molecule pass stored in the cache (IAM_PASS_CACHE) and read back is identical to the pass run fresh; a different molecule
     file does not reuse it; a run with no cache folder stores nothing."""
     import tempfile, gzip, pickle, importlib, stage_prefetch as PF
     rng = np.random.default_rng(seed); d = tempfile.mkdtemp(); cache = os.path.join(d, "cache")
@@ -1722,7 +1722,7 @@ CHECKS["W_PASS_CACHE"] = W_PASS_CACHE
 
 
 def W_STOP_BUNDLE():
-    """2026-12-12: a sample stopped at intake (a damaged IDAT pair) exits 2 and leaves a bundle: status STOPPED, its reasons, the chain commit."""
+    """a sample stopped at intake (a damaged IDAT pair) exits 2 and leaves a bundle: status STOPPED, its reasons, the chain commit."""
     import tempfile, subprocess, json as _j
     d = tempfile.mkdtemp(); g, r = os.path.join(d, "x_Grn.idat"), os.path.join(d, "x_Red.idat")
     for f in (g, r): open(f, "w").write("x")
@@ -1735,7 +1735,7 @@ CHECKS["W_STOP_BUNDLE"] = W_STOP_BUNDLE
 
 
 def W_NO_DEV_OPTIONS():
-    """2026-12-12: the one button has no development options: no option name begins --dev-, and a run given an old --dev- name stops before
+    """the one button has no development options: no option name begins --dev-, and a run given an old --dev- name stops before
     reading anything and names the new option."""
     import subprocess, re as _re
     rs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "MethylPhys_Interface", "run_sample.py"); src = open(rs).read()
@@ -1747,7 +1747,7 @@ CHECKS["W_NO_DEV_OPTIONS"] = W_NO_DEV_OPTIONS
 
 
 def W_SEQ_NO_OLDREF():
-    """2026-12-12 (P10-2 group E): the one button sets no older sequencing reference, and a sequenced sorted cell's Met-A is not read against one:
+    """(P10-2 group E): the one button sets no older sequencing reference, and a sequenced sorted cell's Met-A is not read against one:
     it returns NOT_RUN naming the reading that scores the cell (IAM-A against the law on Atlas_IAMCell_v3, section each_cell)."""
     import importlib, types
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "MethylPhys_Interface")); RS = importlib.import_module("run_sample")
@@ -1760,7 +1760,7 @@ CHECKS["W_SEQ_NO_OLDREF"] = W_SEQ_NO_OLDREF
 
 
 def W_NILC(seed=29, reps=40):
-    """Array composition by the constrained internal linear combination (row T33, 2026-12-13): planted whole-blood-like mixtures of the 12 atlas
+    """Array composition by the constrained internal linear combination (row T33): planted whole-blood-like mixtures of the 12 atlas
     templates, each site drawn from the template plus its own template and donor spread (Normal) and 0.02 technical noise. Each cell's fraction
     must come back unbiased (mean error within 2 SE over the replicates) and inside its own reported 2-sigma interval in at least 0.90 of the
     cell-replicates (k = 2 gives 0.954)."""
@@ -1784,13 +1784,13 @@ CHECKS["W_NILC"] = W_NILC
 
 
 def W_EXACT_TERM(seeds=6):
-    """The counter at the laboratory's term (PERCELL-FIX, 2026-12-13). W_EXACT plants held losses at q = eps (a laboratory of term 1). Here the held
+    """The counter at the laboratory's term (PERCELL-FIX). W_EXACT plants held losses at q = eps (a laboratory of term 1). Here the held
     calls are planted at q = T eps with T = ATLAS_TERM_LAW, as the known-answer harness plants them, on W_EXACT's synthetic atlas (3 cells, 8,000
     CpGs, 60,000 whole molecules). Read three ways on the same molecules:
-      raw        counted isolated losses over the exact expectation built from the atlas law levels (1 - eps), the chain's hold_vs_law_raw;
-      reported   raw / T, the chain's hold_vs_law;
-      truth      counted over the exact expectation built from the planted levels (1 - T eps): must be 1 (the expectation is exact at any q).
-    Since 2026-12-13 T sits in the expectation on held calls, so raw (= reported) must equal the truth reading, 1.
+      raw counted isolated losses over the exact expectation built from the atlas law levels (1 - eps), the chain's hold_vs_law_raw;
+      reported raw / T, the chain's hold_vs_law;
+      truth counted over the exact expectation built from the planted levels (1 - T eps): must be 1 (the expectation is exact at any q).
+    Since T sits in the expectation on held calls, so raw (= reported) must equal the truth reading, 1.
     Predicted from the counting alone: raw = the ratio of the two expectations (printed as raw_predicted). Passes when truth is within 2 SE of 1
     and raw within 2 SE of raw_predicted, on the mean over seeds; the numbers decide where the known-answer offset sits."""
     import stage_law_constants as LC, stage_law_sphere as LS
@@ -1820,7 +1820,7 @@ def W_EXACT_TERM(seeds=6):
                         raw_predicted=W["held_losses_expected"] and WT["held_losses_expected"] / W["held_losses_expected"]))
     m = {k: float(np.mean([o[k] for o in out])) for k in ("raw", "reported", "truth", "raw_predicted")}
     sem = lambda k: float(np.std([o[k] for o in out], ddof=1) / np.sqrt(len(out)))
-    ok_t = abs(m["truth"] - 1) <= 2 * max(sem("truth"), 1e-4); ok_r = abs(m["reported"] - 1) <= 2 * max(sem("reported"), 1e-4)   # 2026-12-13: the chain's own reading reads 1
+    ok_t = abs(m["truth"] - 1) <= 2 * max(sem("truth"), 1e-4); ok_r = abs(m["reported"] - 1) <= 2 * max(sem("reported"), 1e-4)   # the chain's own reading reads 1
     return ok_t and ok_r, dict(T=T, seeds=seeds, raw_mean=round(m["raw"], 5), raw_predicted=round(m["raw_predicted"], 5), raw_sem=round(sem("raw"), 5),
                                reported_mean=round(m["reported"], 5), truth_mean=round(m["truth"], 5), truth_sem=round(sem("truth"), 5),
                                reported_predicted=round(m["raw_predicted"] / T, 5), checks=dict(truth_is_1=ok_t, reading_is_1=ok_r))
@@ -1830,7 +1830,7 @@ CHECKS["W_EXACT_TERM"] = W_EXACT_TERM
 
 
 def W_PERCELL_SEP(seeds=20):
-    """Each cell by component separation (PERCELL-VISIBILITY, 2026-12-13), planted per-CpG counts. Four called cells (shares 0.55, 0.2, 0.15, 0.1),
+    """Each cell by component separation (PERCELL-VISIBILITY), planted per-CpG counts. Four called cells (shares 0.55, 0.2, 0.15, 0.1),
     300,000 CpGs held by all, depth 20; each cell's domain looseness x at a CpG shares a common part with the others (correlation about 0.7, as
     neighbouring cells share domains), eps = EPS_DOMAIN(x, L_c); the laboratory's term T = ATLAS_TERM_LAW on held calls; unexplained loss
     b = 0.002 (an unnamed cell). Planted readings: (a) every cell on the law (a = 1); (b) a = (1, 1.4, 0.8, 1.2). Each seed's shares are
@@ -1862,7 +1862,7 @@ CHECKS["W_PERCELL_SEP"] = W_PERCELL_SEP
 
 
 def W_PERCELL_SEP_NOISE(seeds=20):
-    """Noise map 1 does its job in the separated reading (PERCELL-MAPS, 2026-12-13). As W_PERCELL_SEP (four cells, 300,000 all-held CpGs, depth
+    """Noise map 1 does its job in the separated reading (PERCELL-MAPS). As W_PERCELL_SEP (four cells, 300,000 all-held CpGs, depth
     20, T on held calls, an unnamed cell's loss), with each cell's level at each CpG departing person to person: a draw from N(0, sigma2_c,i),
     sigma2 per site lognormal around 0.0015 (person sd about 0.04 on the level). Read with the person term (S2 = the planted sigma2, as noise
     map 1 gives it) and without. Passes when, with the person term: the Pearson dispersion is within 0.9 to 1.1 (the maps explain the scatter),
@@ -1894,7 +1894,7 @@ CHECKS["W_PERCELL_SEP_NOISE"] = W_PERCELL_SEP_NOISE
 
 
 def W_PERCELL_MAPS(seeds=400):
-    """The atlas maps in the unique-runs per-cell reading (PERCELL-MAPS, 2026-12-13). (a) Masks (AT16): a planted unique run whose middle CpGs are
+    """The atlas maps in the unique-runs per-cell reading (PERCELL-MAPS). (a) Masks (AT16): a planted unique run whose middle CpGs are
     set aside; every molecule's calls there leave the reading, the rest stay. (b) Person term (AT05): a cell's held-loss rate over 200 sites,
     depth 100, with a planted person departure per site (sigma2 0.0003, no clipping at 0): the counting error alone covers the truth well under 95 %; counting plus
     person_se covers 0.90 to 0.99. (c) Covariance along the genome (AT08): with correlation 0.5 at lag 1 (0 beyond), person_se's factor over a
@@ -1925,7 +1925,7 @@ CHECKS["W_PERCELL_MAPS"] = W_PERCELL_MAPS
 
 
 def W_ID_ORDER(seed=5):
-    """Identification in Planck's order, end to end on a small planted sky (ID-TOOLBOX, 2026-12-13). Eight cells on 2,400 markers (each cell
+    """Identification in Planck's order, end to end on a small planted sky (ID-TOOLBOX). Eight cells on 2,400 markers (each cell
     unmethylated at its own 300, held elsewhere), held axis CpGs (law 0.955) and bare axis CpGs (law 0.013). The sample: cells 0, 1, 2 at
     0.6, 0.2, 0.1 of the cellular DNA, plus a fully unmethylated background at 0.1 of all DNA and a false-mark offset 0.005, depth 20.
     (a) the calibration line recovers b = 0.9 and a = 0.1 x 0.013 + 0.005 within 2 SE;
@@ -1995,7 +1995,7 @@ CHECKS["W_ID_ORDER"] = W_ID_ORDER
 
 
 def W_ID_WITNESSES():
-    """Stage 6 witnesses (ID-TOOLBOX, 2026-12-13) on a planted bundle: cell X with every witness for it, cell Y (a false call) with its
+    """Stage 6 witnesses (ID-TOOLBOX) on a planted bundle: cell X with every witness for it, cell Y (a false call) with its
     stacked birthmarks, matched filter, own unique runs and sibling markers against it, cell Z of X's lineage with mixed witnesses (one against).
     (a) X is confirmed with no witness against; (b) Y is not confirmed, its each_cell record says so and its separated score reads NOT_CONFIRMED;
     (c) Z stays confirmed (one witness against is not enough); (d) the sibling and molecule-assignment witnesses are read."""
@@ -2021,7 +2021,7 @@ CHECKS["W_ID_WITNESSES"] = W_ID_WITNESSES
 
 
 def W_ID_COMPARE():
-    """The side-by-side table (2026-12-14) on a planted record: cell X read alike by every tool (all agree), cell Y whose birthmark stack
+    """The side-by-side table on a planted record: cell X read alike by every tool (all agree), cell Y whose birthmark stack
     disagrees, cell Z named only by its birthmarks (it gets a row, not called). Each reading is taken from its own section."""
     import stage_compare as SC
     o = dict(cell_shares=dict(cells=[dict(cell="X", share=0.5, interval_95=[0.46, 0.54]), dict(cell="Y", share=0.04, interval_95=[0.02, 0.06]), dict(cell="Z", share=0.0, interval_95=[0, 0])],
@@ -2039,7 +2039,7 @@ CHECKS["W_ID_COMPARE"] = W_ID_COMPARE
 
 
 def W_WHERE_COMPARE():
-    """The where table (2026-12-14) on a planted record, every place source: place 1 flagged by the Locator (gain), the Globe (right), a region
+    """The where table on a planted record, every place source: place 1 flagged by the Locator (gain), the Globe (right), a region
     family and a confidence-map marker (four readings, first); place 2 by the Locator only; place 3 by an unmethylated run only; one marker
     that cannot be placed is listed with its reason. (b) run_places calls a planted run with ten times the stray marks and not its neighbours.
     (c) the real gene library names chr17:42295862-42296000 as the UBTF promoter island."""
@@ -2066,7 +2066,7 @@ CHECKS["W_WHERE_COMPARE"] = W_WHERE_COMPARE
 
 
 def W_ID_FAMILIES(seed=21):
-    """The evidence families (2026-12-14). (a) The Sphere's with-and-without test on 30,000 planted pixels: cells A, B, C at 0.6, 0.3, 0.1 of
+    """The evidence families. (a) The Sphere's with-and-without test on 30,000 planted pixels: cells A, B, C at 0.6, 0.3, 0.1 of
     the sample, each with its own levels; the law's expected point is built with A, B, C and a false cell F at 0.02. Removing A, B or C raises
     the angle (z >= 2); removing F does not (z < 2); pixels holding the call's markers are excluded. (b) The restore balance: a cell's held
     molecules on the law support it; at three times the law's loss, or with no share of the molecules, they do not. (c) The family rule:
@@ -2095,7 +2095,7 @@ CHECKS["W_ID_FAMILIES"] = W_ID_FAMILIES
 
 
 def W_ARRAY_ID(seed=9):
-    """Identification in Planck's order on an array (2026-12-14), on a planted array atlas: 8 cells, 2,400 marker probes (each cell unmethylated
+    """Identification in Planck's order on an array, on a planted array atlas: 8 cells, 2,400 marker probes (each cell unmethylated
     at its own 300), 300 of them on chrX. The sample: cells 0, 1, 2 at 0.6, 0.3, 0.1, probe noise SD 0.03.
     (a) the chrX probes are set aside before the call; (b) exactly cells 0, 1, 2 are called with every planted share inside its 95 % interval;
     (c) each called cell shows in both marker halves and the halves agree; (d) the array witness rule confirms the three planted cells from the
@@ -2134,7 +2134,7 @@ CHECKS["W_ARRAY_ID"] = W_ARRAY_ID
 
 
 def W_ARRAY_FORWARD(seeds=10):
-    """ARR-FORWARD on the W_ARRAY_LAWTEST plants (2026-12-14). The response fitted forward on even chromosomes (array level from the law's level,
+    """ARR-FORWARD on the W_ARRAY_LAWTEST plants. The response fitted forward on even chromosomes (array level from the law's level,
     classed sites, every cell pooled), the odd chromosomes' mean of (array level - g(law level)) read per side. Reports, for both forms:
     (f) line and curve plants: mean over seeds within 2 SEM of 0 (the bar (f) of W_ARRAY_LAWTEST as written, on this route);
     (c) held shift -0.03 on odd chromosomes only: the held reading's mean;
@@ -2170,7 +2170,7 @@ CHECKS["W_ARRAY_FORWARD"] = W_ARRAY_FORWARD
 
 
 def W_FRAG_PLACES(seed=13):
-    """Fragment places and the footprint witness (2026-12-14), on planted fragments over 3 chromosomes of 20 Mb at about 30x (plasma-like depth). Three cells' unique
+    """Fragment places and the footprint witness, on planted fragments over 3 chromosomes of 20 Mb at about 30x (plasma-like depth). Three cells' unique
     unmethylated runs (400 each): A at share 0.7 and B at 0.3 leave coverage dips of share x 0.8 at their runs; C is absent (no dip) but sits
     in the called list at 0.2. Three of the twelve 5 Mb bins carry 30 % more short fragments.
     (a) footprint places (1 Mb blocks of a cell's runs): C's blocks within the 5 % false-call rate of its tested blocks, and A's call rate above
@@ -2218,7 +2218,7 @@ CHECKS["W_FRAG_PLACES"] = W_FRAG_PLACES
 
 
 def W_ID_NEEDED(seed=7):
-    """The needed-share test and the refit (ID-CONFIRM-STRICT, 2026-12-14), on planted molecule counts.
+    """The needed-share test and the refit (ID-CONFIRM-STRICT), on planted molecule counts.
     A sample holds cells A (0.60) and B (0.30) and an unnamed tissue U (0.10); the call names A, B and a lookalike L at 0.03 standing in for U.
     At each named cell's own unmethylated runs (every other atlas cell methylated) unmethylated molecules come only from that cell (and from U
     where U shares the run; here it does not), so the molecule share there estimates the cell's true share.
@@ -2242,7 +2242,7 @@ CHECKS["W_ID_NEEDED"] = W_ID_NEEDED
 
 
 def W_REPORT_PLACES(seed=11):
-    """The per-sample report (REPORT-SAMPLE-MODE, 2026-12-14). A small bundle with planted readings: (a) every result of report_catalog.json has
+    """The per-sample report (REPORT-SAMPLE-MODE). A small bundle with planted readings: (a) every result of report_catalog.json has
     a place (an entry, not assessed with its reason, or the other route) and the build refuses otherwise; (b) a maintenance reading planted at 1.00
     with SE 0.011 reads inside its operating range, 2 sqrt(u^2 + W^2) with W = SD_PERSON_LN_HELD; (c) one planted at 1.30 reads as an exceedance
     right of 1; (d) the band against the same person's earlier sample (K = 1) is wider than the band against the law (the person's sixth cancels,
@@ -2269,7 +2269,7 @@ CHECKS["W_REPORT_PLACES"] = W_REPORT_PLACES
 
 
 def W_ARRAY_NEEDED_RELATIVE(seed=3):
-    """The array needed-share test with close relatives (2026-12-14). Four atlas cells on 6,000 probes; c1 is c0's relative with no probe of its
+    """The array needed-share test with close relatives. Four atlas cells on 6,000 probes; c1 is c0's relative with no probe of its
     own (its unmethylated probes are half of c0's). (a) Sample c0 0.6 + c2 0.4, called with a false c1 at 0.10 and a false c3 at 0.05: c1 and c3
     read near 0 at their probes and are not needed; c0 and c2 are needed. (b) Sample c0 0.4 + c1 0.2 + c2 0.4: c1 reads its share (within
     0.03) and is needed. The probes for a cell with no probe of its own are those where its level differs from the other called cells' level by
@@ -2295,7 +2295,7 @@ CHECKS["W_ARRAY_NEEDED_RELATIVE"] = W_ARRAY_NEEDED_RELATIVE
 
 
 def W_ARRAY_LINE(seed=4):
-    """The array's calibration line before the call (2026-12-14). Planted array atlas: 8 cells on 2,400 marker probes (each cell unmethylated at
+    """The array's calibration line before the call. Planted array atlas: 8 cells on 2,400 marker probes (each cell unmethylated at
     its own 300), cell 7 a progenitor-like column held at 0.55 on every marker, plus 400 probes every cell holds (0.92) and 400 every cell keeps
     unmethylated (0.04). The array reads 0.06 + 0.85 x the true level (a platform offset and gain), noise SD 0.03; cells 0, 1, 2 at 0.6, 0.3, 0.1.
     (a) the line recovers g within 5 % and puts the fixed probes on the atlas levels; (b) with it, exactly cells 0, 1, 2 are called, each planted
@@ -2335,7 +2335,7 @@ CHECKS["W_ARRAY_LINE"] = W_ARRAY_LINE
 
 
 def W_NEEDED_READABILITY():
-    """The needed decision on sequencing (2026-12-14): present against stand-in, stage_witnesses.present_or_standin. (a) A present cell whose
+    """The needed decision on sequencing : present against stand-in, stage_witnesses.present_or_standin. (a) A present cell whose
     readability at its own runs is 0.68 (share 0.25, SE 0.03; molecule share 0.17, counting SE 0.01): needed; the earlier share test (2 SE below)
     would have removed it. (b) The same at 8 % (0.081, SE 0.01; 0.054, SE 0.008): needed. (c) A stand-in (share 0.038, SE 0.012; molecule share
     0.0019, SE 0.0005): not needed. (d) A present cell at readability 1 (0.52, SE 0.03; 0.51, SE 0.004): needed."""
@@ -2350,7 +2350,7 @@ CHECKS["W_NEEDED_READABILITY"] = W_NEEDED_READABILITY
 
 
 def W_SEP_PHI(seed=6):
-    """The separated score judged against the sample's own measured noise (2026-12-14). Three cells, 40,000 CpGs every called cell holds, about 20
+    """The separated score judged against the sample's own measured noise. Three cells, 40,000 CpGs every called cell holds, about 20
     calls each, the losses drawn with copy overdispersion phi = 1.5 (beta-binomial, as copies make them). (a) Every writer named, phi_ref = 1.5
     (as the read halves give): every cell OK, each A within 2 SE of its planted 1; the earlier limit (counting alone) flags them all, reported
     beside. (b) A fourth writer at 0.25 left out of the shares, its losses at its own sites: MODEL_INCOMPLETE."""
@@ -2376,7 +2376,7 @@ CHECKS["W_SEP_PHI"] = W_SEP_PHI
 
 
 def W_STANDIN_NULL(seed=11):
-    """The needed decision against the sample's own stand-in null (2026-12-15). Molecules at a cell's unmethylated runs (6 calls each) come from the
+    """The needed decision against the sample's own stand-in null. Molecules at a cell's unmethylated runs (6 calls each) come from the
     called cells, which hold there (each call methylated with probability 0.95), plus a residue of fully unmethylated molecules at 0.004 that no
     called cell owns. (a) Twelve uncalled cells read by stage_percell_law.em_cell give the null: median within 0.003 of what the same fit reads
     for a cell whose own share is 0. (b) A stand-in called at 0.03 whose runs carry only that residue is NOT needed against the measured null and
@@ -2408,7 +2408,7 @@ CHECKS["W_STANDIN_NULL"] = W_STANDIN_NULL
 
 
 def W_SPHERE_BLOCK_SE(seed=8, reps=40):
-    """The whole-sample Sphere readings' SEs by genome blocks (2026-12-15). A Sphere of 3,000 units (expected level per unit drawn from held,
+    """The whole-sample Sphere readings' SEs by genome blocks. A Sphere of 3,000 units (expected level per unit drawn from held,
     unmethylated and loose classes; the law's held error 0.045 at held units), read 40 times with fresh counting noise (about 30 calls a unit,
     held chances binomial at the held error). For angle_law_rms, alarm_law, held_err, kicks_held, phi and halves the block SE of one sample
     (blocks of 50 units) lies within a factor 1.6 of the scatter of the reading across the 40 replicates (the SE it estimates). The hold readings
@@ -2470,7 +2470,7 @@ def _W_PRESENT_one(seed, A_true):
 
 
 def W_PRESENT_ROUTE(seeds=10):
-    """PERCELL-ROUTES (2026-12-14): a cell with no CpG of its own to hold (no unique held runs, no present-relative held runs) is read on the
+    """PERCELL-ROUTES : a cell with no CpG of its own to hold (no unique held runs, no present-relative held runs) is read on the
     molecules its own unmethylated CpGs tag. Planted A = 1 and A = 2; the mean over seeds is judged against the planted value with its standard
     error of the mean (k = 2), as W2."""
     out = {}; ok = True
@@ -2487,7 +2487,7 @@ CHECKS["W_PRESENT_ROUTE"] = W_PRESENT_ROUTE
 
 
 def W_BOUNDARY_FIT():
-    """F714 (2026-12-15): a per-cell fit with no loss on a handful of calls sits at its bound and reports NOT_ASSESSABLE with the one-sided
+    """F714 : a per-cell fit with no loss on a handful of calls sits at its bound and reports NOT_ASSESSABLE with the one-sided
     95 % upper limit (3 events over the effective calls), never a score of 0; a cell with ample calls at the law's rate still reads 1 (k = 2)."""
     import stage_percell_law as PL, stage_law_constants as LC
     rng = np.random.default_rng(7); P_o = np.full((1, 40), 0.5); w_o = np.array([1.0]); law = 0.03
@@ -2507,8 +2507,8 @@ CHECKS["W_BOUNDARY_FIT"] = W_BOUNDARY_FIT
 
 CHECKS["W_COMPSEP"] = W_COMPSEP
 CHECKS["W_COMPSEP_LOOSE"] = W_COMPSEP_LOOSE
-CHECKS["W_ATTRIB_POSTERIOR"] = W_ATTRIB_POSTERIOR   # PC02 step 1 (PERCELL-COPY, development)   # PC01 (PERCELL-LOOSE, development)   # PERCELL-VISIBILITY part c (2026-12-15)
-CHECKS["W_COMPSEP_LINE"] = W_COMPSEP_LINE   # Planck stage 8: scoring through the instrument line (2026-12-15)
+CHECKS["W_ATTRIB_POSTERIOR"] = W_ATTRIB_POSTERIOR   # PC02 step 1 (PERCELL-COPY, development) # PC01 (PERCELL-LOOSE, development) # PERCELL-VISIBILITY part c 
+CHECKS["W_COMPSEP_LINE"] = W_COMPSEP_LINE   # Planck stage 8: scoring through the instrument line 
 
 
 def W_COMPSEP_BANANA():
@@ -2538,7 +2538,7 @@ def W_COMPSEP_BANANA():
     ok = bool((np.abs(mean - truth) <= 2 * se).all() and (ratio > 1 / 1.5).all() and (ratio < 1.5).all())
     return ok, dict(mean_A=mean[0].round(4).tolist(), mean_B=mean[1].round(4).tolist(), se_A=se[0].round(4).tolist(), se_B=se[1].round(4).tolist(),
                     se_shares_A=sh[0].round(4).tolist(), se_shares_B=sh[1].round(4).tolist(), se_over_scatter=ratio.round(2).tolist())
-CHECKS["W_COMPSEP_BANANA"] = W_COMPSEP_BANANA   # the banana carried into each cell's score (2026-12-15)
+CHECKS["W_COMPSEP_BANANA"] = W_COMPSEP_BANANA   # the banana carried into each cell's score 
 
 
 

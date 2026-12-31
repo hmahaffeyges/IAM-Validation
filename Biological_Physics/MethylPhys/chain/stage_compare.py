@@ -1,18 +1,18 @@
-"""stage_compare.py: every identification tool's finding for each candidate cell, side by side (2026-12-14).
+"""stage_compare.py: every identification tool's finding for each candidate cell, side by side.
 
 Planck compared its separation methods map against map; IAMCell compares its tools cell against cell. For every cell any tool names
 (called by the Deconvolver, detected by the banana, or carrying a stacked birthmark signal of z >= 2), one row with:
-  deconvolver      the called-cell share and its 95 % interval (cell_shares)
-  all_cell_fit     the same fit before the call (all 74 cells)
-  second_method    the unconstrained inverse-variance (GLS) share and SE (confirmation.second_method)
-  banana           the bounded posterior's reading: mean and 95 % interval, or its upper limit (confirmation.banana)
-  birthmarks       the brilliance-weighted stack over the cell's stable identifiers: share and SE (atlas_layers.identifier_stack)
-  matched_filter   the constrained ILC share and SE (deconv_tools.cells.filter_share)
-  tools_fit        the Deconvolver tools' own fit: share and jackknife SE (deconv_tools.cells)
-  by_origin        each molecule read by origin: read share and SE (deconv_tools.read_origin)
-  law_channel      the tools' fit on the law's levels: share and model SE (deconv_tools.law_channel)
-  confirmation_z   the cell's own stacked evidence z (confirmation.z); reliability by injection
-  witnesses        for / against counts from stage 6 (candidate_witnesses)
+  deconvolver the called-cell share and its 95 % interval (cell_shares)
+  all_cell_fit the same fit before the call (all 74 cells)
+  second_method the unconstrained inverse-variance (GLS) share and SE (confirmation.second_method)
+  banana the bounded posterior's reading: mean and 95 % interval, or its upper limit (confirmation.banana)
+  birthmarks the brilliance-weighted stack over the cell's stable identifiers: share and SE (atlas_layers.identifier_stack)
+  matched_filter the constrained ILC share and SE (deconv_tools.cells.filter_share)
+  tools_fit the Deconvolver tools' own fit: share and jackknife SE (deconv_tools.cells)
+  by_origin each molecule read by origin: read share and SE (deconv_tools.read_origin)
+  law_channel the tools' fit on the law's levels: share and model SE (deconv_tools.law_channel)
+  confirmation_z the cell's own stacked evidence z (confirmation.z); reliability by injection
+  witnesses for / against counts from stage 6 (candidate_witnesses)
 Agreement: each share-type reading is compared with the Deconvolver's share by |x - d| <= 2 sqrt(se_x^2 + se_d^2); the row reports how
 many readings agree out of how many were made. Nothing here changes a result: it lays the tools' findings beside each other."""
 import math
@@ -78,14 +78,14 @@ PLACE_FIELDS = ("chr", "start", "end", "unit", "kind", "island", "nearest_gene_r
 
 
 def where_table(o, name=None, name_units=None, name_pos=None):
-    """Every place a reading flags, side by side (2026-12-14; report_spec RS80): one row per gene-library place with each reading that flagged it:
-      Locator (loss, gain)       the Locator's called places (already named)
-      Globe (right, left)        the Globe's strongest called pixels (unit ids)
-      region families            copy-timing, clock-site, island-territory, islands-meter-run and domain-run groups called (their pixel ids)
-      unmethylated runs          runs carrying more stray marks than the law's stray level (chromosome and hg19 span)
-      confidence map             the identification markers the named cells cannot explain (CpG numbers)
-      nucleosome footprint       unique unmethylated runs whose fragment coverage dips (the run's cell named; BAM inputs)
-      fragment size              5 Mb bins whose short-to-long share departs from the genome-wide share (BAM inputs)
+    """Every place a reading flags, side by side (report_spec RS80): one row per gene-library place with each reading that flagged it:
+      Locator (loss, gain) the Locator's called places (already named)
+      Globe (right, left) the Globe's strongest called pixels (unit ids)
+      region families copy-timing, clock-site, island-territory, islands-meter-run and domain-run groups called (their pixel ids)
+      unmethylated runs runs carrying more stray marks than the law's stray level (chromosome and hg19 span)
+      confidence map the identification markers the named cells cannot explain (CpG numbers)
+      nucleosome footprint unique unmethylated runs whose fragment coverage dips (the run's cell named; BAM inputs)
+      fragment size 5 Mb bins whose short-to-long share departs from the genome-wide share (BAM inputs)
     Places flagged by more readings come first. Readings over whole sets (never-marked islands, the Globe's totals, the fragment channel's loss runs and blocks,
     loose and firm domains per cell, territories) are listed beside the table with their totals. name / name_units / name_pos: the naming
     functions (stage_where.name_cpgs / name_units / name_positions by default; replaceable in checks)."""
@@ -124,7 +124,7 @@ def where_table(o, name=None, name_units=None, name_pos=None):
             d = dict(span=f"{r_['chr']}:{r_['start']}-{r_['end']}", times_expected=r_.get("times_expected"), z=r_.get("z"))
             if v.get("unit") is not None: put(v, "unmethylated run", d)
             else: unplaced.append(dict(source="unmethylated run", **d, reason=v.get("reason")))
-    fcp = o.get("fragment_channel") or {}   # 2026-12-14: the fragment channel's places (nucleosome footprint runs, 5 Mb size bins)
+    fcp = o.get("fragment_channel") or {}   # the fragment channel's places (nucleosome footprint runs, 5 Mb size bins)
     for key, src in (("F2", "nucleosome footprint"), ("F1", "fragment size")):
         P = (((fcp.get(key) or {}).get("places") or {}).get("places") or [])
         if not P: continue
@@ -136,7 +136,7 @@ def where_table(o, name=None, name_units=None, name_pos=None):
             else: unplaced.append(dict(source=src, **d, reason=v.get("reason")))
     fl = (((o.get("cell_shares") or {}).get("confidence_map")) or {}).get("flagged_markers") or []
     _probe = [m for m in fl if not str(m).lstrip("-").isdigit()]
-    if _probe:   # 2026-12-15: on arrays the flagged markers are probe names; each is placed by its CpG through the array atlas's sequencing key
+    if _probe:   # on arrays the flagged markers are probe names; each is placed by its CpG through the array atlas's sequencing key
         try:
             import stage_array_identify as _SAI; _K = _SAI._key()
             fl = [m for m in fl if str(m).lstrip("-").isdigit()] + [int(_K[m]) for m in _probe if m in _K.index]

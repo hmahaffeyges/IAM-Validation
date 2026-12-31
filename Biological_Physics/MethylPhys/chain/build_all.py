@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 """build_all.py - THE ONE COMMAND for chain v3. Everything that reports the chain is regenerated from the chain, in order, then gated.
 
-Author, 2026-09-27: "once the official chain is updated or amended it automatically updates every place else that reports
+
 the chain itself". The source of truth is the chain folder: run_sample.py, conductor_v3.py and the stage modules, the frozen inputs
 under Runtime Matrices, and TOOLKIT.md. Each generated document carries a header naming its generator. guarded_push.sh runs this
 script and then chain/release_check_v3.py before every push. Chain v3 is the only engine: the class-floor engine (v2), its SOP,
-manual, inventory and report builders were retired on 2026-10-03 and are archived privately.
+manual, inventory and report builders were retired on and are archived privately.
 
 ORDER (each step's output is the next step's input):
-   1 chain/chain_sequence.json + doors/CHAIN_SEQUENCE.md   chain/build_chain_sequence.py   the v3 live path, from the code
-   2 manual/MethylPhys_CPG_Operations_Manual.pdf           manual/build_manual_v3.py       OM chapter + chain sequence + toolkit
-   3 doors/REPO_INVENTORY.md                               kit/build_repo_inventory.py     measured from git ls-files
-   4 doors/RUNBOOK.md (marked block only)                  kit/build_marked_blocks.py      the live path between <!-- GENERATED --> markers
-   5 folder READMEs                                        kit/build_folder_readmes.py
-   6 chain/GENERATED_MANIFEST.json                         (here)                          sha256 of every generated file and every chain input
+   1 chain/chain_sequence.json + doors/CHAIN_SEQUENCE.md chain/build_chain_sequence.py the v3 live path, from the code
+   2 manual/MethylPhys_CPG_Operations_Manual.pdf manual/build_manual_v3.py OM chapter + chain sequence + toolkit
+   3 doors/REPO_INVENTORY.md kit/build_repo_inventory.py measured from git ls-files
+   4 doors/RUNBOOK.md (marked block only) kit/build_marked_blocks.py the live path between <!-- GENERATED --> markers
+   5 folder READMEs kit/build_folder_readmes.py
+   6 chain/GENERATED_MANIFEST.json (here) sha256 of every generated file and every chain input
 GATES (any failure = exit 1; guarded_push refuses): kit/link_check.py; chain/build_chain_sequence.py --check.
 
-Usage:  python3 build_all.py            build everything, then gate
-        python3 build_all.py --check    build nothing; fail if any generated file differs from what the chain would produce now
+Usage: python3 build_all.py build everything, then gate
+        python3 build_all.py --check build nothing; fail if any generated file differs from what the chain would produce now
 """
 import os, sys, json, hashlib, subprocess, time, glob
 

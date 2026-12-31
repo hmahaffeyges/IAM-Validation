@@ -10,13 +10,13 @@ Everything here is per-sample: the patient's own control probes, out-of-band neg
 cohort, no reference matrix, no other sample enters - the same discipline Stage 1 calibration follows.
 
 decode_qc_inputs(grn, red, array_type) -> dict with
-    control_summary   {bisulfite_conversion_I_median, bisulfite_conversion_II_median, hyb_high_median,
+    control_summary {bisulfite_conversion_I_median, bisulfite_conversion_II_median, hyb_high_median,
                        hyb_low_median, extension_meth_median, extension_unmeth_median}
-    probe_intensities  total intensity per assayed probe
-    probe_ids          manifest IlmnID of each entry of probe_intensities / bead_counts
-    neg_control_stats  {mu_bg, sigma_bg} from the array's NEGATIVE controls
-    bead_counts        beads per probe
-    sex_intensities    {log2_x_median, log2_y_median}
+    probe_intensities total intensity per assayed probe
+    probe_ids manifest IlmnID of each entry of probe_intensities / bead_counts
+    neg_control_stats {mu_bg, sigma_bg} from the array's NEGATIVE controls
+    bead_counts beads per probe
+    sex_intensities {log2_x_median, log2_y_median}
 """
 import numpy as np
 
@@ -85,7 +85,7 @@ def decode_qc_inputs(grn_path, red_path, array_type="HM450K"):
             pairs_ce[t[1:].strip() or "1"] = addr
         elif t.startswith("U"):
             pairs_ue[t[1:].strip() or "1"] = addr
-    # 2026-10-20 (Chain Decoder finding F8, PROC-STAGE0-04 exploration on 21 healthy arrays): the BS Conversion I pairs are not all green
+    # (Chain Decoder finding F8, PROC-STAGE0-04 exploration on 21 healthy arrays): the BS Conversion I pairs are not all green
     # probes. On EPIC v1, pairs 1-2 are read in green and 3-5 in red; reading every pair in green put three of five at background on both
     # probes (C/(C+U) near 0.66-0.74), so every healthy array read about 0.7 against the 0.95 line. Each pair is now read in its own channel:
     # the channel where the pair's total template, C + U, is brighter. Both probes of a pair share a channel, and their sum stays bright
@@ -115,7 +115,7 @@ def decode_qc_inputs(grn_path, red_path, array_type="HM450K"):
         "bisulfite_conversion_II_median": bs_u,
         "hyb_high_median": _median(gm, ctl_addr("HYBRIDIZATION", contains="high")),
         "hyb_low_median":  _median(gm, ctl_addr("HYBRIDIZATION", contains="low")),
-        "hyb_medium_median": _median(gm, ctl_addr("HYBRIDIZATION", contains="medium")),   # 2026-10-20: the middle control, to tell a label swap from a failure
+        "hyb_medium_median": _median(gm, ctl_addr("HYBRIDIZATION", contains="medium")),   # the middle control, to tell a label swap from a failure
         # EXTENSION: C and G extend in green, A and T in red; a balanced array sits near 1
         "extension_meth_median":   _median(gm, ctl_addr("EXTENSION", contains=r"\((?:C|G)\)")),
         "extension_unmeth_median": _median(rm, ctl_addr("EXTENSION", contains=r"\((?:A|T)\)")),
@@ -123,7 +123,7 @@ def decode_qc_inputs(grn_path, red_path, array_type="HM450K"):
     }
     neg = ctl_addr("NEGATIVE")
     nv = (gm.reindex(neg).fillna(0) + rm.reindex(neg).fillna(0)).dropna()
-    # Robust background (2026-09-23, PROC-E2E-01). A few EPIC negative-control addresses carry real signal -
+    # Robust background (PROC-E2E-01). A few EPIC negative-control addresses carry real signal -
     # median 134 with a maximum of 29,110 on GSM8772491 - so mean/sd puts sigma at 1,676 and fails HALF the
     # probes on a good array: detection read 0.5041 where the robust estimate reads 0.9999. On a clean 450K
     # array the two agree (0.9998 vs 1.0000), so this fixes the estimator and moves no threshold. Both are

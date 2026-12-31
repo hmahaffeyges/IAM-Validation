@@ -1,9 +1,9 @@
-"""public_wording.py - the last step on every page and bundle the chain writes (decision 2026-12-31): no status labels and no barred words.
+"""public_wording.py - the last step on every page and bundle the chain writes (decision): no status labels and no barred words.
 The chain is pre-peer-review: it does not label its own readings as commissioned, in development or signed off; each reading stands with its
 value, its uncertainty, its operating range and its measured limits, and readers judge it by their own rules. The word 'healthy' is never used:
 the reference is the law's, and the atlas's cells are purified reference cells. Values, numbers and keys of readings are never changed here,
 only wording; bundle keys named for a status are renamed (development -> law_readings, commissioning -> known_answer_tests).
-Ships with the chain (no IAM-Web needed at run time). scrub(text) -> text; scrub_obj(obj) -> obj; hits(text) -> list of leftover words."""
+Ships with the chain (no the project's records needed at run time). scrub(text) -> text; scrub_obj(obj) -> obj; hits(text) -> list of leftover words."""
 import re
 _R = [
  (r"Signed-off (\w)", lambda m: m.group(1).upper()),

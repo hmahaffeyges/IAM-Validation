@@ -1,8 +1,8 @@
-"""IAMRCell: one section of the bundle that gathers every reading the instrument makes, in the field's words (edit 375, 2026-12-08; author: 'We use more
-simple and organized and already familiar language ... The actual scoring and multi-point readings will be in the front with minimal explaining').
+"""IAMRCell: one section of the bundle that gathers every reading the instrument makes, in the field's words (edit 375, 
+simple and organized and already familiar language... The actual scoring and multi-point readings will be in the front with minimal explaining').
 Nothing is computed here: each reading's value is taken from where the chain already computed it. The list of readings (field name, IAMRCell name,
-units, basis, the value the law expects (the reference), the bundle path) is Runtime Matrices/IAMRCell/readings_v1.json, generated from IAM-Web (table mr_readings) by
-private/board/mrcelldb.py; nothing here is typed by hand. The law's ATP band (stage_law_constants.BAND) is printed with the gauge.
+units, basis, the value the law expects (the reference), the bundle path) is Runtime Matrices/IAMRCell/readings_v1.json, generated from the project's records (table mr_readings) by
+; nothing here is typed by hand. The law's ATP band (stage_law_constants.BAND) is printed with the gauge.
 A reading whose path is absent in this sample is listed with status 'not in this sample' (never dropped silently). One maintenance reading only:
 C01 (IAM-A control-free on the law derived from M, edit 370); the fitted line (C03) is not gathered (RULE 0)."""
 import os, re, json
@@ -13,7 +13,7 @@ MAXV = 60                         # per-cell lists: at most this many cells gath
 TOP = ("cell_shares", "label_check", "where", "where_shape", "where_regions", "met_a_whole", "met_a_each_cell", "cells_found", "safeguards", "globe", "cscore_sky")
 
 def _paths(key):
-    """Bundle paths named in a reading's chain_key (free text from IAM-Web): dotted names and named top-level keys; bracketed notes ignored."""
+    """Bundle paths named in a reading's chain_key (free text from the project's records): dotted names and named top-level keys; bracketed notes ignored."""
     key = re.sub(r"\([^)]*\)", " ", key or "")
     return [t.replace(".*", "").rstrip(".") for t in re.findall(r"[A-Za-z_]\w*(?:\.[\w*]+)*", key) if "." in t or t in TOP]
 

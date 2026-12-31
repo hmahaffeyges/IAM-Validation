@@ -1,36 +1,36 @@
 #!/usr/bin/env python3
-"""conductor_v3.py - the array reading of chain v4 (EPIC v1; the file keeps its chain v3 name). Met-A COMMISSIONED 2026-10-09 on isolated
-neutrophils (whole blood read on the same path and labeled preliminary); the C-Score COMMISSIONED 2026-10-15 on whole blood. The Chain Decoder
+"""conductor_v3.py - the array reading of chain v4 (EPIC v1; the file keeps its chain v3 name). Met-A COMMISSIONED on isolated
+neutrophils (whole blood read on the same path and labeled preliminary); the C-Score COMMISSIONED on whole blood. The Chain Decoder
 (manual/OM_v4_decoder.md, section 5) explains every line.
 
 Runs after Stage 0 (intake) and Stage 1 (IDAT calibration), both driven by MethylPhys_Interface/run_sample.py:
-  platform  EPIC v1 only: refused when Stage 0 reports another array type, when probe names carry the EPIC v2 design suffix,
+  platform EPIC v1 only: refused when Stage 0 reports another array type, when probe names carry the EPIC v2 design suffix,
             or when the beta vector holds 700,000 probes or fewer (450K; floor pending)
-  Stage A   composition (whole blood): NNLS on the 963 markers of blood_composition_EPIC_v1.json (8 groups from purified EPIC
+  Stage A composition (whole blood): NNLS on the 963 markers of blood_composition_EPIC_v1.json (8 groups from purified EPIC
             cells; no marker is a neutrophil identity site), sum 1; >= 90 % of the markers must be measured
-  Stage M   Met-A: isolated / sorted neutrophils -> reference (stage_m_met_a.read); whole blood -> composition-matched reference
+  Stage M Met-A: isolated / sorted neutrophils -> reference (stage_m_met_a.read); whole blood -> composition-matched reference
             expectation, read at any neutrophil fraction above 0 with its own detection limit, when >= 90 % of the 6000 sites are measured
-  Stage MC  Met-A C-score: clustering of the neutrophil residual map over the healthy baseline (commissioned 2026-10-15 on whole blood; band 0.877-1.152, one-sided)
-  Stage T   step 1, self-tare II (adopted by the author 2026-10-04, DEV-SELFTARE-02; wired here 2026-10-04): each probe design mapped
+  Stage MC Met-A C-score: clustering of the neutrophil residual map over the healthy baseline (commissioned on whole blood; band 0.877-1.152, one-sided)
+  Stage T step 1, self-tare II (adopted by, DEV-SELFTARE-02; wired here): each probe design mapped
             onto the reference arrays' scale by this array's own low and high fixed-site anchors (stage_t_selftare.selftare_map), before
             Stages A, M and MC; no references; nothing is fitted. Step 2, the median tare against >= 3 reference samples run the same
             way (same slide, else same batch), whole blood and isolated alike: A_rel = A / median(reference A); nothing is fitted.
             Without references the reading is reported as untared (step 2 not run).
-  Noise     Stage M records the array's noise index N (noise_sites_EPIC_v1.json). If N > N_max (noise_gate_EPIC_v1.json, the top of
+  Noise Stage M records the array's noise index N (noise_sites_EPIC_v1.json). If N > N_max (noise_gate_EPIC_v1.json, the top of
             the reference arrays' range) the gauge state is withheld unless the reading is tared (DEV-NOISE-01 rule). If fewer than 90 % of
-            the noise sites are measured, N cannot be formed and the gauge state is withheld with the reason (author decision A, 2026-10-04).
-  Specimen  whole blood and isolated / sorted / purified neutrophils only (stage_0_intake.specimen_refusal, author decision L, 2026-10-04).
+            the noise sites are measured, N cannot be formed and the gauge state is withheld with the reason.
+  Specimen whole blood and isolated / sorted / purified neutrophils only (stage_0_intake.specimen_refusal).
 Frozen inputs (Runtime Matrices/Met_A_Floors): metA_floors_v1_3.json, metA_floors_v1_3_loo.csv, neutrophil_reference_v1_2.json,
 blood_composition_EPIC_v1.json, noise_sites_EPIC_v1.json, noise_gate_EPIC_v1.json. neutrophil_reference_v1_2.json keys profiles_mean_beta and profile_map are record only (not read).
 IAM-A (sequencing) is Stage Q2 (stage_q2_selfref.py through stage_v4.py), called by run_sample.py with --pat or --bam; the retired position
 reading, Stage Q (stage_q_iam_a.py), runs only with --site-table or --iama-position.
 Formulas (canon: Met-A, C-score):
   H(b) = -b log2 b - (1-b) log2(1-b)
-  isolated:    Met-A = mean_i H(beta_i) / H_ref  (H_ref the reference, 0.33026 bits; stored under the key 'floor' of metA_floors_v1_3.json,
+  isolated: Met-A = mean_i H(beta_i) / H_ref (H_ref the reference, 0.33026 bits; stored under the key 'floor' of metA_floors_v1_3.json,
                a name older than the gauge's three marks: it is the healthy middle mark, not the floor)
-  whole blood: Met-A = mean_i H(beta_i) / mean_i H(e_i),  e_i = sum_g f_g mu_g,i  (f: this specimen's fractions; mu: purified healthy profiles)
-  residual z_i = (H(beta_i) - H(ref_i)) / s_i  (ref_i = neutrophil mean H, or H(e_i) in blood; s_i = shrunk healthy SD of H among neutrophils)
-  C = var(block means of clustering_block consecutive sites x sqrt(block)) / var(z)  /  healthy median clustering
+  whole blood: Met-A = mean_i H(beta_i) / mean_i H(e_i), e_i = sum_g f_g mu_g,i (f: this specimen's fractions; mu: purified healthy profiles)
+  residual z_i = (H(beta_i) - H(ref_i)) / s_i (ref_i = neutrophil mean H, or H(e_i) in blood; s_i = shrunk healthy SD of H among neutrophils)
+  C = var(block means of clustering_block consecutive sites x sqrt(block)) / var(z) / healthy median clustering
 """
 import json, os
 import numpy as np, pandas as pd
@@ -38,8 +38,8 @@ import stage_m_met_a as SM
 HERE = os.path.dirname(os.path.abspath(__file__)); RM = os.path.join(HERE, "Runtime Matrices", "Met_A_Floors")
 BUILD = ("IAMCell chain (branch information-sphere): every reading on IAM's Law's reference scale; sequencing identified on Atlas_IAMCell v3 "
          "(74 cell types), arrays on IAM-Atlas v2.1 (79 types); commissioned after its whole-chain known-answer run "
-         "(the main chain's commissioning records are kept in conductor_v3)")   # 2026-10-18: was the chain v3 line
-METAA_COMMISSIONING = {   # doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md (author approved 2026-10-09)
+         "(the main chain's commissioning records are kept in conductor_v3)")   # was the chain v3 line
+METAA_COMMISSIONING = {   # doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md 
     "status": "COMMISSIONED", "date": "2026-10-09", "reading": "Met-A", "cell": "neutrophils", "platform": "EPIC v1",
     "specimens": ["isolated neutrophils"],
     "stages": "0, 1, 2, 5, 6, 8 (self-tare II then the median tare), 9, 13",
@@ -47,11 +47,11 @@ METAA_COMMISSIONING = {   # doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md (autho
     "detection_basis": "DEV-METAA-SENS-01: every reference array left Normal at these losses of the neutrophil pattern, through the whole chain",
     "not_commissioned": "whole blood (bar 7 met only on the reference laboratory's own truth sets; commissioned when met on an independent one), sky (11/12), direction (10), trace/foreign cells (3b/3c), other cell types",
     "note": "doors/COMMISSIONING_NOTE_METAA_NEUTROPHILS.md"}
-CSCORE_COMMISSIONING = {   # doors/COMMISSIONING_NOTE_CSCORE.md (2026-10-15; plan rule: tests (a) and (b) met)
+CSCORE_COMMISSIONING = {   # doors/COMMISSIONING_NOTE_CSCORE.md (plan rule: tests (a) and (b) met)
     "status": "COMMISSIONED", "date": "2026-10-15", "reading": "Met-A C-score", "platform": "EPIC v1",
     "specimens": ["whole blood"], "band_upper": 1.152, "reading_rule": "one-sided: C_rel above 1.152 is a clustered departure",
     "detection_limit": "C_rel 1.5 at 5 percent of sites clustered", "note": "doors/COMMISSIONING_NOTE_CSCORE.md"}
-# No fixed fraction cut (author decision 2026-10-10, DEV-LOWFRAC-01): every whole-blood reading carries shift_per_1pct_loss at its own
+# No fixed fraction cut (DEV-LOWFRAC-01): every whole-blood reading carries shift_per_1pct_loss at its own
 # fraction, and Stage T prints the detection limit (smallest loss of the pattern the specimen could show). The former 0.20 cut did not
 # follow from its stated basis (doors/data/DEV_LOWFRAC_01/shift_vs_fraction_01.py: the 1 % shift reaches 0.01 at 0.27).
 MIN_MARKER_FRACTION = 0.9     # Stage A needs >= 90 % of blood_composition_EPIC_v1.json "markers" measured (867 of 963)
@@ -173,7 +173,7 @@ def stage_m_isolated(beta):
 def stage_mc_cscore(z):
     """Met-A C-score (stage 6): clustering of the residual z map in genomic order - variance of the means of blocks of clustering_block
     consecutive sites (x sqrt(block)) over the site variance, divided by the healthy median clustering of neutrophil_reference_v1_2.json.
-    Healthy = 1; read against its band after the same-run tare (stage_t_cscore; commissioned on whole blood 2026-10-15). No residual map ->
+    Healthy = 1; read against its band after the same-run tare (stage_t_cscore; commissioned on whole blood). No residual map ->
     C None with the reason."""
     R = ref(); c = _clustering(z) if z is not None else None
     if c is None: return {"stage": "MC", "reading": "Met-A C-score", "C": None, "reason": "no residual map"}
@@ -214,7 +214,7 @@ def stage_t_tare(A, ref_A, shift_1pct=None, sample_id=None):
             "detection_note": "smallest loss of the cell's pattern (percent) this specimen could show: 2 x reference spread / shift per 1 % loss",
             "state": _state(Ar)}
 
-CSCORE_DEV_BAND = (0.877, 1.152)   # blocks of 10 (2026-10-09): 2.5-97.5 % of tared C on 617 healthy arrays, 19 studies (17 institutions); the band of the C-Score commissioned on whole blood 2026-10-15 (CSCORE_COMMISSIONING); the name is older than the commission
+CSCORE_DEV_BAND = (0.877, 1.152)   # blocks of 10 : 2.5-97.5 % of tared C on 617 healthy arrays, 19 studies (17 institutions); the band of the C-Score commissioned on whole blood (CSCORE_COMMISSIONING); the name is older than the commission
 
 def stage_t_cscore(cs, ref_A, sample_id=None):
     """Same-run tare of the Met-A C-score, the same rule as the median tare of A (DEV-CSCORE-TARE-01): C_rel = C / median(C of >= MIN_REFS
@@ -236,11 +236,11 @@ def stage_t_cscore(cs, ref_A, sample_id=None):
     return cs
 
 def stage_t_selftare_ii(beta):
-    """Stage T step 1, self-tare II (adopted 2026-10-04, DEV-SELFTARE-02): per probe design, beta' = Lr + (beta - L)(Ur - Lr)/(U - L) from this
+    """Stage T step 1, self-tare II (adopted, DEV-SELFTARE-02): per probe design, beta' = Lr + (beta - L)(Ur - Lr)/(U - L) from this
     array's own fixed-site anchors L, U and the reference arrays' Lr, Ur (stage_t_selftare.selftare_map; a design with anchors missing or U - L <= 0.1
     is left unmapped). Returns (beta', record); when the runtime file is missing, (beta, record with status NOT_RUN)."""
     import stage_toolkit as DV
-    import stage_t_selftare as _ST; b2, info = _ST.selftare_map(beta)   # 2026-10-22 (F23): moved unchanged from stage_toolkit
+    import stage_t_selftare as _ST; b2, info = _ST.selftare_map(beta)   # (F23): moved unchanged from stage_toolkit
     if b2 is None: return beta, {"step": "1 self-tare II", "status": "NOT_RUN", **info}
     return b2, {"step": "1 self-tare II", "status": "OK", **info,
                 "note": "Stages A, M and MC read this array's betas mapped onto the reference arrays' scale by its own fixed-site anchors; the noise index reads the unmapped betas"}
@@ -258,7 +258,7 @@ def platform_refusal(beta, array_type=None):
 
 def run_neutrophil(beta, specimen="whole blood", ref_A=None, array_type=None, sample_id=None):
     """beta: pd.Series from Stage 1 (EPIC v1). ref_A: same-run reference samples - their Met-A before the median tare (met_a.A, which
-    carries Stage T step 1, self-tare II, since 2026-10-04), or records {A, f_neu, N[, id]}
+    carries Stage T step 1, self-tare II, since), or records {A, f_neu, N[, id]}
     (Stage T; plain A values or records with A). array_type: Stage 0's array type (header, else declared), or None for a beta table. sample_id: excluded from the
     references if a record carries it. Returns the array reading's records (Decoder section 5)."""
     beta = beta.copy(); beta.index = beta.index.astype(str)
@@ -270,7 +270,7 @@ def run_neutrophil(beta, specimen="whole blood", ref_A=None, array_type=None, sa
     r = platform_refusal(beta, array_type)
     if r: out["refusal"] = r; out["refusal_code"] = "PLATFORM_REFUSED"; return out
     if S0.normalise_specimen(specimen) == "constructed dna mixture": out["note"] = "constructed DNA mixture of blood cells (test material): read as whole blood"
-    b_st, st1 = stage_t_selftare_ii(beta)   # Stage T step 1, self-tare II (adopted 2026-10-04): A, M and MC read the mapped betas
+    b_st, st1 = stage_t_selftare_ii(beta)   # Stage T step 1, self-tare II (adopted): A, M and MC read the mapped betas
     if S0.ACCEPTED_SPECIMENS.get(S0.normalise_specimen(specimen)) == "isolated neutrophils":
         m, z = stage_m_isolated(b_st); out["composition"] = {"stage": "A", "note": "isolated neutrophils: composition not solved"}
     else:
@@ -278,12 +278,12 @@ def run_neutrophil(beta, specimen="whole blood", ref_A=None, array_type=None, sa
         m, z = stage_m_blood(b_st, a)
     m.update(noise_index(beta))   # the noise index reads the betas before self-tare II (step 1): N and the noise gate are unchanged by Stage T
     t = stage_t_tare(m.get("A"), ref_A, m.get("shift_per_1pct_loss"), sample_id=sample_id)   # Stage T step 2, the median tare
-    if m.get("A") is None: t["reason"] = f"not tared: Met-A gave no number on this array ({m.get('reason') or m.get('state') or 'no reason recorded'})"   # every stop says why (2026-10-20)
+    if m.get("A") is None: t["reason"] = f"not tared: Met-A gave no number on this array ({m.get('reason') or m.get('state') or 'no reason recorded'})"   # every stop says why 
     t["selftare_ii"] = st1
     if t.get("A_rel") is not None: m["state"] = "tared: read A_rel (Stage T)"
     g = noise_gate(); N = m.get("noise_index"); m["noise_gate_N_max"] = g["N_max"]
     m["noise_gate"] = ("not measured" if N is None else ("pass" if N <= g["N_max"] else "above the reference arrays' range"))
-    if N is None and m.get("A") is not None:   # author decision A (2026-10-04): below 90 % noise-site coverage the noise is unknown -> no state
+    if N is None and m.get("A") is not None:   # the project decision A : below 90 % noise-site coverage the noise is unknown -> no state
         need = int(np.ceil(MIN_NOISE_FRACTION * m["noise_sites_total"]))
         m["noise_gate"] = "not measured: noise-site coverage below 90 %"
         m["state"] = (f"withheld: only {m['noise_sites_measured']:,} of the {m['noise_sites_total']:,} noise sites were measured on this array "
@@ -291,11 +291,11 @@ def run_neutrophil(beta, specimen="whole blood", ref_A=None, array_type=None, sa
                       f"without it the gauge cannot tell a change in the cell from noise on the array, so no gauge state is shown, tared or not. "
                       f"A is printed as a number only. Probes are lost when Stage 1 finds them at background: re-hybridize the specimen or check the "
                       f"array's signal (Stage 1 detection line).")
-    elif N is not None and N > g["N_max"] and t.get("A_rel") is None and m.get("A") is not None:   # no A -> its own reason stands (2026-10-03)
+    elif N is not None and N > g["N_max"] and t.get("A_rel") is None and m.get("A") is not None:   # no A -> its own reason stands 
         m["state"] = f"withheld: noise index {N} > {g['N_max']} and no same-run tare; A printed as a number only"
     _sp = S0.ACCEPTED_SPECIMENS.get(S0.normalise_specimen(specimen))
-    if _sp == "buffy coat": m["specimen"] = "buffy coat"   # 2026-10-18: whole-blood path, its own name, so no commissioned label attaches to it
-    if m.get("A") is not None and _sp == "isolated neutrophils":   # 2026-11-09: healthy only from the atlases; this first commissioning used references from other samples
+    if _sp == "buffy coat": m["specimen"] = "buffy coat"   # whole-blood path, its own name, so no commissioned label attaches to it
+    if m.get("A") is not None and _sp == "isolated neutrophils":   # healthy only from the atlases; this first commissioning used references from other samples
         m["commissioning_first"] = METAA_COMMISSIONING; m["development"] = ("being re-commissioned against IAM-Atlas v2.1 alone (first commissioned against reference "
                                                                             "arrays from other samples, Stage T); the per-cell readings (cells_found, met_a_each_cell) are the chain's reading")
     elif m.get("A") is not None and _sp == "buffy coat": m["development"] = "development (commissioning open): buffy coat (read on the whole-blood path; Met-A is commissioned on isolated neutrophils, the C-Score on whole blood)"
@@ -303,10 +303,10 @@ def run_neutrophil(beta, specimen="whole blood", ref_A=None, array_type=None, sa
     _mc = stage_mc_cscore(z)
     if z is None and _mc.get("C") is None: _mc["reason"] = f"not computed: the C-Score reads Met-A's departure map, and Met-A gave none on this array ({m.get('reason') or m.get('state') or 'no reason recorded'})"
     out["met_a"] = m; out["met_a_cscore"] = stage_t_cscore(_mc, ref_A, sample_id); out["_cscore_z"] = z   # v4 sky; popped before the bundle
-    if out["met_a_cscore"].get("C_rel") is not None and m.get("specimen") in CSCORE_COMMISSIONING["specimens"]:   # 2026-11-09: tared only with a retired same-run reference
+    if out["met_a_cscore"].get("C_rel") is not None and m.get("specimen") in CSCORE_COMMISSIONING["specimens"]:   # tared only with a retired same-run reference
         out["met_a_cscore"]["commissioning_first"] = CSCORE_COMMISSIONING; out["met_a_cscore"]["status"] = "being re-commissioned against IAM-Atlas v2.1 alone (first commissioned with a same-run tare)"
     elif out["met_a_cscore"].get("C_rel") is not None: out["met_a_cscore"]["status"] = "development: specimen outside the commissioned C-score scope"
-    out["tare"] = t   # every specimen (2026-10-17): from 2026-10-15 this sat inside the elif above, so in-scope (whole blood) runs lost their tare record (LESSONS C21)
+    out["tare"] = t   # every specimen : from this sat inside the elif above, so in-scope (whole blood) runs lost their tare record (LESSONS C21)
     out["withheld"] = ["this whole-blood Met-A, C-Score and tare are the first commissioning's path, kept running and flagged (2026-11-09); each cell found is read in "
                        "cells_found and met_a_each_cell against IAM-Atlas v2.1, and its state against its own measured width"]
     return out

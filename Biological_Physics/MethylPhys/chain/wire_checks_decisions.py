@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""wire_checks_decisions.py - planted checks of the tool-family decisions D2-D20 (2026-12-10), each with a known answer, judged at k = 2 (the
-agreed bar). Registered in wire_checks.CHECKS; runnable alone: python3 wire_checks_decisions.py [NAME ...]. Each runs in seconds, synthetic.
-W_PLATFORM_METER  D3   the laboratory correction is the one correction on the levels: planted non-conversion (the sample's meter 0.03 against
+"""wire_checks_decisions.py - planted checks of the tool-family decisions D2-D20, each with a known answer, judged at k = 2 (the
+agreed bar). Registered in wire_checks.CHECKS; runnable alone: python3 wire_checks_decisions.py [NAME...]. Each runs in seconds, synthetic.
+W_PLATFORM_METER D3 the laboratory correction is the one correction on the levels: planted non-conversion (the sample's meter 0.03 against
                        the atlas's 0.004, large enough for the control arm to see) is removed before the fit; the planted shares lie inside share +/- 2 u at the stated rate; the
                        platform line is never applied (a = 0, b = 1 in the fit) and, metered beside it, reads a = 0 and b = 1 (mean z within
                        2 standard errors); without the correction the meter sees the laboratory's offset (mean z of a above 2).
-W_SET_ASIDE       D8   on a synthetic atlas v3 (mask bits chrX, allelic candidate, array-visible): the set-aside CpGs (chrX, chrY, chrM, allelic)
+W_SET_ASIDE D8 on a synthetic atlas v3 (mask bits chrX, allelic candidate, array-visible): the set-aside CpGs (chrX, chrY, chrM, allelic)
                        are zeroed in every count array and only they; their calls are recorded first, per bit, exactly; the atlas-layer
                        readings take the same record; without the atlas nothing is changed and the record says why.
-W_GOF_COV         D9   the chi-square variance under the genome covariance equals the brute-force double sum (1e-9); with no correlation by
+W_GOF_COV D9 the chi-square variance under the genome covariance equals the brute-force double sum (1e-9); with no correlation by
                        lag it is N; a Monte Carlo of correlated residuals has the variance it states (within 2 Monte Carlo standard errors);
                        the goodness of fit widens its null when correlated pairs exist and says which basis it used.
-W_RETIRED         D13 D14 D15 D18   the one button no longer sets the copy structure, the older sky, territories, information sphere or region
+W_RETIRED D13 D14 D15 D18 the one button no longer sets the copy structure, the older sky, territories, information sphere or region
                        globe; the older entropy-ratio, clustering, sky and globe calls and the library floor sit behind their development
                        options; the specimen gate, the shape check and the density standardization are gone from the chain.
-W_FRAG_PUBLISHED  D20  the published fragment-window column is the reading when present, the recomputation its check (agreement share exact);
+W_FRAG_PUBLISHED D20 the published fragment-window column is the reading when present, the recomputation its check (agreement share exact);
                        absent, the recomputation is the reading.
-W_CLOCK_V3        D15  the clock CpGs keyed by CpG number: the shipped file reads back exactly; the builder keys a planted probe list exactly.
-W_LAWREF_MAIN     D2   the main Deconvolver's law-level reference: every held and unmethylated level equals the law channel's, every loose level
+W_CLOCK_V3 D15 the clock CpGs keyed by CpG number: the shipped file reads back exactly; the builder keys a planted probe list exactly.
+W_LAWREF_MAIN D2 the main Deconvolver's law-level reference: every held and unmethylated level equals the law channel's, every loose level
                        the measured one, the spread unchanged; Stage D21 reads a planted sample on it; without the layout the measured
                        reference is read and the record says why.
 """
@@ -41,10 +41,10 @@ def _counts(R, lvl, depth, rng):
     return out
 
 
-def W_PLATFORM_METER(seed=41, n_mix=16, depth=20, q_s=0.03, q_ref=0.0):   # 2026-12-25: q_ref 0 (stage_conv_corr.Q_REF_CONVERSION: a true count is removed entirely)
+def W_PLATFORM_METER(seed=41, n_mix=16, depth=20, q_s=0.03, q_ref=0.0):   # q_ref 0 (stage_conv_corr.Q_REF_CONVERSION: a true count is removed entirely)
     import stage_deconv_tools as DT
     rng = np.random.default_rng(seed); R = _synth_ref(rng); K = len(R["cells"]); S = R["S"]
-    sc = {"conversion": {"rate": q_s, "opportunities": 10 ** 7}}; lr = {"q_ref": q_ref, "libraries": 1}   # 2026-12-25: non-conversion from a true count (non-CpG or spike-in), never island marks (decision 2026-12-12, e8a159107)
+    sc = {"conversion": {"rate": q_s, "opportunities": 10 ** 7}}; lr = {"q_ref": q_ref, "libraries": 1}   # non-conversion from a true count (non-CpG or spike-in), never island marks (decision, e8a159107)
     inside, za, zb, za_raw, applied, never = [], [], [], [], [], []
     for _ in range(n_mix):
         k = int(rng.integers(2, 5)); pick = rng.choice(K, k, replace=False); w = rng.dirichlet(np.ones(k)); f = np.zeros(K); f[pick] = w
@@ -76,7 +76,7 @@ def W_SET_ASIDE():
 
 
 def W_SET_ASIDE_BLACKLIST():
-    """The ENCODE Blacklist bit (2026-12-14) on the synthetic atlas (13,000 CpGs on chr1 at 9 bp spacing): a planted list of two regions,
+    """The ENCODE Blacklist bit on the synthetic atlas (13,000 CpGs on chr1 at 9 bp spacing): a planted list of two regions,
     chr1:9,000-18,000 and chr1:45,000-45,900 (BED, half-open), plus one on chr2 the atlas does not have. (a) Exactly the CpGs inside take bit 64
     (1,000 + 100) and nothing else changes; (b) they leave the readings beside the dictionary's own set-aside bits and are named; (c) with the
     file absent the bit is not named and nothing more is set aside."""

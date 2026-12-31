@@ -1,4 +1,4 @@
-"""stage_groupa.py - Group-A: has a whole group moved? (commissioned 2026-10-20, doors/COMMISSIONING_NOTE_GROUPA.md)
+"""stage_groupa.py - Group-A: has a whole group moved? (commissioned, doors/COMMISSIONING_NOTE_GROUPA.md)
 
 The instrument's job: two groups of reference donors read as no different after the tare, and a group shift planted into reference arrays is found.
 
@@ -7,19 +7,19 @@ average of a group is not. Group-A takes each person's Met-A reading from the on
 against reference arrays run the same way (same slide when it holds at least 3 reference samples, else the same series; the C-Score band
 test's tare, word for word), and compares the two groups' tared means (Welch: difference, standard error, t). Nothing is fitted.
 
-  groups differ        |t| >= 2
-  no difference found  |t| <  2, with the smallest difference this design could have found printed (2 x the standard error)
+  groups differ |t| >= 2
+  no difference found |t| < 2, with the smallest difference this design could have found printed (2 x the standard error)
 
 Groups must be run in the SAME series (same laboratory, same run): across laboratories the untared readings differ by several percent
 (DEV-GROUP-01). Commissioned for whole blood, EPIC v1, two groups within one series; anything else is read and labeled preliminary.
 
 Usage:
-  python3 stage_groupa.py collect BUNDLE_DIR SAMPLES.csv OUT.csv [READING]   one row per person from run_sample.py bundles (<id>_bundle.json);
+  python3 stage_groupa.py collect BUNDLE_DIR SAMPLES.csv OUT.csv [READING] one row per person from run_sample.py bundles (<id>_bundle.json);
                                                                      READING met_a (arrays, default) or, on sequencing, sorted, whole, islands;
                                                                      SAMPLES.csv needs id, slide, and your group column (optional: healthy_reference)
-  python3 stage_groupa.py compare READINGS.csv GROUP_COLUMN A B      tare, compare group A with group B, print the call
-  python3 stage_groupa.py collect-cells BUNDLE_DIR SAMPLES.csv OUT.csv        development: one row per person and cell found
-  python3 stage_groupa.py compare-cells CELLS.csv GROUP_COLUMN A B           development: per cell, against the atlas alone, no tare
+  python3 stage_groupa.py compare READINGS.csv GROUP_COLUMN A B tare, compare group A with group B, print the call
+  python3 stage_groupa.py collect-cells BUNDLE_DIR SAMPLES.csv OUT.csv development: one row per person and cell found
+  python3 stage_groupa.py compare-cells CELLS.csv GROUP_COLUMN A B development: per cell, against the atlas alone, no tare
   python3 stage_groupa.py compare-cells-sites CELLS.csv VALUES_DIR GROUP_COLUMN A B [--plant CELL:LOSS:HALF_COLUMN]
                                                                      development: which cell changed, site by site (saved values, run_sample.py --keep-values)
 """
@@ -59,7 +59,7 @@ def welch(a, b):
                                                  rel_difference=round(d / float(np.concatenate([a, b]).mean()), 5), se=round(se, 5), t=round(d / se, 3))
 
 def compare_law(rows, group_col, a, b):
-    """I02 (decision 2026-12-11): the group shift as the difference of the readings A themselves, each already on the law's gauge (1 is the
+    """I02 (decision): the group shift as the difference of the readings A themselves, each already on the law's gauge (1 is the
     reference point); no reference group and no tare. Welch: difference, standard error, t; 'groups differ' at |t| >= 2 (k = 2). The tare by a
     reference group's median left this reading: Welch's t is unchanged by a common divisor (tested), and the shift no longer moves with the
     reference group chosen."""
@@ -86,7 +86,7 @@ def compare(rows, group_col, a, b, healthy=None, specimen="whole blood", platfor
         s["commissioning"] = PRELIMINARY.format(what=f"{specimen}, {platform}")
     s["rows"] = r; return s
 
-READINGS = {   # 2026-11-02 (sequencing atlas checklist B9, development): which reading of the bundle a group is compared on
+READINGS = {   # (sequencing atlas checklist B9, development): which reading of the bundle a group is compared on
     "met_a": lambda b: (b.get("met_a") or {}, b.get("met_a_cscore") or {}),   # arrays (commissioned): whole-blood Met-A and its C-Score
     "sorted": lambda b: (b.get("metaa_atlas") or {}, ((b.get("cscore_each_cell") or {}).get("whole_genome") or {})),
     "whole": lambda b: (b.get("met_a_whole") or {}, ((b.get("cscore_each_cell") or {}).get("whole_genome") or {})),
@@ -95,9 +95,9 @@ READINGS = {   # 2026-11-02 (sequencing atlas checklist B9, development): which 
 def _find(bundle_dir, i):
     p = os.path.join(bundle_dir, f"{i}_bundle.json")
     if os.path.exists(p): return p
-    p = os.path.join(bundle_dir, f"{i}.json")   # 2026-11-10: run_series.py's pass-1 bundles are named GSM.json
+    p = os.path.join(bundle_dir, f"{i}.json")   # run_series.py's pass-1 bundles are named GSM.json
     if os.path.exists(p): return p
-    import glob as _g   # 2026-11-02: sequencing runs land each bundle in its own folder
+    import glob as _g   # sequencing runs land each bundle in its own folder
     f = sorted(_g.glob(os.path.join(bundle_dir, "**", f"{i}_bundle.json"), recursive=True)); return f[-1] if f else None
 
 def collect(bundle_dir, samples_csv, out_csv, reading="met_a"):
@@ -114,7 +114,7 @@ def collect(bundle_dir, samples_csv, out_csv, reading="met_a"):
 
 
 def collect_cells(bundle_dir, samples_csv, out_csv):
-    """2026-11-10 (development; re-commissioning against IAM-Atlas v2.1 alone): one row per person and per cell the IAM-Deconvolver found
+    """(development; re-commissioning against IAM-Atlas v2.1 alone): one row per person and per cell the IAM-Deconvolver found
     (the bundle's cells_found rows), with that cell's share and its Met-A against the atlas (each cell divided by its own healthy prediction).
     No tare: healthy comes only from the atlas, and two groups of one series share the series' own line, which cancels in their difference."""
     S = pd.read_csv(samples_csv); L = []
@@ -128,7 +128,7 @@ def collect_cells(bundle_dir, samples_csv, out_csv):
     pd.DataFrame(L).to_csv(out_csv, index=False); return len(L)
 
 def compare_cells(rows, group_col, a, b, min_share=0.05, min_n=3):
-    """2026-11-10 (development): Group-A per cell found, against the atlas alone (no tare). For each cell read in at least min_n people of
+    """(development): Group-A per cell found, against the atlas alone (no tare). For each cell read in at least min_n people of
     each group at a share of at least min_share, the two groups' Met-A means are compared (welch). Returns one result per cell."""
     r = rows[rows.A.notna() & (rows.share.fillna(0) >= min_share)]; out = {}
     for cell, g in r.groupby("cell"):
@@ -143,7 +143,7 @@ WEIGHTED = True   # compare_cells_sites: each site weighted by its own measured 
 SITES_SHARE_MIN, SITES_PEOPLE_MIN, SITES_BOOT = 0.03, 0.5, 200   # compare_cells_sites: a cell enters when it is at least 3 % of the sample in at least half the people; 200 people resamples (stated)
 
 def compare_cells_sites(rows, values_dir, group_col, a, b, plant=None, seed=20261110):
-    """2026-11-10 (development; Group-A per cell against IAM-Atlas v2.1 alone, the site-by-site comparison). Every cell's row in one array
+    """(development; Group-A per cell against IAM-Atlas v2.1 alone, the site-by-site comparison). Every cell's row in one array
     blends that cell with its neighbors in proportion to their DNA (the share synthetic), so a change in one cell moves every row; this reads
     which cell changed. At every site of the cells found (each at least SITES_SHARE_MIN of the sample in at least SITES_PEOPLE_MIN of the
     people), each person's measured value is x_i = sum_k F_ik a_k + g_i sum_k F_ik d_k, with F_ik the shares the IAM-Deconvolver found (scaled
@@ -169,7 +169,7 @@ def compare_cells_sites(rows, values_dir, group_col, a, b, plant=None, seed=2026
     Xm = pd.DataFrame(X).T.dropna(axis=1); ppl = list(Xm.index); F = P.loc[ppl, cells]; F = F.div(F.sum(1), axis=0).to_numpy()
     gA = (grp.reindex(ppl) == str(a)).to_numpy().astype(float); Xv = Xm.to_numpy(); K = len(cells)
     T = {c: (0.5 - SA._col("mu", c).reindex(Xm.columns)).where(Xm.columns.isin(SA.identity_sites(c))).to_numpy() for c in cells}
-    # each site's own noise in this series (2026-11-10, the matched filter weighted by each pixel's measured noise, as the CMB maps are): the
+    # each site's own noise in this series (the matched filter weighted by each pixel's measured noise, as the CMB maps are): the
     # residual variance across the people of the full-data fit at that site, fixed for the resamples; the sites' weights are 1 / variance
     D0 = np.column_stack([F, (gA - gA.mean())[:, None] * F]); res0 = Xv - D0 @ np.linalg.lstsq(D0, Xv, rcond=None)[0]
     W = 1.0 / np.maximum(res0.var(0, ddof=D0.shape[1]) if len(ppl) > D0.shape[1] + 1 else res0.var(0), 1e-8)
@@ -201,7 +201,7 @@ if __name__ == "__main__":
         for col in (g,): R[col] = R[col].astype(str)
         h = R["healthy_reference"].astype(bool) if "healthy_reference" in R else None
         rd = str(R["reading"].dropna().iloc[0]) if "reading" in R and R["reading"].notna().any() else "met_a"
-        o = compare_law(R, g, a, b)   # decision I02 (2026-12-11): the readings themselves, on the law's gauge; no reference group, no tare
+        o = compare_law(R, g, a, b)   # decision I02 : the readings themselves, on the law's gauge; no reference group, no tare
         if o.get("call") is None: print("Group shift: no call -", o["reason"]); sys.exit(2)
         print(f"Group shift ({o['rule']})\n"
               f"  {a}: mean {o['mean1']} (n {o['n1']})   {b}: mean {o['mean2']} (n {o['n2']})\n"

@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""wire_checks_lawref.py - the planted check that decides which reference the main Deconvolver identifies with (decision D2, 2026-12-10).
+"""wire_checks_lawref.py - the planted check that decides which reference the main Deconvolver identifies with (decision D2).
 D2: the law-level reference (held and unmethylated levels from IAM's Law at each cell's own looseness and loose share; loose and unclassed
 levels measured, as layout) becomes THE identification reference of the main Deconvolver only if, on the same planted mixtures, it identifies
 at least as well as the measured-level reference: the planted shares inside their 95 % intervals at the same rate or better,
 and the zero shares not detected beyond the detection rule's own rate. Both readings are reported.
 
 THE PLANT (written before the result was read)
-  reference    the chain's v3 Deconvolver reference (Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet: 74 cell types, 6,646 marker
+  reference the chain's v3 Deconvolver reference (Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet: 74 cell types, 6,646 marker
                CpGs, person spread S per marker); when it is absent, a synthetic 12-cell reference of the same form.
-  layout       a synthetic atlas layout at the markers (class from the reference level: held >= 0.8, unmethylated <= 0.2, else loose; domain
+  layout a synthetic atlas layout at the markers (class from the reference level: held >= 0.8, unmethylated <= 0.2, else loose; domain
                looseness x uniform 0.05-1; each cell's loose share L uniform 0.05-0.4 and kappa 0.7-0.95, five cells without kappa: pooled).
-  truth        each cell's level is IAM's Law's level where it is classed held or unmethylated (stage_deconv_tools.law_reference, the same
+  truth each cell's level is IAM's Law's level where it is classed held or unmethylated (stage_deconv_tools.law_reference, the same
                function the law channel uses), its reference level where loose (STOP 1: the reference is derived; controls show the spread).
-  measured     the measured-level reference is what an atlas reads of that truth: the pooled level of LIBS libraries, each a person drawn
+  measured the measured-level reference is what an atlas reads of that truth: the pooled level of LIBS libraries, each a person drawn
                around the truth with the person spread S, counted at REF_CALLS calls per library (Poisson); its spread is the reference's S.
-  law          the law-level reference: law_reference(measured levels, layout): the law's level at held and unmethylated classes, the
+  law the law-level reference: law_reference(measured levels, layout): the law's level at held and unmethylated classes, the
                measured level where loose (layout, by role).
-  samples      N_MIX mixtures of 2-6 present cells (shares >= 0.03), every other cell exactly 0; each present cell a person drawn around the
+  samples N_MIX mixtures of 2-6 present cells (shares >= 0.03), every other cell exactly 0; each present cell a person drawn around the
                truth with spread S; DEPTH calls per marker in two read halves (Poisson, binomial).
-  reading      the main Deconvolver's own estimator (stage_seq_atlas.deconvolve_v3: the signed-off weighted non-negative least squares,
-               shares normalised to 1, each share's 95 % interval from the resampled refits; restored 2026-12-11) on each reference,
+  reading the main Deconvolver's own estimator (stage_seq_atlas.deconvolve_v3: the signed-off weighted non-negative least squares,
+               shares normalised to 1, each share's 95 % interval from the resampled refits; restored) on each reference,
                the same samples, the same calls. Inside = the planted share lies in its 95 % interval; detected = the interval starts above 0.
 THE BAR (k = 2, the agreed bar; D2's own words: 'at least as well as the measured-mu reference')
-  coverage     law coverage of the planted shares >= measured coverage - 2 se (se of the difference of two rates on the same planted cells)
-  zero shares  law detections of zero shares <= measured detections of zero shares + 2 se (the same zero shares, paired)
+  coverage law coverage of the planted shares >= measured coverage - 2 se (se of the difference of two rates on the same planted cells)
+  zero shares law detections of zero shares <= measured detections of zero shares + 2 se (the same zero shares, paired)
   Reported beside the bar, not part of it: each reference's zero-share detection rate against the detection rule's own one-sided rate
   at k = 2, P(z > 2); a rate above it says the intervals do not yet carry the reference's own estimation noise.
 Runs in seconds; memory well under 1 GB.
@@ -77,7 +77,7 @@ def W_LAWREF(seed=303, n_mix=40, depth=15, libs=3, ref_calls=10):
         ok = calls > 0; y = pd.Series(np.where(ok, meth / np.maximum(calls, 1), np.nan), index=ids); cn = pd.Series(calls.astype(float), index=ids)
         got = {}
         for name, Rf in refs.items():
-            d = SQ.deconvolve_v3(y, Rf, ids, counts=cn); iv = np.array([d["interval_95"][c] for c in cells])   # 2026-12-11: the restored solver's own 95 % interval
+            d = SQ.deconvolve_v3(y, Rf, ids, counts=cn); iv = np.array([d["interval_95"][c] for c in cells])   # the restored solver's own 95 % interval
             ins = (iv[:, 0] - 1e-9 <= f) & (f <= iv[:, 1] + 1e-9); det = iv[:, 0] > 0; got[name] = ins[pick]; got[name + "_zero"] = det[f == 0]
             res[name]["inside"] += int(ins[pick].sum()); res[name]["planted"] += len(pick)
             z = f == 0; res[name]["zero_detected"] += int((det & z).sum()); res[name]["zeros"] += int(z.sum())

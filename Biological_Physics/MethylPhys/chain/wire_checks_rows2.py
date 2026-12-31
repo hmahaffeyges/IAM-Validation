@@ -1,5 +1,5 @@
 """Planted checks for rows A03 (coverage per chromosome), A10 (split-half agreement), B09 (declared cell against the Deconvolver), C17 (late
-against early replication), G08 and G09 (place names and array-blind places), 2026-12-12. Bars written first: register 'ROW CHECKS 2 plan'.
+against early replication), G08 and G09 (place names and array-blind places),. Bars written first: register 'ROW CHECKS 2 plan'.
 Run alone: python3 wire_checks_rows2.py W_COVERAGE"""
 import json, math, os, sys, tempfile
 import numpy as np

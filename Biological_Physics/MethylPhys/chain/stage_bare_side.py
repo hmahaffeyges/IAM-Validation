@@ -1,18 +1,18 @@
 """IAM's Law on the cell's bare side, read on every sample (edit 364). Inputs: the sample's per-unit counts from the Law Sphere's counter
 (C: err, opp, gerr, gopp, meth_a/b, calls_a/b, held, unm, loose by unit), the Law Sphere reference, the unused-island units, the sample's loose
-share L. Every law value comes from stage_law_constants (computed from M; IAM-Web formulas). Nothing here is typed physics.
+share L. Every law value comes from stage_law_constants (computed from M; the project's records formulas). Nothing here is typed physics.
 
-THE CHAIN OF THE BARE SIDE (derived; findings F576, F587-F590, F593; author agreed 2026-12-07):
-  link 1  domain law (held side): E_hold(l) = E_law - n_h ln(e l / ...), n_h = Q_CELL (1 - L); intercept l* = L_STAR = 1/e
-  link 2  drive per restore: d(ATP equivalents per restore)/d ln l = -DRIVE_COEF (1 - L)            [DRIVE_COEF = Q_CELL / (M dE/dx at x = 2M)]
-  link 3  bare response: kappa = n_b / n_h = (1 - e) + t                                  [e eraser share of bare removal, t traffic power]
-  level   the writer's selection step read through l*: ln D = a_b - n_b ln(L_STAR)        [bare line E_b(l) = a_b - n_b ln l]
+THE CHAIN OF THE BARE SIDE (derived; findings F576, F587-F590, F593):
+  link 1 domain law (held side): E_hold(l) = E_law - n_h ln(e l /...), n_h = Q_CELL (1 - L); intercept l* = L_STAR = 1/e
+  link 2 drive per restore: d(ATP equivalents per restore)/d ln l = -DRIVE_COEF (1 - L) [DRIVE_COEF = Q_CELL / (M dE/dx at x = 2M)]
+  link 3 bare response: kappa = n_b / n_h = (1 - e) + t [e eraser share of bare removal, t traffic power]
+  level the writer's selection step read through l*: ln D = a_b - n_b ln(L_STAR) [bare line E_b(l) = a_b - n_b ln l]
 Readings (each with what it is):
-  n_h, n_b, kappa          measured on this sample, interpreted by the derived link 3
-  t                        traffic power: bare strays against nearby held losses at fixed looseness (F578's judge, exact)
-  eraser_share             e = 1 + t - kappa (link 3 read backwards: the eraser's share of this sample's bare clean-up)
-  D                        the writer's selection step read through l* = 1/e (F593); central healthy value D0 ~ 77.5, types differ (F594, F596)
-  drive_slope / drive_law  within-sample ATP equivalents per restore on ln l, beside link 2's derived -DRIVE_COEF (1 - L)
+  n_h, n_b, kappa measured on this sample, interpreted by the derived link 3
+  t traffic power: bare strays against nearby held losses at fixed looseness (F578's judge, exact)
+  eraser_share e = 1 + t - kappa (link 3 read backwards: the eraser's share of this sample's bare clean-up)
+  D the writer's selection step read through l* = 1/e (F593); central healthy value D0 ~ 77.5, types differ (F594, F596)
+  drive_slope / drive_law within-sample ATP equivalents per restore on ln l, beside link 2's derived -DRIVE_COEF (1 - L)
 Recipes are the desk-verified ones (jobs/s1l_reach.py reach 60; jobs/bare_meter.py; jobs/traffic_read.py + traffic_judge.py)."""
 import numpy as np
 import stage_law_sphere as LS
@@ -23,7 +23,7 @@ BX = (0, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 1.0001)
 REACH = 60
 def layout(cell, r=None):
     """The named cell's layout from the atlas v3 dictionary (tier0/dictionary.json, opened through stage_iamcell_atlas with its manifest check;
-    measured by role): its layout loose share L_ref and its own bare-side response kappa (wiring 2026-12-09, ### WIRE-MAINT). A cell the dictionary
+    measured by role): its layout loose share L_ref and its own bare-side response kappa (wiring, ### WIRE-MAINT). A cell the dictionary
     gives no kappa takes the law module's KAPPA_POOLED and is flagged (kappa_pooled True); no cell named, a cell not in the dictionary, or no
     atlas v3: no L_ref (no shift, stated) and KAPPA_POOLED, flagged. Nothing is fitted here."""
     out = dict(L=None, kappa=float(LC.KAPPA_POOLED), cell=None, kappa_pooled=True,
@@ -45,21 +45,21 @@ def layout(cell, r=None):
     return out
 
 def layout_L(cell, r=None):
-    """The named cell's layout loose share L_ref and its dictionary name, (None, None) when absent (kept for older callers; see layout())."""
+    """The named cell's layout loose share L_ref and its dictionary name, (None, None) when absent (kept for older callers; see layout)."""
     y = layout(cell, r)
     return (y["L"], y["cell"]) if y["L"] is not None else (None, None)
 
 def score(rec, cell, ref=None, r=None):
-    """The bare-side score on IAM's Law (wiring edit 2026-12-09, ### WIRE-BARE; ### WIRE-MAINT: the cell's own kappa). The sample's writer's selection
+    """The bare-side score on IAM's Law (wiring edit, ### WIRE-BARE; ### WIRE-MAINT: the cell's own kappa). The sample's writer's selection
     step D (its own bare line read through l* = 1/e) against the LAW'S D at this sample:
-        ln D_law = LND_LAW(NB_BARE(kappa, L), L, L_ref)   (LND_LEVEL = E_law + 1 from M, plus the law's bare amount, plus the layout shift),
+        ln D_law = LND_LAW(NB_BARE(kappa, L), L, L_ref) (LND_LEVEL = E_law + 1 from M, plus the law's bare amount, plus the layout shift),
     with kappa the named cell's OWN response from the atlas v3 dictionary (KAPPA_POOLED only where the cell has none, flagged), L the sample's
     loose share, L_ref the cell's layout loose share (no shift when the cell has no layout, stated). The score is D_law / D: the sample's stray
     writing at unmethylated CpGs over the law's (1 = the law; right of 1 = more writing). Its standard error is the counting error of the
     sample's own bare line; the operating half-width is OPERATING_HALFWIDTH(counting se, SD_PERSON_LND_BARE) (k = 2). Beside it, each bare bin
     against LND_DOMAIN at its own looseness (plus the same layout shift). The sample's own measured n_b and kappa are reported beside the law's,
     never used as the law. No control samples and no measured per-type D enter.
-    ref: optional layout override, a dict shaped as layout()'s, or a tuple (L_ref, name) / (L_ref, kappa, name); r: the atlas folder (else IAMCELL_ATLAS)."""
+    ref: optional layout override, a dict shaped as layout's, or a tuple (L_ref, name) / (L_ref, kappa, name); r: the atlas folder (else IAMCELL_ATLAS)."""
     lnD = rec.get("lnD")
     if lnD is None or not np.isfinite(lnD): return dict(status="NOT_RUN", reason="no bare line (fewer than 3 usable bins)")
     L = rec.get("L")
@@ -70,16 +70,16 @@ def score(rec, cell, ref=None, r=None):
                    kappa_source=("given" if len(ref) > 2 else "the law module's KAPPA_POOLED"), L_source="given")
     else: lay = layout(cell, r)
     Lx = float(L); Lr = float(lay["L"]) if lay.get("L") is not None else Lx; k = float(lay["kappa"])
-    nb_law = float(LC.NB_BARE(k, Lx)); law = float(LC.LND_LAW(nb_law, Lx, Lr)); shift = float(LC.LND_SHIFT(Lx, Lr))   # the law module's functions (IAM-Web eq:NB_BARE, eq:LND_LAW, eq:LND_SHIFT)
+    nb_law = float(LC.NB_BARE(k, Lx)); law = float(LC.LND_LAW(nb_law, Lx, Lr)); shift = float(LC.LND_SHIFT(Lx, Lr))   # the law module's functions (eq:NB_BARE, eq:LND_LAW, eq:LND_SHIFT)
     d = law - float(lnD); sd = float(LC.SD_PERSON_LND_BARE)
     se = rec.get("lnD_counting_se"); se = float(se) if se is not None and np.isfinite(se) else None
-    hw = float(LC.OPERATING_HALFWIDTH(se or 0.0, sd)); sc = float(np.exp(d))   # IAM-Web eq:OPERATING_HALFWIDTH
+    hw = float(LC.OPERATING_HALFWIDTH(se or 0.0, sd)); sc = float(np.exp(d))   # eq:OPERATING_HALFWIDTH
     state = "inside the operating range" if abs(d) <= hw else ("exceedance above" if d > 0 else "exceedance below")
     bins = []
     for b in rec.get("bare_bins") or []:
         rr_ = b.get("stray_rate_meter_removed")
         if rr_ is not None and 0 < rr_ < 1:
-            lm = float(_E(rr_)); ll = float(LC.LND_DOMAIN(float(b["x"]), Lx, k)) + shift   # IAM-Web eq:LND_DOMAIN at the bin's own looseness
+            lm = float(_E(rr_)); ll = float(LC.LND_DOMAIN(float(b["x"]), Lx, k)) + shift   # eq:LND_DOMAIN at the bin's own looseness
             bins.append(dict(x=round(float(b["x"]), 5), lnD_measured=round(lm, 4), lnD_law=round(ll, 4), ratio_to_law_strays=round(float(np.exp(ll - lm)), 4), strays=b.get("strays")))
     flags = (["kappa pooled: this cell has no kappa of its own in the atlas v3 dictionary"] if lay.get("kappa_pooled") else []) + \
             ([] if lay.get("L") is not None else ["no layout shift: " + str(lay.get("L_source"))])
@@ -98,7 +98,7 @@ def score(rec, cell, ref=None, r=None):
 
 
 def _E(e):
-    return LC.E_OF_EPS(e)   # the law module's function (IAM-Web eq:E_OF_EPS)
+    return LC.E_OF_EPS(e)   # the law module's function (eq:E_OF_EPS)
 
 def _counting_se_lnD(x, w):
     """Edit 367 (F620: the counting band is derived for every sample from its own counts): the counting standard error of ln D = a_b - n_b ln(L_STAR)
@@ -115,7 +115,7 @@ def _wfit(x, y, w):
 def _coins(e):
     """ATP equivalents per restore that the slow-write rule needs for held error e: x with ln(g/f)(x) = ln((1-e)/e), divided by M."""
     target = _E(e); lo, hi = 1e-3, 500.0
-    f = lambda w: np.log(LC.ODDS_OF_PUSH(w)) - target   # the law module's slow-write rule (IAM-Web eq:ODDS_OF_PUSH)
+    f = lambda w: np.log(LC.ODDS_OF_PUSH(w)) - target   # the law module's slow-write rule (eq:ODDS_OF_PUSH)
     for _ in range(80):
         mid = 0.5 * (lo + hi)
         if f(mid) > 0: hi = mid
@@ -123,7 +123,7 @@ def _coins(e):
     return float(LC.COINS_OF_PUSH(0.5 * (lo + hi)))
 
 def held_line_forward(x, opp, err, eps_law_unit):
-    """K13 / K14 (decision 2026-12-11; bars written before the run): the held line's amount read like for like. The chain's bins (BX) and its
+    """K13 / K14 (decision; bars written before the run): the held line's amount read like for like. The chain's bins (BX) and its
     weighted line on E_OF_EPS are fitted twice, at the same units binned by the same counted looseness x: once on the observed losses, once on
     the law's expected losses, opportunities x EPS_LAB(the law's held error at the unit) (the law pushed through the same counter and bins, the
     F702 principle applied to the slope). The ratio is the held amount on the law's scale, 1 on the law; the counter's bend and the depth
@@ -163,7 +163,7 @@ def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20, eps_unit=None
         m = (x >= b0) & (x < b1); o = opp[u[m]].sum(); e = err[u[m]].sum()
         if o > 0 and e > 0: hb.append((float((opp[u[m]] * x[m]).sum() / o), e / o, e))
     out["held_bins"] = [dict(x=a, err_rate=b, errors=c) for a, b, c in hb]
-    if eps_unit is not None:   # K13 / K14 (decision 2026-12-11): the held amount like for like, the law pushed through the same counter and bins
+    if eps_unit is not None:   # K13 / K14 (decision): the held amount like for like, the law pushed through the same counter and bins
         ev = np.asarray(eps_unit, float); kk = u < len(ev)
         fw = held_line_forward(x_raw[kk], opp[u[kk]], err[u[kk]], ev[u[kk]])
         out["held_amount_on_law"] = dict(fw, what="held-line amount, observed over the law's expected losses through the same counter and bins (1 on the law)",

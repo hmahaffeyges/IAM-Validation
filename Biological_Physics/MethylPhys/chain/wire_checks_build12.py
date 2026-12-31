@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""wire_checks_build12.py - planted checks of the twelve rows built 2026-12-11 (instrument database rows B18, B15, B10, AT20, AT21, V01, V02,
+"""wire_checks_build12.py - planted checks of the twelve rows built (instrument database rows B18, B15, B10, AT20, AT21, V01, V02,
 V04, V05, S02). Each check builds a synthetic input with a KNOWN answer, runs the built function and judges it by its own uncertainty, k = 2
 (the agreed bar; the bars were written before the first run: BARS_BUILD12_2026-12-11.md). Registered in wire_checks.CHECKS; also runnable
-alone:  python3 wire_checks_build12.py [W_BLOCKS ...]
-W_BLOCKS          B18: written blocks at all-bare and unwritten blocks at all-held CpGs equal the law's exact expectation (null) and the planted
+alone: python3 wire_checks_build12.py [W_BLOCKS...]
+W_BLOCKS B18: written blocks at all-bare and unwritten blocks at all-held CpGs equal the law's exact expectation (null) and the planted
                   count over it (planted), the sample's background read by the fragment channel's own pass.
-W_ANOMALOUS       B15: stage 1 flags at the law's exact rate; planted blocks in one cell's molecules are flagged and named to that cell.
-W_JOINT_UNKNOWN   B10: a hidden column with law states, solved jointly across 40 plasmas: shares unbiased and covered, states recovered,
+W_ANOMALOUS B15: stage 1 flags at the law's exact rate; planted blocks in one cell's molecules are flagged and named to that cell.
+W_JOINT_UNKNOWN B10: a hidden column with law states, solved jointly across 40 plasmas: shares unbiased and covered, states recovered,
                   cross-validated detection at its derived null 1/2.
-W_LABSPLIT_BUILD  AT20: two synthetic laboratories: uniform terms recovered, z on 1 outside a planted regional block, the block's z recovered;
+W_LABSPLIT_BUILD AT20: two synthetic laboratories: uniform terms recovered, z on 1 outside a planted regional block, the block's z recovered;
                   the chain's reader reads the built files.
-W_SIMSET          AT21: the simulation-set generator through stage_percell_law.read and the signed-off NNLS: scores and shares recovered.
-W_DYAD            V01: dyad triple on the law and with coupled strands.
-W_SUDDEN          V02: restore balance by region on the law and near the sudden point; the push inverts the slow-write rule.
-W_COIN            V04: ATP by cell type: the law's own constants without a measured ATP; the law at a measured ATP.
-W_DONOR           V05: methyl-donor pressure arithmetic.
-W_SAFEGUARDS      S02: claim scan, development labels, scope and red flags on planted reports and bundles.
+W_SIMSET AT21: the simulation-set generator through stage_percell_law.read and the signed-off NNLS: scores and shares recovered.
+W_DYAD V01: dyad triple on the law and with coupled strands.
+W_SUDDEN V02: restore balance by region on the law and near the sudden point; the push inverts the slow-write rule.
+W_COIN V04: ATP by cell type: the law's own constants without a measured ATP; the law at a measured ATP.
+W_DONOR V05: methyl-donor pressure arithmetic.
+W_SAFEGUARDS S02: claim scan, development labels, scope and red flags on planted reports and bundles.
 """
 import os, sys, json, math, tempfile, types
 import numpy as np

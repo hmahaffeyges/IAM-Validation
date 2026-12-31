@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""stage_toolkit.py - development (commissioning open). Chain v3 development round 2 (2026-10-04): the stages that sit behind development flags
+"""stage_toolkit.py - development (commissioning open). Chain v3 development round 2 : the stages that sit behind development flags
 (doors/DEV_FLAGS_01.md). Nothing here changes a reading, a gauge or a tare; each function returns a record that run_sample.py writes under
-bundle["development"][<stage>] with the label STATUS_LABEL. Exception since 2026-10-04: selftare_map is Stage T step 1, self-tare II, adopted by the
-author and called by conductor_v3.stage_t_selftare_ii on every reading; --selftare-ii is a no-op alias and selftare_ii() is no longer called by run_sample.py. Physics only: every line is set on the array's own noise or on same-run references;
+bundle["development"][<stage>] with the label STATUS_LABEL. Exception since selftare_map is Stage T step 1, self-tare II, adopted by the
+the project and called by conductor_v3.stage_t_selftare_ii on every reading; --selftare-ii is a no-op alias and selftare_ii is no longer called by run_sample.py. Physics only: every line is set on the array's own noise or on same-run references;
 nothing is fitted to other arrays.
 
-  selftare_ii(beta, specimen)        DEV-SELFTARE-02   affine map of each probe design onto the reference arrays' scale from this array's own
+  selftare_ii(beta, specimen) DEV-SELFTARE-02 affine map of each probe design onto the reference arrays' scale from this array's own
                                                        low and high fixed-site anchors; Met-A re-read on the mapped betas
-  site_uncertainty(beta)             DEV-TOOLKIT-ADDED-02  per-design, per-state SD of beta at this array's own fixed sites (v3 per-site uncertainty)
-  direction(beta, ref, sites)        DEV-DIRECTION-02  D = mean(|r - 0.5| - |beta - 0.5|) at the identity sites; > 0 toward disorder
-  trace_cell(beta)                   DEV-TOOLKIT-ADDED-02 3b  contamination of an isolated-neutrophil specimen by another blood group
-  foreign_cell(beta, template)       DEV-TOOLKIT-ADDED-02 3c  a non-blood template in whole blood, line = 3 x this array's own standard error
-  brightness(beta, specimen, comp)   DEV-TOOLKIT-ADDED-02 11b  95 % interval on Met-A from the per-site uncertainty
-  sky(beta, fractions, atlas)        DEV-SKY-02        residual sky, within-chromosome block-shuffle null, look-elsewhere by simulation
-  nilc_e / atlas_e(beta, atlas)      constrained ILC in site space (decision T33, 2026-12-11; no needlet step) / DEV-ATLAS-EPIC-02, as frozen
-  percell_b(beta, fractions, atlas)  DEV-PERCELL-01    B-cell Met-A on the development floor
+  site_uncertainty(beta) DEV-TOOLKIT-ADDED-02 per-design, per-state SD of beta at this array's own fixed sites (v3 per-site uncertainty)
+  direction(beta, ref, sites) DEV-DIRECTION-02 D = mean(|r - 0.5| - |beta - 0.5|) at the identity sites; > 0 toward disorder
+  trace_cell(beta) DEV-TOOLKIT-ADDED-02 3b contamination of an isolated-neutrophil specimen by another blood group
+  foreign_cell(beta, template) DEV-TOOLKIT-ADDED-02 3c a non-blood template in whole blood, line = 3 x this array's own standard error
+  brightness(beta, specimen, comp) DEV-TOOLKIT-ADDED-02 11b 95 % interval on Met-A from the per-site uncertainty
+  sky(beta, fractions, atlas) DEV-SKY-02 residual sky, within-chromosome block-shuffle null, look-elsewhere by simulation
+  nilc_e / atlas_e(beta, atlas) constrained ILC in site space (decision T33; no needlet step) / DEV-ATLAS-EPIC-02, as frozen
+  percell_b(beta, fractions, atlas) DEV-PERCELL-01 B-cell Met-A on the development floor
 Runtime files (development, not frozen): Runtime Matrices/Development/dev_foreign_placenta_EPIC_v1.json. The self-tare and its matrix moved to
-stage_t_selftare.py and Runtime Matrices/Stage_T/ on 2026-10-22 (F23)."""
+stage_t_selftare.py and Runtime Matrices/Stage_T/ on (F23)."""
 import json, os
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); RM = os.path.join(HERE, "Runtime Matrices"); DEVDIR = os.path.join(RM, "Development")
@@ -36,7 +36,7 @@ def _H(b):
 
 
 def _json(name):
-    if name == "dev_selftare_typeII_EPIC_v1.json":   # 2026-10-22 (F23): moved, unchanged, to Runtime Matrices/Stage_T/ (stage_t_selftare.MATRIX)
+    if name == "dev_selftare_typeII_EPIC_v1.json":   # (F23): moved, unchanged, to Runtime Matrices/Stage_T/ (stage_t_selftare.MATRIX)
         import stage_t_selftare as _ST; return _ST._json()
     if name not in _C:
         p = os.path.join(DEVDIR, name) if not os.path.isabs(name) else name
@@ -54,7 +54,7 @@ def _rec(stage, **kw):
 
 
 # ---------------------------------------------------------------- self-tare on type II fixed sites (DEV-SELFTARE-02)
-from stage_t_selftare import anchors, selftare_map   # 2026-10-22 (F23): Stage T step 1 lives in stage_t_selftare.py, unchanged; kept here by name for older scripts
+from stage_t_selftare import anchors, selftare_map   # (F23): Stage T step 1 lives in stage_t_selftare.py, unchanged; kept here by name for older scripts
 
 
 def selftare_ii(beta, specimen="whole blood"):
@@ -68,7 +68,7 @@ def selftare_ii(beta, specimen="whole blood"):
                 note="Met-A re-read on this array's betas mapped onto the reference arrays' scale by its own fixed-site anchors; the reading above is unchanged")
 
 
-# ---------------------------------------------------------------- the anchor range: a loss at every site (DEV-SELFTARE-03, 2026-10-21)
+# ---------------------------------------------------------------- the anchor range: a loss at every site (DEV-SELFTARE-03)
 def anchor_range(beta, f_neu, refs=None, st=None):
     """The span between this array's type II fixed-site anchors, R = U_II - L_II: the number self-tare II divides by, so a loss of a cell's
     pattern that reaches every site (which self-tare II maps away, DEV_SELFTARE_03_OUTCOME.md) shows here instead. Tared like Met-A against
@@ -90,7 +90,7 @@ def anchor_range(beta, f_neu, refs=None, st=None):
 
 # ---------------------------------------------------------------- v3 per-site uncertainty (DEV-TOOLKIT-ADDED-02)
 def site_uncertainty(beta, st=None):
-    """SD of (beta - frozen reference value) over this array's own fixed sites, per design and state. Returns {I_low: sd, ...}."""
+    """SD of (beta - frozen reference value) over this array's own fixed sites, per design and state. Returns {I_low: sd,...}."""
     st = st or _json("dev_selftare_typeII_EPIC_v1.json")
     if st is None: return None
     rv = pd.Series(st["ref_value"]); out = {}
@@ -250,7 +250,7 @@ def _has_cols(path, cols):
 
 
 def atlas_frame(cells):
-    """2026-10-30 (the four round-1 tools moved off IAM-Atlas v2, which the repository does not hold): the v2-shaped table these tools read
+    """(the four round-1 tools moved off IAM-Atlas v2, which the repository does not hold): the v2-shaped table these tools read
     ({cell}_mean, {cell}_sd, {cell}_donor_sd by site), served from the atlas the chain is using: IAM-Atlas v2.1 (sd from its interval,
     (mu_hi - mu_lo) / 3.92), or, for a sequenced sample, the IAM Sequencing Atlas at v2.1's sites (counted levels: sd 0, donor spread kept).
     Raises KeyError naming any cell the active atlas does not hold, so the reading says why it did not run."""
@@ -264,14 +264,14 @@ def atlas_frame(cells):
         if mu.notna().sum() == 0: miss.append(c); continue
         out[f"{c}_mean"] = mu.astype("float32"); out[f"{c}_sd"] = ((SA._col("mu_hi", c) - SA._col("mu_lo", c)) / 3.92).astype("float32")
         out[f"{c}_donor_sd"] = SA._col("donor_sd", c).astype("float32")
-        out[f"{c}_ci_lo"] = SA._col("mu_lo", c).astype("float32"); out[f"{c}_ci_hi"] = SA._col("mu_hi", c).astype("float32")   # 2026-12-13: the solver reads the interval as ci_lo/ci_hi
+        out[f"{c}_ci_lo"] = SA._col("mu_lo", c).astype("float32"); out[f"{c}_ci_hi"] = SA._col("mu_hi", c).astype("float32")   # the solver reads the interval as ci_lo/ci_hi
         out[f"{c}_n_obs"] = mu.notna().astype("int16") * 2   # v2.1 publishes a level only where its own observation rule was met; that rule stands in for the count
     if miss: raise KeyError(f"not in {'the IAM Sequencing Atlas' if SA.SEQ_ATLAS else 'IAM-Atlas v2.1'}: {', '.join(miss)}")
     A = pd.DataFrame(out); A.index = A.index.astype(str); _C[key] = A; return A
 
 
 def _sky_in_mix_core(beta, shares, counts=None):
-    """2026-10-30 (plan 35.30, development): the residual sky (DEV-SKY-02's block-shuffle null and look-elsewhere statistic, sky_from_z,
+    """(plan 35.30, development): the residual sky (DEV-SKY-02's block-shuffle null and look-elsewhere statistic, sky_from_z,
     unchanged) against the sample's own composition: the Deconvolver's shares over the atlas the chain is using. z at each site =
     (beta - sum f mu) / sqrt(sum f^2 (sd^2 + donor_sd^2) + noise), noise the array's 0.02^2 (DEV-SKY-01) or, on sequencing, the counting
     variance e(1 - e)/n at the site's own reads (no array term)."""
@@ -281,7 +281,7 @@ def _sky_in_mix_core(beta, shares, counts=None):
     sh = {c: float(f) for c, f in (shares or {}).items() if f and f > 0 and c not in SA.ID_ONLY}   # edit 239: identification-only cells are not a healthy reference
     if not sh: return _rec("sky", status="NOT_RUN", reason="no cell shares")
     A = atlas_frame(list(sh)); idx = beta.dropna().index.intersection(A.index); F = pd.Series(sh)
-    MU = pd.concat([A[f"{c}_mean"].reindex(idx).rename(c) for c in sh], axis=1); have = MU.notna()   # 2026-10-30: mix over the cells with a level at the site
+    MU = pd.concat([A[f"{c}_mean"].reindex(idx).rename(c) for c in sh], axis=1); have = MU.notna()   # mix over the cells with a level at the site
     w = have.mul(F, axis=1); tot = w.sum(1); cover = tot / F.sum(); keep = cover >= SA.MIX_COVER; idx = idx[keep.to_numpy()]
     wn = w[keep].div(tot[keep], axis=0); E = (MU[keep].fillna(0) * wn).sum(1)
     SD2 = pd.concat([(A[f"{c}_sd"].reindex(idx).fillna(0) ** 2 + A[f"{c}_donor_sd"].reindex(idx).fillna(0) ** 2).rename(c) for c in sh], axis=1)
@@ -296,7 +296,7 @@ def _sky_in_mix_core(beta, shares, counts=None):
 
 
 def load_atlas_parents(atlas_parquet):
-    if not atlas_parquet or not os.path.exists(atlas_parquet): return atlas_frame(list(PARENTS.values()))   # 2026-10-30: the active atlas
+    if not atlas_parquet or not os.path.exists(atlas_parquet): return atlas_frame(list(PARENTS.values()))   # the active atlas
     if "AP" not in _C:
         cols = [f"{c}_{s}" for c in PARENTS.values() for s in ("mean", "sd", "donor_sd")]
         try: A = pd.read_parquet(atlas_parquet, columns=cols + ["cpg_id"])
@@ -335,7 +335,7 @@ def _atlas_e(atlas_parquet):
 
 def atlas_e(beta, atlas_parquet):
     """Stage 3 atlas_e composition (12 array-measured circulating atlas v2 cells, DEV-ATLAS-EPIC-02 method), 8-group sums."""
-    if not atlas_parquet or not os.path.exists(atlas_parquet): atlas_parquet = None   # 2026-10-30: the active atlas (atlas_frame)
+    if not atlas_parquet or not os.path.exists(atlas_parquet): atlas_parquet = None   # the active atlas (atlas_frame)
     try: _atlas_e(atlas_parquet)
     except KeyError as e: return _rec("atlas_e", status="NOT_RUN", reason=str(e).strip("\"'"))
     D, _, CM = _atlas_e(atlas_parquet); a = D.deconvolve(beta, n_boot=0); g = CM.to_groups(a["fractions"])
@@ -343,10 +343,10 @@ def atlas_e(beta, atlas_parquet):
 
 
 def nilc_e(beta, atlas_parquet):
-    """Stage 4 array composition by a constrained internal linear combination in site space (decision T33, 2026-12-11: no needlet or scale step
+    """Stage 4 array composition by a constrained internal linear combination in site space (decision T33, no needlet or scale step
     exists; planted mixtures covered at 0.958 against the 0.954 of a k = 2 interval; fractions not constrained to sum to 1, the sum is reported),
     on the atlas_e templates, 8-group sums and the noise per fraction. Development until commissioned."""
-    if not atlas_parquet or not os.path.exists(atlas_parquet): atlas_parquet = None   # 2026-10-30: the active atlas (atlas_frame)
+    if not atlas_parquet or not os.path.exists(atlas_parquet): atlas_parquet = None   # the active atlas (atlas_frame)
     try: _atlas_e(atlas_parquet)
     except KeyError as e: return _rec("nilc_e", status="NOT_RUN", reason=str(e).strip("\"'"))
     _, N, CM = _atlas_e(atlas_parquet); n = N.deconvolve(beta); g = CM.to_groups(n["fractions"])
@@ -358,7 +358,7 @@ def percell_b(beta, fractions, atlas_parquet):
     FD = json.load(open(os.path.join(RM, "Met_A_Floors", "metA_floors_v1_2_ALLCELLS_development.json")))["platforms"]["EPIC"]["b cells"]
     sites = pd.Index(FD["sites"])
     if not fractions: return _rec("percell_b", status="NOT_RUN", reason="no composition (isolated specimen)")
-    try: load_atlas_parents(atlas_parquet)   # 2026-10-30: the active atlas when no v2 parquet
+    try: load_atlas_parents(atlas_parquet)   # the active atlas when no v2 parquet
     except KeyError as e: return _rec("percell_b", status="NOT_RUN", reason=str(e).strip("\"'"))
     AP = load_atlas_parents(atlas_parquet); e = sum(fractions[g] * AP[f"{c}_mean"].reindex(sites) for g, c in PARENTS.items())
     x = beta.reindex(sites); ok = x.notna() & e.notna()

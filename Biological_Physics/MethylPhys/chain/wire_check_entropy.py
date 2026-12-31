@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""wire_check_entropy.py - the planted check of the held-bare-entropy wiring (2026-12-10), registered in wire_checks.py as W_ENTROPY.
-    python3 wire_check_entropy.py      runs it alone (exit 0 only on PASS)
+"""wire_check_entropy.py - the planted check of the held-bare-entropy wiring, registered in wire_checks.py as W_ENTROPY.
+    python3 wire_check_entropy.py runs it alone (exit 0 only on PASS)
 A synthetic atlas v3 of 4 cells on 40,000 CpGs (3 found in the sample, 0.2 / 0.3 / 0.5, and one absent cell that decides 'unmethylated in every
 cell type'): 60 islands of 25 CpGs first (islands 0-29 unmethylated in all four cells; 30-44 unmethylated in the three found cells and held in the
 absent one; 45-59 drawn), then 50-CpG pixels with one class per pixel and cell (held, unmethylated or loose) and a domain looseness x per pixel and
@@ -126,7 +126,7 @@ def _one(seed):
     Rf = SE.read(sample(np.where(loose, e - 0.1, e)), umap, NI, sh, r=d, nm=nm)["by_compartment"]["partially methylated domains (loose)"]
     ok_f = within(Rf["level_change"], -0.1, Rf["level_change_se"])
     # (g) whole-sample maintenance in the mixture, Law Sphere on the atlas v3
-    #     F702: molecules drawn WHOLE from the three cells at their per-call levels (held 1 - q, q = EPS_LAB(eps)), the exact expectation per molecule
+    # F702: molecules drawn WHOLE from the three cells at their per-call levels (held 1 - q, q = EPS_LAB(eps)), the exact expectation per molecule
     import wire_checks as _WC
     def _mix(scale):
         lq = lv.copy(); lq[held] = 1 - _q_bisect(np.minimum(0.5, scale * LC.EPS_LAB(1 - lv[held])))

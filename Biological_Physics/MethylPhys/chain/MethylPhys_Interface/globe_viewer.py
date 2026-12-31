@@ -1,18 +1,18 @@
-"""globe_viewer.py - the one viewer for every IAM globe (2026-10-21): a report's globe, a report's own full page, and the site's Globe Explorer.
+"""globe_viewer.py - the one viewer for every IAM globe : a report's globe, a report's own full page, and the site's Globe Explorer.
 A globe is a spec: {id, name, about, assets: {name: picture}, groups: [{name, layers: [layer]}]}; a layer is
-  {kind: "image", src}                        a picture shown as it is
-  {kind: "change", src, base, full, hint, fixed} the fixed change (2026-10-21): code 0 no site, 128 unchanged, 128 +/- (48 + 79 x size/full) changed (read in bands, so a browser's color handling cannot turn unchanged into changed; size k/127 x
+  {kind: "image", src} a picture shown as it is
+  {kind: "change", src, base, full, hint, fixed} the fixed change : code 0 no site, 128 unchanged, 128 +/- (48 + 79 x size/full) changed (read in bands, so a browser's color handling cannot turn unchanged into changed; size k/127 x
                                               full); the slider fades only the background (unchanged sites and the base picture) from full to none;
                                               the changed sites and their count (fixed) never move
-  {kind: "diff", src, base, scale, above}     a coded difference (0 no site; 1..255 = -0.5..+0.5 x scale); a slider fades everything below the
+  {kind: "diff", src, base, scale, above} a coded difference (0 no site; 1..255 = -0.5..+0.5 x scale); a slider fades everything below the
                                               chosen size into the base picture's gray; above[t] = share of the measured globe beyond step t
-  {kind: "steps", srcs, labels, notes}        a slider steps through pictures (the noise maps: 1, 2, 4 ... 100 draws averaged)
+  {kind: "steps", srcs, labels, notes} a slider steps through pictures (the noise maps: 1, 2, 4... 100 draws averaged)
 No data dependency: the site build imports it with the standard library only."""
 import os, json, base64
 
 def inline(spec):
     """The reverse of dedupe: every layer's picture written back in place of its asset name, so groups of several specs can be joined
-    (2026-10-22: explore run 39797301768 joined deduped pair specs and lost every picture)."""
+    (explore run 39797301768 joined deduped pair specs and lost every picture)."""
     import copy; s = copy.deepcopy(spec); A = s.pop("assets", None) or {}
     for g in s["groups"]:
         for L in g["layers"]:

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""stage_seq_values.py - a methylation value at each IAM-Atlas v2.1 site from sequencing molecules (DEVELOPMENT, written 2026-10-22, to-do step 40).
+"""stage_seq_values.py - a methylation value at each IAM-Atlas v2.1 site from sequencing molecules (DEVELOPMENT, written, to-do step 40).
 
 NOT COMMISSIONED. The array readers (the IAM-Deconvolver, Met-A against the atlas, Met-A for each cell, the globe) read one value per atlas site.
 A sequencing run gives molecules instead. Here each molecule's calls are counted at the exact CpG each atlas site names (the frozen key
-atlas/v2.1/sites_sequencing_key.parquet: an EPIC v1 probe name, its hg19 position and its CpG index in the .pat files' numbering), and the value
-is methylated calls over calls, with the number of calls kept beside it. Every line of the .pat file counts here (IAM-A's own count keeps its line
+atlas/v2.1/sites_sequencing_key.parquet: an EPIC v1 probe name, its hg19 position and its CpG index in the.pat files' numbering), and the value
+is methylated calls over calls, with the number of calls kept beside it. Every line of the.pat file counts here (IAM-A's own count keeps its line
 split; this module does not touch it). A site with fewer than min_calls calls has no value: the caller sets min_calls, and the readings that use
-these values report what depth they needed (author 2026-10-22: "let the instrument tell us...not our assumptions").
+these values report what depth they needed.
 
-  key()                        the frozen site key, as arrays sorted by CpG index
+  key the frozen site key, as arrays sorted by CpG index
   values_from_pat(path, min_calls=1, keep=None)
                                Series beta by probe, Series calls by probe, and a summary (sites with a value, calls per site); keep, if given,
                                is a function of the line number that says whether a line counts (for thinning tests)
@@ -53,7 +53,7 @@ def values_from_pat(path, min_calls=1, keep=None):
     return beta, calls, summary
 
 def thin_pat(path, frac, dest, seed=20261022):
-    """TESTS ONLY: a thinned copy of a .pat(.gz) file, each molecule kept with probability frac (a line of count w keeps Binomial(w, frac)), seeded,
+    """TESTS ONLY: a thinned copy of a.pat(.gz) file, each molecule kept with probability frac (a line of count w keeps Binomial(w, frac)), seeded,
     so a deep sample stands in for a shallower one (to-do step 40: the lowest depth each instrument can read). Returns the path and the counts."""
     rng = np.random.default_rng(seed); op = gzip.open if str(path).endswith(".gz") else open; kin = kout = 0
     with op(path, "rt") as fh, gzip.open(dest, "wt") as o:
@@ -66,7 +66,7 @@ def thin_pat(path, frac, dest, seed=20261022):
 
 
 def end_calls_from_pat(path, n_end=1):
-    """2026-11-10 (development; run_sample.py --seq-self-cal): from a .pat(.gz) file, at every IAM-Atlas v2.1 site, the calls made by the
+    """(development; run_sample.py --seq-self-cal): from a.pat(.gz) file, at every IAM-Atlas v2.1 site, the calls made by the
     n_end outermost CpG calls at each end of every molecule (the calls trim_pat leaves out), and of those the methylated: end_n, end_m (Series
     by probe). With values_from_pat's calls and methylated counts at the same sites, the library's inner calls are the rest. Counts only."""
     k = key(); idx = k["idx"]; n = len(idx); M = np.zeros(n, np.int64); C = np.zeros(n, np.int64)
@@ -88,7 +88,7 @@ def end_calls_from_pat(path, n_end=1):
     return pd.Series(C[has], index=k["probe"][has], dtype="int64"), pd.Series(M[has], index=k["probe"][has], dtype="int64")
 
 def plant_ends(path, end_ct, end_tc, all_ct, dest, seed=20261110):
-    """TESTS ONLY (2026-11-10, the self-calibration synthetic): a copy of a .pat(.gz) file with known errors planted. At the outermost CpG call
+    """TESTS ONLY (the self-calibration synthetic): a copy of a.pat(.gz) file with known errors planted. At the outermost CpG call
     at each end of every molecule, a methylated call (C) is read unmethylated (T) with probability end_ct and an unmethylated call (T) is read
     methylated (C) with probability end_tc (a library's chemistry at its molecule ends, per side); at every call, wherever it sits, a C is
     read T with probability all_ct (a change in the cell itself, which does not depend on position on the molecule). Molecules with a count
@@ -112,7 +112,7 @@ def plant_ends(path, end_ct, end_tc, all_ct, dest, seed=20261110):
     return dest, dict(planted="TESTS ONLY", end_ct=end_ct, end_tc=end_tc, all_ct=all_ct, calls=n_in, end_calls=n_end, flipped=flips, seed=seed)
 
 def trim_pat(path, n, dest):
-    """(2026-11-09, DEV-ATLAS-V21-01): a copy of a .pat(.gz) file with the n outermost CpG calls at each end of every molecule
+    """(DEV-ATLAS-V21-01): a copy of a.pat(.gz) file with the n outermost CpG calls at each end of every molecule
     left out ('.'), the calls where library chemistry at the read ends lands (the floor by molecule position: GSE98837's end calls read 9
     times its interior floor, and the effect reaches about 4 CpGs in). A molecule left with no call is dropped. Returns the path and counts."""
     op = gzip.open if str(path).endswith(".gz") else open; cin = cout = mol = kept = 0
@@ -128,10 +128,10 @@ def trim_pat(path, n, dest):
 
 
 def pat_to_lbeta(path, out, n=0):
-    """(2026-11-09, DEV-ATLAS-V21-01): a molecule file (.pat(.gz), hg19 CpG numbering) counted into a per-CpG count file (.lbeta:
+    """(DEV-ATLAS-V21-01): a molecule file (.pat(.gz), hg19 CpG numbering) counted into a per-CpG count file (.lbeta:
     uint16 methylated and all calls at every hg19 CpG, the layout stage_seq_atlas.read_block reads), with the n outermost calls at each end
     of every molecule left out, exactly as trim_pat leaves them out, in one pass. With n = 0 it is the plain count (a check: it must equal the
-    published .beta of the same molecules, below that file's cap of 255). Used to count the IAM Sequencing Atlas's own donors the same way a
+    published.beta of the same molecules, below that file's cap of 255). Used to count the IAM Sequencing Atlas's own donors the same way a
     trimmed sample is read, so sample and reference take the same path. Returns the path and counts."""
     M = np.zeros(HG19_CPGS, np.uint32); C = np.zeros(HG19_CPGS, np.uint32); op = gzip.open if str(path).endswith(".gz") else open
     bp, bm, bw = [], [], []; mol = cin = cout = 0
@@ -149,14 +149,14 @@ def pat_to_lbeta(path, out, n=0):
             cout += w * len(keep)
             if len(bp) > 5_000_000: flush()
     flush()
-    if mol == 0: raise ValueError(f"{os.path.basename(str(path))}: no molecules counted (an empty or unreadable file); nothing written")   # 2026-11-09
+    if mol == 0: raise ValueError(f"{os.path.basename(str(path))}: no molecules counted (an empty or unreadable file); nothing written")   #
     a = np.empty(2 * HG19_CPGS, np.uint16); a[0::2] = np.minimum(M, 65535); a[1::2] = np.minimum(C, 65535); a.tofile(out)
     return out, dict(trim_each_end=int(n), molecules=mol, calls_in=cin, calls_kept=cout, cpgs_with_calls=int((C > 0).sum()), source=os.path.basename(str(path)), flag=FLAG)
 
-HG19_CPGS = 28217448   # CpGs in the hg19 reference numbering the .pat and .beta files share (stated; a file of another length is refused)
+HG19_CPGS = 28217448   # CpGs in the hg19 reference numbering the.pat and.beta files share (stated; a file of another length is refused)
 def values_from_beta(path, min_calls=1):
-    """A value at each atlas site from a .beta file (2026-10-22, to-do 40.10): the standard binary per-CpG count file (two numbers per CpG in the
-    hg19 CpG numbering, methylated reads and all reads; uint8, or uint16 for .lbeta), read at the CpG index each atlas site names in the frozen
+    """A value at each atlas site from a.beta file (to-do 40.10): the standard binary per-CpG count file (two numbers per CpG in the
+    hg19 CpG numbering, methylated reads and all reads; uint8, or uint16 for.lbeta), read at the CpG index each atlas site names in the frozen
     key. Gives the same three things as values_from_pat. Per-site counts only: no molecules, so IAM-A cannot read it."""
     raw = (gzip.open(path, "rb") if str(path).endswith(".gz") else open(path, "rb")).read()
     dt = np.uint16 if ".lbeta" in str(path) else np.uint8; a = np.frombuffer(raw, dtype=dt)
@@ -171,10 +171,10 @@ def values_from_beta(path, min_calls=1):
 
 
 def construct_draw(blood, add, depth_buffy, depth_plasma, out_dir, seed=20261022, plant=None):
-    """TESTS ONLY (2026-10-22, author: GSE186888 stays unread, "how are you going to explore without one?"): a CONSTRUCTED blood draw with a
+    """TESTS ONLY ("how are you going to explore without one?"): a CONSTRUCTED blood draw with a
     known answer, built from spent values. Buffy coat: the blood's own levels. Plasma: (1 - sum of add) x the blood's levels + each added atlas
     tissue's share x its IAM-Atlas v2.1 best value (where the tissue has none, the blood's). Each half is read as k of n reads at every atlas
-    site, n = its depth and k ~ Binomial(n, level), seeded, and written as a .beta count file (hg19 CpG numbering) beside a truth record.
+    site, n = its depth and k ~ Binomial(n, level), seeded, and written as a.beta count file (hg19 CpG numbering) beside a truth record.
     blood: Series of levels by probe; add: {atlas tissue: share}. plant (to-do 40.11): (cell, loss), a loss of that cell's pattern planted in the
     blood's levels BEFORE the reads are counted, scaled by the cell's share as run_sample.py --plant scales it (the IAM-Deconvolver's six-cell
     shares of the blood), so both halves carry it. Returns the truth record."""
@@ -204,7 +204,7 @@ def construct_draw(blood, add, depth_buffy, depth_plasma, out_dir, seed=20261022
 KEY38 = os.path.join(HERE, "..", "atlas", "v2.1", "sites_key_hg38.parquet")
 
 def values_from_bigwig(call_bw, cov_bw, min_calls=1):
-    """A value at each atlas site from a pair of GRCh38 bigWig tracks (2026-10-24, DEV-METAA-HEALTHY-01 step 3): a per-CpG methylation level
+    """A value at each atlas site from a pair of GRCh38 bigWig tracks (DEV-METAA-HEALTHY-01 step 3): a per-CpG methylation level
     (0 to 1) and its read coverage, the form public consortia (e.g. BLUEPRINT) release whole-genome bisulfite calls in. Each atlas site is read
     at its CpG's GRCh38 position (atlas/v2.1/sites_key_hg38.parquet: the 0-based start of the C); where the track has no value there, at the
     next base (the G, where a caller reports the reverse strand). Gives the same three things as values_from_beta; no molecules, so IAM-A
@@ -227,10 +227,10 @@ def values_from_bigwig(call_bw, cov_bw, min_calls=1):
                              calls_per_site_median=float(np.median(calls)) if len(calls) else 0.0, min_calls=int(min_calls))
 
 
-GENOME_COVERAGE_RULE = dict(min_ratio=0.5)   # 2026-11-04: an autosome's share of sites with a value, against the median autosome's
+GENOME_COVERAGE_RULE = dict(min_ratio=0.5)   # an autosome's share of sites with a value, against the median autosome's
 
 def genome_coverage(values, key=None, rule=GENOME_COVERAGE_RULE):
-    """Intake check for every sequenced sample (2026-11-04, author: 'the chain ... should make sure this cant happen again'). A whole-genome
+    """Intake check for every sequenced sample. A whole-genome
     library carries reads on every autosome in proportion to its CpGs. A sample read only in part (the first N read pairs of a run stored in
     genome order, a truncated download, a lost chunk) carries reads on some chromosomes and not others: GSE98837's first 140 million pairs held
     chromosomes 1 to 8 only (DEV_METAA_ATLAS_CURVE_01.md). For each autosome, the share of IAM-Atlas v2.1's sites on it with a value, against

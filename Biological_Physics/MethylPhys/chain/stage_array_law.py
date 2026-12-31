@@ -1,26 +1,26 @@
-"""Arrays on the address map and on the information sphere, and the law's levels carried onto the array scale (array wiring, 2026-12-11).
+"""Arrays on the address map and on the information sphere, and the law's levels carried onto the array scale (array wiring).
 
 Three pieces, each against an expected state that is stated in the record; no control samples, no cut-offs on the beta scale, nothing fitted.
 
-  array_globe(beta, shares)      the array address map (instrument database R09; long form 1f.160). Every IAM-Atlas v2.1 site the array reads
+  array_globe(beta, shares) the array address map (instrument database R09; long form 1f.160). Every IAM-Atlas v2.1 site the array reads
                                  is placed on the HEALPix sky by the atlas's frozen genome order (Runtime Matrices/Atlas_V21/sky_order_v21.npz:
                                  site of rank k at NESTED pixel k x Npix / sites, the atlas Globe's rule). At each site the departure from the
                                  expected state e (IAM-Atlas v2.1 mixed in the sample's own cell shares, stage_metaa_atlas's mixing rule and
                                  laboratory placement) in the reference width w (each cell's person-to-person spread and the atlas's own
                                  uncertainty, stage_metaa_atlas.width, mixed in the shares), oriented as the gauge reads it:
-                                     held sites (e above the coin flip):        z = (e - beta) / w
+                                     held sites (e above the coin flip): z = (e - beta) / w
                                      unmethylated sites (e below the coin flip): z = (beta - e) / w
                                  positive = more writing than the expected state (toward the full surface), negative = less writing.
                                  Blocks of ten neighbouring sites in genome order (z_block = sum z / sqrt 10) are called by Benjamini-Hochberg at
-                                 5 % over both directions as ONE family (the union of the more- and less-writing tests; A1, 2026-12-11; stage_where.bh). The map's clustering, spectrum, tilt and morphology
+                                 5 % over both directions as ONE family (the union of the more- and less-writing tests; A1; stage_where.bh). The map's clustering, spectrum, tilt and morphology
                                  are read with the sequencing Globe's own functions (stage_globe_v3). An address display and a count of departing
                                  blocks, not a score.
-  array_distance(beta, shares)   the Fisher-Rao angle from the expected state on arrays (R10; long form 1f.161): at each site
+  array_distance(beta, shares) the Fisher-Rao angle from the expected state on arrays (R10; long form 1f.161): at each site
                                  theta = arccos(sqrt(beta e) + sqrt((1 - beta)(1 - e))) (stage_law_sphere's one angle), its root mean square over
                                  the sites read, over the angle the reference width alone gives (theta_w^2 = w^2 / (4 e (1 - e)), the Fisher
                                  metric of a Bernoulli level, to first order); for the held and the unmethylated sides; and site groups (the
                                  same blocks of ten): sum theta^2 / theta_w^2 against chi-square with ten degrees of freedom, Benjamini-Hochberg 5 %.
-  law_to_array(levels)           the law's levels (sequencing scale) carried onto the array scale through the array transfer (R11/R12; long
+  law_to_array(levels) the law's levels (sequencing scale) carried onto the array scale through the array transfer (R11/R12; long
                                  form 1f.162-1f.163): the measured linear term of the atlas build (Runtime Matrices/Atlas_V21/
                                  sequencing_term_v1.json, sequencing = a + b x array) inverted, and the adopted bounded transfer
                                  (doors/data/DEV_ATLAS_V21_01/transfer_bounded_v21.json, monotone piecewise linear, array -> sequencing) inverted on
@@ -33,7 +33,7 @@ Three pieces, each against an expected state that is stated in the record; no co
 The expected state of the first two pieces is the array atlas in the sample's shares (measured on purified cells, the reference by role on
 arrays) until the law's levels on arrays are adopted; the record says so.
 
-Round 3 (2026-12-11, the ARRAY-LAW test and its switch). The ARRAY-LAW test's machinery (deming, fit_transfer, to_array, to_sequencing,
+Round 3 (the ARRAY-LAW test and its switch). The ARRAY-LAW test's machinery (deming, fit_transfer, to_array, to_sequencing,
 law_level_sequencing, cell_statistics, pooled_statistics, assessable) is used by the test's job and by the planted checks; it computes no
 verdict. array_law_switch reads the record the agreed bar wrote (doors/data/ARRAY_LAW_01/array_law_result_v1.json, or the folder named by
 IAMCELL_ARRAY_LAW): each (platform, probe design, side) whose verdict is CONSISTENT and stamped reads the law's level on the array scale
@@ -92,7 +92,7 @@ def sky_rank(ids, order=None, site_ids=None):
 
 
 def readable_cpgs(beta, key=None):
-    """AT14 (decision 2026-12-11): the CpG numbers this array sample can report, from its own probes that carry a value, keyed to the
+    """AT14 (decision): the CpG numbers this array sample can report, from its own probes that carry a value, keyed to the
     sequencing CpG numbers through the array atlas's sequencing key (atlas/v2.1/sites_sequencing_key.parquet: probe -> loyfer_cpg_index).
     Exact for any platform (HM450K, EPIC, EPIC v2 read on v1 names); the atlas v3 array-visible bit (mask 32) stays the atlas's summary of
     all platforms together and is not used to name what one sample sees. Returns dict(cpgs, n_cpgs, probes_with_value, probes_keyed, key)."""
@@ -144,7 +144,7 @@ def globe_core(beta, e, w, rank, n_sky_sites, chrom=None, nside=None, stats=True
                what_it_is="an address display and a count of departing blocks, not a score")
     if placed.sum() < BLOCK: out.update(status="NOT_RUN", reason=f"fewer than {BLOCK} sites placed"); return out
     zr = np.where(placed, z, np.nan); zb, ix = _blocks(zr, rank); zb = zb.sum(1) / np.sqrt(BLOCK)
-    nb = len(zb); keep, qv, cut = LW.bh(np.r_[norm.sf(zb), norm.cdf(zb)], FDR)   # A1 (2026-12-11): ONE family, the union of both directions' tests
+    nb = len(zb); keep, qv, cut = LW.bh(np.r_[norm.sf(zb), norm.cdf(zb)], FDR)   # A1 : ONE family, the union of both directions' tests
     calls = dict(right=keep[:nb], left=keep[nb:])
     out["blocks_changed_by"] = {d: dict(called=int(v.sum())) for d, v in calls.items()}; out["p_cut"] = float(cut)
     out.update(blocks=int(len(zb)), block_sites=BLOCK, blocks_changed=int(calls["right"].sum() + calls["left"].sum()),
@@ -207,7 +207,7 @@ def distance_core(beta, e, w, rank=None):
     import stage_law_sphere as LS, stage_where as LW
     from scipy.stats import chi2
     beta, e, w = (np.asarray(v, float) for v in (beta, e, w)); ok = np.isfinite(beta) & np.isfinite(e) & np.isfinite(w) & (w > 0) & (e > 0) & (e < 1)
-    th = np.asarray(LS._theta(beta, e), float); fl = exact_reference_angle2(e, w); held = e > LC.CEILING_EPS   # exact, not first order (fix 2026-12-11)
+    th = np.asarray(LS._theta(beta, e), float); fl = exact_reference_angle2(e, w); held = e > LC.CEILING_EPS   # exact, not first order (fix)
     out = dict(stage="Fisher-Rao angle from the expected state (arrays)", status="OK", expected_state=EXPECTED_STATE,
                angle="theta = arccos(sqrt(beta e) + sqrt((1 - beta)(1 - e))) (Bhattacharyya 1943; Rao 1945)",
                reference_angle="theta_w^2 = the mean of theta^2 over the reference spread (Beta with mean e, sd w; exact, 64 quantile points)",
@@ -252,8 +252,8 @@ def transfer_curve(path=None):
 
 def law_to_array(levels, term=None, curve=None):
     """The law's levels (sequencing scale, 0 to 1) on the array scale, both ways the atlas measured the transfer:
-    linear:  array = (level - a) / b             (sequencing_term_v1)
-    curve:   array = the bounded transfer inverted on its rising part; a level above the curve's top, below its bottom, or on a flat stretch is
+    linear: array = (level - a) / b (sequencing_term_v1)
+    curve: array = the bounded transfer inverted on its rising part; a level above the curve's top, below its bottom, or on a flat stretch is
              flagged (not resolvable on arrays) and set to the end of the range it falls on.
     term = (a, b) and curve = (knots_x, knots_y) may be given (planted checks). Returns dict(linear, curve, flags, status)."""
     v = np.atleast_1d(np.asarray(levels, float))
@@ -288,7 +288,7 @@ def law_levels_on_array(x, L, kappa, held, term=None, curve=None):
     return out
 
 
-# ================================================================== ARRAY-LAW (array wiring round 3, 2026-12-11): the test, its switch, and the
+# ================================================================== ARRAY-LAW (array wiring round 3): the test, its switch, and the
 # array readings that follow it. The test (register, ARRAY-LAW plan): carried through each platform's response (the array transfer, fitted on
 # even chromosomes), do the law's levels match what IAM-Atlas v2.1 reads on purified cells at the sites each cell holds (class 1) and keeps
 # unmethylated (class 2) in Atlas_IAMCell_v3, on odd chromosomes? Every law value comes from the law module; the cell's layout (x, L, kappa,
@@ -372,7 +372,7 @@ def to_sequencing(beta, transfer, form):
 
 def law_level_sequencing(x, L, kappa, cls, route="built"):
     """The law's level per site on the sequencing scale (the atlas laboratory), from the law module and the cell's layout only.
-    route 'built' (per site):  held 1 - q, q = EPS_LAB(EPS_DOMAIN(x, L)) (stage_law_sphere.loss_of_eps); unmethylated STRAY_DOMAIN(x, L, kappa).
+    route 'built' (per site): held 1 - q, q = EPS_LAB(EPS_DOMAIN(x, L)) (stage_law_sphere.loss_of_eps); unmethylated STRAY_DOMAIN(x, L, kappa).
     route 'record' (per cell): held 1 - EPS_LAB(EPS_LAW); unmethylated 1 / (1 + D), ln D = LND_LAW(NB_BARE(kappa, L), L, L_ref) at the cell's
                                own layout (L = L_ref, so LND_SHIFT = 0 for a purified cell).
     Sites of any other class read NaN."""
@@ -611,7 +611,7 @@ def clustering_core(z, rank, chrom, seed=None):
     return GL.clustering(z[o], np.asarray(chrom)[o], np.random.default_rng(GL.SEED if seed is None else seed))
 
 
-# ------------------------------------------------------------------ the array rows' bundle keys on every sample (WIRE_ARRAY_ATLAS, 2026-12-12)
+# ------------------------------------------------------------------ the array rows' bundle keys on every sample (WIRE_ARRAY_ATLAS)
 ROW_KEYS = (("array_globe", "array address map"),
             ("array_distance", "Fisher-Rao angle from the expected state (arrays)"),
             ("array_law_projection", "angle to the law's predicted state (arrays)"))
@@ -637,7 +637,7 @@ def assessable(v21_cells, v3_cells):
     return [c for c in v21_cells if c in v3], {c: "NOT ASSESSABLE: no Atlas_IAMCell_v3 counterpart" for c in v21_cells if c not in v3}
 
 
-# ================================================================== ARR-FORWARD (2026-12-14): the platform response fitted forward, the way a
+# ================================================================== ARR-FORWARD : the platform response fitted forward, the way a
 # cosmologist models an instrument: the array level predicted FROM the law's level (the derived ruler, no noise on that side), with the array's
 # noise on the measured side where a least-squares fit is unbiased (no regression dilution). Two forms: 'logit' (logit(array) = a + b logit(law),
 # two numbers per probe design) and 'iso' (a monotone curve, isotonic regression in 0.02 bins of the law's level, joined linearly).

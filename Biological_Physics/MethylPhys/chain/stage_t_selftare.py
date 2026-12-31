@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""stage_t_selftare.py - Stage T step 1, the self-tare (self-tare II; adopted 2026-10-04 and run by conductor_v3.stage_t_selftare_ii on every
-reading). Moved here unchanged from stage_toolkit.py on 2026-10-22 (Decoder finding F23): the step is commissioned and runs on every reading, so it
+"""stage_t_selftare.py - Stage T step 1, the self-tare (self-tare II; adopted and run by conductor_v3.stage_t_selftare_ii on every
+reading). Moved here unchanged from stage_toolkit.py on (Decoder finding F23): the step is commissioned and runs on every reading, so it
 does not belong in the development module. Its matrix moved unchanged too, from Runtime Matrices/Development/dev_selftare_typeII_EPIC_v1.json
 to Runtime Matrices/Stage_T/selftare_typeII_EPIC_v1.json (same sha256), and is now a frozen input pinned by the release check (F1).
 
-  anchors(beta)        this array's mean beta over each fixed-site set (type I low and high, type II low and high), with the count
-  selftare_map(beta)   beta' = Lr + (beta - L)(Ur - Lr)/(U - L) per design, from this array's own anchors L, U onto the reference arrays' Lr, Ur
+  anchors(beta) this array's mean beta over each fixed-site set (type I low and high, type II low and high), with the count
+  selftare_map(beta) beta' = Lr + (beta - L)(Ur - Lr)/(U - L) per design, from this array's own anchors L, U onto the reference arrays' Lr, Ur
 Nothing is fitted at run time and no other person enters the map: the anchors are the array's own; Lr and Ur are the frozen reference scale."""
 import json, os
 import pandas as pd
@@ -30,7 +30,7 @@ def anchors(beta, st=None):
 RULER = os.path.join(HERE, "Runtime Matrices", "Stage_T", "atlas_ruler_v1.json")
 
 def ruler_map(beta):
-    """The atlas ruler (development, 2026-10-23; builders/build_atlas_ruler.py): the self-tare's straight line for each probe design, with the
+    """The atlas ruler (development; builders/build_atlas_ruler.py): the self-tare's straight line for each probe design, with the
     array's own anchor means mapped onto IAM-Atlas v2.1's means at sites every cell type holds the same way (islands and shores never anchors).
     The anchor shift (the array's anchors before the map against the atlas's) is in the record; it is reported, never silently removed."""
     if "ruler" not in _C: _C["ruler"] = json.load(open(RULER)) if os.path.exists(RULER) else None
@@ -56,7 +56,7 @@ def selftare_map(beta, st=None):
 CURVE_BIN = 0.05; CURVE_MIN_SITES = 20; CURVE_AGREE = 0.10
 
 def curve_cal(beta, cells, design):
-    """Each array's response curve, per probe design, on its own calibrators (development, 2026-11-08, DEV-METAA-HEALTHY-01; the CMB route: each
+    """Each array's response curve, per probe design, on its own calibrators (development, DEV-METAA-HEALTHY-01; the CMB route: each
     detector calibrated on its own data against known calibrators). The self-tare and the ruler map a straight line through two anchors (low,
     high); the GMP diagnostics showed each laboratory's arrays depart from IAM-Atlas v2.1 on each probe design differently, a bend a two-point
     line cannot take out. Calibrators: sites where every cell found in this sample (cells, from a first IAM-Deconvolver pass) holds the same

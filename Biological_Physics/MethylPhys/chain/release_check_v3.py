@@ -2,49 +2,49 @@
 """release_check_v3.py - the release check for chain v3. Exit 0 only when every check PASSES; a check that cannot run is a FAIL,
 never a pass and never silently skipped.
 
-    python3 release_check_v3.py            all checks (needs methylprep 1.7.1 and its manifest cache for the IDAT runs)
+    python3 release_check_v3.py all checks (needs methylprep 1.7.1 and its manifest cache for the IDAT runs)
     python3 release_check_v3.py --json OUT also write the result table as JSON (kit/results/release_check.json by default)
 
 Checks
-  F1  frozen inputs: every file in FROZEN_INPUTS_v3.json hashes to its recorded sha256, and agrees with the independent record of
+  F1 frozen inputs: every file in FROZEN_INPUTS_v3.json hashes to its recorded sha256, and agrees with the independent record of
       the PROC-REPL-V3-01 run (doors/data/DEV_REPL_V3_01_run/COMMANDS.md) wherever that record names the file
-  S1  static: no Python file under Biological_Physics/ or docs/ imports a module of the retired class-floor engine, and every module
+  S1 static: no Python file under Biological_Physics/ or docs/ imports a module of the retired class-floor engine, and every module
       a file loads by path (importlib spec_from_file_location / _find / _load_module) exists in the tree
-  S2  static: no tracked file name or text file in the repository carries the old private name of the deconvolver
-  S3  chain_sequence.json matches the code (build_chain_sequence.py --check)
-  S4  every toolkit module imports (chain/TOOLKIT.md); build-time scripts are byte-compiled
-  E1  v3 end to end from a bundled EPIC v1 IDAT pair (TEST_DATA/idats/GSM8772491, a colon array declared as whole blood for this check),
-      with no age and no sex given (optional since 2026-10-04): Stage 0 PROCEED, sex check NOT_DECLARED, Stage 1 runs, the platform check
+  S2 static: no tracked file name or text file in the repository carries the old private name of the deconvolver
+  S3 chain_sequence.json matches the code (build_chain_sequence.py --check)
+  S4 every toolkit module imports (chain/TOOLKIT.md); build-time scripts are byte-compiled
+  E1 v3 end to end from a bundled EPIC v1 IDAT pair (TEST_DATA/idats/GSM8772491, a colon array declared as whole blood for this check),
+      with no age and no sex given (optional since): Stage 0 PROCEED, sex check NOT_DECLARED, Stage 1 runs, the platform check
       refuses the incomplete vector (fewer than 700,000 detected probes), report and bundle written
-  E2  v3 end to end from a bundled 450K IDAT pair (GSM2333901): Stage 0 and Stage 1 run, Stage 0.7b quarantines the array (too few
+  E2 v3 end to end from a bundled 450K IDAT pair (GSM2333901): Stage 0 and Stage 1 run, Stage 0.7b quarantines the array (too few
       of the EPIC neutrophil sites), the run exits 2 and writes nothing
-  E3  a constructed whole-blood specimen through run_sample.py --betas: the bundled EPIC array calibrated without the detection mask,
+  E3 a constructed whole-blood specimen through run_sample.py --betas: the bundled EPIC array calibrated without the detection mask,
       its 963 composition markers and 6,000 neutrophil sites replaced by a known mixture of the frozen purified-group profiles
       (NEU 0.60): Stage A must recover the fractions, Met-A must equal 1 (the specimen IS its composition-matched expectation), and
-      Stage T must tare against three references to A_rel = 1. Since 2026-10-04 the specimen's self-tare II fixed sites are also set to
+      Stage T must tare against three references to A_rel = 1. Since the specimen's self-tare II fixed sites are also set to
       the reference scale (ref_value of Runtime Matrices/Stage_T/selftare_typeII_EPIC_v1.json; see E3)
-  E4  Stage Q through run_sample.py --site-table: a constructed per-site table whose copy error equals the healthy position reads
-      IAM-A = 1 (Normal); the same table under another pipeline is refused; the .pat extractor reads a constructed .pat file
-  E5  stage 12b (wired 2026-10-03): two constructed draws of one person through run_sample.py --prior-betas give the per-address difference;
+  E4 Stage Q through run_sample.py --site-table: a constructed per-site table whose copy error equals the healthy position reads
+      IAM-A = 1 (Normal); the same table under another pipeline is refused; the.pat extractor reads a constructed.pat file
+  E5 stage 12b (wired): two constructed draws of one person through run_sample.py --prior-betas give the per-address difference;
       a draw with another identifier hash is refused
-  E6  specimen rule (author decision L, 2026-10-04): the bundled IDAT pair as "tissue" and the constructed beta table as "PBMC" and "cell line"
+  E6 specimen rule : the bundled IDAT pair as "tissue" and the constructed beta table as "PBMC" and "cell line"
       are refused at intake with a report naming the specimen and no reading; Stage 1 does not run on the refused IDAT pair
-  E7  identifiers hashed (decision B): after E3, neither the bundle nor the ledger carries the typed id CONSTRUCTED_NEU60; the report title does
-  E8  noise-site coverage (decision A): the E3 specimen with 10,000 noise sites removed (below 90 %) gets A as a number, no gauge state, no
+  E7 identifiers hashed (decision B): after E3, neither the bundle nor the ledger carries the typed id CONSTRUCTED_NEU60; the report title does
+  E8 noise-site coverage (decision A): the E3 specimen with 10,000 noise sites removed (below 90 %) gets A as a number, no gauge state, no
       gauge drawn, and the plain explanation in the report
-  E9  IAM-A C-score (decision C, DEVELOPMENT): constructed independent copy errors give C within 1 +/- 4 sqrt(2/blocks); errors clustered in one
+  E9 IAM-A C-score (decision C, DEVELOPMENT): constructed independent copy errors give C within 1 +/- 4 sqrt(2/blocks); errors clustered in one
       block of ten give C above that; the E4 report carries the C-score line
   E10 development flags (decision N): the E3 specimen with every development flag gives the same reading (A, state, A_rel, C) as without
       flags; every development block is labelled development (commissioning open) (OK, or NOT_RUN with its reason where the atlas is not
       present); the report has the development section
-  M1  the operations manual builds (manual/build_manual_v3.py)
+  M1 the operations manual builds (manual/build_manual_v3.py)
 """
 import ast, gzip, hashlib, json, os, re, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); MP = os.path.dirname(HERE); ROOT = os.path.dirname(os.path.dirname(MP))
 RS = os.path.join(HERE, "MethylPhys_Interface", "run_sample.py"); IDAT = os.path.join(HERE, "TEST_DATA", "idats")
 PY = sys.executable
-# serial_mode is NOT retired: it is toolkit stage 12b (chain/serial_mode.py, chain/TOOLKIT.md) - removed from this list 2026-10-03
+# serial_mode is NOT retired: it is toolkit stage 12b (chain/serial_mode.py, chain/TOOLKIT.md) - removed from this list 
 RETIRED_MODULES = {"cpg_conductor", "cpg_gauge_engine", "cpg_tiers", "cpg_gauge", "disease_matching", "propagate", "build_methylphys",
                    "build_chain_inventory", "build_percell_reference", "iamatlas_a_scoring", "synthetic_patient_generator",
                    "stage_5_second_chain", "stage_1_calibration", "val_finding", "preflight", "idat_parse",
@@ -185,9 +185,9 @@ def E2(tmp):
                      "--out", out, "--ledger", os.path.join(tmp, "ledger.jsonl")])
     # a 450K array carries too few of the EPIC neutrophil sites: Stage 0.7b (platform coverage, after calibration) quarantines it,
     # the run exits 2 and nothing is scored or written
-    # 2026-11-12: since 2026-10-23 (author: read it and flag it) a 450K array goes on to the atlas readers, flagged; the commissioned readers refuse it themselves
+    # since a 450K array goes on to the atlas readers, flagged; the commissioned readers refuse it themselves
     ok = (code == 0 and "Stage 0 verdict: ADVANCE_FLAGGED_450K" in log and "450K coverage of the commissioned references" in log
-          and "will refuse this array; the atlas readers read it, flagged" in log and os.path.exists(out))   # the chain's own wording (run_sample.py, 2026-10-23)
+          and "will refuse this array; the atlas readers read it, flagged" in log and os.path.exists(out))   # the chain's own wording (run_sample.py)
     verdict = next((l.strip() for l in log.splitlines() if l.startswith("Stage 0 verdict")), "no Stage 0 verdict")
     rec("E2", ok, f"exit {code}; {verdict[:110]}; report written: {os.path.exists(out)}"
         + ("" if ok else " | log tail: " + " / ".join(log.strip().splitlines()[-3:])[:300]))
@@ -205,7 +205,7 @@ def E3(tmp):
     rest = [g for g in B["groups"] if g != "NEU"]
     for k, g in enumerate(rest): f[g] = 0.40 * (k + 1) / sum(range(1, len(rest) + 1))
     M = pd.DataFrame(B["mu_markers"], index=B["markers"]); P = pd.DataFrame(B["profiles_at_neutrophil_sites"], index=B["neutrophil_sites"])
-    # Fixed sites on the reference scale (author, 2026-10-04): Stage T step 1, self-tare II, takes its anchors from the array's own fixed
+    # Fixed sites on the reference scale : Stage T step 1, self-tare II, takes its anchors from the array's own fixed
     # sites, so a specimen whose substituted sites are on the reference scale must have its fixed sites on the same scale, or step 1
     # rescales sites that are already referenced (the colon array's own fixed sites gave Met-A 0.0159). Source: ref_value of
     # Runtime Matrices/Stage_T/selftare_typeII_EPIC_v1.json, the mean of its six reference arrays (GSM2998021, 023, 030, 057, 116,
@@ -233,7 +233,7 @@ def E3(tmp):
 def E4(tmp):
     import numpy as np, pandas as pd
     sys.path[:0] = [HERE]; import stage_q_iam_a as _Q
-    pos = json.load(open(_Q.POS))   # the position file Stage Q reads (v2 since 2026-10-08), not a fixed copy
+    pos = json.load(open(_Q.POS))   # the position file Stage Q reads (v2 since), not a fixed copy
     P, e0 = pos["cells"]["neutrophils"]["P"], pos["eps0"]; pipe = pos["cells"]["neutrophils"]["pipeline"]
     H = lambda e: -(e * np.log2(e) + (1 - e) * np.log2(1 - e)); target = P * H(e0)
     lo, hi = 1e-6, 0.5
@@ -261,7 +261,7 @@ def E4(tmp):
 
 
 def E5(tmp):
-    """Stage 12b (wired 2026-10-03, DEV-TOOLKIT-ADDED-01): two draws of one constructed person through run_sample.py --prior-betas; the
+    """Stage 12b (wired, DEV-TOOLKIT-ADDED-01): two draws of one constructed person through run_sample.py --prior-betas; the
     difference is computed for the same identifier hash and refused for a different one."""
     import numpy as np, pandas as pd
     B = json.load(open(os.path.join(HERE, "Runtime Matrices", "Met_A_Floors", "blood_composition_EPIC_v1.json")))
@@ -289,10 +289,10 @@ def E6(tmp):
     res = []
     o1 = os.path.join(tmp, "E6_tissue.html")
     k1, log1 = run([PY, RS, "--grn", g, "--red", r_, "--specimen", "tissue", "--id", "E6_TISSUE", "--out", o1, "--ledger", os.path.join(tmp, "ledger.jsonl")])
-    b1 = _bundle(o1) or {}; # 2026-11-12: since 2026-10-23 (author: read it and flag it) a tissue is read on the full atlas, flagged, and never by the commissioned blood readers
+    b1 = _bundle(o1) or {}; # since a tissue is read on the full atlas, flagged, and never by the commissioned blood readers
     res.append(("tissue IDAT read and flagged", k1 == 0 and not b1.get("refusal_code") and "TISSUE" in json.dumps(b1.get("intake") or {}).upper()))
     csv = os.path.join(tmp, "E3_constructed.csv")
-    for sp in ("PBMC",):   # 2026-11-12: a cell line is an unnamed specimen, read and flagged on the tissue route (2026-10-23)
+    for sp in ("PBMC",):   # a cell line is an unnamed specimen, read and flagged on the tissue route 
         o = os.path.join(tmp, f"E6_{sp.replace(' ', '_')}.html")
         k, _ = run([PY, RS, "--betas", csv, "--specimen", sp, "--id", "E6_" + sp.replace(" ", "_"), "--out", o, "--ledger", os.path.join(tmp, "ledger.jsonl")])
         b = _bundle(o) or {}; res.append((sp, k == 0 and b.get("refusal_code") == "SPECIMEN_REFUSED" and not b.get("met_a") and "SPECIMEN_REFUSED" in open(o).read()))
@@ -340,7 +340,7 @@ def E10(tmp):
     code, log = run([PY, RS, "--betas", csv, "--id", "E10", "--out", o1] + L + fl)
     a, b = _bundle(o0) or {}, _bundle(o1) or {}
     key = lambda o: ((o.get("met_a") or {}).get("A"), (o.get("met_a") or {}).get("state"), (o.get("tare") or {}).get("A_rel"), (o.get("met_a_cscore") or {}).get("C"))
-    blocks = {k: b.get(k) for k in (f[6:].replace("-", "_") for f in fl) if isinstance(b.get(k), dict)}   # 2026-12-12: each stage its own section
+    blocks = {k: b.get(k) for k in (f[6:].replace("-", "_") for f in fl) if isinstance(b.get(k), dict)}   # each stage its own section
     ok = (code == 0 and key(a) == key(b) and len(blocks) == len(fl)
           and all(v.get("status") in ("OK", "NOT_RUN") for v in blocks.values()))
     rec("E10", ok, f"reading identical: {key(a) == key(b)}; blocks: " + ", ".join(f"{k} {v.get('status')}" for k, v in blocks.items())
@@ -348,7 +348,7 @@ def E10(tmp):
 
 
 def E11(tmp):
-    """Stage Q0 (IAM-A intake, 2026-10-08, development): a constructed whole-genome .pat proceeds; each negative control stops with its named
+    """Stage Q0 (IAM-A intake, development): a constructed whole-genome.pat proceeds; each negative control stops with its named
     reason - one chromosome only, a build shift, a truncated gzip, a malformed line, a whole-blood specimen. Constructed index ranges are
     used so the check does not depend on the hg19 dictionary file."""
     import gzip

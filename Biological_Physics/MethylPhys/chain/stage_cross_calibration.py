@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CROSS-CALIBRATION OF TWO METHODS (instrument database row T10; build 2026-12-12, tag WIRE_ROWS): Bland-Altman agreement of two routes to
+"""CROSS-CALIBRATION OF TWO METHODS (instrument database row T10; build, tag WIRE_ROWS): Bland-Altman agreement of two routes to
 the same reading, for example the whole-sample and sorted-cell routes of the maintenance error rate on sorted libraries.
 
 Both routes read the same libraries on IAM's Law (each reading is observed over the law's expected value at its own places, 1 on the law), so

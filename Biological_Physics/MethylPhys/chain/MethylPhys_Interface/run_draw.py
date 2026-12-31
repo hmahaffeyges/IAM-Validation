@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""run_draw.py - one blood draw through the one command (DEVELOPMENT, 2026-10-22, to-do step 40; author: "EVERY instrument scoring on one whole
-blood sample that is separated between Buffy coat and cfDNA ... reproducible with the push of a button").
+"""run_draw.py - one blood draw through the one command (DEVELOPMENT, to-do step 40; 
+blood sample that is separated between Buffy coat and cfDNA... reproducible with the push of a button").
 
-Runs run_sample.py on the draw's buffy coat and on its plasma, each as given (IDAT pair, values, a .pat file or a GEO sample), with
+Runs run_sample.py on the draw's buffy coat and on its plasma, each as given (IDAT pair, values, a.pat file or a GEO sample), with
 --cell-panel atlas, and for sequencing --seq-values, so every instrument that has enough to read reads: the IAM-Deconvolver's shares on
 IAM-Atlas v2.1, Met-A for each cell or source found, IAM-A on the long molecules, the globes. Then writes the draw's joint record, read only
 from the two bundles: each half's sources, the plasma's sources that the person's own buffy coat does not hold (non-blood sources, and blood
@@ -25,7 +25,7 @@ def half_args(a, half):
     if g("grn") and g("red"): return ["--grn", g("grn"), "--red", g("red")]
     if g("betas"): return ["--betas", g("betas")]
     if g("pat"): return ["--pat", g("pat"), "--seq-values", str(a.min_calls)]
-    if g("seqbeta"): return ["--seq-beta", g("seqbeta"), "--seq-values", str(a.min_calls)]   # 2026-10-22 (40.10): a .beta count file
+    if g("seqbeta"): return ["--seq-beta", g("seqbeta"), "--seq-values", str(a.min_calls)]   # (40.10): a.beta count file
     if g("geo_pat"): return ["--geo-pat", g("geo_pat"), "--seq-values", str(a.min_calls)]
     return None
 
@@ -78,7 +78,7 @@ def main():
         top = sorted(R["sources"].items(), key=lambda kv: -kv[1]["share"])
         L.append(f"{h.replace('_', ' ')}: {sum(1 for _, v in top if v['share'] >= 0.001)} sources above 0.001; " + ", ".join(
             f"{c} {v['share']:.3f}" + (f" (Met-A {v['met_a']:.3f})" if v.get("met_a") is not None else "") for c, v in top[:8]))
-        q = R.get("iam_a") or {}   # wiring 2026-12-09 (### WIRE-MAINT): the one maintenance reading
+        q = R.get("iam_a") or {}   # wiring (### WIRE-MAINT): the one maintenance reading
         L.append(f"   maintenance error rate: {q.get('maintenance_error_rate')}" + (f" ± {q.get('maintenance_error_rate_se')} ({q.get('state')}; operating range {q.get('operating_range')})" if q.get("maintenance_error_rate") is not None else "")
                  + (f" ({str(q.get('refusal'))[:120]})" if q.get("maintenance_error_rate") is None and q else ""))
     if "plasma_not_explained_by_own_blood_cells" in rec:

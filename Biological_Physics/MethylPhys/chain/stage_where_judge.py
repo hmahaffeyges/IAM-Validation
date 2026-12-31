@@ -1,4 +1,4 @@
-"""Where it changed, read off the Locator's own false discovery control (wiring edit 2026-12-10; replaces the allowances measured on atlas
+"""Where it changed, read off the Locator's own false discovery control (wiring edit replaces the allowances measured on atlas
 libraries, where_rules_v1.json). Every 'where' reader now calls places against IAM's Law with Benjamini and Hochberg at its false discovery rate
 q, so the called count carries its own bound: among the places called, at most q x called are expected to be false. This stage reads each reader's
 called count already in the bundle (o['where'], o['where_regions'], o['where_shape']) and labels it: 'changed places found' when the reader called
@@ -22,7 +22,7 @@ def judge(o, cell=None, R=None):
         for st, v in (sets or {}).items(): add(f"regions|{fam}|{st}", v)
     s = o.get("where_shape") or {}
     for win, x in (s.get("windows") or {}).items():
-        for kind, v in (x or {}).items():   # window wiring 2026-12-10: every kind the window reader gives (coupling, run lengths 2, 3, 4 or more)
+        for kind, v in (x or {}).items():   # window wiring every kind the window reader gives (coupling, run lengths 2, 3, 4 or more)
             if isinstance(v, dict) and "called" in v: add(f"where_shape|windows/{win}|{kind}", v)
     return dict(status="OK", cell=cell, rule="Benjamini-Hochberg false discovery control of each reader (no allowance file)", readers=out,
                 changed=[r["reader"] for r in out if r["label"] == "changed places found"])

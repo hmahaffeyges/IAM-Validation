@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""THE LAW SPHERE'S INPUT LAYERS (build 2026-12-11, information-sphere branch). Instrument database rows V01-V05 (V03, the
-copy-timing lag layer, built 2026-12-12: its restore time is read from the sample's own nascent-strand time course, none is assumed).
+"""THE LAW SPHERE'S INPUT LAYERS (build, information-sphere branch). Instrument database rows V01-V05 (V03, the
+copy-timing lag layer, built its restore time is read from the sample's own nascent-strand time course, none is assumed).
 
-V01  dyad_triple       U, H, M per CpG pair from double-stranded (hairpin-linked) reads at held CpGs: shares with counting errors; beside them
+V01 dyad_triple U, H, M per CpG pair from double-stranded (hairpin-linked) reads at held CpGs: shares with counting errors; beside them
                        (a) the independence expectation from the sample's own strand level, H_ind = 2 p (1 - p) (strands restored independently,
                        long form 1e.17), and (b) the law's expectation at the law's per-call loss q, q = T eps(x, L) (EPS_DOMAIN,
                        EPS_LAB): M = (1 - q)^2, H = 2 q (1 - q), U = q^2. The long form's 2 eps (1 - eps) at the per-site eps is printed
-                       beside it (the two differ by the per-call relation; flagged for the author). Needs hairpin data: ordinary paired-end
+                       beside it (the two differ by the per-call relation; flagged for). Needs hairpin data: ordinary paired-end
                        bisulfite reads carry ONE strand of a molecule, so the reading is NOT_AVAILABLE on them.
-V02  restore_balance   by region: the restore balance Q = (1 + lost/held)/3 read from the region's held losses (per-call loss q_obs at held
+V02 restore_balance by region: the restore balance Q = (1 + lost/held)/3 read from the region's held losses (per-call loss q_obs at held
                        CpGs; site error eps = q / T, the per-site held error with the laboratory term divided out), against the law's Q at the region's own
                        looseness and loose share (EPS_DOMAIN), and the sudden point BALANCE_AT_COIN_FLIP = 2/3 (one restore per loss, the coin flip).
                        Also the effective push: the X with ODDS_OF_PUSH(X) = the region's held-to-lost odds, in ATP equivalents (COINS_OF_PUSH); the law
                        pays 2M at the reference point. Q above the law's is MORE writing toward the full surface, never 'lost fidelity'.
-V04  coin_by_type      M = DG_ATP(type)/(N_A k_B T) and every law value at that ATP free energy, from the law module's law(DG_ATP=...), for a cell type
+V04 coin_by_type M = DG_ATP(type)/(N_A k_B T) and every law value at that ATP free energy, from the law module's law(DG_ATP=...), for a cell type
                        with a MEASURED in-cell ATP free energy; every other type takes the law's M, flagged. No table is carried: measured
-                       values enter through IAM-Web as law-module inputs (attribute DG_ATP_BY_TYPE when present). An input layer, printed
+                       values enter through the project's records as law-module inputs (attribute DG_ATP_BY_TYPE when present). An input layer, printed
                        beside the readings; no score is moved by it (as a source of each type's own level it was not met alone).
-V03  copy_lag          the restore time tau of the nascent strand at held CpGs from a pulse-labelled time course (Repli-BS-like counts at
+V03 copy_lag the restore time tau of the nascent strand at held CpGs from a pulse-labelled time course (Repli-BS-like counts at
                        known hours after the copy), by maximum likelihood with the mature level fixed on the law (1 - q per CpG, q the law's
                        per-site loss loss_of_eps(EPS_LAB(EPS_DOMAIN(x, L)))); the late plateau against the law's; with a MEASURED cell-cycle
                        time, the lag's share of held loss in a dividing population (lag_loss). An input layer: no score is moved by it.
-V05  donor_pressure    the methyl donor's own ratio SAM/SAH as a free energy, ln(SAM/SAH) kT, in ATP equivalents (/M) and as a share of the work per
+V05 donor_pressure the methyl donor's own ratio SAM/SAH as a free energy, ln(SAM/SAH) kT, in ATP equivalents (/M) and as a share of the work per
                        restore W = 2M. MEASURED by role (an input, not derived); no table is carried (DONOR_RATIO_BY_TISSUE when present).
 """
 import math
@@ -98,7 +98,7 @@ def restore_balance(regions, L, term=None):
 # ---------------------------------------------------------------- V04
 def coin_by_type(cells, table=None):
     """table {cell: dict(dg=J/mol, lo=, hi=, source=)} of MEASURED in-cell ATP free energies; default the law module's DG_ATP_BY_TYPE when
-    IAM-Web carries it, else none. Every law value at each type's own ATP free energy from the law module's law()."""
+    the project's records carries it, else none. Every law value at each type's own ATP free energy from the law module's law."""
     import stage_law_constants as LC
     table = table if table is not None else (getattr(LC, "DG_ATP_BY_TYPE", None) or {}); out = {}
     for c in cells:
@@ -123,7 +123,7 @@ def donor_pressure(ratio, ratio_se=None):
                 rule="ln(SAM/SAH) kT is the donor ratio's own free-energy term; W = 2M kicks per restore (one SAM, two ATP equivalents); printed beside, not applied")
 
 
-# ---------------------------------------------------------------- V03 (build 2026-12-12, tag WIRE_ROWS)
+# ---------------------------------------------------------------- V03 (build, tag WIRE_ROWS)
 def _lag_curve(t, P, tau):
     """The nascent strand's marked share t hours after its copy: P (1 - exp(-t / tau)), P the law's mature per-call level."""
     return P * (1.0 - np.exp(-np.asarray(t, float) / tau))

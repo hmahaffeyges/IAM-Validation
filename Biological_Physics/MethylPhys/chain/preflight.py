@@ -1,7 +1,7 @@
-"""chain/preflight.py - run before any long job (2026-10-23; author, after a 4-hour alignment ended on a missing package: "You MUST make sure this
+"""chain/preflight.py - run before any long job (
 does not continue to happen"). Reads every chain file's imports (ast, nothing executed) and checks that each outside package is installed. An
 import inside a try block that catches ImportError is optional and skipped. Exit 1 naming each missing package and the file that needs it, so a
-job stops in seconds, not after its long part.  Usage: python3 chain/preflight.py"""
+job stops in seconds, not after its long part. Usage: python3 chain/preflight.py"""
 import ast, os, sys, importlib.util
 H = os.path.dirname(os.path.abspath(__file__)); D = [H, os.path.join(H, "MethylPhys_Interface")]
 T = [os.path.join(H, "..", "atlas", "tools"), os.path.join(H, "..", "manual")]   # repository folders the chain adds to its path

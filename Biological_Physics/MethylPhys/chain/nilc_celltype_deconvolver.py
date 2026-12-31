@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check.  (SOP v3 section 2b, stage 4; chain/TOOLKIT.md)
+# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check. (SOP v3 section 2b, stage 4; chain/TOOLKIT.md)
 """
 nilc_celltype_deconvolver.py — NILC at the CELL-TYPE level.
 
@@ -40,7 +40,7 @@ class NILCCelltypeDeconvolver:
         mbc = md.get("markers_by_celltype") or md.get("markers") or {}
         self.celltypes = sorted(mbc.keys())
         # Drop bulk/aggregate pseudo-cells at the CELL level (whole_blood, PBMC,
-        # granulocytes, plasma, ...): they absorb fraction mass and starve real
+        # granulocytes, plasma,...): they absorb fraction mass and starve real
         # cells. The class tier resolves these via class columns, not cell columns,
         # so this only affects cell resolution. Matches the chain's _AGG filter.
         _BULK = ("pbmc", "whole_blood", "buffy", "leukocyte", "_blood", "blood_",

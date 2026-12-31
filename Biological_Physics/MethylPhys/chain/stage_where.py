@@ -1,5 +1,5 @@
 """The Locator (instrument 22): where the sample departs from IAM's Law, pixel by pixel, and the name of each place.
-Wiring edit 2026-12-10 (the Locator on Atlas_IAMCell_v3; replaces the 57-type relative-rate reference, its leave-one-out null and the 50-CpG
+Wiring edit (the Locator on Atlas_IAMCell_v3; replaces the 57-type relative-rate reference, its leave-one-out null and the 50-CpG
 unit tables as the source of the expectation).
 
 Places: the pixels of IAM's Law Sphere (each UCSC hg19 CpG island one pixel; outside islands, each block of 50 consecutive CpGs one pixel), the same
@@ -7,8 +7,8 @@ pixels the Law Sphere reads on the atlas v3: the sample's per-CpG counts summed 
 Expected point: the law's expected per-call level e at each pixel in the sample's own cell shares (stage_law_sphere.expect_v3: each share cell's
 atlas v3 law level, held CpGs at 1 - q with q = T eps, weighted by the sample's own calls at each CpG). No control samples enter.
 Sides, from the expected point (the coin flip, the law's upper fixed point CEILING_EPS, divides them):
-  loss  held pixels (expected point above the coin flip, with a held error defined): more unmethylated calls than the law's point expects
-  gain  unmethylated pixels (expected point below the coin flip): more methylated calls than the law's point expects
+  loss held pixels (expected point above the coin flip, with a held error defined): more unmethylated calls than the law's point expects
+  gain unmethylated pixels (expected point below the coin flip): more methylated calls than the law's point expects
 Both are departures toward the full surface (every identity site at a coin flip): more writing, right of the reference point.
 Null at each pixel: counting at the pixel's own calls, binomial with the sample's own copy overdispersion phi (stage_deconv_tools.measure_phi, the
 sample's two read halves; beta-binomial with variance phi x binomial), mixed over the person-to-person width from the law module
@@ -332,10 +332,10 @@ def variant_check(pat_path, out, isl_first, isl_last, block, min_calls=4, min_me
 
 # ===== SIGNOFF-RESTORE (LOCATION-FIX amendment 3, F771-F773): the signed-off Locator, read against its MEASURED healthy reference =====
 # The signed-off Locator (main 24007f835, rate fix 31af5f4b1; F298) read each place against healthy relative rates and a null MEASURED on the
-# atlas's healthy libraries, each read leave-one-out. On 12-10 it was moved to the law's point with one shared person width (read() above), which
+# atlas's healthy libraries, each read leave-one-out. On 12-10 it was moved to the law's point with one shared person width (read above), which
 # calls hundreds to thousands of places on healthy inputs (F756, F771). Restored on the known answers: 0 places on 17 healthy inputs and the
 # unplanted test library; the same 8 readable planted loss blocks as the sign-off run and 9 planted gain islands, none outside (F772, F773).
-# read() is kept beside as development only; it is not a departure count.
+# read is kept beside as development only; it is not a departure count.
 import json
 M_RATES = "where_rates_v1_part{}.npz"; M_RATE_PARTS = 3; M_NULL = "where_null_v1.json"
 EB = np.array([0, 0.5, 1, 2, 4, 8, 16, 32, 64, 1e12])   # the measured null's bins of expected count (as signed off)
@@ -404,7 +404,7 @@ def read_measured(C, shares):
 
 
 def run_law(C, X, phi=None):
-    """Development beside the one button: the law-null reading (read) with its places named. The one button's Locator is run(), which reads
+    """Development beside the one button: the law-null reading (read) with its places named. The one button's Locator is run, which reads
     against the measured healthy reference; this path is kept so its planted check (W_LOCATOR) still guards the law-null reader."""
     out = read(C, X, phi)
     return name(out) if out.get("status") == "OK" else out

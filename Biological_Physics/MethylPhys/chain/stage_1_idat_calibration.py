@@ -29,7 +29,7 @@ from pathlib import Path
 import pandas as pd
 
 
-# Pinned inputs of Stage 1 (2026-10-10, LESSONS R10). The commissioned numbers were made with methylprep 1.7.1 and these Illumina manifests, which
+# Pinned inputs of Stage 1 (LESSONS R10). The commissioned numbers were made with methylprep 1.7.1 and these Illumina manifests, which
 # methylprep fetches once into ~/.methylprep_manifest_files. A different version or manifest can move every beta, so Stage 1 refuses to run on
 # anything else. To use other inputs on purpose (development only), set IAM_ALLOW_UNPINNED_STAGE1=1; results are then not the commissioned chain's.
 METHYLPREP_VERSION = "1.7.1"
@@ -142,7 +142,7 @@ def calibrate_idat_to_beta(grn_path, red_path, array_type=None, verbose=True, ma
             fh.write("Sample_Name,Sentrix_ID,Sentrix_Position\n")
             fh.write(f"{bc},{bc},{pos}\n")
 
-        # 2026-09-27: per-probe detection (poobah, against THIS array's negative controls), the control probes and the
+        # per-probe detection (poobah, against THIS array's negative controls), the control probes and the
         # rs (SNP) probes come out with the betas. Stage 0.4/0.5/0.7 run on these numbers; probes at background are
         # removed before any stage reads the beta (no measurement at background); the SNP probes give the sky its
         # on-array noise term. FINDING_GSE125105_LOW_SIGNAL.md is why.
@@ -161,7 +161,7 @@ def calibrate_idat_to_beta(grn_path, red_path, array_type=None, verbose=True, ma
         rs = allb[is_rs].dropna()
         if pcol:
             pv = df[pcol[0]].astype(float)
-            detected = (pv <= 0.05)                       # poobah p (per probe vs THIS array's negatives) at its own 0.05; the SOP's 0.01 was written for minfi's detectionP, a different statistic - 2026-09-27
+            detected = (pv <= 0.05)                       # poobah p (per probe vs THIS array's negatives) at its own 0.05; the SOP's 0.01 was written for minfi's detectionP, a different statistic - 
             n_cg = int(is_cg.sum()); n_det = int((detected & is_cg).sum())
             beta = allb[is_cg & detected.values].dropna() if mask_detection else allb[is_cg].dropna()   # mask_detection=False is a TEST switch (PROC-INTAKE-01 B3); the chain always masks
             qc = {"detection_available": True, "n_probes": n_cg, "n_detected": n_det, "pct_detected": n_det / max(n_cg, 1),
@@ -183,7 +183,7 @@ def calibrate_idat_to_beta(grn_path, red_path, array_type=None, verbose=True, ma
             if ctrl["non_polymorphic_G_median"] and ctrl["negative_G_median"]:
                 ctrl["signal_to_background_G"] = ctrl["non_polymorphic_G_median"] / max(ctrl["negative_G_median"], 1.0)
                 ctrl["signal_to_background_R"] = (ctrl["non_polymorphic_R_median"] or 0.0) / max(ctrl["negative_R_median"] or 1.0, 1.0)
-        # this array's own noise from its SNP probes: sigma^2(beta) = a + b*beta(1-beta)  (sky denominator)
+        # this array's own noise from its SNP probes: sigma^2(beta) = a + b*beta(1-beta) (sky denominator)
         snp = None
         b_ = _np.asarray(rs, float); b_ = b_[~_np.isnan(b_)]
         if b_.size >= 20:
@@ -206,7 +206,7 @@ def calibrate_idat_to_beta(grn_path, red_path, array_type=None, verbose=True, ma
     }
     if return_mask:   # per cg probe poobah detection (bool Series), for run_sample's Stage-1 call rate; off by default so callers that dump meta are unchanged
         meta["_detected_mask"] = detected_mask
-    if return_snp:    # the rs (SNP) probe betas themselves, for the same-donor genotype check (atlas v2.1, 2026-10-13); off by default, beta unchanged
+    if return_snp:    # the rs (SNP) probe betas themselves, for the same-donor genotype check (atlas v2.1); off by default, beta unchanged
         meta["_rs_beta"] = rs
     if verbose:
         print(f"      calibrated: {len(beta):,} CpGs (noob and nonlinear dye-bias correction, per sample)")

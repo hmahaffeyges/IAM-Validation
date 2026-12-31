@@ -1,7 +1,7 @@
 """Planted test of score_u1_v21.py (synthetic first): fake blocks with known draws, arrays drawn from the predictive distribution (must pass),
 the same with a normal laboratory shift (must pass), arrays shifted by 0.10 (must fail), a cell with no arrays (not assessed), a withheld array and
 a cell not in the atlas (listed). Everything runs through the scorer's own functions and chain Stage A21."""
-# Chain copy (2026-10-16) of doors/data/DEV_ATLAS_V21_01/planted_u1_v21.py: the logic is unchanged; only where it finds its data folder.
+# Chain copy of doors/data/DEV_ATLAS_V21_01/planted_u1_v21.py: the logic is unchanged; only where it finds its data folder.
 import os, sys, json, tempfile, numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import stage_atlas_u1 as U; H = U.H
 def main():
@@ -32,4 +32,4 @@ def main():
     L += [f"lab spread used {lab:.4f}", f"PLANTED U1 TEST: {'PASSED' if ok else 'FAILED'}"]
     open(os.path.join(H, "planted_u1_v21_summary.txt"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
 if __name__ == "__main__":
-    main()   # guard: worker processes must not rerun the test (2026-10-16, it locked up the author's laptop)
+    main()   # guard: worker processes must not rerun the test (it locked up)

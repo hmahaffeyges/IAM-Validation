@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Stage Q0 - intake for a .pat file before any sequencing reading (Stage Q2; the retired position reading, Stage Q, also reads it). Its rule checks stop a
-file; its limit checks record only (decision A01, 2026-12-11: no limit is set from reference files; a thin or duplicated file carries its own
+"""Stage Q0 - intake for a.pat file before any sequencing reading (Stage Q2; the retired position reading, Stage Q, also reads it). Its rule checks stop a
+file; its limit checks record only (decision A01, no limit is set from reference files; a thin or duplicated file carries its own
 metering uncertainty into every reading). The Chain Decoder, section 10.
 
 An array cannot reach its readings without Stage 0; a single-molecule file cannot reach the sequencing readings without Stage Q0. Each check stops the file
 with a named reason, as Stage 0 does for arrays, and every measured value is recorded whether or not it stops the file.
 
-Q0.1 readable    the .pat(.gz) decompresses to its end; every line has 4 fields (chrom, CpG index, pattern of C/T/., count) -> QUARANTINE_UNREADABLE_PAT
-Q0.2 build       every line's CpG index lies inside its chromosome's index range in the genome dictionary the position P was measured on
+Q0.1 readable the.pat(.gz) decompresses to its end; every line has 4 fields (chrom, CpG index, pattern of C/T/., count) -> QUARANTINE_UNREADABLE_PAT
+Q0.2 build every line's CpG index lies inside its chromosome's index range in the genome dictionary the position P was measured on
                  (hg19, wgbstools 0.1.0: Runtime Matrices/IAM_A_Positions/hg19_cpg_chrom_ranges.json) -> GENOME_BUILD_MISMATCH
-Q0.3 conversion  bisulfite conversion rate from the alignment record (lambda spike-in or non-CpG C), when one is given -> QUARANTINE_CONVERSION
-Q0.4 coverage    whole genome: molecules on every autosome -> QUARANTINE_NOT_WHOLE_GENOME (opportunities recorded; Stage Q keeps its minimum)
+Q0.3 conversion bisulfite conversion rate from the alignment record (lambda spike-in or non-CpG C), when one is given -> QUARANTINE_CONVERSION
+Q0.4 coverage whole genome: molecules on every autosome -> QUARANTINE_NOT_WHOLE_GENOME (opportunities recorded; Stage Q keeps its minimum)
 Q0.5 read length share of molecules with >= 6 CpG calls (Stage Q's qualifying length) -> QUARANTINE_SHORT_READS
-Q0.6 duplicates  duplicate fraction from the alignment record (marked by Sambamba 0.6.5, as in the atlas libraries GSE186458), when one is given -> QUARANTINE_DUPLICATES
-Q0.7 specimen    retired 2026-12-10 (decision D13): it rested on a reference-sample shape; the law needs no chain cell, so no specimen is refused here
-Q0.8 gate        proceed, or stop at the first refusal; every value recorded.
+Q0.6 duplicates duplicate fraction from the alignment record (marked by Sambamba 0.6.5, as in the atlas libraries GSE186458), when one is given -> QUARANTINE_DUPLICATES
+Q0.7 specimen retired (decision D13): it rested on a reference-sample shape; the law needs no chain cell, so no specimen is refused here
+Q0.8 gate proceed, or stop at the first refusal; every value recorded.
 
-Q0.3 stops below the ENCODE conversion standard; Q0.5 and Q0.6 record only (decision A01, 2026-12-11: no limit set from reference files)
+Q0.3 stops below the ENCODE conversion standard; Q0.5 and Q0.6 record only (decision A01, : no limit set from reference files)
 (Q0_LIMITS below). Until a limit is set its check records the value with "limit not set" and does not stop the file. Q0.1, Q0.2, the
 autosome rule of Q0.4 are rules, not limits, and stop the file now. Nothing is fitted."""
 import os, json, zlib
@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RANGES = os.path.join(HERE, "Runtime Matrices", "IAM_A_Positions", "hg19_cpg_chrom_ranges.json")
 AUTOSOMES = [f"chr{i}" for i in range(1, 23)]
 MIN_CALLS = 6                      # Stage Q's qualifying molecule length (>= 6 CpG calls)
-Q0_LIMITS = {                      # decision A01 (2026-12-11): conversion from the ENCODE standard; the others record only (None)
+Q0_LIMITS = {                      # decision A01 : conversion from the ENCODE standard; the others record only (None)
     "conversion_min": 0.98,          # ENCODE WGBS data standard: C to T conversion >= 98 % (encodeproject.org/data-standards/wgbs)
     "min_opportunities": 100_000, "share_ge6_calls_min": None, "duplicate_fraction_max": None,
     "_note": "conversion limit from the ENCODE WGBS standard; read-length share and duplicate fraction are recorded, never a refusal (decision A01, 2026-12-11)"}
@@ -39,7 +39,7 @@ def _ranges():
 
 
 def scan_pat(path):
-    """One pass over a .pat(.gz): integrity, per-chromosome molecules, index-range breaches, call-length counts, opportunities."""
+    """One pass over a.pat(.gz): integrity, per-chromosome molecules, index-range breaches, call-length counts, opportunities."""
     out = {"file": os.path.basename(path), "complete": False, "bad_lines": 0, "lines": 0, "molecules": 0, "molecules_ge6": 0,
            "calls": 0, "opportunities": 0, "per_chrom_molecules": {}, "out_of_range_lines": 0, "first_bad": None}
     R = _ranges(); per = out["per_chrom_molecules"]
@@ -81,7 +81,7 @@ OTHER_BUILDS = (".hg38.", ".grch38.", "_hg38", "-hg38", ".hg18.", ".mm10.", ".mm
 
 def build_named(path):
     """The genome build a file's name declares, when it names one other than hg19 (e.g. GSM..._x.hg38.pat.gz), else None. Read from the
-    name only, before any line is read, so a wrong-build file is named for what it is instead of only failing the index ranges (2026-10-22)."""
+    name only, before any line is read, so a wrong-build file is named for what it is instead of only failing the index ranges."""
     n = os.path.basename(str(path)).lower()
     return next((b.strip("._-") for b in OTHER_BUILDS if b in n), None)
 
@@ -95,8 +95,8 @@ def _geo_wait(t, err):
     return ra if ra > 0 else min(600, 60 * 2 ** t)
 
 def geo_pat(gsm, dest, build=GEO_BUILD, retries=8):
-    """A sequencing sample's .pat file from GEO, on the build the chain reads (2026-10-22, lesson C34: a download that took the first file name
-    in alphabetical order got the hg38 file, which sorts before hg19). Lists the sample's supplementary files and keeps the .pat.gz names that
+    """A sequencing sample's.pat file from GEO, on the build the chain reads (lesson C34: a download that took the first file name
+    in alphabetical order got the hg38 file, which sorts before hg19). Lists the sample's supplementary files and keeps the.pat.gz names that
     declare no other build; if more than one remain, the one naming hg19. Refuses, with what GEO holds, when none or several remain.
     Returns {path, name, url, build, other_files, sha256, size}."""
     import re, time, hashlib, urllib.request
@@ -104,7 +104,7 @@ def geo_pat(gsm, dest, build=GEO_BUILD, retries=8):
     for t in range(retries):
         try:
             names = sorted(set(re.findall(rf"{gsm}_[^\"<>/]*\.pat\.gz", urllib.request.urlopen(base, timeout=120).read().decode())))
-            if names or t == retries - 1: break   # 2026-11-09: GEO sometimes sends an empty folder page; it is fetched again before 'no files' is believed
+            if names or t == retries - 1: break   # GEO sometimes sends an empty folder page; it is fetched again before 'no files' is believed
             time.sleep(30 * (t + 1))
         except Exception as _e:
             if t == retries - 1: raise RuntimeError(f"{gsm}: GEO refused the folder listing {retries} times ({_e}); address {base}") from _e
@@ -120,7 +120,7 @@ def geo_pat(gsm, dest, build=GEO_BUILD, retries=8):
             with urllib.request.urlopen(u, timeout=900) as r, open(f, "wb") as o:
                 want = int(r.headers.get("Content-Length") or -1)
                 for c in iter(lambda: r.read(1 << 20), b""): o.write(c); h.update(c)
-            got = os.path.getsize(f)   # 2026-11-09: GEO sometimes sends an empty or short body with no error; a short file is fetched again, never read
+            got = os.path.getsize(f)   # GEO sometimes sends an empty or short body with no error; a short file is fetched again, never read
             if got == 0 or (want >= 0 and got != want): raise IOError(f"{n}: got {got:,} of {want:,} bytes")
             break
         except Exception as _e:
@@ -129,11 +129,11 @@ def geo_pat(gsm, dest, build=GEO_BUILD, retries=8):
     return dict(path=f, name=n, url=u, build=build, other_files=[x for x in names if x != n], sha256=h.hexdigest(), size=os.path.getsize(f))
 
 def intake(path, specimen, cell="neutrophils", alignment_qc=None, selfref_cells=None):
-    """Stage Q0 on one .pat(.gz). alignment_qc: dict (or JSON path) from the alignment step with 'conversion_rate' and/or
+    """Stage Q0 on one.pat(.gz). alignment_qc: dict (or JSON path) from the alignment step with 'conversion_rate' and/or
     'duplicate_fraction'; None = not measured here. Returns {stage, checks:[...], decision, refusal_code?, refusal?, measured}."""
     rec = {"stage": "Q0", "status": "intake: rule checks stop the file; limit checks record only until their limits are set", "limits": Q0_LIMITS, "checks": []}
     _nb = build_named(path)
-    if _nb:   # 2026-10-22 (lesson C34): the file's name says it is another build; stopped before reading, and named for what it is
+    if _nb:   # (lesson C34): the file's name says it is another build; stopped before reading, and named for what it is
         rec["checks"].append(dict(step="Q0.2 build", ok=False, value=f"the file name declares {_nb}", rule=f"every file on {GEO_BUILD}, the build the counter and references read"))
         rec["refusal_code"] = "GENOME_BUILD_MISMATCH"; rec["decision"] = "stopped"
         rec["refusal"] = (f"Q0.2 build: {os.path.basename(path)} is named as a {_nb} file; the chain reads {GEO_BUILD} (the same CpG index points at a different CpG on "
@@ -152,7 +152,7 @@ def intake(path, specimen, cell="neutrophils", alignment_qc=None, selfref_cells=
                                     "Q0.3 conversion": "too much DNA was left unconverted, so unmethylated sites read as methylated"}.get(step, "the file failed an intake rule"),
                                     what_to_do={"Q0.1 readable": "download the file again", "Q0.2 build": "use the hg19 .pat file of the same sample: GEO usually holds both, named .hg19. and .hg38.; or let the chain fetch the right one: run_sample.py --geo-pat GSM... (Decoder: genome builds)", "Q0.4 whole genome": "give the whole-genome file",
                                     "Q0.3 conversion": "re-run the bisulfite conversion"}.get(step, "read the rule and correct the input"))
-    # decision D13 (2026-12-10): the specimen gate (Q0.7) is retired; selfref_cells and specimen are recorded by the caller, never a refusal here
+    # decision D13 : the specimen gate (Q0.7) is retired; selfref_cells and specimen are recorded by the caller, never a refusal here
     S = scan_pat(path); rec["measured"] = {k: v for k, v in S.items() if k != "per_chrom_molecules"}
     rec["measured"]["per_chrom_molecules"] = S["per_chrom_molecules"]
     chk("Q0.1 readable", S.get("complete") and not S.get("error") and S["bad_lines"] == 0 and S["lines"] > 0,
@@ -209,7 +209,7 @@ def sex_reading(per_chrom, declared=None, age=None):
 
 
 def sex_first(o):
-    """The bundle with 'sample_sex' as its FIRST block (2026-12-11): the sex read from the sample's own molecules, what it was read from, the sex
+    """The bundle with 'sample_sex' as its FIRST block : the sex read from the sample's own molecules, what it was read from, the sex
     given in the sample record, and whether they agree. Read before anything else is reported; the sex chromosomes and allelic sites then leave
     every per-CpG law reading on every sample (a 1/2 there is X inactivation or an allele, not a coin flip). Returns a new dict, same keys after it."""
     r = o.get("sex_reading") or {}
@@ -217,7 +217,7 @@ def sex_first(o):
     if not r.get("read_sex") and ix.get("predicted_sex") in ("F", "M"):   # arrays: the sex read by the array's own X and Y probes at intake (ROUTE-PRINT: an array printed 'not read')
         r = dict(read_sex=ix["predicted_sex"], declared_sex=ix.get("declared_sex"), check={"NOT_DECLARED": "NOT_DECLARED", "PASS": "PASS", "MATCH": "PASS", "MISMATCH": "MISMATCH"}.get(str(ix.get("sex_check")), "UNCLEAR"), _array=True)
     _v2 = (ix.get("epic_v2_calibration") or {}).get("inferred_sex") if isinstance(ix.get("epic_v2_calibration"), dict) else None
-    if not r.get("read_sex") and _v2 in ("F", "M"):   # EPIC v2 (ROUTE-PRINT 2026-12-30): SeSAMe's inferSex on the array's X and Y probes
+    if not r.get("read_sex") and _v2 in ("F", "M"):   # EPIC v2 (ROUTE-PRINT): SeSAMe's inferSex on the array's X and Y probes
         _d = ix.get("declared_sex"); r = dict(read_sex=_v2, declared_sex=_d, check=("NOT_DECLARED" if not _d else ("PASS" if str(_d)[:1].upper() == _v2 else "MISMATCH")), _array=True)
     chk = r.get("check")
     block = dict(read=r.get("read_sex"), read_from=(dict(array_probes="the array's X- and Y-chromosome probes, read at intake") if r.get("_array") else dict(chrX_over_autosomes=r.get("x_ratio"), chrY_over_autosomes=r.get("y_ratio"), rule=SEX_RULE) if r.get("read_sex") else None),

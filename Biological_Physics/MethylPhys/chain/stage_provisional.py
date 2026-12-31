@@ -1,4 +1,4 @@
-"""stage_provisional.py - provisional reference columns beside IAM-Atlas v2.1 (DEVELOPMENT; written 2026-10-24, plan 40.18).
+"""stage_provisional.py - provisional reference columns beside IAM-Atlas v2.1 (DEVELOPMENT; written, plan 40.18).
 
 A cell type the atlas does not hold (first: megakaryocytes, a large source of plasma DNA) cannot be named by the IAM-Deconvolver; its DNA is
 absorbed into the cells that look most like it (absorption test 1: lung interstitial macrophages, erythrocyte progenitors, MEP, eosinophils).
@@ -7,8 +7,8 @@ into it: the deconvolution is run a second time with the column added, and every
 unchanged.
 
 The column, from pooled sequencing reads (m methylated of n at each atlas site), nothing fitted:
-  level   x = g^-1(m / n), g IAM-Atlas v2.1's smooth transfer, inverted exactly as the atlas converted its sequencing readings (mode v21inv);
-  spread  sd^2 = q(1 - q) / (n k^2) + d^2 + lab^2 + FLOOR, q = (m + 1/2) / (n + 1) (so a site read 3 of 3 is not given zero spread), k the
+  level x = g^-1(m / n), g IAM-Atlas v2.1's smooth transfer, inverted exactly as the atlas converted its sequencing readings (mode v21inv);
+  spread sd^2 = q(1 - q) / (n k^2) + d^2 + lab^2 + FLOOR, q = (m + 1/2) / (n + 1) (so a site read 3 of 3 is not given zero spread), k the
           transfer's slope at x floored at 0.151 (the atlas's rule), d the median donor spread of the 79 atlas cells at that site (one donor
           cannot give its own), lab and FLOOR the atlas reference's own terms (stage_atlas_commission).
 Sites with no reads stay empty; a site empty in any column is not used as a marker (stage_deconv_v21.markers)."""
@@ -50,10 +50,10 @@ def column(P):
     sd = np.sqrt(q * (1 - q) / (P.n * k ** 2) + d.reindex(P.probe).fillna(d.median()).to_numpy() ** 2 + A21.lab_sd() ** 2 + A21.FLOOR)
     return pd.DataFrame({"mu": x.astype("float32"), "sd": np.asarray(sd, "float32"), "n": P.n.to_numpy(np.int32)}, index=P.probe.astype(str).to_numpy())
 
-MIN_READS_V2 = 5   # stated before version 2 was read (2026-10-24)
+MIN_READS_V2 = 5   # stated before version 2 was read 
 
 def column_v2(P):
-    """Version 2 (2026-10-24, after provisional reference test 1 was not met; disclosed). Version 1 put the counting spread on the array scale
+    """Version 2 (after provisional reference test 1 was not met; disclosed). Version 1 put the counting spread on the array scale
     with the transfer's local slope, which at the ends (where every single-read site sits, read as exactly 0 or 1) understated it: sites with
     1 or 2 reads came out NARROWER (median 0.111, 0.075) than sites with 3 (0.208), so the Deconvolver trusted the thinnest sites most and
     chose donor 1's chance extremes as markers. Version 2: (1) the level from the shrunk proportion q = (m + 1/2)/(n + 1), so no site sits at

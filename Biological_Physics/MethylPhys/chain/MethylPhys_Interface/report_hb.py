@@ -1,4 +1,4 @@
-"""report_hb.py: the per-sample report, the Instrument Handbook's results in sample mode (REPORT-SAMPLE-MODE, 2026-12-14).
+"""report_hb.py: the per-sample report, the Instrument Handbook's results in sample mode (REPORT-SAMPLE-MODE).
 
 One entry for every result in report_catalog.json (the same list as the Handbook's 'Everything IAMCell reports'; the file ships with the chain):
 its name, what it is, the instruments that compute it with their equations, and a 'This sample' block read from the run's bundle: the
@@ -238,7 +238,7 @@ def table(x, maxrows=40):
 import re as _re
 HELD_PAT = _re.compile(r"(hold_vs_law|maintenance_error_rate|A_cell|A_rel|\.A$|held\.A)")
 BARE_PAT = _re.compile(r"(B_cell|bare_side\.score|denovo|\.B$|bare\.B)")
-ONE_PAT = _re.compile(r"(hold_vs_law$|hold_vs_law_raw$|hold_vs_law_all_molecules$|maintenance_error_rate$|A_cell$|B_cell$|\.A$|\.B$|A_rel$|score$|\bratio$)")   # 2026-12-15: anchored, so an uncertainty (hold_vs_law_se) is never drawn on the gauge
+ONE_PAT = _re.compile(r"(hold_vs_law$|hold_vs_law_raw$|hold_vs_law_all_molecules$|maintenance_error_rate$|A_cell$|B_cell$|\.A$|\.B$|A_rel$|score$|\bratio$)")   # anchored, so an uncertainty (hold_vs_law_se) is never drawn on the gauge
 
 
 def law_scale(unit, parent):
@@ -306,12 +306,12 @@ def sibling_se(B, unit):
     if isinstance(par, dict):
         k = parts[-1]
         for c in [k + "_se"] + ([k.replace("_cell", "_se")] if "_cell" in k else []) + (["se"] if k in ("reading", "value", "share", "A", "B") else []):
-            if c != k and _num(par.get(c)) is not None: return _num(par[c])   # 2026-12-14: never the value itself; a parent's 'se' only for its main value
+            if c != k and _num(par.get(c)) is not None: return _num(par[c])   # never the value itself; a parent's 'se' only for its main value
     return None
 
 
 def _empty_reason(B, unit):
-    """Why a result has no value on this run (2026-12-15): absent from the record, or written without a value; the nearest enclosing section's
+    """Why a result has no value on this run : absent from the record, or written without a value; the nearest enclosing section's
     status and reason are given when it carries them."""
     x = B; parts = unit.split("."); par = None
     for p in parts:
@@ -367,7 +367,7 @@ def other_route(B, units):
 def _status(x):
     if isinstance(x, dict):
         st = str(x.get("status") or "")
-        if st and st.upper() not in ("OK", "DONE", "PASS", "MANIFEST_COMPLETE", "MET", "CONSISTENT"): return st, str(x.get("reason") or x.get("refusal") or "")   # 2026-12-15: intake's success word
+        if st and st.upper() not in ("OK", "DONE", "PASS", "MANIFEST_COMPLETE", "MET", "CONSISTENT"): return st, str(x.get("reason") or x.get("refusal") or "")   # intake's success word
     return None, None
 
 

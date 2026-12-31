@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check.  (SOP v3 section 2b, stage 3c; chain/TOOLKIT.md)
+# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check. (SOP v3 section 2b, stage 3c; chain/TOOLKIT.md)
 """toolkit_foreign_detection.py - stage 3c, foreign-cell detection: one joint NNLS of the specimen's panel markers on
 [blood reference columns | foreign-cell templates], read against each template's measured noise floor.
 
-Extracted unchanged (apart from the panel path argument) on 2026-10-03 from the retired class-era conductor, where it was
+Extracted unchanged (apart from the panel path argument) on from the retired class-era conductor, where it was
 Stage 2d (PROC-STAGE2D-03, doors/PROC_STAGE2D_03_OUTCOME.md); the conductor itself is archived privately. Panel:
 Runtime Matrices/Celltype_Marker/detection_panel_v3.json (markers, blood_ref, foreign_ref, noise_floor, not_detectable).
 The input beta was the class-era scale-mapped beta; at commissioning the check must state the beta scale it reads.
@@ -16,15 +16,15 @@ PANEL = os.path.join(HERE, "Runtime Matrices", "Celltype_Marker", "detection_pan
 
 
 def stage_2d_foreign_detection(beta_mapped, stage_a_out, lab, bi=None, panel_path=None):
-    """Stage 2d - FOREIGN-CELL DETECTION as ONE JOINT FIT (PROC-STAGE2D-03, adopted 2026-09-27 by the author's ruling: B1's
-    UNSPECIFIC bar failed as written (1.9 % vs 1 %) and the author ruled the 1.9 % a measurement, not a false alarm -
+    """Stage 2d - FOREIGN-CELL DETECTION as ONE JOINT FIT (PROC-STAGE2D-03, adopted by the project's ruling: B1's
+    UNSPECIFIC bar failed as written (1.9 % vs 1 %) and the project ruled the 1.9 % a measurement, not a false alarm -
     doors/PROC_STAGE2D_03_OUTCOME.md).
 
     One NNLS of the specimen's panel markers (mapped) on [blood reference columns | all 21 foreign templates];
     f_hat_cell = coef_cell / sum(coef). The earlier design (blood fitted FIRST, template read in the residual) let the blood
     fit absorb foreign material: with honest spikes it responded at 2-13 % of a 5 % spike (PROC_STAGE2D_02_OUTCOME.md), and
     the 0.5 % limits of PROC-MF-03 came from injecting the panel's own template. The joint fit responds at 0.6-1.0 of f.
-    Line: the instrument's NOISE FLOOR - 0.99 quantile over 732 arrays known to lack the cell (author's decision 2026-09-27),
+    Line: the instrument's NOISE FLOOR - 0.99 quantile over 732 arrays known to lack the cell,
     printed with N; a standing bias on blood is printed beside it. >= 3 templates above their floors = 'epithelial-like
     material, cell not resolved' (1.9 % of healthy arrays, the oldest). A template not resolved on this block prints NOT
     DETECTABLE. Gate: composition check verified blood-like. Never changes the blood composition.

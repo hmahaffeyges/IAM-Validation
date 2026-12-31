@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Stage D21 - the deconvolution tool (IAM-Deconvolver) on IAM-Atlas v2.1. Written 2026-10-16; COMMISSIONED 2026-10-17 for the shares of
+"""Stage D21 - the deconvolution tool (IAM-Deconvolver) on IAM-Atlas v2.1. Written COMMISSIONED for the shares of
 neutrophils, monocytes, CD4 T and CD8 T cells on arrays (DECONV_V21_COMMISSIONING below); error bars are information. Called by chain v4 (stage_v4.stage_d21).
 Job: given a mixed sample's array readings, report each cell's share.
 
- reference   the atlas's best value per site and cell, and the spread a NEW person's cell has around it, as the fit itself defines it
-             (version 2, 2026-10-16): sd^2 = (uncertainty of the average, (hi - lo)/3.92)^2 + the fit's donor spread (donor_sd)^2 + the
+ reference the atlas's best value per site and cell, and the spread a NEW person's cell has around it, as the fit itself defines it
+             (version 2): sd^2 = (uncertainty of the average, (hi - lo)/3.92)^2 + the fit's donor spread (donor_sd)^2 + the
              measured laboratory spread (Stage A21 lab_sd)^2 + FLOOR, exactly the array predictive of Stage A21 used in U1.
              Version 1 (scored once, DEV-DECONV-V21-01) used only the average's range; it is kept as SPREAD="mean_only".
- markers     for each cell, the sites that separate it most from its nearest other cell in the panel, in both directions:
+ markers for each cell, the sites that separate it most from its nearest other cell in the panel, in both directions:
              z = |mu_c - mu_nearest| / sqrt(sd_c^2 + sd_nearest^2); top `per_cell` per direction, every panel cell measured there.
- solver      weighted non-negative least squares on the markers; each site's weight is 1 / (sum_k f_k^2 sd_k^2 + lab_sd^2), refined over
+ solver weighted non-negative least squares on the markers; each site's weight is 1 / (sum_k f_k^2 sd_k^2 + lab_sd^2), refined over
              three passes from equal shares (the atlas's own range plus a laboratory term, which the U1 diagnostic found the range lacks).
              Shares are reported as estimated and normalized to sum 1; the raw sum is reported.
- error bars  95 % interval of each share from `boot` refits, each on resampled marker sites AND on cell profiles redrawn from the
+ error bars 95 % interval of each share from `boot` refits, each on resampled marker sites AND on cell profiles redrawn from the
              atlas's spread (a new person's cells are not the average cell), version 2; version 1 resampled sites only.
 Usage: import stage_deconv_v21 as D; R = D.reference(cells); M = D.markers(R); D.deconvolve(beta, R, M)
-       python stage_deconv_v21.py planted [out] [six]   (six: the BLOOD6 panel; default the 12-cell BLOOD panel)     (synthetic test on planted mixtures built from the atlas itself)"""
+       python stage_deconv_v21.py planted [out] [six] (six: the BLOOD6 panel; default the 12-cell BLOOD panel) (synthetic test on planted mixtures built from the atlas itself)"""
 import os, sys, json, numpy as np, pandas as pd
 from scipy.optimize import nnls
 HERE = os.path.dirname(os.path.abspath(__file__)); ATLAS = os.path.join(HERE, "..", "atlas", "v2.1")
@@ -48,7 +48,7 @@ def reference(cells, atlas=ATLAS, spread=None):
     return dict(mu=out["mu"], sd=np.sqrt(se ** 2 + D ** 2 + lab ** 2 + A21.FLOOR), cells=list(cells), spread=spread, lab_sd=lab, floor=A21.FLOOR)
 def markers(R, per_cell=PER_CELL):
     """The marker sites (markers_compute), kept in a cache on the machine under a key made from the reference's own numbers, cells and per_cell
-    (2026-11-08: they were recomputed on every array, 78 s of a 364 s reading; the same reference always gives the same sites, and any change
+    (they were recomputed on every array, 78 s of a 364 s reading; the same reference always gives the same sites, and any change
     to the atlas, a provisional column or the panel gives a new key). The cache folder: METHYLPHYS_CACHE, else the system's temporary folder."""
     import hashlib, tempfile
     h = hashlib.sha1(); h.update(json.dumps([list(R["cells"]), int(per_cell)]).encode())
@@ -68,7 +68,7 @@ def markers_compute(R, per_cell=PER_CELL):
         pick |= set(hi.nlargest(per_cell).index) | set(lo.nlargest(per_cell).index)
     return sorted(pick)
 def _solve(y, A, S, lab_sd, passes=3, n=None):
-    """n (2026-11-09, development, --seq-noise-weight): each site's read count on sequencing; the site's counting noise p(1-p)/n, p the
+    """n (development, --seq-noise-weight): each site's read count on sequencing; the site's counting noise p(1-p)/n, p the
     model's own prediction from the current shares (as each sky pixel is weighted by its noise, from the model, not the noisy data), joins the
     atlas's spread and the laboratory term in each site's weight. One more pass when n is given."""
     K = A.shape[1]; f = np.full(K, 1.0 / K)
@@ -80,7 +80,7 @@ def _solve(y, A, S, lab_sd, passes=3, n=None):
     return f
 def deconvolve(beta, R, M, lab_sd=LAB_SD, boot=BOOT, seed=SEED, counts=None):
     """beta: pd.Series of readings by site id. Returns shares (normalized), raw sum, 95 % intervals, sites used. counts (development,
-    2026-11-09): each site's read count on sequencing, for _solve's counting noise."""
+): each site's read count on sequencing, for _solve's counting noise."""
     y = pd.Series(beta).reindex(M).astype(float); m = y.notna().values; sites = np.array(M)[m]
     nn = None if counts is None else pd.Series(counts).reindex(M).astype(float).values[m]
     A = R["mu"].loc[sites].values.astype(float); S = R["sd"].loc[sites].values.astype(float); yy = y.values[m]
@@ -94,7 +94,7 @@ def deconvolve(beta, R, M, lab_sd=LAB_SD, boot=BOOT, seed=SEED, counts=None):
     sh = f / tot if tot > 0 else f
     return dict(shares={c: float(v) for c, v in zip(R["cells"], sh)}, raw_sum=float(tot),
                 interval_95={c: [float(a), float(b)] for c, a, b in zip(R["cells"], lo, hi)},
-                resampled_median={c: float(v) for c, v in zip(R["cells"], np.median(B, 0))},   # 2026-10-22: recorded beside the best fit (wide panels)
+                resampled_median={c: float(v) for c, v in zip(R["cells"], np.median(B, 0))},   # recorded beside the best fit (wide panels)
                 sites_used=int(m.sum()), lab_sd=R.get("lab_sd", lab_sd), spread=R.get("spread", "mean_only"), boot=boot)
 # the blood panel: separate subsets only; the atlas's unsorted parent cells (b cells, cd4 t cells, cd8 t cells) contain their subsets and would
 # compete with them in a mixture (U3's mixture rule removed them for the same reason)
@@ -110,7 +110,7 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "planted":
     panel = BLOOD6 if (len(sys.argv) > 3 and sys.argv[3] == "six") else BLOOD
     cells = [c for c in panel if c in have]; R = reference(cells); M = markers(R); rng = np.random.default_rng(7)
     # truth is planted with the fit's OWN person-to-person spread (donor_sd) and a laboratory shift, whatever spread the tool assumes, so
-    # a tool that treats the atlas average as exact is caught (version 1's flaw, 2026-10-16)
+    # a tool that treats the atlas average as exact is caught (version 1's flaw)
     RF = reference(cells, spread="full"); mu = RF["mu"].loc[M].values.astype(float)
     dsd = np.sqrt(np.clip(RF["sd"].loc[M].values.astype(float) ** 2 - RF["lab_sd"] ** 2 - RF["floor"], 0, None)); rows = []
     def sample(f, lab):   # a planted array: each cell's DNA drawn from the atlas's donor spread, mixed, plus one laboratory shift and array noise
@@ -161,7 +161,7 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "score":
     Q2.write_csv(T, os.path.join(out, "deconv_mixtures_v21.csv"), manifest=["ATL-005"]); Q2.write_json(V, os.path.join(out, "deconv_scored_v21.json"), manifest=["ATL-005"])
     print(json.dumps(V))
 
-# ---------------------------------------------------------------- DIAGNOSTIC ONLY (2026-10-16): no bar, nothing rescored
+# ---------------------------------------------------------------- DIAGNOSTIC ONLY : no bar, nothing rescored
 # Each pure held-out array of the six cells (the DEV-DECONV-V21-01 lists) read alone, by two panels: the six parent profiles, and the
 # atlas's subsets summed back into the six families. Shows where a cell's share goes when it is read as itself.
 FAMILY = {"neutrophils": ["neutrophils"], "monocytes": ["monocytes"], "b cells": ["naive b cells", "memory b cells"],
@@ -185,7 +185,7 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "diag_pure":
     T = pd.DataFrame(rows); S = T.groupby(["panel", "cell"])[list(FAMILY)].mean().round(3)
     Q2.write_csv(T, os.path.join(out, "diag_pure_v21.csv"), manifest=["ATL-065"]); print(S.to_string())
 
-# ---------------------------------------------------------------- DEV-DECONV-V21-02 (sealed 2026-10-16): version 2 on fresh mixtures
+# ---------------------------------------------------------------- DEV-DECONV-V21-02 (sealed): version 2 on fresh mixtures
 # Sample check, first (the instrument knows when it cannot read a sample): every pure array is read alone by the six-cell panel; an array
 # passes when it reads at least SELF_MIN of its own cell. Failing arrays are listed and not used. A cell with fewer than 3 passing arrays is
 # left out of the mixtures (listed). Then 200 mixtures (seed 2027) of the passing arrays of one laboratory, E-MTAB-2145, scored once.

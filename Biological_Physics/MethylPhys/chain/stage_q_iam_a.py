@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""RETIRED 2026-10-17: the position reading of IAM-A, replaced by Stage Q2 (stage_q2_selfref.py; each sample against its own reference).
+"""RETIRED the position reading of IAM-A, replaced by Stage Q2 (stage_q2_selfref.py; each sample against its own reference).
 Run only with --site-table or --iama-position, labeled development; kept so earlier records reproduce. "Copy error" below is a retired
 term: what is counted is the held error (CANON/foundation.json). The Chain Decoder, section 12.
 
 Stage Q - IAM-A (single-molecule sequencing), development build, NOT commissioned. Scope: neutrophils.
 IAM-A = H(eps) / (P_cell * H(eps0)). eps0 (canon eps0_meth = 1/(1+exp(phi*M)) = 0.032) and P_cell are read from
-Runtime Matrices/IAM_A_Positions/iama_positions_v2.json (keys "eps0", "cells.<cell>.P", "cells.<cell>.pipeline"). v2 (2026-10-08,
+Runtime Matrices/IAM_A_Positions/iama_positions_v2.json (keys "eps0", "cells.<cell>.P", "cells.<cell>.pipeline"). v2 (
 DEV-IAMA-P-WHOLE-01): P measured on WHOLE files; a reading of part of a file is refused, because it reads other sites than P was measured on.
 eps = isolated copy errors / opportunities on qualifying molecules (>= 6 CpG calls, >= 80 % methylated): an interior CpG call is an
 opportunity; an unmethylated interior call with both neighbouring calls methylated is an isolated error. Input: a per-site table with
 columns pos, opp_A, err_A, opp_B, err_B (A/B = the two halves of the run). P is valid only for the read-level pipeline it was measured
 on; the caller must name the pipeline that produced the table (no default) and any other pipeline is refused.
 
-Extractor for the pipeline P was measured on (loyfer_pat_v1): pat_site_table(), the per-site form of chain_tests/iama_floor.py's .pat
-counting - wgbstools .pat lines (chrom, first CpG index, pattern of C/T/., molecule count); '.' calls dropped before neighbours are
+Extractor for the pipeline P was measured on (loyfer_pat_v1): pat_site_table, the per-site form of chain_tests/iama_floor.py's.pat
+counting - wgbstools.pat lines (chrom, first CpG index, pattern of C/T/., molecule count); '.' calls dropped before neighbours are
 taken; halves A/B = odd/even molecule ordinal over the file, as in iama_floor.py's repeat check. P (v2) was measured on the whole
-granulocyte .pat.gz files; v1 (first 60,000,000 bytes of each file) is kept as a record.
+granulocyte.pat.gz files; v1 (first 60,000,000 bytes of each file) is kept as a record.
 
-IAM-A C-score (development (commissioning open); doors/DEV_IAMA_CSCORE_01.md, 2026-10-04): one C per A. Sites in genomic order (chromosome, CpG
+IAM-A C-score (development (commissioning open); doors/DEV_IAMA_CSCORE_01.md,): one C per A. Sites in genomic order (chromosome, CpG
 index) are cut into blocks of CSCORE_BLOCK_SITES; per block o_b opportunities and k_b isolated errors; with the reading's own eps,
 C = sum (k_b - eps o_b)^2 / sum eps (1 - eps) o_b. Independent errors at one rate give C = 1 within sqrt(2 / n_blocks) (derived, not taken
 from other readings); C > 1 = errors cluster in genomic order. Fewer than CSCORE_MIN_BLOCKS blocks: no C."""
@@ -40,7 +40,7 @@ def positions():
 def _H(e): return float(-(e * np.log2(e) + (1 - e) * np.log2(1 - e)))
 
 def _pat_lines(path, max_bytes=None, chunk=1 << 24):
-    """Lines of a .pat or .pat.gz file; a gzip file may be multi-member (bgzip) and may be cut at max_bytes. Streamed (2026-10-04,
+    """Lines of a.pat or.pat.gz file; a gzip file may be multi-member (bgzip) and may be cut at max_bytes. Streamed (
     DEV-IAMA-REAL-01: the earlier whole-file read joined every bgzip member into one buffer, which does not finish on a whole file).
     Same lines as before: every byte that decompresses is read, a member cut at max_bytes gives what it holds, the last piece is dropped."""
     left = max_bytes if max_bytes else None
@@ -70,7 +70,7 @@ def _pat_lines(path, max_bytes=None, chunk=1 << 24):
 
 
 def pat_site_table(path, max_bytes=None):
-    """Per-site table (pos, opp_A, err_A, opp_B, err_B) from one .pat(.gz) file, pipeline loyfer_pat_v1. pos = 'chrom:CpG index'.
+    """Per-site table (pos, opp_A, err_A, opp_B, err_B) from one.pat(.gz) file, pipeline loyfer_pat_v1. pos = 'chrom:CpG index'.
     Sum of err / sum of opp over the table equals iama_floor.py's eps for the same file and byte range."""
     acc = collections.defaultdict(lambda: [0, 0, 0, 0]); k = 0; n_lines = n_qual = 0
     for l in _pat_lines(path, max_bytes):
@@ -150,7 +150,7 @@ MIN_REFS = 3   # same rule as Met-A's median tare (conductor_v3.stage_t_tare)
 
 
 def tare(rec, refs, sample_id=None):
-    """IAM-A same-run tare (author decision 2026-10-09, option a; development (commissioning open); doors/DEV_IAMA_KIT_01.md).
+    """IAM-A same-run tare (the project decision option a; development (commissioning open); doors/DEV_IAMA_KIT_01.md).
     A_rel = A / median(A of >= MIN_REFS healthy references of the same cell read the same way: same laboratory, same library kit, same
     pipeline). refs: plain A values, or records {A, id[, pipeline]}; a record whose id equals sample_id is excluded; a record with a different
     pipeline is refused. Removes the laboratory-and-kit offset (Swift vs TruSeq 0.12 on the same cells), as the median tare does for Met-A."""

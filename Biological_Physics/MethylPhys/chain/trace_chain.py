@@ -1,7 +1,7 @@
-"""trace_chain.py - the order the chain actually runs (2026-10-20, for the Chain Decoder, to-do step 25). Runs run_sample.py unchanged in this
+"""trace_chain.py - the order the chain actually runs (for the Chain Decoder, to-do step 25). Runs run_sample.py unchanged in this
 process with a profiler attached and records, in first-call order, every chain function called (file, function, line, how many calls) and
 every file the chain opens (data, matrices, references), in the order they are first opened. Nothing in the chain is changed or skipped.
-Usage: python3 trace_chain.py OUT_PREFIX -- <the run_sample.py arguments>    -> OUT_PREFIX_calls.csv, OUT_PREFIX_files.csv"""
+Usage: python3 trace_chain.py OUT_PREFIX -- <the run_sample.py arguments> -> OUT_PREFIX_calls.csv, OUT_PREFIX_files.csv"""
 import os, sys, csv, builtins, runpy, collections
 H = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]; ARGS = sys.argv[sys.argv.index("--") + 1:]
 first, count, files = {}, collections.Counter(), {}

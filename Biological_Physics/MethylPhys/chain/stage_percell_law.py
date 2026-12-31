@@ -10,25 +10,25 @@ THE MODEL, per present cell X, over the molecules that overlap X's unique runs (
          its measured atlas level where loose or unclassed (layout, measured by role); w_o its Deconvolver share among the others.
   EM for (pi_X, eps_X or q_X); the standard error of the rate from the observed information.
 THE SCORES (1 = the law's reference point; right of 1 = more writing):
-  held  A_X = theta_X / (T mean_i q(x_X,i, L_X)): theta_X the fitted per-CALL loss, q the law's per-call loss, q = eps(x, L) = EPS_DOMAIN
+  held A_X = theta_X / (T mean_i q(x_X,i, L_X)): theta_X the fitted per-CALL loss, q the law's per-call loss, q = eps(x, L) = EPS_DOMAIN
         (stage_law_sphere.loss_of_eps; F702: like with like), T = ATLAS_TERM_LAW (laboratory, by role) applied through A_CONTROL_FREE
-  bare  B_X = (q_X - meter) / mean_i 1/(1 + D_X,i),  ln D_X,i = LND_LEVEL + n_b - n_b ln(x_X,i / l*),  n_b = kappa_X Q_CELL (1 - L_X)
+  bare B_X = (q_X - meter) / mean_i 1/(1 + D_X,i), ln D_X,i = LND_LEVEL + n_b - n_b ln(x_X,i / l*), n_b = kappa_X Q_CELL (1 - L_X)
         meter = the sample's mark rate at the all-bare CpGs in EXCESS of the law's own strays there (meter_excess, F702), floored at 0
   L_X, kappa_X: the cell's own from the atlas v3 dictionary (measured by role); a cell without kappa takes the law module's KAPPA_POOLED, flagged;
-  a cell without L is NOT ASSESSABLE (A9, 2026-12-11: no typed L) and enters others' mixtures at its measured atlas level.
+  a cell without L is NOT ASSESSABLE (A9, : no typed L) and enters others' mixtures at its measured atlas level.
 SCORE FIRST (B18): at CpGs every classed cell keeps bare, the sample's written calls and fully written molecules per million, read before
 any cell is identified (the plasma zero, F536).
-Development reading on the information-sphere branch; no sample is read with it before the known-answer pass and the author's sign-off."""
+Development reading on the information-sphere branch; no sample is read with it before the known-answer pass and the project's sign-off."""
 import os, json, numpy as np
 import stage_law_constants as LC
-import stage_iamcell_atlas as V3   # wiring edit 2026-12-09: the reference is the atlas v3's tier0/percell_ref_v3.npz
+import stage_iamcell_atlas as V3   # wiring edit the reference is the atlas v3's tier0/percell_ref_v3.npz
 import stage_law_sphere as LS   # F702: the law's per-call loss (loss_of_eps), the chain's one conversion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KAPPA_POOLED = LC.KAPPA_POOLED   # wiring edit 2026-12-09: from the law module (a measured input there), no longer typed here
+KAPPA_POOLED = LC.KAPPA_POOLED   # wiring edit from the law module (a measured input there), no longer typed here
 MIN_MOLECULES = 30            # molecules at a cell's runs below which its score is NOT ASSESSABLE (counting, not physics)
 EM_ITER, EM_TOL = 300, 1e-9
-NULL_CELLS = 24              # uncalled cells read for the in-sample stand-in null (2026-12-15)
+NULL_CELLS = 24              # uncalled cells read for the in-sample stand-in null 
 
 def load_ref(path=None):
     """The per-cell reference: the given path, else the atlas v3's tier0/percell_ref_v3.npz (checked against its manifest); None when neither exists."""
@@ -39,9 +39,9 @@ def load_ref(path=None):
     return {k: z[k] for k in z.files}
 
 def cell_params(cells, classed_L=None, r=None):
-    """Each cell's layout loose share L and kappa from the atlas v3 dictionary (tier0/dictionary.json, measured by role; wiring edit 2026-12-09).
+    """Each cell's layout loose share L and kappa from the atlas v3 dictionary (tier0/dictionary.json, measured by role; wiring edit).
     A cell the dictionary gives no kappa takes the law module's KAPPA_POOLED, flagged. A cell the dictionary gives no L is NOT ASSESSABLE on
-    the law (A9, 2026-12-11): L None, assessable False, the reason stated; no L is typed or borrowed (classed_L is no longer read)."""
+    the law (A9): L None, assessable False, the reason stated; no L is typed or borrowed (classed_L is no longer read)."""
     D = {}
     if V3.root(r) is not None: D = json.load(open(V3.tier0("dictionary.json", r=r)))["cells"]
     out = {}
@@ -62,9 +62,9 @@ def law_levels(ref, params):
     P = np.empty(cls.shape); EPS = np.empty(cls.shape); STR = np.empty(cls.shape)
     for j, c in enumerate(cells):
         L, k = params[c]["L"], params[c]["kappa"]
-        if L is None:   # A9 (2026-12-11): no L in the dictionary, no law level; the cell enters others' mixtures at its measured atlas level (0.5 where none)
+        if L is None:   # A9 : no L in the dictionary, no law level; the cell enters others' mixtures at its measured atlas level (0.5 where none)
             EPS[j] = np.nan; STR[j] = np.nan; P[j] = np.where(np.isfinite(lvl[j]), lvl[j], 0.5); continue
-        eps = np.asarray(LC.EPS_DOMAIN(x[j], L), dtype=np.float64); stray = np.asarray(LC.STRAY_DOMAIN(x[j], L, k), dtype=np.float64)   # law-module functions (IAM-Web eq:EPS_DOMAIN, eq:STRAY_DOMAIN)
+        eps = np.asarray(LC.EPS_DOMAIN(x[j], L), dtype=np.float64); stray = np.asarray(LC.STRAY_DOMAIN(x[j], L, k), dtype=np.float64)   # law-module functions (eq:EPS_DOMAIN, eq:STRAY_DOMAIN)
         EPS[j] = eps; STR[j] = stray
         P[j] = np.where(cls[j] == 1, 1 - LS.loss_of_eps(LC.EPS_LAB(eps)), np.where(cls[j] == 2, stray, np.where(np.isfinite(lvl[j]), lvl[j], 0.5)))
     return np.clip(P, 1e-6, 1 - 1e-6), EPS, STR
@@ -82,12 +82,12 @@ def gather(lines, ref, aside=None):
         i0, pat, w = int(p[1]), p[2], int(p[3]); pos = np.array([i0 + q for q, ch in enumerate(pat) if ch != "."], np.int64)
         if not len(pos): continue
         y = np.array([1 if ch == "C" else 0 for ch in pat if ch != "."], np.int8)
-        if aside is not None:   # the masks (AT16, 2026-12-13): set-aside CpGs (sex chromosomes, chrM, allelic candidates) leave the per-cell reading
+        if aside is not None:   # the masks (AT16): set-aside CpGs (sex chromosomes, chrM, allelic candidates) leave the per-cell reading
             keep = ~aside[np.clip(pos, 0, len(aside) - 1)]
             if not keep.all(): pos, y = pos[keep], y[keep]
             if not len(pos): continue
         if len(allbare): a = np.searchsorted(allbare, pos); inb = (a < len(allbare)) & (allbare[np.minimum(a, len(allbare) - 1)] == pos)
-        else: inb = np.zeros(len(pos), bool)   # wiring check W2 (2026-12-09): a reference with no all-bare sites no longer fails
+        else: inb = np.zeros(len(pos), bool)   # wiring check W2 : a reference with no all-bare sites no longer fails
         if inb.any():
             ab["calls"] += int(inb.sum()) * w; ab["meth"] += int(y[inb].sum()) * w
             np.add.at(ab["site_calls"], a[inb], w); np.add.at(ab["site_meth"], a[inb], w * y[inb])   # F702: per all-bare CpG, for the meter's law level
@@ -106,7 +106,7 @@ RATE_FLOOR_FIT = 1e-5   # the EM's rate stops at 1e-6; a fitted rate at or below
 
 
 def at_bound(fit, ref_rate, held=True):
-    """A fit at its lower bound is not a reading (2026-12-15, F714): with no loss (held) or stray mark (bare) on the cell's effective calls the
+    """A fit at its lower bound is not a reading (F714): with no loss (held) or stray mark (bare) on the cell's effective calls the
     fitted rate stops at the EM's bound and its counting uncertainty has no meaning. Returns None when the rate is a reading; otherwise the
     NOT_ASSESSABLE row with the one-sided 95 % upper limit a zero count allows (3 events over the effective calls), on the same scale as the score."""
     if fit is None or fit.get("rate") is None or fit["rate"] > RATE_FLOOR_FIT: return None
@@ -118,15 +118,15 @@ def at_bound(fit, ref_rate, held=True):
 
 
 def em_cell(mols, pX_of, Pothers, w_o, held, surface=True):
-    """EM over one cell's molecules, each read by origin (decision 2026-12-12): mols list of (cols, y, w); Pothers[o, col]. Three components:
-      X        the cell, every call at its own fitted rate (held: loss rate; bare: mark rate);
-      others   the other called cells at their law levels, in their Deconvolver shares;
-      surface  writing no called cell gives: every call at a coin flip, the law's full surface (the gauge's right end). A molecule from a cell the
+    """EM over one cell's molecules, each read by origin (decision): mols list of (cols, y, w); Pothers[o, col]. Three components:
+      X the cell, every call at its own fitted rate (held: loss rate; bare: mark rate);
+      others the other called cells at their law levels, in their Deconvolver shares;
+      surface writing no called cell gives: every call at a coin flip, the law's full surface (the gauge's right end). A molecule from a cell the
                atlas does not name (a tumor's, in a loose stretch) is read here, kept and counted, never taken as the cell's losses.
     Returns pi (the cell's share of the molecules), pi_surface, rate, se. surface=False gives the two-component fit."""
     if not mols: return None
     lB = []; K = []; N = []; W = []
-    KA, NA, L0 = [], [], []   # all calls (for the full surface) and the fixed part of the cell's own likelihood (2026-12-14, origin-tagged molecules)
+    KA, NA, L0 = [], [], []   # all calls (for the full surface) and the fixed part of the cell's own likelihood (origin-tagged molecules)
     for m in mols:
         cols, y, w = m[0], m[1], m[2]; f = m[3] if len(m) > 3 else None
         po = Pothers[:, cols]; lb = (y * np.log(po) + (1 - y) * np.log(1 - po)).sum(1)
@@ -188,9 +188,9 @@ def meter_excess(ab, ref, shares, params, r=None):
                 cells=cells, cells_without_L=noL, what="the sample's mark rate at the all-bare CpGs less the law's own strays there (floored at 0): the laboratory's false marks")
 
 def meter_conversion(conv=None):
-    """The laboratory's false-mark rate removed from the de novo scores (decision 2026-12-12, read by origin): the bisulfite non-conversion rate
+    """The laboratory's false-mark rate removed from the de novo scores (decision, read by origin): the bisulfite non-conversion rate
     measured where no cell writes, at non-CpG cytosines or on an unmethylated spike-in (conv_fail, conv_fail_lambda). Marks at CpG islands are
-    never subtracted: they may be an unnamed cell's writing (a tumor's), which the chain must keep. A .pat file carries no non-CpG calls, so on it
+    never subtracted: they may be an unnamed cell's writing (a tumor's), which the chain must keep. A.pat file carries no non-CpG calls, so on it
     nothing is removed and the reason is stated."""
     if conv is None or not (conv == conv) or conv < 0:
         return dict(meter=0.0, status="NOT_MEASURED", reason="no non-CpG or spike-in calls in this input (a .pat file carries none): nothing removed; "
@@ -234,13 +234,13 @@ def person_se(cols, wts, s2, rho):
 
 
 
-# ===== THE CELLS PRESENT AND ORIGIN-TAGGED MOLECULES (2026-12-14, PERCELL-ROUTES; F712) =====
+# ===== THE CELLS PRESENT AND ORIGIN-TAGGED MOLECULES (PERCELL-ROUTES; F712) =====
 # The unique runs above are runs no other atlas type holds. Blood cells are held wherever almost every tissue is held, so they have none
 # (F706). IAM's Law gives every cell's level at every CpG, so two more routes read a cell's own maintenance, each molecule by its origin:
-#   role 1  a CpG the cell holds while EVERY OTHER CELL PRESENT in the sample is unmethylated (runs of at least RUN_MIN, unclassed bridged);
-#   role 3  a CpG on the cell's own unmethylated run (unique among the atlas types, or unmethylated in the cell while every other present
-#           cell holds it): these calls TAG the molecule's origin and are read at the cell's law level, never fitted;
-#   role 2  a CpG the cell holds within FLANK CpGs of a tagging CpG: fitted, on molecules that also carry a tagging call.
+# role 1 a CpG the cell holds while EVERY OTHER CELL PRESENT in the sample is unmethylated (runs of at least RUN_MIN, unclassed bridged);
+# role 3 a CpG on the cell's own unmethylated run (unique among the atlas types, or unmethylated in the cell while every other present
+# cell holds it): these calls TAG the molecule's origin and are read at the cell's law level, never fitted;
+# role 2 a CpG the cell holds within FLANK CpGs of a tagging CpG: fitted, on molecules that also carry a tagging call.
 FLANK = 20      # CpG indices each side of a tagging CpG searched for CpGs the cell holds (beyond any cfDNA or short-read molecule)
 RUN_MIN = 3     # code CpGs in a present-relative run (as the atlas's own runs, jobs/atlas_domains.py)
 CHROMS = [f"chr{i}" for i in range(1, 23)]
@@ -286,7 +286,7 @@ def _at_cpgs(D, cols, cpgs, dtype):
 def present_ref(present, ref=None, r=None, chroms=CHROMS):
     """The sample's own reference for the cells present (the Deconvolver's called cells): per cell, the CpGs of roles 1-3 with each present
     cell's class, level (m / n) and domain looseness (x250) there, and each cell's intervals covering its own role CpGs (run_cell, run_lo, run_hi,
-    1-based CpG index as the .pat). Built from the atlas v3 tier-1 layers cls, m, n, x250 (each file checked against the manifest)."""
+    1-based CpG index as the.pat). Built from the atlas v3 tier-1 layers cls, m, n, x250 (each file checked against the manifest)."""
     names = list(V3.cells(r)); col = {c: next((k for k in names if k.strip().lower() == c.strip().lower()), None) for c in present}
     cells = [c for c in present if col[c] is not None]
     if len(cells) < 2: return None
@@ -375,7 +375,7 @@ def read_present(lines, xref, shares, params, score_cells, aside=None, r=None, c
         if len(mols) < MIN_MOLECULES:
             out[c] = dict(status="NOT_ASSESSABLE", molecules=len(mols), reason=f"fewer than {MIN_MOLECULES} molecules on the present route"); continue
         fit = em_cell(mols, P[j], P[others], w_o, True)
-        if fit is not None and conv_kc != 1.0 and fit.get("rate") is not None: fit = dict(fit, rate=fit["rate"] * conv_kc, se=fit["se"] * conv_kc)   # 2026-12-25: measured non-conversion hides (1 - c) of the losses
+        if fit is not None and conv_kc != 1.0 and fit.get("rate") is not None: fit = dict(fit, rate=fit["rate"] * conv_kc, se=fit["se"] * conv_kc)   # measured non-conversion hides (1 - c) of the losses
         fc = np.concatenate([m[0][m[3]] for m in mols]); fw = np.concatenate([np.full(int(m[3].sum()), m[2]) for m in mols])
         ref_loss = float(np.average(LS.loss_of_eps(EPS[j, fc]), weights=fw)); score = LC.A_CONTROL_FREE(fit["rate"], ref_loss)
         _b = at_bound(fit, ref_loss, True)
@@ -399,8 +399,8 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
     unmatched = sorted(k for k, v in _low.items() if v > 0 and k not in {c.strip().lower() for c in cells})
     present = [c for c in cells if shares.get(c, 0) > 0]; res = {}
     _det = None if detected is None else {str(x).strip().lower() for x in detected}
-    mt = meter_conversion(conv); meter = mt["meter"]   # 2026-12-12: the conversion check only
-    _kc = (1.0 / (1.0 - meter) if mt.get("status") == "OK" and 0.0 <= meter < 0.5 else 1.0)   # 2026-12-25: held losses divided by (1 - c) when c is measured; nothing changes without it
+    mt = meter_conversion(conv); meter = mt["meter"]   # the conversion check only
+    _kc = (1.0 / (1.0 - meter) if mt.get("status") == "OK" and 0.0 <= meter < 0.5 else 1.0)   # held losses divided by (1 - c) when c is measured; nothing changes without it
     try: isl = meter_excess(ab, ref, {c: shares[c] for c in present}, params, r=r)   # the islands' excess over the law: a reading, never subtracted
     except Exception as e: isl = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200])
     isl = {("island_excess" if k == "meter" else k): v for k, v in isl.items() if k not in ("what",)}; isl["what"] = ("the sample's mark rate at the CpGs every called cell keeps bare, less the law's strays there: "
@@ -408,7 +408,7 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
     not_detected = sorted(c for c in present if _det is not None and c.strip().lower() not in _det)
     for c in present:
         if c in not_detected: continue
-        if params[c]["L"] is None:   # A9 (2026-12-11): not assessable on the law without the cell's own loose share
+        if params[c]["L"] is None:   # A9 : not assessable on the law without the cell's own loose share
             res[c] = dict(share=float(shares[c]), params=params[c], status="NOT_ASSESSABLE", reason=params[c]["source"]); continue
         j = cells.index(c); others = [cells.index(o) for o in present if o != c]
         w_o = np.array([shares[cells[o]] for o in others], np.float64)
@@ -421,7 +421,7 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
             if len(mols) < MIN_MOLECULES:
                 row[tag] = dict(status="NOT_ASSESSABLE", molecules=len(mols), reason=f"fewer than {MIN_MOLECULES} molecules at the cell's unique {tag} runs"); continue
             fit = em_cell(mols, None, P[others], w_o, held)
-            if held and fit is not None and _kc != 1.0 and fit.get("rate") is not None: fit = dict(fit, rate=fit["rate"] * _kc, se=fit["se"] * _kc)   # 2026-12-25: measured non-conversion hides (1 - c) of the losses
+            if held and fit is not None and _kc != 1.0 and fit.get("rate") is not None: fit = dict(fit, rate=fit["rate"] * _kc, se=fit["se"] * _kc)   # measured non-conversion hides (1 - c) of the losses
             cols = np.concatenate([m[0] for m in mols]); wts = np.concatenate([np.full(len(m[0]), m[2]) for m in mols])
             if held:
                 ref_eps = float(np.average(EPS[j, cols], weights=wts)); ref_loss = float(np.average(LS.loss_of_eps(EPS[j, cols]), weights=wts))   # F702: the law's per-CALL loss, like the fit's
@@ -438,7 +438,7 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
                 row[tag] = dict(status="OK", B_cell=round(score, 4), B_se=round(fit["se"] / ref_q, 4), q_cell=fit["rate"], q_law=ref_q, meter=meter, **{k: v for k, v in fit.items() if k != "rate"})
         res[c] = row
     present_route = dict(status="NOT_RUN")
-    try:   # 2026-12-14 (PERCELL-ROUTES, F712): the present route for every scored cell; it becomes the held score where the unique runs give none
+    try:   # (PERCELL-ROUTES, F712): the present route for every scored cell; it becomes the held score where the unique runs give none
         _sc = [c for c in res if params.get(c, {}).get("assessable")]
         _rew = (lines.seek(0) or True) if hasattr(lines, "seek") else isinstance(lines, (list, tuple))
         if not _rew: present_route = dict(status="NOT_RUN", reason="the molecule lines cannot be read a second time")
@@ -455,7 +455,7 @@ def read(lines, shares, ref=None, classed_L=None, detected=None, r=None, conv=No
                                      rule="the held score reads the cell's unique runs when they give one; otherwise the present route (role 1: held in the cell, unmethylated in every other present cell; roles 2 and 3: the cell's held CpGs on molecules tagged by its own unmethylated run)")
     except Exception as _e_p: present_route = dict(status="ERROR", reason=f"{type(_e_p).__name__}: {_e_p}"[:200])
     null = dict(status="NOT_RUN")
-    try:   # 2026-12-15: the stand-in residue measured in this sample (Planck's null from the data, not assumed zero): the same molecule-share fit
+    try:   # the stand-in residue measured in this sample (Planck's null from the data, not assumed zero): the same molecule-share fit
         # at the unmethylated runs of uncalled cells, the called cells as the alternative; a called cell must read clearly above this to be needed
         _pres = [cells.index(o) for o in present]; _wp = np.array([shares[cells[o]] for o in _pres], np.float64)
         if len(_pres) and _wp.sum() > 0:
@@ -484,7 +484,7 @@ COMPSEP_SHARE_DRAWS = 64   # share draws carried through each cell's score (PERC
 
 
 def _calls_per_cpg(lines, chunk=2_000_000, n0=28_300_000):
-    """The sample's methylated and total calls at each CpG index (1-based, as the .pat), vectorized over chunks of lines into dense arrays."""
+    """The sample's methylated and total calls at each CpG index (1-based, as the.pat), vectorized over chunks of lines into dense arrays."""
     tot = np.zeros(n0 + 2); met = np.zeros(n0 + 2)
     def flush(I0, P, W):
         nonlocal tot, met
@@ -506,10 +506,10 @@ def _calls_per_cpg(lines, chunk=2_000_000, n0=28_300_000):
 
 
 def compsep_stats(lines, present, r=None, chroms=CHROMS[:22]):
-    """PERCELL-VISIBILITY part c (2026-12-15): the sufficient statistics of the component-separation estimator of every present cell's
+    """PERCELL-VISIBILITY part c : the sufficient statistics of the component-separation estimator of every present cell's
     held score A and unmethylated-side score B, from ALL CpGs where a present cell holds or keeps the site bare (shared as well as unique).
     At CpG i the sample's methylated share is the share-weighted sum of the present cells' law levels L (atlas v3 law_level, cls):
-    held  1 - A_c (1 - L),  bare  B_c L,  loose or unclassed  L (0.5 where the law gives none). So y_i - h_i.f = g_i.[f A, f B] with
+    held 1 - A_c (1 - L), bare B_c L, loose or unclassed L (0.5 where the law gives none). So y_i - h_i.f = g_i.[f A, f B] with
     g_i = (-(1 - L) at held, L at bare) and h_i = (1 at held, L at loose) per cell; weights n_i / p_i (1 - p_i) at the law's prediction
     (A = B = 1). The statistics are kept per cell, so any shares can be solved afterwards without reading the sample again."""
     names = list(V3.cells(r)); col = {c: next((k for k in names if k.strip().lower() == c.strip().lower()), None) for c in present}
@@ -557,7 +557,7 @@ def _acc_arrays(S, cl, L, y, nsite, f0, line=None, phi=1.0, tvar=None):
     levels L, the sample's methylated share y and calls nsite, weights at the nominal shares f0. Planck's stage 8: the cell is scored through the
     same calibration and noise objects as the call: the instrument line (level_read = a + b level_law, read on the sample's own axis CpGs) maps
     the reading back onto the law's scale, y' = (y - a) / b, and the weights carry b^2 / phi (phi the sample's noise from its read halves).
-    tvar (rows x cells, 2026-12-15, F722): each cell's person-to-person variance at each site from the atlas's two noise maps (sigma2: donor
+    tvar (rows x cells, F722): each cell's person-to-person variance at each site from the atlas's two noise maps (sigma2: donor
     halves less the read-half counting noise); with measured templates (compsep_accumulate) the template's own level is the healthy atlas level;
     it enters the noise model as sum_c f_c^2 tvar_c beside counting, as Planck carries foreground-template uncertainty in its noise model."""
     Lf = np.where(np.isfinite(L), L, 0.5)
@@ -577,7 +577,7 @@ def _acc_arrays(S, cl, L, y, nsite, f0, line=None, phi=1.0, tvar=None):
     return S
 
 
-COMPSEP_SE_MAX = 0.5   # 2026-12-25 (F733): 2 SE >= 1 on the law's scale; such a score cannot tell the law from no error or from twice the law
+COMPSEP_SE_MAX = 0.5   # (F733): 2 SE >= 1 on the law's scale; such a score cannot tell the law from no error or from twice the law
 
 
 def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0, share_draws=None):
@@ -612,7 +612,7 @@ def compsep_solve(S, f, share_se=None, draws=COMPSEP_SHARE_DRAWS, seed=0, share_
         rec = {}
         for tag, q in (("A", j), ("B", K + j)):
             ok = info[q] > 0 and np.isfinite(th[q]) and se_t[q] > 0
-            wide = ok and se_t[q] >= COMPSEP_SE_MAX   # 2026-12-25 (F733): a score whose 95 % interval is wider than the law's whole distance to no error is not a reading
+            wide = ok and se_t[q] >= COMPSEP_SE_MAX   # (F733): a score whose 95 % interval is wider than the law's whole distance to no error is not a reading
             rec[tag] = round(float(th[q]), 5) if ok and not wide else None
             rec[tag + "_se"] = round(float(se_t[q]), 5) if ok else None
             rec[tag + "_se_counting"] = round(float(np.sqrt(Mi[q, q])), 5) if ok else None
@@ -651,7 +651,7 @@ def compsep(lines, shares, share_se=None, r=None, aside=None, line=None, phi=1.0
 
 
 def compsep_joint(S, prior_draws, n_mc=4000, seed=0):
-    """Commander's way (2026-12-15): the shares and the scores fitted JOINTLY. The model is linear in each cell's share f, v = f A and w = f B:
+    """Commander's way : the shares and the scores fitted JOINTLY. The model is linear in each cell's share f, v = f A and w = f B:
     y_i = h_i.f + g_i.[v, w] (held: f - v (1 - L); bare: w L; loose: f L). The call's banana enters as a Gaussian prior on f (its draws' mean and
     covariance), so every held and bare CpG refines the shares, not only the markers. The joint posterior (f, v, w) is Gaussian; each cell's
     A = v / f and B = w / f are read by drawing from it: the median, the 68 % interval, and SE = half that interval's width. The covariance is

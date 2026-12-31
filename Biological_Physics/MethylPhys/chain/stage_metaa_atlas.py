@@ -1,4 +1,4 @@
-"""stage_metaa_atlas.py - Met-A read against IAM-Atlas v2.1, for any atlas cell (DEVELOPMENT, DEV-METAA-ATLAS-01, written 2026-10-21).
+"""stage_metaa_atlas.py - Met-A read against IAM-Atlas v2.1, for any atlas cell (DEVELOPMENT, DEV-METAA-ATLAS-01, written).
 
 NOT COMMISSIONED. Every record this module returns carries flag = "read against IAM-Atlas v2.1; not commissioned by our standards". The
 commissioned Met-A (stage_m_met_a.py, conductor_v3.py) reads neutrophils against purified arrays of the same cell and is not changed by
@@ -7,15 +7,15 @@ this module. Purified arrays exist for few cell types; IAM-Atlas v2.1 holds a re
 The instrument's job: a reference sample of a cell, read against that cell in IAM-Atlas v2.1 and tared against reference samples of the same
 cell run the same way, reads Normal; a planted loss of the cell's pattern moves it by the shift the reading predicts.
 
-  identity_sites(cell)   Met-A's own site rule (metA_floors_v1_2: healthy spread <= 0.05; mean 0.75-0.95 or 0.05-0.25; at most 3,000 per
+  identity_sites(cell) Met-A's own site rule (metA_floors_v1_2: healthy spread <= 0.05; mean 0.75-0.95 or 0.05-0.25; at most 3,000 per
                          side), applied to the atlas: spread = the atlas's person-to-person width (person-to-person spread, donor_sd, with the atlas's
                          own uncertainty, half its 95 % range over 1.96), mean = the atlas's best value. Where more than 3,000 sites qualify on
                          a side, the 3,000 of smallest person-to-person width are kept (DEV_METAA_ATLAS_01.md, design addition 1; fixed before reading).
-  read(beta, cell)       A = mean H(beta) over the identity sites the sample measured / mean H(atlas best value) over the same sites, with
+  read(beta, cell) A = mean H(beta) over the identity sites the sample measured / mean H(atlas best value) over the same sites, with
                          the shift a 1 % loss of the cell's pattern would make, and the detection-limit inputs. The atlas blends 21 sources
                          and sits slightly softer than one array (DEV-REFERENCES-01), so this A is not Normal-calibrated on its own: it is
-                         printed "untared" until tare() reads it.
-  tare(A, refs)          A_rel = A / median(A of at least 3 reference samples of the same cell run the same way), the chain's same-run tare
+                         printed "untared" until tare reads it.
+  tare(A, refs) A_rel = A / median(A of at least 3 reference samples of the same cell run the same way), the chain's same-run tare
                          (conductor_v3.stage_t_tare's rule); it cancels any reference offset, whatever its size or sign. Never centered on the
                          sample itself (that hides a loss at every site: DEV-SELFTARE-03).
 """
@@ -26,11 +26,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ATLAS = os.path.join(HERE, "..", "atlas", "v2.1"); NA = 65535
 SEQ_TERM = json.load(open(os.path.join(HERE, "Runtime Matrices", "Atlas_V21", "sequencing_term_v1.json")))   # the atlas's measured sequencing source term
 FLAG = "read against IAM-Atlas v2.1; not commissioned by our standards (DEV-METAA-ATLAS-01)"
-def _flag():   # 2026-11-03: the flag names the ruler actually used (the fixed FLAG said IAM-Atlas v2.1 on sequencing too; corrected, disclosed)
+def _flag():   # the flag names the ruler actually used (the fixed FLAG said IAM-Atlas v2.1 on sequencing too; corrected, disclosed)
     return ("read against the IAM Sequencing Atlas; not commissioned by our standards (DEV-METAA-ATLAS-01)" if SEQ_ATLAS else FLAG)
 RULE = dict(spread_max=0.05, high=(0.75, 0.95), low=(0.05, 0.25), per_side=3000, coverage_min=0.90, normal=(0.95, 1.05), min_refs=3)
-SEQ_REFERENCE_STATE = "atlas ruler; laboratory part from this sample's own reads (no same-run healthy tare)"   # 2026-11-20 (edit 224)
-SEQ_REFERENCE_RULE = {   # 2026-11-20 (edit 224; author 2026-11-07: 'healthy for comparisons MUST always come from the atlas's'): what each sequencing reading is referenced to
+SEQ_REFERENCE_STATE = "atlas ruler; laboratory part from this sample's own reads (no same-run healthy tare)"   # (edit 224)
+SEQ_REFERENCE_RULE = {   # (edit 224; s'): what each sequencing reading is referenced to
     "rule": "No sequencing reading is tared with same-run or same-laboratory healthy samples. The atlases are the only healthy reference; laboratory and library differences are measured from the sample's own reads.",
     "IAM-A": "self: its own line (held error against its own loose share); no atlas, no tare",
     "CP1 run lengths, islands meter, clock sites, copy timing, TERR/GLB line locality": "self: the sample against itself (independent losses, the islands' own zero, late against early copied DNA, tile against tile)",
@@ -43,7 +43,7 @@ SEQ_REFERENCE_RULE = {   # 2026-11-20 (edit 224; author 2026-11-07: 'healthy for
 }
 
 def sequencing_reference(o):
-    # 2026-11-20 (edit 224): for a sequenced sample, replace the legacy state 'untared' in every atlas-referenced reading with what it is referenced to, and put
+    # (edit 224): for a sequenced sample, replace the legacy state 'untared' in every atlas-referenced reading with what it is referenced to, and put
     # SEQ_REFERENCE_RULE in the bundle. Returns the readings changed.
     changed = []
     def fix(d, name):
@@ -64,16 +64,16 @@ def sequencing_reference(o):
     o["reference_rule"] = SEQ_REFERENCE_RULE
     return changed
 
-METAA_SEQ_READINGS = '### The three Met-A readings on a sequenced sample, and why they can differ on one library\n\nMet-A asks whether a cell\'s methylation record has become more disordered than a reference cell of the same type holds it (normalized methylation entropy against a cell-type-matched reference). On a sequenced sample the chain reads it three ways. Each uses a different set of sites and a different healthy expectation, so on one library the three need not agree.\n\n| Reading | Sites read | Healthy expectation | Question it answers |\n|---|---|---|---|\n| Sorted-cell Met-A | The identity sites of the library\'s own cell type (Met-A\'s site rule on IAM-Atlas v2.1) | That type\'s healthy people in the IAM Sequencing Atlas: each person\'s expected disorder at the sample\'s own read depth, averaged over the people, so the differences between healthy people enter as they are | Has this cell type\'s identity record moved? |\n| Met-A for each cell in the mix | Each found cell\'s identity sites | The atlas mixed in the sample\'s own cell shares (IAM-Deconvolver) at those sites | In a mixed sample, which cell has moved? |\n| Whole-sample Met-A | Every IAM-Atlas v2.1 site, each weighted by how firmly a reference sample of this mix holds it, \\|0.5 - e\\| | The atlas mixed in the sample\'s own cell shares, each type\'s level pooled over its reference donors | Has the sample as a whole departed? |\n\n**Why "whole sample" on a sorted library.** The name comes from blood, where a sample is a mix of cells. On a sorted library the same route still runs, with the IAM-Deconvolver\'s shares: most of the share goes to the library\'s own type and a few percent to close relatives (on a sorted heart-muscle library, for example, a few percent to lung epithelium and heart fibroblasts). Sorted-cell Met-A uses the library\'s own type only.\n\n**Status.** Whole-sample Met-A is development. On healthy atlas libraries never used to build the reference it reads below sorted-cell Met-A in most types; two causes are being tested (the pooled healthy expectation, and the mix weights on a sorted library), and the measurements are in the development log.\n'   # 2026-11-21 (edit 234): the three Met-A readings on sequencing, for the SOP, Decoder and report
+METAA_SEQ_READINGS = '### The three Met-A readings on a sequenced sample, and why they can differ on one library\n\nMet-A asks whether a cell\'s methylation record has become more disordered than a reference cell of the same type holds it (normalized methylation entropy against a cell-type-matched reference). On a sequenced sample the chain reads it three ways. Each uses a different set of sites and a different healthy expectation, so on one library the three need not agree.\n\n| Reading | Sites read | Healthy expectation | Question it answers |\n|---|---|---|---|\n| Sorted-cell Met-A | The identity sites of the library\'s own cell type (Met-A\'s site rule on IAM-Atlas v2.1) | That type\'s healthy people in the IAM Sequencing Atlas: each person\'s expected disorder at the sample\'s own read depth, averaged over the people, so the differences between healthy people enter as they are | Has this cell type\'s identity record moved? |\n| Met-A for each cell in the mix | Each found cell\'s identity sites | The atlas mixed in the sample\'s own cell shares (IAM-Deconvolver) at those sites | In a mixed sample, which cell has moved? |\n| Whole-sample Met-A | Every IAM-Atlas v2.1 site, each weighted by how firmly a reference sample of this mix holds it, \\|0.5 - e\\| | The atlas mixed in the sample\'s own cell shares, each type\'s level pooled over its reference donors | Has the sample as a whole departed? |\n\n**Why "whole sample" on a sorted library.** The name comes from blood, where a sample is a mix of cells. On a sorted library the same route still runs, with the IAM-Deconvolver\'s shares: most of the share goes to the library\'s own type and a few percent to close relatives (on a sorted heart-muscle library, for example, a few percent to lung epithelium and heart fibroblasts). Sorted-cell Met-A uses the library\'s own type only.\n\n**Status.** Whole-sample Met-A is development. On healthy atlas libraries never used to build the reference it reads below sorted-cell Met-A in most types; two causes are being tested (the pooled healthy expectation, and the mix weights on a sorted library), and the measurements are in the development log.\n'   # (edit 234): the three Met-A readings on sequencing, for the SOP, Decoder and report
 V21_FALLBACK = False   # edit 280: off by default (the one button sets it from --v21-presence); edit 268: a found cell the IAM Sequencing Atlas lacks is read on IAM-Atlas v2.1 in sequencing units, flagged
 V21_FOUND = set()     # edit 270: v2.1-only cells v2.1's presence reading found in this sample (share >= 1 %); only these (and V21_FORCE) take the fallback
 V21_FORCE = set()     # edit 268, development: shared cells read on v2.1 instead (the agreement test of design PRIVATE-V21SEQ)
 V21_USED = []         # edit 268: the cells read on v2.1 in this run (a list, so the bundle records it as JSON)
-SEQ_ATLAS = None   # 2026-10-30: a folder of the IAM Sequencing Atlas at v2.1's sites (stage_seq_atlas.ARRAY_COLS); set for a sequenced sample, _col serves it
-SEQ_LEVEL = "pooled"   # 2026-10-31: on sequencing the expectation is the pooled level (meth / reads); "median" reads the median of the donors (the earlier rule); "donors" reads sorted-cell Met-A donor by donor (donor_pair) and every column reading on the pooled level
-SEQ_COUNTED = False   # 2026-10-31: the counted-reference expectation (expected_H_counted) is off: its synthetic was not met (DEV_METAA_ATLAS_CURVE_01)
-WHOLE_SITE_OUT = None   # 2026-10-31: a path; when set, read_whole() writes its per-site table there (run_sample.py --whole-sites)
-SITE_OUT = None   # 2026-10-30: a path; when set, read() writes the per-site table of a sequencing reading there (run_sample.py --metaa-sites)
+SEQ_ATLAS = None   # a folder of the IAM Sequencing Atlas at v2.1's sites (stage_seq_atlas.ARRAY_COLS); set for a sequenced sample, _col serves it
+SEQ_LEVEL = "pooled"   # on sequencing the expectation is the pooled level (meth / reads); "median" reads the median of the donors (the earlier rule); "donors" reads sorted-cell Met-A donor by donor (donor_pair) and every column reading on the pooled level
+SEQ_COUNTED = False   # the counted-reference expectation (expected_H_counted) is off: its synthetic was not met (DEV_METAA_ATLAS_CURVE_01)
+WHOLE_SITE_OUT = None   # a path; when set, read_whole writes its per-site table there (run_sample.py --whole-sites)
+SITE_OUT = None   # a path; when set, read writes the per-site table of a sequencing reading there (run_sample.py --metaa-sites)
 _cache = {}
 
 def _H(b):
@@ -88,10 +88,10 @@ def _col(stem, cell):
     if SEQ_ATLAS and (cell in V21_FORCE or (V21_FALLBACK and cell in V21_FOUND and not _in_seq_atlas(cell) and _in_v21(cell))):   # edit 268: v2.1's column in sequencing units
         V21_USED.append(cell) if cell not in V21_USED else None; v = _col_v21(stem, cell)
         _cache[k] = (v * SEQ_TERM["b"]) if stem == "donor_sd" else seq_units(v); return _cache[k]
-    if SEQ_ATLAS:   # 2026-10-30 (plan 35.30): a sequenced sample's in-mix readings from the IAM Sequencing Atlas's counted levels, same sites
+    if SEQ_ATLAS:   # (plan 35.30): a sequenced sample's in-mix readings from the IAM Sequencing Atlas's counted levels, same sites
         s = "donor_sd" if stem == "donor_sd" else "mu"   # the sequencing atlas counts one level per site; mu_lo and mu_hi read it too
         if s == "mu" and SEQ_LEVEL in ("pooled", "donors") and os.path.exists(os.path.join(SEQ_ATLAS, "meth_part1.parquet")):
-            # 2026-10-31: the expectation is the pooled level (methylated over all reads of the cell's reference donors). A reference sample's reads are
+            # the expectation is the pooled level (methylated over all reads of the cell's reference donors). A reference sample's reads are
             # draws of the cell's methylation probability, which the pooled count measures; the median of 1 to 3 donors' levels sits at exactly
             # 0 or 1 where a donor has few reads (86 % of the B cells' unmarked identity sites against 49 % pooled; DEV_METAA_ATLAS_CURVE_01)
             for part in (1, 2, 3):
@@ -149,7 +149,7 @@ def width(cell):
     un = (_col("mu_hi", cell) - _col("mu_lo", cell)) / 3.92
     return np.sqrt(_col("donor_sd", cell) ** 2 + un ** 2)
 
-IDENTITY_OF = {"granulocytes": "neutrophils", "cord blood b cells": "naive b cells"}   # edit 287: cord blood B cells are mostly naive (PMC12354479)   # 2026-11-02 (the sequencing atlas's granulocyte column): IAM-Atlas v2.1 has no granulocyte
+IDENTITY_OF = {"granulocytes": "neutrophils", "cord blood b cells": "naive b cells"}   # edit 287: cord blood B cells are mostly naive (PMC12354479) # (the sequencing atlas's granulocyte column): IAM-Atlas v2.1 has no granulocyte
 # column; blood granulocytes are mostly neutrophils, so the column is read at v2.1's neutrophil identity sites (stated, not fitted)
 
 def identity_sites(cell):
@@ -159,7 +159,7 @@ def identity_sites(cell):
     k = ("sites", cell)
     if k in _cache: return _cache[k]
     global SEQ_ATLAS
-    _keep, SEQ_ATLAS = SEQ_ATLAS, None   # 2026-10-30: the sites are always chosen on IAM-Atlas v2.1, so Met-A is one instrument with one set of sites
+    _keep, SEQ_ATLAS = SEQ_ATLAS, None   # the sites are always chosen on IAM-Atlas v2.1, so Met-A is one instrument with one set of sites
     try: mu, w = _col("mu", cell), width(cell)
     finally: SEQ_ATLAS = _keep
     ok = mu.notna() & w.notna() & (w <= RULE["spread_max"])
@@ -170,7 +170,7 @@ def identity_sites(cell):
     _cache[k] = out; return out
 
 def specific_sites(cell, others, delta):
-    """Identity sites held by this cell and not by the others (development, 2026-10-22, to-do 39.9; written before any comparison): Met-A's site
+    """Identity sites held by this cell and not by the others (development, to-do 39.9; written before any comparison): Met-A's site
     rule (healthy width at most spread_max, level in the held windows), and at each kept site the cell's atlas value differs by at least delta
     from every other cell named that has a value there; then the tightest per_side a side, as identity_sites. others: the other cells of the
     sample's panel. With related cells in the panel, few sites survive a large delta; the count is recorded, never padded."""
@@ -196,7 +196,7 @@ def _bounded(v):
     return np.interp(np.asarray(v, dtype="float64"), *_BOUNDED)
 
 def seq_units(p):
-    """2026-10-28 (DEV-METAA-ATLAS-CURVE-01): an atlas level (array scale) in sequencing units, by the conversion the atlas's own build measured
+    """(DEV-METAA-ATLAS-CURVE-01): an atlas level (array scale) in sequencing units, by the conversion the atlas's own build measured
     for the published sequencing atlas (sequencing_term_v1: a + b x level), clipped to 0 to 1. Used for every comparison of a sequencing sample
     against the atlas: its unmarked sites sit near 0.055 on the array scale, where sequencing reads 0."""
     if V21_CONV == "none": return pd.Series(p, dtype="float64") if isinstance(p, pd.Series) else np.asarray(p, dtype="float64")
@@ -205,7 +205,7 @@ def seq_units(p):
         return _bounded(p)
     return (pd.Series(p, dtype="float64") * SEQ_TERM["b"] + SEQ_TERM["a"]).clip(0, 1) if isinstance(p, pd.Series) else np.clip(np.asarray(p, dtype="float64") * SEQ_TERM["b"] + SEQ_TERM["a"], 0, 1)
 
-COPIES = None   # 2026-11-06 (development, run_sample.py --seq-copies): the sample's own copy distribution (stage_seq_copies.copy_distribution);
+COPIES = None   # (development, run_sample.py --seq-copies): the sample's own copy distribution (stage_seq_copies.copy_distribution);
                 # when set, every expectation built on the sample's calls counts them as copies of fewer molecules (GSE186007: linear amplification)
 
 def expected_H_counts(p, n):
@@ -214,7 +214,7 @@ def expected_H_counts(p, n):
     return _SC.expected_H_copies(np.asarray(p, dtype="float64"), np.asarray(n, dtype="int64"), COPIES, _expected_H_binom)
 
 def _expected_H_binom(p, n):
-    """The exact expected entropy of a level measured as k of n reads when the true level is p (2026-10-22, to-do 40.3; derived, nothing fitted):
+    """The exact expected entropy of a level measured as k of n reads when the true level is p (to-do 40.3; derived, nothing fitted):
     E[H(k/n)] = sum_k C(n, k) p^k (1 - p)^(n - k) H(k/n), k ~ Binomial(n, p). A level made from few reads is 0 or 1 more often than p, and H(0) =
     H(1) = 0, so the measured disorder of a healthy site at depth n is this, not H(p). p, n: arrays by site. Above N_EXACT reads, H(p)."""
     from scipy.stats import binom
@@ -226,7 +226,7 @@ def _expected_H_binom(p, n):
     return out
 
 def expected_H_counted(mref, nref, n):
-    """2026-10-30 (Met-A site by site; derived, nothing fitted): the expected entropy of a reference sample's level, k of n reads, when the healthy
+    """(Met-A site by site; derived, nothing fitted): the expected entropy of a reference sample's level, k of n reads, when the healthy
     level is itself counted, mref methylated of nref reads in the reference. Both are reads of the same healthy level, so given the reference
     counts the sample's k follows the beta-binomial with mref + 1/2 and nref - mref + 1/2 (Jeffreys' half counts, stated, the same as the
     atlas's stored range): E[H(k/n)] = sum_k BetaBinom(k; n, a, b) H(k/n). A reference level of 0 of 200 reads then predicts the disorder a
@@ -240,7 +240,7 @@ def expected_H_counted(mref, nref, n):
     return out
 
 def expected_H_donors(Md, Nd, n):
-    """2026-10-31 (derived, nothing fitted): the expected entropy of one healthy person's level, k of n reads, from healthy donors' own
+    """(derived, nothing fitted): the expected entropy of one healthy person's level, k of n reads, from healthy donors' own
     counts (Md, Nd: sites x donors). For a donor with Nd >= n reads, the entropy of n of its reads drawn without replacement (the
     hypergeometric) is an exactly unbiased estimate of E[H(k/n)] at that donor's own level; only donors with at least n reads are used where
     any has them, and otherwise the binomial at each donor's own level m/N (stated: the only part not exact). The expectation is the mean over donors with reads, so differences between
@@ -265,7 +265,7 @@ def expected_H_donors(Md, Nd, n):
     return out
 
 def donor_pair(k, n, Md, Nd, u_s=0.0, u_d=None):
-    """2026-10-31 (derived, nothing fitted; after the donor-by-donor synthetic's run 1): the sample's measured disorder and one healthy
+    """(derived, nothing fitted; after the donor-by-donor synthetic's run 1): the sample's measured disorder and one healthy
     person's expected disorder at each site, both at a common depth m = the smaller of the sample's reads n and the deepest donor's. The
     sample side: the exact expectation of H when its n reads (k methylated) are thinned to m without replacement (its own H(k/n) when n <= m).
     The healthy side: the mean over donors with at least m reads of the same thinning of each donor's own reads. Both exact. Returns
@@ -273,7 +273,7 @@ def donor_pair(k, n, Md, Nd, u_s=0.0, u_d=None):
     from scipy.stats import hypergeom
     k = np.asarray(k, "int64"); n = np.asarray(n, "int64"); Md = np.asarray(Md, "float64"); Nd = np.asarray(Nd, "float64")
     meas = np.full(len(n), np.nan); exp = np.full(len(n), np.nan); memo = {}; hv = {}
-    u_d = np.zeros(Md.shape[1]) if u_d is None else np.asarray(u_d, "float64")   # 2026-11-02: each library's floor raised to the common floor
+    u_d = np.zeros(Md.shape[1]) if u_d is None else np.asarray(u_d, "float64")   # each library's floor raised to the common floor
     def thin(K, N, m, u=0.0):
         key = (int(K), int(N), int(m), round(float(u), 9))
         if key not in memo:
@@ -288,7 +288,7 @@ def donor_pair(k, n, Md, Nd, u_s=0.0, u_d=None):
     return meas, exp
 
 def read(beta, cell, specimen="isolated", counts=None, seqref=None, half=None):
-    """Met-A against the atlas cell (untared). beta: Series probe -> beta from Stage 1. 2026-10-29: with sequencing counts and seqref (the cell's
+    """Met-A against the atlas cell (untared). beta: Series probe -> beta from Stage 1. with sequencing counts and seqref (the cell's
     rows of the IAM Sequencing Atlas's Met-A reference, stage_seq_atlas.metaa_reference_of), the healthy level at each identity site is the
     sequencing atlas's, counted from sequencing reads (half 'A' or 'B': that sealed donor half only, for a sample of the other half), not the
     array atlas's; the sites are the same."""
@@ -298,7 +298,7 @@ def read(beta, cell, specimen="isolated", counts=None, seqref=None, half=None):
     use_seq = counts is not None and seqref is not None
     if use_seq:
         col = {"A": "halfA", "B": "halfB"}.get(str(half or "").upper(), "level")
-        if col == "level" and SEQ_LEVEL in ("pooled", "donors") and {"meth", "reads"} <= set(seqref.columns):   # 2026-10-31: the pooled level, not the donors' median
+        if col == "level" and SEQ_LEVEL in ("pooled", "donors") and {"meth", "reads"} <= set(seqref.columns):   # the pooled level, not the donors' median
             col = "pooled"; seqref = seqref.copy(); seqref["pooled"] = seqref["meth"] / seqref["reads"].where(seqref["reads"] > 0)
         mu = seqref[col].reindex(S).astype("float64")
         rec.update(reading="Met-A against the IAM Sequencing Atlas (sequencing)", reference=f"IAM Sequencing Atlas, {col} at the identity sites (metaa_seq_reference_v1)",
@@ -309,32 +309,32 @@ def read(beta, cell, specimen="isolated", counts=None, seqref=None, half=None):
         rec["reason"] = f"only {int(ok.sum())} of {len(S)} identity sites measured (at least {RULE['coverage_min']:.0%} needed)"; return rec
     href = float(_H(mu[ok]).mean())
     if counts is not None:   # sequencing: the healthy expectation at each site's own read count (40.3)
-        # 2026-10-28 (DEV-METAA-ATLAS-CURVE-01, the shift's cause): the atlas is on the array scale, whose unmarked sites sit near 0.055 where
+        # (DEV-METAA-ATLAS-CURVE-01, the shift's cause): the atlas is on the array scale, whose unmarked sites sit near 0.055 where
         # sequencing reads 0; the column is put in sequencing units by the atlas's own measured source term (Loyfer2023), clipped to [0, 1]
         mu = mu.copy()
         if not use_seq: mu[ok] = seq_units(mu[ok])
         _n = pd.Series(counts).reindex(mu[ok].index).fillna(0).astype("int64").to_numpy(); href = float(np.nanmean(expected_H_counts(mu[ok].to_numpy(), _n)))
-        if SELFCAL is not None and use_seq:   # 2026-11-10 (development, run_sample.py --seq-self-cal): each library calibrated on its own calls
+        if SELFCAL is not None and use_seq:   # (development, run_sample.py --seq-self-cal): each library calibrated on its own calls
             _sc = self_calibrated(cell, mu[ok], counts, SELFCAL)
             if _sc.get("q") is not None:
                 _sc.pop("p", None); _q = _sc.pop("q"); href = float(np.nanmean(expected_H_counts(_q.to_numpy(), _n))); rec["self_calibration"] = _sc
                 rec["expectation"] = "k of n reads at each site's own depth, at the atlas's inner level shifted by this library's own measured end error (self_calibrated)"
             else: rec["self_calibration"] = _sc
         _h = str(half or "").upper()
-        if SEQ_COUNTED and use_seq and _h in ("A", "B") and f"n{_h}" in seqref.columns and seqref[f"n{_h}"].reindex(mu[ok].index).notna().all():   # 2026-10-30: the counted reference
+        if SEQ_COUNTED and use_seq and _h in ("A", "B") and f"n{_h}" in seqref.columns and seqref[f"n{_h}"].reindex(mu[ok].index).notna().all():   # the counted reference
             _mr = seqref[f"m{_h}"].reindex(mu[ok].index).to_numpy(); _nr = seqref[f"n{_h}"].reindex(mu[ok].index).to_numpy()
             _e = expected_H_counted(_mr, _nr, _n); href = float(np.nanmean(_e)); rec["expectation_counted"] = True
             rec["expectation"] = ("k of n reads at each site's own depth, the reference level counted from donor half " + _h +
                                   "'s own reads (expected_H_counted: beta-binomial, Jeffreys half counts)")
         rec["expectation"] = ("k of n reads at each site's own depth (expected_H_counts), the IAM Sequencing Atlas's level" if use_seq else
                               "k of n reads at each site's own depth (expected_H_counts), the atlas column in sequencing units (sequencing_term_v1)")
-        if use_seq and SEQ_LEVEL == "donors":   # 2026-10-31: the expectation donor by donor (expected_H_donors), the donor half when given
+        if use_seq and SEQ_LEVEL == "donors":   # the expectation donor by donor (expected_H_donors), the donor half when given
             import stage_seq_atlas as _SQd2
             _dc = _SQd2.metaa_donors_of(cell, half=half)
             if _dc is not None:
                 _Md, _Nd = (z.reindex(mu[ok].index).to_numpy() for z in _dc); _k = np.rint(x[ok].to_numpy() * _n).astype("int64")
                 _us, _ud = 0.0, None
-                if FLOOR_EQUAL and SAMPLE_FLOOR is not None:   # 2026-11-02: the sample and every donor read at the common floor (the highest of them)
+                if FLOOR_EQUAL and SAMPLE_FLOOR is not None:   # the sample and every donor read at the common floor (the highest of them)
                     _fd = _SQd2.floors_of(_dc[0].columns).to_numpy(dtype="float64")
                     if np.isfinite(_fd).all():
                         _F = float(max(SAMPLE_FLOOR, _fd.max())); _us = floor_raise(SAMPLE_FLOOR, _F); _ud = np.array([floor_raise(f, _F) for f in _fd])
@@ -346,12 +346,12 @@ def read(beta, cell, specimen="isolated", counts=None, seqref=None, half=None):
                                       f"to the smaller of the two depths, {_Md.shape[1]} donors" + (f" of half {str(half).upper()}" if str(half or '').upper() in ('A', 'B') else ""))
             else: rec["expectation_note"] = "no per-donor counts for this cell: the pooled level"
     A = float((_hmean if "_hmean" in locals() else _H(x[ok]).mean()) / href)
-    if SITE_OUT and counts is not None:   # 2026-10-30 (development, run_sample.py --metaa-sites): every identity site's reads, levels and disorder
+    if SITE_OUT and counts is not None:   # (development, run_sample.py --metaa-sites): every identity site's reads, levels and disorder
         _n2 = pd.Series(counts).reindex(mu[ok].index).fillna(0).astype("int64")
         pd.DataFrame(dict(site=mu[ok].index, reads=_n2.to_numpy(), sample_level=x[ok].to_numpy(), reference_level=mu[ok].to_numpy(),
                           H_measured=np.asarray(_hm if "_hm" in locals() else _H(x[ok]), dtype="float64"), H_expected=np.asarray(_e if rec.get("expectation_counted") else expected_H_counts(mu[ok].to_numpy(), _n2.to_numpy()), dtype="float64"))).to_csv(SITE_OUT, index=False)
         rec["sites_table"] = os.path.basename(SITE_OUT)
-    if counts is not None:   # 2026-11-02 (B8): the distance to the entropy ceiling, counted the same way as A
+    if counts is not None:   # (B8): the distance to the entropy ceiling, counted the same way as A
         _nc = pd.Series(counts).reindex(mu[ok].index).fillna(0).astype("int64").to_numpy()
         if "_hmean" in locals():
             _hh, _ = donor_pair(np.rint(0.5 * _nc).astype("int64"), _nc, _Md, _Nd, _us, _ud); _As = float(np.nanmean(_hh[_g]) / href)
@@ -361,7 +361,7 @@ def read(beta, cell, specimen="isolated", counts=None, seqref=None, half=None):
     rec.update(A=round(A, 5), n_sites=int(ok.sum()), H_ref_atlas=round(href, 5),
                shift_per_1pct_loss=round(float(_H(xd).mean() / _H(x[ok]).mean() * A - A), 5),
                state="untared: read A_rel against same-run reference samples of the same cell (tare)")
-    _hi, _lo = mu[ok] > 0.5, mu[ok] <= 0.5   # 2026-10-28 (DEV-METAA-ATLAS-CURVE-01, the shift's cause): recorded only, never used in A
+    _hi, _lo = mu[ok] > 0.5, mu[ok] <= 0.5   # (DEV-METAA-ATLAS-CURVE-01, the shift's cause): recorded only, never used in A
     rec["levels_at_identity"] = dict(n_methylated=int(_hi.sum()), sample_median_methylated=round(float(x[ok][_hi].median()), 5) if _hi.any() else None,
                                      atlas_median_methylated=round(float(mu[ok][_hi].median()), 5) if _hi.any() else None, n_unmethylated=int(_lo.sum()),
                                      sample_median_unmethylated=round(float(x[ok][_lo].median()), 5) if _lo.any() else None,
@@ -369,14 +369,14 @@ def read(beta, cell, specimen="isolated", counts=None, seqref=None, half=None):
     return rec
 
 
-SELFCAL_MIX = False   # 2026-11-10 (run_sample.py --seq-self-cal-mix): the fourth form, mix_forward
-SELFCAL_ENTROPY = False   # 2026-11-10 (run_sample.py --seq-self-cal-disorder): the disorder the library's end error adds taken out of the observed disorder
-SELFCAL_REACH = None   # 2026-11-12 (run_sample.py --seq-self-cal-reach N): the seventh form; N = the unmarked side's reach in calls (the marked side's is 1)
-SELFCAL_DATA = False   # 2026-11-10 (run_sample.py --seq-self-cal-data): the measured end error taken out of the library's own calls, not put into the expectation
-SELFCAL = None   # 2026-11-10 (run_sample.py --seq-self-cal): dict(end_n=Series, end_m=Series) of the sample's molecule-end calls per probe
+SELFCAL_MIX = False   # (run_sample.py --seq-self-cal-mix): the fourth form, mix_forward
+SELFCAL_ENTROPY = False   # (run_sample.py --seq-self-cal-disorder): the disorder the library's end error adds taken out of the observed disorder
+SELFCAL_REACH = None   # (run_sample.py --seq-self-cal-reach N): the seventh form; N = the unmarked side's reach in calls (the marked side's is 1)
+SELFCAL_DATA = False   # (run_sample.py --seq-self-cal-data): the measured end error taken out of the library's own calls, not put into the expectation
+SELFCAL = None   # (run_sample.py --seq-self-cal): dict(end_n=Series, end_m=Series) of the sample's molecule-end calls per probe
 
 def self_calibrated(cell, level, counts, sc, lo=0.2, hi=0.8):
-    """2026-11-10 (DEVELOPMENT; sequencing step 1, the Planck route: each detector calibrated on its own data and its measured response
+    """(DEVELOPMENT; sequencing step 1, the Planck route: each detector calibrated on its own data and its measured response
     forward-modeled onto the expectation, nothing cut and nothing borrowed from other samples). Libraries differ at their molecules' ends, each
     in its own way and on its own side (a false T at marked sites, a false C at unmarked ones); biology does not depend on where a CpG sits on a
     molecule, so the difference between a library's end calls and its inner calls at the same cell's identity sites is its chemistry alone.
@@ -408,7 +408,7 @@ def self_calibrated(cell, level, counts, sc, lo=0.2, hi=0.8):
 CURVE_EDGES = [0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.93, 0.95, 0.97, 0.98, 0.99, 1.0]   # step 3 v7's, stated
 
 def read_on_curve(beta, cell):
-    """2026-10-25 (DEVELOPMENT, plan 14.14; author: 'the atlas is our ruler'): Met-A with the atlas as the ruler and each array self-referenced.
+    """(DEVELOPMENT, plan 14.14): Met-A with the atlas as the ruler and each array self-referenced.
     Sites: identity_sites(cell), chosen on the atlas, never on the array read. Ruler: the array's own response curve against the atlas cell's
     best value, measured at every atlas site that is not an identity site and that the array read: sites binned by the atlas level
     (CURVE_EDGES), each bin's mean atlas level and the array's mean reading make one point; straight segments between points, end values
@@ -448,14 +448,14 @@ def tare(A, refs):
     return out
 
 def plant_all(beta, cell, loss=0.01):
-    """A CONSTRUCTED loss of the cell's whole pattern, for tests only (2026-10-22): every atlas site the array measured where the cell has a value,
+    """A CONSTRUCTED loss of the cell's whole pattern, for tests only : every atlas site the array measured where the cell has a value,
     moved loss of the way to 0.5, x + loss (0.5 - mu). A real loss of hold would reach every held site, not only the identity sites."""
     b = beta.copy(); mu = _col("mu", cell).reindex(b.index); ok = b.notna() & mu.notna()
     b.loc[ok] = (b[ok] + loss * (0.5 - mu[ok])).clip(1e-6, 1 - 1e-6); return b
 
 RUNS, RUN_LEN = 10, 30   # plant_runs: 10 runs of 30 neighboring identity sites (300 of 6,000), the shape of a clustered loss (stated)
 def plant_runs(beta, cell, loss=0.05, seed=20261022):
-    """A CONSTRUCTED clustered loss, for tests only (2026-10-22, to-do 38.1): RUNS runs of RUN_LEN neighboring identity sites of the cell, in genome
+    """A CONSTRUCTED clustered loss, for tests only (to-do 38.1): RUNS runs of RUN_LEN neighboring identity sites of the cell, in genome
     order (the frozen sky order, chain/Runtime Matrices/Atlas_V21/sky_order_v21.npz), chosen by a seeded draw; each site moved loss of the way to
     0.5, x + loss (0.5 - mu). The loss is concentrated in those runs, as a loss that spreads along the genome would be."""
     import pyarrow.parquet as pq
@@ -469,19 +469,19 @@ def plant_runs(beta, cell, loss=0.05, seed=20261022):
     b.loc[mu[ok].index] = (b.loc[mu[ok].index] + loss * (0.5 - mu[ok])).clip(1e-6, 1 - 1e-6); return b
 
 def plant(beta, cell, loss=0.01):
-    """A CONSTRUCTED loss of the cell's pattern, for tests only (the rule read() predicts its shift by): every identity site of the cell this
+    """A CONSTRUCTED loss of the cell's pattern, for tests only (the rule read predicts its shift by): every identity site of the cell this
     array measured moved loss of the way to 0.5, x + loss (0.5 - mu). Returns a new Series; the input is unchanged."""
     S = identity_sites(cell); b = beta.copy(); x = b.reindex(S); mu = _col("mu", cell).reindex(S); ok = x.notna() & mu.notna()
     b.loc[x[ok].index] = (x[ok] + loss * (0.5 - mu[ok])).clip(1e-6, 1 - 1e-6); return b
 
 
-READ_COVER_MIN_SEQ = 0.10   # 2026-10-23: on sequencing (read counts given), each cell is read with a tenth of its identity sites measured, flagged (stated)
-READ_COVER_MIN = 0.50   # 2026-10-23: each cell is read when at least half its identity sites are measured, flagged below RULE coverage_min (stated)
+READ_COVER_MIN_SEQ = 0.10   # on sequencing (read counts given), each cell is read with a tenth of its identity sites measured, flagged (stated)
+READ_COVER_MIN = 0.50   # each cell is read when at least half its identity sites are measured, flagged below RULE coverage_min (stated)
 MIX_COVER = 0.99   # read_in_mix: a site counts when the cells with an atlas value there hold at least this share of the sample (operational, stated)
 _ABSENT = {}
 
 def absent_cells(cells):
-    """2026-11-09: the cells among these whose column holds no value at any site of the active ruler (for example the provisional megakaryocyte
+    """the cells among these whose column holds no value at any site of the active ruler (for example the provisional megakaryocyte
     column, built on the whole genome, has none at IAM-Atlas v2.1's sites in the IAM Sequencing Atlas's array_sites tables). Cached per ruler."""
     out = []
     for k in cells:
@@ -493,22 +493,22 @@ def absent_cells(cells):
     return out
 
 def _cover_den(F):
-    """2026-11-09 (found on the trim reading: every sequenced library with megakaryocytes at 1 % or more lost every site, because that column has
+    """(found on the trim reading: every sequenced library with megakaryocytes at 1 % or more lost every site, because that column has
     no value at these sites and MIX_COVER is 0.99): the share the cover is measured against leaves out cells whose column is absent at every site
     (absent_cells); MIX_COVER still applies to gaps inside a column. The expectation is mixed over the cells with a value, as before; the
     readings name the absent cells and their share (absent_from_ruler)."""
     ab = absent_cells(list(F.index)); return max(float(F.sum()) - float(F.reindex(ab).sum()), 1e-12)
-NOT_FOUND_SHARE = 0.01   # 2026-10-24: below 1 % of the sample a cell is reported as not found; its Met-A is flagged, not withheld (stated)
-COPY_FLOOR = 1.0   # 2026-11-02 (D7, stated): below one copy of a cell per site (its share times the site's reads) a cell's reading is flagged
+NOT_FOUND_SHARE = 0.01   # below 1 % of the sample a cell is reported as not found; its Met-A is flagged, not withheld (stated)
+COPY_FLOOR = 1.0   # (D7, stated): below one copy of a cell per site (its share times the site's reads) a cell's reading is flagged
 
 
 _INNER_CACHE = {}
 
-SELFCAL_AGREE = False   # 2026-11-11 (run_sample.py --seq-self-cal-agree): the fifth form, rates from agree_rates into mix_forward
+SELFCAL_AGREE = False   # (run_sample.py --seq-self-cal-agree): the fifth form, rates from agree_rates into mix_forward
 _AGREE_CACHE = {}
 
 def agree_rates(cells, counts, sc, lo=0.1, hi=0.9, shares=None):
-    """2026-11-11 (DEVELOPMENT; the self-calibration's fifth form, after four synthetics failed most for a minority cell on the marked side).
+    """(DEVELOPMENT; the self-calibration's fifth form, after four synthetics failed most for a minority cell on the marked side).
     The four earlier forms measured the library's end error on sides set by the read cell's own level at its identity sites; at those sites
     the other cells of a mix hold the opposite state, so a minority cell's 'marked' side is mostly unmarked molecules and the measured rate is
     a blend of both errors. The error is the library's chemistry, the same at every CpG, so it is measured where every cell found agrees:
@@ -516,7 +516,7 @@ def agree_rates(cells, counts, sc, lo=0.1, hi=0.9, shares=None):
     the atlas, never on the library, so the choice carries none of the library's noise). On each set the library's end calls and inner calls
     give one equation, end level minus inner level = unmarked (1 - inner level) - marked x inner level; the two sets solve the false-C rate on
     unmarked molecules (unmarked) and the false-T rate on marked ones (marked) exactly. Counts only; nothing fitted. One result per sample."""
-    # 2026-11-11 (the canary: a provisional cell's column, missing at most array sites, left no site where every cell had a value): a site
+    # (the canary: a provisional cell's column, missing at most array sites, left no site where every cell had a value): a site
     # qualifies when the cells with an atlas value there hold at least `known` of the sample's DNA (by its shares) and all of them agree
     known = 0.98
     key = (tuple(sorted(cells)), tuple(round(float(shares.get(k) or 0), 4) for k in sorted(cells)) if shares is not None else None)
@@ -540,7 +540,7 @@ def agree_rates(cells, counts, sc, lo=0.1, hi=0.9, shares=None):
     _AGREE_CACHE[key] = out; return out
 
 def end_corrected_levels(beta, counts, sc, rates):
-    """2026-11-12 (DEVELOPMENT; the self-calibration's eighth form, run_sample.py --seq-end-cal). The seventh form read Met-A past each
+    """(DEVELOPMENT; the self-calibration's eighth form, run_sample.py --seq-end-cal). The seventh form read Met-A past each
     side's molecule-end reach, yet planted end errors still moved the reading, through the Deconvolver, which reads every call; cutting the
     calls before the Deconvolver costs it identity (deconv_trim_identity.csv). A library's end error is a bias, not noise, and a site's level
     is linear in it: with f the share of the site's calls that are molecule-end calls, the observed level is
@@ -556,11 +556,11 @@ def end_corrected_levels(beta, counts, sc, rates):
     return m, dict(applied=True, unmarked=eu, marked=em, end_share_median=round(float(f[n > 0].median()), 4), sites=int(b.notna().sum()),
                    mean_level_change=round(float((m - b).mean()), 6), rule="m = (m_obs - f e_u) / (1 - f (e_u + e_m)) at every site")
 
-SELFCAL_DUMP = None   # 2026-11-12 (run_sample.py --seq-self-cal-dump PREFIX): each read cell's per-site self-calibration inputs written to PREFIX_<cell>.csv.gz
-SELFCAL_OWN = False   # 2026-11-12 (run_sample.py --seq-self-cal-own): the sixth form, own_level_added
+SELFCAL_DUMP = None   # (run_sample.py --seq-self-cal-dump PREFIX): each read cell's per-site self-calibration inputs written to PREFIX_<cell>.csv.gz
+SELFCAL_OWN = False   # (run_sample.py --seq-self-cal-own): the sixth form, own_level_added
 
 def own_level_added(sites, counts, sc, e_bin, bins=10):
-    """2026-11-12 (DEVELOPMENT; the self-calibration's sixth form, after five forms: the rates were measured exactly at the fifth form's
+    """(DEVELOPMENT; the self-calibration's sixth form, after five forms: the rates were measured exactly at the fifth form's
     agreement sites, yet the reading still moved, and a library's end error differs between site sets). The disorder a library's molecule-end
     error adds is computed at the library's OWN level at each of the read cell's identity sites, not at the atlas's: an error near 0 or 1 adds
     disorder steeply, so the added amount depends on where the site truly sits. (1) The end error itself is measured at these same sites, as the
@@ -581,7 +581,7 @@ def own_level_added(sites, counts, sc, e_bin, bins=10):
     return added, dict(bins_difference=[round(float(v), 5) for v in d], bins_sites=used.tolist(), end_share_median=round(float(np.median(f)), 4), added_disorder=round(added, 6))
 
 def mix_forward(sites, cells, F, counts, sc, unmarked, marked):
-    """2026-11-10 (DEVELOPMENT; the self-calibration's fourth form, after the first three synthetics): the Planck forward model on the whole
+    """(DEVELOPMENT; the self-calibration's fourth form, after the first three synthetics): the Planck forward model on the whole
     mixed expectation. Every cell found contributes its IAM Sequencing Atlas inner level (its donors without their molecule-end calls; the
     published level where it has none), mixed in this sample's shares as read_in_mix mixes the atlas; the library's own measured end error
     then flips calls in proportion to each state's share at each site, as an end error does: a false T at rate `marked` (its excess at sites
@@ -601,7 +601,7 @@ def mix_forward(sites, cells, F, counts, sc, unmarked, marked):
     return e_in, e
 
 def reach_read(cells, shares, sites, side_level, x_all, counts, sc, n_unmarked):
-    """2026-11-12 (DEVELOPMENT; the seventh self-calibration form, the author's distance-relay zones: each side's fault located along the molecule,
+    """(DEVELOPMENT; the seventh self-calibration form, the project's distance-relay zones: each side's fault located along the molecule,
     and the comparison made beyond its reach on both sides). Nothing modeled and nothing corrected: the sample is read on its calls past each
     side's reach (the marked side past its last call, the unmarked side past its last n_unmarked calls; each site's side is the read cell's own
     atlas level, at most 0.5 unmarked), against the IAM Sequencing Atlas's level past the same reach (its donors counted with the same trim:
@@ -658,12 +658,12 @@ def _lab(e):
 
 def read_in_mix(beta, shares, counts=None, specific=None):
     """Met-A for each cell of a mixed sample (whole blood), against IAM-Atlas v2.1 mixed in this sample's own cell shares (development, written
-    2026-10-22; author: read it and flag it until a sealed test passes). shares: {atlas cell: share} from the IAM-Deconvolver (Stage D21).
+    the project: read it and flag it until a sealed test passes). shares: {atlas cell: share} from the IAM-Deconvolver (Stage D21).
     For each cell c: its identity sites (identity_sites, Met-A's rule on the atlas); the healthy expectation e = sum_k f_k mu_k at those sites,
     the atlas's best values mixed in this sample's shares; A_c = mean H(beta) / mean H(e) over the sites both measured; and the shift a 1 % loss
     of c's pattern would make at this sample's share of c, beta + f_c x 0.01 x (0.5 - mu_c) (the rule conductor_v3.stage_m_blood uses for
     neutrophils), so a small share shows as a small shift. Untared: the same-run tare against reference samples of the same specimen is the step
-    that makes A_c read 1 when healthy. Known from exploration (GRP-014, 2026-10-21): a loss at every one of a cell's sites is partly absorbed
+    that makes A_c read 1 when healthy. Known from exploration (GRP-014): a loss at every one of a cell's sites is partly absorbed
     into the Deconvolver's share of that cell, so A_c reads a loss smaller than planted; the record says so."""
     cells = [c for c, f in shares.items() if f is not None]
     out = dict(stage="M-atlas-mix", reading="Met-A for each cell, against " + ("the IAM Sequencing Atlas" if SEQ_ATLAS else "IAM-Atlas v2.1") + " in this sample's own cell shares", flag=_flag(), cells=[],
@@ -673,28 +673,28 @@ def read_in_mix(beta, shares, counts=None, specific=None):
     if specific is not None: out.update(sites_rule=f"specific_sites: Met-A's site rule and at least {specific} from every other panel cell (development, 39.9)")
     for c in cells:
         try: S = identity_sites(c) if specific is None else specific_sites(c, [k for k in cells if k != c], specific)
-        except KeyError:   # 2026-11-04: a cell outside IAM-Atlas v2.1 (e.g. the provisional megakaryocytes): no identity sites; named, and the other cells read
+        except KeyError:   # a cell outside IAM-Atlas v2.1 (e.g. the provisional megakaryocytes): no identity sites; named, and the other cells read
             out["cells"].append(dict(cell=c, share=round(float(shares[c]), 4), n_identity_sites=0, A=None, reason="not a cell of IAM-Atlas v2.1, where Met-A's identity sites are chosen")); continue
         r = dict(cell=c, share=round(float(shares[c]), 4), n_identity_sites=len(S), A=None)
-        if float(shares[c]) < NOT_FOUND_SHARE:   # 2026-10-24: read and flagged, never presented as that cell's reading
+        if float(shares[c]) < NOT_FOUND_SHARE:   # read and flagged, never presented as that cell's reading
             r["not_found_flag"] = (f"the IAM-Deconvolver found {float(shares[c]):.1%} of this cell in the sample, so its identity sites here carry "
                                    "other cells' DNA: this number is not a reading of this cell")
         if len(S) < (1 if specific is None else 200): r["reason"] = f"{len(S)} sites meet the site rule" + ("" if specific is None else f" with {specific} from every other cell (at least 200 needed)"); out["cells"].append(r); continue
-        # 2026-10-22: the expectation is mixed over the cells with an atlas value at each site, renormalized, and a site is kept when those cells
+        # the expectation is mixed over the cells with an atlas value at each site, renormalized, and a site is kept when those cells
         # hold at least MIX_COVER of the shares (on the full 79-cell panel a single small cell without a value had dropped about half the sites)
         MU = pd.concat([_col("mu", k).reindex(S).rename(k) for k in cells], axis=1); F = pd.Series({k: float(shares[k]) for k in cells})
         have = MU.notna(); cover = have.mul(F, axis=1).sum(1) / _cover_den(F)
         e = _lab(MU.fillna(0.0).mul(F, axis=1).sum(1) / have.mul(F, axis=1).sum(1).where(cover > 0)); x = beta.reindex(S); mu = _col("mu", c).reindex(S)
-        if counts is not None and not SEQ_ATLAS: e = seq_units(e).where(e.notna())   # 2026-10-28: the mixed expectation in sequencing units on sequencing
+        if counts is not None and not SEQ_ATLAS: e = seq_units(e).where(e.notna())   # the mixed expectation in sequencing units on sequencing
         ok = x.notna() & e.notna() & mu.notna() & (cover >= MIX_COVER)
         _rmin = READ_COVER_MIN_SEQ if counts is not None else READ_COVER_MIN
-        if ok.sum() < _rmin * len(S):   # 2026-10-23 (author: read and flag): withheld only below half (a tenth on sequencing); above that and below RULE's 90 %, read and flagged
+        if ok.sum() < _rmin * len(S):   # withheld only below half (a tenth on sequencing); above that and below RULE's 90 %, read and flagged
             r["reason"] = f"only {int(ok.sum())} of {len(S)} identity sites measured (at least {_rmin:.0%} needed to read)"; out["cells"].append(r); continue
         if ok.sum() < RULE["coverage_min"] * len(S): r["coverage_flag"] = f"read on {int(ok.sum())} of {len(S)} identity sites ({ok.sum() / len(S):.0%}; below the {RULE['coverage_min']:.0%} of the commissioned rule)"
         he = float(_H(e[ok]).mean()); _xr = None
         if counts is not None:   # sequencing: the expectation at each site's own read count (40.3)
             _n = pd.Series(counts).reindex(e[ok].index).fillna(0).astype("int64").to_numpy(); he = float(np.nanmean(expected_H_spread(e[ok].to_numpy(), _n, _spread(cells, F, e[ok].index).to_numpy()) if SPREAD else expected_H_counts(e[ok].to_numpy(), _n)))   # edit 286
-            if SELFCAL is not None:   # 2026-11-10 (development, --seq-self-cal): the found cell's own correction (its atlas column without the atlas's end
+            if SELFCAL is not None:   # (development, --seq-self-cal): the found cell's own correction (its atlas column without the atlas's end
                 # calls, moved by this library's measured end error) applied to the mixed expectation; exact for a sorted sample, an approximation in a mix
                 _sc = self_calibrated(c, mu[ok], counts, SELFCAL)
                 if _sc.get("q") is not None:
@@ -702,24 +702,24 @@ def read_in_mix(beta, shares, counts=None, specific=None):
                     e_cal = (e[ok] + (_q - mu[ok])).clip(0.0, 1.0); _he_exp = float(np.nanmean(expected_H_counts(e_cal.to_numpy(), _n)))
                     _sc["A_without"] = round(float(_H(x[ok]).mean() / _he0), 5)   # the same reading against the expectation without the calibration
                     _sc["A_expectation_side"] = round(float(_H(x[ok]).mean() / _he_exp), 5)   # the library's error put into the expectation
-                    # 2026-11-10, after the first synthetic (a ratio of disorders moves unequally when the same error is added to a library that departs
+                    # after the first synthetic (a ratio of disorders moves unequally when the same error is added to a library that departs
                     # from 1 and to its expectation): each site's calls moved back by the library's own end share times its measured excess on that
                     # site's side, read against the atlas's inner level (no end calls on either side)
                     _x_dat = (x[ok] - (_q - _p)).clip(1e-6, 1 - 1e-6); _e_in = (e[ok] + (_p - mu[ok])).clip(0.0, 1.0)
                     _he_dat = float(np.nanmean(expected_H_counts(_e_in.to_numpy(), _n))); _sc["A_data_side"] = round(float(_H(_x_dat).mean() / _he_dat), 5)
-                    # 2026-11-10, after the second synthetic (a level shift cannot undo an error that flips whole reads at a few sites): the
+                    # after the second synthetic (a level shift cannot undo an error that flips whole reads at a few sites): the
                     # disorder the library's end error adds, in expectation under counting (expectation with it minus without it), taken out of
                     # the observed disorder; the rest read against the atlas's inner level
                     _A_ent = float((_H(x[ok]).mean() - (_he_exp - _he_dat)) / _he_dat); _sc["A_disorder_side"] = round(_A_ent, 5)
-                    # 2026-11-10 (fourth form): every found cell's inner level mixed in the sample's shares, the library's end error flipping calls in
+                    # (fourth form): every found cell's inner level mixed in the sample's shares, the library's end error flipping calls in
                     # proportion to each state's share at each site (mix_forward)
                     _e4in, _e4 = mix_forward(e[ok].index, cells, shares, counts, SELFCAL, (_sc.get("unmarked") or {}).get("excess", 0.0), (_sc.get("marked") or {}).get("excess", 0.0))
                     _ok4 = _e4.notna().to_numpy()
                     _he4 = float(np.nanmean(expected_H_counts(_e4.fillna(e[ok]).to_numpy(), _n))); _sc["A_mix_forward"] = round(float(_H(x[ok]).mean() / _he4), 5)
                     _sc["mix_forward_sites"] = int(_ok4.sum())
-                    # 2026-11-11 (fifth form): the same mixed forward model with the library's two rates measured where every found cell agrees
+                    # (fifth form): the same mixed forward model with the library's two rates measured where every found cell agrees
                     _ar = agree_rates(cells, counts, SELFCAL, shares=shares); _sc["agree_rates"] = _ar
-                    if SELFCAL_REACH:   # 2026-11-12 (seventh form): both sides read past each side's reach, nothing corrected
+                    if SELFCAL_REACH:   # (seventh form): both sides read past each side's reach, nothing corrected
                         _rr, _why = reach_read(cells, shares, e[ok].index, mu[ok], x[ok], counts, SELFCAL, SELFCAL_REACH)
                         if _rr is None: _sc["A_reach"] = None; _sc["reach_reason"] = _why
                         else:
@@ -728,12 +728,12 @@ def read_in_mix(beta, shares, counts=None, specific=None):
                     if _ar.get("marked") is not None:
                         _e5in, _e5 = mix_forward(e[ok].index, cells, shares, counts, SELFCAL, _ar["unmarked"], _ar["marked"])
                         _he5 = float(np.nanmean(expected_H_counts(_e5.fillna(e[ok]).to_numpy(), _n))); _sc["A_agree"] = round(float(_H(x[ok]).mean() / _he5), 5)
-                    # 2026-11-12 (sixth form): the disorder the library's end error adds, computed at the library's own level at each site, with the end
+                    # (sixth form): the disorder the library's end error adds, computed at the library's own level at each site, with the end
                     # error measured at these sites in bins of the mixed atlas inner level; the rest read against the atlas's inner level mixed (_e4in)
                     _he6 = float(np.nanmean(expected_H_counts(_e4in.fillna(e[ok]).to_numpy(), _n)))
                     _ad6, _m6 = own_level_added(e[ok].index, counts, SELFCAL, _e4in.fillna(e[ok])); _sc["own_level"] = _m6
                     _sc["A_own_level"] = round(float((_H(x[ok]).mean() - _ad6) / _he6), 5)
-                    if SELFCAL_DUMP:   # 2026-11-12 (DEVELOPMENT, run_sample.py --seq-self-cal-dump): every site's inputs to the self-calibration, for diagnosis
+                    if SELFCAL_DUMP:   # (DEVELOPMENT, run_sample.py --seq-self-cal-dump): every site's inputs to the self-calibration, for diagnosis
                         _ix = e[ok].index; _sv = lambda k: pd.Series(SELFCAL[k]).reindex(_ix).fillna(0).astype("int64")
                         pd.DataFrame(dict(reads=pd.Series(counts).reindex(_ix).fillna(0).astype("int64"), end_reads=_sv("end_n"), end_marked=_sv("end_m"),
                                           all_marked=_sv("all_m"), level=x[ok], atlas_inner_mixed=_e4in.reindex(_ix), atlas_published_mixed=e[ok],
@@ -748,22 +748,22 @@ def read_in_mix(beta, shares, counts=None, specific=None):
         A = float(_H(_xr if _xr is not None else x[ok]).mean() / he)
         if SELFCAL_ENTROPY and not SELFCAL_MIX and (r.get("self_calibration") or {}).get("A_disorder_side") is not None: A = float(r["self_calibration"]["A_disorder_side"])
         if SELFCAL_OWN and (r.get("self_calibration") or {}).get("A_own_level") is not None: A = float(r["self_calibration"]["A_own_level"])
-        if SELFCAL_REACH and (r.get("self_calibration") or {}).get("A_reach") is not None: A = float(r["self_calibration"]["A_reach"])   # 2026-11-12: the seventh form
+        if SELFCAL_REACH and (r.get("self_calibration") or {}).get("A_reach") is not None: A = float(r["self_calibration"]["A_reach"])   # the seventh form
         xd = (x[ok] + float(shares[c]) * 0.01 * (0.5 - mu[ok])).clip(1e-6, 1 - 1e-6)
         _hx = np.asarray(_H(x[ok]), dtype="float64"); _he = np.asarray(_H(e[ok]), dtype="float64")
-        r["se_over_sites"] = round(float(np.sqrt(((_hx - A * _he) ** 2).sum()) / _he.sum()), 6)   # 2026-10-22: for the all-site comparison
+        r["se_over_sites"] = round(float(np.sqrt(((_hx - A * _he) ** 2).sum()) / _he.sum()), 6)   # for the all-site comparison
         r.update(A=round(A, 5), n_sites=int(ok.sum()), H_expectation=round(he, 5), expectation_rule=f"mixed over the cells with an atlas value; site kept at >= {MIX_COVER:.0%} of the shares",
                  shift_per_1pct_loss=round(float(_H(xd).mean() / he - A), 5), state="untared")
-        if counts is None: r["ceiling"] = {k: v for k, v in ceiling_reading(x[ok].to_numpy(), e[ok].to_numpy()).items() if k != "A"}   # 2026-10-23
-        else: r["ceiling"] = ceiling_counted(A, float(np.nanmean(expected_H_counts(np.full(len(_n), 0.5), _n)) / he), x[ok].to_numpy(), e[ok].to_numpy())   # 2026-11-02 (B8)
+        if counts is None: r["ceiling"] = {k: v for k, v in ceiling_reading(x[ok].to_numpy(), e[ok].to_numpy()).items() if k != "A"}   #
+        else: r["ceiling"] = ceiling_counted(A, float(np.nanmean(expected_H_counts(np.full(len(_n), 0.5), _n)) / he), x[ok].to_numpy(), e[ok].to_numpy())   # (B8)
         if counts is not None:   # derived held-site reading beside A (register S1 = A6)
             try: r.update(derived_held(x[ok].to_numpy(), _n, mu[ok].to_numpy()))
             except Exception as _e: r["derived_held_note"] = f"{type(_e).__name__}: {str(_e)[:120]}"
-        if counts is not None:   # 2026-11-02 (sequencing atlas checklist D7, the cell-count floor): copies of this cell behind the reading
+        if counts is not None:   # (sequencing atlas checklist D7, the cell-count floor): copies of this cell behind the reading
             _cp = float(shares[c]) * float(np.median(_n)); r["copies_per_site"] = round(_cp, 3); r["copies_behind_reading"] = round(float(shares[c]) * float(_n.sum()), 1)
             if _cp < COPY_FLOOR: r["below_cell_count_floor"] = (f"about {_cp:.2f} copies of this cell per site (its share {float(shares[c]):.3f} of {float(np.median(_n)):g} "
                                                                f"reads): fewer than {COPY_FLOOR:g}, so most sites carry none of this cell's DNA")
-        if COUNTED_MIX and counts is not None and SEQ_ATLAS and r.get("A") is not None:   # 2026-11-20 (edit 226): this cell's identity sites at a common depth
+        if COUNTED_MIX and counts is not None and SEQ_ATLAS and r.get("A") is not None:   # (edit 226): this cell's identity sites at a common depth
             _c = counted_mix(x[ok], counts, {kk: float(shares[kk]) for kk in cells}); r["counted"] = _c
             if _c.get("A") is not None: r["A_plugin"] = r["A"]; r["A"] = _c["A"]
         out["cells"].append(r)
@@ -771,11 +771,11 @@ def read_in_mix(beta, shares, counts=None, specific=None):
 
 
 def departure_in_mix(beta, shares, cell):
-    """The per-site departure behind Met-A for one cell of a mixed sample (development, 2026-10-22, for the globe's layer for each cell): at the
+    """The per-site departure behind Met-A for one cell of a mixed sample (development, for the globe's layer for each cell): at the
     cell's identity sites, H(beta) - H(e), e the atlas mixed in this sample's shares by read_in_mix's rule (MIX_COVER). A pd.Series by site id,
     or None when the cell has no identity sites. Positive: more disorder than this mix of reference cells holds there."""
     try: S = identity_sites(cell)
-    except KeyError: return None   # 2026-11-04: a cell outside IAM-Atlas v2.1 has no identity sites
+    except KeyError: return None   # a cell outside IAM-Atlas v2.1 has no identity sites
     if not S: return None
     cells = [c for c, f in shares.items() if f is not None]
     MU = pd.concat([_col("mu", k).reindex(S).rename(k) for k in cells], axis=1); F = pd.Series({k: float(shares[k]) for k in cells})
@@ -786,7 +786,7 @@ def departure_in_mix(beta, shares, cell):
 
 
 def read_in_mix_allsites(beta, shares):
-    """Met-A for each cell over EVERY IAM-Atlas v2.1 site (development, written 2026-10-22 before any comparison is run; author: "Met-A should be
+    """Met-A for each cell over EVERY IAM-Atlas v2.1 site (development, written before any comparison is run; 
     able to read 800K sites so long as they correspond to the cells in the atlas"). For cell c, each site s counts by how much a loss of c's
     pattern would move it, the chain's own shift rule (conductor_v3.stage_m_blood): w_s = f_c x |0.5 - mu_c,s|. Nothing is chosen or fitted:
     a site c does not hold firmly, or where c is a small share, counts for little by itself. A_c = sum w H(beta) / sum w H(e), e the atlas mixed
@@ -836,8 +836,8 @@ def _genome_order(ids):
     p = _cache["pos"].reindex(pd.Index(ids)); k = p.notna().to_numpy(); return list(pd.Index(ids)[k][np.argsort(p.to_numpy()[k])])
 
 def cscore_in_mix(beta, shares, deps=None):
-    """The C-Score for each cell found in a mixed sample, and for the whole genome (development, written 2026-10-23 before it runs; plan 41.2,
-    41.3; author: 'I wish we had the C-Scores wired in ... they could potentially shine here'). For each cell c with a share of at least
+    """The C-Score for each cell found in a mixed sample, and for the whole genome (development, written before it runs; plan 41.2,
+    41.3;). For each cell c with a share of at least
     any share the IAM-Deconvolver found (the instrument says what is there; below CS_FLAG_SHARE the C is flagged, not withheld): its departure map at its identity sites (departure_in_mix: H(beta) - H(e), e the atlas mixed in this sample's own shares, the map
     the globe's layer for c draws), in genome order, read by the commissioned C-Score's statistic (_clustering, blocks of 10). Whole genome: the
     same at every atlas site the sample measured, e mixed by read_in_mix's rule. Untared: the commissioned C-Score reads after a same-run tare
@@ -862,14 +862,14 @@ def cscore_in_mix(beta, shares, deps=None):
     dw = pd.Series(np.asarray(_H(x[ok]), dtype="float64") - np.asarray(_H(e[ok]), dtype="float64"), index=x[ok].index)
     C = _clustering(dw.reindex(_genome_order(dw.index)).to_numpy()) if len(dw) >= 10 * CS_BLOCK else None
     out["whole_genome"] = dict(C=None if C is None else round(C, 4), n_sites=int(len(dw)))
-    if C is not None:   # 2026-10-25 (DEV-CSCORE-LIMIT-01, development): the map's correlation between neighboring sites, lags 1-9, in genome order
+    if C is not None:   # (DEV-CSCORE-LIMIT-01, development): the map's correlation between neighboring sites, lags 1-9, in genome order
         z = dw.reindex(_genome_order(dw.index)).to_numpy(); z = z - z.mean()
         out["whole_genome"]["neighbor_corr"] = [round(float(np.corrcoef(z[:-k], z[k:])[0, 1]), 4) for k in range(1, CS_BLOCK)]
     return out
 
 
 def cscore_whole_departures(beta, shares):
-    """2026-11-19 (edit 177): the whole-genome departure map behind cscore_in_mix's whole_genome C, in genome order, for the sky plate
+    """(edit 177): the whole-genome departure map behind cscore_in_mix's whole_genome C, in genome order, for the sky plate
     on sequencing (the same lines as cscore_in_mix; the smoke test checks _clustering of this map equals that C). None if too few sites."""
     cells = [c for c, f in shares.items() if f is not None]
     if not cells: return None
@@ -882,7 +882,7 @@ def cscore_whole_departures(beta, shares):
 
 
 
-# ---- cancer's own territories (2026-10-23; DEVELOPMENT, plan 48; author: 'we know what is missing and we can find it') ---------------------
+# ---- cancer's own territories (DEVELOPMENT, plan 48) ---------------------
 # Met-A's identity sites are by rule at healthy 0.05-0.25 or 0.75-0.95 in the cell, so neither place early cancer acts is read by it. Two fixed
 # rules on IAM-Atlas v2.1, over the sites measured in all 79 cell types; nothing is chosen by hand and nothing is fitted:
 TERR_RULES = dict(islands="unmarked in every cell type: the highest of the 79 values below 0.2 (where Polycomb-island gains fall)",
@@ -907,7 +907,7 @@ def territory_sets():
     _cache["terr"] = out; return out
 
 def ceiling_reading(xs, es, w=None):
-    """Distance to the entropy ceiling (development, 2026-10-23; author: 'adding this so we can start collecting data'; CANON/foundation.json
+    """Distance to the entropy ceiling (development,; CANON/foundation.json
     entry entropy_ceiling; DEV-CEILING-AUDIT-01). Derived, nothing fitted. A site's entropy peaks at 1 bit at beta = 0.5, so a reading of the
     form A = sum w H(beta) / sum w H(e) can rise no higher than its saturation A_sat = sum w / sum w H(e) (every site at 1 bit). Reported:
     A_sat; distance_to_ceiling = (A_sat - A) / (A_sat - 1), 1 at the healthy expectation and 0 at the ceiling; headroom_used = 1 - that;
@@ -929,7 +929,7 @@ def ceiling_reading(xs, es, w=None):
                 past_entropy_ceiling=None if m is None else bool(m < 0.5), rule="(A_sat - A) / (A_sat - 1); A_sat = sum w / sum w H(e)")
 
 def ceiling_counted(A, A_sat, x, e):
-    """2026-11-02 (sequencing atlas checklist B8, development): the distance to the entropy ceiling on sequencing, where the reading is counted.
+    """(sequencing atlas checklist B8, development): the distance to the entropy ceiling on sequencing, where the reading is counted.
     A_sat is the reading the sample would give if every site's true level were one half, read at the sample's own reads by the same
     expectation as A (derived, nothing fitted); the rest as ceiling_reading: distance (A_sat - A) / (A_sat - 1), 1 at the healthy expectation
     and 0 at the ceiling; headroom used; the share of sites whose level has crossed one half from its healthy side."""
@@ -952,26 +952,26 @@ def territory_reading(beta, shares, counts=None):
         idx = pd.Index(S).intersection(x.dropna().index)
         MU = pd.concat([_col("mu", k).reindex(idx).rename(k) for k in cells], axis=1); have = MU.notna()
         cover = have.mul(F, axis=1).sum(1) / _cover_den(F); e = _lab(MU.fillna(0.0).mul(F, axis=1).sum(1) / have.mul(F, axis=1).sum(1).where(cover > 0))
-        if counts is not None and not SEQ_ATLAS: e = seq_units(e).where(e.notna())   # 2026-10-28: the expectation in sequencing units on sequencing
+        if counts is not None and not SEQ_ATLAS: e = seq_units(e).where(e.notna())   # the expectation in sequencing units on sequencing
         ok = e.notna() & (cover >= MIX_COVER); xs, es = x.reindex(idx)[ok], e[ok]; r = dict(set_size=len(S), measured=int(ok.sum()), A=None)
         if ok.sum() < 500: r["reason"] = f"only {int(ok.sum())} of {len(S)} sites measured"; out["sets"][name] = r; continue
         hx = np.asarray(_H(xs), dtype="float64"); he = _he(es, counts, _spread(cells, F, es.index) if (SPREAD and counts is not None) else None); A = float(hx.mean() / he.mean())   # edit 286
-        if TERR_SITE_OUT:   # 2026-11-01 (development, run_sample.py --terr-sites): each territory site's reads, levels and disorder, and the main cell's level
+        if TERR_SITE_OUT:   # (development, run_sample.py --terr-sites): each territory site's reads, levels and disorder, and the main cell's level
             _n3 = pd.Series(counts).reindex(es.index).fillna(0).astype("int64").to_numpy() if counts is not None else np.zeros(len(es), "int64")
             _T = pd.DataFrame(dict(site=es.index, reads=_n3, sample_level=xs.to_numpy(), expected_level=es.to_numpy(), H_measured=hx, H_expected=he))
             _T["own_cell_level"] = MU[F.idxmax()].reindex(es.index).to_numpy(); _tp = TERR_SITE_OUT.replace(".csv.gz", f"_{name}.csv.gz")
             _T.to_csv(_tp, index=False, compression="gzip"); r["sites_table"] = os.path.basename(_tp)
         r["ceiling"] = ceiling_reading(xs.to_numpy(), es.to_numpy()) if counts is None else \
-            ceiling_counted(A, float(np.mean(_he(pd.Series(0.5, index=es.index), counts)) / he.mean()), xs.to_numpy(), es.to_numpy())   # 2026-11-02 (B8): counted on sequencing
+            ceiling_counted(A, float(np.mean(_he(pd.Series(0.5, index=es.index), counts)) / he.mean()), xs.to_numpy(), es.to_numpy())   # (B8): counted on sequencing
         se = float(np.std(hx - A * he, ddof=1) / np.sqrt(len(hx)) / he.mean()); d = (xs - es).to_numpy()
         r.update(A=round(A, 5), se_over_sites=round(se, 6), level_change=round(float(d.mean()), 5), level_change_se=round(float(d.std(ddof=1) / np.sqrt(len(d))), 6),
                  coverage=round(ok.sum() / len(S), 4), state="untared")
-        if name == "islands" and TERR_COUNTED and counts is not None and SEQ_ATLAS:   # 2026-11-01 (development): the expectation from the reference's own reads
+        if name == "islands" and TERR_COUNTED and counts is not None and SEQ_ATLAS:   # (development): the expectation from the reference's own reads
             c_ = islands_counted(xs, counts, {kk: float(F[kk]) for kk in cells})
             r["counted"] = c_
             if c_.get("A") is not None:
-                r["A_plugin"] = r["A"]; r["A"] = c_["A"]; r["ceiling"] = ceiling_counted(c_["A"], c_.get("A_sat"), xs.to_numpy(), es.to_numpy())   # 2026-11-02 (B8)
-        elif COUNTED_MIX and counts is not None and SEQ_ATLAS:   # 2026-11-20 (edit 226): the domains (and the islands, when not read by islands_counted) at a common depth
+                r["A_plugin"] = r["A"]; r["A"] = c_["A"]; r["ceiling"] = ceiling_counted(c_["A"], c_.get("A_sat"), xs.to_numpy(), es.to_numpy())   # (B8)
+        elif COUNTED_MIX and counts is not None and SEQ_ATLAS:   # (edit 226): the domains (and the islands, when not read by islands_counted) at a common depth
             _c = counted_mix(xs, counts, {kk: float(F[kk]) for kk in cells}); r["counted"] = _c
             if _c.get("A") is not None: r["A_plugin"] = r["A"]; r["A"] = _c["A"]
         out["sets"][name] = r
@@ -1009,32 +1009,32 @@ def _spread(cells, F, idx):
     w = have.mul(Fk, axis=1); w = w.div(w.sum(1).where(w.sum(1) > 0), axis=0)
     return (w.pow(2) * SD.fillna(0.0).pow(2)).sum(1)
 
-def _he(es, counts, v=None):   # 2026-10-23: the healthy expectation of H, at each site's own read count on sequencing (expected_H_counts), else H(e)
+def _he(es, counts, v=None):   # the healthy expectation of H, at each site's own read count on sequencing (expected_H_counts), else H(e)
     if counts is None: return np.asarray(_H(es), dtype="float64")
     n = pd.Series(counts).reindex(es.index).fillna(0).astype("int64").to_numpy()
     if SPREAD and v is not None: return np.asarray(expected_H_spread(es.to_numpy(), n, pd.Series(v).reindex(es.index).fillna(0.0).to_numpy()), dtype="float64")   # edit 286
     return np.asarray(expected_H_counts(es.to_numpy(), n), dtype="float64")
 
-TERR_COUNTED = False   # 2026-11-01 (development, run_sample.py --terr-counted): the islands' expectation from the reference's own reads (expected_H_mix_counts)
+TERR_COUNTED = False   # (development, run_sample.py --terr-counted): the islands' expectation from the reference's own reads (expected_H_mix_counts)
 TERR_HALF = None       # the donor half the islands are read against (run_sample.py --seq-ref-half); None: every donor
 TERR_M = 20            # stated: both sides taken to a common depth of at most 20 reads, drawn without replacement, so the exact expectation stays cheap
 TERR_SHARE_MIN = 0.01  # stated: cells holding at least 1 % of the sample, their shares renormalized
 
-FLOOR_EQUAL = False   # 2026-11-02 (run_sample.py --floor-equal; development): read the sample and its reference at a common library floor
+FLOOR_EQUAL = False   # (run_sample.py --floor-equal; development): read the sample and its reference at a common library floor
 SAMPLE_FLOOR = None   # the sample's own floor (stage_seq_atlas.library_floor, unmarked side), set by the one command before the readings
-FLOOR_CLASS = False   # 2026-11-07 (run_sample.py --floor-class; development): the floor of the sample and of its reference each measured at the
+FLOOR_CLASS = False   # (run_sample.py --floor-class; development): the floor of the sample and of its reference each measured at the
                       # very islands read, where the sample's own mix expects them unmarked, then both read at the higher (as FLOOR_EQUAL). Why: the
                       # islands take the whole floor in outside laboratories (1.001, 18 libraries) and in plasma (1.005) but 0.291 of it in the atlas's
                       # own laboratory (floor_by_site_class, 11-03 and 11-07), so a floor measured at the floor sites is not the islands' floor.
 CLASS_UNMARKED = 0.01   # stated: an island is unmarked for this purpose when the mix's pooled reference level there is at most 1 %
 
-COUNTED_MIX = False   # 2026-11-20 (run_sample.py --seq-counted-mix; on with --seq-half-cols; development): Met-A for the whole sample, each cell in the mix and the
+COUNTED_MIX = False   # (run_sample.py --seq-counted-mix; on with --seq-half-cols; development): Met-A for the whole sample, each cell in the mix and the
                       # domains read with the expectation from the reference's own reads at a common depth (counted_mix), as the islands already are (islands_counted).
                       # Why: a held-out half holds one library per cell; its pooled level, taken as exact, sits at 0 or 1 where it has few reads (canary GSM5652179, 11-20:
                       # whole sample 0.966 -> 1.240, own cell 1.038 -> 0.761 against one half, sorted-cell Met-A, already depth-matched, unchanged at 0.9507).
 
 def _cnt(cell, idx):
-    """2026-11-20 (counted_mix): one cell's reference reads at the given sites, methylated and total (NaN where none), from the sequencing atlas columns in use
+    """(counted_mix): one cell's reference reads at the given sites, methylated and total (NaN where none), from the sequencing atlas columns in use
     (the held-out half when --seq-half-cols is given)."""
     import pyarrow.parquet as pq
     k = ("cnt", cell, SEQ_ATLAS)
@@ -1052,7 +1052,7 @@ def _cnt(cell, idx):
     return g[0].reindex(idx).to_numpy(), g[1].reindex(idx).to_numpy()
 
 def counted_mix(xs, counts, F, w=None, Mk=None, Nk=None, m_max=None):
-    """2026-11-20 (derived, nothing fitted; the islands' rule, islands_counted, for any set of sites): the sample's disorder and a healthy sample of this mix's
+    """(derived, nothing fitted; the islands' rule, islands_counted, for any set of sites): the sample's disorder and a healthy sample of this mix's
     expected disorder, both at a common depth m at each site, the smallest of the sample's reads, m_max and every kept cell's reference reads. The sample's own k of n reads are drawn down to m without replacement (thin_H);
     the expectation draws each of the m reads from a cell of the mix (shares F, cells under TERR_SHARE_MIN dropped and the rest renormalized) and from that cell's
     reference reads without replacement (expected_H_mix_counts; with one cell, thin_H of the reference's own reads). No level is taken as exact. A = sum w hm /
@@ -1080,7 +1080,7 @@ def counted_mix(xs, counts, F, w=None, Mk=None, Nk=None, m_max=None):
                 expectation="each read from a cell of the mix, drawn without replacement from that cell's reference reads; the sample's reads drawn down to the same depth (counted_mix)")
 
 def _Hj(m, u=0.0):
-    """2026-11-02 (the laboratory floor; derived, nothing fitted): the disorder of j methylated of m reads, j = 0..m, after each of the m - j
+    """(the laboratory floor; derived, nothing fitted): the disorder of j methylated of m reads, j = 0..m, after each of the m - j
     unmethylated reads is turned methylated with probability u (a library's floor raised by u): sum over t of Binomial(t; m - j, u) H((j + t) / m).
     u = 0 gives H(j / m) itself."""
     from scipy.stats import binom
@@ -1095,11 +1095,11 @@ def floor_raise(f_low, F):
 def thin_H(k, n, m, u=0.0):
     """The exact expected disorder of k methylated of n reads drawn down to m reads without replacement (H(k/n) itself when m == n)."""
     from scipy.stats import hypergeom
-    k = np.asarray(k, "int64"); n = np.asarray(n, "int64"); j = np.arange(m + 1); Hj = _Hj(m, u)   # 2026-11-02: u raises the floor (FLOOR_EQUAL)
+    k = np.asarray(k, "int64"); n = np.asarray(n, "int64"); j = np.arange(m + 1); Hj = _Hj(m, u)   # u raises the floor (FLOOR_EQUAL)
     return np.nan_to_num(hypergeom.pmf(j[None, :], n[:, None], k[:, None], m)) @ Hj
 
 def expected_H_mix_counts(Mk, Nk, F, m, block=8000, u=0.0):
-    """2026-11-01 (derived, nothing fitted): the expected disorder, at m reads, of a healthy sample of this mix, from each cell's reference reads
+    """(derived, nothing fitted): the expected disorder, at m reads, of a healthy sample of this mix, from each cell's reference reads
     (Mk methylated of Nk, sites x cells; F the cells' shares). Each of the m reads comes from cell k with probability F_k and is one of that
     cell's reference reads drawn without replacement; a subset of independent reads is itself independent, so this is an exactly unbiased
     estimate, with no level treated as exact. Where a cell has fewer than the reads drawn from it, the binomial at its own m/N (stated: the
@@ -1107,7 +1107,7 @@ def expected_H_mix_counts(Mk, Nk, F, m, block=8000, u=0.0):
     from scipy.stats import hypergeom, binom
     import math
     Mk = np.asarray(Mk, "float64"); Nk = np.asarray(Nk, "float64"); F = np.asarray(F, "float64"); S, K = Mk.shape
-    j = np.arange(m + 1); Hj = _Hj(m, u); lg = np.array([math.lgamma(a + 1) for a in range(m + 1)]); out = np.empty(S)   # 2026-11-02: u raises the floor
+    j = np.arange(m + 1); Hj = _Hj(m, u); lg = np.array([math.lgamma(a + 1) for a in range(m + 1)]); out = np.empty(S)   # u raises the floor
     for s0 in range(0, S, block):
         sl = slice(s0, min(S, s0 + block)); W = np.zeros((sl.stop - sl.start, m + 1, m + 1)); W[:, 0, 0] = 1.0
         for k in range(K):
@@ -1144,9 +1144,9 @@ def islands_counted(xs, counts, F):
     Mk, Nk = got; n = pd.Series(counts).reindex(xs.index).fillna(0).astype("int64").to_numpy(); k = np.rint(xs.to_numpy() * n).astype("int64")
     ok = (Nk >= 1).all(1) & (n >= 1); m = np.minimum(n, TERR_M); hm = np.full(len(n), np.nan); he = np.full(len(n), np.nan)
     us = ur = 0.0; fl = None
-    if FLOOR_CLASS and ok.any():   # 2026-11-07: both floors counted at the islands read, where the mix expects them unmarked
+    if FLOOR_CLASS and ok.any():   # both floors counted at the islands read, where the mix expects them unmarked
         with np.errstate(all="ignore"): lev = (np.where(Nk > 0, Mk / np.maximum(Nk, 1), 0.0) * Fk.to_numpy()[None, :]).sum(1)
-        # 2026-11-07 (class-floor synthetic not met: the islands the mix expects unmarked still hold real low methylation, which the first
+        # (class-floor synthetic not met: the islands the mix expects unmarked still hold real low methylation, which the first
         # version counted as false calls): only the library-floor sites inside islands, where every cell of the atlas is unmarked
         um = ok & np.asarray(pd.Index(xs.index).isin(_floor_probes()))
         if um.sum() >= 100:
@@ -1154,7 +1154,7 @@ def islands_counted(xs, counts, F):
             Fc = max(fs, fr); us, ur = floor_raise(fs, Fc), floor_raise(fr, Fc)
             fl = dict(measured_at="the library-floor sites inside the islands read (every cell unmarked)", sites=int(um.sum()), sample=round(fs, 6), reference=round(fr, 6), common=round(Fc, 6))
         else: fl = dict(measured_at="the islands read", sites=int(um.sum()), reason="under 100 unmarked islands; no class floor applied")
-    elif FLOOR_EQUAL and SAMPLE_FLOOR is not None:   # 2026-11-02: the sample and the reference half's pooled reads at their common floor
+    elif FLOOR_EQUAL and SAMPLE_FLOOR is not None:   # the sample and the reference half's pooled reads at their common floor
         fr = _SQt.half_floor(TERR_HALF)
         if fr is not None:
             Fc = max(float(SAMPLE_FLOOR), fr); us, ur = floor_raise(SAMPLE_FLOOR, Fc), floor_raise(fr, Fc)
@@ -1162,13 +1162,13 @@ def islands_counted(xs, counts, F):
     for mm in np.unique(m[ok]):
         s = ok & (m == mm); hm[s] = thin_H(k[s], n[s], int(mm), us); he[s] = expected_H_mix_counts(Mk[s], Nk[s], Fk.to_numpy(), int(mm), u=ur)
     g = ok & np.isfinite(he) & (he > 0) if ok.any() else ok
-    hs = np.full(len(n), np.nan)   # 2026-11-02 (B8): the same thinning of a sample at one half at every site, for the counted ceiling
+    hs = np.full(len(n), np.nan)   # (B8): the same thinning of a sample at one half at every site, for the counted ceiling
     for mm in np.unique(m[g]):
         s = g & (m == mm); hs[s] = thin_H(np.rint(0.5 * n[s]).astype("int64"), n[s], int(mm), us)
     return dict(A=round(float(hm[g].sum() / he[g].sum()), 5) if g.any() else None, A_sat=round(float(hs[g].sum() / he[g].sum()), 5) if g.any() else None, sites=int(g.sum()), left_out=int((~ok).sum()), cells=[(c, round(float(f), 4)) for c, f in Fk.items()],
                 half=TERR_HALF, common_depth_max=TERR_M, floor=fl, expectation="each read from a cell of the mix, drawn without replacement from that cell's reference reads (expected_H_mix_counts)")
 
-TERR_SITE_OUT = None   # 2026-11-01: a path (NAME_terr_sites.csv.gz); when set, territory_reading() writes each set's per-site table (run_sample.py --terr-sites)
+TERR_SITE_OUT = None   # a path (NAME_terr_sites.csv.gz); when set, territory_reading writes each set's per-site table (run_sample.py --terr-sites)
 RULER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Stage_T", "atlas_ruler_v1.json")
 GH_NODES = 20   # Gauss-Hermite points for the expectation over the array's noise (stated; 20 is exact to well below the reading's own error)
 
@@ -1177,7 +1177,7 @@ def _ruler():
         import json as _j; R = _j.load(open(RULER)); _cache["ruler"] = (pd.Series(R["design"]), {k: list(v) for k, v in R["sets"].items()}, R["ref_anchors"])
     return _cache["ruler"]
 
-LINE_CENSORED = False   # 2026-11-07 (run_sample.py --line-censored; development, DEV-METAA-HEALTHY-01 synthetic test 3): the array's line measured
+LINE_CENSORED = False   # (run_sample.py --line-censored; development, DEV-METAA-HEALTHY-01 synthetic test 3): the array's line measured
                         # with readings at exactly 0 or 1 counted as censored (known only to be at or beyond the bound), not as values
 
 def _line_censored(x, e, a0, b0, s0):
@@ -1194,13 +1194,13 @@ def _line_censored(x, e, a0, b0, s0):
     r = minimize(nll, [a0, b0, np.log(max(s0, 1e-4))], method="Nelder-Mead", options=dict(xatol=1e-7, fatol=1e-7, maxiter=4000))
     return float(r.x[0]), float(r.x[1]), float(np.exp(r.x[2]))
 
-LINE_WIDE = False   # 2026-11-08 (run_sample.py --line-wide; development, DEV-METAA-HEALTHY-01 width diagnostic): the array's line measured on every
+LINE_WIDE = False   # (run_sample.py --line-wide; development, DEV-METAA-HEALTHY-01 width diagnostic): the array's line measured on every
                     # site this sample's own mix holds firmly (below 0.05 or above 0.95), the identity sites of the cells found set aside, instead of
                     # only the ruler's anchors (held so in all 79 cells). Offline on the width synthetic's people: the anchors' line moves from person
                     # to person by about 0.0004 in slope (each person's own small differences at about 8,000 anchors), which moves a cell's Met-A by
                     # about 0.25 %, three times the healthy spread between people; on about 110,000 firmly held sites the slope moves by 0.00006.
 def array_blur(xs, es, exclude=None):
-    """The array's own straight line and noise, per probe design (development, DEV-METAA-HEALTHY-01; 2026-10-24). At the atlas ruler's anchor
+    """The array's own straight line and noise, per probe design (development, DEV-METAA-HEALTHY-01). At the atlas ruler's anchor
     sites (held below about 0.05 or above about 0.95 in every one of the 79 cell types): the line x = a + b e through the means of the array's
     low and high anchors against the atlas's means there, and the noise s = 1.4826 x the median absolute residual from that line. Measured on
     the array, nothing fitted to any reading."""
@@ -1215,12 +1215,12 @@ def array_blur(xs, es, exclude=None):
         if not (eh - el) > 0.5: continue
         b_ = float((xh - xl) / (eh - el)); a_ = float(xl - b_ * el); res = pd.concat([xs[lo], xs[hi]]) - (a_ + b_ * pd.concat([es[lo], es[hi]]))
         s_ = float(1.4826 * np.median(np.abs(res - np.median(res))))
-        if LINE_CENSORED:   # 2026-11-07: readings at 0 or 1 counted as censored
+        if LINE_CENSORED:   # readings at 0 or 1 counted as censored
             ix = lo.append(hi); a_, b_, s_ = _line_censored(xs[ix].to_numpy(), es[ix].to_numpy(), a_, b_, s_)
         out[d] = dict(a=round(a_, 5), b=round(b_, 5), s=round(s_, 5), anchors=int(len(lo) + len(hi))) | ({"line": "censored"} if LINE_CENSORED else {}) | ({"sites": "firmly held in this mix"} if LINE_WIDE else {})
     return out
 
-def predicted_healthy(xs, es, w, blur=None, min_sites=10000, exclude=None):   # 2026-11-07: min_sites (a cell's identity sites are at most 6,000; cell_prediction passes 500, the by-place readings' floor)
+def predicted_healthy(xs, es, w, blur=None, min_sites=10000, exclude=None):   # min_sites (a cell's identity sites are at most 6,000; cell_prediction passes 500, the by-place readings' floor)
     """Met-A's healthy middle line predicted from the array itself (development, DEV-METAA-HEALTHY-01). At each site, the disorder this array
     would show if the sample were exactly the atlas in its own mix: E[H(clip(a_d + b_d e + noise, 0, 1))] over noise N(0, s_d^2), by
     Gauss-Hermite quadrature, with d the site's probe design; A_pred = sum w E[H] / sum w H(e). A reference sample should read A / A_pred = 1."""
@@ -1237,11 +1237,11 @@ def predicted_healthy(xs, es, w, blur=None, min_sites=10000, exclude=None):   # 
     if k.sum() < min_sites: return dict(reason=f"only {int(k.sum())} sites carry a recorded probe design", blur=blur)
     return dict(A_pred=round(float((w[k] * EH[k]).sum() / (w[k] * he[k]).sum()), 5), sites=int(k.sum()), blur=blur)
 
-PRED_RAW = False   # 2026-11-07 (run_sample.py --pred-raw; development, DEV-METAA-HEALTHY-01 test 6's capture): the healthy prediction of an
+PRED_RAW = False   # (run_sample.py --pred-raw; development, DEV-METAA-HEALTHY-01 test 6's capture): the healthy prediction of an
                   # array read on the array's own values even when the whole-sample reading is on the atlas ruler (--full-chain turns the
                   # ruler on; measuring the array's line again on ruler-mapped values handles its blur twice)
 def read_whole(beta, shares, counts=None, raw=None):
-    """Met-A for the whole sample over EVERY IAM-Atlas v2.1 site (development, 2026-10-23; author: 'adjust Met-A to read from the entire
+    """Met-A for the whole sample over EVERY IAM-Atlas v2.1 site (development, 
     IAM-Atlas'). One reading per sample: e = the atlas mixed in the sample's own shares (read_in_mix's rule, MIX_COVER); each site counts by how
     firmly a reference sample of this mix holds it, w = |0.5 - e| (a site held near 0 or 1 counts most, a half-held one least; nothing chosen,
     nothing fitted); A = sum w H(beta) / sum w H(e). Reported with the shift a 1 % loss of the whole held pattern would make, the reading's
@@ -1257,10 +1257,10 @@ def read_whole(beta, shares, counts=None, raw=None):
     cover = have.mul(F, axis=1).sum(1) / _cover_den(F); e = _lab(MU.fillna(0.0).mul(F, axis=1).sum(1) / have.mul(F, axis=1).sum(1).where(cover > 0))
     ok = e.notna() & (cover >= MIX_COVER); xs, es = x.reindex(idx)[ok], e[ok]
     _ab = absent_cells(cells)
-    if _ab: out["absent_from_ruler"] = {k: round(float(F[k]), 4) for k in _ab}   # 2026-11-09: cells with no column at these sites, set aside from the cover
+    if _ab: out["absent_from_ruler"] = {k: round(float(F[k]), 4) for k in _ab}   # cells with no column at these sites, set aside from the cover
     if ok.sum() < 10000: out["reason"] = f"only {int(ok.sum())} sites with an expectation"; return out
     w = np.abs(0.5 - es.to_numpy()); hx = np.asarray(_H(xs), dtype="float64"); he = _he(es, counts, _spread(cells, F, es.index) if (SPREAD and counts is not None) else None)   # edit 286
-    if WHOLE_SITE_OUT:   # 2026-10-31 (development, run_sample.py --whole-sites): every site's level, expectation, reads, weight and disorder
+    if WHOLE_SITE_OUT:   # (development, run_sample.py --whole-sites): every site's level, expectation, reads, weight and disorder
         _T = territory_sets(); _n = pd.Series(counts).reindex(xs.index).fillna(0).astype("int64").to_numpy() if counts is not None else np.zeros(len(xs), np.int64)
         pd.DataFrame(dict(site=xs.index, reads=_n, sample_level=xs.to_numpy(), expected_level=es.to_numpy(), weight=w, H_measured=hx, H_expected=he,
                           island=xs.index.isin(_T["islands"]), domain=xs.index.isin(_T["domains"]))).to_csv(WHOLE_SITE_OUT, index=False)
@@ -1268,7 +1268,7 @@ def read_whole(beta, shares, counts=None, raw=None):
     def one(m):
         if m.sum() < 500: return None
         A = float((w[m] * hx[m]).sum() / (w[m] * he[m]).sum()); dv = hx[m] - A * he[m]
-        if counts is None: _c = ceiling_reading(xs.to_numpy()[m], es.to_numpy()[m], w[m])   # 2026-10-23: distance to the entropy ceiling, for this group of sites
+        if counts is None: _c = ceiling_reading(xs.to_numpy()[m], es.to_numpy()[m], w[m])   # distance to the entropy ceiling, for this group of sites
         else:   # edit 301 (F348): counted, the same expectation as A (every site's level one half, read at the sample's own reads)
             _h5 = _he(pd.Series(0.5, index=es.index), counts); _c = ceiling_counted(A, float((w[m] * _h5[m]).sum() / (w[m] * he[m]).sum()), xs.to_numpy()[m], es.to_numpy()[m])
         return dict(A=round(A, 5), se_over_sites=round(float(np.sqrt((w[m] ** 2 * dv ** 2).sum()) / (w[m] * he[m]).sum()), 6), sites=int(m.sum()),
@@ -1277,7 +1277,7 @@ def read_whole(beta, shares, counts=None, raw=None):
     xd = np.clip(xs.to_numpy() + 0.01 * (0.5 - es.to_numpy()), 1e-6, 1 - 1e-6)
     sh = float((w * np.asarray(_H(pd.Series(xd)), dtype="float64")).sum() / (w * he).sum() - r["A"])
     ident = set()
-    for c in cells:   # 2026-11-04: a cell outside IAM-Atlas v2.1 has no identity sites to set aside
+    for c in cells:   # a cell outside IAM-Atlas v2.1 has no identity sites to set aside
         try: ident |= set(identity_sites(c))
         except KeyError: pass
     T = territory_sets(); isl, dom = set(T["islands"]), set(T["domains"]); ix = xs.index
@@ -1285,12 +1285,12 @@ def read_whole(beta, shares, counts=None, raw=None):
     out.update(A=r["A"], se_over_sites=r["se_over_sites"], sites=r["sites"], ceiling=r["ceiling"], shift_per_1pct_loss=round(sh, 5),
                effective_sites=int(w.sum() ** 2 / (w ** 2).sum()), state="untared",
                by_place={"identity sites of the cells found": one(mi), "islands": one(ms), "domains": one(md), "the rest": one(~mi & ~ms & ~md)})
-    if COUNTED_MIX and counts is not None and SEQ_ATLAS:   # 2026-11-20 (edit 226): the expectation from the reference's own reads at a common depth
+    if COUNTED_MIX and counts is not None and SEQ_ATLAS:   # (edit 226): the expectation from the reference's own reads at a common depth
         _c = counted_mix(xs, counts, {kk: float(F[kk]) for kk in cells}); out["counted"] = _c
         if _c.get("A") is not None: out["A_plugin"] = out["A"]; out["A"] = _c["A"]; out["se_over_sites"] = _c["se_over_sites"]
-    if counts is None:   # 2026-10-24 (DEV-METAA-HEALTHY-01): arrays; sequencing's own blur is the read count, already in _he
+    if counts is None:   # (DEV-METAA-HEALTHY-01): arrays; sequencing's own blur is the read count, already in _he
         try:
-            if PRED_RAW and raw is not None:   # 2026-11-07: the prediction and its A both on the array's own values, the same sites and mix
+            if PRED_RAW and raw is not None:   # the prediction and its A both on the array's own values, the same sites and mix
                 xr = pd.Series(raw, dtype="float64").reindex(xs.index); k_ = xr.notna().to_numpy(); xr, er, wr = xr[k_], es[k_], w[k_]
                 hp = predicted_healthy(xr, er, wr, exclude=ident); Ar = float((wr * np.asarray(_H(xr), dtype="float64")).sum() / (wr * np.asarray(_H(er), dtype="float64")).sum())
                 hp.update(values="the array's own values (the whole-sample A beside it is on the atlas ruler)", A_raw=round(Ar, 5), sites_raw=int(k_.sum()))
@@ -1304,7 +1304,7 @@ def read_whole(beta, shares, counts=None, raw=None):
 
 
 
-# ---- the C-Score's healthy upper limit (DEVELOPMENT; 2026-10-27; DEV-CSCORE-LIMIT-01, plan 14.12) ----------------------------------------
+# ---- the C-Score's healthy upper limit (DEVELOPMENT; DEV-CSCORE-LIMIT-01, plan 14.12) ----------------------------------------
 # Derived, nothing measured: with departures independent from site to site, C = (n / nb) SSB / (SSB + SSW) over nb = n // 10 blocks, and
 # SSB / (SSB + SSW) follows Beta((nb - 1) / 2, (n - nb) / 2); the limit is its 95th percentile. On a 450K array, neighboring sites move
 # together very slightly, so the whole genome's limit is multiplied by a platform term measured once on spent healthy 450K bloods and frozen
@@ -1329,7 +1329,7 @@ def cscore_limits(cs, array_type):
     for c in cs.get("cells") or []:
         if c.get("C") is not None and c.get("n_sites"):
             l = cscore_limit(c["n_sites"]); rule = "derived"
-            fa = _cs_cell_factor(c["cell"])   # 2026-11-09: the cell's factor measured on the atlas's own donors, where five or more laboratories hold it
+            fa = _cs_cell_factor(c["cell"])   # the cell's factor measured on the atlas's own donors, where five or more laboratories hold it
             if l is not None and fa: l *= fa; rule = "derived x the cell's factor measured on IAM-Atlas v2.1's donors"
             c.update(limit=None if l is None else round(l, 4), within=None if l is None else bool(c["C"] <= l), limit_rule=rule)
     w = cs.get("whole_genome") or {}
@@ -1347,9 +1347,9 @@ METAA_ATLAS_COMMISSIONED = dict(record="COMMISSION-METAA-SORTED-01 (doors/COMMIS
                                          ("monocytes", "HM450K"): "COMMISSION-MONO450-01"})
 CSCORE_ATLAS_COMMISSIONED = dict(record="COMMISSION-MONO450-01 (doors/COMMISSIONING_NOTE_CSCORE_ATLAS_SORTED.md)", date="2026-11-09",
                                  scope={("monocytes", "HM450K")})
-# 2026-11-09 (COMMISSION-MONO450-01): the C-Score against IAM-Atlas v2.1 alone (its limit times the cell's factor measured on the atlas's
+# (COMMISSION-MONO450-01): the C-Score against IAM-Atlas v2.1 alone (its limit times the cell's factor measured on the atlas's
 # own donors), commissioned for the top cell found in a sorted sample on these (cell, platform) pairs only.
-# 2026-11-09: Met-A against IAM-Atlas v2.1 alone, commissioned for the cell the IAM-Deconvolver finds most of in a sorted sample, on these
+# Met-A against IAM-Atlas v2.1 alone, commissioned for the cell the IAM-Deconvolver finds most of in a sorted sample, on these
 # (cell, platform) pairs only; every other row stays development and says so.
 
 def _sorted_route(o):
@@ -1378,7 +1378,7 @@ def cscore_status(o, row, is_top):
     return f"commissioned ({CSCORE_ATLAS_COMMISSIONED['record']})" if ok else "development"
 
 def cells_found(o):
-    """2026-11-07 (author: 'we dont score bundles of cells we score individual cells that are found by the deconvolver in a sample'; 'Each cell
+    """(; 'Each cell
     has a score for each of the instruments that can read it'): the sample's result, one row per cell the IAM-Deconvolver found, each with every
     instrument's reading of that cell against its own atlas reference, from what the chain already read (met_a_each_cell, cscore_each_cell,
     IAM-A's cell). A cell is found exactly when the chain did not mark it not found (not_found_flag); no threshold is chosen here. Whole-sample
@@ -1405,15 +1405,15 @@ def cells_found(o):
         if q.get("maintenance_error_rate") is not None and q.get("cell") == m["cell"]: r.update(maintenance_error_rate=q.get("maintenance_error_rate"), maintenance_error_rate_se=q.get("maintenance_error_rate_se"), maintenance_state=q.get("state"))
         _ws = width_state(m["cell"], r.get("met_a"), r.get("share")) if not (o.get("sequencing_values") or o.get("sequencing_ruler")) else {}   # arrays: the widths are measured on arrays
         if _ws: r.update(met_a_state=_ws.pop("state"), met_a_gauge=_ws)
-        r["met_a_status"] = metaa_status(o, r, not rows)   # 2026-11-09: commissioned only inside METAA_ATLAS_COMMISSIONED's scope
-        r["c_status"] = cscore_status(o, r, not rows)   # 2026-11-09: commissioned only inside CSCORE_ATLAS_COMMISSIONED's scope
+        r["met_a_status"] = metaa_status(o, r, not rows)   # commissioned only inside METAA_ATLAS_COMMISSIONED's scope
+        r["c_status"] = cscore_status(o, r, not rows)   # commissioned only inside CSCORE_ATLAS_COMMISSIONED's scope
         rows.append(r)
     return dict(rule="each cell the IAM-Deconvolver found, each instrument against that cell's own atlas reference, in the sample's own shares",
                 flag="development: each row's readings carry their own status; not commissioned unless an instrument's row says so", cells=rows)
 
 
 def cell_prediction(each, beta, shares, blur):
-    """2026-11-07 (the width synthetic, not met: each cell's Met-A carried the array's own line and noise, which only the whole-sample reading
+    """(the width synthetic, not met: each cell's Met-A carried the array's own line and noise, which only the whole-sample reading
     divided out). For each cell of met_a_each_cell with a reading, on arrays: the same healthy prediction the whole-sample reading uses
     (predicted_healthy, with the array's line and noise per probe design measured once on the whole array, blur), at that cell's identity sites
     in this sample's mix, every site weighted alike as A_c is. Adds A_raw (A_c on the array's own values), A_pred and ratio = A_raw / A_pred
@@ -1439,7 +1439,7 @@ def cell_prediction(each, beta, shares, blur):
 
 
 def territory_prediction(terr, beta, shares, blur):
-    """2026-11-09 (the instrument check: healthy arrays, a sorted neutrophil among them, read the islands at 0.84 and the domains at 0.86 to
+    """(the instrument check: healthy arrays, a sorted neutrophil among them, read the islands at 0.84 and the domains at 0.86 to
     0.95, because the territories alone carried no healthy prediction). For each territory set, on arrays: the same healthy prediction the
     whole-sample and per-cell readings use (predicted_healthy, the array's own line and noise per probe design measured once on the whole
     array, blur), on the array's own values (not the ruler's), at the set's sites in this sample's mix. Adds A_raw, A_pred and ratio = A_raw /
@@ -1464,7 +1464,7 @@ def territory_prediction(terr, beta, shares, blur):
 WIDTHS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Met_A_Widths", "donor_widths_v1.json")
 
 def width_state(cell, a, share=None):
-    """2026-11-08 (array step 5; the author: Normal is measured, not chosen; 1 is the middle; no fixed band). The state of one cell's Met-A against
+    """(array step 5, not chosen; 1 is the middle; no fixed band). The state of one cell's Met-A against
     that cell's healthy width measured on IAM-Atlas v2.1's own donors (WIDTHS): Normal within 1 +/- k x width (k: the prediction interval for one
     new reading from n donors), else above or below Normal, with the distance from 1 in widths. A cell without a measured width says so."""
     k_ = ("w", ); W = _cache.get(k_)
@@ -1496,7 +1496,7 @@ def tare_shares(shares, floor=None, declared=None, support=None):
     if not sh: return dict(shares or {}), dict(status="NOT_RUN", reason="no shares")
     called = max(sh, key=sh.get); fam = _S0.lineage_group(called) if called not in TARE_OWN else None; main = called   # edit 292: TARE_OWN keeps its own share
     lo = (support or {}).get(declared, 0.0) if declared else 0.0   # the declared type's own lower 95 % bound, recorded only
-    # 2026-11-21 (register F267): the label NEVER names the main cell. Tested on three podocyte libraries the Deconvolver calls kidney tubular epithelium:
+    # (register F267): the label NEVER names the main cell. Tested on three podocyte libraries the Deconvolver calls kidney tubular epithelium:
     # read against the label's type (glomerular) Met-A moved AWAY from 1 (1.208 -> 1.271, 1.016 -> 1.092); the molecules side with the Deconvolver.
     out = {main: 0.0}; moved, dropped = {}, {}
     for c, v in sh.items():

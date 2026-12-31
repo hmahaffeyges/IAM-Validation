@@ -1,4 +1,4 @@
-"""The Globe on Atlas_IAMCell_v3 (wiring edit 2026-12-10, the Sphere-Globe family). Identify by the address, score by the performance.
+"""The Globe on Atlas_IAMCell_v3 (wiring edit, the Sphere-Globe family). Identify by the address, score by the performance.
 
 Places: the pixels of IAM's Law Sphere (each UCSC hg19 CpG island one pixel; outside islands, each block of 50 consecutive CpGs one pixel), the
 sample's per-CpG counts summed into pixels (stage_law_sphere.to_units), read against the law's expected point per pixel in the sample's own cell
@@ -17,28 +17,28 @@ The departure at each pixel, oriented as the gauge reads it (stage_where.pixel_s
 To first order z is also the entropy-side departure: a pixel's binary entropy rises with its departing share on both sides of the coin flip.
 
 Readings (each against the law's own expectation, with its null):
-  blocks_changed   pixels called by Benjamini-Hochberg at 5 % in each direction and on each side (right: stage_where.null_p, the Locator's null; left: its lower
+  blocks_changed pixels called by Benjamini-Hochberg at 5 % in each direction and on each side (right: stage_where.null_p, the Locator's null; left: its lower
                    tail), with those beyond the operating limit; on the autosomes, chrX and chrY separately
   epimutation_load share of pixels whose exact tail probability under the law's null is beyond the three-sigma tail, each direction, beside
                    the share the law's null allows
-  clustering       var(sqrt(L) x mean z over runs of L consecutive pixels) / var(z), over its random-arrangement value from shuffles (L = 10),
+  clustering var(sqrt(L) x mean z over runs of L consecutive pixels) / var(z), over its random-arrangement value from shuffles (L = 10),
                    and over its block-shuffle value (L = 100, runs of 10 kept); neighbor correlations at lags 1-9; on each pixel's z with the
                    map's measured monopole and dipole removed
-  overdispersion   held errors per pixel against the law's held error at that pixel (EPS_LAB of the expected held error): index of dispersion
+  overdispersion held errors per pixel against the law's held error at that pixel (EPS_LAB of the expected held error): index of dispersion
                    and the between-pixel squared coefficient of variation (Williams 1982), beside the sample's own copy overdispersion
-  spectrum         pseudo angular power spectrum of the Globe map (sky_statistics), band powers over the law's white level, a shuffled and a
+  spectrum pseudo angular power spectrum of the Globe map (sky_statistics), band powers over the law's white level, a shuffled and a
                    block-shuffled null; read on the map with its measured monopole and dipole removed (remove_tilt), as CMB practice removes them
-  tilt             monopole and dipole of the Globe map (projection on the l = 0, 1 harmonics over the measured sky), sign-flip and shuffled nulls;
+  tilt monopole and dipole of the Globe map (projection on the l = 0, 1 harmonics over the measured sky), sign-flip and shuffled nulls;
                    the measured values stay in the output, and the fitted monopole and dipole are removed from the map (and from each pixel's z)
                    before the clustering, the spectrum and the morphology read it
-  morphology       Minkowski functionals V0, V1, V2 at thresholds -2..2 on the law's scale (0 = the law's point), V0 beside its Gaussian value,
+  morphology Minkowski functionals V0, V1, V2 at thresholds -2..2 on the law's scale (0 = the law's point), V0 beside its Gaussian value,
                    V1 and V2 beside shuffles; on the map with its measured monopole and dipole removed
-  entropy          the pixels' binary entropy (bits) beside the law's expected plug-in entropy at each pixel's calls
-  territories      each territory (job) of the atlas v3 read on the Law Sphere: its maintenance error rate beyond its operating limit
-  pair             two samples of one person (--prior-pat): pixel by pixel difference in departing share, Benjamini-Hochberg 5 %
+  entropy the pixels' binary entropy (bits) beside the law's expected plug-in entropy at each pixel's calls
+  territories each territory (job) of the atlas v3 read on the Law Sphere: its maintenance error rate beyond its operating limit
+  pair two samples of one person (--prior-pat): pixel by pixel difference in departing share, Benjamini-Hochberg 5 %
 """
 import os as _os, tempfile as _tf
-for _k in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "ASTROPY_CONFIG_DIR", "ASTROPY_CACHE_DIR"):   # 2026-12-10: the sky-map library's settings go to a temporary folder,
+for _k in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "ASTROPY_CONFIG_DIR", "ASTROPY_CACHE_DIR"):   # the sky-map library's settings go to a temporary folder,
     _os.environ.setdefault(_k, _os.path.join(_tf.gettempdir(), "iamcell_" + _k.lower()))   # never the user's home (refused on locked-down machines)
     _os.makedirs(_os.environ[_k], exist_ok=True)
 import os, numpy as np
@@ -57,11 +57,11 @@ FDR = 0.05
 K_COVER = 2                 # coverage factor (the k inside the law module's OPERATING_HALFWIDTH)
 SEED = 20261210
 STAGE = "The Globe on Atlas_IAMCell v3 (pixels by genome address; readings against IAM's Law)"
-OLD_KEYS = ("_globe_html", "_globe_prose")   # SIGNOFF-RESTORE (2026-12-26, F746): the signed-off C-Score (each cell, sky) and the information sphere stay beside this Globe   # replaced on sequencing samples by this Globe
+OLD_KEYS = ("_globe_html", "_globe_prose")   # SIGNOFF-RESTORE (F746): the signed-off C-Score (each cell, sky) and the information sphere stay beside this Globe # replaced on sequencing samples by this Globe
 OLD_DEV_KEYS = ("genome_globe", "sky")
 
 
-GLOBE_PLACES = 300   # called pixels carried in the bundle per direction (2026-12-14)
+GLOBE_PLACES = 300   # called pixels carried in the bundle per direction 
 
 def genome_rank(umap, nU):
     """Each pixel's rank in genome order (by its first CpG index; pixels with no CpG go last). Address only."""
@@ -206,7 +206,7 @@ def spectrum(sky_nest, rank, chrom_sorted, zsrc, nside, rng):
 
 def tilt_fit(sky_nest, nside):
     """The measured monopole and dipole of the Globe map: least-squares coefficients on 1, x, y, z over the measured sky pixels (the projection
-    tilt() reports). None when fewer than 100 sky pixels were read."""
+    tilt reports). None when fewer than 100 sky pixels were read."""
     import healpy as hp
     good = np.flatnonzero(np.isfinite(sky_nest))
     if len(good) < 100: return None
@@ -216,7 +216,7 @@ def tilt_fit(sky_nest, nside):
 
 def remove_tilt(z, rank, nside, coef):
     """Each pixel's z less its share of the fitted monopole and dipole: a sky pixel holding k read pixels carries sum z / sqrt(k) (paint), so
-    each of its pixels gives up (c0 + c . n) / sqrt(k), n the sky pixel's direction; painting the result gives the map less the fit, exactly.
+    each of its pixels gives up (c0 + c. n) / sqrt(k), n the sky pixel's direction; painting the result gives the map less the fit, exactly.
     As CMB practice removes the measured monopole and dipole before the spectrum and the morphology are read."""
     import healpy as hp
     z = np.asarray(z, float); npix = 12 * nside * nside; nU = len(z); pix = (np.asarray(rank, np.int64) * npix) // max(nU, 1); ok = np.isfinite(z)
@@ -227,7 +227,7 @@ def remove_tilt(z, rank, nside, coef):
 
 def tilt(sky_nest, nside, rng):
     """Monopole and dipole of the Globe map: projection on 1, x, y, z over the measured sky pixels; sign-flip null (monopole) and shuffled null
-    (dipole amplitude). The law's value is 0 for both. Read on the measured map; read() then removes the fit (remove_tilt) before the clustering,
+    (dipole amplitude). The law's value is 0 for both. Read on the measured map; read then removes the fit (remove_tilt) before the clustering,
     the spectrum and the morphology."""
     import healpy as hp
     good = np.flatnonzero(np.isfinite(sky_nest)); v = sky_nest[good]
@@ -385,7 +385,7 @@ def read(C, X, umap, rec=None, phi=None, prior=None, nside=NSIDE, seed=SEED, map
     out["blocks_changed_on_XY"] = int(sum(bc[d]["by_chromosome"]["chrX"] + bc[d]["by_chromosome"]["chrY"] for d in bc))
     out["blocks_changed_by"] = {d: {k: v for k, v in bc[d].items() if not k.startswith("_")} for d in bc}
     out["blocks_changed_by"]["read_on_chromosome"] = grp(t)
-    _pl = []   # 2026-12-14: the called pixels as places (unit ids = the gene library's), strongest first, for the where table
+    _pl = []   # the called pixels as places (unit ids = the gene library's), strongest first, for the where table
     for dname, sgn in (("right", 1.0), ("left", -1.0)):
         ix = np.flatnonzero(bc[dname]["_call"]); ix = ix[np.argsort(-sgn * D["z"][ix])][:GLOBE_PLACES]
         _pl += [dict(unit=int(u), direction=dname, side=("held" if D["side"][u] == 1 else "unmethylated"), z=round(float(D["z"][u]), 2), chrom=str(chrom_of[u])) for u in ix]
@@ -398,7 +398,7 @@ def read(C, X, umap, rec=None, phi=None, prior=None, nside=NSIDE, seed=SEED, map
     o = idx[np.argsort(rank[idx], kind="mergesort")]
     zmap = np.where(t, D["z"], np.nan); sky, kk = paint(zmap, rank, nside)
     # the measured monopole and dipole are removed from the map (and from each pixel's z) before the clustering, the spectrum and the morphology
-    # read it, as CMB practice does; the tilt reading itself is made on the measured map and keeps the measured values (2026-12-11)
+    # read it, as CMB practice does; the tilt reading itself is made on the measured map and keeps the measured values 
     try: coef = tilt_fit(sky, nside)
     except Exception: coef = None
     zc = remove_tilt(zmap, rank, nside, coef) if coef is not None else zmap; sky_c = paint(zc, rank, nside)[0] if coef is not None else sky

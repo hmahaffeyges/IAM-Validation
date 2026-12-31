@@ -1,10 +1,10 @@
-"""reference_globes.py - the reference globes, drawn by the chain (2026-10-22; author: "if we are going to use the globes as references and visual
+"""reference_globes.py - the reference globes, drawn by the chain (
 representations of real samples run by the chain, then the chain must be able to create the globes"). Moved here unchanged from the website's
 scripts (website/art/make_explorer.py purified and noise, make_sphere_3d.py, make_sphere_masks.py), which now only run the one command:
-  run_sample.py --build explorer-purified --build-out SPEC.json          Met-A's purified-array reference on the atlas's layout
-  run_sample.py --build explorer-noise --build-input NOISE_DIR --build-out SPEC.json   the atlas's noise, beaten down by averaging draws
-  run_sample.py --build atlas-sphere --build-out DIR [--build-input ATLAS_DIR]          the 79 cells' globe textures (checked against the cell pages)
-  run_sample.py --build atlas-masks --build-out DIR                       the value pictures for the atlas globe's sliders
+  run_sample.py --build explorer-purified --build-out SPEC.json Met-A's purified-array reference on the atlas's layout
+  run_sample.py --build explorer-noise --build-input NOISE_DIR --build-out SPEC.json the atlas's noise, beaten down by averaging draws
+  run_sample.py --build atlas-sphere --build-out DIR [--build-input ATLAS_DIR] the 79 cells' globe textures (checked against the cell pages)
+  run_sample.py --build atlas-masks --build-out DIR the value pictures for the atlas globe's sliders
 Pictures of references: nothing is read, fitted or scored here."""
 import os, sys, re, json, glob, numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); CH = os.path.dirname(HERE); REPO = os.path.abspath(os.path.join(CH, "..", "..", ".."))
@@ -36,7 +36,7 @@ def purified():
 def noise(d):
     """The noise maps of IAM-Atlas v2.1 (atlas/tools/noise_maps_v21.py): per blood cell, how sure the atlas is at every site, as the noise left
     in an average of k draws (the site's posterior spread over the square root of k, on one log scale), with every site and with the X and Y
-    hidden; and the atlas's best value. Rebuilt 2026-10-21 (author: "make it stay lighter longer if it is less certain"): the earlier frames,
+    hidden; and the atlas's best value. Rebuilt the earlier frames,
     each k-draw average minus the 100-draw average, faded every site at the same rate."""
     import base64
     J = json.load(open(os.path.join(d, "noise.json"))); U = json.load(open(os.path.join(d, "uncertainty.json"))); K = U["k"]; groups = []
@@ -74,7 +74,7 @@ def manifests():
     for t in ("epic", "450k"):
         try: Manifest(ArrayType(t))
         except Exception as e: print("methylprep Manifest", t, "->", type(e).__name__, str(e)[:200], flush=True)
-    try:   # the EPIC v1 B4 manifest straight from methylprep's own source, by methylprep's own file table (2026-10-21)
+    try:   # the EPIC v1 B4 manifest straight from methylprep's own source, by methylprep's own file table 
         import methylprep.files.manifests as MM, urllib.request
         tab = {str(k): v for k, v in getattr(MM, "ARRAY_TYPE_MANIFEST_FILENAMES", {}).items()}; remote = getattr(MM, "MANIFEST_REMOTE_PATH", "")
         print("methylprep manifest table:", tab, "| remote:", remote, flush=True)
@@ -85,7 +85,7 @@ def manifests():
     except Exception as e: print("manifest table route:", type(e).__name__, str(e)[:200], flush=True)
     d = os.path.join("/tmp", "iam_manifests"); os.makedirs(d, exist_ok=True)
     roots = [os.path.expanduser("~"), os.getcwd(), "/tmp"]   # methylprep's download folder differs between installs: find the files by name
-    # 2026-10-21: the cell pages' maps were laid out from Illumina's B4 manifest itself; methylprep's own EPIC table moves ~170 pixels in 27 cells,
+    # the cell pages' maps were laid out from Illumina's B4 manifest itself; methylprep's own EPIC table moves ~170 pixels in 27 cells,
     # so only the B4 file is accepted, fetched from methylprep's manifest store and checked against Stage 1's pin (MANIFEST_SHA256)
     import hashlib, urllib.request, stage_1_idat_calibration as S1
     b4 = "MethylationEPIC_v-1-0_B4.CoreColumns.csv.gz"; dd = os.path.expanduser("~/.methylprep_manifest_files"); os.makedirs(dd, exist_ok=True)
@@ -101,7 +101,7 @@ def manifests():
         print("manifest", name, "from", f[0], flush=True)
     return d
 
-def atlas_sphere(out, atlas, man, cells_index=None, name="IAM-Atlas v2.1", pages=True):   # 2026-11-01: name and pages (the IAM Sequencing Atlas has no cell pages)
+def atlas_sphere(out, atlas, man, cells_index=None, name="IAM-Atlas v2.1", pages=True):   # name and pages (the IAM Sequencing Atlas has no cell pages)
     import pyarrow.parquet as pq, sky_maps_v21 as SM
     from stage_v4 import nest_pix2ang
     from scipy.spatial import cKDTree
@@ -122,7 +122,7 @@ def atlas_sphere(out, atlas, man, cells_index=None, name="IAM-Atlas v2.1", pages
         for c in a.column_names:
             mu = SM.to_sky(SM.decode(a.column(c).to_numpy())[order]); hw = SM.to_sky(((SM.decode(hi.column(c).to_numpy()) - SM.decode(lo.column(c).to_numpy())) / 2)[order])
             s = slug(c); tex(mu, CM, 0.0, 1.0, os.path.join(out, s + "_v.jpg")); tex(hw, UC, 0.0, HW_MAX, os.path.join(out, s + "_u.jpg"))
-            _f = np.isfinite(mu); _h = hw[np.isfinite(hw)]   # 2026-11-03: the numbers each cell page prints, from the same maps (the v2.1 index fields)
+            _f = np.isfinite(mu); _h = hw[np.isfinite(hw)]   # the numbers each cell page prints, from the same maps (the v2.1 index fields)
             cells.append(dict(cell=c, slug=s, pixels_measured=int(_f.sum()), pixels=int(SM.NPIX), mean_methylation=round(float(np.nanmean(mu)), 3) if _f.any() else None,
                               halfwidth_median=round(float(np.median(_h)), 4) if len(_h) else None, halfwidth_p90=round(float(np.percentile(_h, 90)), 4) if len(_h) else None)); print(c, flush=True)
     cells.sort(key=lambda x: x["cell"].lower())
@@ -137,7 +137,7 @@ def atlas_sphere(out, atlas, man, cells_index=None, name="IAM-Atlas v2.1", pages
     print(f"sphere: {len(cells)} cells written to {out}")
 
 def noise_sphere(out, cols, man, lim=0.3):
-    """2026-11-01 (checklist C3, development): the IAM Sequencing Atlas's two noise maps on the sky sphere, per cell (stage_seq_atlas.noise_maps):
+    """(checklist C3, development): the IAM Sequencing Atlas's two noise maps on the sky sphere, per cell (stage_seq_atlas.noise_maps):
     {slug}_n1.jpg (donor half A minus half B) and {slug}_n2.jpg (read half A minus read half B), a diverging scale -lim to +lim, grey where blank;
     noise_sphere.json holds each cell's summary row and the known-answer check (stage_seq_atlas.noise_check)."""
     import pyarrow.parquet as pq, sky_maps_v21 as SM, stage_seq_atlas as Q
@@ -181,7 +181,7 @@ def atlas_masks(OUT, A=None):
 
 
 def wg_sphere(out, tex_files):
-    """2026-11-07 (author: the Sequencing Atlas Globe on the website must be the new one, at every CpG): the Globe Viewer's pictures of the
+    """(at every CpG): the Globe Viewer's pictures of the
     Sequencing Atlas Globe at every CpG, drawn from the published textures (Zenodo 10.5281/zenodo.24029332: globe_wg_textures_n256.npz and the
     megakaryocyte column's), by the same drawing rule as atlas_sphere: NSIDE 256, NESTED, every pixel the average of the CpGs it holds (about 36
     of the 28,217,448 a pixel), the level 0 to 1 and the half-width of the 95 % range 0 to 0.15. A picture of the atlas: nothing is read or scored
@@ -222,7 +222,7 @@ NZ_LIM = 0.05   # display scale of the whole-genome noise maps, the same for eve
 
 
 def wg_layers(out, tex_files, noise_files, seed=20261108):
-    """2026-11-08 (author: 'I want to see a layer that we can toggle between for each of the different tools we use with it ... Imagine its the CMB').
+    """.
     The Globe Viewer's layers of the Sequencing Atlas Globe beyond the level and range pictures (wg_sphere), each the picture of a tool already
     measured at every CpG; nothing new is read or scored here. For each cell: the value codes the viewer's slider reads (<slug>_vm.png, level 0 to 1;
     <slug>_um.png, half-width 0 to HW_MAX; one byte a pixel, 0 = no measured CpG, 1 to 255 the value, every other row and column, as atlas_masks);

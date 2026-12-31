@@ -1,14 +1,14 @@
-"""stage_info_sphere.py - the information sphere (DEVELOPMENT, not commissioned; DEV-SPHERE-01, moved into the chain 2026-10-22).
+"""stage_info_sphere.py - the information sphere (DEVELOPMENT, not commissioned; DEV-SPHERE-01, moved into the chain).
 
 Sites are placed by how they behave across a reference set of cell types, not by where they sit on the DNA (information geometry):
-  info_vectors(B)  each site's levels b_s in S cell types -> u = (sqrt b_1..sqrt b_S, sqrt(1-b_1)..sqrt(1-b_S)) / sqrt S, a unit vector
-  fr_angle         the Fisher-Rao (Bhattacharyya) angle arccos(u_i . u_j) between two sites, in the full 2S-dimensional space
-  globe(U)         construction v1, the one that kept distances (DEV_SPHERE_01.md): centered, projected onto the three leading principal
+  info_vectors(B) each site's levels b_s in S cell types -> u = (sqrt b_1..sqrt b_S, sqrt(1-b_1)..sqrt(1-b_S)) / sqrt S, a unit vector
+  fr_angle the Fisher-Rao (Bhattacharyya) angle arccos(u_i. u_j) between two sites, in the full 2S-dimensional space
+  globe(U) construction v1, the one that kept distances (DEV_SPHERE_01.md): centered, projected onto the three leading principal
                    directions, scaled to length 1. Nothing tuned. The share of the full spread the three directions keep is reported.
-  to_pixels        HEALPix NESTED pixel of each globe point (NSIDE 128, the chain's sky resolution, sky_statistics.NSIDE)
-  build(B, ...)    the layout and its report: variance kept, sky covered, distance agreement (rank correlation of globe angles with full-
+  to_pixels HEALPix NESTED pixel of each globe point (NSIDE 128, the chain's sky resolution, sky_statistics.NSIDE)
+  build(B,...) the layout and its report: variance kept, sky covered, distance agreement (rank correlation of globe angles with full-
                    space angles on 5,000 seeded pairs), edge ratio; with named site groups, each group's concentration against random groups.
-  The empty sky (pixels holding no site) is masked, as the microwave sky masks the galaxy (2026-10-22 design: the sphere keeps distances
+  The empty sky (pixels holding no site) is masked, as the microwave sky masks the galaxy (design: the sphere keeps distances
   and masks what it does not cover; it does not stretch sites to fill the sky, which cost distances in v2 to v4).
 Run by the one command: run_sample.py --build info-sphere --build-input MATRIX --build-out LAYOUT [--build-groups GROUPS.json] --bundle B.json
 """
@@ -28,7 +28,7 @@ def globe(U):
     return X / n, float(w[:3].sum() / w.sum())
 
 def level_free(B, U):
-    """Construction v5 (2026-10-22, written before it runs; DEV-SPHERE-01 test 8 found a site's place set mostly by its level): each site's
+    """Construction v5 (written before it runs; DEV-SPHERE-01 test 8 found a site's place set mostly by its level): each site's
     square-root vector minus the square-root vector of a flat profile at the site's own mean level, b_s = mean over the cell types, then scaled
     to length 1. What remains is only how the site departs from its own level across the cell types; nothing is tuned. A site with no departure
     has no direction (returned as zeros and reported)."""
@@ -110,7 +110,7 @@ def build(B, groups=None, n_random=500, seed=20261013, nside=NSIDE, construction
     return dict(X=X.astype("float32"), pix=pix.astype("int32"), count=cnt, mean_b=mb), rep
 
 
-# ---- the information sphere picture (2026-10-23; author: "color coded by what groups them together") -------------------------------------
+# ---- the information sphere picture -------------------------------------
 # A site lands where it does on the information sphere because of how it departs from its own level across the cell types. The cell where it
 # departs most is the identity it carries, so that cell, and the family it belongs to, is what groups neighbors together; the color says it.
 # The families are a STATED grouping of IAM-Atlas v2.1's 79 cell types by tissue and lineage, for the legend only; nothing is computed from them.
@@ -146,7 +146,7 @@ def roles(B, cells):
     return top.astype(int), sgn, size, margin, cf
 
 
-# ---- one sample on the information sphere (2026-10-23; DEVELOPMENT, plan 35.2; author: "Create its own normal from the sample and show the changes")
+# ---- one sample on the information sphere (DEVELOPMENT, plan 35.2)
 LAYOUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Info_Sphere", "layout_v5.npz")
 CLEAR = 0.10        # a site carries one cell's identity when it departs from its own level in that cell by at least this much more than in any other (stated)
 MIN_GROUP = 100     # a territory is read when at least this many of its clearly marking sites are measured (stated)
@@ -176,7 +176,7 @@ def counting_floor(n, e, cap=200):
     for k in range(int(nn.max()) + 1 if len(nn) else 0):
         ok = k <= nn; bb = k / nn[ok]; acc[ok] += binom.pmf(k, nn[ok], ee[ok]) * np.arccos(np.clip(np.sqrt(bb * ee[ok]) + np.sqrt((1 - bb) * (1 - ee[ok])), -1, 1)) ** 2
     out[m] = acc
-    # 2026-12-25 (planted check W_HALVES): above cap the smooth 1/(4n) is a few per cent too small near levels 0 and 1 (2.7 % at e = 0.03,
+    # (planted check W_HALVES): above cap the smooth 1/(4n) is a few per cent too small near levels 0 and 1 (2.7 % at e = 0.03,
     # n = 300); the same exact sum is taken over the binomial's window (mean +- 12 SD, at least 30 outcomes), where all but ~1e-30 of the mass lies
     m2 = (n > cap) & np.isfinite(e)
     if m2.any():

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check.  (SOP v3 section 2b, stage 11; chain/TOOLKIT.md)
-"""Stage 4.6 — the patient's sky (PROC-CMB-01, 2026-09-21). Replaces the retired patient_brightness_comparison.py.
+# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check. (SOP v3 section 2b, stage 11; chain/TOOLKIT.md)
+"""Stage 4.6 — the patient's sky (PROC-CMB-01). Replaces the retired patient_brightness_comparison.py.
 
 What changed and why (PROC-CMB-01 C1): the retired module divided (beta_patient - mu_class) by the atlas POSTERIOR SD OF THE
 CLASS MEAN and compared whole blood to a PURE-class mean; a healthy whole-blood array read ~40% of CpGs at |z|>2. Here:
-    expectation  E_i = sum_c f_c * mu_{c,i}      f = the sample's own Stage 2 class fractions (PROC-SWITCH-02: beta is the mixture)
-    residual     r_i = beta_i - E_i               beta on the mapped scale
-    scale        s_i = per-CpG SD of r_i across the laboratory's healthy panel, floored and shrunk to a beta-binned pooled scale
-    zero         m_i = per-CpG mean of r_i across the same panel (the atlas-as-fifth-laboratory constant, per CpG; PROC-CMB-01 C2)
-    z_i          = (r_i - m_i) / s_i
-    gating       a class panel is ASSESSABLE only if f_c >= presence_min (default 0.02); otherwise masked, NOT ASSESSABLE
-    sky          z projected to HEALPix NSIDE 128 (RING) in genomic order via Runtime Matrices/Patient_CMB/iamatlas_cpg_to_healpix_nside128.npz
+    expectation E_i = sum_c f_c * mu_{c,i} f = the sample's own Stage 2 class fractions (PROC-SWITCH-02: beta is the mixture)
+    residual r_i = beta_i - E_i beta on the mapped scale
+    scale s_i = per-CpG SD of r_i across the laboratory's healthy panel, floored and shrunk to a beta-binned pooled scale
+    zero m_i = per-CpG mean of r_i across the same panel (the atlas-as-fifth-laboratory constant, per CpG; PROC-CMB-01 C2)
+    z_i = (r_i - m_i) / s_i
+    gating a class panel is ASSESSABLE only if f_c >= presence_min (default 0.02); otherwise masked, NOT ASSESSABLE
+    sky z projected to HEALPix NSIDE 128 (RING) in genomic order via Runtime Matrices/Patient_CMB/iamatlas_cpg_to_healpix_nside128.npz
 The scale, like the lab zero, belongs to the laboratory (one processing pipeline): build it from the same 40-array healthy panel.
 """
 from __future__ import annotations
@@ -116,7 +116,7 @@ def render_plate(sky, out_png, title="", nside=NSIDE, vlim=3.0, dpi=110):
     fig.savefig(out_png,dpi=dpi,facecolor="black",bbox_inches="tight"); plt.close(fig); return np.vstack(stack)
 
 
-# ---- 2026-09-27: sigma with no population in it (PROC-SKY-01 construction) ----
+# ---- sigma with no population in it (PROC-SKY-01 construction) ----
 def load_atlas_mean_sd(atlas_csv, cpgs=None):
     cols=["cpg_id"]+[f"{c}_mean" for c in CLASSES]+[f"{c}_sd" for c in CLASSES]
     at=pd.read_csv(atlas_csv,usecols=cols,index_col="cpg_id"); at.index=at.index.map(str)

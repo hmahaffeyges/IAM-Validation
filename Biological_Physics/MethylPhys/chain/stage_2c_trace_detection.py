@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check.  (SOP v3 section 2b, stage 3b; chain/TOOLKIT.md)
+# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check. (SOP v3 section 2b, stage 3b; chain/TOOLKIT.md)
 """Stage 2c - is there any evidence of a trace class in this specimen?
 
-PROC-SMALL-01, adopted 2026-09-23. A side channel: it adds a verdict and changes no existing number. The
+PROC-SMALL-01, adopted. A side channel: it adds a verdict and changes no existing number. The
 composition, the immune gauge, the tiers and the sky are exactly as sealed.
 
 Why this exists. The commissioned composition solve is a non-negative least squares fit, and a non-negativity
@@ -65,7 +65,7 @@ def _design(panel, betas):
         v = [sds[c] ** 2 for c in classes if sds.get(c)]
         w[i] = 1.0 / float(np.mean(v)) if v else np.nan
         y[i] = float(betas[a])
-    # Scale guard (2026-09-23). The thresholds were measured on RAW stage1_noob betas - the same input the
+    # Scale guard. The thresholds were measured on RAW stage1_noob betas - the same input the
     # composition solver gets. Handing this panel the scale-mapped betas shifted the statistic by ~24 units
     # on a specimen whose true answer was "no evidence", so the mismatch is caught here rather than reported.
     guard = panel["_provenance"].get("scale_guard")
@@ -80,7 +80,7 @@ def _design(panel, betas):
 
 
 def detect(betas, panel=None, substrate=None):
-    """-> {class: {t, threshold, detected, ...}, '_meta': {...}} for every trace class in the panel."""
+    """-> {class: {t, threshold, detected,...}, '_meta': {...}} for every trace class in the panel."""
     panel = panel or load_panel()
     d = _design(panel, betas)
     if isinstance(d, dict) and "scale_mismatch" in d:
@@ -94,7 +94,7 @@ def detect(betas, panel=None, substrate=None):
                           "reason": "none of the panel's addresses are present in this specimen"}}
     R, y, w, classes, n = d["R"], d["y"], d["w"], d["classes"], d["n"]
     sw = np.sqrt(w)
-    # Substrate guard (2026-09-23): the thresholds are a whole-blood measurement. On tissue the same panel
+    # Substrate guard : the thresholds are a whole-blood measurement. On tissue the same panel
     # returned t = 0.6 and 3.8 for classes truly present at 12 % and 35 % - lower than a 5 % blood spike -
     # because the residual structure and the platform both differ. Anything else is reported uncalibrated.
     blood = substrate is None or str(substrate).lower().replace("_", " ").strip() in (

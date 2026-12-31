@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Within-person readings on IAM's Law: the derived person share 1/6 put to work (work item P7, 2026-12-10).
+"""Within-person readings on IAM's Law: the derived person share 1/6 put to work (work item P7).
 
 WHAT THE 1/6 IS. The operating range around the reference point 1 has two parts: the sample's own metering error and the person-to-person
 width W (measured once, by role: SD_PERSON_LN_HELD on the held side, SD_PERSON_LND_BARE on the unmethylated side). The law module's

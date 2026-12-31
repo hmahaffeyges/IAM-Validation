@@ -1,4 +1,4 @@
-"""Stage 6 of identification (ID-TOOLBOX, 2026-12-13): each called cell's independent witnesses, read from what the chain has already measured
+"""Stage 6 of identification (ID-TOOLBOX): each called cell's independent witnesses, read from what the chain has already measured
 on the sample, before any cell's score is reported. A cell two witnesses speak against is not confirmed and its scores are withheld.
 witnesses(o, Ccpg=None) changes the bundle o in place (o["candidate_witnesses"]; each_cell.cells[c]["confirmed"]; the separated score's status)."""
 import math
@@ -22,17 +22,17 @@ def _pi_se(d, phi=2.0):
 
 
 def present_or_standin(m, se_m, s, se_s, null_m=0.0, null_sd=0.0):
-    """The needed decision (2026-12-14): two states for a called cell at its own runs or probes. Present: its own molecules (or level movement)
+    """The needed decision : two states for a called cell at its own runs or probes. Present: its own molecules (or level movement)
     are there in proportion to its share, m ~ N(r s, sqrt(se_s^2 + se_m^2)) with r its readability there (r = 1 when every one of its molecules
-    reads as its own). Stand-in: none are, and m reads the sample's own stand-in residue, m ~ N(null_m, sqrt(se_m^2 + null_sd^2)), with null_m and null_sd the median and robust spread of the same fit at the unmethylated runs of uncalled cells (stage_percell_law, standin_null; 2026-12-15: a stand-in leaves a residue, not zero, and at tens of thousands of molecules a residue of 0.003-0.005 was far enough from zero to pass two absent cells on the full mix). The cell is needed when the present state is the more likely of the two at
+    reads as its own). Stand-in: none are, and m reads the sample's own stand-in residue, m ~ N(null_m, sqrt(se_m^2 + null_sd^2)), with null_m and null_sd the median and robust spread of the same fit at the unmethylated runs of uncalled cells (stage_percell_law, standin_null; : a stand-in leaves a residue, not zero, and at tens of thousands of molecules a residue of 0.003-0.005 was far enough from zero to pass two absent cells on the full mix). The cell is needed when the present state is the more likely of the two at
     r = 1, the same weight to each: a relative or a lookalike standing in for an unnamed tissue reads near 0 and fails; a present cell whose
     readability at its own runs is below 1 (few runs, levels that vary along them) is not mistaken for a stand-in. readability = m / s is kept
     as its own reading. The earlier form (m not more than 2 SE below s) tested whether the share is exact, a different question, and removed a
-    present megakaryocyte at 25 % (readability 0.68) on the known answers of 2026-12-14. Sequencing only: molecules of an absent cell are not
+    present megakaryocyte at 25 % (readability 0.68) on the known answers of. Sequencing only: molecules of an absent cell are not
     there to count, while a present cell's own molecules can read below 1. Arrays keep the share test (array_needed): the probe estimate is
     linear, so a present cell reads its full share, and a stand-in leaves a residue rather than zero."""
     se1 = max((se_s ** 2 + se_m ** 2) ** 0.5, 1e-9); se0 = max((se_m ** 2 + null_sd ** 2) ** 0.5, 1e-9)
-    l1 = -0.5 * ((m - s) / se1) ** 2 - math.log(se1); l0 = -0.5 * ((m - null_m) / se0) ** 2 - math.log(se0)   # stand-in: the sample's own null (2026-12-15)
+    l1 = -0.5 * ((m - s) / se1) ** 2 - math.log(se1); l0 = -0.5 * ((m - null_m) / se0) ** 2 - math.log(se0)   # stand-in: the sample's own null 
     return dict(needed=bool(l1 >= l0), log_ratio_present_vs_standin=round(float(l1 - l0), 3), readability=round(float(m / s), 4) if s else None,
                 z_against_share=round(float((m - s) / se1), 3))
 
@@ -82,10 +82,10 @@ def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
         s_ = _st.get(_c) or {}
         if s_.get("stacked_share_over_se") is not None: w["birthmarks_stacked"] = bool(s_["stacked_share_over_se"] >= 2)
         bd = (_row.get("bare") or {}); hd = (_row.get("held") or {})
-        for nm, d in (("own_unique_runs_bare", bd), ("own_unique_runs_held", hd)):   # 2026-12-14: the SE of the molecule share pi itself (it was the rate's SE)
+        for nm, d in (("own_unique_runs_bare", bd), ("own_unique_runs_held", hd)):   # the SE of the molecule share pi itself (it was the rate's SE)
             _pse = _pi_se(d)
             _nl = _ec.get("standin_null") or {}; _n0, _ns = ((float(_nl["pi_median"]), float(_nl["pi_spread"])) if _nl.get("status") == "OK" and nm == "own_unique_runs_bare" else (0.0, 0.0))
-            if d.get("status") == "OK" and d.get("pi") is not None and _pse: w[nm] = bool(d["pi"] - _n0 >= 2 * (_pse ** 2 + _ns ** 2) ** 0.5)   # 2026-12-15: above the sample's own stand-in null, not above zero
+            if d.get("status") == "OK" and d.get("pi") is not None and _pse: w[nm] = bool(d["pi"] - _n0 >= 2 * (_pse ** 2 + _ns ** 2) ** 0.5)   # above the sample's own stand-in null, not above zero
         _nd = needed(_row, _shares.get(_c), null=_ec.get("standin_null"))
         if _nd is not None:
             _need[_c] = _nd; w["share_at_own_bare_runs"] = _nd["needed"]
@@ -127,7 +127,7 @@ def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
 
 
 def witnesses_array(o):
-    """Stage 6 on an array sample (2026-12-14): each called cell's witnesses that an array can give, grouped by evidence family: the second
+    """Stage 6 on an array sample : each called cell's witnesses that an array can give, grouped by evidence family: the second
     method (family 1); the marker halves and the birthmark stack at the probes carrying the cell's identifiers (family 2); the Information
     Sphere's with-and-without angle on the probes outside the call's markers (family 3). No molecule witnesses exist on arrays. The family rule
     (stage_id_families.verdict) decides; an unconfirmed cell's share is marked and its per-cell readings withheld."""
@@ -165,11 +165,11 @@ def witnesses_array(o):
     return o
 
 
-FOOTPRINT_Z = 2.0   # the footprint witness's threshold in SE (2026-12-14)
+FOOTPRINT_Z = 2.0   # the footprint witness's threshold in SE 
 
 
 def add_footprint(o):
-    """The nucleosome footprint as a family-3 witness (2026-12-14), added after the fragment channel. Each called cell's coverage dip at its
+    """The nucleosome footprint as a family-3 witness, added after the fragment channel. Each called cell's coverage dip at its
     own unique unmethylated runs (fragment_channel.F2). The full dip of a pure cell is calibrated in the sample on its brightest confirmed cell
     (dip / share), as Planck sets its gain on the brightest calibrator; a cell supports when its dip is at least FOOTPRINT_Z SE and not more
     than FOOTPRINT_Z SE below share x full dip; it speaks against when its dip falls more than FOOTPRINT_Z SE below that prediction. The

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The technical record of every chain v4 report (report_v4.build calls build() here): one self-contained HTML page from the bundle, every stage's
+"""The technical record of every chain v4 report (report_v4.build calls build here): one self-contained HTML page from the bundle, every stage's
 record, the red flags, the safeguards and troubleshooting. Explained in the Chain Decoder, manual/OM_v4_decoder.md, section 14.
 The gauge marker is the tared reading (tare.A_rel) whenever Stage T produced one, for whole blood and isolated neutrophils alike.
 Untared isolated neutrophils: the A against the healthy reference, labelled untared. Untared whole blood: no gauge position (the number is printed).
@@ -40,7 +40,7 @@ TOOLKIT_STAGES = [("3", "Atlas deconvolution (atlas_e, --dev-atlas-e)", "chain/s
                   ("11", "Sky map (--dev-sky)", "chain/stage_toolkit.py", "dev:sky"),
                   ("11b", "Surface brightness (--dev-brightness)", "chain/stage_toolkit.py", "dev:brightness"),
                   ("12", "Sky statistics (--dev-sky)", "chain/sky_statistics.py", "dev:sky"),
-                  ("12b", "Difference map", "chain/serial_mode.py", "difference_map")]   # 12b wired 2026-10-03; the rest behind development flags since 2026-10-04
+                  ("12b", "Difference map", "chain/serial_mode.py", "difference_map")]   # 12b wired the rest behind development flags since 
 NOT_BUILT = ["apodised mask", "beam smoothing", "cell-type covariance in the separation (GLS)",
              "Fisher degeneracy of the composition", "ILC on the residual sky", "per-specimen composition posterior",
              "cross-spectra between cell panels", "difference map drawn as a sky"]
@@ -52,7 +52,7 @@ def _gauge(A, lo=None, hi=None, w=640, label="", instrument="Met-A", top=None):
     """The whole cell gauge, drawn from Runtime Matrices/Gauge/cell_gauge_marks_v1.json (the book's marks) - never a bare band.
     Left to right: the floor (off the left edge), more order than the reference, the operating range, over-writing, the full surface. The direction is
     CANON/foundation.json gauge_direction, remembered by the black hole: right is over-writing toward the full surface."""
-    if A is None: return f'<p style="margin:2px 0"><b>{html.escape(label)}</b></p>' if label else ""   # no reading on the gauge: no gauge is drawn (2026-10-17)
+    if A is None: return f'<p style="margin:2px 0"><b>{html.escape(label)}</b></p>' if label else ""   # no reading on the gauge: no gauge is drawn 
     G = _load("Runtime Matrices/Gauge/cell_gauge_marks_v1.json")
     top = top or G["full_surface"][instrument] or G["full_surface"].get(instrument + "_position")   # IAM-A: the sample's own end, 0.5/eps_pred(L), passed by report_v4; the retired position form (this v3 record) keeps its own 4.26
     _nb = (G.get("normal_by_instrument") or {}).get(instrument, [G["normal"]["lo"], G["normal"]["hi"]])
@@ -81,7 +81,7 @@ def _gauge(A, lo=None, hi=None, w=640, label="", instrument="Met-A", top=None):
         out.append(f'<line x1="{x(A)}" y1="30" x2="{x(A)}" y2="56" stroke="#c0392b" stroke-width="3"/>')
         out.append(f'<text x="{x(A)}" y="68" font-size="11" font-weight="bold" fill="#c0392b" text-anchor="middle">{A:.3f}{" past the full surface" if past else ""}</text>')
     out.append("</svg>")
-    # How to read the gauge, and the misreading to avoid: printed under every gauge from the marks file (author 2026-10-15)
+    # How to read the gauge, and the misreading to avoid: printed under every gauge from the marks file 
     out.append("<p style='margin:4px 0'><b>How to read this gauge</b></p><ul style='margin:0'>" + "".join(f"<li>{E(t)}</li>" for t in G["reading"]) + "</ul>")
     out.append(f"<p style='margin:4px 0;border-left:3px solid #c0392b;padding-left:6px'><b>{E(G['misreading'].split('. ')[0])}.</b> {E(G['misreading'].split('. ', 1)[1])}</p>")
     if A is None: out.insert(1, f"<p><i>{E(label) or 'A not reported'}</i> - the gauge is shown without a position.</p>")
@@ -97,7 +97,7 @@ def _load(rel):
     except Exception: return None
 
 
-FLAG_ORDER = ["STOP", "FLAG", "WITHHELD", "CAUTION", "NOTE"]   # FLAG: a commissioned reading outside its band (C-Score clustered; LESSONS C27, 2026-10-18)
+FLAG_ORDER = ["STOP", "FLAG", "WITHHELD", "CAUTION", "NOTE"]   # FLAG: a commissioned reading outside its band (C-Score clustered; LESSONS C27)
 def red_flags(o):
     """STOP / FLAG / WITHHELD / CAUTION / NOTE, from the bundle only. Returned as a list of {level, code, text}."""
     m, t, it = o.get("met_a") or {}, o.get("tare") or {}, o.get("intake") or {}
@@ -258,7 +258,7 @@ def build(o, out, sid):
     F = red_flags(o); o["red_flags"] = F
     P.append("<h2 id='sec-red-flags'>Red flags</h2>" + _table([(f["level"], f["code"], f["text"]) for f in sorted(F, key=lambda f: FLAG_ORDER.index(f["level"]))], ("level", "code", "what")))
     TS = troubleshooting(o)
-    WX = list((o.get("intake") or {}).get("stage0_explained") or [])   # every stop explained, in the report as well as on screen (author rule 2026-10-20)
+    WX = list((o.get("intake") or {}).get("stage0_explained") or [])   # every stop explained, in the report as well as on screen 
     for k in ("cell_shares", "iam_a_intake", "iam_a"):
         x = (o.get(k) or {}).get("explained") if isinstance(o.get(k), dict) else None
         if x and x not in WX: WX.append(x)
@@ -279,7 +279,7 @@ def build(o, out, sid):
              + "<p>The frozen inputs are listed in the inventory with their hashes; a reading made from the same IDATs, commit and inputs is identical.</p>")
     P.append("<h2 id='sec-stages'>The chain (SOP v3 section 2b)</h2>" + _table(STAGES_2B, ("#", "stage", "status on this build")))
     P.append("<h2 id='sec-toolkit'>Toolkit stages</h2>" + _table(toolkit_table(o), ("stage", "name", "module", "status", "note")))
-    prose = re.sub(r"<[^>]+>", " ", re.sub(r"<pre>.*?</pre>|<!--GAUGE-->.*?<!--/GAUGE-->", " ", "\n".join(P), flags=re.S))   # the command line (flag names) is not prose; nor is the gauge's fixed legend (the book's marks, cell_gauge_marks_v1.json), which is a scale, not a statement about the sample (2026-10-17)
+    prose = re.sub(r"<[^>]+>", " ", re.sub(r"<pre>.*?</pre>|<!--GAUGE-->.*?<!--/GAUGE-->", " ", "\n".join(P), flags=re.S))   # the command line (flag names) is not prose; nor is the gauge's fixed legend (the book's marks, cell_gauge_marks_v1.json), which is a scale, not a statement about the sample 
     SG = safeguards(o, prose); o["safeguards"] = [{"check": s[0], "result": s[1], "detail": s[2]} for s in SG]
     if any(s[1] == "FAIL" for s in SG):
         F.append({"level": "CAUTION", "code": "SAFEGUARD_FAIL", "text": "; ".join(f"{s[0]}: {s[2]}" for s in SG if s[1] == "FAIL")})

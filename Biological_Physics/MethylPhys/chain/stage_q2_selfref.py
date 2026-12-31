@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Stage Q2 - IAM-A self-reference (COMMISSIONED 2026-10-17 on donor blood CD8 T cells, whole-genome bisulfite; IAMA_COMMISSIONING). Written 2026-10-15 to move the own-read loose share, the held
+"""Stage Q2 - IAM-A self-reference (COMMISSIONED on donor blood CD8 T cells, whole-genome bisulfite; IAMA_COMMISSIONING). Written to move the own-read loose share, the held
 error and the self-reference line out of side scripts (development/loose_share_2026-10-15/, doors/data/DEV_SECONDLAB_01/) into the chain.
-Author's rule (2026-10-15): side scripts are for exploration only; every logged test runs through the chain, and the gate checks the stamp.
+the project's rule : side scripts are for exploration only; every logged test runs through the chain, and the gate checks the stamp.
 
 ONE COUNTER, two readers of the same molecules:
-  count_pat(lines, tiles)          wgbstools .pat lines (hg19 CpG-index tiles): an exact port of own_reads_loose.one()
-  count_bam(bam, ref, ...)         aligned reads (gemBS tag XB, or Bismark tag XM), GRCh38 or hg19, read pairs merged: port of secondlab.py
+  count_pat(lines, tiles) wgbstools.pat lines (hg19 CpG-index tiles): an exact port of own_reads_loose.one
+  count_bam(bam, ref,...) aligned reads (gemBS tag XB, or Bismark tag XM), GRCh38 or hg19, read pairs merged: port of secondlab.py
 Both: molecules alternate EVEN -> loose share, ODD -> held error (no molecule used twice).
   loose share = tiles of 2,000 consecutive CpGs whose molecules' mean call is below CUT (0.70), over tiles with >= MIN_TILE_CALLS calls
-  held error  = on molecules with >= 6 CpG calls and >= 80 % methylated, isolated unmethylated interior calls / interior calls
+  held error = on molecules with >= 6 CpG calls and >= 80 % methylated, isolated unmethylated interior calls / interior calls
 THE LINE lives only here, in its runtime matrix (Runtime Matrices/IAM_A_SelfRef/selfref_line_v*.json), on the RAW held-error axis this counter
 writes. There is no scale factor anywhere: the 0.7412824486 factor of the development line (opensea_line.py) is gone, so a raw value can never
-be compared with a scaled line again (the DEV-SECONDLAB-01 error). predict() and residual() are the only way to use it.
-STAMP: every output this stage writes carries chain_stamp = {stage, chain_sha (sha256 of the chain's .py files), payload_sha256, inputs,
+be compared with a scaled line again (the DEV-SECONDLAB-01 error). predict and residual are the only way to use it.
+STAMP: every output this stage writes carries chain_stamp = {stage, chain_sha (sha256 of the chain's.py files), payload_sha256, inputs,
 utc}. CANON/repro_check.py rule 23 recomputes the payload hash and checks chain_sha against CANON/chain_versions.json."""
 import os, sys, json, glob, gzip, hashlib, datetime, collections, numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 LINE_DIR = os.path.join(HERE, "Runtime Matrices", "IAM_A_SelfRef")
 CUT, TILE, MIN_TILE_CALLS = 0.70, 2000, 200
 QUAL_MIN_CALLS, QUAL_MIN_METH = 6, 0.8
-QUAL_MAX_METH = 0.2   # 2026-10-24 (DEV-METAA-HEALTHY-01 layer 1): the gain side's mirror of QUAL_MIN_METH, a molecule held unmarked (stated)
+QUAL_MAX_METH = 0.2   # (DEV-METAA-HEALTHY-01 layer 1): the gain side's mirror of QUAL_MIN_METH, a molecule held unmarked (stated)
 STAGE = "Q2 self-reference"
 HG19_CPGS = [("chr1",2284470),("chr2",2164335),("chr3",1623646),("chr4",1473930),("chr5",1506454),("chr6",1475569),("chr7",1568666),("chr8",1309135),
              ("chr9",1226821),("chr10",1351291),("chr11",1289987),("chr12",1277218),("chr13",803708),("chr14",859154),("chr15",825117),("chr16",1047108),
@@ -37,11 +37,11 @@ def file_sha(path, chunk=1 << 24):
     with open(path, "rb") as fh:
         for b in iter(lambda: fh.read(chunk), b""): h.update(b)
     return h.hexdigest()
-# Manifest link (author 2026-10-16: "when the chain runs, it should have a certain amount of updates that happen automatically from the chain
+# Manifest link (
 # script"). Every result names the Master Testing Manifest rows it belongs to, in its stamp (manifest=[...] or env IAM_MANIFEST="ID,ID").
 # The stamp's manifest field is outside the payload hash, so it never changes a result. CANON/chain_events.py reads these stamps at every
 # checkpoint and writes each row's chain outputs and verdicts into CANON/manifest.json; CANON/manifest_fresh.py refuses a push with a stamped
-# result (written from 2026-10-16) that names no row.
+# result (written from) that names no row.
 def _rows(manifest):
     m = manifest if manifest is not None else [x for x in os.environ.get("IAM_MANIFEST", "").split(",") if x.strip()]
     return sorted({str(x).strip() for x in m})
@@ -49,7 +49,7 @@ def stamp(obj, inputs=(), manifest=None):
     """Attach the chain stamp to a result dict. inputs: [{'name':..., 'sha256':..., 'size':...}] (file_sha of each input where possible).
     manifest: the Master Testing Manifest row IDs this result belongs to."""
     obj = {k: v for k, v in obj.items() if k != "chain_stamp"}
-    obj = json.loads(json.dumps(obj, default=float))   # hash what will be stored: JSON turns number keys into text (2026-10-16, found on the GSE49627 count, run 2)
+    obj = json.loads(json.dumps(obj, default=float))   # hash what will be stored: JSON turns number keys into text (found on the GSE49627 count, run 2)
     obj["chain_stamp"] = dict(stage=STAGE, chain_sha=chain_sha(), payload_sha256=payload_sha(obj), inputs=list(inputs), manifest=_rows(manifest),
                               utc=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     return obj
@@ -64,8 +64,8 @@ def write_csv(df, path, inputs=(), manifest=None):
                                             utc=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     json.dump({"chain_stamp": s}, open(path + ".stamp.json", "w"), indent=1); return s
 
-# ---------------------------------------------------------------- tiles and the .pat reader (exact port of own_reads_loose.one)
-TILE_SOURCE = "table"   # 2026-10-25 (plan 14.9, development): "dictionary" builds the tiles from the genome dictionary's own chromosome ranges
+# ---------------------------------------------------------------- tiles and the.pat reader (exact port of own_reads_loose.one)
+TILE_SOURCE = "table"   # (plan 14.9, development): "dictionary" builds the tiles from the genome dictionary's own chromosome ranges
 def hg19_tiles():
     """{chrom: array of [start, end) CpG-index tiles}, consecutive 2,000-CpG tiles, partial last tile dropped (own_reads_genome.tiles).
     TILE_SOURCE "table" (the commissioned line's tiles): chromosome counts from HG19_CPGS, exact for chr1-chr13 and short for chr14-chr22, so
@@ -88,23 +88,23 @@ def _finish(tile_calls, e_iso, e_opp, extra=None, g_iso=None, g_opp=None):
     m = np.array([a[0] / a[1] for a in tile_calls.values() if a[1] >= MIN_TILE_CALLS])
     out = dict(loose_share=float((m < CUT).mean()) if len(m) else None, tiles=int(len(m)), held_err=e_iso / max(e_opp, 1), held_opp=int(e_opp),
                cut=CUT, tile_cpgs=TILE, min_tile_calls=MIN_TILE_CALLS,
-               # the tile distribution's shape, for the sample-shape check (COM-IAMA-053, added 2026-10-15): percentiles of the tile means
+               # the tile distribution's shape, for the sample-shape check (COM-IAMA-053, added): percentiles of the tile means
                tile_p10=float(np.quantile(m, 0.10)) if len(m) else None, tile_p50=float(np.quantile(m, 0.50)) if len(m) else None,
                tile_p10_se=(float(np.std([np.quantile(np.random.default_rng(i).choice(m, len(m)), 0.10) for i in range(200)], ddof=1)) if len(m) >= 20 else None),   # SE-FOR-ALL: bootstrap over tiles (fixed seeds)
                tile_p90=float(np.quantile(m, 0.90)) if len(m) else None)
-    if g_opp is not None:   # 2026-10-24: the gain side, the mirror of held_err: a lone methylated call between two unmethylated ones, on molecules held unmarked
+    if g_opp is not None:   # the gain side, the mirror of held_err: a lone methylated call between two unmethylated ones, on molecules held unmarked
         out.update(gain_err=g_iso / max(g_opp, 1), gain_opp=int(g_opp))
     if extra: out.update(extra)
     return out
 def _mol(M):
-    """2026-10-24 (DEVELOPMENT, plan 40.11): the molecule-level loose shares, recorded beside the tile loose share and used by no reading yet.
+    """(DEVELOPMENT, plan 40.11): the molecule-level loose shares, recorded beside the tile loose share and used by no reading yet.
     mol_low_share: of the molecules with at least QUAL_MIN_CALLS calls on the tile half, the share whose methylated fraction is below CUT (the
     tile rule applied to each molecule); mol_mid_share: the share held neither marked nor unmarked (between QUAL_MAX_METH and QUAL_MIN_METH).
     Both add linearly when cell types are mixed, so a mix of cells with the same shares reads the same share; the tile loose share does not
     (synthetic test cfDNA 1)."""
     return dict(mol_n=int(M[0]), mol_low_share=(M[1] / M[0] if M[0] else None), mol_mid_share=(M[2] / M[0] if M[0] else None))
 def qual_iso_expect(L, e):
-    """2026-11-03 (plan 40.11, development; derived, nothing fitted): on a molecule of L calls, each call independently lost with probability e,
+    """(plan 40.11, development; derived, nothing fitted): on a molecule of L calls, each call independently lost with probability e,
     the expected number of isolated losses (a T between two C, the held error's count) given that the molecule qualifies (at least
     QUAL_MIN_CALLS calls, at least QUAL_MIN_METH methylated). Exact, by a walk over every pattern (state: losses so far, the last two calls)."""
     if L < QUAL_MIN_CALLS: return None
@@ -118,7 +118,7 @@ def qual_iso_expect(L, e):
     q = [(p, s) for (k, a, b), (p, s) in st.items() if (L - k) >= QUAL_MIN_METH * L]
     P = sum(p for p, _ in q); return sum(s for _, s in q) / P if P else None
 def held_err_length(by_len):
-    """2026-11-03 (plan 40.11, development, recorded only): the held error with the qualifying rule's length bias removed. Short molecules that
+    """(plan 40.11, development, recorded only): the held error with the qualifying rule's length bias removed. Short molecules that
     carry a second loss fail to qualify, so the isolated losses counted per opportunity fall with molecule length (synthetic test cfDNA 1).
     by_len: {L: [qualifying molecules, isolated losses, opportunities]}. The per-call loss e is the value at which the expected isolated losses
     of the molecules actually counted, length by length (qual_iso_expect), equal the isolated losses counted; returned as the held error a
@@ -130,10 +130,10 @@ def held_err_length(by_len):
     lo, hi = 1e-6, 0.2
     if f(lo) > 0 or f(hi) < 0: return dict(held_err_length=None, held_e_call=None)
     e = brentq(f, lo, hi, xtol=1e-10); return dict(held_err_length=float(e * (1 - e) ** 2), held_e_call=float(e))
-METER_END_MAX = 0.002   # 2026-11-10: a library whose molecule-end damage exceeds this is a noisy meter (PHY-050 records; the CD8 laboratory GSE98837)
+METER_END_MAX = 0.002   # a library whose molecule-end damage exceeds this is a noisy meter (PHY-050 records; the CD8 laboratory GSE98837)
 
 def meter_end_damage(by_dist, limit=None):
-    """2026-11-10 (the library-noise rule, applied to every library alike): each library's own molecule-end damage, from count_pat's
+    """(the library-noise rule, applied to every library alike): each library's own molecule-end damage, from count_pat's
     held_by_distance tally: the lone-loss rate one and two calls from the molecule's nearer end minus the rate four to six calls in, on the
     same held molecules. A copier that damages molecule ends (end repair, over-conversion) adds false lone losses there; healthy chromatin
     has no reason to. Above METER_END_MAX the library is flagged a noisy meter: it is still read and scored, and cannot serve as a healthy
@@ -164,7 +164,7 @@ def held_counts(i, pat, s):
     mid = [k for k in range(1, len(s) - 1) if not (ix[k] < L and VMASK[ix[k]])]
     return sum(1 for k in mid if s[k] == "T" and s[k - 1] == "C" and s[k + 1] == "C"), len(mid)
 
-POS = None   # read once, step 3 (OW-READ-ONCE; F388): hg19 CpG positions (bp) by index; set by load_positions() to tally held error by molecule CpG density
+POS = None   # read once, step 3 (OW-READ-ONCE; F388): hg19 CpG positions (bp) by index; set by load_positions to tally held error by molecule CpG density
 POS_FILE = os.environ.get("IAM_Q2_POSITIONS")   # hg19 CpG positions (F383; public genome; in the bucket and on Zenodo, too large for the repository), given by --q2-positions
 DENSITY_EDGES = (0, 2, 3, 4, 5, 6, 8, 10, 15, 1000)   # called CpGs per 100 bp of the molecule's span (F388; jobs/density_test.py)
 
@@ -173,9 +173,9 @@ def load_positions(path=POS_FILE):
     return np.load(path)["pos"]
 
 class Q2Counter:
-    """Read once, step 3 (OW-READ-ONCE, design private READ_ONCE_DESIGN_2026-12-01): count_pat as an accumulator. add() takes one molecule line
-    (chromosome, start index, pattern, copies, line number); finish() returns exactly count_pat's result; state() gives the raw tallies before
-    any reading, and from_state() rebuilds the counter from them, so every Stage Q2 reading can be recomputed from a stored count file.
+    """Read once, step 3 (OW-READ-ONCE, design private READ_ONCE_DESIGN_2026-12-01): count_pat as an accumulator. add takes one molecule line
+    (chromosome, start index, pattern, copies, line number); finish returns exactly count_pat's result; state gives the raw tallies before
+    any reading, and from_state rebuilds the counter from them, so every Stage Q2 reading can be recomputed from a stored count file.
     With POS set, held error is also tallied by molecule CpG density (held_by_density: bin -> [isolated losses, opportunities]); without it,
     nothing changes."""
     def __init__(self, tiles):
@@ -240,7 +240,7 @@ class Q2Counter:
             out["held_by_density"] = {f"{DENSITY_EDGES[b]}-{DENSITY_EDGES[b + 1]}": v for b, v in sorted(self.QDEN.items())}
         return out
     def state(self):
-        """The raw tallies, as plain lists (json-safe); from_state(state, tiles).finish() equals finish()."""
+        """The raw tallies, as plain lists (json-safe); from_state(state, tiles).finish equals finish."""
         return dict(version=2, scalars=[self.e_iso, self.e_opp, self.g_iso, self.g_opp], M=self.M, RL=self.RL, RE=self.RE, DV=self.DV, K=self.K,
                     tile_calls=[[c, int(j), a[0], a[1]] for (c, j), a in self.tile_calls.items()], TE=[[c, int(j), a[0], a[1]] for (c, j), a in self.TE.items()],
                     QL=[[k, *v] for k, v in self.QL.items()], QD=[[k, *v] for k, v in self.QD.items()], QDEN=[[k, *v] for k, v in self.QDEN.items()],
@@ -257,8 +257,8 @@ class Q2Counter:
         return q
 
 def count_pat(lines, tiles, counter=None):
-    """The held error, loose share and every Stage Q2 tally from .pat lines, through Q2Counter (read once, step 3). Pass counter= to keep the
-    raw tallies (counter.state()); the result is exactly what count_pat returned before the accumulator."""
+    """The held error, loose share and every Stage Q2 tally from.pat lines, through Q2Counter (read once, step 3). Pass counter= to keep the
+    raw tallies (counter.state); the result is exactly what count_pat returned before the accumulator."""
     q = counter if counter is not None else Q2Counter(tiles)
     for k, line in enumerate(lines):
         p = line.rstrip("\n").split("\t")
@@ -276,7 +276,7 @@ def _dispersion(DV):
     return dict(loss_dispersion=(obs / exp) if exp > 0 else None, loss_dispersion_molecules=int(n))
 
 def _coupling(K):
-    """2026-10-25 (plan 49.5, development, recorded only; from the published information-theory study's nearest-neighbor coupling): whether held
+    """(plan 49.5, development, recorded only; from the published information-theory study's nearest-neighbor coupling): whether held
     errors cluster along a molecule. On the held molecules (the held error's own rule), the adjacent pairs of unmethylated calls are counted
     and set against the number random placement gives each molecule from its own length L and its own count k of unmethylated calls,
     k (k - 1) / L. coupling = observed / that expectation: 1 when errors fall independently (whatever the held rule removes, since each
@@ -287,7 +287,7 @@ def _coupling(K):
 
 _RUNS_CACHE = {}
 def _runs_expected(L, k):
-    """2026-11-16 (CP1, development, recorded only; book p6_06b 'Run-length spectrum of losses'): expected number of maximal runs of exactly r
+    """(CP1, development, recorded only; book p6_06b 'Run-length spectrum of losses'): expected number of maximal runs of exactly r
     consecutive losses (r = 1..4, and 5 or more pooled) when a molecule's own k losses fall at random among its L calls. A run of length r < L
     starting inside the molecule needs both neighbours unlost (L - r - 1 starts; the other k - r losses among L - r - 2 calls); starting at either
     end needs one neighbour unlost (2 starts; k - r losses among L - r - 1 calls); all divided by C(L, k). Exact, nothing fitted."""
@@ -301,7 +301,7 @@ def _runs_expected(L, k):
     _RUNS_CACHE[key] = tuple(out); return _RUNS_CACHE[key]
 
 def _loss_runs(RL, RE):
-    """2026-11-16 (CP1): the run-length spectrum of losses on held molecules against random placement; loss_run_ratio = observed runs / expected
+    """(CP1): the run-length spectrum of losses on held molecules against random placement; loss_run_ratio = observed runs / expected
     runs: 1 when losses fall independently, below 1 when they come in stretches (a processive or double-loss mechanism)."""
     lab = ("1", "2", "3", "4", "5+"); o, e = sum(RL), sum(RE)
     o2, e2, o3, e3 = sum(RL[1:]), sum(RE[1:]), sum(RL[2:]), sum(RE[2:])   # edit 230: the excess by length (single losses dominate o / e)
@@ -309,7 +309,7 @@ def _loss_runs(RL, RE):
                 loss_run_excess_2=(o2 / e2) if e2 else None, loss_run_excess_3=(o3 / e3) if e3 else None)
 
 def _tile_line(tile_calls, TE):
-    """2026-11-16 (TERR/GLB locality test, development, recorded only): the held error pooled in tiles judged firm (mean call >= CUT) and loose
+    """(TERR/GLB locality test, development, recorded only): the held error pooled in tiles judged firm (mean call >= CUT) and loose
     (mean call < CUT), the tile's mean call taken from the even half and its held error from the odd half, so no half judges itself; and the held
     error in four bands of tile mean call (< 0.5, 0.5-0.7, 0.7-0.85, >= 0.85). If IAM-A's line holds inside one sample, firm tiles read the line
     at loose share 0 and loose tiles at loose share 1. Tiles with fewer than MIN_TILE_CALLS calls are left out, as in the loose share."""
@@ -326,7 +326,7 @@ def _tile_line(tile_calls, TE):
                 held_err_by_tile_call={lab[k]: ((B[k][0] / B[k][1]) if B[k][1] else None) for k in range(4)})
 
 def count_pat_tile_errors(lines, tile=TILE):
-    """2026-10-25 (DEV-ERASE-01, the graded maintenance test; plan 14.1): the held error tile by tile, in two independent halves. Held
+    """(DEV-ERASE-01, the graded maintenance test; plan 14.1): the held error tile by tile, in two independent halves. Held
     molecules and lone errors by count_pat's own rules (at least QUAL_MIN_CALLS calls, at least QUAL_MIN_METH methylated; a lone unmethylated
     call between two methylated ones, over the len - 2 interior opportunities). A molecule belongs to the tile of its first CpG, tiles being
     blocks of `tile` consecutive CpG indices on each chromosome (index // tile), so the tiling needs no genome table and works on any genome.
@@ -342,7 +342,7 @@ def count_pat_tile_errors(lines, tile=TILE):
     return T
 
 def count_pat_tile_calls(lines, tile=TILE):
-    """2026-11-14 (PHY-087 step 2): each tile's calls and methylated calls over ALL its molecules (any number of calls), by the same tiling
+    """(PHY-087 step 2): each tile's calls and methylated calls over ALL its molecules (any number of calls), by the same tiling
     as count_pat_tile_errors (a molecule belongs to the tile of its first CpG; index // tile). The tile's mean call = methylated / calls;
     its looseness is 1 - mean call. Returns {(chrom, tile): [calls, methylated]}."""
     T = {}
@@ -355,7 +355,7 @@ def count_pat_tile_calls(lines, tile=TILE):
     return T
 
 def count_pat_sites(lines, sites):
-    """2026-10-24 (DEV-METAA-HEALTHY-01 step 3 version 2): the held error counted only at a set of sites (genome-wide CpG indices, the .pat
+    """(DEV-METAA-HEALTHY-01 step 3 version 2): the held error counted only at a set of sites (genome-wide CpG indices, the.pat
     numbering), by count_pat's own rules: the same split (odd lines), the same held and held-absent molecules, classed from ALL their calls
     (at least QUAL_MIN_CALLS; marked share at least QUAL_MIN_METH, or at most QUAL_MAX_METH), the same isolated error; only the calls
     counted, errors and opportunities, are those at the given sites. Returns the loss and gain sides with their opportunities."""
@@ -376,14 +376,14 @@ def count_pat_sites(lines, sites):
                 gain_iso=int(g_iso), gain_opp=int(g_opp), gain_err=(g_iso / g_opp if g_opp else None), n_sites=len(S))
 
 def timing_runs(path=None):
-    """2026-11-18 (register A8L2): the frozen replication-timing thirds (Runtime Matrices/Replication_Timing/hg19_cpg_timing_thirds_v1.npz):
+    """(register A8L2): the frozen replication-timing thirds (Runtime Matrices/Replication_Timing/hg19_cpg_timing_thirds_v1.npz):
     run starts on the CpG index and each run's label (0 no timing value, 1 early, 2 mid, 3 late)."""
     import numpy as _np
     path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Replication_Timing", "hg19_cpg_timing_thirds_v1.npz")
     z = _np.load(path); return z["starts"].tolist(), z["labels"].tolist(), [float(x) for x in z["cuts"]]
 
 def count_pat_timing(lines, starts, labels):
-    """2026-11-18 (register A8L2): Stage Q2's held and gain counts by the replication-timing third of each molecule's first CpG (the rule of
+    """(register A8L2): Stage Q2's held and gain counts by the replication-timing third of each molecule's first CpG (the rule of
     DEV-METHIONINE-01's lag_split.py), by count_pat_sites' own rules: the same split (odd lines), the same molecule classes from ALL their calls,
     the same isolated error at interior calls. Returns {early, mid, late: counts}; molecules whose first CpG has no timing value are counted as 'none'."""
     import bisect as _b
@@ -404,7 +404,7 @@ def count_pat_timing(lines, starts, labels):
                     gain_err=(v[2] / v[3] if v[3] else None), molecules=int(v[4])) for k, v in acc.items()}
 
 def count_pat_timing_sets(lines, sets):
-    """2026-11-18 (register A8, A8L2T EXPLORATION): count_pat_timing for several timing references in ONE pass over the file.
+    """(register A8, A8L2T EXPLORATION): count_pat_timing for several timing references in ONE pass over the file.
     sets = {name: (starts, labels)}; returns {name: {early, mid, late, none: counts}} by count_pat_timing's own rules."""
     import bisect as _b
     names = {1: "early", 2: "mid", 3: "late"}
@@ -428,7 +428,7 @@ def count_pat_timing_sets(lines, sets):
                          gain_err=(v[2] / v[3] if v[3] else None), molecules=int(v[4])) for k, v in a.items()} for nm, a in acc.items()}
 
 def count_pat_site_classes(lines, groups):
-    """2026-10-24 (DEV-METAA-HEALTHY-01 step 3 version 3): every call at given sites, by group (groups: site index -> label, e.g. the cell's
+    """(DEV-METAA-HEALTHY-01 step 3 version 3): every call at given sites, by group (groups: site index -> label, e.g. the cell's
     held and held-absent identity sites), split by the molecule's class from ALL its calls, Stage Q2's own rules: held (marked share at least
     QUAL_MIN_METH), held absent (at most QUAL_MAX_METH), loose (in between), or short (fewer than QUAL_MIN_CALLS calls; counted in the level,
     not classed). Both halves of the file are read (the level uses every molecule). Returns, per group: calls and marked calls per class, the
@@ -458,10 +458,10 @@ def _cpg_index(seq):
     b = np.frombuffer(seq.upper().encode(), dtype=np.uint8); return np.flatnonzero((b[:-1] == ord("C")) & (b[1:] == ord("G")))
 def _calls_of(r, ref, ref0, sub):
     q = r.query_sequence; out = {}; nc = [0, 0]; at = [0, 0, 0, 0]   # at: A/T mismatches, A/T read; then T->C (top) / A->G (bottom) at quality >= 20, positions read
-    bq = r.query_qualities   # 2026-11-15 (PHY-091 amendment 2): tc_err, the substitution that can fake a mark, measured where no bisulfite is involved
+    bq = r.query_qualities   # (PHY-091 amendment 2): tc_err, the substitution that can fake a mark, measured where no bisulfite is involved
     if q is None: return out, nc, at
     xm = r.get_tag("XM") if r.has_tag("XM") else None; xb = r.get_tag("XB") if r.has_tag("XB") else None
-    if xb is None and r.has_tag("YD"): xb = {"f": "C", "r": "G"}.get(r.get_tag("YD"))   # 2026-11-14 (PHY-091): bwa-meth marks the original strand
+    if xb is None and r.has_tag("YD"): xb = {"f": "C", "r": "G"}.get(r.get_tag("YD"))   # (PHY-091): bwa-meth marks the original strand
     # with YD:Z:f (top, C read as T) or YD:Z:r (bottom), not XB; before this every bwa-meth read was skipped on the BAM route
     if xm is None and xb not in ("C", "G"): return out, nc, at
     top = (r.get_tag("XG") == "CT") if (xm is not None and r.has_tag("XG")) else (xb == "C")
@@ -512,11 +512,11 @@ def count_bam_region(args):
         else:
             n = len(calls); mm = sum(v for _, v in calls)
             if n >= QUAL_MIN_CALLS and mm >= QUAL_MIN_METH * n:
-                nh[min(n, 200)] += 1   # calls per QUALIFYING molecule (stage TL's response curve). Until 2026-10-18 every molecule was counted here,
+                nh[min(n, 200)] += 1   # calls per QUALIFYING molecule (stage TL's response curve). Until every molecule was counted here,
                                        # including unmethylated ones that never qualify, which biased the curve (LESSONS C23, DEV-CFDNA-SHORT-01)
                 st["qualifying"] += 1; st["e_opp"] += n - 2
                 st["e_iso"] += sum(1 for i in range(1, n - 1) if (not calls[i][1]) and calls[i - 1][1] and calls[i + 1][1])
-            elif n >= QUAL_MIN_CALLS and mm <= QUAL_MAX_METH * n:   # 2026-10-24: the gain side
+            elif n >= QUAL_MIN_CALLS and mm <= QUAL_MAX_METH * n:   # the gain side
                 st["g_opp"] += n - 2; st["g_iso"] += sum(1 for i in range(1, n - 1) if calls[i][1] and (not calls[i - 1][1]) and (not calls[i + 1][1]))
     for r in B.fetch(chrom, s0, e0):
         if r.reference_start < s0 or r.is_unmapped or r.is_secondary or r.is_supplementary or r.is_duplicate or r.mapping_quality < 10: continue
@@ -542,7 +542,7 @@ def combine_bam(parts, assembly):
                    conv_fail=s["nc_m"] / max(s["nc_t"], 1), molecules=int(s["molecules"]), qualifying=int(s["qualifying"]), reads=int(s["reads"])))
 LAMBDA_CONTIGS = ("NC_001416.1", "lambda", "J02459.1", "chrL", "Lambda_NEB")
 def lambda_meter(bam, fa):
-    """2026-11-15 (PHY-091 amendment 3): the meter's conversion failure read on the unmethylated lambda spike-in, where no cytosine is methylated,
+    """(PHY-091 amendment 3): the meter's conversion failure read on the unmethylated lambda spike-in, where no cytosine is methylated,
     so every C read as C (CpG and non-CpG alike) is the meter's false mark; unlike conv_fail at genomic non-CpG sites it carries no real CpH
     methylation (neurons, stem and progenitor cells). Same read rules and end skip as the genomic count. Returns None when the reference has no
     lambda contig or no lambda reads."""
@@ -572,7 +572,7 @@ def build_line(per_sample):
     held error; Theil-Sen line across cells (as opensea_line.py, without its scale factor)."""
     from scipy.stats import theilslopes
     g = per_sample.dropna(subset=["loose_share", "held_err"]).groupby("cell")
-    eps = pd.Series({c: (x.held_err * x.held_opp).sum() / x.held_opp.sum() for c, x in g}).rename_axis("cell")   # same arithmetic as before, on any pandas (requirements pin 1.5.3; the clean room found include_groups needs 2.2, 2026-10-16)
+    eps = pd.Series({c: (x.held_err * x.held_opp).sum() / x.held_opp.sum() for c, x in g}).rename_axis("cell")   # same arithmetic as before, on any pandas (requirements pin 1.5.3; the clean room found include_groups needs 2.2)
     C = pd.DataFrame({"L": g["loose_share"].median(), "eps": eps, "n": g.size()})
     s, i, _, _ = theilslopes(C.eps.values, C.L.values); res = C.eps.values - (i + s * C.L.values)
     return dict(axis="raw counter held error (no scale factor)", firm=float(i), slope=float(s), cells=int(len(C)), samples=int(C.n.sum()),
@@ -592,7 +592,7 @@ def residual(rec, version=None):
     return dict(loose_share=rec["loose_share"], held_err=rec["held_err"], predicted=p, residual=rec["held_err"] - p,
                 line_version=J["version"], axis=J["axis"])
 
-# ---- the derived line (2026-11-16, register A4/A5/A6, F033): read beside the measured line on every sample
+# ---- the derived line (register A4/A5/A6, F033): read beside the measured line on every sample
 def derived_line():
     f = os.path.join(LINE_DIR, "derived_line_v1.json")
     if not os.path.exists(f): return None
@@ -618,7 +618,7 @@ def derived_reading(rec):
                    band_derived=dict(lo=B2["lo"], hi=B2["hi"], version=2, status="in commissioning"))
     return out
 
-# ---- sample-shape check (COM-IAMA-053; author: "Seal as drafted", 2026-10-15) --------------------------------------------------------------
+# ---- sample-shape check (COM-IAMA-053) --------------------------------------------------------------
 # A sample is read only if its tile 10th percentile is no more than MARGIN below the lowest reference sample of its own cell type. MARGIN is the
 # 90th percentile, over cell types with at least 2 reference samples, of the within-type spread (max - min) of the tile 10th percentile; it is
 # computed from the reference, never typed. A cell type with no reference is not read.
@@ -640,7 +640,7 @@ def shape_reference(version=None):
     if payload_sha(J) != J["chain_stamp"]["payload_sha256"]: raise RuntimeError(f"{os.path.basename(f)} has been edited after the chain wrote it")
     return J
 def shape_check(rec, cell, version=None, ref=None):
-    """Returns dict(read=bool, reason, ...). ref: a reference dict (for tests); else the chain's stored reference."""
+    """Returns dict(read=bool, reason,...). ref: a reference dict (for tests); else the chain's stored reference."""
     J = ref if ref is not None else shape_reference(version); c = J["cells"].get(cell); _ver = J.get("version")
     if c is None and ref is None and version is None:   # edit 303: a type v1 does not hold (granulocytes) is read against v2; v1's types stay on v1
         try:
@@ -652,21 +652,21 @@ def shape_check(rec, cell, version=None, ref=None):
     if p is None: return dict(read=False, reason="not read: no tile shape in this count", cell=cell)
     ok = p >= lo
     return dict(read=bool(ok), cell=cell, tile_p10=p, healthy_min_p10=c["min_p10"], margin=J["margin"], limit=lo, healthy_n=c["n"], shape_reference_version=_ver,
-                reason="read" if ok else f"not read: its lowest tenth of tiles reads {p:.3f}, below its reference type's limit {lo:.3f} (sample shape outside the reference range)")   # 2026-10-25: plain words; the report may not print "percentile"
+                reason="read" if ok else f"not read: its lowest tenth of tiles reads {p:.3f}, below its reference type's limit {lo:.3f} (sample shape outside the reference range)")   # plain words; the report may not print "percentile"
 
-# ---------------------------------------------------------------- the reading and its healthy band (COM-IAMA-054, sealed by the author 2026-10-16)
+# ---------------------------------------------------------------- the reading and its healthy band (COM-IAMA-054, sealed by)
 def reading(rec, version=None):
     """IAM-A self-reference reading: A = measured held error / what the sample's own loose share predicts on the line. 1 = on the healthy
     line; above 1 = more holes than its own line predicts (right on the gauge)."""
     q = residual(rec, version); return dict(A=rec["held_err"] / q["predicted"], **q)
 def build_band(healthy, version=None):
     """healthy: counts of reference samples from every laboratory, each already through the shape check (a refused sample is not passed in).
-    Band = 2.5th to 97.5th percentile of their readings, pooled (sealed 2026-10-16: 'Seal as drafted'). Returns the band with its counts."""
+    Band = 2.5th to 97.5th percentile of their readings, pooled (sealed : 'Seal as drafted'). Returns the band with its counts."""
     a = np.array([reading(o, version)["A"] for o in healthy], dtype=float); labs = collections.Counter(o.get("lab", "unknown") for o in healthy)
     return dict(lo=float(np.percentile(a, 2.5)), hi=float(np.percentile(a, 97.5)), median=float(np.median(a)), n=int(len(a)), labs=dict(labs),
                 rule="2.5th to 97.5th percentile of pooled reference readings, A = held error / line prediction (COM-IAMA-054)", line_version=version or line()["version"])
 
-# ---------------------------------------------------------------- the grand sealed test (COM-IAMA-052), drafted 2026-10-16
+# ---------------------------------------------------------------- the grand sealed test (COM-IAMA-052), drafted 
 GRAND_SHARE = 0.75; GRAND_MIN_READ = 8
 CD8_SHAPE_TYPE = {"naive": "naive cd8 t cells", "tem": "effector memory cd8 t cells", "tcm": "cd8 t cells", "tscm": "cd8 t cells"}
 def band(version=1):

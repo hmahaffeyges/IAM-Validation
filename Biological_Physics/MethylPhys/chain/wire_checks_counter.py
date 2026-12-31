@@ -1,5 +1,5 @@
 """Planted checks of the molecule counter's tallies (rows A08 read-end damage, C10 loss over-dispersion, C11 co-methylation loss between
-neighbors, C13 error in firm and loose tiles), 2026-12-12. Bars written first: register 'COUNTER ROW CHECKS plan'.
+neighbors, C13 error in firm and loose tiles),. Bars written first: register 'COUNTER ROW CHECKS plan'.
 
 Synthetic molecule lines go through the chain's own counter (stage_q2_selfref.count_pat). Every expected value is exact for the counter's
 qualifying rule (at least QUAL_MIN_CALLS calls, at least QUAL_MIN_METH marked), from the binomial truncated by that rule; nothing fitted.
@@ -80,7 +80,7 @@ def W_END_DAMAGE():
 def _dispersion_exact(q):
     """The counter's loss_dispersion expected for independent losses at q under the qualifying rule, from the truncated binomial:
     ratio of the expected sums (S1, S2, SL, SLt, SL2 accumulate per held molecule; lengths equally often)."""
-    S = np.zeros(5)   # n, S1 = sum t, S2 = sum t^2, SL = sum L, SLt = sum L t ; SL2 = sum L^2 separately
+    S = np.zeros(5)   # n, S1 = sum t, S2 = sum t^2, SL = sum L, SLt = sum L t; SL2 = sum L^2 separately
     SL2 = 0.0
     for L in LENGTHS:
         p, P = _trunc(int(L), q); t = np.arange(len(p))

@@ -1,20 +1,20 @@
-"""stage_entropy_law.py - the held-bare-entropy readings on IAM's Law and the atlas v3 (held-bare-entropy wiring, 2026-12-10).
+"""stage_entropy_law.py - the held-bare-entropy readings on IAM's Law and the atlas v3 (held-bare-entropy wiring).
 
 Every expected level comes from the atlas v3 law layer (law_level: the law's level per CpG and cell, from M and the cell's layout) mixed in the
 sample's own cell shares, with the laboratory's term entering at held CpGs exactly as the Law Sphere's expected point does (stage_law_sphere.
 expect_v3: per-call loss q = T eps (the per-site held error)). Nothing is read from control samples, an older atlas or a fitted line.
 
-  never_marked_islands(isl_first, isl_last, r)   CpG islands unmethylated (class 2) in EVERY atlas v3 cell type, per CpG and per island
+  never_marked_islands(isl_first, isl_last, r) CpG islands unmethylated (class 2) in EVERY atlas v3 cell type, per CpG and per island
                                                  pixel: the islands meter's set (library false-call floor) and the stray-writing set.
-  read(Ccpg, umap, n_islands, shares, r, meter)  normalized methylation entropy at identity CpGs (whole sample and each cell), by compartment,
+  read(Ccpg, umap, n_islands, shares, r, meter) normalized methylation entropy at identity CpGs (whole sample and each cell), by compartment,
                                                  its headroom to the full surface, its sensitivity to a 1 % loss, the level change, and the
                                                  stray methylation at never-marked islands against the law's stray level.
-  mixture_maintenance(whole, each_cell)          the whole-sample maintenance error rate in a mixture (the Law Sphere's pooled held error over
+  mixture_maintenance(whole, each_cell) the whole-sample maintenance error rate in a mixture (the Law Sphere's pooled held error over
                                                  the law's held error in the sample's shares), with each cell's own score beside it.
-  restore_balance(score)                         the restore balance of the unmethylated record, Q_BARE at the sample's own bare amount and at
+  restore_balance(score) the restore balance of the unmethylated record, Q_BARE at the sample's own bare amount and at
                                                  the law's.
-  retention_map(C, X, path)                      retention energy per pixel, E = E_OF_EPS(held error), with its counting band, beside the law's.
-  retire_old(o)                                  removes the readings these replace from the bundle (nothing old stays in the output).
+  retention_map(C, X, path) retention energy per pixel, E = E_OF_EPS(held error), with its counting band, beside the law's.
+  retire_old(o) removes the readings these replace from the bundle (nothing old stays in the output).
 """
 import os, math
 import numpy as np
@@ -26,10 +26,10 @@ LOSS_STEP = 0.01       # E04: the sensitivity is quoted per 1 % methylation loss
 MAJORITY = 0.5         # a CpG belongs to a loose domain when cells holding more than half the sample's share class it loose (a chain rule)
 CHUNK = 4_000_000      # largest probability table built at once (memory guard)
 LABEL = "normalized methylation entropy on IAM's Law (atlas v3, per CpG, at the sample's own depth)"
-# SIGNOFF-RESTORE (2026-12-26, F746): the signed-off Met-A (each cell, whole sample), territories and IAM-A in the mix are kept beside the
+# SIGNOFF-RESTORE (F746): the signed-off Met-A (each cell, whole sample), territories and IAM-A in the mix are kept beside the
 # law readings that were to replace them, until those readings meet the signed-off known answers; only development variants leave.
 RETIRED = ("met_a_each_cell_allsites", "met_a_each_cell_specific", "met_a_each_cell_selftare",
-           # FIN-B8 (2026-12-12): sequencing sections with no instrument row; the shares on Atlas_IAMCell_v3 (74 types, megakaryocytes included) replace them
+           # FIN-B8 : sequencing sections with no instrument row; the shares on Atlas_IAMCell_v3 (74 types, megakaryocytes included) replace them
            "cell_shares_v21", "cell_shares_v21_unconverted", "v21_levels", "megakaryocyte_stand_in", "cell_shares_provisional")
 REPLACED_BY = dict(met_a_whole="methylation_entropy.identity", territories="methylation_entropy.by_compartment",
                    met_a_each_cell="methylation_entropy.each_cell", iam_a_mix="maintenance_in_mixture",
@@ -78,7 +78,7 @@ def _chroms(r):
 def never_marked_islands(isl_first, isl_last, r=None):
     """CpG islands unmethylated in every atlas v3 cell type: island CpGs whose class (tier1 cls) is 2 (bare) in EVERY cell column of the atlas
     v3; an island pixel qualifies when every one of its CpGs in the atlas does. The address only (the atlas's classes); no level is read.
-    Cached per process. Returns dict(cpg, units, cells, island_cpgs, islands, ...)."""
+    Cached per process. Returns dict(cpg, units, cells, island_cpgs, islands,...)."""
     import stage_iamcell_atlas as V3
     r = V3.root(r)
     if r is None: return dict(status="NOT_AVAILABLE", reason="atlas v3 not available (set IAMCELL_ATLAS to the unpacked Atlas_IAMCell_v3)")
@@ -329,7 +329,7 @@ CLOCK_V3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Mat
 
 
 def clock_cpgs(path=None):
-    """Decision D15 (2026-12-10): the epiTOC2 mitotic-clock CpGs (Teschendorff 2020) keyed by CpG number, the hg19 CpG index the .pat files and
+    """Decision D15 : the epiTOC2 mitotic-clock CpGs (Teschendorff 2020) keyed by CpG number, the hg19 CpG index the.pat files and
     Atlas_IAMCell_v3 share (its 'cpg'), from Runtime Matrices/Clock_Sites/epitoc2_sites_v3.csv. No older atlas is read at run time. Returns
     (CpG numbers, what) or ([], the reason)."""
     import csv

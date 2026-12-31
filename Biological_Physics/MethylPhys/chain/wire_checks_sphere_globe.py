@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""wire_checks_sphere_globe.py - planted checks of the Sphere-Globe wiring (2026-12-10). Registered in wire_checks.py as W_SPHERE and W_GLOBE;
+"""wire_checks_sphere_globe.py - planted checks of the Sphere-Globe wiring. Registered in wire_checks.py as W_SPHERE and W_GLOBE;
 also runs alone: python3 wire_checks_sphere_globe.py. Synthetic inputs with KNOWN answers, small (< 1 min, < 1 GB).
-W_SPHERE  stage_law_sphere on a synthetic atlas v3 of two chromosomes (chr1, chrX): each pixel's chromosome from expect_v3; the whole and per-job
+W_SPHERE stage_law_sphere on a synthetic atlas v3 of two chromosomes (chr1, chrX): each pixel's chromosome from expect_v3; the whole and per-job
           angle to the atlas's counted level and angle between the law and the atlas equal a brute-force rms; the restore balance is output only
           through the law module's function (BALANCE_OF_EPS) and is otherwise marked NOT_RUN; the Law Sphere page text carries no retired word.
-W_GLOBE   stage_globe_v3 on 30,000 synthetic pixels (chr1, chrX, chrY): (a) a sample drawn ON the law reads within every null (calls, epimutation
+W_GLOBE stage_globe_v3 on 30,000 synthetic pixels (chr1, chrX, chrY): (a) a sample drawn ON the law reads within every null (calls, epimutation
           load, clustering, dispersion, tilt, spectrum at the law's white level, entropy); (b) planted departures are found: more writing on a run
           of chr1 and on chrX (right), less writing on held pixels (left); the clustering, the dispersion and the tilt rise; the entropy equals brute force;
           the right calls equal the Locator's (stage_where.read) on the same input; (c) two samples of one person: the planted pixels differ,
@@ -12,7 +12,7 @@ W_GLOBE   stage_globe_v3 on 30,000 synthetic pixels (chr1, chrX, chrY): (a) a sa
           (e) the old readings leave the output and no retired word appears; (f) a planted monopole and dipole are measured and kept in the
           tilt record, and removed (refit below 1e-9) from the map the clustering, spectrum and morphology read; (g) the Minkowski functionals
           of the sample on the law: at most 2 of the 10 V1/V2 flags outside the shuffle null at k = 2; (h) on the planted sample more than 2,
-          at least one at a threshold of 1 or more (bars written 2026-12-11 before the run)."""
+          at least one at a threshold of 1 or more (bars written before the run)."""
 import os, sys, json, hashlib, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -64,7 +64,7 @@ def W_SPHERE(seed=23):
     ok_jobs = all("angle_atlas_rms" in j for j in rec["jobs"].values() if j.get("angle_law_rms") is not None)
     kq = getattr(LC, "BALANCE_OF_EPS", None)
     if kq is None: ok_k = "held_lost_balance" not in W and (rec.get("held_lost_balance") or {}).get("status") == "NOT_RUN"
-    else:   # F07 (decision 2026-12-11): read only on the exact expectation; this planted sample has no molecules, so the record says why
+    else:   # F07 (decision): read only on the exact expectation; this planted sample has no molecules, so the record says why
         ok_k = ("held_lost_balance" in W) if X.get("exact") is not None else ((rec.get("held_lost_balance") or {}).get("status") == "NOT_RUN" and "held_lost_balance" not in W)
     sp = LS.spec.__code__.co_consts; ok_w = _words_ok([c for c in sp if isinstance(c, str)]) and _words_ok(rec)
     return ok_chrom and ok_ang and ok_jobs and ok_k and ok_w, dict(chrom_per_pixel=bool(ok_chrom), angle_atlas_rms=W.get("angle_atlas_rms"), brute=round(bf_a, 5),
@@ -93,7 +93,7 @@ def _draw(rng, X, held, e_true, err_mult=None, depth=40, opp_mult=8):
 
 
 def _disp_seed_test(seed, n=5):
-    """The on-law dispersion as the 5-copy seed test (register GLOBE AND FRAGMENT CHECKS, 2026-12-11): mean index over seeds seed..seed+4 within
+    """The on-law dispersion as the 5-copy seed test (register GLOBE AND FRAGMENT CHECKS): mean index over seeds seed..seed+4 within
     2 x sqrt(sum SE^2) / n of 1."""
     import stage_globe_v3 as G
     v, s2 = [], 0.0
@@ -164,7 +164,7 @@ def W_GLOBE(seed=29):
     o = {"globe": R0, "info_sphere": {}, "cscore_sky": {}, "cscore_each_cell": {}, "_globe_html": "x", "genome_globe": {}, "sky": {}, "law_sphere": {}}
     gone = G.retire_old(o, R0); e_ok = dict(old_gone=set(gone) == {"_globe_html", "genome_globe", "sky"} and set(o) == {"globe", "law_sphere", "info_sphere", "cscore_sky", "cscore_each_cell"}, words=_words_ok(R0) and _words_ok(R1))   # since the signed-off restore the information sphere and the C-Score outputs stay beside this Globe
     info["nothing_old"] = e_ok
-    # (f) the measured monopole and dipole: kept in the tilt record, removed before the clustering, the spectrum and the morphology (2026-12-11)
+    # (f) the measured monopole and dipole: kept in the tilt record, removed before the clustering, the spectrum and the morphology 
     import healpy as hp
     D0 = G.departures(C0, X, 1.0); rk0 = G.genome_rank(umap, nU); z0 = np.where(D0["tested"], D0["z"], np.nan)
     npx = 12 * NS * NS; pix = (rk0 * npx) // nU; okz = np.isfinite(z0); kz = np.bincount(pix[okz], minlength=npx)

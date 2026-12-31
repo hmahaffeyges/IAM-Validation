@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""REPORT SAFEGUARDS: claim scan, development labels, scope, red flags (build 2026-12-11, information-sphere branch). Instrument database
+"""REPORT SAFEGUARDS: claim scan, development labels, scope, red flags (build, information-sphere branch). Instrument database
 row S02 (restored from the earlier report's safeguards; the current report builder lacks them). A rule, not physics.
 
-claim_scan(text)   every rendered sentence scanned against the allowed wording: disease or population claims (the earlier report's list),
+claim_scan(text) every rendered sentence scanned against the allowed wording: disease or population claims (the earlier report's list),
                    'healthy' outside a dataset's own label, the retired names, internal identifiers (finding, edit, check, decision ids),
                    and any mention of automated assistance. Each hit with its kind and the sentence it sits in.
-development(o, t)  every reading the bundle marks as development (its label or status) must carry the word 'development' within the same
+development(o, t) every reading the bundle marks as development (its label or status) must carry the word 'development' within the same
                    rendered paragraph as its name; each one that does not is listed.
-scope(o, t)        the scope statement the report must carry: specimen, platform, research use only, the commissioning status of each reading,
+scope(o, t) the scope statement the report must carry: specimen, platform, research use only, the commissioning status of each reading,
                    and the laboratory term's provenance (the atlas laboratory's term unless this laboratory has its own). Missing lines listed.
-red_flags(o)       from the bundle only: exceedances (any reading whose state starts with 'exceedance'), readings NOT_AVAILABLE or
+red_flags(o) from the bundle only: exceedances (any reading whose state starts with 'exceedance'), readings NOT_AVAILABLE or
                    NOT_ASSESSABLE with their reasons, cells on the pooled kappa (flagged), and the development build note.
-read(o, text)      all four, written to the bundle at o['report_safeguards']; PASS only when the claim scan, labels and scope pass.
+read(o, text) all four, written to the bundle at o['report_safeguards']; PASS only when the claim scan, labels and scope pass.
 An exceedance is never a diagnosis: the red flags say 'monitor and re-check', as the gauge's operating limits do.
 """
 import re, json, html as _html
@@ -55,7 +55,7 @@ def _walk(o, path=()):
 
 
 def development(o, text):
-    """No status labels (decision 2026-12-31): the chain labels no reading as development or commissioned; public_wording removes any such
+    """No status labels (decision): the chain labels no reading as development or commissioned; public_wording removes any such
     word from every page and bundle it writes. Kept for the bundle's record shape; nothing is required."""
     return []
 

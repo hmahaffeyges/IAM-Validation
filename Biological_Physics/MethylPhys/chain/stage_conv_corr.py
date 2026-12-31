@@ -1,10 +1,10 @@
 """Laboratory correction for bisulfite non-conversion, from the sample's own reads (the November 7 rule; finding F275; design PRIVATE-CONVCORR).
 
 An unmethylated CpG that escapes conversion reads as methylated with probability q; a methylated CpG always reads methylated. A site's observed
-level is therefore o = m + (1 - m) q. The sample's own q (q_s) is a true non-conversion count (non-CpG cytosines or a spike-in; since 2026-12-12 never island marks, which an unnamed cell may write); formerly methylated calls at the CpG islands no reference cell type
+level is therefore o = m + (1 - m) q. The sample's own q (q_s) is a true non-conversion count (non-CpG cytosines or a spike-in; since never island marks, which an unnamed cell may write); formerly methylated calls at the CpG islands no reference cell type
 methylates, counted on its own molecules (stage_q2_selfref.count_pat_sites, register T1). The IAM Sequencing Atlas libraries carry their own
 rate; q_ref is the median of their meters. A reading is put on the atlas's own scale by removing q_s and applying q_ref:
-    m = (o - q_s) / (1 - q_s);   o_ref = m + (1 - m) q_ref = q_ref + (o - q_s)(1 - q_ref) / (1 - q_s)
+    m = (o - q_s) / (1 - q_s); o_ref = m + (1 - m) q_ref = q_ref + (o - q_s)(1 - q_ref) / (1 - q_s)
 At q_s = q_ref nothing changes. The same transform applies to a molecule-counted gain rate (marks at unmarked places).
 Readings taken from whole molecules against themselves (IAM-A, held error, line locality, copy timing, coupling, runs) do not need it: F275
 measured them within 3 % under 1 % planted non-conversion.
@@ -26,8 +26,8 @@ def to_ref(o, q_s, q_ref):
 
 def meter(site_counts):
     """q_s and its binomial standard error from a true non-conversion count: unconverted non-CpG cytosines or an unmethylated spike-in
-    (site_counts['conversion'] = {rate, opportunities}). Decision 2026-12-12 (read by origin): methylated calls at CpG islands are NEVER taken as
-    non-conversion, because an unnamed cell (a tumor's DNA) writes there and the chain must keep that writing. A .pat file carries no non-CpG
+    (site_counts['conversion'] = {rate, opportunities}). Decision (read by origin): methylated calls at CpG islands are NEVER taken as
+    non-conversion, because an unnamed cell (a tumor's DNA) writes there and the chain must keep that writing. A.pat file carries no non-CpG
     calls, so on it the correction is not applied."""
     cv = (site_counts or {}).get("conversion") or {}
     q, n = cv.get("rate"), cv.get("opportunities")

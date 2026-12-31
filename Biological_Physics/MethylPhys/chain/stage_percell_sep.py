@@ -1,10 +1,10 @@
-"""Each cell on IAM's Law by component separation (PERCELL-VISIBILITY, 2026-12-13).
+"""Each cell on IAM's Law by component separation (PERCELL-VISIBILITY).
 
 The unique-runs reading (stage_percell_law) scores each cell only where no other called cell holds the CpG, so on cell-free DNA few molecules count.
 Here every CpG that all called cells hold is used. At such a CpG the sample's expected unmethylated fraction is a linear mix of the cells' held
 errors on the law:
 
-    y_i = b + sum_c g_c eps_c,i ,   g_c = T f_c a_c
+    y_i = b + sum_c g_c eps_c,i, g_c = T f_c a_c
 
 eps_c,i the law's held error of cell c at CpG i (the atlas v3 law_level layer holds 1 - eps at held CpGs), f_c the Deconvolver's share, T the
 atlas laboratory's term on held calls (ATLAS_TERM_LAW), a_c the cell's maintenance reading on the law (1 = on the law; right of 1 more loss),
@@ -48,7 +48,7 @@ def fit(E, n, u, f, T, sd_f=None, S2=None, off=None, phi_ref=None):
     except np.linalg.LinAlgError: return dict(status="NOT_ASSESSABLE", reason="the cells' held-error patterns are not separable (singular)", sites=int(len(n)))
     beta = Ai @ bvec; r = y - X @ beta
     dof = max(len(y) - K - 1, 1); phi_raw = float((w * r * r).sum() / dof); phi = max(1.0, phi_raw)    # Pearson dispersion, never below binomial
-    _pr = float(phi_ref) if phi_ref else 1.0   # 2026-12-14: the sample's own copy overdispersion, from its read halves at these same CpGs
+    _pr = float(phi_ref) if phi_ref else 1.0   # the sample's own copy overdispersion, from its read halves at these same CpGs
     phi_hi = _pr * (1 + 2 * np.sqrt(2.0 / dof))   # UNKNOWN-CELL: beyond the sample's own measured noise at k = 2, the fit is missing a component
     cov = phi * Ai * (INFL if INFL is not None else 1.0)   # the covariance along the genome (AT08) widens the person part
     # separability: each cell's variance inflation from the weighted, centred design
@@ -120,7 +120,7 @@ def read(Ccpg, shares, share_sd=None, r=None, min_share=0.0, unknown_share=None,
     INFL = _infl(np.concatenate(Is) if Is else None, np.vstack(Es), np.concatenate(ns), np.vstack(Ss), f, T, cols, r)
     E_ = np.vstack(Es); off = (fu * T * E_.mean(1) if fu > 0 else 0.0) + fb * (1 - (float(background_level) if background_level is not None else 0.0))   # unknown on the law; background at the Deconvolver's own level
     off = None if np.isscalar(off) and off == 0 else np.broadcast_to(np.asarray(off, float), (E_.shape[0],)).copy()
-    try:   # 2026-12-14: the copy overdispersion measured on the same CpGs (the sample's two read halves), the noise the fit's scatter is judged against
+    try:   # the copy overdispersion measured on the same CpGs (the sample's two read halves), the noise the fit's scatter is judged against
         import stage_deconv_tools as _DT; _mp = _DT.measure_phi(Ccpg, units=np.concatenate(Is)); phi_ref = _mp.get("phi") if _mp.get("measured") else None
     except Exception: _mp, phi_ref = dict(measured=False), None
     res = fit(E_, np.concatenate(ns), np.concatenate(us), f, T, sd_f, S2=np.vstack(Ss), off=off, phi_ref=phi_ref); res["covariance_inflation"] = INFL; INFL = None

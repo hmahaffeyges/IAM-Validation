@@ -1,9 +1,9 @@
-"""run_series.py - the one command over a series of arrays (chain v4, 2026-10-22). Every reading is chain/MethylPhys_Interface/run_sample.py,
+"""run_series.py - the one command over a series of arrays (chain v4). Every reading is chain/MethylPhys_Interface/run_sample.py,
 run unchanged on the array's two IDATs from GEO; this file only fetches the files, chooses each array's same-run references and collects the
 bundles. Nothing is read, tared or scored here: the tare is run_sample.py's own (--slide-ref-table for Met-A and the C-Score, --metaa-atlas-ref-A
 for Met-A against the atlas), and a scorer reads only the bundles.
 
-  read  SAMPLES OUT SHARD NSHARDS [--specimen S] [--pass 1|2] [--scope series|slide] [--plant metaa_atlas] [-- extra run_sample flags]
+  read SAMPLES OUT SHARD NSHARDS [--specimen S] [--pass 1|2] [--scope series|slide] [--plant metaa_atlas] [-- extra run_sample flags]
         SAMPLES: CSV with gsm and slide (other columns are kept). Pass 1: each array once, no references; its bundle goes to OUT/pass1/.
         Pass 2: each array again with its references, the other arrays of SCOPE (the series, or the same slide) taken from the pass-1 bundles
         in OUT/pass1 (never the array itself; at least 3 or the chain prints the array untared, with the reason); its bundle goes to OUT/pass2_SCOPE/.
@@ -15,14 +15,14 @@ for Met-A against the atlas), and a scorer reads only the bundles.
         are read by the same values route, and tared against the unplanted half read the same way (pass 1 reads that half from its saved
         values too); without one, every array is planted. --scope slide_else_series: the same slide when it holds at least
         3 others, else the series (Group-A's tare).
-  table OUT   one row per bundle (pass, gsm, planted, intake verdict, Met-A A / A_rel / state, C / C_rel, atlas Met-A A / A_rel / state, reason) -> OUT/rows.csv
+  table OUT one row per bundle (pass, gsm, planted, intake verdict, Met-A A / A_rel / state, C / C_rel, atlas Met-A A / A_rel / state, reason) -> OUT/rows.csv
 """
 import os, sys, re, json, time, glob, argparse, subprocess, urllib.request
 import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); RS = os.path.join(HERE, "run_sample.py"); PY = sys.executable
 
 def fetch(gsm, d, row=None):
-    # 2026-11-07: a samples CSV may name each array's two files directly (columns grn_url and red_url), for arrays held outside GEO such as
+    # a samples CSV may name each array's two files directly (columns grn_url and red_url), for arrays held outside GEO such as
     # TCGA's open IDATs at the NCI GDC (https://api.gdc.cancer.gov/data/FILE_ID); each file's md5 (columns grn_md5, red_md5) is checked when given.
     if row is not None and isinstance(getattr(row, "grn_url", None), str) and isinstance(getattr(row, "red_url", None), str):
         import hashlib
@@ -49,7 +49,7 @@ def fetch(gsm, d, row=None):
     raise RuntimeError(f"{gsm}: IDATs not fetched from GEO")
 
 def matrix_values(src, gsms, d):
-    """2026-10-24: a series whose arrays are published only as a GEO series matrix (no IDATs), e.g. GSE49031. SRC is the matrix (.txt.gz, a URL
+    """a series whose arrays are published only as a GEO series matrix (no IDATs), e.g. GSE49031. SRC is the matrix (.txt.gz, a URL
     or a path), named in the samples CSV's 'matrix' column. Each array's column is written as a values file (cpg, beta) that run_sample.py
     reads with --betas, the same values route the replays use; nothing is changed in the values. The chip-level intake checks need IDATs and
     do not run; each reading carries that in its bundle (no IDAT intake)."""
@@ -81,7 +81,7 @@ def run(args, log):
 
 def refs_for(gsm, slide, P1, scope, out):
     """The pass-1 readings of the other arrays of the scope, as run_sample.py's reference inputs (a table for Met-A and the C-Score; a list for atlas Met-A)."""
-    if "ref" in P1.columns: P1 = P1[P1["ref"].astype(str).str.lower().isin(("1", "yes", "true"))]   # 2026-10-23: a ref column names the references (DEV-FIRES-01: only those who stayed cancer-free)
+    if "ref" in P1.columns: P1 = P1[P1["ref"].astype(str).str.lower().isin(("1", "yes", "true"))]   # a ref column names the references (DEV-FIRES-01: only those who stayed cancer-free)
     same = P1[(P1.gsm != gsm) & (P1.slide == slide)]
     R = same if scope == "slide" or (scope == "slide_else_series" and same.A.notna().sum() >= 3) else P1[P1.gsm != gsm]
     t = os.path.join(out, f"refs_{gsm}.csv"); R[["gsm", "A", "C"]].rename(columns={"gsm": "id"}).dropna(subset=["A"]).to_csv(t, index=False)
@@ -97,7 +97,7 @@ def bundle_row(p):
 
 def read(a, extra):
     S = pd.read_csv(a.samples, dtype={"slide": str, "read": str})
-    if "read" in S.columns: S = S[S["read"].astype(str).str.lower().isin(("yes", "1", "true"))]   # 2026-10-23: a batch reads only its own rows; the whole list still gives references and slides
+    if "read" in S.columns: S = S[S["read"].astype(str).str.lower().isin(("yes", "1", "true"))]   # a batch reads only its own rows; the whole list still gives references and slides
     S = S.iloc[a.shard::a.nshards]
     if S.empty: print(f"shard {a.shard} of {a.nshards}: no arrays in this shard"); return
     out = os.path.abspath(a.out); d1, d2, W = (os.path.join(out, x) for x in ("pass1", f"pass2_{a.scope}", f"work_{a.scope}_{a.shard}")); [os.makedirs(x, exist_ok=True) for x in (d1, d2, W)]
@@ -105,18 +105,18 @@ def read(a, extra):
     if a.pass_ == 2:
         sl = pd.read_csv(a.samples, dtype={"slide": str, "ref": str}); sl = sl[[k for k in ("gsm", "slide", "ref") if k in sl.columns]]
         _rows = [dict(gsm=os.path.basename(p)[:-5], **bundle_row(p)) for p in glob.glob(os.path.join(d1, "*.json")) if not p.endswith(("_planted.json", "_values.json"))]
-        if not _rows: sys.exit(f"pass 2, shard {a.shard}: no pass-1 readings in {d1}; pass 2 needs pass 1's bundles")   # 2026-10-23: a clear stop, not a KeyError
+        if not _rows: sys.exit(f"pass 2, shard {a.shard}: no pass-1 readings in {d1}; pass 2 needs pass 1's bundles")   # a clear stop, not a KeyError
         P1 = pd.DataFrame(_rows).merge(sl, on="gsm")
         PV = [dict(gsm=os.path.basename(p)[:-12], **bundle_row(p)) for p in glob.glob(os.path.join(d1, "*_values.json"))]
         P1v = pd.DataFrame(PV).merge(sl, on="gsm") if PV else None   # the values route's references: the unplanted half read from its saved values
     MD = os.path.join(out, f"matrix_{a.shard}"); os.makedirs(MD, exist_ok=True)   # kept apart from W, which is cleared after every array
-    MV = matrix_values(S["matrix"].iloc[0], list(S.gsm), MD) if "matrix" in S.columns else None   # 2026-10-24: series published only as a matrix
+    MV = matrix_values(S["matrix"].iloc[0], list(S.gsm), MD) if "matrix" in S.columns else None   # series published only as a matrix
     for k, r in enumerate(S.itertuples()):
         t0 = time.time()
         try:
             sp = str(getattr(r, "specimen", "") or "") if "specimen" in S.columns and str(getattr(r, "specimen", "")) not in ("", "nan") else a.specimen   # a per-array specimen column, when given
-            ex = list(extra)   # 2026-10-25: a per-array atlas cell (column atlas_cell) replaces --metaa-atlas CELL for that array, so one run reads each
-            # 2026-11-07 (the Deconvolver decides; stage_0_intake.LABEL_RULE): a sample list's atlas_cell column no longer sets the cell a sample is read
+            ex = list(extra)   # a per-array atlas cell (column atlas_cell) replaces --metaa-atlas CELL for that array, so one run reads each
+            # (the Deconvolver decides; stage_0_intake.LABEL_RULE): a sample list's atlas_cell column no longer sets the cell a sample is read
             # against (it did from 10-25); the chain reads the cells its Deconvolver finds, and the column stays in the list as the label only
             if MV is not None:
                 if r.gsm not in MV: raise RuntimeError(f"{r.gsm}: not in the series matrix")
@@ -126,10 +126,10 @@ def read(a, extra):
             if a.pass_ == 1:
                 bv1 = os.path.join(W, r.gsm + "_betas.parquet")
                 rc = run(base + ["--out", os.path.join(W, r.gsm + ".html"), "--bundle", os.path.join(d1, r.gsm + ".json"), "--save-betas", bv1] + ex, os.path.join(d1, r.gsm + ".log"))
-                if getattr(a, "keep_values", None) and rc == 0 and os.path.exists(bv1):   # 2026-11-08: keep each array's calibrated values (the work folder is removed after each array)
+                if getattr(a, "keep_values", None) and rc == 0 and os.path.exists(bv1):   # keep each array's calibrated values (the work folder is removed after each array)
                     import shutil as _sh; os.makedirs(a.keep_values, exist_ok=True); _sh.copy(bv1, os.path.join(a.keep_values, r.gsm + "_betas.parquet"))
                 if a.plant == "neutrophil_atlas" and "half" in S.columns and rc == 0 and os.path.exists(bv1):
-                    # 2026-11-10 (Group-A against IAM-Atlas v2.1 alone, development): pass 1 only, no references. Both halves are read again from
+                    # (Group-A against IAM-Atlas v2.1 alone, development): pass 1 only, no references. Both halves are read again from
                     # their saved values, so planted and unplanted take the same route; the planted half carries a constructed 1 % loss of the
                     # neutrophils' pattern, scaled by the neutrophil share the IAM-Deconvolver found in that array (stage_metaa_atlas.plant).
                     sys.path.insert(0, os.path.dirname(HERE)); import stage_metaa_atlas as SA

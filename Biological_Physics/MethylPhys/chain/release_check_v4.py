@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
 """release_check_v4.py - the release check for chain v4, the first commissioned chain. Exit 0 only when every check PASSES; a check that
-cannot run is a FAIL.  One command after a fresh clone:  python3 Biological_Physics/MethylPhys/chain/release_check_v4.py
+cannot run is a FAIL. One command after a fresh clone: python3 Biological_Physics/MethylPhys/chain/release_check_v4.py
 
 Runs every v3 check (release_check_v3.py: intake, calibration, Met-A, C-Score, tare, refusals, identifiers, development flags, manual),
 with F1 reading FROZEN_INPUTS_v4.json and S2 leaving verbatim run transcripts (doors/data/*/RECOVERED_CELLS/) out, plus:
-  F2  the atlas v2.1 compact copy: every table hashes to compact_manifest.json
-  V1  cell shares: a planted mixture of the six blood profiles through run_sample.py --betas; each commissioned cell's share within 0.03
+  F2 the atlas v2.1 compact copy: every table hashes to compact_manifest.json
+  V1 cell shares: a planted mixture of the six blood profiles through run_sample.py --betas; each commissioned cell's share within 0.03
       of what was planted, B and NK printed as development, the report carries the shares section
-  V2  IAM-A: the 13 committed grand-test counts (doors/data/DEV_IAMA_GRAND_01/out) through Stage Q2 give the committed readings exactly
-      (same samples read, same A to 1e-9, same refusals); a constructed .pat through run_sample.py reaches Stage Q2 and is refused with a reason
-  V3  the C-Score sky: a planted map with runs of departing neighbors is drawn, and the NESTED layout keeps neighbors together (median
+  V2 IAM-A: the 13 committed grand-test counts (doors/data/DEV_IAMA_GRAND_01/out) through Stage Q2 give the committed readings exactly
+      (same samples read, same A to 1e-9, same refusals); a constructed.pat through run_sample.py reaches Stage Q2 and is refused with a reason
+  V3 the C-Score sky: a planted map with runs of departing neighbors is drawn, and the NESTED layout keeps neighbors together (median
       distance between consecutive sites under a tenth of the median distance between random sites)
-  V4  the v4 report: the front sections (at a glance, shares, C-Score with its sky) and every v3 section id are present
-  V8  buffy coat: read on the whole-blood path, labeled as its own specimen, preliminary on Met-A and the C-Score (2026-10-18)
-  V5  the same-run reference table reaches the C-Score tare (C_rel = C / median of three references) and both report PDFs are written (C26)
-  V6  a planted clustered departure gives a full report: C_rel above the band, the CSCORE_CLUSTERED flag, both PDFs (C27)
-  V7  IAM-A from an aligned BAM through the one command (--bam; pysam pinned): exit 0, report written, molecules counted (C28)
-  V9  every Stage 0 stop is explained (author rule 2026-10-20): for each way Stage 0 can stop an array, a constructed record is stopped AND
+  V4 the v4 report: the front sections (at a glance, shares, C-Score with its sky) and every v3 section id are present
+  V8 buffy coat: read on the whole-blood path, labeled as its own specimen, preliminary on Met-A and the C-Score 
+  V5 the same-run reference table reaches the C-Score tare (C_rel = C / median of three references) and both report PDFs are written (C26)
+  V6 a planted clustered departure gives a full report: C_rel above the band, the CSCORE_CLUSTERED flag, both PDFs (C27)
+  V7 IAM-A from an aligned BAM through the one command (--bam; pysam pinned): exit 0, report written, molecules counted (C28)
+  V9 every Stage 0 stop is explained : for each way Stage 0 can stop an array, a constructed record is stopped AND
       carries an explanation with what was measured, the limit, where the limit comes from, what it means and what to do; and an array too
       thin to read gives Met-A, the tare and the C-Score each a reason with the measured count and what is required
   V13 the globe as a browser draws it: the one command on a real healthy blood and its planted copy, each globe page opened in Chromium,
       the slider moved as a reader would; at the right end a healthy blood lights under 1 % of the globe, the plant lights Met-A's layer more
   V12 the report's globe: the atlas's healthy neutrophil against itself shows no difference; blood weights rescale to 1; the script parses
-  V10 Group-A in the chain (stage_groupa.py, commissioned 2026-10-20): on the committed readings of DEV-GROUPA-COMMISSION-01 it gives the sealed
+  V10 Group-A in the chain (stage_groupa.py, commissioned): on the committed readings of DEV-GROUPA-COMMISSION-01 it gives the sealed
       bars 2 and 3 to every printed digit; its tare is word for word the sealed scorer's; groups in other specimens are labeled preliminary
-  V11 Every stop of the one command explained (Chain Decoder finding F4, 2026-10-20): a refused specimen run through run_sample.py prints and keeps
+  V11 Every stop of the one command explained (Chain Decoder finding F4): a refused specimen run through run_sample.py prints and keeps
       the five-part explanation and the report shows it; and in run_sample.py every exit with code 2 or 3 is preceded, in its block, by an
       explanation (_why, or Stage 0's stage0_explained)"""
 import os, sys, json, gzip, glob, hashlib, re, time, subprocess, tempfile
@@ -79,7 +79,7 @@ def V2(tmp):
     with gzip.open(pat, "wt") as fh:
         for c in range(1, 23):
             for i in range(40): fh.write("chr%d\t%d\t%s\t1\n" % (c, 10_000 * c + i * 7, "CCCCCCCC"))
-    # 2026-11-12: since 2026-11-04 the genome-coverage intake stops a file this small before Stage Q2; both are checked: the gate stops it with
+    # since the genome-coverage intake stops a file this small before Stage Q2; both are checked: the gate stops it with
     # its five-part explanation, and Stage Q2 (reached with the development flag, test material only) refuses it rather than reading it
     o0 = os.path.join(tmp, "V2g.html"); c0, l0 = R3.run([PY, RS, "--pat", pat, "--seq-cell", "cd8 t cells", "--specimen", "sorted cd8 t cells", "--id", "CONSTRUCTED_PAT_G", "--out", o0, "--ledger", os.path.join(tmp, "ledger.jsonl")])
     gate_ok = c0 == 3 and "GENOME_COVERAGE_REFUSED" in l0 and "WHY: genome coverage" in l0
@@ -107,7 +107,7 @@ def V4_(tmp):
     rec("V4", bool(h) and not miss and "data:image/png;base64" in h, f"{len(need) - len(miss)} of {len(need)} sections present" + (f"; missing {miss}" if miss else "") + f"; sky image embedded: {'data:image/png;base64' in h}")
 
 def V5(tmp):
-    """The same-run tare reaches the C-Score through the one-command run (LESSONS C26, 2026-10-18): a reference table with columns A and C,
+    """The same-run tare reaches the C-Score through the one-command run (LESSONS C26): a reference table with columns A and C,
     three rows, must give C_rel = C / median(C of the references), and the report must carry the PDFs."""
     p = os.path.join(tmp, "V1_betas.csv"); t = os.path.join(tmp, "V5_refs.csv"); open(t, "w").write("id,A,C\nr1,1.00,1.10\nr2,1.01,1.20\nr3,0.99,1.15\n")
     out = os.path.join(tmp, "V5.html"); code, log = R3.run([PY, RS, "--betas", p, "--specimen", "whole blood", "--id", "PLANTED_MIX_TARED", "--ref-table", t, "--out", out,
@@ -118,9 +118,9 @@ def V5(tmp):
         f"C {c.get('C')} | C_rel {c.get('C_rel')} (want {want}) from {c.get('C_n_refs')} same-run references | both PDFs written: {pdf}")
 
 def V6(tmp):
-    """A clustered departure produces a full report (LESSONS C27, 2026-10-18): clustered loss planted by the C-Score's own positive-control rule
+    """A clustered departure produces a full report (LESSONS C27): clustered loss planted by the C-Score's own positive-control rule
     (10 % of its sites in 20 contiguous stretches, 10 % toward 0.5) into the V1 sample, read against the V5 references, must give a report and
-    both PDFs, a C_rel above the band and the CSCORE_CLUSTERED flag. Until 2026-10-18 the flag's level was missing from the report's order and
+    both PDFs, a C_rel above the band and the CSCORE_CLUSTERED flag. Until the flag's level was missing from the report's order and
     every above-band reading crashed the report."""
     src = os.path.join(tmp, "V1_betas.csv"); p = os.path.join(tmp, "V6_betas.csv"); t = os.path.join(tmp, "V5_refs.csv")
     PL = os.path.join(MP, "doors", "data", "REPORT_EXAMPLES_V4", "plant_clustered.py")
@@ -132,9 +132,9 @@ def V6(tmp):
         f"exit {code}; C_rel {c.get('C_rel')} ({c.get('C_call')}); flag in report: {'CSCORE_CLUSTERED' in h}; both PDFs: {pdf}")
 
 def V7(tmp):
-    """IAM-A from an aligned BAM through the one command (LESSONS C28, 2026-10-18): a small planted Bismark-style BAM (every autosome present;
+    """IAM-A from an aligned BAM through the one command (LESSONS C28): a small planted Bismark-style BAM (every autosome present;
     methylated CpG runs with planted isolated unwritten sites) and its FASTA, read with --bam, must exit 0, write the report and count
-    qualifying molecules. Until 2026-10-18 pysam, which --bam needs, was missing from requirements.txt and no check used this route."""
+    qualifying molecules. Until pysam, which --bam needs, was missing from requirements.txt and no check used this route."""
     import pysam
     rng = np.random.default_rng(7); D = os.path.join(tmp, "V7"); os.makedirs(D, exist_ok=True)
     seq = list(rng.choice(list("AT"), 400_000))
@@ -163,7 +163,7 @@ def V7(tmp):
         f"maintenance error rate {q.get('maintenance_error_rate')} ({q.get('state') or q.get('refusal', '')})"[:300])
 
 def V8(tmp):
-    """Buffy coat (2026-10-18): accepted at intake, read on the whole-blood path, labeled as its own specimen. Met-A and the C-Score carry no
+    """Buffy coat : accepted at intake, read on the whole-blood path, labeled as its own specimen. Met-A and the C-Score carry no
     commissioned label on it; the report prints the preliminary line for both; both PDFs are written."""
     import html as _h, re as _re
     p = os.path.join(tmp, "V1_betas.csv"); t = os.path.join(tmp, "V5_refs.csv")
@@ -257,13 +257,13 @@ def V11(tmp):
         f"stage stops with all five parts: {stages}")
 
 def V12(tmp):
-    """The report's globe (report_globe_v4, 2026-10-21): the atlas's own healthy neutrophil, laid on the globe as if it were an isolated
+    """The report's globe (report_globe_v4): the atlas's own healthy neutrophil, laid on the globe as if it were an isolated
     neutrophil sample, must show no difference anywhere; a whole-blood reference must weigh the Stage D21 shares to 1; the layout must match
     the atlas site list it was frozen on; and, where node is installed, the page's script must parse."""
     import report_globe_v4 as RG, pyarrow.parquet as pq, shutil, subprocess as sp
     ids = pq.read_table(os.path.join(RG.ATLAS, "sites.parquet")).column("cpg").to_pylist(); mu = RG._mu(["neutrophils"])["neutrophils"]
     r = RG.build(pd.Series(mu, index=ids), "isolated neutrophils", None, os.path.join(tmp, "globe.html"))
-    # sex (2026-10-21): the X and Y list is the one frozen from Stage 1's pinned manifests, every change count is also given on the X and Y,
+    # sex : the X and Y list is the one frozen from Stage 1's pinned manifests, every change count is also given on the X and Y,
     # and a planted change on the X alone is counted there and nowhere else
     import json as _j; XY = _j.load(open(RG.SEX_SITES)); sexok = XY["x_sites"] == len(XY["X"]) > 10000 and XY["sites_without_chromosome"] == 0 and "blocks_changed_on_XY" in r
     xs = [i for i in ids if i in set(XY["X"])][:3000]; m2 = pd.Series(mu, index=ids).copy(); m2.loc[xs] = np.clip(m2.loc[xs] + 0.4, 0, 1)
@@ -279,11 +279,11 @@ def V12(tmp):
         f"share above 0.05 {(r.get('share_above') or {}).get('0.05')}, sites changed {r.get('sites_changed')}; X and Y counted apart: {sexok} (planted on the X: {r2['blocks_changed']} changed, {r2['blocks_changed_on_XY']} on the X and Y); blood weights sum to 1 and rescale: {weights}; page script: {js}")
 
 def V13(tmp):
-    """The globe as a reader's browser draws it (2026-10-21, lesson C32: "if the chain didn't do it, it didn't happen"). The one command runs on
+    """The globe as a reader's browser draws it (lesson C32: "if the chain didn't do it, it didn't happen"). The one command runs on
     a real healthy whole blood (GSE235717 GSM7508429, its IDATs from GEO) and on the same array with the C-Score's positive-control plant
     (doors/data/REPORT_EXAMPLES_V4/plant_clustered.py); each run's own globe page is opened in Chromium (playwright), the layer chosen and the
     slider moved as a reader would, and the canvas screenshotted at left, middle and right (written to GLOBE_SHOTS or tmp/globe_shots), for
-    every group and every layer (2026-10-21). Bars: every layer has a slider; a change layer starts on a visible map, a healthy blood is dark
+    every group and every layer. Bars: every layer has a slider; a change layer starts on a visible map, a healthy blood is dark
     at its right end, and the Met-A layer's key says disorder; every map layer is dark (at least 90 % of the disk) at its slider's right end; the plant lights the Met-A layer
     more than the healthy blood does. Without a browser (a laptop): not checked; on GitHub (GITHUB_ACTIONS) a missing browser is a failure."""
     try:
@@ -320,7 +320,7 @@ def V13(tmp):
         js_pick = lambda c, k: pg.evaluate(f"(() => {{ const e = document.querySelector('{c}'); e.selectedIndex = {k}; e.dispatchEvent(new Event('change')); }})()")
         for tag in ("h", "p"):
             pg.goto("file://" + os.path.join(tmp, f"{tag}_globe.html")); pg.wait_for_timeout(2500); pg.click(".g-spin")
-            for gi, gname in enumerate(js_opts(".g-group")):   # 2026-10-21 (author: "go through each one"): every group and every layer
+            for gi, gname in enumerate(js_opts(".g-group")):   # every group and every layer
                 js_pick(".g-group", gi); pg.wait_for_timeout(800)
                 for i, name in enumerate(js_opts(".g-layer")):
                     js_pick(".g-layer", i); pg.wait_for_timeout(2500)
@@ -339,8 +339,8 @@ def V13(tmp):
             if tag == "h" and out[(tag, gi, i, mx)][1] >= 0.01: bad.append(f"{tag} '{name}': healthy blood not dark at the right end (lit {out[(tag, gi, i, mx)][1]:.4f})")
             if "Met-A" in name and "disorder" not in key: bad.append(f"{tag} '{name}': key does not say disorder")
         elif mx and dr < 0.9:
-            # 2026-10-22 (author: the purified layer "does NOT go dark, it just covers the red with black patches"): every map layer's slider
-            # must leave the globe dark at its right end, at least 90 % of the disk; dots on a gray sky included. The 2026-10-21 exemption
+            # (it just covers the red with black patches"): every map layer's slider
+            # must leave the globe dark at its right end, at least 90 % of the disk; dots on a gray sky included. The exemption
             # (color falls to a fifth) passed a layer whose gray sky and dot rims never went dark; it is withdrawn.
             bad.append(f"{tag} '{name}': not dark at the slider's right end (dark {d:.2f} -> {dr:.2f}; at least 0.90 needed)")
     H = [v[1] for k, v in out.items() if k[0] == "h" and k[3] == v[3] and v[0].startswith("the change")]

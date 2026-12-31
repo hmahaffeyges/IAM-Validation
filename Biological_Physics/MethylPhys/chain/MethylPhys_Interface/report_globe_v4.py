@@ -1,4 +1,4 @@
-"""The report's turning globe (2026-10-21, to-do step 13d; author: "remove all but the differences and see the 3D version of the
+"""The report's turning globe (to-do step 13d; 
 differences from the healthy cell map, manipulated by the reviewer").
 
 A picture, not a reading: nothing here is scored, and no instrument reads from it. Met-A and the C-Score keep their commissioned reference
@@ -7,24 +7,24 @@ A picture, not a reading: nothing here is scored, and no instrument reads from i
 Three layers on one globe, every atlas site on the same pixel as the atlas's cell pages and the public globe (the frozen genome-order layout,
 Runtime Matrices/Atlas_V21/sky_order_v21.npz, built by atlas/tools/sky_order_v21.py; site i of n at NESTED pixel floor(i * NPIX / n),
 NSIDE 256; a pixel holding two sites shows their mean):
-  sample      the sample's methylation at each atlas site;
-  reference   the healthy reference the sample is compared with, chosen by specimen:
+  sample the sample's methylation at each atlas site;
+  reference the healthy reference the sample is compared with, chosen by specimen:
                 an isolated cell type -> that cell in the atlas;
                 whole blood or buffy coat -> the atlas's healthy blood for this person's own mix: each of the six panel cells weighted by its
                 share from Stage D21 (the IAM-Deconvolver), the shares scaled to sum to 1. Comparing blood with one cell would light up every
                 site where blood differs from that cell;
-  difference  sample minus reference, per pixel. The reader sets a size below which differences fade into the background, so only the
+  difference sample minus reference, per pixel. The reader sets a size below which differences fade into the background, so only the
               larger ones stay lit. The page prints the share of measured pixels above the chosen size, from the pixel values themselves.
-  departures  only Met-A's 6,000 neutrophil identity sites: the C-Score's departure map (conductor_v3, unchanged), centered and scaled by the
+  departures only Met-A's 6,000 neutrophil identity sites: the C-Score's departure map (conductor_v3, unchanged), centered and scaled by the
               sample's own median and spread at those sites, exactly as the report's overlay (changes_sky_png); the reader sets the size. A small loss
               spread over many sites is not visible on the whole-genome layer; this layer shows the instrument's own view of it.
-  purified    Met-A's own reference (2026-10-21, author: "the purified cell reference globe ... the appropriate one for the appropriate test"):
+  purified Met-A's own reference :
               at Met-A's 6,000 identity sites only, the purified-array group profiles (Runtime Matrices/Met_A_Floors/blood_composition_EPIC_v1.json)
               weighted by this blood's Stage A fractions (conductor_v3.stage_a_composition), or the neutrophil profile for isolated neutrophils;
               with the sample's difference from it. Dots, as the departures layer.
-  cells       each Stage D21 cell as its own layer, named with this sample's share: the cell's healthy map in IAM-Atlas v2.1.
+  cells each Stage D21 cell as its own layer, named with this sample's share: the cell's healthy map in IAM-Atlas v2.1.
 Sex: in women one X chromosome is held methylated, so a woman's X differs from a reference that pools both sexes (seen on the first real
-blood, 2026-10-21: the last 2 % of the genome order, where X sits, differs 7 to 11 times as often as the rest). The page names it.
+blood, the last 2 % of the genome order, where X sits, differs 7 to 11 times as often as the rest). The page names it.
 Known offset (DEV-REFERENCES-01, ATL-070): the atlas blends 21 sources and sits about 0.006 closer to 0.5 than a single array at most sites,
 so a healthy array shows a faint even difference everywhere; that is the reference's make, not biology.
 build(beta, specimen, shares, out_html) -> record; the page fragment is written to out_html and also returned in the record."""
@@ -35,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); CH = os.path.join(HERE, "..")
 ATLAS = os.path.join(CH, "..", "atlas", "v2.1")
 ATLAS_NAME = "IAM-Atlas v2.1"
 def use_atlas(path, name):
-    """2026-11-01 (plan 35.30): read the healthy reference from another atlas in v2.1's layout (the same sites.parquet; mu, mu_lo, mu_hi,
+    """(plan 35.30): read the healthy reference from another atlas in v2.1's layout (the same sites.parquet; mu, mu_lo, mu_hi,
     donor_sd in three parts), e.g. the IAM Sequencing Atlas's sphere columns for a sequenced sample. The frozen layout's site check still applies."""
     global ATLAS, ATLAS_NAME
     ATLAS, ATLAS_NAME = path, name
@@ -58,7 +58,7 @@ def _xy_index():
 def _xy_blocks(ids_in_order, mi, nb, changed):
     """How many changed blocks hold at least one X or Y site."""
     if nb == 0: return 0
-    flat = ids_in_order[mi[:nb * BLOCK]]   # 2026-10-23 (DEV-SPEED-01): a hashed lookup; np.isin on site names took about 10 s per call
+    flat = ids_in_order[mi[:nb * BLOCK]]   # (DEV-SPEED-01): a hashed lookup; np.isin on site names took about 10 s per call
     b = pd.Index(flat).isin(_xy_index()).reshape(nb, BLOCK).any(1)
     return int((b & changed).sum())
 
@@ -134,7 +134,7 @@ def _png_b64(arr, mode):
 
 def _vmask(v):
     """A map's values (texture-shaped, 0 to 1) as a half-size 8-bit PNG data URL: 0 no site, 1 to 255 the value. The page keeps only the sites
-    above a chosen value with it (2026-10-21). A browser that color-manages the image may shift a code by a step or two: about 1 % of the
+    above a chosen value with it. A browser that color-manages the image may shift a code by a step or two: about 1 % of the
     scale at the slider's line, a viewing tool, never a reading."""
     c = np.where(np.isfinite(v), 1 + np.round(np.clip(v, 0, 1) * 254), 0).astype(np.uint8)[::2, ::2]
     return "data:image/png;base64," + _png_b64(c, "L")
@@ -147,18 +147,18 @@ def _jpg_b64(rgb):
 def reference(specimen, shares):
     """(name, {atlas cell: weight}) of the healthy reference for this specimen, or (None, reason)."""
     s = str(specimen or "").strip().lower()
-    _mixed = s in BLOOD or any(k in s for k in ("tissue", "tumor", "biopsy", "plasma", "cfdna", "cell-free", "unknown", "not stated", "cell line", "cultured", "culture", "marrow"))   # 2026-10-25: cell lines and marrow, read on the full-atlas route   # 2026-10-23: every mixed specimen
-    if _mixed:   # the person's own mix as the IAM-Deconvolver found it, every cell (2026-10-23: the 79-cell panel's names are atlas names already)
+    _mixed = s in BLOOD or any(k in s for k in ("tissue", "tumor", "biopsy", "plasma", "cfdna", "cell-free", "unknown", "not stated", "cell line", "cultured", "culture", "marrow"))   # cell lines and marrow, read on the full-atlas route # every mixed specimen
+    if _mixed:   # the person's own mix as the IAM-Deconvolver found it, every cell (the 79-cell panel's names are atlas names already)
         w = {PANEL.get(c, c): float(v) for c, v in (shares or {}).items() if v is not None and np.isfinite(v) and v > 0}
         if not w: return None, "no cell shares from Stage D21, so the healthy reference for this person's mix cannot be drawn"
         t = sum(w.values()); return ("healthy blood" if s in BLOOD else "healthy " + s) + " for this person's own cell mix (" + ATLAS_NAME + ", Stage D21 shares)", {c: v / t for c, v in w.items()}
-    _generic = {"sorted", "purified", "isolated", "facs", "cells", "cell", "sorted-cells", "sample"}   # 2026-11-19 (edit 175): a label that names no cell
+    _generic = {"sorted", "purified", "isolated", "facs", "cells", "cell", "sorted-cells", "sample"}   # (edit 175): a label that names no cell
     if s and all(x in _generic for x in s.replace(",", " ").split()):
         w = {PANEL.get(c, c): float(v) for c, v in (shares or {}).items() if v is not None and np.isfinite(v) and v > 0}
         if not w: return None, f"the specimen '{specimen}' names no cell and Stage D21 gave no cell shares, so no healthy reference can be drawn"
         t = sum(w.values()); return ("healthy reference for this sample's own cells as the IAM-Deconvolver found them (" + ATLAS_NAME + ", Stage D21 shares; the specimen names no cell)", {c: v / t for c, v in w.items()})
     c = s[9:] if s.startswith("isolated ") else s
-    import stage_0_intake as _S0   # 2026-10-25: "sorted b cells", "purified monocytes" and the like name the atlas cell intake already maps them to
+    import stage_0_intake as _S0   # "sorted b cells", "purified monocytes" and the like name the atlas cell intake already maps them to
     c = _S0.atlas_cell_of(specimen) or c
     c = {"neutrophil": "neutrophils", "cd8": "cd8 t cells", "cd8 t cell": "cd8 t cells", "cd4 t cell": "cd4 t cells", "monocyte": "monocytes", "b cell": "b cells", "nk cell": "nk cells"}.get(c, c)
     return (f"healthy {c} ({ATLAS_NAME})", {c: 1.0}) if c else (None, "no specimen given")
@@ -182,7 +182,7 @@ def purified(fractions, specimen):
     return pd.Series(P["NEU"], index=S) if "neutrophil" in str(specimen).lower() else None
 
 def _paint_blocks(sky, vals, posidx, npix, n):
-    """DRAWING ONLY (2026-10-23; author: "Those patches are exactly what should be seen, not the tiny specs"): a changed block is painted over the
+    """DRAWING ONLY : a changed block is painted over the
     stretch of the genome it covers, from its first site to its last, at their places on the genome-order sky (site k sits at pixel k x npix / n).
     A block of 10 neighboring Met-A or identity sites spans a median of about 0.15 % of the sphere, so a changed block shows as a patch where it
     sits on the genome, not as 10 dots far apart. Which blocks changed, and the counts, are untouched. posidx: (blocks, 10) positions in the
@@ -197,7 +197,7 @@ def _paint_blocks(sky, vals, posidx, npix, n):
     return out
 
 def _patch(v):
-    """DRAWING ONLY (2026-10-23): a changed pixel of the whole-genome change map is drawn as a patch of radius R_DOT texture pixels (the dots'
+    """DRAWING ONLY : a changed pixel of the whole-genome change map is drawn as a patch of radius R_DOT texture pixels (the dots'
     size), the larger change winning where two meet; a block of 10 neighboring sites covers only a few texture pixels and would show as a speck.
     Unchanged and unmeasured pixels are left as they are; which blocks changed, and the counts, are untouched."""
     from scipy import ndimage
@@ -206,7 +206,7 @@ def _patch(v):
     big = np.where(P >= N, P, -N); return np.where(big != 0, big, v)
 
 def _cell_change(d, ids_ordered, npix, look):
-    """One cell's change layer (development, 2026-10-22): the departure d (stage_metaa_atlas.departure_in_mix) at the cell's identity sites, in
+    """One cell's change layer (development): the departure d (stage_metaa_atlas.departure_in_mix) at the cell's identity sites, in
     the sample's own spread there, read in blocks of 10 of those sites in genome order (the same rule as the Met-A layer); a block changed beyond
     the 5 % family-wise line lights its sites, drawn as dots. Returns (code image, changed blocks, blocks) or None."""
     from scipy import ndimage
@@ -250,18 +250,18 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
     if missing:   # edit 293 (F328): identification-only cells leave the healthy mix, the rest renormalized
         w, _dropped, _dl = _drop_id_only(w, mu)
         if _dropped: name = f"{name}; identification-only, left out of the healthy mix: {', '.join(_dropped)} ({_dl:.4f} of the shares)"; missing = [c for c in w if c not in mu]
-    if missing and str(name).startswith("healthy reference for this sample's own cells"):   # 2026-11-19 (edit 183): read_in_mix's coverage rule
+    if missing and str(name).startswith("healthy reference for this sample's own cells"):   # (edit 183): read_in_mix's coverage rule
         _lost = sum(w[c] for c in missing) / max(sum(w.values()), 1e-12)
         if _lost <= 0.01:
             w = {c: v for c, v in w.items() if c not in missing}; _t2 = sum(w.values()); w = {c: v / _t2 for c, v in w.items()}
             name = f"{name}; left out, not in the atlas: {', '.join(missing)} ({_lost:.4f} of the shares, within the 1 % coverage rule)"; missing = []
     if missing: return {"drawn": False, "reason": f"cell(s) not in {ATLAS_NAME}: {', '.join(missing)}"}
-    _num = sum(w[c] * np.nan_to_num(mu[c]) for c in w); _den = sum(w[c] * np.isfinite(mu[c]) for c in w)   # 2026-10-23: mixed over the cells with a value
+    _num = sum(w[c] * np.nan_to_num(mu[c]) for c in w); _den = sum(w[c] * np.isfinite(mu[c]) for c in w)   # mixed over the cells with a value
     ref = np.where(_den >= 0.99 * sum(w.values()), _num / np.maximum(_den, 1e-12), np.nan)   # kept at >= 99 % of the shares, read_in_mix's rule (MIX_COVER)
     smp = pd.Series(beta, dtype="float64").reindex(ids).to_numpy()
     ref_s, smp_s = _to_sky(ref[order], npix), _to_sky(smp[order], npix)
     both = np.isfinite(ref[order]) & np.isfinite(smp[order]); d = np.where(both, smp[order] - ref[order], np.nan); dif_s = _to_sky(d, npix)
-    # 2026-10-21 (author: "slide out anything but the change and the change has a fixed ... number"): the change is fixed by the measurement,
+    # the change is fixed by the measurement,
     # never by the reader. Each site's difference is divided by that site's healthy width in the atlas (the healthy person-to-person spread,
     # donor_sd, and the atlas's own uncertainty, half the 95 % range over 1.96; blood: weighted by the person's shares), then centered and scaled
     # by the sample's own median and spread (MAD x 1.4826), which cancels the atlas-to-array offset and the array's own noise level. A site has
@@ -270,11 +270,11 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
     # the person-to-person spread added, still 18.5 % beyond 2 widths, because an array's own noise is not in the atlas.)
     lo_, hi_, sd_ = _mu(list(w), "mu_lo"), _mu(list(w), "mu_hi"), _mu(list(w), "donor_sd")
     sd_, _borrowed = _borrow_sd(sd_, list(w), _mu)   # one-library types borrow their lineage siblings' spread (edit 197)
-    _ok = {c: np.isfinite(hi_[c]) & np.isfinite(lo_[c]) & np.isfinite(sd_[c]) for c in w}; _wd = sum(w[c] * _ok[c] for c in w)   # 2026-10-23: over the cells with values
+    _ok = {c: np.isfinite(hi_[c]) & np.isfinite(lo_[c]) & np.isfinite(sd_[c]) for c in w}; _wd = sum(w[c] * _ok[c] for c in w)   # over the cells with values
     un = sum(w[c] * np.nan_to_num((hi_[c] - lo_[c]) / 3.92) for c in w) / np.maximum(_wd, 1e-12)
     width = np.where(_wd >= 0.99 * sum(w.values()), np.sqrt(sum(w[c] * np.nan_to_num(sd_[c]) ** 2 for c in w) / np.maximum(_wd, 1e-12) + un ** 2), np.nan)[order]
     _floor = None   # edit 198 (SP1): each site's expected healthy angle, when the sample's own counts are known
-    if counts is not None:   # 2026-11-01 (plan 35.30): a sequenced sample's own counting at each site, at its expected level (half a read added each side, as the atlas's range)
+    if counts is not None:   # (plan 35.30): a sequenced sample's own counting at each site, at its expected level (half a read added each side, as the atlas's range)
         _n = pd.Series(counts, dtype="float64"); _n.index = _n.index.astype(str); _n = _n.reindex(ids).to_numpy()[order]; _e = ref[order]
         _ej = (_e * _n + 0.5) / (_n + 1); width = np.sqrt(width ** 2 + np.where(_n > 0, _ej * (1 - _ej) / np.maximum(_n, 1), np.nan))
         _se = _mu(list(w), "mu_se"); _W = sum(w.values()) or 1.0   # edit 198: the reference's own standard error in the sample's shares
@@ -283,7 +283,7 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
         import stage_info_sphere as _ISf; _floor = np.where(_n > 0, _ISf.counting_floor(np.nan_to_num(_n), _e) + _se2 / (4.0 * _ec * (1 - _ec)), np.nan)
     x = np.where(both & np.isfinite(width) & (width > 0), d / np.where(width > 0, width, np.nan), np.nan); xv = x[np.isfinite(x)]
     med = float(np.median(xv)); mad = float(np.median(np.abs(xv - med))) * 1.4826 or 1.0; zg = (x - med) / mad
-    # Blocks, not single sites (2026-10-21, author: "no way the entire globe is lit up"): one site beyond 3 lit 2.1 % of a healthy blood's
+    # Blocks, not single sites : one site beyond 3 lit 2.1 % of a healthy blood's
     # sites across the whole globe. The change is read in blocks of 10 neighboring measured sites in genome order (the C-Score's block), each
     # block's mean in the sample's own block spread (neighboring CpGs move together, so a healthy block's spread is about twice that of
     # independent sites); a block has changed beyond the line pure chance crosses less than once in 20 genomes (5 % family-wise over all blocks,
@@ -303,7 +303,7 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
         v = m[look].reshape(HT, W); x = (cm(np.clip(np.nan_to_num(v, nan=0), 0, 1))[..., :3] * 255).astype(np.uint8); x[~np.isfinite(v)] = (42, 45, 51); return x
     dv = _patch(ex_s[look].reshape(HT, W))   # the change code: 0 no site, 128 unchanged, 128 +/- 127 x size/0.5 changed (at least one step from 128)
     def _code(v, full):
-        # 2026-10-21: a browser may color-manage an image and shift its values by a few steps (seen in Safari: every "unchanged" 128 drawn as a
+        # a browser may color-manage an image and shift its values by a few steps (seen in Safari: every "unchanged" 128 drawn as a
         # faint change), so the code keeps wide gaps: 0 no site; 128 unchanged; a change 128 +/- (48 + 79 x size/full), never within 48 of 128.
         # The page reads below 24 as no site, within 24 of 128 as unchanged.
         a = np.clip(np.abs(v) / full, 0, 1); c = np.where(np.isfinite(v), np.where(v != 0, 128 + np.sign(v) * np.round(48 + 79 * a), 128), 0)
@@ -313,7 +313,7 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
     if z is not None and len(z):
         z = pd.Series(z, dtype="float64"); med = float(z.median()); mad = float((z - med).abs().median()) * 1.4826 or float(z.std()) or 1.0
         z = (z - med) / mad   # in the sample's own spread at these sites, exactly as the report's overlay (report_figs_v4.changes_sky_png)
-        # 2026-10-21 (author: "shouldn't they still be in clumps ... if they are truly other than aging"): the change at Met-A's sites is read as
+        # (t they still be in clumps... if they are truly other than aging"): the change at Met-A's sites is read as
         # the C-Score reads it, in blocks of 10 neighboring measured sites in genome order (neutrophil_reference_v1_2.json clustering_block):
         # a block has changed when its mean departure, in standard errors (mean x sqrt(10)), is beyond 3, and every site of a changed block is
         # lit with the block's value. Scattered wear seldom moves a whole block; a clustered loss does (healthy blood GSM7508429: 0 of 597
@@ -377,15 +377,15 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
                             "genome; where those sites lie far apart, the patch is large though only 10 measured sites stand behind it.")))
     if pcode is not None:
         Pr = J(_jpg_b64(prgb))
-        for x in L:   # 2026-10-23 (author: the 6,000-site layers looked gray beside the atlas globe): the Met-A layer is drawn on the full healthy map
+        for x in L:   # (000-site layers looked gray beside the atlas globe): the Met-A layer is drawn on the full healthy map
             if "Met-A" in x["name"] and x["kind"] == "change": x["base"] = R_
         L += [dict(name="Met-A's purified-array reference", kind="image", src=Pr, mask=_vmask(pt), **MV, note="Met-A's own healthy reference at its 6,000 sites, weighted by this blood's Stage A fractions; the change against it is the layer above.")]
     groups = [dict(name="this sample against its references", layers=L)]
     if cellmaps: groups.append(dict(name="the cells the IAM-Deconvolver read", layers=[dict(name="healthy " + c["name"], kind="image", src=J(c["t"]), mask=c["m"], **MV,
                                      note="This cell's healthy map in IAM-Atlas v2.1; the share is the IAM-Deconvolver's reading of this sample.") for c in cellmaps]))
-    if cell_departures:   # 2026-10-22: a change layer for each cell the IAM-Deconvolver read (development, flagged)
+    if cell_departures:   # a change layer for each cell the IAM-Deconvolver read (development, flagged)
         CL, CR = [], {}
-        cmaps = _mu([PANEL.get(c, c) for c in cell_departures])   # 2026-10-23: each cell's change drawn on that cell's own full healthy map in IAM-Atlas v2.1
+        cmaps = _mu([PANEL.get(c, c) for c in cell_departures])   # each cell's change drawn on that cell's own full healthy map in IAM-Atlas v2.1
         for c, dd in cell_departures.items():
             r = _cell_change(dd, ids[order], npix, look)
             if r is None: continue
@@ -413,7 +413,7 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
         for x in g["layers"]:
             if x["kind"] == "image": x["key_css"] = kc
             elif "Met-A" in x["name"]:
-                # 2026-10-21 (author: the layer "starts with red and gray only"): this layer is the C-Score's departure map, in entropy (disorder),
+                # this layer is the C-Score's departure map, in entropy (disorder),
                 # not methylation: losing the held pattern raises the disorder at a site whether it started methylated or not, so a loss is red
                 # at both kinds of site. Its key says so.
                 x["id"] = "metaa"; x["ref_word"] = "Met-A's purified-array reference"
@@ -432,7 +432,7 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
     rec["prose"] = " ".join([spec["about"]] + [g["name"] for g in groups] + [x.get(k, "") for g in groups for x in g["layers"] for k in ("name", "note", "share_text")])
     rec["spec"] = spec
     rec["_sites_floor"] = _floor   # edit 198: popped by run_sample.py with _sites
-    rec["_sites"] = (ids[order], zg, smp[order], ref[order])   # 2026-10-23: the change the globe read, site by site, for the information sphere (popped by run_sample.py)
+    rec["_sites"] = (ids[order], zg, smp[order], ref[order])   # the change the globe read, site by site, for the information sphere (popped by run_sample.py)
     return rec
 
 ABOUT = ("Every site of IAM-Atlas v2.1 has one fixed place on this globe, the same as on the atlas's cell pages. Drag to turn it. The healthy "
@@ -451,7 +451,7 @@ PAIR_ABOUT = ("<b>DEVELOPMENT: one person's two samples, not commissioned by our
               "scored from it.")
 
 def build_pair(beta, ref_beta, ref_name, out_html=None, title="This sample against the same person's own other sample", drop=None):
-    """(2026-10-21, author: test the globe on the breast and colon tissue results): one person's sample (a tumor) against the same
+    """: one person's sample (a tumor) against the same
     person's own other sample (its adjacent normal), on the atlas's layout, by the globe's block rule without the atlas: each site's
     difference, centered and scaled by the pair's own spread (MAD x 1.4826), blocks of BLOCK neighboring measured sites, the block mean in its
     own block spread, changed beyond FW_LINE. Layers: the change (slider quiets the reference sample's map), the sample, the reference.
@@ -496,7 +496,7 @@ def build_pair(beta, ref_beta, ref_name, out_html=None, title="This sample again
     rec["spec"] = spec; return rec
 
 if __name__ == "__main__":
-    # python3 report_globe_v4.py pair SAMPLE_BETAS REFERENCE_BETAS "reference name" OUT.html ["title"]   (betas: chain Stage 1, cpg_id,beta)
+    # python3 report_globe_v4.py pair SAMPLE_BETAS REFERENCE_BETAS "reference name" OUT.html ["title"] (betas: chain Stage 1, cpg_id,beta)
     import sys as _s
     if len(_s.argv) >= 6 and _s.argv[1] == "pair":
         rd = lambda f: (pd.read_parquet(f).iloc[:, 0] if f.endswith(".parquet") else pd.read_csv(f, index_col=0).iloc[:, 0])

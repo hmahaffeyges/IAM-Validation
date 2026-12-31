@@ -3,12 +3,12 @@
 
 Every document that states the order of steps (the SOP, the chain README, the manual) can drift from what the code does. This reads
 the AST of MethylPhys_Interface/run_sample.py, conductor_v3.py and stage_q_iam_a.py and emits:
-  doors/CHAIN_SEQUENCE.md    the ordered live path, then every stage module in chain/ that is NOT in it (the toolkit)
-  chain/chain_sequence.json  the same, as data
+  doors/CHAIN_SEQUENCE.md the ordered live path, then every stage module in chain/ that is NOT in it (the toolkit)
+  chain/chain_sequence.json the same, as data
 
 Run it after any change to run_sample.py, conductor_v3.py or stage_q_iam_a.py; build_all.py runs it, and release_check_v3.py fails
 when the committed chain_sequence.json differs from what the code gives now. Chain v3 is the only engine (the class-floor engine was
-retired 2026-10-03 and is archived privately).
+retired and is archived privately).
 """
 import ast, json, os, re, sys
 
@@ -78,9 +78,9 @@ def derive():
                               "status": "module present; neither run_sample.py nor conductor_v3.py calls it (toolkit, chain/TOOLKIT.md)"})
     tk = _toolkit()
     dev = []
-    if "_dev_run" in rs and os.path.exists(os.path.join(HERE, "stage_toolkit.py")):   # development flags (2026-10-04, doors/DEV_FLAGS_01.md)
+    if "_dev_run" in rs and os.path.exists(os.path.join(HERE, "stage_toolkit.py")):   # development flags (doors/DEV_FLAGS_01.md)
         dt = ast.parse(open(os.path.join(HERE, "stage_toolkit.py"), encoding="utf-8").read()); dd = {n.name: n for n in dt.body if isinstance(n, ast.FunctionDef)}
-        # --selftare-ii is a no-op alias since 2026-10-04: self-tare II is Stage T step 1 (conductor_v3.stage_t_selftare_ii, live path)
+        # --selftare-ii is a no-op alias since self-tare II is Stage T step 1 (conductor_v3.stage_t_selftare_ii, live path)
         for flag, fn in (("--dev-direction", "direction_record"), ("--dev-trace", "trace_cell"), ("--dev-foreign", "foreign_cell"),
                          ("--dev-brightness", "brightness"), ("--dev-nilc", "nilc_e"), ("--dev-atlas-e", "atlas_e"), ("--dev-percell-b", "percell_b"),
                          ("--dev-sky", "sky"), ("--dev-epic-v2", "epicv2_calibrate")):
@@ -91,7 +91,7 @@ def derive():
             "counts": {"live": len(live), "not_wired": len(not_wired), "toolkit_rows": len(tk), "development_flags": len(dev)}}
 
 
-# the noise index and the noise gate are steps of the live path although their functions are not named stage_* (added 2026-10-03)
+# the noise index and the noise gate are steps of the live path although their functions are not named stage_* (added)
 NOISE_STEPS = {"noise_index": "stage 9: the array's noise index N over the noise sites",
                "noise_gate": "stage 9: N_max read here; run_neutrophil withholds the gauge state when N > N_max and the reading is untared"}
 
@@ -102,7 +102,7 @@ def derive_v3(rs, intake, stage1):
     src = open(os.path.join(HERE, "conductor_v3.py"), encoding="utf-8").read(); t = ast.parse(src)
     defs = {n.name: n for n in t.body if isinstance(n, ast.FunctionDef)}
     path = []
-    if "specimen_refusal" in rs:   # author decision L (2026-10-04): the specimen rule runs first, before any intake step reads the IDATs
+    if "specimen_refusal" in rs:   # the project decision L : the specimen rule runs first, before any intake step reads the IDATs
         s0 = ast.parse(open(os.path.join(HERE, "stage_0_intake.py"), encoding="utf-8").read()); d0 = {n.name: n for n in s0.body if isinstance(n, ast.FunctionDef)}
         path.append({"step": "specimen_refusal", "where": "stage_0_intake.py", "implements": _doc(d0["specimen_refusal"]),
                      "status": "runs first; a refused specimen gets a report and nothing is read"})
@@ -117,12 +117,12 @@ def derive_v3(rs, intake, stage1):
         st = {"step": n, "where": "conductor_v3.py", "implements": _doc(defs[n]) if n in defs else ""}
         if n in NOISE_STEPS: st["note"] = NOISE_STEPS[n]
         path.append(st)
-    if "V4.stage_d21(" in rs:   # chain v4 (2026-10-17): cell shares and the C-Score sky, after the array reading
+    if "V4.stage_d21(" in rs:   # chain v4 : cell shares and the C-Score sky, after the array reading
         v4 = ast.parse(open(os.path.join(HERE, "stage_v4.py"), encoding="utf-8").read()); vd = {n.name: n for n in v4.body if isinstance(n, ast.FunctionDef)}
         path.append({"step": "stage_v4.stage_d21", "where": "stage_v4.py", "implements": "IAM-Deconvolver: cell shares against IAM-Atlas v2.1",
                      "note": "array input"})
         path.append({"step": "stage_v4.cscore_sky", "where": "stage_v4.py", "implements": _doc(vd["cscore_sky"]), "note": "array input; a picture, nothing scored"})
-    if "stage_q0_intake" in rs:   # Stage Q0, IAM-A intake (2026-10-08, development)
+    if "stage_q0_intake" in rs:   # Stage Q0, IAM-A intake (development)
         q0 = ast.parse(open(os.path.join(HERE, "stage_q0_intake.py"), encoding="utf-8").read()); q0d = {n.name: n for n in q0.body if isinstance(n, ast.FunctionDef)}
         path.append({"step": "stage_q0_intake.intake", "where": "stage_q0_intake.py", "implements": _doc(q0d["intake"]),
                      "note": "runs when run_sample.py is given --pat, before Stage Q"})
@@ -136,7 +136,7 @@ def derive_v3(rs, intake, stage1):
             if n in qd:
                 path.append({"step": f"stage_q_iam_a.{n}", "where": "stage_q_iam_a.py", "implements": _doc(qd[n]),
                              "note": "development: --site-table, or --pat with --iama-position"})
-    if "SMd.delta_sky" in rs:   # stage 12b, wired 2026-10-03 (DEV-TOOLKIT-ADDED-01)
+    if "SMd.delta_sky" in rs:   # stage 12b, wired (DEV-TOOLKIT-ADDED-01)
         sm = ast.parse(open(os.path.join(HERE, "serial_mode.py"), encoding="utf-8").read()); sd = {n.name: n for n in sm.body if isinstance(n, ast.FunctionDef)}
         for n in ("check_same_person", "delta_sky"):
             path.append({"step": f"serial_mode.{n}", "where": "serial_mode.py", "implements": _doc(sd[n]), "note": "stage 12b: runs when run_sample.py is given --prior-betas and --prior-bundle"})

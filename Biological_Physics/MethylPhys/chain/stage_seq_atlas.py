@@ -1,20 +1,20 @@
-"""stage_seq_atlas.py - the IAM Sequencing Atlas, one block of the hg19 CpG numbering (DEVELOPMENT; plan 35.30; written 2026-10-29).
+"""stage_seq_atlas.py - the IAM Sequencing Atlas, one block of the hg19 CpG numbering (DEVELOPMENT; plan 35.30; written).
 
 Separate from IAM-Atlas v2.1 (arrays), for sequenced samples only. Measured, not fitted: every value is counted from healthy donors' reads.
-Input: each healthy donor's .beta file (wgbstools format: methylated and total reads, uint8, at every one of the 28,217,448 hg19 CpGs), read
+Input: each healthy donor's.beta file (wgbstools format: methylated and total reads, uint8, at every one of the 28,217,448 hg19 CpGs), read
 only over the block, from a local folder or straight from GEO by byte range. Output: one parquet per block, one column per cell and quantity,
 uint16 (level-type values x 10,000; 65535 = blank, where no donor of the cell has a read; nothing is filled).
 
 Per cell, at every CpG of the block:
-  donors     donors with at least one read (uint8 in a uint16 column)
-  reads      all reads, summed over donors (capped at 65534)
-  level      median of the donors' own levels (methylated / all, per donor)
-  spread     standard deviation of the donors' levels (two or more donors)
-  disorder   mean over donors of each donor's binary entropy at the site, in bits (each donor's measured disorder)
-  meth       methylated reads, summed over donors (capped at 65534); with reads it gives the pooled level and its exact 95 % range from the
-             counts alone (Jeffreys interval: beta quantiles of meth + 0.5 and reads - meth + 0.5; 2026-10-29: stored as the count, not the range)
-  halfA, halfB   pooled level in each sealed donor half (IAM-Atlas v2.1 decision 17's split); halfA - halfB is noise map 1
-  readA, readB   pooled level when every donor's reads are split in two at random (hypergeometric, seed stated); readA - readB is noise map 2,
+  donors donors with at least one read (uint8 in a uint16 column)
+  reads all reads, summed over donors (capped at 65534)
+  level median of the donors' own levels (methylated / all, per donor)
+  spread standard deviation of the donors' levels (two or more donors)
+  disorder mean over donors of each donor's binary entropy at the site, in bits (each donor's measured disorder)
+  meth methylated reads, summed over donors (capped at 65534); with reads it gives the pooled level and its exact 95 % range from the
+             counts alone (Jeffreys interval: beta quantiles of meth + 0.5 and reads - meth + 0.5; : stored as the count, not the range)
+  halfA, halfB pooled level in each sealed donor half (IAM-Atlas v2.1 decision 17's split); halfA - halfB is noise map 1
+  readA, readB pooled level when every donor's reads are split in two at random (hypergeometric, seed stated); readA - readB is noise map 2,
                  defined even for a cell with one donor
 """
 import os, io, numpy as np, pandas as pd
@@ -22,11 +22,11 @@ HG19_CPGS = 28217448; BLANK = 65535; SEED = 20261029
 STATS = ("donors", "reads", "meth", "level", "spread", "disorder", "halfA", "halfB", "readA", "readB")
 
 def read_block(src, start, end):
-    """Methylated and total reads over CpGs [start, end) (0-based) of one .beta file: a local path, or an https URL read by byte range."""
+    """Methylated and total reads over CpGs [start, end) (0-based) of one.beta file: a local path, or an https URL read by byte range."""
     n = end - start
     if str(src).startswith("http"):
         import requests, time
-        buf = bytearray(); STEP = 4_000_000   # 2026-10-31: in pieces of 4 million CpGs (8 MB), each retried, because GEO was dropping long transfers
+        buf = bytearray(); STEP = 4_000_000   # in pieces of 4 million CpGs (8 MB), each retried, because GEO was dropping long transfers
         for s0 in range(start, end, STEP):
             s1 = min(end, s0 + STEP)
             for t in range(8):
@@ -37,7 +37,7 @@ def read_block(src, start, end):
                 time.sleep(20 * (t + 1))
             else: raise IOError(f"{src}: byte range {2 * s0}-{2 * s1 - 1} not returned")
         a = np.frombuffer(bytes(buf), np.uint8)
-    elif str(src).endswith(".lbeta"):   # 2026-10-29: uint16 counts (this stage's own converted files, no 255 cap), same layout
+    elif str(src).endswith(".lbeta"):   # uint16 counts (this stage's own converted files, no 255 cap), same layout
         if os.path.getsize(src) != 4 * HG19_CPGS: raise ValueError(f"{src}: not the hg19 numbering ({os.path.getsize(src) // 4:,} CpGs)")
         a = np.fromfile(src, np.uint16, count=2 * n, offset=4 * start)
     else:
@@ -54,7 +54,7 @@ def hg19_dictionary(cpg_bed):
 TABLE_FORMATS = ("cpg-table", "bismark-cov", "level-bedgraph")
 
 def detect_table_format(src):
-    """The format of a per-CpG file from its first data line (2026-12-12): six columns with a percent in the fourth = Bismark coverage; four
+    """The format of a per-CpG file from its first data line : six columns with a percent in the fourth = Bismark coverage; four
     columns whose fourth holds a decimal point, or whose third is the second plus 1 or 2 with a fourth of at most 100 = a bedGraph of levels;
     four whole-number columns with the third at most the fourth = a CpG table (chrom, position, methylated, all reads)."""
     import gzip as _g
@@ -71,11 +71,11 @@ def detect_table_format(src):
                 return "cpg-table"
             break
     raise ValueError(f"{os.path.basename(str(src))}: not a recognized per-CpG format (Bismark coverage, CpG table or bedGraph); give --coverage-format")
-LEVEL_N = 1000   # 2026-11-06 (DEV-ATLAS-V21-01, plan 60.24; stated): a published level track with no read counts (level-bedgraph) is written as LEVEL_N
+LEVEL_N = 1000   # (DEV-ATLAS-V21-01, plan 60.24; stated): a published level track with no read counts (level-bedgraph) is written as LEVEL_N
                  # reads at every CpG it holds, so the comparison reads it as a deep sample whose own counting scatter is negligible; flagged
 
 def table_to_lbeta(src, out, cpg_bed, fmt, genome):
-    """2026-10-30 (the selection-free healthy test): one published per-CpG table written as .lbeta on the hg19 numbering. fmt 'cpg-table':
+    """(the selection-free healthy test): one published per-CpG table written as.lbeta on the hg19 numbering. fmt 'cpg-table':
     chrom, 1-based position, methylated, all reads (one header line allowed); 'bismark-cov': chrom, 1-based start, end, percent, methylated,
     unmethylated. genome 'hg19' places positions directly (the C of a CpG or the G of the reverse strand, both strands added to one CpG);
     'hg38' moves them first (lift_to_hg19). Counts only."""
@@ -84,7 +84,7 @@ def table_to_lbeta(src, out, cpg_bed, fmt, genome):
     if fmt == "cpg-table":
         T = pd.read_csv(src, sep=r"\s+", header=None, comment=None, names=["chr", "pos", "m", "n"], dtype={"chr": str}, low_memory=False)
         T = T[pd.to_numeric(T.pos, errors="coerce").notna()].astype({"pos": np.int64, "m": np.int64, "n": np.int64})
-    elif fmt == "level-bedgraph":   # 2026-11-06: chrom, 0-based start, end, level (0 to 1, or percent); no counts: LEVEL_N reads at each position
+    elif fmt == "level-bedgraph":   # chrom, 0-based start, end, level (0 to 1, or percent); no counts: LEVEL_N reads at each position
         T = pd.read_csv(src, sep="\t", header=None, usecols=[0, 1, 2, 3], names=["chr", "start", "end", "lv"], dtype=str, low_memory=False)   # track lines dropped below
         T = T[pd.to_numeric(T.start, errors="coerce").notna() & pd.to_numeric(T.lv, errors="coerce").notna()]
         lv = T.lv.astype(float).to_numpy(); lv = lv / 100.0 if np.nanmax(lv) > 1.0 else lv
@@ -109,7 +109,7 @@ def table_to_lbeta(src, out, cpg_bed, fmt, genome):
 
 def lift_to_hg19(files, out, cpg_bed, chain="hg38"):
     """Per-CpG read tables on GRCh38 (tab-separated chrom, 0-based position, methylated reads, all reads; one file per cell, pooled here) moved to
-    the hg19 CpG numbering and written as one .lbeta (uint16 methylated and all reads at every hg19 CpG). Positions are pooled on GRCh38 first,
+    the hg19 CpG numbering and written as one.lbeta (uint16 methylated and all reads at every hg19 CpG). Positions are pooled on GRCh38 first,
     each distinct position is moved once (UCSC chain hg38ToHg19, pyliftover; a position that does not map, or maps to several places, is dropped),
     and a moved position lands on an hg19 CpG if it is the C of the CpG or the G of it (the reverse strand), so both strands add to one CpG.
     Returns a report: positions read, moved, landed on a CpG, CpGs with reads."""
@@ -122,7 +122,7 @@ def lift_to_hg19(files, out, cpg_bed, chain="hg38"):
     P = P.reset_index(); lo = LiftOver(chain, "hg19"); D = hg19_dictionary(cpg_bed); a = np.zeros((HG19_CPGS, 2), np.int64); moved = landed = 0
     for c38, g in P.groupby("chr", sort=False):   # one GRCh38 chromosome at a time, to keep memory small
         q = [lo.convert_coordinate(c38, int(x)) for x in g.pos.to_numpy()]
-        ok = np.array([bool(x) and len(x) == 1 for x in q], bool); moved += int(ok.sum())   # 2026-10-30: a contig absent from the chain returns None
+        ok = np.array([bool(x) and len(x) == 1 for x in q], bool); moved += int(ok.sum())   # a contig absent from the chain returns None
         if not ok.any(): continue
         c19 = np.array([x[0][0] for x, o in zip(q, ok) if o]); p19 = np.array([x[0][1] for x, o in zip(q, ok) if o], np.int64) + 1   # 1-based
         m, n = g.m.to_numpy()[ok].astype(np.int64), g.n.to_numpy()[ok].astype(np.int64)
@@ -170,7 +170,7 @@ def build_block(samples, start, end, source):
         for k, v in vals.items(): v = np.where(blank, np.nan, v); cols[f"{cell}|{k}"] = _u16(v)
         cols[f"{cell}|donors"] = np.where(blank, BLANK, nd).astype(np.uint16); cols[f"{cell}|reads"] = np.where(blank, BLANK, np.minimum(alln, BLANK - 1)).astype(np.uint16); cols[f"{cell}|meth"] = np.where(blank, BLANK, np.minimum(allm, BLANK - 1)).astype(np.uint16)
         summ["cells"][cell] = dict(donors=len(g), halfA=int(hA.sum()), halfB=int((~hA).sum()), sites_with_reads=int((~blank).sum()), median_reads=float(np.median(alln[~blank])) if (~blank).any() else 0)
-    T = pd.DataFrame(cols); T.insert(0, "cpg", np.arange(start + 1, end + 1, dtype=np.int32))   # 1-based hg19 CpG index, as the .pat and .beta numbering
+    T = pd.DataFrame(cols); T.insert(0, "cpg", np.arange(start + 1, end + 1, dtype=np.int32))   # 1-based hg19 CpG index, as the.pat and.beta numbering
     return T, summ
 
 METAA_REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "metaa_seq_reference_v1.parquet")
@@ -180,7 +180,7 @@ DECONV_REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime M
 DECONV_SD_FLOOR = 0.01   # operational: the least spread a cell's level is given, so a cell counted from one donor is not treated as exact
 
 def domain_disorder():
-    """2026-11-03 (development; plasma's domains): for every cell of the IAM Sequencing Atlas, at the domains (stage_metaa_atlas.territory_sets):
+    """(development; plasma's domains): for every cell of the IAM Sequencing Atlas, at the domains (stage_metaa_atlas.territory_sets):
     the mean pooled level, the mean binary entropy of that level (the disorder a person at that level carries), and the mean donor spread,
     from the committed array-site columns. Returns one row per cell."""
     import pandas as pd, stage_metaa_atlas as SA
@@ -194,8 +194,8 @@ def domain_disorder():
     finally: SA.SEQ_ATLAS, SA.SEQ_LEVEL = keep
 
 def merge_pieces(piece_dirs, out_dir):
-    """2026-11-02 (the granulocyte column): the pieces of several folders joined block by block into one folder, so every builder that reads
-    one piece file at a time (floor_sites, deconv_reference, array_columns, ...) sees every cell of the atlas in each file. Same-named pieces
+    """(the granulocyte column): the pieces of several folders joined block by block into one folder, so every builder that reads
+    one piece file at a time (floor_sites, deconv_reference, array_columns,...) sees every cell of the atlas in each file. Same-named pieces
     must hold the same CpG rows (checked); a cell present in two folders is refused. Folders whose pieces are named differently (the
     provisional megakaryocyte column) are not merged."""
     import glob, pyarrow.parquet as pq, pyarrow as pa
@@ -217,7 +217,7 @@ def merge_pieces(piece_dirs, out_dir):
     return dict(pieces=n, cells=len(cells), cell_names=cells, folders=[os.path.basename(os.path.normpath(d)) for d in piece_dirs], output=os.path.basename(os.path.normpath(out_dir)))
 
 def deconv_reference(piece_dirs, out, per_cell=None, with_mk=False):
-    """2026-10-30 (author: everything broken for sequencing fixed first): the IAM-Deconvolver's reference for sequenced samples, from the IAM
+    """the IAM-Deconvolver's reference for sequenced samples, from the IAM
     Sequencing Atlas. Each cell's counted level and donor spread at every array site the sequencing key holds (so a sequenced sample, read onto
     those sites by stage_seq_values, meets it site for site); marker sites chosen on the sequencing atlas itself by the Deconvolver's own rule
     (stage_deconv_v21.markers, its PER_CELL); only the marker rows stored. The provisional megakaryocyte column is left out (version 1)."""
@@ -225,7 +225,7 @@ def deconv_reference(piece_dirs, out, per_cell=None, with_mk=False):
     K = pq.read_table(os.path.join(SA.ATLAS, "sites_sequencing_key.parquet")).to_pandas().drop_duplicates("probe").drop_duplicates("loyfer_cpg_index")
     P = pd.Series(K.probe.to_numpy(), index=K.loyfer_cpg_index.to_numpy(np.int64))
     F = sorted(f for d in piece_dirs for f in glob.glob(os.path.join(d, "piece_*.parquet")))
-    # 2026-11-04 (DEV-ONE-DRAW-01, development, diagnosis only): with_mk keeps the provisional megakaryocyte column (donors 1 and 2 of the
+    # (DEV-ONE-DRAW-01, development, diagnosis only): with_mk keeps the provisional megakaryocyte column (donors 1 and 2 of the
     # single-cell series, spent; it failed Met-A's test on donor 3), to ask whether plasma DNA read as erythroid is megakaryocyte DNA
     cells = sorted({c.rsplit("|", 1)[0] for f in F for c in pq.read_schema(f).names if c.endswith("|level")} - (set() if with_mk else {"megakaryocytes"})); mu, sd = [], []
     for f in F:
@@ -249,10 +249,10 @@ def deconv_reference(piece_dirs, out, per_cell=None, with_mk=False):
 ARRAY_COLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "array_sites")
 
 ARRAY_FIELDS = (("level", "mu"), ("spread", "donor_sd"), ("meth", "meth"), ("reads", "reads"))
-NOISE_FIELDS = (("halfA", "halfA"), ("halfB", "halfB"), ("readA", "readA"), ("readB", "readB"))   # 2026-11-01: the two noise splits (checklist D1, D2)
+NOISE_FIELDS = (("halfA", "halfA"), ("halfB", "halfB"), ("readA", "readA"), ("readB", "readB"))   # the two noise splits (checklist D1, D2)
 
 def array_columns(piece_dirs, outdir, fields=ARRAY_FIELDS):
-    """2026-10-30 (author: Met-A and every instrument built on it working on sequencing, the IAM Sequencing Atlas as the ruler): each cell's
+    """(the IAM Sequencing Atlas as the ruler): each cell's
     counted level (mu, the median of the donors), donor spread (donor_sd) and pooled methylated and all reads (meth, reads) at every site of IAM-Atlas v2.1, in v2.1's own site order and layout (three parts per
     stem, uint16, levels x 10,000, 65535 blank), so stage_metaa_atlas._col serves a sequenced sample's in-mix readings (Met-A for each cell
     and the whole sample, the territories, the C-Score) from sequencing levels. The provisional megakaryocyte column is left out (version 1)."""
@@ -265,7 +265,7 @@ def array_columns(piece_dirs, outdir, fields=ARRAY_FIELDS):
     for i, c in zip(np.flatnonzero(have), cpg[have].astype(np.int64)): pos.setdefault(int(c), []).append(int(i))
     F = sorted(f for d in piece_dirs for f in glob.glob(os.path.join(d, "piece_*.parquet")))
     cells = sorted({c.rsplit("|", 1)[0] for f in F for c in pq.read_schema(f).names if c.endswith("|level")} - {"megakaryocytes"})
-    ci = {c: j for j, c in enumerate(cells)}; ARR = {fd: np.full((len(ids), len(cells)), BLANK, np.uint16) for fd, _ in fields}   # 2026-11-01: any stored fields (default: level, spread, pooled counts)
+    ci = {c: j for j, c in enumerate(cells)}; ARR = {fd: np.full((len(ids), len(cells)), BLANK, np.uint16) for fd, _ in fields}   # any stored fields (default: level, spread, pooled counts)
     for f in F:
         sch = pq.read_schema(f).names; here = [c for c in cells if f"{c}|level" in sch]
         if not here: continue
@@ -275,7 +275,7 @@ def array_columns(piece_dirs, outdir, fields=ARRAY_FIELDS):
         for c in here:
             for fd, _ in fields: ARR[fd][rr, ci[c]] = np.repeat(T[f"{c}|{fd}"].to_numpy(np.uint16), rep)
     os.makedirs(outdir, exist_ok=True); thirds = np.array_split(np.arange(len(cells)), 3)
-    for stem, A in ((st, ARR[fd]) for fd, st in fields):   # default: mu, donor_sd, and the pooled counts meth and reads (2026-10-31)
+    for stem, A in ((st, ARR[fd]) for fd, st in fields):   # default: mu, donor_sd, and the pooled counts meth and reads 
         for k, js in enumerate(thirds, 1):
             pq.write_table(pa.table({cells[j]: A[:, j] for j in js}), os.path.join(outdir, f"{stem}_part{k}.parquet"), compression="zstd")
     return dict(cells=len(cells), sites=len(ids), sites_with_a_cpg=int(have.sum()), sites_with_every_cell=int((ARR[fields[0][0]] != BLANK).all(1).sum()), stems=[st for _, st in fields],
@@ -285,7 +285,7 @@ HELD_REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Mat
 HELD_MIN_OPP = 50   # operational: a tile is read where every cell given a share has at least this many held-error opportunities in the reference
 
 def iama_in_mix(tiles, shares, half=None, ref=HELD_REF):
-    """2026-10-30 (plan 35.30, development): IAM-A for a mixed sample (plasma, tissue, whole blood) against the IAM Sequencing Atlas's
+    """(plan 35.30, development): IAM-A for a mixed sample (plasma, tissue, whole blood) against the IAM Sequencing Atlas's
     held-error reference. tiles: {(chrom, tile): [iso_A, opp_A, iso_B, opp_B]} from stage_q2_selfref.count_pat_tile_errors (both halves
     summed). In each tile the healthy expectation is the sample's own opportunities times its mix of the cells' healthy held-error rates
     (share x the cell's isolated errors over its opportunities in that tile); A = the sample's held errors over the expected, summed over
@@ -323,7 +323,7 @@ def deconv_reference_of(path=DECONV_REF):
 DECONV_REF_V3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "IAMCell_v3", "deconv_reference_v3.parquet")
 
 def deconv_reference_v3(path=DECONV_REF_V3):
-    """WIRE-DECONV (2026-12-09): the Deconvolver's sequencing reference from Atlas_IAMCell_v3 (74 cell types; markers = the atlas's stable
+    """WIRE-DECONV : the Deconvolver's sequencing reference from Atlas_IAMCell_v3 (74 cell types; markers = the atlas's stable
     identifiers, top brilliance per cell, held and unmethylated; index = CpG number). Built by jobs/deconv_ref_v3.py; None when absent."""
     return deconv_reference_of(path)
 
@@ -342,15 +342,15 @@ def deconvolve_v3(beta, R, M, counts=None, boot=None, seed=None):
     1 / sqrt(sum_k f_k^2 sd_k^2 + laboratory term^2 + counting noise when calls are given), refined over passes from equal shares; the shares
     are reported normalised to sum 1 with their raw sum; the 95 % interval of each share from the resampled refits (marker sites resampled and
     each cell's profile redrawn from the reference's person spread). No share is below 0 and the shares sum to 1. The reference and its
-    markers are the v3 reference (agreed); only the solver is main's. Restored 2026-12-11 (audit of the branch against main)."""
+    markers are the v3 reference (agreed); only the solver is main's. Restored (audit of the branch against main)."""
     import stage_deconv_v21 as D21
     y = pd.Series(beta, dtype="float64"); y.index = y.index.astype(str)
     c = None
     if counts is not None:
         c = pd.Series(counts, dtype="float64"); c.index = c.index.astype(str)
-    try: u = unknown_level_v3([str(m) for m in M])   # UNKNOWN-CELL (2026-12-13): the unknown cell's column present when cells are called
+    try: u = unknown_level_v3([str(m) for m in M])   # UNKNOWN-CELL : the unknown cell's column present when cells are called
     except Exception: u = None
-    bg = None   # AT17 (2026-12-13): a free background column failed W5 (127/169 planted inside, pure 0.973; every miss low: it absorbs the cells'
+    bg = None   # AT17 : a free background column failed W5 (127/169 planted inside, pure 0.973; every miss low: it absorbs the cells'
     # bare markers). It returns as a foreground fitted after calibration, in the Planck-order rebuild (work item ID-TOOLBOX, stage 2), by agreed derivation.
     return deconvolve_called(y, R, [str(m) for m in M], counts=c, boot=D21.BOOT if boot is None else boot, seed=D21.SEED if seed is None else seed, ucol=u, bcol=bg)
 
@@ -400,7 +400,7 @@ def background_level_v3(M):
 
 
 def prepare_v3(Ccpg, M, r=None, axis_max=200000, law_axis=None, cells=None):
-    """Stages 1-3 of identification, before the call (ID-TOOLBOX, 2026-12-13; Planck's order: mask, calibrate on a signal known from physics,
+    """Stages 1-3 of identification, before the call (ID-TOOLBOX, Planck's order: mask, calibrate on a signal known from physics,
     noise model from the data's own splits). Ccpg: the per-CpG counter (stage_law_sphere.count_pat_cpg); M: the Deconvolver's marker CpGs.
       1. Masks (AT16): markers on a set-aside bit (sex chromosomes, chrM, allelic candidates) leave the call, as Planck masks the Galactic plane
          before it calibrates. The axis CpGs below are masked the same way.
@@ -486,10 +486,10 @@ def counts_on_line(counts, line):
     if not (b > 0.2): return counts
     return {k: float(v) * b * b for k, v in counts.items()} if isinstance(counts, dict) else counts * (b * b)
 
-HALF_BLOCK = 10000   # CpGs per alternating genome block for the marker halves (about 1 Mb; 2026-12-14)
+HALF_BLOCK = 10000   # CpGs per alternating genome block for the marker halves (about 1 Mb)
 
 def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02, ucol=None, bcol=None, site_num=None):
-    """The Deconvolver's sequencing solver (register DECONV-SOLVER OPTION E RESULT, 2026-12-11; W5's bars met: pure 74/74, absent-cell intervals
+    """The Deconvolver's sequencing solver (register DECONV-SOLVER OPTION E RESULT, W5's bars met: pure 74/74, absent-cell intervals
     contain 0 in 100 %, planted shares inside 94.7 %, no share below 0, sum 1).
     1. Main's signed-off fit: weighted non-negative least squares on every cell (stage_deconv_v21._solve), normalized; its interval from resampled
        refits (marker sites resampled, each cell's profile redrawn from the reference's person spread), re-centered on the point.
@@ -504,7 +504,7 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
     y = pd.Series(beta).reindex(M).astype(float); m = y.notna().values; sites = np.array(M)[m]
     nn = None if counts is None else pd.Series(counts).reindex(M).astype(float).values[m]
     A = R["mu"].loc[sites].values.astype(float); S = R["sd"].loc[sites].values.astype(float); yy = y.values[m]
-    U = None if ucol is None else pd.Series(ucol).reindex(M).astype(float).values[m]   # UNKNOWN-CELL (2026-12-13): the unknown cell's law levels
+    U = None if ucol is None else pd.Series(ucol).reindex(M).astype(float).values[m]   # UNKNOWN-CELL : the unknown cell's law levels
     if U is not None and np.isfinite(U).all():
         A = np.column_stack([A, U]); S = np.column_stack([S, np.median(S, 1)])   # present in every fit; never called away; its spread the cells' median
     else: U = None
@@ -564,7 +564,7 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
             if k < K and c0[k] and not det: c0[k] = False; rejected[k] = True   # a faint called cell the bounded posterior does not hold above zero
         banana = dict(status="OK", rule="each faint share read on the simplex posterior (flat prior, the zero wall kept): detected when its mean is at least 2 posterior standard deviations above 0; otherwise reported as an upper limit (95 %) and not called",
                       draws=int(len(Dr)), cells=rd,
-                      samples={names[k]: [round(float(x), 6) for x in Dr[:, k]] for k in range(KU) if names[k] in rd})   # 2026-12-15: the posterior draws, so each found cell's score carries its share's own uncertainty (Planck's stage 8)
+                      samples={names[k]: [round(float(x), 6) for x in Dr[:, k]] for k in range(KU) if names[k] in rd})   # the posterior draws, so each found cell's score carries its share's own uncertainty (Planck's stage 8)
         cl = [k for k in range(K) if c0[k]]
         if len(cl) >= 2:
             Rr = np.corrcoef(Dr[:, cl].T); par = list(range(len(cl)))
@@ -595,7 +595,7 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
             second[cells[k]] = dict(share=round(float(_g[k]), 5), se=round(float(_gs[k]), 5), agrees=bool(_g[k] >= 2 * _gs[k]))
     except Exception as _e_s: second = dict(status="ERROR", reason=f"{type(_e_s).__name__}: {_e_s}"[:160])
     halves = {}
-    try:   # family 2 (2026-12-14): the call on two disjoint halves of the markers, alternating genome blocks of HALF_BLOCK CpGs, as Planck reads half-missions
+    try:   # family 2 : the call on two disjoint halves of the markers, alternating genome blocks of HALF_BLOCK CpGs, as Planck reads half-missions
         _nums = [(site_num.get(x) if site_num is not None else int(float(x))) for x in sites]   # arrays: each probe's CpG number from the atlas's key
         _hb = np.asarray([(int(v) // HALF_BLOCK) % 2 if v is not None and v == v else (abs(hash(str(x))) % 2) for v, x in zip(_nums, sites)]); _out = {}
         for h in (0, 1):
@@ -652,10 +652,10 @@ def deconvolve_called(beta, R, M, counts=None, boot=200, seed=2026, lab_sd=0.02,
                     interval_95=[round(float(l2[KB]), 5), round(float(h2[KB]), 5)], detected=bool(l2[KB] > 0), level_median=round(float(np.median(Bg)), 5), name="plasma background (fully unmethylated, at the law's stray level)")), lab_sd=R.get("lab_sd", lab_sd), spread=R.get("spread", "mean_only"), boot=boot, share_sum=float(point.sum()), min_share=float(point.min()),
                 solver="called-cell refit with whole-procedure bootstrap (option E), candidates confirmed by their own stacked evidence", confirmation=confirmation, confidence_map=conf)
 
-DECONV_DROP = ()   # 2026-11-03 (run_sample.py --deconv-drop; development, diagnosis only): cells held out of the Deconvolver's sequencing reference
+DECONV_DROP = ()   # (run_sample.py --deconv-drop; development, diagnosis only): cells held out of the Deconvolver's sequencing reference
 
 def metaa_reference(piece_dirs, out):
-    """2026-10-29 (plan 35.30; author: the right ruler for each kind of instrument): each cell's IAM Sequencing Atlas values at its Met-A identity
+    """(plan 35.30): each cell's IAM Sequencing Atlas values at its Met-A identity
     sites (the same sites, chosen by Met-A's rule on IAM-Atlas v2.1, so Met-A stays one instrument), as a long table: cell, probe, cpg and every
     stored column (uint16 as built; levels x 10,000, 65535 blank). Small enough to sit in the chain (Runtime Matrices/Seq_Atlas)."""
     import glob, pyarrow.parquet as pq, pandas as pd, stage_metaa_atlas as SA
@@ -686,7 +686,7 @@ FLOOR_SITES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime 
 FLOOR_RULE = dict(unmarked_max=0.05, marked_min=0.95, min_reads=20)   # amended before any sample was read: 0.01 / 0.99 gave 4 sites (disclosed)
 
 def floor_sites(piece_dirs, out, rule=FLOOR_RULE):
-    """2026-10-29 (plan 35.30): the library floor's sites. Among IAM-Atlas v2.1's sites (its sequencing key), the CpGs where every cell of the
+    """(plan 35.30): the library floor's sites. Among IAM-Atlas v2.1's sites (its sequencing key), the CpGs where every cell of the
     IAM Sequencing Atlas (the 56 cells; the provisional megakaryocyte column is not used) has at least min_reads reads and a pooled level at or
     below unmarked_max (side 'unmarked') or at or above marked_min (side 'marked'). There a healthy cell carries no information, so an opposite
     call in a sample is the library's own: unconverted DNA, sequencing error, damage. Writes probe, cpg, side."""
@@ -711,10 +711,10 @@ def floor_sites(piece_dirs, out, rule=FLOOR_RULE):
     return dict(rule=rule, cells=ncell, sites=int(len(D)), by_side=D.side.value_counts().astype(int).to_dict(), output=os.path.basename(out))
 
 INPUT_FLOORS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "input_floors_v1.parquet")
-FLOORS_FILE = None   # 2026-11-02: a constructed floors file (run_sample.py --input-floors), for synthetics
+FLOORS_FILE = None   # a constructed floors file (run_sample.py --input-floors), for synthetics
 
 def input_floors(samples_csv, out):
-    """2026-11-02 (the laboratory floor): every atlas input's library floor (library_floor, from its own .beta at the floor sites), as a table
+    """(the laboratory floor): every atlas input's library floor (library_floor, from its own.beta at the floor sites), as a table
     gsm, cell, half, floor (the unmarked side's rate), calls. samples_csv: gsm, cell, half, file (a local path or the GEO address)."""
     import pandas as pd, tempfile, urllib.request
     S = pd.read_csv(samples_csv); D = pd.read_parquet(FLOOR_SITES); rows = []
@@ -748,7 +748,7 @@ def half_floor(half=None):
     return float(T.floor.mean()) if len(T) else None
 
 def library_floor(beta, calls, path=FLOOR_SITES):
-    """2026-10-29 (plan 35.30): a sequenced sample's library floor: at the floor sites, the share of opposite calls (methylated at unmarked sites,
+    """(plan 35.30): a sequenced sample's library floor: at the floor sites, the share of opposite calls (methylated at unmarked sites,
     unmethylated at marked ones), each side and both pooled, from the sample's own calls (stage_seq_values). Development, flagged."""
     import pandas as pd
     if not os.path.exists(path): return None
@@ -761,7 +761,7 @@ def library_floor(beta, calls, path=FLOOR_SITES):
     out["rate"] = round(tot_o / tot_n, 6) if tot_n else None; return out
 
 def identity_side_table(cell, out, lo=0.2, hi=0.8):
-    """2026-11-09 (development): the sites floor_by_position reads for one cell's Met-A instead of the floor: that cell's identity sites in the
+    """(development): the sites floor_by_position reads for one cell's Met-A instead of the floor: that cell's identity sites in the
     IAM Sequencing Atlas's Met-A reference (metaa_seq_reference_v1.parquet), each with the side the cell holds it on (level at most lo:
     unmarked; at least hi: marked; between: left out). The cell is the one the IAM-Deconvolver found, never the label. Writes probe, cpg, side."""
     import pandas as pd
@@ -772,17 +772,17 @@ def identity_side_table(cell, out, lo=0.2, hi=0.8):
     T[["probe", "cpg", "side"]].to_parquet(out, index=False); return int(len(T))
 
 def floor_by_position(pat, path=FLOOR_SITES, max_d=4):
-    """2026-11-09 (development; the detector-split null test on sequencing, DEV-ATLAS-V21-01): a library's floor from its molecules, split by
+    """(development; the detector-split null test on sequencing, DEV-ATLAS-V21-01): a library's floor from its molecules, split by
     where each call sits on its molecule. At the floor sites (every healthy cell agrees completely), each call is opposite or not (methylated at
     an unmarked site, unmethylated at a marked one), counted by the call's distance in CpGs from the nearer outer end of its molecule (0 = the
     first or last CpG read, up to max_d and beyond) and, apart, beside a gap inside the molecule ('.' between the two reads of a pair, the
-    reads' inner ends), per side as well (2026-11-10: a false C at an unmarked site and a false T at a marked one are different errors), and
+    reads' inner ends), per side as well (a false C at an unmarked site and a false T at a marked one are different errors), and
     site-matched (end calls against inner calls at the same sites, Mantel-Haenszel, each side). Biology does not depend on where a CpG sits on a molecule; library chemistry at the read ends does (the M-bias of
-    end repair). Counts only; nothing fitted. pat: a wgbstools .pat(.gz) file (chr, first CpG index, pattern, count)."""
+    end repair). Counts only; nothing fitted. pat: a wgbstools.pat(.gz) file (chr, first CpG index, pattern, count)."""
     import pandas as pd, gzip
     D = pd.read_parquet(path); side = dict(zip(D.cpg.astype(np.int64), D.side)); B = {k: [0, 0] for k in list(range(max_d + 1)) + ["gap", "interior"]}
-    BS = {sd: {k: [0, 0] for k in list(range(max_d + 1)) + ["gap", "interior"]} for sd in ("unmarked", "marked")}   # 2026-11-10: the same, per side
-    op = gzip.open if str(pat).endswith(".gz") else open; mol = 0; SM = {}   # 2026-11-09: per site, [end opposite, end calls, inner opposite, inner calls]
+    BS = {sd: {k: [0, 0] for k in list(range(max_d + 1)) + ["gap", "interior"]} for sd in ("unmarked", "marked")}   # the same, per side
+    op = gzip.open if str(pat).endswith(".gz") else open; mol = 0; SM = {}   # per site, [end opposite, end calls, inner opposite, inner calls]
     with op(pat, "rt") as f:
         for line in f:
             p = line.rstrip("\n").split("\t")
@@ -820,10 +820,10 @@ def floor_by_position(pat, path=FLOOR_SITES, max_d=4):
 METAA_COUNTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "metaa_half_counts")   # metaa_half_counts_v1.parquet, built by --build seq-metaa-counts
 
 def metaa_half_counts(samples_csv, out, ref=None):
-    """2026-10-30 (Met-A site by site: 42 % of the unmarked identity sites had a reference level of exactly 0, read as exact): each cell's
+    """(Met-A site by site: 42 % of the unmarked identity sites had a reference level of exactly 0, read as exact): each cell's
     methylated and total reads at its Met-A identity sites in each sealed donor half (mA, nA, mB, nB), summed over that half's healthy inputs,
     so Met-A's expectation can carry the reference's own counting. samples_csv: gsm, title, cell, half, file (seq_atlas_inputs.csv, or a
-    share of it); each .beta file is read whole once and only its own cell's identity sites are kept. Counts, never ratios; nothing fitted."""
+    share of it); each.beta file is read whole once and only its own cell's identity sites are kept. Counts, never ratios; nothing fitted."""
     import pandas as pd
     R = pd.read_parquet(ref or METAA_REF, columns=["cell", "probe", "cpg"]); S = pd.read_csv(samples_csv)
     acc = {c: dict(cpg=g.cpg.to_numpy(np.int64), probe=g.probe.to_numpy(), m={"A": 0, "B": 0}, n={"A": 0, "B": 0}) for c, g in R.groupby("cell")}
@@ -843,28 +843,28 @@ def metaa_half_counts(samples_csv, out, ref=None):
 SPHERE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "sphere_cols")   # the sky sphere's input
 
 def range_of_average(meth, reads, donor_sd, k):
-    """2026-11-01 (checklist D4, derived, nothing fitted): each cell's pooled level at a site (meth over reads) and the 95 % range of the
+    """(checklist D4, derived, nothing fitted): each cell's pooled level at a site (meth over reads) and the 95 % range of the
     cell's average, by counting and donors. Two or more donors: standard error = donor spread (the sample standard deviation of the donors'
     levels, which already holds each donor's counting; the build leaves it blank where fewer than two donors measured the site) over the
     square root of the number of donors, the range level +/- t(0.975, k - 1) standard errors (the average of k donors: 12.71 for two, 4.30
     for three). One donor, or a blank spread: counting only, +/- 1.96. Counting's error is taken from (meth + 0.5) / (reads + 1) and is a
-    used where the donors agree exactly (2026-11-01, version 3). Held inside 0 and 1. Returns level, lo, hi
+    used where the donors agree exactly (version 3). Held inside 0 and 1. Returns level, lo, hi
     and the standard error, in levels (0..1); NaN where unmeasured."""
     from scipy.stats import t as _t
     meth = np.asarray(meth, "float64"); reads = np.asarray(reads, "float64"); p = np.where(reads > 0, meth / np.maximum(reads, 1), np.nan)
     sd = np.asarray(donor_sd, "float64"); don = np.isfinite(sd) & (k >= 2)
-    # 2026-11-01 (the globe on sequencing: 77,361 neuron sites read exactly 0 or 1 and had no width): counting's error from the level with half
+    # (the globe on sequencing: 77,361 neuron sites read exactly 0 or 1 and had no width): counting's error from the level with half
     # a read added each side, (meth + 0.5) / (reads + 1), so n reads never pin a level finer than about one read; the average of k donors is
     # never known better than its pooled counting allows. Version 3: where the donors differ their spread already holds counting and is
     # used as it is (t quantile); where they agree exactly (spread 0) counting is used (1.96). Version 2 (the larger of the two everywhere) is set aside.
     pj = np.where(reads > 0, (meth + 0.5) / (reads + 1), np.nan); cnt = np.sqrt(pj * (1 - pj) / np.maximum(reads, 1))
-    sdk = sd / np.sqrt(max(k, 1)); use_d = don & (sdk > 0)   # version 3 (2026-11-01): counting only where the donors agree exactly (their spread, 0, says nothing)
+    sdk = sd / np.sqrt(max(k, 1)); use_d = don & (sdk > 0)   # version 3 : counting only where the donors agree exactly (their spread, 0, says nothing)
     se = np.where(use_d, sdk, cnt); q = np.where(use_d, _t.ppf(0.975, max(k - 1, 1)), 1.959964)
     return p, np.clip(p - q * se, 0, 1), np.clip(p + q * se, 0, 1), se
 
 def sphere_columns(out, cols=None, inputs=None):
-    """The sky sphere's input in IAM-Atlas v2.1's layout (sites.parquet; mu, mu_lo, mu_hi, mu_se (2026-11-01: the standard error) and donor_sd
-    (2026-11-01: the person-to-person spread, as stored in the array columns, for the report globe) in three parts, uint16 x 10,000, 65535 blank):
+    """The sky sphere's input in IAM-Atlas v2.1's layout (sites.parquet; mu, mu_lo, mu_hi, mu_se (the standard error) and donor_sd
+    (the person-to-person spread, as stored in the array columns, for the report globe) in three parts, uint16 x 10,000, 65535 blank):
     mu is each cell's pooled level, mu_lo and mu_hi the 95 % range of its average (range_of_average). The donor count is the cell's
     number of healthy inputs (seq_atlas_inputs.csv); a site measured by fewer of them is not told apart (stated)."""
     import pandas as pd, pyarrow as pa, pyarrow.parquet as pq, shutil, json as _j, stage_metaa_atlas as SA
@@ -886,7 +886,7 @@ def sphere_columns(out, cols=None, inputs=None):
 NOISE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "noise_cols")   # --build seq-noise-cols
 
 def noise_maps(cols=None):
-    """2026-11-01 (checklist C3, D1 to D3; derived, nothing fitted): the IAM Sequencing Atlas's two noise maps at IAM-Atlas v2.1's sites, per
+    """(checklist C3, D1 to D3; derived, nothing fitted): the IAM Sequencing Atlas's two noise maps at IAM-Atlas v2.1's sites, per
     cell. Map 1: donor half A minus donor half B (donor-to-donor difference plus counting); map 2: read half A minus read half B over every
     donor (counting only). Returns {cell: (map1, map2)} in levels (NaN where a side is blank) and a summary row per cell: sites measured,
     each map's mean (a healthy split has none) and mean square, and the donor part (map 1's mean square minus map 2's)."""
@@ -922,7 +922,7 @@ def noise_check(cols=None, ref=METAA_REF):
 POOR_MAP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "doors", "data", "DEV_MAPPABILITY_01", "epic_v1_poor_mapping_probes.txt.gz")
 
 def sky_mask_sites(ids):
-    """2026-11-01 (checklist D5): the sites the sky statistics leave out, by v2.1 site id: the sex chromosomes (a healthy foreground,
+    """(checklist D5): the sites the sky statistics leave out, by v2.1 site id: the sex chromosomes (a healthy foreground,
     annotated, not subtracted) and the probes that cannot be placed uniquely in the genome (POOR_MAP, DEV-MAPPABILITY-01). Returns a bool array."""
     import gzip, pandas as pd, pyarrow.parquet as pq, stage_metaa_atlas as SA
     K = pq.read_table(os.path.join(SA.ATLAS, "sites_sequencing_key.parquet")).to_pandas().drop_duplicates("probe").set_index("probe").chrom_hg19
@@ -930,7 +930,7 @@ def sky_mask_sites(ids):
     ch = pd.Series(ids).map(K).to_numpy(); return np.isin(ch, ["chrX", "chrY"]) | np.isin(np.asarray(ids, dtype=object), list(poor))
 
 def sky_null(v, order, masked, n_perm=20, rng=None):
-    """2026-11-01 (checklist D6 on the sphere, D10; nothing fitted): does a map in site order carry spatial structure beyond its own shuffled
+    """(checklist D6 on the sphere, D10; nothing fitted): does a map in site order carry spatial structure beyond its own shuffled
     null? The values (masked sites set blank) are placed on the sky sphere as the atlas's maps are (sky_maps_v21: genome order, NSIDE 256
     NESTED), each NSIDE 128 pixel the mean of its four, reordered to RING, and read by sky_statistics.sky_spectrum_record with the apodised
     mask (C2, 2 degrees). A band shows structure when its power is above all n_perm shuffles. Returns band powers, the null's mean and max
@@ -944,10 +944,10 @@ def sky_null(v, order, masked, n_perm=20, rng=None):
     return dict(bandpowers=[float(b) for b in r["bandpowers"]], null_mean=[float(b) for b in nb.mean(0)], null_max=[float(b) for b in nb.max(0)],
                 ratio=[round(float(b / n), 4) for b, n in zip(r["bandpowers"], nb.mean(0))], bands_above_null=above, f_sky=r["f_sky"], bands=SS.BANDS)
 
-MINK_NU = (-2.0, -1.0, 0.0, 1.0, 2.0)   # 2026-11-02 (D13, stated): thresholds in standard deviations of the map's unmasked pixels
+MINK_NU = (-2.0, -1.0, 0.0, 1.0, 2.0)   # (D13, stated): thresholds in standard deviations of the map's unmasked pixels
 
 def minkowski(ring, nu=MINK_NU):
-    """2026-11-02 (checklist D13; derived, nothing fitted): the three Minkowski functionals of a RING map (blank pixels left out) at each
+    """(checklist D13; derived, nothing fitted): the three Minkowski functionals of a RING map (blank pixels left out) at each
     threshold nu (standard deviations from the mean): V0 the share of pixels above; V1 the share of neighboring pixel pairs that cross the
     threshold (the boundary's length); V2 the patches above minus the patches below (the genus, connected through the 8 neighbors)."""
     import healpy as hp
@@ -966,14 +966,14 @@ def minkowski(ring, nu=MINK_NU):
     return out
 
 def sky_minkowski(v, order, masked, n_perm=20, rng=None):
-    """2026-11-02 (D13): a site-ordered map placed on the sphere as sky_null places it, its Minkowski functionals, and those of n_perm
+    """(D13): a site-ordered map placed on the sphere as sky_null places it, its Minkowski functionals, and those of n_perm
     shuffles of its own unmasked pixels (same values, no spatial structure), each shuffle among pixels averaging the same number of sites. A functional shows structure at a threshold when it lies
     outside every shuffle. V0 cannot (a shuffle keeps the values), so V1 and V2 carry the test."""
     import sys as _s; _s.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "atlas", "tools"))
     import healpy as hp, sky_maps_v21 as SM
     rng = rng if rng is not None else np.random.default_rng(20261121)
     x = np.where(masked, np.nan, np.asarray(v, "float64"))[order]; m = SM.to_sky(x).astype("float64").reshape(-1, 4)
-    kk = np.isfinite(m).sum(1).astype("float64")   # version 2 (2026-11-02, after synthetic 1): how many sites each pixel averages (1 to 4)
+    kk = np.isfinite(m).sum(1).astype("float64")   # version 2 (after synthetic 1): how many sites each pixel averages (1 to 4)
     with np.errstate(all="ignore"): m = np.where(kk > 0, np.nanmean(m, 1), np.nan)
     ring = hp.reorder(m, n2r=True); kr = hp.reorder(kk, n2r=True); obs = minkowski(ring); nulls = []
     for _ in range(n_perm):   # shuffled only among pixels that average the same number of sites, so the null keeps the map's uneven spread
@@ -1016,7 +1016,7 @@ def noise_null(cols=None, man=None):
     return rows
 
 def bridge(cols=None):
-    """2026-11-01 (checklist C4, D11; a measurement, nothing scored): each cell's sequencing level (the sphere columns' pooled level) against
+    """(checklist C4, D11; a measurement, nothing scored): each cell's sequencing level (the sphere columns' pooled level) against
     IAM-Atlas v2.1's at the sites both measure: sites, Pearson r, mean and median absolute difference (sequencing minus v2.1), and the share
     of v2.1 values inside the sequencing atlas's 95 % range of the cell's average. v2.1 drew in part on the same published sequencing atlas,
     so the agreement is not independent; the offsets are what this records."""
@@ -1035,11 +1035,11 @@ def bridge(cols=None):
                              median_abs_diff=round(float(np.median(np.abs(d))), 4), inside_range=round(float(((v[ok] >= lo[ok]) & (v[ok] <= hi[ok])).mean()), 4)))
     return rows
 
-GD_BINS = (0, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8)   # genome-distance bands (bases): under 1 kb, 1 to 10 kb, ... 10 to 100 Mb (stated)
+GD_BINS = (0, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8)   # genome-distance bands (bases): under 1 kb, 1 to 10 kb,... 10 to 100 Mb (stated)
 GD_OFFSETS = tuple(sorted({int(round(1.5 ** k)) for k in range(0, 26)}))   # pairs: each site with the sites this many places further along its chromosome
 
 def genome_spectrum(v, chrom, pos, bins=GD_BINS, offsets=GD_OFFSETS):
-    """2026-11-01 (checklist D6; derived, nothing fitted): the correlation of a map's values at two sites, by the genome distance between
+    """(checklist D6; derived, nothing fitted): the correlation of a map's values at two sites, by the genome distance between
     them. Sites sorted by chromosome and position; each site paired with the sites `offsets` places further along on the same chromosome;
     values centered on the map's mean and scaled by its spread; per distance band, the mean product of the pair (the correlation) and the
     pairs counted. Blank values are left out."""
@@ -1065,11 +1065,11 @@ def noise_spectrum(cols=None):
     return rows
 
 TERR_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "terr_half_counts")   # terr_half_counts_v1.parquet
-TERR_FILE = None   # 2026-11-01: a constructed per-half island counts file (run_sample.py --terr-counts), for synthetics
+TERR_FILE = None   # a constructed per-half island counts file (run_sample.py --terr-counts), for synthetics
 
 def terr_half_counts(samples_csv, out):
-    """2026-11-01 (the islands on sequencing: the expectation from the reference's own reads): each cell's methylated and all reads at every
-    island site (stage_metaa_atlas.territory_sets()['islands'], by its IAM-Atlas v2.1 probe) in each sealed donor half (mA, nA, mB, nB), summed
+    """(the islands on sequencing: the expectation from the reference's own reads): each cell's methylated and all reads at every
+    island site (stage_metaa_atlas.territory_sets['islands'], by its IAM-Atlas v2.1 probe) in each sealed donor half (mA, nA, mB, nB), summed
     over that half's healthy inputs. samples_csv: gsm, title, cell, half, file (seq_atlas_inputs.csv, or a share of it). Counts only."""
     import pandas as pd, pyarrow.parquet as pq, stage_metaa_atlas as SA
     P = pd.Index(SA.territory_sets()["islands"])
@@ -1093,18 +1093,18 @@ def terr_counts_of(cells, half, probes, own_cell=None):
     if set(cells) - set(T.cell): return None
     h = str(half or "").upper(); T["m"] = T["m" + h].astype(np.int64) if h in ("A", "B") else T.mA.astype(np.int64) + T.mB.astype(np.int64)
     T["n"] = T["n" + h].astype(np.int64) if h in ("A", "B") else T.nA.astype(np.int64) + T.nB.astype(np.int64)
-    if h in ("A", "B"):   # 2026-11-01: a cell other than the sample's own (own_cell) with no donor in that half reads both halves; the sample's reads sit only in its own cell's pool
+    if h in ("A", "B"):   # a cell other than the sample's own (own_cell) with no donor in that half reads both halves; the sample's reads sit only in its own cell's pool
         blank = T.groupby("cell").n.transform("sum") == 0; fb = blank & (T.cell != own_cell)
         T.loc[fb, "m"] = T.mA[fb].astype(np.int64) + T.mB[fb].astype(np.int64); T.loc[fb, "n"] = T.nA[fb].astype(np.int64) + T.nB[fb].astype(np.int64)
     M = T.pivot(index="probe", columns="cell", values="m").reindex(index=probes, columns=cells).fillna(0).to_numpy()
     N = T.pivot(index="probe", columns="cell", values="n").reindex(index=probes, columns=cells).fillna(0).to_numpy()
     return M, N
 
-DONORS_FILE = None   # 2026-10-31: a constructed per-donor counts file (run_sample.py --seq-donors), for synthetics
+DONORS_FILE = None   # a constructed per-donor counts file (run_sample.py --seq-donors), for synthetics
 METAA_DONORS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "metaa_donor_counts")   # metaa_donor_counts_v1.parquet
 
 def metaa_donor_counts(samples_csv, out, ref=None):
-    """2026-10-31 (Met-A on sequencing: the pooled level overstates one person's disorder, the median of a few donors understates it): each
+    """(Met-A on sequencing: the pooled level overstates one person's disorder, the median of a few donors understates it): each
     healthy input's own methylated and total reads (m, n) at its cell's Met-A identity sites, one row per input and site (cell, probe, cpg,
     gsm, half, m, n), so the expectation can be taken donor by donor. Counts, never ratios; nothing fitted."""
     import pandas as pd
@@ -1121,7 +1121,7 @@ def metaa_donor_counts(samples_csv, out, ref=None):
 METAA_INNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Runtime Matrices", "Seq_Atlas", "metaa_inner_reference", "metaa_inner_reference_v1.parquet")
 
 def metaa_inner_reference(trimmed_counts, out, published=None):
-    """2026-11-10 (development; sequencing step 1, each library calibrated on its own calls): the IAM Sequencing Atlas's level at every Met-A
+    """(development; sequencing step 1, each library calibrated on its own calls): the IAM Sequencing Atlas's level at every Met-A
     identity site without the atlas's own molecule-end calls: its healthy donors' counts after the one-call trim at each molecule end (the
     chain's trim_pat; the donors' count files made by run_sample.py --build seq-pat-lbeta --seq-trim-ends 1, then --build seq-metaa-donors),
     pooled over the cell's donors (meth_inner, reads_inner), and, with the published per-donor counts (metaa_donor_counts_v1), its end calls
@@ -1156,7 +1156,7 @@ def metaa_donors_of(cell, half=None, exclude=None):
     return T.pivot(index="probe", columns="gsm", values="m").astype("float64"), T.pivot(index="probe", columns="gsm", values="n").astype("float64")
 
 def beta_vs_pat(beta_src, pat_path, cell, ref=None):
-    """2026-10-30 (the donor halves agree more closely than their stated reads allow): for one healthy input, its published .beta counts (M, N)
+    """(the donor halves agree more closely than their stated reads allow): for one healthy input, its published.beta counts (M, N)
     against counts taken from its own molecule file (.pat: chrom, first CpG index, pattern of C/T/., count) at its cell's Met-A identity
     sites. Reports how often and by how much they differ, the mean level from each, and how many molecules cover two or more identity sites
     (reads sharing a molecule are not independent). Counts only; nothing fitted."""
@@ -1186,7 +1186,7 @@ def beta_vs_pat(beta_src, pat_path, cell, ref=None):
                 molecules_on_identity_sites=int(mols), share_on_two_or_more=round(multi / mols, 4) if mols else None, N_beta_at_255=int((Nb >= 255).sum()))
 
 def noise_at_identity(path=METAA_REF):
-    """2026-10-30 (Met-A on sequencing: counting explains a small part of healthy samples' excess): at each cell's Met-A identity sites, by side,
+    """(Met-A on sequencing: counting explains a small part of healthy samples' excess): at each cell's Met-A identity sites, by side,
     the mean square of noise map 1 (donor half A minus donor half B: donor-to-donor difference plus counting) and of noise map 2 (random read
     halves over every donor: counting only), both stored in the atlas; their difference is the healthy donor-to-donor part, measured. Cells
     with one donor half blank are listed without map 1. Nothing fitted."""
@@ -1194,7 +1194,7 @@ def noise_at_identity(path=METAA_REF):
     R = pd.read_parquet(path); out = []
     for c in ("halfA", "halfB", "readA", "readB", "level"): R[c] = np.where(R[c] == BLANK, np.nan, R[c] / 1e4)
     R["side"] = np.where(R.level > 0.5, "marked", "unmarked")
-    _mc = os.path.join(METAA_COUNTS_DIR, "metaa_half_counts_v1.parquet")   # 2026-10-30: each half's raw reads, for map 1's counting prediction
+    _mc = os.path.join(METAA_COUNTS_DIR, "metaa_half_counts_v1.parquet")   # each half's raw reads, for map 1's counting prediction
     if os.path.exists(_mc): R = R.merge(pd.read_parquet(_mc), on=["cell", "probe", "cpg"], how="left")
     for (c, sd), g in R.groupby(["cell", "side"]):
         m1 = (g.halfA - g.halfB) ** 2; m2 = (g.readA - g.readB) ** 2
@@ -1217,18 +1217,18 @@ def metaa_reference_of(cell, path=METAA_REF):
     R = R.set_index("probe")
     for c in ("level", "spread", "disorder", "halfA", "halfB", "readA", "readB"):
         if c in R: R[c] = np.where(R[c] == BLANK, np.nan, R[c] / 1e4)
-    for c in ("meth", "reads"):   # 2026-10-31: pooled counts as numbers, blank where no donor has a read (the pooled level is meth / reads)
+    for c in ("meth", "reads"):   # pooled counts as numbers, blank where no donor has a read (the pooled level is meth / reads)
         if c in R: R[c] = np.where(R[c] == BLANK, np.nan, R[c].astype("float64"))
     _mc = os.path.join(METAA_COUNTS_DIR, "metaa_half_counts_v1.parquet")
-    if os.path.exists(_mc) and "nA" not in R.columns:   # 2026-10-30: each donor half's own reads at the identity sites (metaa_half_counts)
+    if os.path.exists(_mc) and "nA" not in R.columns:   # each donor half's own reads at the identity sites (metaa_half_counts)
         C = pd.read_parquet(_mc, filters=[("cell", "==", cell)]).set_index("probe")[["mA", "nA", "mB", "nB"]]
         R = R.join(C, how="left")
     return R
 
 def held_reference(samples, out):
-    """2026-10-29 (author; plan 35.30): each healthy cell's held error region by region, beside the atlas. samples: gsm, cell, half (the sealed
+    """(plan 35.30): each healthy cell's held error region by region, beside the atlas. samples: gsm, cell, half (the sealed
     donor half, A or B) and file, each file one sample's held-error counts by tile (run_sample.py --count-only --count-tiles: chrom,
-    tile, iso_a, opp_a, iso_b, opp_b; a tile is 2,000 consecutive CpG indices; a and b are even and odd lines of the .pat, no shared molecule).
+    tile, iso_a, opp_a, iso_b, opp_b; a tile is 2,000 consecutive CpG indices; a and b are even and odd lines of the.pat, no shared molecule).
     Stored as counts, never ratios, per cell and tile: donors (with any held chance there), iso and opp (lone errors and their chances, all
     donors), iso_dA/opp_dA and iso_dB/opp_dB (the sealed donor halves), iso_rA/opp_rA and iso_rB/opp_rB (the two halves of every donor's
     molecules). The held error of a tile is iso/opp. Writes a parquet indexed by chrom and tile; returns a summary."""
@@ -1252,7 +1252,7 @@ def held_reference(samples, out):
     summ.update(tiles=int(len(R)), output=os.path.basename(out)); return summ
 
 def compare_pair(a_path, b_path, min_reads=5):
-    """2026-10-29 (plan 35.30): how far two samples (each an .lbeta or .beta on the hg19 numbering) sit from each other, at the CpGs where both
+    """(plan 35.30): how far two samples (each an.lbeta or.beta on the hg19 numbering) sit from each other, at the CpGs where both
     have at least min_reads reads: the mean |level difference| and the depth-weighted score, the summed squared differences over the summed
     squared difference counting predicts (p(1 - p) N/(N - 1) (1/n_a + 1/n_b), p the pooled level, N the pooled reads): about 1 when both are
     the same cell read twice. Read block by block so a 16 GB machine holds two whole-genome files."""
@@ -1262,14 +1262,14 @@ def compare_pair(a_path, b_path, min_reads=5):
         k = (na >= min_reads) & (nb >= min_reads)
         if not k.any(): continue
         pa, pb = xa[k] / na[k], xb[k] / nb[k]; N = (na[k] + nb[k]).astype(np.float64); p = (xa[k] + xb[k]) / N
-        # 2026-10-29: the squared differences and counting's expected squared difference are summed separately and divided (a per-site ratio is
+        # the squared differences and counting's expected squared difference are summed separately and divided (a per-site ratio is
         # 0 wherever both agree completely, which sparse reads near 0 or 1 nearly always do); p(1 - p) N / (N - 1) is counting's unbiased estimate
         s_abs += float(np.abs(pa - pb).sum()); s_w += float(((pa - pb) ** 2).sum()); s_e += float((p * (1 - p) * N / (N - 1) * (1 / na[k] + 1 / nb[k])).sum()); n += int(k.sum())
     out.update(sites=n, distance=round(s_abs / n, 5) if n else None, weighted=round(s_w / s_e, 4) if n and s_e else None, a=os.path.basename(a_path), b=os.path.basename(b_path))
     return out
 
 def compare(lbeta, piece_dirs, min_reads=5):
-    """How far one sample (an .lbeta or .beta on the hg19 numbering) sits from every cell of the atlas: at the CpGs where the sample has at least
+    """How far one sample (an.lbeta or.beta on the hg19 numbering) sits from every cell of the atlas: at the CpGs where the sample has at least
     min_reads reads and every cell has a level, the mean |sample level - cell level|, per cell, and for each two-donor-half cell the mean
     |half A - half B| at the same CpGs (how far one half of the cell's own donors sits from the other). piece_dirs: folders of built pieces (the
     pieces of different folders may cover different blocks; each folder's pieces are joined by CpG index). Returns a dict, cells ranked."""
@@ -1284,7 +1284,7 @@ def compare(lbeta, piece_dirs, min_reads=5):
             for c in want[1:]:
                 if c not in full: full[c] = np.full(HG19_CPGS, BLANK, np.uint16)
                 full[c][ix] = T[c].to_numpy()
-    if not full: raise ValueError(f"no atlas pieces found in {piece_dirs}: nothing to compare with")   # 2026-10-29: an empty folder is refused, not read as no cells
+    if not full: raise ValueError(f"no atlas pieces found in {piece_dirs}: nothing to compare with")   # an empty folder is refused, not read as no cells
     lv = sorted(full); ok = a[:, 1] >= min_reads
     for c in lv: ok &= full[c] != BLANK
     x = a[ok, 0] / a[ok, 1]; out = dict(sites=int(ok.sum()), min_reads=min_reads, cells={})
@@ -1300,7 +1300,7 @@ def compare(lbeta, piece_dirs, min_reads=5):
                 sm, n = acc.get(c, (0.0, 0)); acc[c] = (sm + float(np.abs(hA[g] / 1e4 - hB[g] / 1e4).sum()), n + int(g.sum()))
     for c, (sm, n) in acc.items():
         if n and c in out["cells"]: out["cells"][c]["halves_apart"] = round(sm / n, 5)
-    # 2026-10-29 (donor 3's test: a column pooled from sparse reads carries counting scatter the plain distance treats as real): each CpG's
+    # (donor 3's test: a column pooled from sparse reads carries counting scatter the plain distance treats as real): each CpG's
     # squared difference over the scatter counting gives it, the sample's (p(1-p)/n) plus the column's (p(1-p)/reads) plus its donors' spread
     # squared; the mean is 1 when the sample is a healthy cell of that column. Ranked by this score (weighted_ranked).
     ns = a[ok, 1].astype(np.float64); W2 = {}
@@ -1314,7 +1314,7 @@ def compare(lbeta, piece_dirs, min_reads=5):
                 rc = T[c + "|reads"].to_numpy()[k].astype(np.float64); mc = T[c + "|meth"].to_numpy()[k].astype(np.float64); sp = T[c + "|spread"].to_numpy()[k]
                 g = (rc > 0) & (rc != BLANK) & (mc != BLANK); pc = np.where(g, mc / np.where(g, rc, 1), 0.5)
                 s2 = np.where(sp != BLANK, (sp / 1e4) ** 2, 0.0); v = pc * (1 - pc) / nn + pc * (1 - pc) / np.where(g, rc, 1) + s2
-                # 2026-10-30: summed squared differences over summed expected (a mean of per-site ratios reads near 0 where both agree completely;
+                # summed squared differences over summed expected (a mean of per-site ratios reads near 0 where both agree completely;
                 # the pair comparison's synthetic found it, disclosed)
                 sm, se = W2.get(c, (0.0, 0.0)); W2[c] = (sm + float(((xs - pc) ** 2)[g].sum()), se + float(v[g].sum()))
     for c, (sm, se) in W2.items():
@@ -1323,12 +1323,12 @@ def compare(lbeta, piece_dirs, min_reads=5):
     out["ranked"] = sorted(out["cells"], key=lambda k: out["cells"][k]["distance"]); return out
 
 def geo_url(gsm, title):
-    """The hg19 .beta file of one published sequencing sample on GEO."""
+    """The hg19.beta file of one published sequencing sample on GEO."""
     return f"https://ftp.ncbi.nlm.nih.gov/geo/samples/{gsm[:-3]}nnn/{gsm}/suppl/{gsm}_{title}.beta"
 
 
 def ref_compare(cell, seq_cell=None, min_reads=10):
-    """2026-11-12 (development; run_sample.py --build ref-compare): at one cell's Met-A identity sites, the array atlas's healthy level
+    """(development; run_sample.py --build ref-compare): at one cell's Met-A identity sites, the array atlas's healthy level
     (IAM-Atlas v2.1 mu) against the IAM Sequencing Atlas's pooled healthy donors (metaa_inner_reference, interior calls, sites with at least
     min_reads reads), the mean per-site disorder H(level) in bits, split by side (array level above or below 0.5). seq_cell names the
     sequencing atlas's cell when its name differs (neutrophils -> granulocytes)."""
@@ -1368,7 +1368,7 @@ def swap_dir(d):
 
 
 def drop_cells(seqref, drop):
-    """The Deconvolver's sequencing reference (R, M) without the named cells (ID-CONFIRM-STRICT, 2026-12-14): their columns leave every table of R;
+    """The Deconvolver's sequencing reference (R, M) without the named cells (ID-CONFIRM-STRICT): their columns leave every table of R;
     the markers stay (a dropped cell's markers still inform the unknown-cell column)."""
     R, M = seqref; drop = set(drop or ())
     R2 = {}

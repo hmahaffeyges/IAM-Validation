@@ -1,7 +1,7 @@
-"""Figures for the chain v4 report (2026-10-18): the floor-to-ceiling gauges, the C-Score bar and the healthy atlas sky beside a sample's own.
+"""Figures for the chain v4 report : the floor-to-ceiling gauges, the C-Score bar and the healthy atlas sky beside a sample's own.
 
-Gauge (author 2026-10-16, for webpage viewers and doctors; researchers get the table): left end the floor H_min (below it the cell cannot hold
-its identity; derived), the Normal band around healthy 1 (measured), right end saturation, every identity site fully scrambled (derived); printed as 0, 1 and the saturation value (author 2026-10-18). Right of healthy
+Gauge (for webpage viewers and doctors; researchers get the table): left end the floor H_min (below it the cell cannot hold
+its identity; derived), the Normal band around healthy 1 (measured), right end saturation, every identity site fully scrambled (derived); printed as 0, 1 and the saturation value. Right of healthy
 is more writing than healthy, toward the full surface. Because healthy sits near the floor on IAM-A's scale, a magnified strip under the bar
 shows the same numbers from the floor to a little past the band. Every mark comes from a committed file; nothing is typed here.
 The C-Score measures clustering, not tagging: it has no derived floor or ceiling, so its bar runs from scattered to clustered with its band."""
@@ -32,11 +32,11 @@ def gauge_png(out, name, A, floor, ceiling, band, subject, state="", unit="A", e
     fig = plt.figure(figsize=(7.2, 2.25 if zoom else 1.55), facecolor="white")
     ax = fig.add_axes([0.04, 0.50 if zoom else 0.30, 0.92, 0.22 if zoom else 0.32]); ax.set_xlim(-0.01, 1.01); ax.set_ylim(-0.6, 1.9); ax.axis("off")
     _bar(ax, floor, ceiling, band, A, floor, ceiling)
-    ax.text(0, -0.45, (ends or ("0  floor\nthe least error one ATP can buy; no reading falls below it", ""))[0], ha="left", va="top", fontsize=6.8, color=SUB)   # author 2026-10-18: 0, not 1e-7
+    ax.text(0, -0.45, (ends or ("0  floor\nthe least error one ATP can buy; no reading falls below it", ""))[0], ha="left", va="top", fontsize=6.8, color=SUB)   # the project 0, not 1e-7
     ax.text(1, -0.45, (ends[1].format(ceiling=ceiling) if ends else f"{ceiling:.2f}  saturation\nthe most this scale can register"), ha="right", va="top", fontsize=6.8, color=SUB)
     if (1 - floor) / (ceiling - floor) > 0.22:   # near the floor (IAM-A) the label goes on the magnified strip instead, so the two never collide
         ax.text((1 - floor) / (ceiling - floor), -0.45, ref_text, ha="center", va="top", fontsize=6.8, color="#1f6b43")
-    if A is not None:   # needle_ha "auto" (wiring 2026-12-09): a long label anchors left near the left end and right near the right end; default unchanged
+    if A is not None:   # needle_ha "auto" (wiring): a long label anchors left near the left end and right near the right end; default unchanged
         _p = (A - floor) / (ceiling - floor); _ha = "center" if needle_ha != "auto" else ("left" if _p < 0.3 else "right" if _p > 0.7 else "center")
         ax.text(min(max(_p, 0.06 if _ha == "center" else 0.0), 0.94 if _ha == "center" else 1.0), 1.3, f"{name} {A:.3f}", ha=_ha, va="bottom", fontsize=9.5, fontweight="bold", color=INK)
     fig.text(0.04, 0.95, f"{name}  ·  {subject}" + (f"  ·  {state}" if state else ""), fontsize=8, color=INK, va="top")
@@ -51,7 +51,7 @@ def gauge_png(out, name, A, floor, ceiling, band, subject, state="", unit="A", e
 
 def cscore_png(out, C, band_hi, band_lo, subject, state=""):
     """The C-Score bar: scattered on the left, clustered on the right; its Normal band; no derived ends (it is a clustering ratio)."""
-    lo_v = 0.5; hi_v = max(3.0, float(np.ceil((C or 0) * 1.2)))   # the scale stretches to hold the reading (2026-10-18)
+    lo_v = 0.5; hi_v = max(3.0, float(np.ceil((C or 0) * 1.2)))   # the scale stretches to hold the reading 
     step = 0.5 if hi_v <= 3 else (1.0 if hi_v <= 8 else float(np.ceil(hi_v / 8)))
     fig = plt.figure(figsize=(7.2, 1.7), facecolor="white"); ax = fig.add_axes([0.04, 0.34, 0.92, 0.30]); ax.set_xlim(-0.01, 1.01); ax.set_ylim(-0.6, 1.9); ax.axis("off")
     _bar(ax, lo_v, hi_v, (band_lo, band_hi), C, lo_v, hi_v, ticks=[(v, f"{v:g}") for v in np.arange(1.0 if step >= 1 else 0.5, hi_v + 1e-9, step)])
@@ -82,7 +82,7 @@ def atlas_sky_png(out, ids, cell, atlas_dir, nest_pix2ang, title=""):
     lon = np.pi * X / (2 * np.cos(np.where(inside, t, 0)))
     q = np.c_[(np.cos(lat) * np.cos(-lon)).ravel(), (np.cos(lat) * np.sin(-lon)).ravel(), np.sin(lat).ravel()]
     img = np.where(inside, sky[cKDTree(xyz).query(q)[1]].reshape(X.shape), np.nan)
-    rgb = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Planck_Parchment_RGB.txt")   # inside the chain, so a Biological_Physics-only clone draws the same sky (2026-10-19)
+    rgb = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Planck_Parchment_RGB.txt")   # inside the chain, so a Biological_Physics-only clone draws the same sky 
     cm = ListedColormap(np.loadtxt(rgb) / 255.0); cm = cm.copy() if hasattr(cm, "copy") else cm; cm.set_bad("#d9d9d9")
     fig, ax = plt.subplots(figsize=(7.2, 4.2)); fig.patch.set_facecolor("white")
     im = ax.imshow(np.ma.masked_invalid(img), cmap=cm, vmin=0, vmax=1, origin="lower", interpolation="nearest", extent=(-2, 2, -1, 1))
@@ -102,11 +102,11 @@ def atlas_sky_png(out, ids, cell, atlas_dir, nest_pix2ang, title=""):
             "atlas": "IAM-Atlas v2.1", "range_halfwidth": hw}
 
 def changes_sky_png(out, z, cell, atlas_dir, nest_pix2ang, readings="", thr=None, title=""):
-    """The sample laid over its healthy reference (author 2026-10-18: overlay the two, quiet the matches, show the changes). Same sites, same
+    """The sample laid over its healthy reference (quiet the matches, show the changes). Same sites, same
     order, same pixels as the C-Score sky. Background: the healthy cell from IAM-Atlas v2.1 in grays (darker = more tagged). Color only where
     the sample's pattern (entropy per site, the Met-A departure) differs from healthy by more than `thr` of its own spread (the C-Score's departures, scaled as on the C-Score sky). Scattered
     single colored pixels are ordinary; colored patches are changes that run along the genome, which is what the C-Score measures.
-    2026-10-22 (plan 38.4): one rule for "changed" in the whole report, the globe's: the departures, centered and scaled by the sample's own
+    (plan 38.4): one rule for "changed" in the whole report, the globe's: the departures, centered and scaled by the sample's own
     spread, are read in blocks of 10 sites in genome order, and a block beyond the 5 % family-wise line (report_globe_v4.FW_LINE) is colored
     with its sites. thr is kept only for an old caller and is ignored."""
     import pyarrow.parquet as pq, pandas as pd
@@ -158,7 +158,7 @@ def changes_sky_png(out, z, cell, atlas_dir, nest_pix2ang, readings="", thr=None
             "blocks_changed": nblk_ch, "blocks": nd, "block": _B, "line": round(line, 3), "rule": "blocks of 10 sites beyond the 5 % family-wise line (the globe's rule)", "atlas": "IAM-Atlas v2.1"}
 
 
-# ===== The law's gauge (IAMCell report, 2026-12-11) =====
+# ===== The law's gauge (IAMCell report) =====
 # Left end the floor, the least writing a cell can run on; 1, the law's reference point, in the middle; right end the ceiling, every identity
 # site at a coin flip. Each half of the bar is on its own logarithmic scale (floor to 1, 1 to the ceiling), so the floor, 1 and the ceiling
 # always stand at the left end, the middle and the right end. A second panel magnifies the neighbourhood of 1 (linear) with the operating

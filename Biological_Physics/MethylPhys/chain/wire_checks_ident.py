@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""wire_checks_ident.py - planted checks of the identification family's wiring (2026-12-10): the Deconvolver's development tools on
+"""wire_checks_ident.py - planted checks of the identification family's wiring : the Deconvolver's development tools on
 Atlas_IAMCell_v3 (stage_deconv_tools). Each check builds a synthetic input with a KNOWN answer on the chain's own v3 reference
 (Runtime Matrices/IAMCell_v3/deconv_reference_v3.parquet, 74 cell types, 6,646 marker CpGs) or a small synthetic reference, runs the
 wired functions and judges the result by the check's own counting uncertainty, k = 2 (the agreed bar). Registered in wire_checks.CHECKS;
-also runnable alone:  python3 wire_checks_ident.py [W_IDENT_SHARES ...]
-W_IDENT_SHARES   shares and the platform line (a meter since decision D3): planted mixtures read back unbiased; share +/- 2 u (the larger of block jackknife and joint model) covers at its stated
+also runnable alone: python3 wire_checks_ident.py [W_IDENT_SHARES...]
+W_IDENT_SHARES shares and the platform line (a meter since decision D3): planted mixtures read back unbiased; share +/- 2 u (the larger of block jackknife and joint model) covers at its stated
                  rate; the planted offset and gain read back; Benjamini-Hochberg keeps the false-discovery share at or below 5 %; the
                  matched filter is unbiased for planted cells; the stacked signal of absent cells has mean 0 (judged on one mean per mixture).
-W_IDENT_READ     the whole stage on one planted sample with a synthetic atlas layout (classes, looseness, brilliance, L, kappa), data drawn
+W_IDENT_READ the whole stage on one planted sample with a synthetic atlas layout (classes, looseness, brilliance, L, kappa), data drawn
                  from the law reference: status OK, every output key, no retired key or word, the planted cells present and only they,
                  their 5-95 % intervals and law-channel shares on the planted values, the law channel fitting its own data at least as well.
-W_IDENT_UNKNOWN  the unknown cell (a column at IAM's Law's level of each marker's majority state): absent (atlas cells only) its
+W_IDENT_UNKNOWN the unknown cell (a column at IAM's Law's level of each marker's majority state): absent (atlas cells only) its
                  interval holds 0 at the stated rate; planted at 15 % its interval holds 15 % at the stated rate, unbiased, always detected.
-W_IDENT_ORIGIN   read-level origin on a small synthetic reference: molecule shares read back within 2 se (observed information); the number of
+W_IDENT_ORIGIN read-level origin on a small synthetic reference: molecule shares read back within 2 se (observed information); the number of
                  molecules unlike every atlas cell equals its exact expectation (enumerated) for atlas molecules and for planted coin-flip
                  molecules, within 2 Poisson se.
-W_IDENT_LAYOUT   the atlas layout at the markers (class, looseness, brilliance, L, kappa) read exactly through the manifest-checked reader.
-W_IDENT_MEMORY   the stage at full size (74 cells x 6,646 markers, genome-length per-CpG counters held in memory): peak memory under 4 GB
+W_IDENT_LAYOUT the atlas layout at the markers (class, looseness, brilliance, L, kappa) read exactly through the manifest-checked reader.
+W_IDENT_MEMORY the stage at full size (74 cells x 6,646 markers, genome-length per-CpG counters held in memory): peak memory under 4 GB
                  and the stage's own increment reported.
 """
 import os, sys, json, math, itertools, resource

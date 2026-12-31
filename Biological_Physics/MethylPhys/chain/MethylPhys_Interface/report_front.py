@@ -1,4 +1,4 @@
-"""report_front.py: the main pages of the sample's results report, in the order a reviewer reads a methylation report (2026-12-14).
+"""report_front.py: the main pages of the sample's results report, in the order a reviewer reads a methylation report.
 
 The layout is report_layout.json, a plain file shipped with the chain beside this module: a summary page; composition with 95 % intervals; the evidence for each
 called cell side by side, grouped as Planck grouped agreement (the same markers with a different method; different CpGs; different physics),
@@ -102,7 +102,7 @@ LAWVAL = _lawval()
 
 
 def _pair_line(B, row):
-    """RS81 (2026-12-26, SIGNOFF-RESTORE): a signed-off reading and its law-derived version on one line, with whether they agree at k = 2.
+    """RS81 (SIGNOFF-RESTORE): a signed-off reading and its law-derived version on one line, with whether they agree at k = 2.
     The plan row's key reads PAIR:<signed value>~<its SE>|<law value>~<its SE> (an SE path may be empty)."""
     import math as _m
     def one(spec):

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check.  (SOP v3 section 2b, stage 11b; chain/TOOLKIT.md)
+# Toolkit: not yet wired into chain v3; enters the chain at commissioning with its own pre-registered check. (SOP v3 section 2b, stage 11b; chain/TOOLKIT.md)
 """toolkit_surface_brightness.py - stage 11b, surface brightness: a 95 % interval on a reading from the atlas's per-CpG
 brightness posteriors (mean, sd, ci_lo, ci_hi per CpG, one CSV inside each per-class archive in
 atlas/iamatlas_class_archives/*_REBUILD.tar.xz), propagated through A = H(beta_mean) / H_min by Monte Carlo over the scored loci.
 
-Extracted unchanged on 2026-10-03 from the retired v1 clinical conductor (git history, commit a7588732), where it was the
+Extracted unchanged on from the retired v1 clinical conductor (git history, commit a7588732), where it was the
 "brightness CI" step of the class-era Stage 4; that conductor is archived privately. It reads class-era inputs
 (class markers, H_min by class) that chain v3 does not produce: at commissioning it is rewired to a v3 per-cell reading
 and its pre-registered check fixes which loci and which floor it uses.
@@ -27,7 +27,7 @@ def _shannon_bit(b: float) -> float:
 
 def _load_class_brightness_sd(brightness_archives_dir):
     """Return {class_name: {cpg_id: sd}} from the 8 per-class brightness CSVs.
-    The CSVs live inside per-class .tar.xz archives (cpg_id,class,mean,sd,ci_lo,ci_hi)."""
+    The CSVs live inside per-class.tar.xz archives (cpg_id,class,mean,sd,ci_lo,ci_hi)."""
     import tarfile, io
     arch_dir = Path(brightness_archives_dir)
     out = {}

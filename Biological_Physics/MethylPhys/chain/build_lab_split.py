@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Builder: THE LABORATORY-SPLIT MAP (build 2026-12-11, information-sphere branch). Instrument database row AT20; its reader is
+"""Builder: THE LABORATORY-SPLIT MAP (build, information-sphere branch). Instrument database row AT20; its reader is
 stage_atlas_layers.lab_split (atlas tier0/labsplit/labsplit_summary.json and labsplit_<cell>.npz with key 'z').
 
 The same cell type counted by the chain's own counter in two laboratories (the atlas laboratory and a second one), per Law Sphere unit and side
 (held units: per-call losses at held CpGs; bare units: written calls at unmethylated CpGs). At each unit
-    d = ln r_B - ln r_A,  r = events / calls pooled over the laboratory's libraries of that cell type,
+    d = ln r_B - ln r_A, r = events / calls pooled over the laboratory's libraries of that cell type,
     z = (d - d_side) / sqrt(counting variance + person variance),
 where d_side is the laboratory's uniform term on that side (the inverse-variance mean of d over the units within 2 of it, iterated from the
 median, so a regional block does not pull it; its standard error by bootstrap over units), the counting variance of ln r is (1 - r)/(n r) for each laboratory at the unit's rate pooled over both laboratories, and the person variance is

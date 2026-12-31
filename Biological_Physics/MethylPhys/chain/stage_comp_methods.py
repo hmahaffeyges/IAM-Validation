@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""stage_comp_methods.py - development (commissioning open). Copied unchanged in method on 2026-10-04 from doors/data/DEV_ATLAS_EPIC_01/code/comp_methods.py
-(DEV-ATLAS-EPIC-01, 2026-10-03) so the development flags --dev-nilc and --dev-atlas-e (chain/stage_toolkit.py) read it from the chain. Composition methods for EPIC whole blood.
+"""stage_comp_methods.py - development (commissioning open). Copied unchanged in method on from doors/data/DEV_ATLAS_EPIC_01/code/comp_methods.py
+(DEV-ATLAS-EPIC-01) so the development flags --dev-nilc and --dev-atlas-e (chain/stage_toolkit.py) read it from the chain. Composition methods for EPIC whole blood.
 
-  NNLS8      chain v3 Stage A as shipped: NNLS on the 963 markers of blood_composition_EPIC_v1.json (8 groups of purified-cell EPIC arrays, GSE110554 and GSE167998), sum 1.
-  ATLAS_a    atlas v2 solver (deconv_v2.DeconvV2, frozen SOLVER settings, whole-blood cell set: bone-marrow progenitors and the
+  NNLS8 chain v3 Stage A as shipped: NNLS on the 963 markers of blood_composition_EPIC_v1.json (8 groups of purified-cell EPIC arrays, GSE110554 and GSE167998), sum 1.
+  ATLAS_a atlas v2 solver (deconv_v2.DeconvV2, frozen SOLVER settings, whole-blood cell set: bone-marrow progenitors and the
              vascular endothelium from the cell-free DNA atlas out), atlas means as stored (= array scale; sequencing sources mapped through source_terms_v1.json
              inside the atlas fit), weights 1/(sum_c f_c^2 v_ci + sigma^2), v = posterior SD^2 + between-person SD^2 (atlas column `donor_sd`).
-  ATLAS_b    as ATLAS_a, but only atlas cells measured on arrays (roster 'platforms' contains 'array'): WGBS-only and pooled cells out.
-  ATLAS_c    as ATLAS_a, with cells merged by the atlas's own twin / cross-source rule (twin_family_thresholds_v1.json, records/10):
+  ATLAS_b as ATLAS_a, but only atlas cells measured on arrays (roster 'platforms' contains 'array'): WGBS-only and pooled cells out.
+  ATLAS_c as ATLAS_a, with cells merged by the atlas's own twin / cross-source rule (twin_family_thresholds_v1.json, records/10):
              a cell with no array measurement whose marker-profile correlation with an array-measured cell is >= cross_source_r is
              that cell on another platform -> merged into it (its column removed; 'twins become one cell'); two array cells merge only
              if r >= twin_r AND the sample-level test separates them at < min_separating_loci CpGs.
-  NILC_*     constrained internal linear combination in site space (decision T33, 2026-12-11: the class keeps its name; no needlet step): for each target cell g the minimum-variance weights
-             w_g with w_g . a_g = 1 and w_g . a_k = 0 (k != g) [and, D1, w_g . 1 = 0: a constant beta offset is deprojected].
+  NILC_* constrained internal linear combination in site space (decision T33, : the class keeps its name; no needlet step): for each target cell g the minimum-variance weights
+             w_g with w_g. a_g = 1 and w_g. a_k = 0 (k != g) [and, D1, w_g. 1 = 0: a constant beta offset is deprojected].
              W = C^-1 A (A^T C^-1 A)^-1. Linear, unbiased if the templates are right, no positivity and no sum-1 (the sum is a check).
              Noise per estimate sqrt(diag (A^T C^-1 A)^-1) is printed (the Cramer-Rao bound of the template set).
 All composition site sets exclude the 6,000 neutrophil identity sites (chain rule: the composition must not read the cell it feeds).
@@ -193,7 +193,7 @@ def met_a(beta, fractions, profiles, ns):
 
 
 def ceiling_flag(beta, profiles, fractions, ns):
-    """The entropy-ceiling diagnostic for the composition-aware reading, recorded alongside it (2026-10-13).
+    """The entropy-ceiling diagnostic for the composition-aware reading, recorded alongside it.
 
     The sorted-cell path has recorded this since conductor_v3._ceiling: Met-A rises with pattern loss ONLY while the specimen's
     methylated sites stay above beta = 0.5; past that the reading turns over and falls again. The whole-blood / tissue path never

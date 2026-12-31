@@ -1,14 +1,14 @@
 """'Where it changed' for instruments that read regions, not single places: the Locator's reading (stage_where) on GROUPS of Law Sphere pixels,
-one region set per instrument, each read on the instrument's own side against IAM's Law (wiring edit 2026-12-10, the Locator on Atlas_IAMCell_v3;
+one region set per instrument, each read on the instrument's own side against IAM's Law (wiring edit the Locator on Atlas_IAMCell_v3;
 replaces the leave-one-out null of the atlas libraries and the 57-type relative rates).
 
 Region sets (Runtime Matrices/Where/where_sets_v3.npz, built by build_where_groups.py from frozen files; layout only, nothing fitted; the unit ids
 are the Law Sphere's pixel ids):
-  copy_timing_late / copy_timing_early  loss side: one group per replication-timing domain (a run of consecutive pixels of one timing third on one
+  copy_timing_late / copy_timing_early loss side: one group per replication-timing domain (a run of consecutive pixels of one timing third on one
                                         chromosome), for the default thirds and each family's own (blood, endothelial, epithelial)
-  clock_sites                           gain side: one group per epiTOC2 clock CpG (Teschendorff 2020), the pixels holding it and 25 CpGs either side
-  islands_territory                     gain side: one group per CpG island pixel
-  islands_meter_runs                    gain side: the islands meter's own islands in runs of 100 consecutive islands along one chromosome
+  clock_sites gain side: one group per epiTOC2 clock CpG (Teschendorff 2020), the pixels holding it and 25 CpGs either side
+  islands_territory gain side: one group per CpG island pixel
+  islands_meter_runs gain side: the islands meter's own islands in runs of 100 consecutive islands along one chromosome
 For a group: observed = the departing calls summed over its pixels tested on the set's side (stage_where.pixel_sides: unmethylated calls at held
 pixels for the loss side, methylated calls at unmethylated pixels for the gain side); expected = the sum of calls x the law's expected share. The
 null: counting at the group's summed calls with the sample's own overdispersion (beta-binomial), mixed over the law module's person-to-person width

@@ -1,4 +1,4 @@
-"""The chain v4 report as two PDFs (2026-10-18): <report>_researcher.pdf and <report>_plain.pdf, built from the same rows and pictures as the
+"""The chain v4 report as two PDFs : <report>_researcher.pdf and <report>_plain.pdf, built from the same rows and pictures as the
 HTML page (report_v4.glance_rows, physics_rows, the gauge and sky PNGs), so the formats cannot disagree. Unicode text in DejaVu Sans (shipped
 with matplotlib). Research use only; not a diagnostic test."""
 import os, html, re
@@ -25,7 +25,7 @@ S = {k: ParagraphStyle(k, fontName="DV", **v) for k, v in dict(
 def P(t, st="body"):
     t = html.unescape(str(t)).replace("<sup>", "<super>").replace("</sup>", "</super>")
     t = re.sub(r"<(?!/?(b|i|sub|super|br/?)\b)[^>]+>", "", t)   # only the tags reportlab understands
-    return Paragraph(__import__('public_wording').scrub(t), S[st])   # PUBLIC-WORDING (2026-12-31)
+    return Paragraph(__import__('public_wording').scrub(t), S[st])   # PUBLIC-WORDING 
 
 def _img(path, w=7.0):
     if not path or not os.path.exists(path): return None
@@ -44,13 +44,13 @@ def _head(o, sid, when, view):
               "is in the HTML report.", "note"), Spacer(1, 4)]
 
 def _cap(x, n=8):
-    """2026-11-12: a list reading longer than a page (Met-A, each cell, every atlas cell type) shows its first n entries in the PDF and
+    """a list reading longer than a page (Met-A, each cell, every atlas cell type) shows its first n entries in the PDF and
     points to the HTML report, which keeps the whole list (release check V5, V6, V8: LayoutError, one row 1,604 points tall)."""
     x = str(x); parts = x.split(", ")
     return x if len(x) <= 400 or len(parts) <= n else ", ".join(parts[:n]) + f", and {len(parts) - n} more (all in the HTML report)"
 
 def _tbl(rows, widths, head=True):
-    t = Table(rows, colWidths=[w * inch for w in widths], repeatRows=1 if head else 0, splitInRow=1)   # 2026-11-12: a row taller than a page splits
+    t = Table(rows, colWidths=[w * inch for w in widths], repeatRows=1 if head else 0, splitInRow=1)   # a row taller than a page splits
     t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.4, colors.HexColor("#dde2ea")),
                            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f4f6fa") if head else colors.white),
                            ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 4)])); return t
@@ -82,7 +82,7 @@ def build_pdfs(o, F, out, sid, when):
                     + [[P(R.cellname(r["cell"])), P(f"<b>{100 * r['share']:.1f} %</b>"), P(f"{100 * r['interval_95'][0]:.1f} to {100 * r['interval_95'][1]:.1f} %"),
                         P(r["status"] if r["status"] != "development" else R.untested(r["cell"], "the IAM-Deconvolver", noun="shares"), "small")]
                        for r in sorted(sh["cells"], key=lambda r: -r["share"])], [1.9, 1.0, 1.7, 2.7])] + _explain(R, "v4-shares")
-    for _i, _t, _in, _hd, _rw, _nt in R.detail_tables(o):   # 2026-10-23: every instrument, from the same source as the HTML report
+    for _i, _t, _in, _hd, _rw, _nt in R.detail_tables(o):   # every instrument, from the same source as the HTML report
         blk = [P(html.escape(_t), "h2"), P(html.escape(_in), "small")]
         if _rw:
             n = len(_hd); wd = [7.2 / n] * n
@@ -124,13 +124,13 @@ def build_pdfs(o, F, out, sid, when):
     return res
 
 
-# ===== IAMCell report PDFs (2026-12-11): researcher and plain, from report_v4's blocks =====
+# ===== IAMCell report PDFs : researcher and plain, from report_v4's blocks =====
 S.update({k: ParagraphStyle(k, **{"fontName": "DV", **v}) for k, v in dict(
     cell=dict(fontSize=7.2, leading=9.0, textColor=INK), cellh=dict(fontSize=7.2, leading=9.0, textColor=INK, fontName="DVB"),
     key=dict(fontSize=6.4, leading=8.0, textColor=SUB)).items()})
 def _cellp(x, st="cell"):
     t = html.escape(str(x)).replace("\n", "<br/>")
-    return Paragraph(__import__('public_wording').scrub(t), S[st])   # PUBLIC-WORDING (2026-12-31)
+    return Paragraph(__import__('public_wording').scrub(t), S[st])   # PUBLIC-WORDING 
 def blocks_to_flowables(K, width_in=7.3):
     """report_v4 blocks -> reportlab flowables (one renderer for the one-button report and the researcher report)."""
     out = []

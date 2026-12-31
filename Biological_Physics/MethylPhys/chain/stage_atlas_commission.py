@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage A21 - atlas v2.1 commissioning scorers, as AMENDED 2026-10-16 before the atlas exists (author: "Seal the amendment").
+"""Stage A21 - atlas v2.1 commissioning scorers, as AMENDED before the atlas exists.
 The instrument's job: a healthy cell from any laboratory reads inside the atlas's range for that cell, and a mixed blood sample splits into its
 cells correctly. Amendment to sealed_commission_v21.json (doors/data/DEV_ATLAS_V21_01/commission_v21.py is the original, kept unchanged):
  1. the U1 range carries the measured laboratory-to-laboratory spread: the SD of the fit's own array laboratory offsets d

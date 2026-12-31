@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""PROTECTION OF UNMETHYLATED CpGs BY THEIR NEIGHBORS (instrument database row D09; build 2026-12-12, tag WIRE_ROWS).
+"""PROTECTION OF UNMETHYLATED CpGs BY THEIR NEIGHBORS (instrument database row D09; build, tag WIRE_ROWS).
 
 Question: do stray marks at unmethylated CpGs fall off with distance from held territory, and is that fall-off already the law's domain term?
 The law gives every unmethylated CpG its reference stray level from its own domain looseness x (STRAY_DOMAIN(x, L, kappa), the writer's
 one-step selection 1/(1 + D) with ln D = LND_DOMAIN). A distance curve is therefore not a new piece of physics unless the strays depart from
 the law's own curve at the same CpGs. This module reads both curves the same way, like for like:
 
-  falloff       the research reading: stray rate s(d) at unmethylated units d units from the nearest held unit, fitted as
+  falloff the research reading: stray rate s(d) at unmethylated units d units from the nearest held unit, fitted as
                 s(d) = s_inf (1 + b exp(-d / lambda)) (weighted least squares on the counts, lambda profiled on a grid);
-  law_expected  the law's expected strays at the SAME units: opportunities x (STRAY_DOMAIN(x_u, L, kappa) + meter), x_u the unit's counted
+  law_expected the law's expected strays at the SAME units: opportunities x (STRAY_DOMAIN(x_u, L, kappa) + meter), x_u the unit's counted
                 looseness (the bare side's reach-60 window), the meter the sample's own non-conversion background;
-  read          both curves, fitted the same way, and their difference (b and ln lambda) with uncertainties by bootstrap over blocks of units.
+  read both curves, fitted the same way, and their difference (b and ln lambda) with uncertainties by bootstrap over blocks of units.
 
 Options (bars written before any run, wire_checks_rows.W_D09 and the row's job): O1 as on main, a research reading outside the chain;
 O2 no separate reading: the fall-off is the law's domain term (decided only on atlas libraries: the law's curve reproduces the measured

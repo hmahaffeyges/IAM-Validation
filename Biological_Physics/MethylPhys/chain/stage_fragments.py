@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Stage: THE FRAGMENT FAMILY (wiring 2026-12-10, information-sphere branch). Instrument database rows AT15, AT17, AT28, B12, B14, B22, B23,
-B24, B25, B28, C15 and K21 (K15, the CpG-density standardization, retired 2026-12-10: decision D15). Identify by the address, score by the performance: where and how the DNA was cut (its ends and its length)
+"""Stage: THE FRAGMENT FAMILY (wiring, information-sphere branch). Instrument database rows AT15, AT17, AT28, B12, B14, B22, B23,
+B24, B25, B28, C15 and K21 (K15, the CpG-density standardization, retired : decision D15). Identify by the address, score by the performance: where and how the DNA was cut (its ends and its length)
 is address, read with established nucleosome geometry; every score on IAM's Law comes from the law module (stage_law_constants), nothing
 typed, nothing fitted, no control samples.
 
 WHAT EACH INPUT CARRIES
-  .pat (wgbstools)   each molecule's first CpG index and its CpG call pattern; NOT its two ends, so NOT its length.
-  aligned BAM        each read pair's two ends, hence the fragment's length (TLEN) and midpoint; paired-end reads only.
+.pat (wgbstools) each molecule's first CpG index and its CpG call pattern; NOT its two ends, so NOT its length.
+  aligned BAM each read pair's two ends, hence the fragment's length (TLEN) and midpoint; paired-end reads only.
 The fragment channel (size profile, nucleosome footprint, positioning sharpness, fragment-versus-methylation check) therefore needs an aligned
-paired-end BAM (--bam, or --fragment-bam beside --pat). On a .pat alone each of the four returns NOT_AVAILABLE with that reason, never a number.
+paired-end BAM (--bam, or --fragment-bam beside --pat). On a.pat alone each of the four returns NOT_AVAILABLE with that reason, never a number.
 The per-molecule readings (cell of origin per molecule, sibling-pair classes, unwritten runs at all-held CpGs, the molecule law states, the
-all-bare-site background) need each molecule's CpG pattern: the .pat route. The BAM route's counter (stage_q2_selfref.count_bam) keeps tallies,
+all-bare-site background) need each molecule's CpG pattern: the.pat route. The BAM route's counter (stage_q2_selfref.count_bam) keeps tallies,
 not molecule patterns, so there they return NOT_AVAILABLE with that reason.
 
 ESTABLISHED GEOMETRY (not law numbers; credited where they are used)
-  NUCLEOSOME_CORE_BP 147  DNA wrapped on one histone octamer (Luger et al. 1997)
-  FRAGMENT_BP 167         the chromatosome (core plus linker-histone DNA), the mode of plasma cell-free DNA (Lo et al. 2010; Snyder et al. 2016)
-  HELICAL_REPEAT_BP 10.4  the DNA helical repeat on the nucleosome surface
-  SHORT_BP, LONG_BP       DELFI's short (100-150 bp) and long (151-220 bp) classes, 5 Mb bins, mapping quality 30 (Cristiano et al. 2019)
-  CENTRE_BP, FLANK_BP     the footprint's centre (half a core) and flanks (Griffin, Doebley et al. 2022; window protection, Snyder et al. 2016)
+  NUCLEOSOME_CORE_BP 147 DNA wrapped on one histone octamer (Luger et al. 1997)
+  FRAGMENT_BP 167 the chromatosome (core plus linker-histone DNA), the mode of plasma cell-free DNA (Lo et al. 2010; Snyder et al. 2016)
+  HELICAL_REPEAT_BP 10.4 the DNA helical repeat on the nucleosome surface
+  SHORT_BP, LONG_BP DELFI's short (100-150 bp) and long (151-220 bp) classes, 5 Mb bins, mapping quality 30 (Cristiano et al. 2019)
+  CENTRE_BP, FLANK_BP the footprint's centre (half a core) and flanks (Griffin, Doebley et al. 2022; window protection, Snyder et al. 2016)
 """
 import os, math, bisect, collections
 import numpy as np
@@ -79,7 +79,7 @@ def _r(v, n=6):
 
 # ---------------------------------------------------------------- AT15: fragment-length windows
 def windows(pos, half=FRAGMENT_HALF_BP):
-    """For CpGs at sorted positions pos (bp, one chromosome): CpG k's window holds CpGs lo[k] .. hi[k] - 1 (itself included), the CpGs within
+    """For CpGs at sorted positions pos (bp, one chromosome): CpG k's window holds CpGs lo[k].. hi[k] - 1 (itself included), the CpGs within
     +-half bp, i.e. those one 167 bp fragment centred on it can carry together. Genome geometry only; no law piece."""
     p = np.asarray(pos, np.int64)
     return np.searchsorted(p, p - half, "left"), np.searchsorted(p, p + half, "right")
@@ -87,7 +87,7 @@ def windows(pos, half=FRAGMENT_HALF_BP):
 
 def window_summary(pos_by_chrom, markers_by_chrom=None, published=None, column=None):
     """CpGs per fragment window over every CpG given, and, at the Deconvolver's marker CpGs (row numbers into each chromosome's positions),
-    how many other markers share a marker's window. Decision D20 (2026-12-10): when the atlas v3 sites layer carries its published
+    how many other markers share a marker's window. Decision D20 : when the atlas v3 sites layer carries its published
     fragment-window column (published: {chromosome: the column's value per CpG, in the order of pos_by_chrom}; column: its name), the
     reading is the published column, and the recomputation from the positions is kept as its check (the share of CpGs where the two agree)."""
     n = []; other = []; pub = []
@@ -578,7 +578,7 @@ def channel(a, o, cnt=None):
     out = dict(stage="fragments", label="the fragment family: fragment ends and lengths (address) and per-molecule readings on IAM's Law (performance)",
                route="pat" if getattr(a, "pat", None) else ("bam" if getattr(a, "bam", None) else None))
     shares, rows = _shares(o)
-    # decision D15 (2026-12-10): the CpG-density standardization (control-built weights) is retired
+    # decision D15 : the CpG-density standardization (control-built weights) is retired
     fb = getattr(a, "fragment_bam", None) or getattr(a, "bam", None); out["fragment_source"] = os.path.basename(fb) if fb else None
     if not fb:
         for k in ("F1", "F2", "F3", "F4"): out[k] = _na(k, PAT_NO_ENDS)
@@ -615,7 +615,7 @@ def channel(a, o, cnt=None):
             out["windows"] = window_summary(T["pos"], mk, published=T.get("published_windows"), column=T.get("published_window_column"))
         else: out["windows"] = _na("windows", NO_SHARES if not shares else NO_ATLAS)
         with op(a.pat) as fh: out.update(pat_pass(fh, sh, T, dref, L))
-        # build 2026-12-11 (rows B18, B15): a SECOND pass, after the background term is read: blocks on one molecule against the law's
+        # build (rows B18, B15): a SECOND pass, after the background term is read: blocks on one molecule against the law's
         # Poisson-binomial tail, then the flagged molecules named by cell (stage_blocks.second_pass)
         import stage_blocks as _SB
         if T is not None:
@@ -626,7 +626,7 @@ def channel(a, o, cnt=None):
         out["windows"] = _na("windows", "read on the .pat route, from the atlas v3 positions, beside the per-molecule readings")
         import stage_blocks as _SB
         for k in ("assignment", "siblings", "loss_runs", "uxm", "background"): out[k] = _na(k, BAM_NO_PATTERNS)
-        for k in ("blocks", "anomalous"): out[k] = _SB._na(k, BAM_NO_PATTERNS)   # their names live in stage_blocks (fix 2026-12-11: W_FRAG_BAM KeyError)
+        for k in ("blocks", "anomalous"): out[k] = _SB._na(k, BAM_NO_PATTERNS)   # their names live in stage_blocks (fix : W_FRAG_BAM KeyError)
     cnt_o = (o.get("iam_a") or {}).get("count")
     if isinstance(cnt_o, dict):   # C15: the cut-off U/X/M shares (0.70, and 0.2 / 0.8 on a molecule's methylated fraction) leave the output
         out["removed_from_count"] = [k for k in ("mol_low_share", "mol_mid_share") if k in cnt_o]
@@ -634,7 +634,7 @@ def channel(a, o, cnt=None):
     return out
 
 
-PLACES_FDR = 0.05     # Benjamini-Hochberg rate for the fragment places (2026-12-14)
+PLACES_FDR = 0.05     # Benjamini-Hochberg rate for the fragment places 
 PLACES_MAX = 500      # places kept per reading, most significant first
 FOOTPRINT_BLOCK_BP = 1_000_000   # runs pooled per cell in 1 Mb blocks for the footprint places
 
@@ -646,7 +646,7 @@ def _bh(p):
 
 
 def footprint_places(per_run, cw, fw, block_bp=None):
-    """Blocks of a cell's unique unmethylated runs where the fragment coverage dips (2026-12-14): each cell's runs pooled in genome blocks of
+    """Blocks of a cell's unique unmethylated runs where the fragment coverage dips : each cell's runs pooled in genome blocks of
     FOOTPRINT_BLOCK_BP (a single run's centre holds a few fragments at plasma depth); under no dip a midpoint near a run falls in the centre
     window with probability cw / (cw + fw); one-sided binomial p of the pooled centre count being as low as read, Benjamini-Hochberg at
     PLACES_FDR. Each place carries the cell whose runs it holds (a dip at an uncalled cell's runs is a lead to an unnamed tissue)."""
@@ -670,7 +670,7 @@ def footprint_places(per_run, cw, fw, block_bp=None):
 
 
 def size_places(bins, S, Lg):
-    """5 Mb bins whose short share departs from the genome's other bins (2026-12-14): z = (bin share - median share) / sd, sd the larger of the
+    """5 Mb bins whose short share departs from the genome's other bins : z = (bin share - median share) / sd, sd the larger of the
     bin's binomial error and the bins' robust spread (1.4826 x MAD), so the person's own spread across the genome is in the null (an empirical
     null, as Planck reads noise from the data); two-sided, Benjamini-Hochberg at PLACES_FDR; direction 'shorter' (more open) or 'longer'."""
     from scipy.stats import norm

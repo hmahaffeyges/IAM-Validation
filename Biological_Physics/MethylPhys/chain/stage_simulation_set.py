@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""THE SIMULATION SET: synthetic samples with a known answer (build 2026-12-11, information-sphere branch). Instrument database row AT21.
+"""THE SIMULATION SET: synthetic samples with a known answer (build, information-sphere branch). Instrument database row AT21.
 
 A library the whole-chain known-answer run calls: it plants cells at known shares ON IAM'S LAW'S LEVELS, with person-to-person variation at the
 law module's measured-by-role widths (or the atlas's own per-CpG noise layer when given), optional correlation along the genome, planted
-departures from the law's reference point, and counting noise by drawing whole molecules (F702), written in the counter's own .pat format so the
+departures from the law's reference point, and counting noise by drawing whole molecules (F702), written in the counter's own.pat format so the
 one command (run_sample.py --pat) reads it exactly as it reads a sample. The answer key travels beside it.
 
 Per cell c and CpG i (class from the atlas layout: 1 held, 2 bare, 3 loose):
-    held  per-call written probability 1 - q', q' = min(h_c e^(d_c) q, 1/3),   q = T eps(x, L_c)  (EPS_DOMAIN, EPS_LAB)
-    bare  per-call written probability 1/(1 + D e^(b_c)),                        1/(1 + D) = STRAY_DOMAIN(x, L_c, kappa_c)
+    held per-call written probability 1 - q', q' = min(h_c e^(d_c) q, 1/3), q = T eps(x, L_c) (EPS_DOMAIN, EPS_LAB)
+    bare per-call written probability 1/(1 + D e^(b_c)), 1/(1 + D) = STRAY_DOMAIN(x, L_c, kappa_c)
     loose the atlas's own level when given, else the coin flip CEILING_EPS
 h_c the planted held departure (1 = on the law), d_c ~ N(0, SD_PERSON_LN_HELD) the person's held offset, b_c ~ N(0, SD_PERSON_LND_BARE) the
 person's ln D offset (ln D shifted by b_c), optionally plus a per-CpG person draw with lag-1 correlation rho along the genome.
@@ -52,7 +52,7 @@ def person(rng, C, held=True, bare=True, per_cpg_sd=None, rho=0.0, N=None):
 
 def generate(cls, x, params, shares, n_mol, seed=0, held_factor=None, person_noise=True, per_cpg_sd=None, rho=0.0, lvl=None,
              cpg0=1, chrom="chr1", lmin=6, lmax=12, dot=0.03, cells=None):
-    """Synthetic sample: returns (pat lines, key). cls, x (C, N) on CpG numbers cpg0 .. cpg0 + N - 1; params {row: dict(L, kappa)};
+    """Synthetic sample: returns (pat lines, key). cls, x (C, N) on CpG numbers cpg0.. cpg0 + N - 1; params {row: dict(L, kappa)};
     shares (C,); held_factor (C,) the planted held departure (1 on the law)."""
     rng = np.random.default_rng(seed); cls = np.asarray(cls); C, N = cls.shape; w = np.asarray(shares, float) / np.sum(shares)
     Q, S, loose = law_levels(cls, x, params, lvl); h = np.ones(C) if held_factor is None else np.asarray(held_factor, float)
@@ -87,7 +87,7 @@ def from_atlas(cells, chrom, cpg_range=None, r=None):
 
 
 def write(lines, key, path):
-    """The sample as a gzipped .pat (sorted by first CpG, as the counter expects) and its key beside it (<path>.key.json)."""
+    """The sample as a gzipped.pat (sorted by first CpG, as the counter expects) and its key beside it (<path>.key.json)."""
     lines = sorted(lines, key=lambda s: (s.split("\t")[0], int(s.split("\t")[1])))
     with gzip.open(path, "wt") as fh: fh.write("\n".join(lines) + "\n")
     json.dump(key, open(path + ".key.json", "w"), indent=1); return path

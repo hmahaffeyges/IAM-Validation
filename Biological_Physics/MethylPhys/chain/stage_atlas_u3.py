@@ -1,4 +1,4 @@
-"""Atlas v2.1 U3, blood composition (sealed bar B3, amendment_v21b.json; scorer chain Stage A21 u3_neutrophil). Written 2026-10-16 before any
+"""Atlas v2.1 U3, blood composition (sealed bar B3, amendment_v21b.json; scorer chain Stage A21 u3_neutrophil). Written before any
 U3 array is read. The tool, as the sealed rule names it: "the v2.1 composition step built exactly as atlas_e was from v2, on the v2.1 means":
 chain stage_comp_methods (DeconvV2, frozen SOLVER), whole-blood cells (DROP_WB out), only cells measured on arrays in v2.1 (final_samples_v21.csv,
 platform 'array'), the eight blood groups, then the mixture-identifiability rule (twin_r of twin_family_thresholds_v1.json), the 6,000 neutrophil
@@ -7,13 +7,13 @@ identity sites excluded. Truth, fixed here before reading (the project's own ear
             as decision D6 maps CD15+ granulocytes to neutrophils.
   GSE167202 (COVID-negative emergency-department bloods, clinical differential): (segmented neutrophils + immature granulocytes, only samples whose
             six-part differential sums to 100 +/- 2, the committed count-quality rule of DEV-COMPOSITION-TRUTH-04) / 100 against atlas neutrophils
-            (immature granulocytes are neutrophil-lineage cells); any other sample is listed, not scored (rule applied 2026-10-16 before reading:
+            (immature granulocytes are neutrophil-lineage cells); any other sample is listed, not scored (rule applied before reading:
             the raw table holds impossible sums, up to 145 %).
 Bar per set: mean absolute error <= 0.02 and >= 95 % of samples within 0.05; and not worse than the current method (chain Stage A NNLS8) on
 neutrophils on any set. Usage: python score_u3_v21.py <atlas_v21_summary.parquet> <shards dir> <out dir> | planted <summary> <out>"""
-# Chain copy (2026-10-16) of doors/data/DEV_ATLAS_V21_01/score_u3_v21.py: the logic is unchanged; only where it finds its data folder.
+# Chain copy of doors/data/DEV_ATLAS_V21_01/score_u3_v21.py: the logic is unchanged; only where it finds its data folder.
 import os, sys, json, gzip, re, numpy as np, pandas as pd, pyarrow.parquet as pq
-HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(os.path.join(HERE, "../../..")); H = os.path.join(R, "Biological_Physics/MethylPhys/doors/data/DEV_ATLAS_V21_01")   # moved into the chain 2026-10-16 (rule 23b-e); data stay in the test folder
+HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(os.path.join(HERE, "../../..")); H = os.path.join(R, "Biological_Physics/MethylPhys/doors/data/DEV_ATLAS_V21_01")   # moved into the chain (rule 23b-e); data stay in the test folder
 CH = HERE; sys.path.insert(0, CH)
 import stage_comp_methods as CM, stage_atlas_commission as A21, stage_q2_selfref as Q2
 BC = json.load(open(os.path.join(CH, "Runtime Matrices/Met_A_Floors/blood_composition_EPIC_v1.json"))); NS = pd.Index(BC["neutrophil_sites"])

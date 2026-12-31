@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""wire_checks_owed.py - the tests that decided the 26 instrument-database rows marked DECISION OWED (2026-12-11).
+"""wire_checks_owed.py - the tests that decided the 26 instrument-database rows marked DECISION OWED.
 
 Each row's question, options, bars and choice rule were written BEFORE any run in OWED_DECISIONS_BARS_2026-12-11.json (sha256 stamped; the
 runner refuses a verdict when the bars text changed: row T08). Verdicts use the agreed comparisons at k = 2 (agreed_bar_local below, the same
-three comparisons as private/agreed_bar.py: compare, differs_from_zero, a rate against its expected value within 2 binomial standard errors;
+three comparisons as: compare, differs_from_zero, a rate against its expected value within 2 binomial standard errors;
 bootstrap 2000 resamples, seed 20261211, over the unit each bar names). Every law value comes from stage_law_constants. Synthetic checks run in
 seconds to a minute; the rows that need atlas libraries carry a job script (jobs/owed_*.py) and are marked so here.
 
-    python3 wire_checks_owed.py [NAME ...]          run all (or named) checks; prints PASS/FAIL and the numbers
-    OWED_TIER0=<dir with tier0 csv/json>             the atlas v3 tier-0 tables (else IAMCELL_ATLAS/tier0)
-    OWED_BARS=<bars json> OWED_BARS_SHA=<sha256>     the bars file and its stamp (row T08)
+    python3 wire_checks_owed.py [NAME...] run all (or named) checks; prints PASS/FAIL and the numbers
+    OWED_TIER0=<dir with tier0 csv/json> the atlas v3 tier-0 tables (else IAMCELL_ATLAS/tier0)
+    OWED_BARS=<bars json> OWED_BARS_SHA=<sha256> the bars file and its stamp (row T08)
 """
 import os, sys, json, math, ast, hashlib, tempfile, gzip
 import numpy as np
@@ -366,7 +366,7 @@ def _W_OWED_F07_one(seed=23):
     Cc = LS.count_pat_cpg(lines, N); C = LS.to_units(Cc, umap); Mo = LS.held_molecules(lines); X = LS.expect_v3(Cc, umap, sh, r=d, mols=Mo)
     with WC._lab(1.0):
         rec, Lay = LS.reading_v3(C, X)
-        pile = LS.pileup_mask(C["calls_a"] + C["calls_b"]); rx = LS.exact_ratio(X.get("exact_held") or X["exact"], ~pile)   # 2026-12-13: the record reads held-only molecules (register THE HELD-CALL TERM IS 1)
+        pile = LS.pileup_mask(C["calls_a"] + C["calls_b"]); rx = LS.exact_ratio(X.get("exact_held") or X["exact"], ~pile)   # the record reads held-only molecules (register THE HELD-CALL TERM IS 1)
         q_obs, q_law = float(KQ(LC.A_CONTROL_FREE(rx["rate_obs"], 1.0))), float(KQ(rx["rate_exp"]))
     W = rec["whole"]; dq = lambda r: (1.0 / 3.0) / (1 - r) ** 2
     u2 = dq(rx["rate_obs"]) * rx["rate_obs"] * rx["raw_se"] / rx["raw"]
@@ -383,7 +383,7 @@ def _W_OWED_F07_one(seed=23):
 
 
 def W_OWED_F07(seeds=40, first=1):
-    """The restore-balance record (F07) judged by the agreed seed test (2026-12-25): the record reads held-only molecules since 2026-12-13
+    """The restore-balance record (F07) judged by the agreed seed test : the record reads held-only molecules since 
     (register THE HELD-CALL TERM IS 1), and one seed's 2-SE window is a coin toss at 5 %; over 40 seeds the mean pull of the observed balance
     from the law's, (observed - law) / u, must sit within 2 standard errors of the mean of 0, every seed must carry the record (wired) and the
     identity B1 must hold. Single-seed form: _W_OWED_F07_one."""
