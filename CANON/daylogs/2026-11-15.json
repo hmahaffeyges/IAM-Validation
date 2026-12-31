@@ -321,7 +321,7 @@
      "title": "Order of work",
      "status": "structure",
      "what": "Cell derivations first, then all other derivations, then cell commissioning on the reserve; one sealed run per data type later carries every derived line and every instrument reading together.",
-     "record": "Biological_Physics/MethylPhys/COMMISSIONING_PLAN.md"
+     "record": "retired/Biological_Physics/MethylPhys/COMMISSIONING_PLAN.md"
     },
     {
      "title": "No gated data, and exploration first on spent data",

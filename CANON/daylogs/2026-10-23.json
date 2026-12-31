@@ -223,7 +223,7 @@
      "rows": [
       "OTH-072"
      ],
-     "record": "Biological_Physics/MethylPhys/INSTRUMENTS.md"
+     "record": "retired/Biological_Physics/MethylPhys/INSTRUMENTS.md"
     },
     {
      "title": "One build command for every generated document (CANON/build_all.py)",

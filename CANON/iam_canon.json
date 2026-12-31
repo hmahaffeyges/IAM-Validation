@@ -727,7 +727,7 @@
    "replaced_by": "the firm and loose rates on the commissioned counter (selfref_line_v1.json: firm 0.0403, loose 0.0749); the Oct 15 values used the earlier counter (superseded 2026-10-19)",
    "severity": "block"
   },
-  "[Ff]irm end": {
+  "\\b[Ff]irm end": {
    "replaced_by": "firm rate (the gauge's only ends are the floor and the ceiling; author 2026-10-15)",
    "severity": "block"
   },

@@ -328,7 +328,7 @@
      "status": "structure",
      "what": "Twenty-one steps in four stages: tonight's work; scoring the atlas when it lands; commissioning IAM-A without an atlas, ending in one grand sealed test on fresh data; then the C-Score, Met-A cell by cell, Group-A, whole blood and plasma. Two new manifest rows: a database of every instrument's readings (OTH-051), and the concern line, where a reading first leaves the healthy line before it reaches tumor territory (PHY-069). Only three derivations stay on the near list, because they improve accuracy now; the rest wait until the catalogue is commissioned.",
      "why": "So the work runs in order without being pulled sideways.",
-     "record": "Biological_Physics/MethylPhys/COMMISSIONING_PLAN.md"
+     "record": "retired/Biological_Physics/MethylPhys/COMMISSIONING_PLAN.md"
     },
     {
      "title": "The front README made short; the long sections moved to REFERENCE.md (author)",
@@ -356,7 +356,7 @@
      "status": "structure",
      "what": "IAM-A prints no band until it has its own from healthy evidence. Replication is chain code only (REPLICATE.md).",
      "why": "",
-     "record": "Biological_Physics/MethylPhys/REPLICATE.md"
+     "record": "retired/Biological_Physics/MethylPhys/REPLICATE.md"
     },
     {
      "title": "Met-A keeps its same-lab tare (DEV-METAA-SELFLINE-01)",

@@ -139,7 +139,7 @@
      "status": "structure",
      "what": "Every reading we could build on this channel is now one register entry: the term of the law it reads, its substrate, its cost, its advantage, its blind spot, what would break it, and the next step - with the gate that releases the two sequencing ones. Four of the six cost nothing to pursue.",
      "why": "Several instruments with different blind spots, agreeing on one sample, is worth more than one instrument trusted alone - and disagreement is itself a diagnosis. A sample reading normal on total disorder and abnormal on clustering is telling us which channel failed.",
-     "record": "Biological_Physics/MethylPhys/INSTRUMENTS.md"
+     "record": "retired/Biological_Physics/MethylPhys/INSTRUMENTS.md"
     },
     {
      "title": "The roadmap became one ordered list, with every to-do item provably placed",
@@ -510,7 +510,7 @@
      "status": "structure",
      "what": "The instrument register was updated but the copy saved for the author was the earlier one, so three entries looked unstarted when they had been run that same night.",
      "why": "Caught by an independent review of the saved file. Fixed at the source - the register entry that had never been updated - rather than in the copy.",
-     "record": "Biological_Physics/MethylPhys/INSTRUMENTS.md"
+     "record": "retired/Biological_Physics/MethylPhys/INSTRUMENTS.md"
     }
    ]
   },
@@ -559,7 +559,7 @@
      "title": "\"Doesnt physics move the levers as much as the levers move the physics?\"",
      "what": "That question turned a list of planned experiments into a register of candidate INSTRUMENTS. If a handle moves fidelity, the same handle can be read backwards as a measurement - so each lever is also a possible reading, with its own blind spot.",
      "why": "It is the reason today ended with six instruments rather than one long queue of tests.",
-     "record": "Biological_Physics/MethylPhys/INSTRUMENTS.md"
+     "record": "retired/Biological_Physics/MethylPhys/INSTRUMENTS.md"
     },
     {
      "title": "\"Can the atlas not help us sort the whole blood enough... or is that old IAM's class h_min illusion?\"",

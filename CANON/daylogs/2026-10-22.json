@@ -23,7 +23,7 @@
      "status": "audit",
      "what": "The mouse reproduction ran across 19 GitHub machines and every read set came out identical to the committed run, so every reproduction a researcher can run now passes on GitHub's free machines, without the AWS account. One workflow runs all of them from a researcher's own copy of the repository.",
      "why": "A result counts only when someone else can produce it again from the repository alone.",
-     "record": "Biological_Physics/MethylPhys/reproduce/verified.json"
+     "record": "retired/Biological_Physics/MethylPhys/reproduce/verified.json"
     },
     {
      "title": "The C-Score's band test, rerun through the one command (COM-CSCORE-011)",

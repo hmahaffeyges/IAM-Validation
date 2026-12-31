@@ -36,7 +36,7 @@
      "status": "audit",
      "what": "On fresh clones the mouse prediction passed in the evening (reproduce/ run 13, 655.4 minutes), after runs 10, 11 and 12 stopped for machine reasons: a timer too short at 11 of 38, a terminate from outside at 20 of 38, an ENA lookup outage. With it, all nine reproduction tests pass (OTH-076).",
      "why": "Anyone can rebuild every headline number from public accessions with one command.",
-     "record": "Biological_Physics/MethylPhys/reproduce/README.md"
+     "record": "retired/Biological_Physics/MethylPhys/reproduce/README.md"
     },
     {
      "title": "Showcase scenario 4: healthy colon read by IAM-Atlas v2.1",
@@ -91,7 +91,7 @@
      "status": "structure",
      "what": "The Zenodo researcher package and the download instructions now take Biological_Physics only, with the repository's license, README and citation.",
      "why": "",
-     "record": "Biological_Physics/MethylPhys/RESEARCHER_PACKAGE.md"
+     "record": "retired/Biological_Physics/MethylPhys/RESEARCHER_PACKAGE.md"
     },
     {
      "title": "An ordered to-do list, and a gate against lost follow-ups",

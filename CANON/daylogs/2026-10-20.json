@@ -30,7 +30,7 @@
      "status": "audit",
      "what": "The Deconvolver's 200 mixtures rebuilt on GitHub with every number identical, after a folder path left by the move was fixed and a push check added for that kind of path. The mouse prediction rebuilt from public reads passed. Group-A became the tenth reproduction. The release check passed 32 of 32 from a fresh checkout.",
      "why": "Every headline result has to rebuild from public data with one command, without our cloud account.",
-     "record": "Biological_Physics/MethylPhys/reproduce/verified.json"
+     "record": "retired/Biological_Physics/MethylPhys/reproduce/verified.json"
     }
    ]
   },
@@ -62,14 +62,14 @@
      "title": "The front page is the researcher package",
      "what": "The page opens with the introduction, the nine results rebuilt from public data with their commands, the clone of the biology folder and the Zenodo records, under the header The Physics of Methylation.",
      "why": "A researcher should be able to start from the web address alone.",
-     "record": "Biological_Physics/MethylPhys/INTRODUCTION.md",
+     "record": "retired/Biological_Physics/MethylPhys/INTRODUCTION.md",
      "status": "audit"
     },
     {
      "title": "IAM-A's healthy mark stated as it is",
      "what": "The introduction, the Q&A, the page and the book's gauge, bridge and IAM-A chapters now say the floor and ceiling are derived and IAM-A's healthy mark is computed from the sample itself.",
      "why": "IAM-A needs no control group, and the documents now say so.",
-     "record": "Biological_Physics/MethylPhys/QUESTIONS_AND_ANSWERS.md",
+     "record": "retired/Biological_Physics/MethylPhys/QUESTIONS_AND_ANSWERS.md",
      "status": "audit"
     },
     {

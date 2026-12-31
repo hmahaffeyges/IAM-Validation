@@ -58,10 +58,10 @@
   },
   {
    "id": "iam_a",
-   "statement": "IAM-A = eps / eps_pred(L): the measured held error over the held error the sample's own loose share L predicts on the self-reference line (each sample against its own reference; no outside reference). Commissioned 2026-10-17 on healthy blood CD8 T cells, whole-genome bisulfite, band v1 0.779-1.055. The earlier form H(eps)/(P_cell H(eps_0)) against a frozen per-cell position P is retired to a development flag.",
-   "status": "definition in force (commissioned 2026-10-17)",
+   "statement": "IAM-A = eps / eps_law(x, L): the counted held error over what IAM's Law gives, from M alone, at the sample's own loose share L and each firm domain's looseness x, through the laboratory's term; each sample against its own reference, no outside reference. Its first form, against a measured line (band v1 0.779-1.055 on blood CD8 T cells), is kept as the first form; the position form H(eps)/(P_cell H(eps_0)) is retired.",
+   "status": "definition in force",
    "derived_in": "docs/book/appendices/app_F_glossary.tex",
-   "anchor": "IAM-A $=\\varepsilon/\\varepsilon_{\\rm pred}(L)$",
+   "anchor": "IAM-A $=\\varepsilon/\\varepsilon_{\\rm law}(x,L)$",
    "commit": "2c737a57",
    "layer": "medium",
    "layer_note": "an instrument, not a law: it reads the core's terms in one substrate through one named pipeline"

@@ -59,7 +59,7 @@
    "since": "2026-10-10",
    "fact": "whole-blood Met-A is read at any neutrophil fraction, each reading with its own detection limit (the 0.20 cut is dropped)",
    "forbid": [
-    "(?i)fraction\\s*(≥|>=|\\\\geq)\\s*0\\.20",
+    "(?i)fraction\\s*(≥|>=|\\\\geq)\\s*0\\.20(?!\\)? is not applied)",
     "MIN_READ_FRACTION\\s*="
    ]
   },
@@ -121,10 +121,6 @@
     ],
     [
      "docs/book/part6/p6_14_atlas.tex",
-     "10\\.5281/zenodo\\.23325865"
-    ],
-    [
-     "README.md",
      "10\\.5281/zenodo\\.23325865"
     ]
    ]
