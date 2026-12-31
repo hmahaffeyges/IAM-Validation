@@ -160,6 +160,7 @@ def clustering(zs, chrom, rng):
     lim10 = 1 + K_COVER * n10.std(ddof=1) / n10.mean(); lim100 = 1 + K_COVER * nb.std(ddof=1) / nb.mean()
     return dict(status="OK", pixels=int(len(zs)), C=round(float(C10), 4), limit=round(float(lim10), 4), within=bool(C10 <= lim10), run=RUN,
                 C_wide=round(float(C100), 4), limit_wide=round(float(lim100), 4), within_wide=bool(C100 <= lim100), run_wide=RUN_WIDE,
+                C_se=round(float(C10 * n10.std(ddof=1) / n10.mean()), 4), C_wide_se=round(float(C100 * nb.std(ddof=1) / nb.mean()), 4),   # SE-FOR-ALL: the statistic's spread over the shuffles at this pixel count
                 neighbor_corr=lag, law_value=1.0, null=f"C: {N_NULL} free shuffles (random arrangement); C_wide: {N_NULL} within-chromosome shuffles of runs of {RUN} pixels")
 
 

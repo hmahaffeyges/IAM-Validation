@@ -8863,7 +8863,7 @@
 ],
 "family": "Maintenance and de novo writing on the law, with the clustering of maintenance error, and the maintenance C-Score (sequencing)",
 "earlier_name": "",
-"uncertainty": "measured",
+"uncertainty": "derived",
 "mixture": "",
 "hb": "handbook/HB_6_everything_iamcell_reports.md",
 "limits": []
@@ -10130,7 +10130,7 @@
 ],
 "family": "Methylation entropy at identity CpGs, with its clustering (C-Score) and the C-Score sky (sequencing and arrays)",
 "earlier_name": "Met-A; Met-A shift per 1 % loss",
-"uncertainty": "measured",
+"uncertainty": "uncertainty of:methylation_entropy.identity.ratio",
 "mixture": "single-cell only",
 "hb": "handbook/HB_6_everything_iamcell_reports.md",
 "limits": []

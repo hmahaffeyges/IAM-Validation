@@ -90,6 +90,7 @@ def _finish(tile_calls, e_iso, e_opp, extra=None, g_iso=None, g_opp=None):
                cut=CUT, tile_cpgs=TILE, min_tile_calls=MIN_TILE_CALLS,
                # the tile distribution's shape, for the sample-shape check (COM-IAMA-053, added 2026-10-15): percentiles of the tile means
                tile_p10=float(np.quantile(m, 0.10)) if len(m) else None, tile_p50=float(np.quantile(m, 0.50)) if len(m) else None,
+               tile_p10_se=(float(np.std([np.quantile(np.random.default_rng(i).choice(m, len(m)), 0.10) for i in range(200)], ddof=1)) if len(m) >= 20 else None),   # SE-FOR-ALL: bootstrap over tiles (fixed seeds)
                tile_p90=float(np.quantile(m, 0.90)) if len(m) else None)
     if g_opp is not None:   # 2026-10-24: the gain side, the mirror of held_err: a lone methylated call between two unmethylated ones, on molecules held unmarked
         out.update(gain_err=g_iso / max(g_opp, 1), gain_opp=int(g_opp))

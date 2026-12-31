@@ -685,6 +685,10 @@ def _law_sphere(a, cnt, o):
                 print("Methylation entropy on IAM's Law (atlas v3, per CpG): identity CpGs, compartments, each cell, headroom; stray writing at never-marked islands", flush=True)
                 _mx = _X3.pop("_mol_exact", None) if isinstance(_X3, dict) else None   # ENTROPY-EXACT: the Law Sphere's exact expectation per molecule
                 _me = _SE.read(_Ccpg, umap, len(ref["isl_first"]), sh, meter=_qs, nm=_nm, mols=_HM, mx=_mx); o["never_marked_islands"] = _me.pop("_never_marked", None)
+                try:   # SE-FOR-ALL: the islands meter's binomial error on its own gain opportunities
+                    _isl = ((getattr(a, "_site_counts", None) or {}).get("islands") or {}); _go = float(_isl.get("gain_opp") or 0)
+                    if isinstance(o.get("never_marked_islands"), dict) and _qs is not None and _go > 0: o["never_marked_islands"]["meter_beside_se"] = float(f"{(_qs * (1 - _qs) / _go) ** 0.5:.3g}")
+                except Exception: pass
             else: _me = dict(status="NOT_RUN", reason="the law's expected entropy needs cell shares and the per-CpG counts")
             _me["retired_from_bundle"] = _gone; o["methylation_entropy"] = _me
         except Exception as e: o["methylation_entropy"] = dict(status="ERROR", reason=f"{type(e).__name__}: {e}"[:200], retired_from_bundle=_gone)
@@ -1959,7 +1963,7 @@ def main():
             _cnt = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)) if a.pat and not a.bam else V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
             _B = _Q2.band(1); _r = _Q2.reading(_cnt) if _cnt.get("held_opp") and _cnt.get("loose_share") is not None else None
             o["iam_a"] = {"stage": "Q2", "reading": "IAM-A", "cell": "mixed specimen (" + str(a.specimen) + ")", "input": src, "A": None,
-                          "count": {k: _cnt.get(k) for k in ("loose_share", "held_err", "held_opp", "tiles", "tile_p10", "gain_err", "gain_opp", "mol_n", "mol_low_share", "mol_mid_share", "held_err_length", "held_e_call", "held_by_length", "held_by_distance", "end_damage", "meter", "tc_err", "conv_fail", "conv_fail_lambda", "loss_dispersion", "loss_dispersion_molecules", "coupling", "coupling_err_share", "coupling_pair_share", "coupling_pairs", "loss_runs", "loss_run_ratio", "loss_run_excess_2", "loss_run_excess_3", "held_err_firm_tiles", "held_err_loose_tiles", "tile_line_n", "held_err_by_tile_call")}, "band": {"lo": _B["lo"], "hi": _B["hi"]},
+                          "count": {k: _cnt.get(k) for k in ("loose_share", "held_err", "held_opp", "tiles", "tile_p10", "tile_p10_se", "gain_err", "gain_opp", "mol_n", "mol_low_share", "mol_mid_share", "held_err_length", "held_e_call", "held_by_length", "held_by_distance", "end_damage", "meter", "tc_err", "conv_fail", "conv_fail_lambda", "loss_dispersion", "loss_dispersion_molecules", "coupling", "coupling_err_share", "coupling_pair_share", "coupling_pairs", "loss_runs", "loss_run_ratio", "loss_run_excess_2", "loss_run_excess_3", "held_err_firm_tiles", "held_err_loose_tiles", "tile_line_n", "held_err_by_tile_call")}, "band": {"lo": _B["lo"], "hi": _B["hi"]},
                           "development": "read and flagged: a mixed specimen, read at the sample's own loose share as a whole-sample summary line"}
             if _r is not None:
                 _A = float(_r["A"]); o["iam_a"].update(A=round(_A, 4), predicted=round(_r["predicted"], 6), held_err=round(_r["held_err"], 6), loose_share=round(_r["loose_share"], 4),
@@ -1980,7 +1984,7 @@ def main():
             o["iam_a"] = {"stage": "Q2", "reading": "maintenance error rate", "cell": a.seq_cell, "A": None, "refusal_code": qi["refusal_code"], "refusal": (f"maintenance error rate not read: {qi['refusal']}" if qi.get('refusal_code') in ('NO_CHAIN_CELL', 'MIXED_SAMPLE') else f"Stage Q0 stopped the file: {qi['refusal']}"), "input": src}
             if qi.get("refusal_code") == "MIXED_SAMPLE" and (a.pat or a.bam):   # edit 239: IAM-A refused as a mixture; every other molecule reading still runs
                 _cnt = __import__("stage_prefetch").get("q2", lambda: V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)) if a.pat and not a.bam else V4.count_sequencing(pat=a.pat, bam=a.bam, ref_fasta=a.ref_fasta, workers=a.workers, assembly=a.assembly)
-                o["iam_a"]["count"] = {k: _cnt.get(k) for k in ("loose_share", "held_err", "held_opp", "tiles", "tile_p10", "gain_err", "gain_opp", "mol_n", "loss_runs", "loss_run_ratio", "loss_run_excess_2", "loss_run_excess_3")}
+                o["iam_a"]["count"] = {k: _cnt.get(k) for k in ("loose_share", "held_err", "held_opp", "tiles", "tile_p10", "tile_p10_se", "gain_err", "gain_opp", "mol_n", "loss_runs", "loss_run_ratio", "loss_run_excess_2", "loss_run_excess_3")}
                 o["iam_a"]["count_note"] = "molecules counted for the other instruments (edit 239); for a mixture the maintenance error rate is a whole-sample summary line (each cell's own score on the law is the answer)"
                 if a.pat: o["iam_a"]["sites"] = _lab_sites(a)   # register T1, C3: islands meter and clock sites
         else:
@@ -2164,6 +2168,8 @@ def main():
         _public_names(o)   # FIN-B8: the sections under the names of what they read, before the readings are gathered
         try: import stage_iamrcell as _IR; o["iamrcell"] = _IR.assemble(o)   # edit 375: every reading in the field's words, gathered from IAM-Web's readings table
         except Exception as _e: o["iamrcell"] = dict(status="NOT_RUN", reason=f"{type(_e).__name__}: {str(_e)[:160]}")
+        try: import stage_se_fill as _SEF; _SEF.fill(o)   # SE-FOR-ALL: each measured reading's uncertainty from its own stored counts (no value changes)
+        except Exception as _e_sef: o["se_fill"] = dict(status="NOT_RUN", reason=f"{type(_e_sef).__name__}: {str(_e_sef)[:160]}")
         # >>> SAMPLE_SEX_FIRST (2026-12-11): the sample's sex, read from its own molecules, is the first block of every bundle
         import stage_q0_intake as _Q0s
         o = _Q0s.sex_first(o)

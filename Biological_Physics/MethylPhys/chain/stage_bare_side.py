@@ -212,6 +212,8 @@ def read(C, ref, loose_share, uu_units, pileup_mask, min_calls=20, eps_unit=None
         if k.sum() > len(set(key[k])) + 1:
             keys = sorted(set(key[k])); X = np.column_stack([(key[k] == kk).astype(float) for kk in keys] + [np.log(hm[k])]); w = np.sqrt(cor[k])
             t = float(np.linalg.lstsq(X * w[:, None], np.log(cor[k] / go[k]) * w, rcond=None)[0][-1])
+            try: out["t_se"] = float(np.sqrt(np.linalg.inv((X * (w * w)[:, None]).T @ X)[-1, -1]))   # SE-FOR-ALL: counting variance 1/count per row (stage_se_fill widens it)
+            except Exception: pass
     out["t"] = t
     if "kappa" in out and np.isfinite(t): out["eraser_share"] = 1 + t - out["kappa"]
     return out

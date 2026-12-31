@@ -567,7 +567,7 @@ def entropy_core(beta, e, rank):
     if n < 2: return dict(status="NOT_RUN", reason=f"fewer than {2 * BLOCK} sites read")
     hb, he = _H(beta[o][:n * BLOCK]).reshape(n, BLOCK).mean(1), _H(e[o][:n * BLOCK]).reshape(n, BLOCK).mean(1); R = hb.mean() / he.mean()
     return dict(status="OK", sites=int(n * BLOCK), ratio=round(float(R), 5), ratio_se=round(float(np.sqrt(np.var(hb - R * he, ddof=1) / n) / he.mean()), 5),
-                mean_H_sample_bits=round(float(hb.mean()), 5), mean_H_expected_bits=round(float(he.mean()), 5), law_value=1.0,
+                mean_H_sample_bits=round(float(hb.mean()), 5), mean_H_sample_bits_se=round(float(hb.std(ddof=1) / np.sqrt(max(len(hb), 2))), 6), mean_H_expected_bits=round(float(he.mean()), 5), law_value=1.0,
                 rule=f"mean H(beta) / mean H(e), H in bits; uncertainty over blocks of {BLOCK} sites in genome order")
 
 
