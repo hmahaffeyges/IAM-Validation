@@ -167,7 +167,7 @@ def composition(B):
     rows = []
     for c in called:
         x = sh[c]; ci = x.get("interval_95") or [None, None]; w = W.get(c) or {}
-        conf = w.get("confirmed"); rows.append([E(c), _f(x.get("share")), f"{_f(ci[0])} to {_f(ci[1])}", _f(x.get("resampled_median")),
+        conf = w.get("confirmed"); rows.append([E(c), _f(x.get("share")), f"{_f(ci[0])} to {_f(ci[1])}" + (" <small>(the share lies outside this range: not resolved from its close relatives in the atlas; their sum is firm)</small>" if x.get("resolved") is False else ""), _f(x.get("resampled_median")),
                                                 "<b class='in'>confirmed</b>" if conf else (f"<b class='out'>not confirmed</b> <small>{E((w.get('reason') or '')[:120])}</small>" if conf is False else "–")])
     cs = B.get("cell_shares") or {}; u = (cs.get("unknown_cell") or {}); bg = cs.get("background")
     ln = ((B.get("identification_prep") or {}).get("line") or {}); fb = ((B.get("fragment_channel") or {}).get("background") or {})
