@@ -38,6 +38,10 @@ pip install -r IAMCell_Instrument/chain/requirements.txt
 python3 IAMCell_Instrument/atlas/tools/fetch_atlas_v3.py ATLAS_FOLDER
 export IAMCELL_ATLAS=ATLAS_FOLDER
 
+# a whole folder of samples (IDAT pairs, .pat, coverage tables, BAM with --ref-fasta): one report per sample and reports/summary.csv
+python3 IAMCell_Instrument/chain/interface/run_folder.py MY_SAMPLES --out reports
+
+# or one sample at a time:
 # a sequenced sample, as a molecule file
 python3 IAMCell_Instrument/chain/interface/run_sample.py --pat SAMPLE.pat.gz --id S1 --out reports/S1.html
 
@@ -50,6 +54,8 @@ python3 IAMCell_Instrument/chain/interface/run_sample.py --grn S_Grn.idat.gz --r
 # every option, with its help
 python3 IAMCell_Instrument/chain/interface/run_sample.py --help
 ```
+
+`run_folder.py` finds each sample by its file name (`NAME_Grn.idat` with `NAME_Red.idat`, `NAME.pat.gz`, `NAME.cov.gz`, `NAME.bam`), reads it with the one button's defaults, keeps going when one sample is refused, and lists how every sample ended in `summary.csv`. An optional `samples.csv` in the folder (columns: name, then any of sex, age, specimen, id) passes what you know about a sample to the one button as declared.
 
 The fetch checks every archive against the record's checksums, unpacks it where the chain looks, and can be started again after a stop: it skips what is already unpacked. The chain will not read a sequenced sample on a partial atlas: it stops and names the archives still missing.
 
