@@ -324,6 +324,18 @@ def _empty_reason(B, unit):
     return "written without a value on this run" + why
 
 
+def _headline_is(B, u, p):
+    """True when the result u prints the depth-limited reading p as its own headline value (a parent result is withheld for a too-shallow
+    part of it only when that part is the value the parent prints; its other parts stay readable)."""
+    try:
+        x = resolve(B, u); y = resolve(B, p)
+        if x is None or y is None or isinstance(y, (dict, list)): return False
+        v = headline(x)[0]
+        return v is not None and float(v) == float(y)
+    except Exception:
+        return False
+
+
 def _withheld(B, r, u):
     """Why a result is not printed on this sample, or None (freeze plan E1 and D5). Decided by the sample's own evidence, never its label:
     a mixture is what the mixture check calls one (a second lineage group above its floor); on a mixture a pooled reading is not printed
@@ -339,7 +351,7 @@ def _withheld(B, r, u):
     dr = B.get("depth_readability") if isinstance(B.get("depth_readability"), dict) else {}
     for q in dr.get("readings") or []:
         p = str(q.get("path") or "").replace("/", ".")
-        if q.get("readable") is False and p and (u == p or u.startswith(p + ".") or p.startswith(u + ".")):
+        if q.get("readable") is False and p and (u == p or u.startswith(p + ".") or (p.startswith(u + ".") and _headline_is(B, u, p))):
             return f"not readable at this depth (floor {q.get('floor')} calls per CpG; this sample {dr.get('depth')})"
     return None
 
@@ -433,7 +445,7 @@ def render(bundle, out_html, catalog=None, handbook_url=HANDBOOK_URL):
                     _uk = r.get("uncertainty") or "measured"
                     _ut = ("" if (se or iv) else (" (derived from physics: exact, no measurement uncertainty)" if _uk == "derived" else " (a count)" if _uk == "count"
                            else (f" (the uncertainty of <a href='#{_anch(_uk.split(':', 1)[1])}'>{E(_uk.split(':', 1)[1])}</a>, shown beside it)" if _uk.startswith("uncertainty of:")
-                           else " (uncertainty not yet computed by the chain)")))
+                           else " (no uncertainty is computed for this reading)")))
                     parts.append(f"<p class='val'>{_fmt(v)}" + (f" ± {_fmt(se)} (SE)" if se else "") + (f"; 95 % interval {_fmt(iv[0])} to {_fmt(iv[1])}" if iv else "") + _ut + "</p>")
                     gb = gauge_block(v, se, u) if r["kind"] in ("reading on IAM's Law", "identification") else ""
                     if gb: parts.append(gb)
