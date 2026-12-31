@@ -392,9 +392,16 @@ def epicv2_calibrate(grn, red, rscript, prep="QCDPB"):
         if os.path.exists(out + ".counts"):   # the intake's detection fraction, over the probes the quality mask kept
             n0, nq, np_ = [int(x) for x in open(out + ".counts").read().split("\n")[1].split(",")]
             det = dict(probes=n0, quality_masked=nq, failed_detection=np_ - nq, detected_fraction=round(1 - (np_ - nq) / max(n0 - nq, 1), 5))
-        sx = open(out + ".sex").read().strip().upper() if os.path.exists(out + ".sex") else None
-        sx = {"MALE": "M", "FEMALE": "F"}.get(sx, None)
-        return b, {"calibrator": f"SeSAMe: {used}", "n_v2_probes_detected": n_v2, "inferred_sex": sx, "n_cpg_v1_names": int(len(b)),
+        sx, sxr = None, None   # the earlier arrays' sex rule on the array's own chrX and chrY probe signal (stage_epicv2_sesame.R writes the medians)
+        raw = open(out + ".sexint").read().strip() if os.path.exists(out + ".sexint") else "NA (no sex signal written)"
+        try:
+            lx, ly, nx, ny = [float(x) for x in raw.split(",")]
+            import stage_0_intake as _s0; sx = _s0.predict_sex(lx, ly)
+            sxr = dict(log2_x_median=round(lx, 4), log2_y_median=round(ly, 4), y_minus_x=round(ly - lx, 4), n_chrx_probes=int(nx), n_chry_probes=int(ny),
+                       rule=f"F if log2 median chrY signal minus log2 median chrX signal < {_s0.SEX_GETSEX_CUTOFF:g}, else M (the earlier arrays' rule), over the probes SeSAMe's quality mask keeps")
+        except Exception:
+            sxr = dict(reason=raw[:300])
+        return b, {"calibrator": f"SeSAMe: {used}", "n_v2_probes_detected": n_v2, "inferred_sex": sx, "sex_signal": sxr, "n_cpg_v1_names": int(len(b)),
                    "collapse": "replicate EPIC v2 probes of one CpG averaged into the EPIC v1 name", "detection": det}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
