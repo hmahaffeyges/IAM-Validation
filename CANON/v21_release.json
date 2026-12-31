@@ -1,5 +1,5 @@
 {
- "_rule": "Atlas v2.1 release checklist (author, 2026-10-14): every deliverable, where it must be (repo, S3, Zenodo), and whether it is required. CANON/v21_release.py checks each place by code and writes V21_RELEASE_CHECKLIST.md; the Zenodo upload refuses while any required box is open. A Zenodo box is ticked only from the deposit's own file list after upload.",
+ "_rule": "Atlas v2.1 release checklist (author, 2026-10-14): every deliverable, where it must be (repo, S3, Zenodo), and whether it is required. retired/CANON/v21_release.py checks each place by code and writes V21_RELEASE_CHECKLIST.md; the Zenodo upload refuses while any required box is open. A Zenodo box is ticked only from the deposit's own file list after upload.",
  "items": [
   {
    "id": "R01",
@@ -243,7 +243,7 @@
    "what": "Run script and readiness board, with the launch guard",
    "repo": [
     "Biological_Physics/MethylPhys/doors/data/DEV_ATLAS_V21_01/box/run_v21.sh",
-    "Biological_Physics/MethylPhys/V21_READINESS.md"
+    "retired/Biological_Physics/MethylPhys/V21_READINESS.md"
    ],
    "s3": [],
    "zenodo": "code/",

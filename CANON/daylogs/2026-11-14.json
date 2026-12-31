@@ -283,6 +283,28 @@
      "record": "CANON/TEST_DESIGN_CHECKLIST.md"
     }
    ]
+  },
+  {
+   "kind": "also",
+   "heading": "Also worked this day (from the development log)",
+   "lead": "Threads committed to the development log this day that the summary above did not name; each is recorded there in full under the same heading.",
+   "entries": [
+    {
+     "title": "OTH-070: the release check passes, 34 of 34",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "OTH-074: the home page centered on the newest result and the atlases; device columns off the public pages",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "PHY-089: the C-score's healthy value and band from independence (statistics, not IAM's Law)",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    }
+   ]
   }
  ],
  "corrected": "2026-11-16: the open items were rewritten without private-domain material, and the day's book, canon, Decoder, gate and cosmology work added from the day's record."

@@ -310,6 +310,63 @@
      "record": "CANON/daylog.py"
     }
    ]
+  },
+  {
+   "kind": "also",
+   "heading": "Also worked this day (from the development log)",
+   "lead": "Threads committed to the development log this day that the summary above did not name; each is recorded there in full under the same heading.",
+   "entries": [
+    {
+     "title": "Atlas v2.1 release checklist",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Twin gate failure explained and fixed (jobs 5115bd05, 89286db7, f27327c9)",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Checkpoints, and the twin job rerun (job 178c64ed)",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Atlas v2.1 decision 17: two half-atlases, and the maps on the checklist",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Half split, step 1: donors identified by DNA (job 415c5736, running)",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "The guidebook, and the lab-term smoke run",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Genotype probes for atlas v2's arrays done (job 415c5736); transfer shape check running (job 80446c36)",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "The website had not published since 7c712b73",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "The halves rule: kinetic does the work, potential fills the space",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "The cosmic activation is a balance law",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    }
+   ]
   }
  ],
  "open_at_turnover": "The atlas v2.1 fit is running (700 blocks, finishing about 11:30 PM Pacific on 2026-10-15). Next: write and seal the Loyfer and Moss use tests; steps 1 to 3 on paper before DEV-BACKBONE-01 runs; the island-side counts for the tumor pairs (not saved; recovery needs the raw files).",

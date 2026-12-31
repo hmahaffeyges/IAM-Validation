@@ -1020,13 +1020,13 @@
     "native": "IAM-A",
     "formula": "IAM-A = eps / eps_pred(L), each sample against its own line (commissioned, band v1 0.779-1.055) UPDATED 2026-11-16: healthy types sit at fixed A (one command, 31 atlas libraries): neurons 0.77-0.85 to striated muscle 1.04-1.07; no rise with donor age in non-dividing types; the band v1 is CD8 T's (register A8 open).",
     "status": "derived",
-    "source": "Biological_Physics/MethylPhys/doors/COMMISSIONING_NOTE_IAMA.md; Biological_Physics/MethylPhys/COMMISSIONING_REPORT.md"
+    "source": "Biological_Physics/MethylPhys/doors/COMMISSIONING_NOTE_IAMA.md; retired/Biological_Physics/MethylPhys/COMMISSIONING_REPORT.md"
    },
    "cells_meta": {
     "native": "Met-A and the C-Score",
     "formula": "Met-A = reading / healthy of the same kind (commissioned); the C-Score reads how Met-A's departures cluster along the genome (commissioned, upper limit 1.152)",
     "status": "derived",
-    "source": "Biological_Physics/MethylPhys/COMMISSIONING_REPORT.md"
+    "source": "retired/Biological_Physics/MethylPhys/COMMISSIONING_REPORT.md"
    }
   },
   {

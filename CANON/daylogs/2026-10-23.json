@@ -322,6 +322,18 @@
      "record": "Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md"
     }
    ]
+  },
+  {
+   "kind": "also",
+   "heading": "Also worked this day (from the development log)",
+   "lead": "Threads committed to the development log this day that the summary above did not name; each is recorded there in full under the same heading.",
+   "entries": [
+    {
+     "title": "Smoking and aging replays (OTH-082, DEV-REPLICATE-01 R2, R3)",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    }
+   ]
   }
  ],
  "open_at_turnover": "Open: Group-A's reproduction through the one command (GRP-004); the plasma arrays (GRP-016); the firm-rate human timing sample (PHY-006); information sphere test 11 (ATL-046); each cell's healthy spread (GRP-015, exploration 8).",

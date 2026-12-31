@@ -134,7 +134,11 @@ def pacific_heads():
         elif l.startswith("\t### "):
             day = datetime.datetime.fromtimestamp(t, PT).date().isoformat() if t else datetime.datetime.now(PT).date().isoformat()
             m = re.match(r"\t### (\d{4}-\d{2}-\d{2}) . (.+)$", l)
-            if m and "Day summary" not in m.group(2): out.append((day, m.group(1), m.group(2).strip()))
+            if m and "Day summary" not in m.group(2):
+                # a heading re-committed in a later bulk edit keeps blame's later date; when blame's day is more than one day from the
+                # date written in the heading, the heading's own date is the day it was worked (a UTC heading is at most one day off)
+                if abs((datetime.date.fromisoformat(day) - datetime.date.fromisoformat(m.group(1))).days) > 1: day = m.group(1)
+                out.append((day, m.group(1), m.group(2).strip()))
     return out
 
 def today_pt():

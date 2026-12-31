@@ -158,7 +158,7 @@
  "F01": {
   "repo": {
    "Biological_Physics/MethylPhys/doors/data/DEV_ATLAS_V21_01/box/run_v21.sh": false,
-   "Biological_Physics/MethylPhys/V21_READINESS.md": true
+   "retired/Biological_Physics/MethylPhys/V21_READINESS.md": true
   },
   "s3": {},
   "zenodo": null,

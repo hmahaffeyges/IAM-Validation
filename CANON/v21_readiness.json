@@ -1,5 +1,5 @@
 {
- "_rule": "Readiness of the atlas v2.1 run and its gift package (author, 2026-10-13: 'ready to run, nothing missed, everything sealed before, fully replicable at every value'). Each item is met only when its files exist in the repository and their stated checks pass; nothing here is ticked by hand. CANON/v21_readiness.py writes V21_READINESS.md from this file; --launch refuses unless every before_launch item is met, and run_v21.sh calls it first.",
+ "_rule": "Readiness of the atlas v2.1 run and its gift package (author, 2026-10-13: 'ready to run, nothing missed, everything sealed before, fully replicable at every value'). Each item is met only when its files exist in the repository and their stated checks pass; nothing here is ticked by hand. retired/CANON/v21_readiness.py writes V21_READINESS.md from this file; --launch refuses unless every before_launch item is met, and run_v21.sh calls it first.",
  "items": [
   {
    "id": "L1",

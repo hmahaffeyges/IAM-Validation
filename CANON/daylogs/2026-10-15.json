@@ -380,6 +380,73 @@
      "record": "FOUR_DOMAINS.md"
     }
    ]
+  },
+  {
+   "kind": "also",
+   "heading": "Also worked this day (from the development log)",
+   "lead": "Threads committed to the development log this day that the summary above did not name; each is recorded there in full under the same heading.",
+   "entries": [
+    {
+     "title": "DEV-ERASE-01 NOT MET (primary units read once)",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Atlas v2.1 fit moves to on-demand",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Strict transfer design 1 NOT MET before any fit; design 2 committed",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Planted strict test: false start",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "L21 design 2 planted test NOT MET (run once): the flat curve is not the cause",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Diagnostic 2 run 1: the anchored transfer fixes the mixing on real data",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Smooth transfer (PCHIP) built; one check stated two ways",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Smooth transfer on 60 real loci: faster, not fixed",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Diagnostic 3: the curve is not the cause",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Diagnostic 4: the scatter term is not the cause",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Diagnostic 5: two causes, one found",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    },
+    {
+     "title": "Atlas v2.1 fitted in mode v21inv",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    }
+   ]
   }
  ],
  "open_at_turnover": "Running at midnight: the atlas v2.1 fit (512 of 700 blocks); the Hansen healthy B-cell alignment (DEV-SECONDLAB-02, run 4). Next: count Hansen through the chain with the sample-shape check first, then the second-laboratory rule; the bit translation tables.",

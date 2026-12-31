@@ -1,5 +1,5 @@
 {
- "_rule": "The researcher package on the front page (author 2026-10-20: 'I can just email a web address to any researcher ... THAT is where they see the researcher package with ALL their information linked and an option to download the entire thing'). build_home.py renders, first after the header: the introduction (Biological_Physics/MethylPhys/INTRODUCTION.md, each section collapsible), the nine reproduction tests (reproduce/tests.json and verified.json), and the downloads below. A Zenodo record is listed only once it is published; add the package record here when its DOI is minted. Edit here only.",
+ "_rule": "The researcher package on the front page (author 2026-10-20: 'I can just email a web address to any researcher ... THAT is where they see the researcher package with ALL their information linked and an option to download the entire thing'). build_home.py renders, first after the header: the introduction (retired/Biological_Physics/MethylPhys/INTRODUCTION.md, each section collapsible), the nine reproduction tests (reproduce/tests.json and verified.json), and the downloads below. A Zenodo record is listed only once it is published; add the package record here when its DOI is minted. Edit here only.",
  "title": "The IAM researcher package",
  "lead": "Everything a researcher needs to read, run and rebuild IAM's instruments, on this page: the introduction, the {N} results rebuilt from public data with one command each, and the package to download.",
  "clone": [
@@ -33,19 +33,19 @@
  "documents": [
   [
    "Questions and answers for researchers",
-   "Biological_Physics/MethylPhys/QUESTIONS_AND_ANSWERS.md"
+   "retired/Biological_Physics/MethylPhys/QUESTIONS_AND_ANSWERS.md"
   ],
   [
    "What is in the package",
-   "Biological_Physics/MethylPhys/RESEARCHER_PACKAGE.md"
+   "retired/Biological_Physics/MethylPhys/RESEARCHER_PACKAGE.md"
   ],
   [
    "The instrument catalogue",
-   "Biological_Physics/MethylPhys/INSTRUMENTS.md"
+   "retired/Biological_Physics/MethylPhys/INSTRUMENTS.md"
   ],
   [
    "The commissioning report",
-   "Biological_Physics/MethylPhys/COMMISSIONING_REPORT.md"
+   "retired/Biological_Physics/MethylPhys/COMMISSIONING_REPORT.md"
   ],
   [
    "The A-score database: every sample each instrument has read",

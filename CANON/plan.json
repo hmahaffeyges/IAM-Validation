@@ -1,5 +1,5 @@
 {
- "_rule": "The order of work (author 2026-10-16: one source per fact). Each item names its Master Testing Manifest rows; Biological_Physics/MethylPhys/COMMISSIONING_PLAN.md is generated from this order and the rows' live status and next step by CANON/plan_md.py. Edit the order here; edit a row's state in the manifest.",
+ "_rule": "The order of work (author 2026-10-16: one source per fact). Each item names its Master Testing Manifest rows; retired/Biological_Physics/MethylPhys/COMMISSIONING_PLAN.md is generated from this order and the rows' live status and next step by retired/CANON/plan_md.py. Edit the order here; edit a row's state in the manifest.",
  "mandate": "The first commissioned chain is built (IAM-Atlas v2.1, IAM-Deconvolver, Met-A, C-Score, IAM-A). What remains is the researcher package (report, showcase runs, SOP, Zenodo, the book audit). Every step is a manifest row, runs synthetic first, writes its rule before its data, runs through the chain, and is pushed through the gate. A working document: not shown on the public site.",
  "items": [
   {
@@ -505,7 +505,7 @@
      "status": "running",
      "what": "The chain workflow document (Phase H, 60.16): Parts A to I drafted from the code and the Decoder (CHAIN_WORKFLOW_DRAFT.md), every physics value and important number only from the canon (CANON/canon_fill.py tokens, author 2026-11-06); the same-laboratory box (D4, G3) from the Johns Hopkins test's result",
      "next": "fill D4 and G3 from the Johns Hopkins CD4 and tissue results when scored; then the visual flowchart (60.16) drawn from the finished draft",
-     "record": "Biological_Physics/MethylPhys/CHAIN_WORKFLOW_DRAFT.md"
+     "record": "retired/Biological_Physics/MethylPhys/CHAIN_WORKFLOW_DRAFT.md"
     },
     {
      "id": "61.2",
@@ -840,7 +840,7 @@
      "date": "2026-10-23",
      "status": "built",
      "what": "Protocol, the ledger (CANON/blind_studies.json, BLIND_STUDIES.md) and blind_prep.py; 14 studies, 1,313 arrays listed by accession only; 23 rare designs reserved",
-     "record": "Biological_Physics/MethylPhys/BLIND_STUDIES.md",
+     "record": "retired/Biological_Physics/MethylPhys/BLIND_STUDIES.md",
      "next": "enter each study's reading as it lands, then its published finding and verdict"
     },
     {
@@ -952,7 +952,7 @@
    ],
    "status": "done",
    "done_date": "2026-10-19",
-   "record": "Biological_Physics/MethylPhys/reproduce/verified.json"
+   "record": "retired/Biological_Physics/MethylPhys/reproduce/verified.json"
   },
   {
    "task": "Manifest: the 14 record names that do not exist (TODO.md in 56 rows, old_val_datasets.csv in 52, candidate_datasets_2026-10-13.csv in 12, and 11 single ones) repointed to the record that holds the fact, or marked never committed",
@@ -998,7 +998,7 @@
    ],
    "status": "done",
    "done_date": "2026-10-19",
-   "record": "CANON/plan_md.py"
+   "record": "retired/CANON/plan_md.py"
   },
   {
    "task": "Instrument catalogue (INSTRUMENTS.md): each instrument entry cites its commissioning note and runtime matrices, and every number it prints is found in them (each entry now names its commissioning record, shown on INSTRUMENTS.md; tested: a planted number is refused)",
@@ -1233,7 +1233,7 @@
    ],
    "status": "done",
    "done_date": "2026-10-22",
-   "record": "Biological_Physics/MethylPhys/reproduce/verified.json"
+   "record": "retired/Biological_Physics/MethylPhys/reproduce/verified.json"
   },
   {
    "task": "When AWS returns: clean-clone check of the chain after the report's American-spelling change (gray), and the example reports rebuilt",
@@ -1539,7 +1539,7 @@
    ],
    "status": "done",
    "done_date": "2026-10-21",
-   "record": "Biological_Physics/MethylPhys/reproduce/verified.json"
+   "record": "retired/Biological_Physics/MethylPhys/reproduce/verified.json"
   },
   {
    "task": "450K arrays read by the chain (author 2026-10-21: 'What would it take for us to get the 450K working? ... after the self tare test'). After DEV-SELFTARE-03: (1) the 450K self-tare rebuilt by the relative rule; (2) GSE224807 (spent) re-read as a diagnosis of the slide offset that failed bar 2b of DEV-METAA-450K-01; (3) a sealed test on an unspent 450K healthy whole-blood set with several healthy arrays per slide and raw IDATs, by the bars already written; (4) each instrument's site coverage on 450K (C-Score, Deconvolver, Group-A); (5) the 450K refusal lifted, release checks, Decoder and Operator Guide. | 2026-10-22 (read and flag): run_sample.py now runs the atlas readers on a 450K array (the IAM-Deconvolver, Met-A for each cell, the globe), flagged development, while the commissioned Met-A and C-Score stay refused until a 450K neutrophil reference passes; checked on a 480,000-site values vector (code path only, not a real 450K array). Next: a real spent 450K array with raw IDATs through Stage 1.",
@@ -2041,7 +2041,7 @@
      "date": "2026-10-22",
      "status": "done",
      "what": "Instrument catalogue, line by line (author 2026-10-22): update stale entries; review every candidate instrument (some started, in development or commissioned) for its true status and for deployment; add the globes (address sky sphere, Globe Explorer, per-cell change layers) and the information sphere (in development, explained in full); add the C-Score family (38.5)",
-     "record": "Biological_Physics/MethylPhys/INSTRUMENTS.md (generated from CANON/catalogue.json and CANON/instruments.json)"
+     "record": "retired/Biological_Physics/MethylPhys/INSTRUMENTS.md (generated from CANON/catalogue.json and CANON/instruments.json)"
     },
     {
      "id": "39.14",

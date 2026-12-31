@@ -152,9 +152,7 @@ if _mf.returncode:
     _ml = [l.strip() for l in (_mf.stdout + _mf.stderr).split("\n") if l.strip() and not l.strip().startswith("manifest:")]
     fail += ["[manifest] " + l for l in _ml] or ["[manifest] the check could not run"]
 
-# Atlas v2.1 readiness board (2026-10-13): computed from the repository, never ticked by hand; the box run's launch guard is the same code
-_vr = subprocess.run([sys.executable, "CANON/v21_readiness.py", "--check"], capture_output=True, text=True)
-if _vr.returncode: fail.append("[v21_readiness] " + ((_vr.stdout + _vr.stderr).strip().split("\n")[-1] or "the check could not run"))
+# The atlas v2.1 readiness board and release checklist are retired with the release (retired/CANON); the atlas is on Zenodo
 
 # Cell names exactly as the source atlases recorded them (2026-10-13): GEO snapshot unchanged, every atlas sample found, outputs rebuild
 _cn = subprocess.run([sys.executable, "Biological_Physics/MethylPhys/doors/data/DEV_ATLAS_V21_01/cell_names_v21.py", "check"], capture_output=True, text=True)
@@ -167,14 +165,6 @@ if _bc.returncode: fail += ["[box_code] " + l.strip() for l in (_bc.stdout + _bc
 # Four-domain schematic (author, 2026-10-14): FOUR_DOMAINS.md generated from CANON/four_domains.json, never by hand
 _fd = subprocess.run([sys.executable, "CANON/four_domains.py", "--check"], capture_output=True, text=True)
 if _fd.returncode: fail.append("[four_domains] " + ((_fd.stdout + _fd.stderr).strip().split("\n")[-1] or "the check could not run"))
-
-# Atlas v2.1 release checklist (author, 2026-10-14): generated, never by hand; any v2.1 release script must ask --ready before uploading
-_rl = subprocess.run([sys.executable, "CANON/v21_release.py", "--check"], capture_output=True, text=True)
-if _rl.returncode: fail.append("[v21_release] " + ((_rl.stdout + _rl.stderr).strip().split("\n")[-1] or "the check could not run"))
-import glob as _g
-for _f in _g.glob("Biological_Physics/MethylPhys/doors/data/DEV_ATLAS_V21_01/release/*.py"):
-    if "v21_release.py" not in open(_f, encoding="utf-8").read() or "--ready" not in open(_f, encoding="utf-8").read():
-        fail.append(f"[v21_release] {_f} uploads without first calling CANON/v21_release.py --ready")
 
 if fail:
     print(f"status_check: REFUSED ({len(fail)})\n  " + "\n  ".join(fail[:40])); sys.exit(1)

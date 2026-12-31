@@ -273,6 +273,18 @@
      "record": "CANON/compile_check.py"
     }
    ]
+  },
+  {
+   "kind": "also",
+   "heading": "Also worked this day (from the development log)",
+   "lead": "Threads committed to the development log this day that the summary above did not name; each is recorded there in full under the same heading.",
+   "entries": [
+    {
+     "title": "Documents (OTH-072)",
+     "status": "record",
+     "what": "Recorded in full in the development log (Biological_Physics/MethylPhys/METHYLPHYS_DEVELOPMENT_LOG.md) under this heading."
+    }
+   ]
   }
  ],
  "off_page_rows": [],
