@@ -12,8 +12,8 @@ This folder is the instrument: the program that reads a DNA methylation sample o
 |---|---|---|
 | [`atlas/tools/`](atlas/tools) | fetching the sequencing atlas v3 from Zenodo and checking every file; the array atlas's sky maps | 3 |
 | [`atlas/v2.1/`](atlas/v2.1) | IAM-Atlas v2.1, the array atlas, with its posteriors and 95 % intervals | 18 |
-| [`chain/`](chain) | the program: every stage of intake, identification and measurement | 307 |
-| [`chain/interface/`](chain/interface) | the one command that runs a sample (run_sample.py) and the report builders | 19 |
+| [`chain/`](chain) | the program: every stage of intake, identification and measurement | 308 |
+| [`chain/interface/`](chain/interface) | the one command that runs a sample (run_sample.py) and the report builders | 20 |
 | [`chain/Runtime Matrices/`](chain/Runtime%20Matrices) | the frozen reference files the chain reads (listed below) | 182 |
 | [`chain/tools/`](chain/tools) | checking and building tools: the planted checks, the chain trace, the reference builders | 7 |
 | [`doors/data/DEV_ATLAS_V21_01/`](doors/data/DEV_ATLAS_V21_01) | the transfer between the array scale and the sequencing scale | 4 |
