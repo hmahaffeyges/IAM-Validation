@@ -6,6 +6,11 @@
  "iamv_cell_button": "Go to IAMCell",
  "iamv_repo": "This repository holds the book and its build, and the physics behind it: cosmology, and quantum and particle physics. The cell instrument, its atlases and its tests live in IAMCell; researchers who want to read their own samples should start there.",
  "iamv_author": "Heath W. Mahaffey, IAMPerformance (independent research).",
+ "iamv_support": "This research is independent, with no institutional or company funding. It is one person's work, not a company or a charity: support through the fundraiser is a personal gift, is not tax-deductible, and nothing here is for sale.",
+ "iamv_support_title": "Help fund early cancer detection research, built in public",
+ "iamv_support_url": "https://www.gofundme.com/f/help-fund-early-cancer-detection-research-built-in-public",
+ "iamv_contact": "Questions, critiques and offers to collaborate are welcome:",
+ "iamv_email": "hmahaffeyges@gmail.com",
  "cell_url": "https://github.com/hmahaffeyges/IAMCell",
  "links": {
   "read": "https://hmahaffeyges.github.io/IAM-Validation/read/",

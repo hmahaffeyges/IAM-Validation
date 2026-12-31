@@ -24,6 +24,16 @@ IAMCell is the instrument that reads cells with IAM's Law. It reads one DNA meth
 | IAMCell array atlas v2.1 | [10.5281/zenodo.23441999](https://doi.org/10.5281/zenodo.23441999) |
 | IAMCell sequencing atlas v3 | [10.5281/zenodo.25001829](https://doi.org/10.5281/zenodo.25001829) |
 
+## Support this work
+
+This research is independent, with no institutional or company funding. It is one person's work, not a company or a charity: support through the fundraiser is a personal gift, is not tax-deductible, and nothing here is for sale.
+
+**[Help fund early cancer detection research, built in public](https://www.gofundme.com/f/help-fund-early-cancer-detection-research-built-in-public)** (GoFundMe)
+
+## Contact
+
+Questions, critiques and offers to collaborate are welcome: [hmahaffeyges@gmail.com](mailto:hmahaffeyges@gmail.com)
+
 ## This repository
 
 This repository holds the book and its build, and the physics behind it: cosmology, and quantum and particle physics. The cell instrument, its atlases and its tests live in IAMCell; researchers who want to read their own samples should start there.
