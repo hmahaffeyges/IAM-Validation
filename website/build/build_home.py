@@ -30,6 +30,9 @@ def page():
             f'<h2>The book</h2><p><a href="read/">Read it online</a> · <a href="pdf/IAMs_Law_and_Order.pdf">PDF</a> · '
             f'<a href="epub/IAMs_Law_and_Order.epub">EPUB for Apple Books</a> · <a href="{E(K["latex"])}">LaTeX source</a></p>'
             f'<h2>Records on Zenodo</h2><table>{doi}</table>'
+            f'<h2>Support this work</h2><p>{E(T["iamv_support"])}</p>'
+            f'<p><a class="go" style="background:#1f6feb" href="{E(T["iamv_support_url"])}">{E(T["iamv_support_title"])}</a> (GoFundMe)</p>'
+            f'<h2>Contact</h2><p>{E(T["iamv_contact"])} <a href="mailto:{E(T["iamv_email"])}">{E(T["iamv_email"])}</a></p>'
             f'<h2>This repository</h2><p>{E(T["iamv_repo"])}</p>'
             f'<p><a href="https://github.com/hmahaffeyges/IAM-Validation">IAM-Validation on GitHub</a></p>'
             f'<p class="sub">{E(T["iamv_author"])}</p></main></body></html>\n')
