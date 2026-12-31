@@ -2112,7 +2112,7 @@ def _b10_acc_C(isolated):
 
 _B10_Y = dict(chapter='ch:sky', part=6, file='part6/p6_16_sky')
 DATA_FILES['Biological_Physics/MethylPhys/doors/PROC_AML_SERIAL_01_OUTCOME.md'] = 'PROC-AML-SERIAL-01 outcome: bars S1-S5 (S5: same-person remission pairs)'   # 3 kB
-DATA_FILES['Biological_Physics/MethylPhys/STATUS.md'] = 'plan and commissioning record'
+DATA_FILES['retired/Biological_Physics/MethylPhys/STATUS.md'] = 'plan and test record (kept in retired/)'
 DATA_FILES['Biological_Physics/MethylPhys/archive/history_2026-10-16/STATUS_to_2026-10-15.md'] = 'STATUS.md as it stood to 2026-10-15, archived 2026-10-16: holds the Stage 1 calibration record of E-MTAB-7309'
 
 # helpers of the part6/p6_17_serial checks

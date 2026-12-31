@@ -1,0 +1,30 @@
+{
+ "iamv_title": "IAM's Law and Order",
+ "iamv_subtitle": "The Actualization of Reality: the cost of recording it, and the price of maintaining it.",
+ "iamv_lead": "One law of physics, read from the qubit to the genome to the cosmic horizon. IAM is a model of how reality begins with a bit and the cost that comes with it: how information and entropy keep their balance, the thermodynamics of informational fidelity.",
+ "iamv_cell": "IAMCell is the instrument that reads cells with IAM's Law. It reads one DNA methylation sample alone, with no control group and no cohort: Illumina arrays (450K, EPIC v1, EPIC v2) and sequencing (molecule files, coverage tables, aligned reads), with one button. Each reading is printed with its uncertainty and its operating range, and the tests run on public data are in the repository with every step needed to repeat them.",
+ "iamv_cell_button": "Go to IAMCell",
+ "iamv_repo": "This repository holds the book and its build, and the physics behind it: cosmology, and quantum and particle physics. The cell instrument, its atlases and its tests live in IAMCell; researchers who want to read their own samples should start there.",
+ "iamv_author": "Heath W. Mahaffey, IAMPerformance (independent research).",
+ "cell_url": "https://github.com/hmahaffeyges/IAMCell",
+ "links": {
+  "read": "https://hmahaffeyges.github.io/IAM-Validation/read/",
+  "pdf": "https://hmahaffeyges.github.io/IAM-Validation/pdf/IAMs_Law_and_Order.pdf",
+  "epub": "https://hmahaffeyges.github.io/IAM-Validation/epub/IAMs_Law_and_Order.epub",
+  "latex": "https://github.com/hmahaffeyges/IAM-Validation/releases/download/v1.0.0/IAMs_Law_and_Order_LaTeX_source_v1.0.0.zip"
+ },
+ "doi": [
+  [
+   "The book",
+   "10.5281/zenodo.23151068"
+  ],
+  [
+   "IAMCell array atlas v2.1",
+   "10.5281/zenodo.23441999"
+  ],
+  [
+   "IAMCell sequencing atlas v3",
+   "10.5281/zenodo.25001829"
+  ]
+ ]
+}

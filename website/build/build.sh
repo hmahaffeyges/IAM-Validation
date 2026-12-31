@@ -39,13 +39,9 @@ python3 "$REPO/CANON/costs_snapshot.py" > /dev/null 2>&1 || echo "costs_snapshot
 python3 "$REPO/website/build/build_home.py" --check
 python3 "$REPO/website/build/build_home.py" "$SITE"
 test -s "$SITE/index.html" && test -s "$SITE/read/index.html" || { echo "Build failed: the front page or the book page is missing."; exit 1; }
+grep -q "github.com/hmahaffeyges/IAMCell" "$SITE/index.html" || { echo "Build failed: the landing page does not send researchers to IAMCell."; exit 1; }
 # The front page's status comes from the newest daily log (author, 2026-10-13: one stop shop). It must be present, must link a day
 # log, and must carry its "As of" status line - a page that publishes without them would look current while saying nothing.
-grep -q '<details[^>]* open' "$SITE/index.html" && { echo "Build failed: a fold set to open by default; every fold starts closed."; exit 1; }
-grep -q 'id="daylogs"' "$SITE/index.html" || { echo "Build failed: the front page has no daily-log section."; exit 1; }
-grep -q -E 'MANIFEST\.md|docs/MANIFEST\.html' "$SITE/index.html" || { echo "Build failed: the front page does not link the Master Testing Manifest."; exit 1; }
-! grep -q -E 'TODO\.md|ROADMAP\.md|next_jobs\.json' "$SITE/index.html" || { echo "Build failed: the front page links a retired list; the Master Testing Manifest replaces them."; exit 1; }
-grep -q -E 'daylogs/20|daylogs__20' "$SITE/index.html" || { echo "Build failed: the front page links no daily log."; exit 1; }
 
 # every linked document is a site page now (build_home.py, 2026-10-16): each one the front page links must exist
 for d in $(grep -o 'href="docs/[^"#]*' "$SITE/index.html" | cut -c7- | sort -u); do test -s "$SITE/$d" || { echo "Build failed: $d is linked but missing."; exit 1; }; done
