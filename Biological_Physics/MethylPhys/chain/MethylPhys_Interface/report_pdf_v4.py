@@ -25,7 +25,7 @@ S = {k: ParagraphStyle(k, fontName="DV", **v) for k, v in dict(
 def P(t, st="body"):
     t = html.unescape(str(t)).replace("<sup>", "<super>").replace("</sup>", "</super>")
     t = re.sub(r"<(?!/?(b|i|sub|super|br/?)\b)[^>]+>", "", t)   # only the tags reportlab understands
-    return Paragraph(t, S[st])
+    return Paragraph(__import__('public_wording').scrub(t), S[st])   # PUBLIC-WORDING (2026-12-31)
 
 def _img(path, w=7.0):
     if not path or not os.path.exists(path): return None
@@ -130,7 +130,7 @@ S.update({k: ParagraphStyle(k, **{"fontName": "DV", **v}) for k, v in dict(
     key=dict(fontSize=6.4, leading=8.0, textColor=SUB)).items()})
 def _cellp(x, st="cell"):
     t = html.escape(str(x)).replace("\n", "<br/>")
-    return Paragraph(t, S[st])
+    return Paragraph(__import__('public_wording').scrub(t), S[st])   # PUBLIC-WORDING (2026-12-31)
 def blocks_to_flowables(K, width_in=7.3):
     """report_v4 blocks -> reportlab flowables (one renderer for the one-button report and the researcher report)."""
     out = []

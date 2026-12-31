@@ -2112,7 +2112,11 @@ def main():
     try: import stage_depth_readability as _SDR; o["depth_readability"] = _SDR.read(o)   # DEPTH-ABSTAIN: each reading against its measured depth floor
     except Exception as _e: o["depth_readability"] = dict(status="ERROR", reason=f"{type(_e).__name__}: {_e}"[:200])
     _maintenance_block(o)   # wiring 2026-12-09 (### WIRE-MAINT): ONE maintenance reading in the block, before the report reads it
-    r = R3.build(o, a.out, typed)    # the printed report keeps the operator's typed id (author decision B, 2026-10-04)
+    import public_wording as _PW, stage_q0_intake as _Q0e   # PUBLIC-WORDING (2026-12-31): no status labels; the sex on the sample page on every route
+    if not (o.get("sex_reading") or {}).get("read_sex") and not (o.get("sample_sex") or {}).get("read"):
+        try: o["sample_sex"] = _Q0e.sex_first(o)["sample_sex"]
+        except Exception: pass
+    r = R3.build(_PW.scrub_obj(o, keys=False), a.out, typed)    # the printed report keeps the operator's typed id (author decision B, 2026-10-04)
     try:   # build 2026-12-11 (row S02): the report safeguards on the rendered report (claim scan, development labels, scope, red flags), into the bundle
         import stage_report_safeguards as _RSG
         o["report_safeguards"] = _RSG.read(o, open(a.out, encoding="utf-8").read()) if a.out and os.path.exists(a.out) else dict(status="NOT_RUN", reason="no rendered report")
@@ -2196,6 +2200,12 @@ def main():
         row = _redact(row, typed, hid)
         with open(led, "a", encoding="utf-8") as fh: fh.write(_json.dumps(row, default=str) + "\n")
         print(f"report: {r['out']} | bundle: {bundle_path} | evidence ledger: {led} (one row appended)")
+        try:   # PUBLIC-WORDING (2026-12-31): every page and table this run wrote, and the bundle, pass the wording filter last
+            import glob as _gpw; _stem = os.path.splitext(os.path.abspath(a.out))[0]; _left = 0
+            for _pf in sorted(set(_gpw.glob(_stem + '*.html') + _gpw.glob(_stem + '*.csv') + _gpw.glob(os.path.splitext(bundle_path)[0].replace('_bundle', '') + '*.html'))): _left += _PW.scrub_file(_pf)
+            _ob = _json.load(open(bundle_path)); _ob = _PW.scrub_obj(_ob); _ob['public_wording'] = dict(rule='no status labels and no barred words on any page or in the bundle', leftover=_left)
+            _json.dump(_ob, open(bundle_path, 'w'), default=str); print(f'public wording: pages and bundle filtered ({_left} left)', flush=True)
+        except Exception as _e_pw: print(f'public wording: not applied ({type(_e_pw).__name__}: {str(_e_pw)[:160]})', flush=True)
     else:
         print(f"report: {r['out']} (no bundle, no ledger row: --no-bundle)")
 

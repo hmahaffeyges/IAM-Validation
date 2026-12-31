@@ -364,7 +364,7 @@ def front(B, blocks_npz=None):
     sec("s0", S["0"]); sub("g0-1", T["0.1"])
     ix = B.get("intake") or {}; sx = B.get("sample_sex") or {}; hf = B.get("hard_failures")
     H.append(_tbl(["Sample", "Specimen", "Route", "Sex read from the DNA", "Chain commit"], [[E(B.get("sample_id") or B.get("run_id") or ""), E(B.get("specimen") or ix.get("specimen") or ""),
-              E(RH.route_of(B)), E({"M": "male", "F": "female"}.get(sx.get("read"), sx.get("read") or "unclear") + (f" (chrX/autosomes {sx['read_from'].get('chrX_over_autosomes')}, chrY/autosomes {sx['read_from'].get('chrY_over_autosomes')})" if isinstance(sx.get("read_from"), dict) else "")), E(((B.get("versions") or {}).get("chain_commit") if isinstance(B.get("versions"), dict) else "") or "–")]]))
+              E(RH.route_of(B)), E({"M": "male", "F": "female"}.get(sx.get("read"), sx.get("read") or "unclear") + ((f" (chrX/autosomes {sx['read_from'].get('chrX_over_autosomes')}, chrY/autosomes {sx['read_from'].get('chrY_over_autosomes')})" if sx['read_from'].get('chrX_over_autosomes') is not None else (" (read from the array's X- and Y-chromosome probes)" if sx['read_from'].get('array_probes') else "")) if isinstance(sx.get("read_from"), dict) else "")), E(((B.get("versions") or {}).get("chain_commit") if isinstance(B.get("versions"), dict) else "") or "–")]]))
     if hf: H.append(f"<p class='out'>Hard stops: {E(json.dumps(hf)[:300])}</p>")
     sub("g0-2", T["0.2"])
     H.append("<p><b>The cells found</b></p>" + _tbl(["Cell", "Share", "95 % interval", "Confirmed"], [[E(c), _f(sh[c].get("share")), f"{_f((sh[c].get('interval_95') or [None, None])[0])} to {_f((sh[c].get('interval_95') or [None, None])[1])}",

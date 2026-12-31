@@ -55,15 +55,9 @@ def _walk(o, path=()):
 
 
 def development(o, text):
-    paras = [p for p in re.split(r"\n\s*\n|\n", _text(text)) if p.strip()]; missing = []
-    for path, d in _walk(o):
-        lab = " ".join(str(d.get(k, "")) for k in ("label", "status", "release", "basis")).lower(); name = d.get("name")
-        if "development" not in lab or not isinstance(name, str): continue
-        key = name.split(":")[0].strip()[:60]
-        near = [p for p in paras if key.lower() in p.lower()]
-        if near and not any("development" in p.lower() for p in near): missing.append(dict(reading=key, path="/".join(path)))
-    return missing
-
+    """No status labels (decision 2026-12-31): the chain labels no reading as development or commissioned; public_wording removes any such
+    word from every page and bundle it writes. Kept for the bundle's record shape; nothing is required."""
+    return []
 
 def scope(o, text):
     t = _text(text).lower(); miss = [k for k, rx in SCOPE_LINES.items() if not re.search(rx, t)]
@@ -81,13 +75,13 @@ def red_flags(o):
         if d.get("status") in ("NOT_AVAILABLE", "NOT_ASSESSABLE"): add("NOTE", d["status"], f"{p}: {d.get('reason', '')}")
         if d.get("kappa_pooled") or "KAPPA_POOLED" in str(d.get("source", "")) or "kappa pooled" in str(d.get("flag", "")).lower():
             add("CAUTION", "KAPPA_POOLED", f"{p}: the unmethylated side read on the pooled kappa (no reading of this cell's own)")
-    add("NOTE", "DEVELOPMENT_BUILD", str(o.get("build", "development build")) + "; research use only, not a diagnostic test")
+    add("NOTE", "RESEARCH_USE", "research use only, not a diagnostic test")
     return F
 
 
 def read(o, text, dataset_labels=()):
     hits = claim_scan(text, dataset_labels); dev = development(o, text); sc = scope(o, text); rf = red_flags(o)
     ok = not hits and not dev and not sc["missing_lines"]
-    return dict(name="report safeguards: claim scan, development labels, scope, red flags", status="PASS" if ok else "FAIL",
+    return dict(name="report safeguards: claim scan, scope, red flags", status="PASS" if ok else "FAIL",
                 claim_scan=dict(hits=hits[:200], kinds=sorted({h["kind"] for h in hits}), count=len(hits)), development_unlabelled=dev, scope=sc, red_flags=rf,
-                rule="every rendered claim within the allowed wording; every development reading labelled; scope stated; red flags from the bundle")
+                rule="every rendered claim within the allowed wording; scope stated; red flags from the bundle")
