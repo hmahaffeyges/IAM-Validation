@@ -1,0 +1,84 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-30",
+ "title": "Known answers identical on the head to be frozen; every route printed and looked at; arrays fixed; the final one-button test launched",
+ "set_out": "Finish the whole planted-check suite and the known answers on the head to be frozen, print every route through the one button and look at each page, judge the array progenitor columns and the plasma mask, and launch the final one-button test.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "Ran, and how each came out",
+   "entries": [
+    {
+     "title": "Whole planted-check suite on the head to be frozen",
+     "what": "Whole planted-check suite on the head to be frozen",
+     "status": "audit",
+     "outcome": "124 of 128 checks returned; the failures were checks out of step with the restore or judged on one chance draw (W_RETIRED, W_GLOBE, W_TIMING, W_DOMAINS, W_HALVES). Each was traced and corrected in the check only; the instrument was right, and every check then passed (F787 to F789, F791).",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Known answers on the head to be frozen",
+     "what": "Known answers on the head to be frozen",
+     "status": "audit",
+     "outcome": "The seven sequencing known answers read value by value against the earlier run: of 6,000 to 8,700 numbers per bundle none moved; only the depth record, the confirmation records and machine timings differ (F790).",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Three measured offsets stated as known limits",
+     "what": "Three measured offsets stated as known limits",
+     "status": "structure",
+     "outcome": "Three offsets measured on planted data (domains within 1 %, a 0.01 share carry, a 0.12 neighbour carry, a 0.025 array curve bend) are stated once, enforced by their checks and printed in the report under the reading they concern (F792).",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Every route printed and looked at",
+     "what": "Every route printed and looked at",
+     "status": "audit",
+     "outcome": "Arrays and sequencing inputs ran to the end with a report, or stopped with a named reason where the input was damaged. The faults seen on the pages were fixed through the gate: array readings on every page, Locator places through the array key, the depth rule on the sample's own count, and the aligned-read route stopping with a reason when it reads nothing (F793, F794).",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Bone-marrow progenitor columns on arrays",
+     "what": "Bone-marrow progenitor columns on arrays",
+     "status": "diagnosis",
+     "outcome": "The six progenitor columns cannot be told apart from a mix of mature blood columns at the array markers (up to 0.24 called where none is present; planted progenitors at 0.05 and 0.10 read 0). Arrays now read without them; the limit is stated in the report and the Handbook (F795).",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Blood headline on arrays",
+     "what": "Blood headline on arrays",
+     "status": "structure",
+     "outcome": "When every cell the call finds is a blood cell, the headline shares and the per-cell readings use the six-cell blood tool (share error 0.016 on 200 outside-laboratory mixtures); the all-cell call is kept beside it (F796).",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Plasma mask on the whole-sample Law Sphere reading",
+     "what": "Plasma mask on the whole-sample Law Sphere reading",
+     "status": "diagnosis",
+     "outcome": "On six planted plasmas the mask found the planted cells in all six, and the whole-sample reading met its bar in one of six. As planned before the run, the chain is not changed before the freeze; the mixture limit is stated and named an open problem (F797).",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "EPIC v2 sex",
+     "what": "EPIC v2 sex",
+     "status": "diagnosis",
+     "outcome": "SeSAMe has no EPIC v2 sex model, so the sex was dropped. It is now read by the earlier arrays' rule on the probes the quality mask keeps, calibrated on 8 female and 6 male EPIC v2 arrays (F798).",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Final one-button test launched",
+     "what": "Final one-button test launched",
+     "status": "in progress",
+     "outcome": "Every route launched on Google spot machines on the head to be frozen, with a watcher that relaunches any recalled machine; graded the next morning (F799).",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    }
+   ]
+  }
+ ],
+ "open_at_turnover": "The final one-button test grading and its report audit; the showcase plans await approval before sealing; the plasma alignment continues; the daily backup and the midnight report."
+}
