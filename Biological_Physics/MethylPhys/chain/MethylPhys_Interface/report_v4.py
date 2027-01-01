@@ -609,7 +609,7 @@ def build_v4_retired(o, out, sid):   # the retired v4 report: off the button sin
 # from a bundle value by a named law-module function. A reading the bundle lacks is printed as 'not in this bundle', never dropped.
 NIB = "not in this bundle"
 RETIRED = re.compile(r"(?i)\b(IAM-A|Met-A|C-?Scores?|Group-A|IAM chain v4|chain v4|healthy|needlets?|Koide)\b")
-_SWAP = ((r"(?i)needlet internal linear combination \(NILC\)", "constrained internal linear combination in site space (ILC)"),
+_SWAP = ((r"\b([Ff])allopien\b", r"\1allopian"), (r"(?i)needlet internal linear combination \(NILC\)", "constrained internal linear combination in site space (ILC)"),
          (r"(?i)needlet internal linear combination", "constrained internal linear combination in site space"), (r"(?i)needlet[- ]style", "constrained ILC"),
          (r"(?i)\bneedlets?\b", "constrained ILC"), (r"\bNILC\b", "constrained ILC"),(r"\bMet-A[ -]C-?[Ss]core", "clustering of departures"), (r"\bIAM-A C-?[Ss]core", "clustering of maintenance departures"),
          (r"\bC-?[Ss]cores?\b", "clustering of departures"), (r"\bMet-A\b", "methylation entropy"), (r"\bIAM-A\b", "maintenance error rate"),

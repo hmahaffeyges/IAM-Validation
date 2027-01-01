@@ -825,7 +825,7 @@ def _law_sphere(a, cnt, o):
     if getattr(a, "out", None) and Lay is not None and U_ is not None:   # edit 208: the Law Sphere page beside the report
         try:
             import globe_viewer as GV; rec["_units"] = U_; P_ = np.load(os.path.join(LS.REF_DIR, "positions.npz")); sp_ = LS.spec(rec, Lay, {"unit": P_["unit"], "X": P_["X"]}, os.path.basename(a.out).rsplit(".", 1)[0]); rec.pop("_units", None)
-            hp = os.path.splitext(os.path.abspath(a.out))[0] + "_law_sphere.html"; open(hp, "w", encoding="utf-8").write(GV.page([GV.dedupe(sp_)], "IAM's Law Sphere", intro=sp_["about"])); rec["html"] = os.path.basename(hp)
+            hp = os.path.splitext(os.path.abspath(a.out))[0] + "_law_sphere.html"; open(hp, "w", encoding="utf-8").write(re.sub(r"\b([Ff])allopien\b", r"\1allopian", GV.page([GV.dedupe(sp_)], "IAM's Law Sphere", intro=sp_["about"]))); rec["html"] = os.path.basename(hp)
         except Exception as e: rec.pop("_units", None); rec["html_error"] = f"{type(e).__name__}: {e}"[:200]
     if getattr(a, "law_counts_out", None): LS.save_counts(a.law_counts_out, C, ref, sh, rec.get("loose_share", cnt.get("loose_share")), sample=os.path.basename(a.pat)); rec["counts_file"] = os.path.basename(a.law_counts_out)
     if getattr(a, "law_sphere_out", None) and Lay is not None:

@@ -81,7 +81,7 @@ def write(path, X, cell, sgn, size, margin, cells, cell_family, families, title,
             pos, neg = Tc[..., 0], Tc[..., 1]; ch = np.stack([pos + 0.15 * neg, 0.2 * (pos + neg), neg + 0.15 * pos], -1)
             D["chg"] = _b64((np.clip(ch, 0, 1) * 255).astype("u1"))
     html = PAGE.replace("__TITLE__", title).replace("__ABOUT__", about).replace("__DATA__", json.dumps(D))
-    open(path, "w", encoding="utf-8").write(html); return dict(sites=int(len(q)), bytes=len(html))
+    import re as _re_fl; html = _re_fl.sub(r"\b([Ff])allopien\b", r"\1allopian", html); open(path, "w", encoding="utf-8").write(html); return dict(sites=int(len(q)), bytes=len(html))
 
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>__TITLE__</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">

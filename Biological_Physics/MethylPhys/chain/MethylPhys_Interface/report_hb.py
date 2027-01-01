@@ -42,7 +42,7 @@ E = html.escape
 def _gauge_words(t):
     """The public gauge words on everything the report prints, bundle text included: left of 1 more fidelity, right of 1 less fidelity, the ceiling equal odds."""
     import re as _re
-    for a, b in ((r"(?i)\ba c[o]in[- ]flip\b", "equal odds"), (r"(?i)\bc[o]in[- ]flip\b", "equal odds"), (r"\bmore writing\b", "less fidelity"), (r"\bless writing\b", "more fidelity")): t = _re.sub(a, b, t)
+    for a, b in ((r"(?i)\ba c[o]in[- ]flip\b", "equal odds"), (r"(?i)\bc[o]in[- ]flip\b", "equal odds"), (r"\bmore writing\b", "less fidelity"), (r"\bless writing\b", "more fidelity"), (r"\bfallopien\b", "fallopian"), (r"\bFallopien\b", "Fallopian")): t = _re.sub(a, b, t)   # the atlas spells one cell type "fallopien"; pages print the English spelling
     return t
 def _anch(u): return "res-" + u.lower().replace(".", "-").replace("_", "-")
 
