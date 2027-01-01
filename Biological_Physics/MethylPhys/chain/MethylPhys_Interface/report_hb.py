@@ -176,7 +176,7 @@ def shares_svg(rows):
     rows = sorted(rows, key=lambda r: -float(r["share"]))[:30]
     if not rows: return ""
     W, h = 560, 18; H = h * len(rows) + 24; mx = max(max(float(r["share"]), float((r.get("interval_95") or [0, 0])[1] or 0)) for r in rows) or 1
-    X = lambda t: 200 + t / mx * (W - 220)
+    X = lambda t: 200 + t / mx * (W - 260)   # room right of the longest bar or line for its value label
     s = [f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="shares">']
     for i, r in enumerate(rows):
         y = 10 + i * h; sh = float(r["share"]); iv = r.get("interval_95") or [sh, sh]
