@@ -23,7 +23,7 @@ def page():
     doi = "".join(f'<tr><td>{E(n)}</td><td><a href="https://doi.org/{E(d)}">{E(d)}</a></td></tr>' for n, d in T["doi"])
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{E(T["iamv_title"])}</title><style>{css}</style></head><body><main>'
-            f'<img class="banner" src="art/out/web_banner.jpg" alt="IAM">'
+            f'<img class="banner" src="art/web_banner.jpg" alt="IAM">'
             f'<h1>{E(T["iamv_title"])}</h1><p class="sub">{E(T["iamv_subtitle"])}</p><p>{E(T["iamv_lead"])}</p>'
             f'<h2>IAMCell: reading cells with the law</h2><p>{E(T["iamv_cell"])}</p>'
             f'<p><a class="go" href="{E(T["cell_url"])}">{E(T["iamv_cell_button"])}</a></p>'
