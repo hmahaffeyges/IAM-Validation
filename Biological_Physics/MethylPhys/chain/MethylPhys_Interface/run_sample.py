@@ -230,11 +230,11 @@ def _stop_bundle(code):
     for k, f in (("--bundle", lambda v: v), ("--out", lambda v: os.path.splitext(v)[0] + "_bundle.json")):
         if k in av and av.index(k) + 1 < len(av): bp = f(av[av.index(k) + 1]); break
     if not bp or os.path.exists(bp): return None
-    rec = _STOP.get("rec") or {}
+    rec = _STOP.get("rec") or {}; usage = _STOP.get("usage")
     try: com = _sp.run(["git", "-C", os.path.dirname(os.path.abspath(__file__)), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     except Exception: com = None
-    o = dict(status="STOPPED", exit_code=code, stopped_by=("the machine (environment), not the sample" if code == 3 else "the sample's own data failed a check"),
-             reasons=rec.get("stage0_explained") or [], verdict=rec.get("stage0_verdict"), hard_failures=rec.get("stage0_hard_fail"), intake=rec,
+    o = dict(status="STOPPED", exit_code=code, stopped_by=("the command as given (the inputs named), not the sample" if usage else "the machine (environment), not the sample" if code == 3 else "the sample's own data failed a check"),
+             reasons=([usage] if usage else rec.get("stage0_explained") or []), verdict=rec.get("stage0_verdict"), hard_failures=rec.get("stage0_hard_fail"), intake=rec,
              command=["run_sample.py"] + av[1:], versions=dict(chain_commit=com, run_timestamp_utc=_dt.datetime.utcnow().isoformat(timespec="seconds") + "Z"))
     _j.dump(o, open(bp, "w"), default=str, indent=1); print(f"stopped: bundle with the reasons written to {bp}", flush=True); return bp
 
@@ -971,6 +971,7 @@ def main():
     if _old:
         sys.exit("these options were renamed (the chain has no development options): " + ", ".join(f"{x} -> --{x[6:]}" for x in _old))
     ap=argparse.ArgumentParser(description="IDAT pair or beta table -> MethylPhys report")
+    _ap_error = ap.error; ap.error = lambda m: (_STOP.__setitem__("usage", str(m)), _ap_error(m))[1]   # a refused command writes its reason into the stop bundle
     ap.add_argument("--grn", help="the array's green-channel raw file (IDAT, .gz allowed), given with --red: Illumina EPIC v1, EPIC v2 or 450K, read from the file's header"); ap.add_argument("--red", help="the array's red-channel raw file (IDAT, .gz allowed), given with --grn"); ap.add_argument("--betas", help="a table of methylation values per array site (CSV: site id, value) read as an array sample; the Deconvolver and every array reading run on it")
     ap.add_argument("--age", type=float, help="declared age in years, optional; recorded, read by no stage")
     ap.add_argument("--specimen", default="whole blood", help="what the sample is (whole blood, buffy coat, plasma, serum, tissue, sorted cells, ...); picks the route only, never the cell: the Deconvolver decides what is in it")
