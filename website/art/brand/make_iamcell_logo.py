@@ -26,6 +26,31 @@ for _ in range(38):   # distant galaxies: small tilted glowing ellipses with bri
     q=(u/a_)**2+(v/b2)**2; col_=np.array([rng.uniform(0.7,1.0),rng.uniform(0.6,0.85),rng.uniform(0.5,1.0)])
     img[y0_:y1_,x0_:x1_]+=(0.10*np.exp(-q*2)+0.35*np.exp(-q*30))[...,None]*col_*rng.uniform(0.4,1.2)
 img=np.clip(img,0,None)
+
+# --- Leo and Virgo, quietly in the background (true relative positions from RA/Dec, north up, east left, the pair turned as the sky turns
+#     through the night; no lines, no labels; Regulus and Spica only a little brighter than the brightest field stars)
+STARS=[("Regulus",152.093,11.967,1.35),("Algieba",154.993,19.842,2.08),("Denebola",177.265,14.572,2.14),("Zosma",168.527,20.524,2.56),
+ ("Ras Elased Australis",146.463,23.774,2.98),("Chertan",168.560,15.430,3.33),("Adhafera",154.173,23.417,3.43),("eta Leo",151.833,16.763,3.48),
+ ("omicron Leo",145.288,9.892,3.52),("Rasalas",148.191,26.007,3.88),("rho Leo",158.203,9.307,3.85),("iota Leo",170.981,10.529,3.94),
+ ("Spica",201.298,-11.161,0.97),("Porrima",190.415,-1.449,2.74),("Vindemiatrix",195.544,10.959,2.79),("Heze",203.673,-0.596,3.37),
+ ("Minelauva",193.901,3.398,3.38),("Zavijava",177.674,1.765,3.61),("109 Vir",221.562,1.893,3.72),("mu Vir",220.765,-5.658,3.88),
+ ("Zaniah",184.976,-0.667,3.89),("nu Vir",176.465,6.529,4.04),("omicron Vir",181.303,8.733,4.12),("iota Vir",214.004,-6.001,4.08),("tau Vir",210.412,1.544,4.26)]
+ra0,de0=math.radians(180.0),math.radians(6.0)
+def gnom(ra,de):
+    ra,de=math.radians(ra),math.radians(de); c=math.sin(de0)*math.sin(de)+math.cos(de0)*math.cos(de)*math.cos(ra-ra0)
+    return (-math.cos(de)*math.sin(ra-ra0)/c, (math.cos(de0)*math.sin(de)-math.sin(de0)*math.cos(de)*math.cos(ra-ra0))/c)   # east to the left
+pts={n:gnom(r,d) for n,r,d,m in STARS}
+ra0,de0=math.radians(183.5),math.radians(7.5); pts={n:gnom(r,d) for n,r,d,m in STARS}
+sc=10.0*180/math.pi; CX,CY=1900,262   # about 10 px per degree, north up, east left: one small patch of real sky above 'Cell'
+def place(n): return CX+sc*pts[n][0], CY-sc*pts[n][1]
+for n,r,d,m in STARS:
+    X,Y=place(n); X,Y=int(round(X)),int(round(Y))
+    if not (12<=X<W-12 and 12<=Y<H-12): continue
+    amp=1.05*10**(-0.25*(m-2.0)); amp=min(amp,1.6); col=np.array([0.92,0.95,1.0]) if n!="Regulus" else np.array([0.85,0.9,1.0])
+    if n in ("Spica",): col=np.array([0.80,0.88,1.0])
+    r2=(xx[Y-12:Y+13,X-12:X+13]-X)**2+(yy[Y-12:Y+13,X-12:X+13]-Y)**2
+    img[Y-12:Y+13,X-12:X+13]+=np.exp(-r2/(3.6+2.2*max(0,3.0-m)))[...,None]*col*amp
+print("constellation positions:",{n:tuple(int(c) for c in place(n)) for n,_r,_d,_m in STARS})
 # --- the spark of light above the serpents: a translucent sphere with a corona of golden filaments and a burst
 zx,zy,R=1200,150,92; dx,dy=xx-zx,yy-zy; r=np.hypot(dx,dy); th=np.arctan2(dy,dx)
 inside=np.clip(1-r/R,0,1)
