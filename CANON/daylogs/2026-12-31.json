@@ -1,0 +1,84 @@
+{
+ "_convention": "see 2026-10-13.json",
+ "date": "2026-12-31",
+ "title": "The final one-button test passed on every route; the chain marked for the tests; test folders in two series; every showcase input inventoried",
+ "set_out": "Finish the final one-button test and check its printed reports, mark the chain the tests will run on, lay out the test folders in two series, and have every input of the showcase and disease tests stored and named before any test is sealed.",
+ "check_completeness": false,
+ "off_page_rows": [],
+ "compute": {
+  "pending": "filled by CANON/day_compute.py"
+ },
+ "closing": "",
+ "sections": [
+  {
+   "kind": "ran",
+   "heading": "Ran, and how each came out",
+   "entries": [
+    {
+     "title": "Final one-button test on every route",
+     "what": "Final one-button test on every route",
+     "status": "pass",
+     "outcome": "Every route passed its bars: arrays 15 of 15, plasma 7 of 7, signed-off known answers 21 of 21, coverage routes 6 of 6, molecule-file routes 10 of 10.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Every bundle of the final test printed again and audited entry by entry",
+     "what": "Every bundle of the final test printed again and audited entry by entry",
+     "status": "audit",
+     "outcome": "24 bundles: 3,828 entries read correctly, 1,727 not assessed on their route by design, one flagged on the deliberately damaged input.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Report fault: a parent result hidden for one shallow part",
+     "what": "Report fault: a parent result hidden for one shallow part",
+     "status": "fixed",
+     "outcome": "Fixed through the gate with its regression record (DEPTH-WITHHOLD-PARENT); no reading changes.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Report fault: a refused command left its stop record without a reason",
+     "what": "Report fault: a refused command left its stop record without a reason",
+     "status": "fixed",
+     "outcome": "Fixed through the gate with its regression record (STOP-REASON-USAGE); no reading changes.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Private mark of the chain the tests run on",
+     "what": "Private mark of the chain the tests run on",
+     "status": "done",
+     "outcome": "The chain was marked twice, the second after the stop-reason fix; every test folder carries its commit and the checksum of all 183 reference files the chain opens.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Test folders in two series, plans and report outline",
+     "what": "Test folders in two series, plans and report outline",
+     "status": "done",
+     "outcome": "Tests of the Physical Metrology, and Application of the Physical Metrology to Disease with its sealed disclosure; nine disease plans drafted with sample lists from the public labels; the report outline and its figure code tried on stored bundles.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Inventory of every showcase input",
+     "what": "Inventory of every showcase input",
+     "status": "audit",
+     "outcome": "The plasma set was complete at the chunk count; five selected SC-1 and SC-3 samples were missing chunks (three samples had every chunk stopped at the earlier machines' ten-hour limit). Eleven Google machines were launched with helpers.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Decitabine EM-seq files kept from October",
+     "what": "Decitabine EM-seq files kept from October",
+     "status": "audit",
+     "outcome": "They held about a quarter of each library; the six libraries are aligned whole on the committed route.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    },
+    {
+     "title": "Disease series downloaded",
+     "what": "Disease series downloaded",
+     "status": "done",
+     "outcome": "Seven series with no raw array files public were fetched as their signal-intensity tables.",
+     "reference": "none (not a reading against healthy): read against IAM's Law"
+    }
+   ]
+  }
+ ],
+ "open_at_turnover": "The SC-1 and SC-3 chunks aligning with their helpers; the six decitabine libraries aligning whole; the reprinted reports to be looked at page by page; the merge and checksum job that fills every sample list; the Google runner that verifies every sealed hash before it reads; the folders for approval before sealing; the daily backup."
+}
