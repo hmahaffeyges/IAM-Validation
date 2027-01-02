@@ -1202,7 +1202,7 @@ def main():
             _gcrec = {}   # (release check V11): this stop gives the same five parts as every other stop
             _why(_gcrec, "genome coverage (sequencing intake)", "refused",
                  f"autosomes under the limit: {', '.join(_gc.get('short') or []) or 'all'}; median autosome share of sites with a value {_gc.get('median_share')}",
-                 f"each autosome's share at least {_gc.get('min_ratio')} of the median autosome's", "stage_seq_values.GENOME_COVERAGE_RULE (2026-11-04)",
+                 f"each autosome's share at least {_gc.get('min_ratio')} of the median autosome's", "stage_seq_values.GENOME_COVERAGE_RULE",
                  "the sample was read only in part (a run read from its first read pairs while stored in genome order, a truncated download or a lost chunk), so a reading would describe only some chromosomes",
                  "read the whole library (every read pair) and run again; --allow-partial-genome is for development counts only")
             if a.bundle:

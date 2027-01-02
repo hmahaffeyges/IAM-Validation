@@ -186,7 +186,7 @@ def intake(path, specimen, cell="neutrophils", alignment_qc=None, selfref_cells=
 
 
 SEX_RULE = {"male": {"y_min": 0.08, "x_max": 0.75}, "female": {"y_max": 0.04, "x_min": 0.80},
-            "measured_on": "54 GSE186458 libraries with GEO's sex (2026-11-26): female chrX 0.87-1.13, chrY 0.014-0.021; male chrX 0.44-0.56, chrY 0.17-0.37"}
+            "measured_on": "54 GSE186458 libraries with GEO's recorded sex: female chrX 0.87-1.13, chrY 0.014-0.021; male chrX 0.44-0.56, chrY 0.17-0.37"}
 
 
 def sex_reading(per_chrom, declared=None, age=None):
