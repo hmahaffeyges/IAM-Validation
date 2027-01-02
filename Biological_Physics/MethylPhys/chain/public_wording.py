@@ -78,8 +78,25 @@ def scrub_obj(o, keys=True):
     if isinstance(o, list): return [scrub_obj(v, keys) for v in o]
     if isinstance(o, str): return scrub(o)
     return o
+_BLOCK = re.compile(r"(<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>)", re.S | re.I)
+_LIT = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`(?:[^`\\]|\\.)*`|/\*.*?\*/|//[^\n]*', re.S)
+def _scrub_code(code):
+    """A page's script or style: the wording rules only inside its quoted text and its comments, never on its code (in code '()' is a call),
+    never on an object key (a quoted string after '{' or ',' and before ':'), never on encoded data (a long quoted string with no space)."""
+    def one(m):
+        s = m.group(0)
+        if s.startswith("/"): return scrub(s)
+        key = re.match(r"\s*:", code[m.end():m.end() + 8]) and re.search(r"[{,]\s*$", code[max(0, m.start() - 8):m.start()])
+        if key or (len(s) > 400 and " " not in s): return s
+        return s[0] + scrub(s[1:-1]) + s[-1]
+    return _LIT.sub(one, code)
+def scrub_page(t):
+    """An HTML page: its text scrubbed as any text; its scripts and styles only in their quoted text and comments."""
+    if not isinstance(t, str) or not t: return t
+    parts = _BLOCK.split(t)
+    return "".join(_scrub_code(p) if i % 2 else scrub(p) for i, p in enumerate(parts))
 def hits(t): return [t[max(0, m.start() - 60):m.end() + 40] for m in _BAD.finditer(t or "")]
 def scrub_file(path):
-    t = open(path, encoding="utf-8").read(); s = scrub(t)
+    t = open(path, encoding="utf-8").read(); s = scrub_page(t) if str(path).lower().endswith((".html", ".htm")) else scrub(t)
     if s != t: open(path, "w", encoding="utf-8").write(s)
     return len(hits(s))
