@@ -607,9 +607,19 @@ def build_v4_retired(o, out, sid):   # the retired v4 report: off the button sin
 # point, in the middle; right of 1 less fidelity toward the full surface; right end the ceiling, every identity site at equal odds. Every
 # fixed point comes from stage_law_constants (LC); every printed number is read from the bundle (its key is printed beside it) or computed
 # from a bundle value by a named law-module function. A reading the bundle lacks is printed as 'not in this bundle', never dropped.
+
+def _sex_rule_words(r, words, json):
+    """The sex rule in words: male and female bands on the chrX and chrY ratios, and what they were measured on."""
+    m, f = r.get("male") or {}, r.get("female") or {}
+    if all(k in m for k in ("y_min", "x_max")) and all(k in f for k in ("y_max", "x_min")):
+        t = (f"male: chrY ratio at least {m['y_min']:g} and chrX ratio at most {m['x_max']:g}; female: chrY ratio at most {f['y_max']:g} and chrX ratio at least {f['x_min']:g}; otherwise unclear"
+             + (f". Bands measured on {r['measured_on']}" if r.get("measured_on") else ""))
+        return words(t)
+    return words(json.dumps(m)) + " male; " + words(json.dumps(f)) + " female; " + words(r.get("measured_on"))
+
 NIB = "not in this bundle"
 RETIRED = re.compile(r"(?i)\b(IAM-A|Met-A|C-?Scores?|Group-A|IAM chain v4|chain v4|healthy|needlets?|Koide)\b")
-_SWAP = ((r"(?i)needlet internal linear combination \(NILC\)", "constrained internal linear combination in site space (ILC)"),
+_SWAP = ((r"\b([Ff])allopien\b", r"\1allopian"), (r"(?i)needlet internal linear combination \(NILC\)", "constrained internal linear combination in site space (ILC)"),
          (r"(?i)needlet internal linear combination", "constrained internal linear combination in site space"), (r"(?i)needlet[- ]style", "constrained ILC"),
          (r"(?i)\bneedlets?\b", "constrained ILC"), (r"\bNILC\b", "constrained ILC"),(r"\bMet-A[ -]C-?[Ss]core", "clustering of departures"), (r"\bIAM-A C-?[Ss]core", "clustering of maintenance departures"),
          (r"\bC-?[Ss]cores?\b", "clustering of departures"), (r"\bMet-A\b", "methylation entropy"), (r"\bIAM-A\b", "maintenance error rate"),
@@ -777,7 +787,7 @@ def law_rows(o, sid=None):
             ["Read from the molecules", rs, "sex_reading.read_sex"], ["chrX reads ratio", _n(sx.get("x_ratio")), "sex_reading.x_ratio"],
             ["chrY reads ratio", _n(sx.get("y_ratio")), "sex_reading.y_ratio"], ["Declared in the record", words(dec) if dec else "not declared", "sex_reading.declared_sex"],
             ["Check", words(sx.get("check")), "sex_reading.check"],
-            ["Rule", words(json.dumps(sx.get("rule", {}).get("male"))) + " male; " + words(json.dumps(sx.get("rule", {}).get("female"))) + " female; " + words(sx.get("rule", {}).get("measured_on")), "sex_reading.rule"]], [1.6, 3.4, 2.1]))
+            ["Rule", _sex_rule_words(sx.get("rule") or {}, words, json), "sex_reading.rule"]], [1.6, 3.4, 2.1]))
         if dec and str(dec)[:1].upper() != str(sx["read_sex"])[:1].upper():
             add(("flag", f"FLAG: the sex read from the molecules ({rs}) disagrees with the record ({words(dec)})."))
     elif (o.get("sample_sex") or {}).get("read"):

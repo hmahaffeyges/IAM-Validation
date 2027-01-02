@@ -42,7 +42,7 @@ E = html.escape
 def _gauge_words(t):
     """The public gauge words on everything the report prints, bundle text included: left of 1 more fidelity, right of 1 less fidelity, the ceiling equal odds."""
     import re as _re
-    for a, b in ((r"(?i)\ba c[o]in[- ]flip\b", "equal odds"), (r"(?i)\bc[o]in[- ]flip\b", "equal odds"), (r"\bmore writing\b", "less fidelity"), (r"\bless writing\b", "more fidelity")): t = _re.sub(a, b, t)
+    for a, b in ((r"(?i)\ba c[o]in[- ]flip\b", "equal odds"), (r"(?i)\bc[o]in[- ]flip\b", "equal odds"), (r"\bmore writing\b", "less fidelity"), (r"\bless writing\b", "more fidelity"), (r"\bfallopien\b", "fallopian"), (r"\bFallopien\b", "Fallopian")): t = _re.sub(a, b, t)   # the atlas spells one cell type "fallopien"; pages print the English spelling
     return t
 def _anch(u): return "res-" + u.lower().replace(".", "-").replace("_", "-")
 
@@ -176,7 +176,7 @@ def shares_svg(rows):
     rows = sorted(rows, key=lambda r: -float(r["share"]))[:30]
     if not rows: return ""
     W, h = 560, 18; H = h * len(rows) + 24; mx = max(max(float(r["share"]), float((r.get("interval_95") or [0, 0])[1] or 0)) for r in rows) or 1
-    X = lambda t: 200 + t / mx * (W - 220)
+    X = lambda t: 200 + t / mx * (W - 260)   # room right of the longest bar or line for its value label
     s = [f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="shares">']
     for i, r in enumerate(rows):
         y = 10 + i * h; sh = float(r["share"]); iv = r.get("interval_95") or [sh, sh]

@@ -63,7 +63,7 @@ function IAMExplorer(root, specs) { const q = c => root.querySelector(c), G = IA
   function onGlobe() { fill(sp, spec().groups); ab.innerHTML = spec().about || ''; const c = new URLSearchParams(location.search).get('cell');
     spec().groups.forEach((g, i) => { if (c && g.id === c) sp.value = i; }); onGroup(); }
   function onGroup() { fill(sl, grp().layers); const w = new URLSearchParams(location.search).get('layer'); grp().layers.forEach((x, i) => { if (w && x.id === w) sl.value = i; }); onLayer(); }
-  // the color key under every layer (2026-10-21, author: "it's not obvious for someone who doesn't know the difference between blue and red")
+  // the color key under every layer
   const sw_ = (c, t) => `<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="display:inline-block;width:18px;height:12px;background:${c};border:1px solid #555"></span><span>${t}</span></div>`;
   function key(L) { if (L.kind === 'change' || L.kind === 'diff') return '<b>Color key</b>' +
       sw_('rgb(255,45,40)', L.key_up || ('Red: more methylation here than ' + (L.ref_word || 'the reference') + ' (methylation gained)')) +
@@ -82,17 +82,17 @@ function IAMExplorer(root, specs) { const q = c => root.querySelector(c), G = IA
       rv.textContent = t === 0 ? 'the full healthy map, with the change on it' : t === 100 ? 'only the change' : t < 50 ? 'background draining to gray' : 'background fading to dark'; nt.textContent = L.note || '';
       // the background quiets as the slider moves right: the healthy map in its own colors (left), drained to gray (middle), dark (right)
       const toGray = Math.min(1, t / 50), toDark = Math.max(0, (t - 50) / 50);
-      G.set(k => { const c = T.d[k]; if (c < 24 && !B) { const q = 30 * (1 - toDark); return [q, q, q + 8 * (1 - toDark)]; } if (c < 24 || Math.abs(c - 128) < 24) {   // bands, not exact values: a browser may shift them; 2026-10-23: a pixel with no site of this layer shows the base map, fading as the background does
+      G.set(k => { const c = T.d[k]; if (c < 24 && !B) { const q = 30 * (1 - toDark); return [q, q, q + 8 * (1 - toDark)]; } if (c < 24 || Math.abs(c - 128) < 24) {   // bands, not exact values: a browser may shift them; a pixel with no site of this layer shows the base map, fading as the background does
           let r = 120, gg = 120, bb = 120; if (B) { r = B.d[k]; gg = B.d[k + 1]; bb = B.d[k + 2]; }
           const y = 0.3 * r + 0.59 * gg + 0.11 * bb, mix = (v) => { const g1 = v + (y - v) * toGray; return g1 * (1 - toDark); };   // to pure black at the right end
           return [mix(r), mix(gg), mix(bb)]; }
         const v = c > 128 ? 1 : -1, a = Math.min(1, Math.max(0, (Math.abs(c - 128) - 48) / 79)), b = 0.8 + 0.2 * a; return v > 0 ? [255 * b, 45 * b, 40 * b] : [45 * b, 110 * b, 255 * b]; }, T.w, T.h); return; }
-    if (L.kind === 'image' && L.mask) {   // 2026-10-21 (author: "the other options dont even have a slider"): keep only the sites above a chosen value
+    if (L.kind === 'image' && L.mask) {   // keep only the sites above a chosen value
       const T = await IAMTex(U(L.src)), M = await IAMTex(U(L.mask)); if (my !== tok) return;
       const lo = (L.vscale || [0, 1])[0], hi = (L.vscale || [0, 1])[1], th = lo + (hi - lo) * t / 100, sx = M.w / T.w, sy = M.h / T.h; let kept = 0, meas = 0;
       const val = (k) => { const i = k / 4, x = i % T.w, y = (i - x) / T.w, j = 4 * (Math.floor(y * sy) * M.w + Math.floor(x * sx)), c = M.d[j]; return c < 1 ? null : lo + (hi - lo) * (c - 1) / 254; };
       for (let j = 0; j < M.d.length; j += 4) { const c = M.d[j]; if (c >= 1) { meas++; if (lo + (hi - lo) * (c - 1) / 254 >= th) kept++; } }   // the share, once, over the whole map
-      G.set(k => { const v = val(k); return ((v !== null && v >= th) || (v === null && t === 0)) ? [T.d[k], T.d[k + 1], T.d[k + 2]] : [8, 8, 11]; }, T.w, T.h);   // 2026-10-22 (author: the purified layer "does NOT go dark"): once the slider moves, every pixel without a kept site goes dark, the empty sky and a dot's rim included
+      G.set(k => { const v = val(k); return ((v !== null && v >= th) || (v === null && t === 0)) ? [T.d[k], T.d[k + 1], T.d[k + 2]] : [8, 8, 11]; }, T.w, T.h);   // once the slider moves, every pixel without a kept site goes dark, the empty sky and a dot's rim included
       rv.textContent = t === 0 ? 'every site' : (L.vword ? 'only sites ' + L.vword.replace('above the chosen value', '') + ' ' : 'at least ') + th.toFixed(hi - lo > 0.5 ? 2 : 3) + (L.vunit ? ' ' + L.vunit : '') + (meas ? ': ' + (100 * kept / meas).toFixed(1) + ' % of the measured globe kept' : '');
       nt.textContent = L.note || ''; return; }
     if (L.kind !== 'diff') { const T = await IAMTex(U(L.kind === 'steps' ? L.srcs[t] : L.src)); if (my !== tok) return;

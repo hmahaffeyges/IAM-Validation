@@ -42,7 +42,9 @@ def needed(row, share_rec, phi=2.0, null=None):
     bd = (row or {}).get("bare") or {}; s = share_rec or {}
     if bd.get("status") != "OK" or bd.get("pi") is None or (bd.get("molecules") or 0) < NEEDED_MIN_MOLECULES: return None
     if s.get("share") is None or not s.get("interval_95"): return None
-    ses = (float(s["interval_95"][1]) - float(s["interval_95"][0])) / 3.92; pse = _pi_se(bd, phi) or 0.0
+    _lo, _hi, _sh = float(s["interval_95"][0]), float(s["interval_95"][1]), float(s["share"])
+    ses = (_hi - _lo) / 3.92; pse = _pi_se(bd, phi) or 0.0
+    if not (_lo <= _sh <= _hi): ses = max(ses, max(abs(_sh - _lo), abs(_sh - _hi)) / 1.96)   # an unresolved share (outside its own 95 % range) is uncertain by at least its distance from that range
     _n = null if (null or {}).get("status") == "OK" else None
     d = present_or_standin(float(bd["pi"]), pse, float(s["share"]), ses, *((float(_n["pi_median"]), float(_n["pi_spread"])) if _n else (0.0, 0.0)))
     d["standin"] = (dict(pi=_n["pi_median"], spread=_n["pi_spread"], cells=_n["cells"]) if _n else dict(pi=0.0, spread=0.0, note="the in-sample null was not read; the stand-in is taken at zero"))
@@ -112,7 +114,7 @@ def witnesses(o, _Ccpg=None, C=None, X=None, umap=None):
         _f1 = bool((_bn.get(_c) or {}).get("reading") == "detected") if _bn else True   # family 1: called (every row here is) and the bounded posterior detects it
         _vd = _FAM.verdict(w, _f1)
         if _c in _need and not _need[_c]["needed"]:   # the decisive test (ID-CONFIRM-STRICT): a cell whose own unmethylated runs do not carry its share is not needed
-            _vd = dict(_vd, confirmed=False, reason=f"not needed: its molecule share at its own unmethylated runs ({_need[_c]['pi_bare']:.4f}) is closer to a stand-in (none) than to its called share ({_need[_c]['share']:.4f}); the call is refitted without it")
+            _vd = dict(_vd, confirmed=False, reason=f"not needed: its molecule share at its own unmethylated runs ({_need[_c]['pi_bare']:.4f}) is closer to the stand-in residue read at uncalled cells' runs ({(_need[_c].get('standin') or {}).get('pi', 0.0):.4f}) than to its called share ({_need[_c]['share']:.4f}); the call is refitted without it")
             _refit.append(_c)
         _W[_c] = dict(witnesses=w, against=nfail, confirmed=_vd["confirmed"], families=_vd["families"], reason=_vd["reason"])
         if not _vd["confirmed"]: _unconf.append(_c)

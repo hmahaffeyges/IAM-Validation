@@ -104,7 +104,7 @@ def stage_d21(beta, panel=None, sequencing=False, seqref=None, counts=None, sign
                      "status": "commissioned" if c in com else "development"} for c in panel]
     for x in rec["cells"]:   # on a wide panel close relatives can trade a share, and the best fit can then fall outside its own 95 % range
         lo, hi = x["interval_95"]
-        if not (lo <= x["share"] <= hi): x["resolved"] = False; x["note"] = "share outside its own 95 % range: not resolved from its close relatives in the atlas (development)"
+        if not (lo <= x["share"] <= hi): x["resolved"] = False; x["note"] = "share outside its own 95 % range: not resolved from its close relatives in the atlas"
     rec.update(sites_used=d["sites_used"], raw_sum=round(d["raw_sum"], 4))
     return rec
 

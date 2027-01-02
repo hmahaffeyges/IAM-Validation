@@ -1,3 +1,4 @@
+import re
 """The report's turning globe (to-do step 13d; 
 differences from the healthy cell map, manipulated by the reviewer").
 
@@ -428,7 +429,7 @@ def build(beta, specimen, shares, out_html=None, z=None, fractions=None, sex=Non
                                                           "\"the change at Met-A's 6,000 sites\" to see it.")
     spec = dedupe(dict(id="sample", name="This sample", about=ABOUT.replace("__REF__", name).replace("__N__", f"{rec['sites_compared']:,}"), groups=groups))
     rec["fragment"] = fragment([spec])
-    if out_html: open(out_html, "w", encoding="utf-8").write(page([spec], "The sample on the globe")); rec["html"] = os.path.abspath(out_html)
+    if out_html: open(out_html, "w", encoding="utf-8").write(re.sub(r"\b([Ff])allopien\b", r"\1allopian", page([spec], "The sample on the globe"))); rec["html"] = os.path.abspath(out_html)
     rec["prose"] = " ".join([spec["about"]] + [g["name"] for g in groups] + [x.get(k, "") for g in groups for x in g["layers"] for k in ("name", "note", "share_text")])
     rec["spec"] = spec
     rec["_sites_floor"] = _floor   # edit 198: popped by run_sample.py with _sites
@@ -492,7 +493,7 @@ def build_pair(beta, ref_beta, ref_name, out_html=None, title="This sample again
                blocks_up=int((bz > line).sum()), blocks_down=int((bz < -line).sum()), pixels_lit_share=round(lit, 5), blocks_changed_on_XY=n_xy,
                sites_dropped=int(dm.sum()) if 'dm' in dir() else int(pd.Index(ids).isin(pd.Index(list(drop))).sum()) if drop is not None else 0,
                change_rule="the pair's own difference, blocks of 10 neighboring sites, 5 % family-wise line", flag="development: not commissioned by our standards")
-    if out_html: open(out_html, "w", encoding="utf-8").write(page([spec], title)); rec["html"] = os.path.abspath(out_html)
+    if out_html: open(out_html, "w", encoding="utf-8").write(re.sub(r"\b([Ff])allopien\b", r"\1allopian", page([spec], title))); rec["html"] = os.path.abspath(out_html)
     rec["spec"] = spec; return rec
 
 if __name__ == "__main__":

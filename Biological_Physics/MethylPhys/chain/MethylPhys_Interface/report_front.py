@@ -162,23 +162,66 @@ def _cells(B):
     return sh, [c for c in called if c in sh] or sorted(sh, key=lambda c: -(sh[c].get("share") or 0))[:8], W
 
 
+SEX_ONLY = {"fallopien tubes epithelium": "F", "fallopian tubes epithelium": "F", "endometrium epithelium": "F", "prostate epithelium": "M"}   # cell types only one sex carries
+
+
+def _sex_rule(B):
+    """{cell: sex read} for cell types the sample's own DNA rules out (its sex read from chrX and chrY); nothing when the read is unclear."""
+    rd = (B.get("sample_sex") or {}).get("read")
+    if rd not in ("M", "F"): return {}
+    return {c: rd for c, need in SEX_ONLY.items() if need != rd}
+
+
+def _pair_note(sh, cells, short=False):
+    """A share outside its own 95 % range: the close relatives it trades with (the other cells of 0.5 % or more whose shares fall outside
+    their own ranges) and their summed share; a single such cell is described without a sum."""
+    unres = [c for c, x in sh.items() if x.get("resolved") is False and float(x.get("share") or 0) >= 0.005]
+    others = [c for c in unres if c not in cells]; tot = sum(float(sh[c].get("share") or 0) for c in unres)
+    if short:
+        return (f"it trades its share with {', '.join(others)}; together they hold {tot:.4f} of the sample" if others
+                else "the best fit and the resampled fits divide the share differently among its close relatives; the resampled median is the steadier value")
+    if len(unres) > 1: return f"Not resolved from its close relatives in the atlas ({', '.join(unres)}): the best fit falls outside each one's own 95 % range; together they hold {tot:.4f} of the sample."
+    return "The best fit falls outside this cell's own 95 % range: the best fit and the resampled fits divide the share differently among its close relatives; the resampled median (under Composition) is the steadier value."
+
+
+def _found(B, sh, called, W):
+    """The headline's cells: resolved from zero (95 % interval above 0), confirmed, or trading a firm share with a relative; not ruled out by the sample's sex."""
+    sx = _sex_rule(B); found, below, ruled = [], [], []
+    for c in called:
+        if c in sx: ruled.append((c, sx[c])); continue
+        lo = (sh[c].get("interval_95") or [0, 0])[0]
+        if (W.get(c) or {}).get("confirmed") or (lo is not None and float(lo) > 0) or sh[c].get("resolved") is False: found.append(c)
+        else: below.append(c)
+    return found, below, ruled
+
+
 def composition(B):
     sh, called, W = _cells(B)
     rows = []
+    sx = _sex_rule(B)
     for c in called:
         x = sh[c]; ci = x.get("interval_95") or [None, None]; w = W.get(c) or {}
-        conf = w.get("confirmed"); rows.append([E(c), _f(x.get("share")), f"{_f(ci[0])} to {_f(ci[1])}" + (" <small>(the share lies outside this range: not resolved from its close relatives in the atlas; their sum is firm)</small>" if x.get("resolved") is False else ""), _f(x.get("resampled_median")),
-                                                "<b class='in'>confirmed</b>" if conf else (f"<b class='out'>not confirmed</b> <small>{E((w.get('reason') or '')[:120])}</small>" if conf is False else "–")])
+        conf = w.get("confirmed"); note = []
+        if x.get("resolved") is False: note.append("the share lies outside this range: not resolved from its close relatives in the atlas; " + _pair_note(sh, [c], short=True))
+        if c in sx: note.append(f"ruled out by the sex read from the sample's own DNA ({'male' if sx[c] == 'M' else 'female'}): the share is a close relative's")
+        rows.append([E(c), _f(x.get("share")), f"{_f(ci[0])} to {_f(ci[1])}" + "".join(f" <small>({E(n)})</small>" for n in note), _f(x.get("resampled_median")),
+                     "<b class='in'>confirmed</b>" if conf else (f"<b class='out'>not confirmed</b> <small>{E(w.get('reason') or '')}</small>" if conf is False else "–")])
     cs = B.get("cell_shares") or {}; u = (cs.get("unknown_cell") or {}); bg = cs.get("background")
     ln = ((B.get("identification_prep") or {}).get("line") or {}); fb = ((B.get("fragment_channel") or {}).get("background") or {})
-    extra = _tbl(["Plasma background, three ways", "Share", "SE"], [
+    def _pos(v, se):
+        try: return float(v) > 0 and float(v) > 2 * float(se or 0)
+        except Exception: return False
+    shown = (isinstance(bg, dict) and _pos(bg.get("share"), bg.get("se"))) or (isinstance(bg, (int, float)) and not isinstance(bg, bool) and bg > 0) \
+        or _pos(ln.get("unmethylated_admixture_or_gain"), ln.get("unmethylated_admixture_or_gain_se")) or (isinstance(fb, dict) and _pos(fb.get("excess_per_million"), fb.get("excess_se_per_million")))
+    extra = "<p>Plasma background: none found (no background column in the call, and the calibration line and the fragment channel read zero or below at k = 2).</p>" if not shown else _tbl(["Plasma background, three ways", "Share", "SE"], [
         ["the call's background column", _f((bg or {}).get("share") if isinstance(bg, dict) else bg), _f((bg or {}).get("se") if isinstance(bg, dict) else None)],
         ["the calibration line's unmethylated admixture (1 − b)", _f(ln.get("unmethylated_admixture_or_gain")), _f(ln.get("unmethylated_admixture_or_gain_se"))],
         ["the fragment channel: written calls above the law's stray level at CpGs every cell keeps unmethylated (per million calls)", _f(fb.get("excess_per_million")) if isinstance(fb, dict) else "–", _f(fb.get("excess_se_per_million")) if isinstance(fb, dict) else "–"]])
+    if shown: extra += "<p class='flag'>A value below zero means none: the measured level sits below the law's level by that amount.</p>"
     return (_tbl(["Cell", "Share", "95 % interval", "Resampled median", "Confirmed across the evidence families"], rows)
             + f"<p>Unknown cell (a column built from the law's states for a tissue the atlas does not hold): {_f(u.get('share'))}"
             + (f", 95 % {_f((u.get('interval_95') or [None, None])[0])} to {_f((u.get('interval_95') or [None, None])[1])}" if u.get("interval_95") else "") + ".</p>"
-            + RH.shares_svg([dict(cell=c, share=sh[c].get("share"), interval_95=sh[c].get("interval_95")) for c in called]) + extra)
+            + RH.shares_svg([dict(cell=c, share=sh[c].get("share"), interval_95=sh[c].get("interval_95"), confirmed=(W.get(c) or {}).get("confirmed", True)) for c in called]) + extra)
 
 
 EVID = [  # (family, column, getter on the comparison row, witness name)
@@ -367,8 +410,12 @@ def front(B, blocks_npz=None):
               E(RH.route_of(B)), E({"M": "male", "F": "female"}.get(sx.get("read"), sx.get("read") or "unclear") + ((f" (chrX/autosomes {sx['read_from'].get('chrX_over_autosomes')}, chrY/autosomes {sx['read_from'].get('chrY_over_autosomes')})" if sx['read_from'].get('chrX_over_autosomes') is not None else (" (read from the array's X- and Y-chromosome probes)" if sx['read_from'].get('array_probes') else "")) if isinstance(sx.get("read_from"), dict) else "")), E(((B.get("versions") or {}).get("chain_commit") if isinstance(B.get("versions"), dict) else "") or "–")]]))
     if hf: H.append(f"<p class='out'>Hard stops: {E(json.dumps(hf)[:300])}</p>")
     sub("g0-2", T["0.2"])
-    H.append("<p><b>The cells found</b></p>" + _tbl(["Cell", "Share", "95 % interval", "Confirmed"], [[E(c), _f(sh[c].get("share")), f"{_f((sh[c].get('interval_95') or [None, None])[0])} to {_f((sh[c].get('interval_95') or [None, None])[1])}",
-                                                                                                    "yes" if (W.get(c) or {}).get("confirmed") else ("no" if (W.get(c) or {}).get("confirmed") is False else "–")] for c in called]))
+    found, below, ruled = _found(B, sh, called, W)
+    H.append("<p><b>The cells found</b></p>" + (_tbl(["Cell", "Share", "95 % interval", "Confirmed"], [[E(c), _f(sh[c].get("share")) + ("*" if sh[c].get("resolved") is False else ""), f"{_f((sh[c].get('interval_95') or [None, None])[0])} to {_f((sh[c].get('interval_95') or [None, None])[1])}",
+             "yes" if (W.get(c) or {}).get("confirmed") else ("no" if (W.get(c) or {}).get("confirmed") is False else "–")] for c in found]) if found else "<p>None resolved from zero.</p>")
+             + (f"<p class='flag'>* {E(_pair_note(sh, found))}</p>" if any(sh[c].get("resolved") is False for c in found) else "")
+             + (f"<p class='flag'>Also called, with a 95 % interval that reaches zero (not resolved from absence): {len(below)} cell{'s' if len(below) != 1 else ''}, listed under Composition.</p>" if below else "")
+             + (f"<p class='flag'>Called but ruled out by the sex read from the sample's own DNA ({E({'M': 'male', 'F': 'female'}[ruled[0][1]])}): {E(', '.join(c for c, _ in ruled))}. Their share is a close relative's, listed under Composition.</p>" if ruled else ""))
     outs = []
     for g in ("2.2", "2.3", "2.4", "2.5", "2.6", "3.1", "4.1"):
         for row in group_rows(lay, g):
